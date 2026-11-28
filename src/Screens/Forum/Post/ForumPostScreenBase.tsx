@@ -78,11 +78,15 @@ export const ForumPostScreenBase = ({
     if (asPrivilegedUser === PrivilegedUserAccounts.TwitarrTeam) {
       return userNotificationData?.moderatorData?.newTTForumMentionCount;
     }
+    if (asPrivilegedUser === PrivilegedUserAccounts.CommunitySupport) {
+      return userNotificationData?.communitySupportData?.newForumMentionCount;
+    }
     return userNotificationData?.newForumMentionCount;
   }, [
     asPrivilegedUser,
     userNotificationData?.moderatorData?.newModeratorForumMentionCount,
     userNotificationData?.moderatorData?.newTTForumMentionCount,
+    userNotificationData?.communitySupportData?.newForumMentionCount,
     userNotificationData?.newForumMentionCount,
   ]);
 

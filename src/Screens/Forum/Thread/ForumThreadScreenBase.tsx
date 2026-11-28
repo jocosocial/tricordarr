@@ -113,7 +113,7 @@ const ForumThreadScreenBaseInner = ({
   const markReadMutation = useForumMarkReadMutation();
   const flatListRef = useRef<TConversationListV2Ref>(null);
   const {hasModerator} = usePrivilege();
-  const {asModerator, asTwitarrTeam} = useElevation();
+  const {asModerator, asTwitarrTeam, asCommunitySupport} = useElevation();
   const {maxForumPostImages} = useClientSettings();
   const {appConfig} = useConfig();
   // This is used deep in the FlatList to star posts by favorite users.
@@ -243,6 +243,7 @@ const ForumThreadScreenBaseInner = ({
           images: [],
           postAsModerator: asModerator,
           postAsTwitarrTeam: asTwitarrTeam,
+          postAsCommunitySupport: asCommunitySupport,
         },
       });
 

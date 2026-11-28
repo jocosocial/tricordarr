@@ -33,6 +33,9 @@ export const BottomTabNavigator = () => {
     if (userNotificationData?.moderatorData?.newTTSeamailMessageCount) {
       count += userNotificationData.moderatorData.newTTSeamailMessageCount;
     }
+    if (userNotificationData?.communitySupportData?.newSeamailMessageCount) {
+      count += userNotificationData.communitySupportData.newSeamailMessageCount;
+    }
     return count;
   }, [userNotificationData, totalNewSeamail, totalNewLFG, totalNewPrivateEvent]);
 
@@ -46,6 +49,9 @@ export const BottomTabNavigator = () => {
     }
     if (userNotificationData?.moderatorData?.newTTForumMentionCount) {
       count += userNotificationData.moderatorData.newTTForumMentionCount;
+    }
+    if (userNotificationData?.communitySupportData?.newForumMentionCount) {
+      count += userNotificationData.communitySupportData.newForumMentionCount;
     }
     return count;
   }, [userNotificationData]);

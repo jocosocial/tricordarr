@@ -28,6 +28,7 @@ import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
 import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {usePagination} from '#src/Hooks/usePagination';
 import {useRefresh} from '#src/Hooks/useRefresh';
 import {ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
@@ -73,6 +74,7 @@ export const SeamailListScreen = (props: Props) => {
 
 const SeamailListScreenInner = ({navigation, route}: Props) => {
   const {hasTwitarrTeam, hasModerator} = usePrivilege();
+  const canAccessCommunitySupport = useCommunitySupportAccess();
   const {asPrivilegedUser} = useElevation();
   const {seamailOnlyNew, setSeamailOnlyNew, seamailFavorite, fezType} = useSeamailFilter();
   const {data, refetch, isFetchingNextPage, hasNextPage, fetchNextPage, isLoading, isFetching} = useFezListQuery({
@@ -189,7 +191,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
         <SelectionButtons items={fezList.map(fromFezData)} />
       ) : (
         currentUserID != null &&
-        (hasTwitarrTeam || hasModerator) && (
+        (hasTwitarrTeam || hasModerator || canAccessCommunitySupport) && (
           // For some reason, SegmentedButtons hates the flex in PaddedContentView.
           <View style={[commonStyles.paddingSmall]}>
             <SeamailAccountButtons />

@@ -17,6 +17,7 @@ export const RoleProvider = ({children}: PropsWithChildren) => {
   const [hasPerformerSelfEditor, setHasPerformerSelfEditor] = useState(false);
   const [hasAccountManager, setHasAccountManager] = useState(false);
   const [hasHuntManager, setHasHuntManager] = useState(false);
+  const [hasCommunitySupport, setHasCommunitySupport] = useState(false);
 
   useEffect(() => {
     const userRoles = whoamiData?.roles || [];
@@ -28,6 +29,7 @@ export const RoleProvider = ({children}: PropsWithChildren) => {
     setHasPerformerSelfEditor(userRoles.includes(UserRoleType.performerselfeditor));
     setHasAccountManager(userRoles.includes(UserRoleType.accountmanager));
     setHasHuntManager(userRoles.includes(UserRoleType.huntmanager));
+    setHasCommunitySupport(userRoles.includes(UserRoleType.communitysupport));
   }, [whoamiData]);
 
   const hasRole = useMemo(() => (role: UserRoleType) => roles.includes(role), [roles]);
@@ -50,6 +52,7 @@ export const RoleProvider = ({children}: PropsWithChildren) => {
         hasPerformerSelfEditor,
         hasAccountManager,
         hasHuntManager,
+        hasCommunitySupport,
         hasRole,
         refetch,
       }}>

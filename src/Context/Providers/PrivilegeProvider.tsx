@@ -17,7 +17,7 @@ export const PrivilegeProvider = ({children}: PropsWithChildren) => {
   // Refreshed from whoami, so a promotion or demotion shows up without logging in again.
   const accessLevel = (isLoggedIn && currentAccount?.accessLevel) || UserAccessLevel.unverified;
   // Maybe these should come from SwiftarrClientConfig some day?
-  const privilegedUsernames = ['admin', 'twitarrteam', 'tho', 'moderator'];
+  const privilegedUsernames = ['admin', 'twitarrteam', 'tho', 'moderator', 'communitysupport'];
 
   useEffect(() => {
     clearLevels();

@@ -1,5 +1,6 @@
 import React, {PropsWithChildren} from 'react';
 
+import {CommunitySupportFilterProvider} from '#src/Context/Providers/CommunitySupportFilterProvider';
 import {ForumFilterProvider} from '#src/Context/Providers/ForumFilterProvider';
 import {LfgFilterProvider} from '#src/Context/Providers/LfgFilterProvider';
 import {QuartermasterFilterProvider} from '#src/Context/Providers/QuartermasterFilterProvider';
@@ -17,7 +18,9 @@ export const FilterProvider = ({children}: PropsWithChildren) => {
       <ScheduleFilterProvider>
         <ForumFilterProvider>
           <SeamailFilterProvider>
-            <QuartermasterFilterProvider>{children}</QuartermasterFilterProvider>
+            <QuartermasterFilterProvider>
+              <CommunitySupportFilterProvider>{children}</CommunitySupportFilterProvider>
+            </QuartermasterFilterProvider>
           </SeamailFilterProvider>
         </ForumFilterProvider>
       </ScheduleFilterProvider>

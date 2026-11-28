@@ -7,6 +7,7 @@ import {EmojiPickerHelpTopicView} from '#src/Components/Views/Help/Common/EmojiP
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
 import {InsertButtonHelpTopicView} from '#src/Components/Views/Help/Common/InsertButtonHelpTopicView';
 import {ModerateButtonHelpTopicView} from '#src/Components/Views/Help/Common/ModerateButtonHelpTopicView';
+import {PostAsCommunitySupportHelpTopicView} from '#src/Components/Views/Help/Common/PostAsCommunitySupportHelpTopicView';
 import {PostAsModeratorHelpTopicView} from '#src/Components/Views/Help/Common/PostAsModeratorHelpTopicView';
 import {PostAsTwitarrTeamHelpTopicView} from '#src/Components/Views/Help/Common/PostAsTwitarrTeamHelpTopicView';
 import {ReloadButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReloadButtonHelpTopicView';
@@ -84,6 +85,7 @@ export const ForumThreadHelpScreen = () => {
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Privileged Actions'}>
           <PostAsTwitarrTeamHelpTopicView />
+          <PostAsCommunitySupportHelpTopicView />
           <PostAsModeratorHelpTopicView />
           <ModerateButtonHelpTopicView />
           <HelpTopicView title={'Pin Thread to Category'} icon={AppIcons.pin}>

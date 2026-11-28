@@ -1,3 +1,4 @@
+import {CommunitySupportReportIntent, CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {FezType} from '#src/Enums/FezType';
 import {FezVisibility} from '#src/Enums/FezVisibility';
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
@@ -86,12 +87,14 @@ export interface SeamailFormValues {
   title: string;
   createdByTwitarrTeam: boolean;
   createdByModerator: boolean;
+  createdByCommunitySupport: boolean;
 }
 
 export interface ForumThreadValues {
   title: string;
   postAsModerator?: boolean;
   postAsTwitarrTeam?: boolean;
+  postAsCommunitySupport?: boolean;
 }
 
 export interface CruiseSettingsFormValues {
@@ -201,4 +204,32 @@ export interface QuartermasterFormValues {
   hideOwnerName: boolean;
   /** `{filename}` keeps an existing photo, `{image}` is a new one, `{}` is none. */
   image: ImageUploadData;
+}
+
+export interface CommunitySupportReportFormValues {
+  memberName: string;
+  reporterName: string;
+  /** The reporter's account, when picked from the user search. Wins over `reporterHandleText`. */
+  reporterUser?: UserHeader;
+  /** Free-text handle for a reporter whose account wasn't picked. */
+  reporterHandleText: string;
+  reporterCabin: string;
+  /** The person the report is about, when picked from the user search. Wins over `subjectName`. */
+  subjectUser?: UserHeader;
+  /** Free-text name for a subject whose account wasn't picked. */
+  subjectName: string;
+  reporterExperienced: boolean;
+  reporterWitnessed: boolean;
+  intent: CommunitySupportReportIntent;
+  mayContact: boolean;
+  experienceTime: string;
+  experienceLocation: string;
+  experienceDescription: string;
+  preferredOutcome: string;
+  livedExperiences: string;
+}
+
+export interface CommunitySupportStatusFormValues {
+  status: CommunitySupportReportStatus;
+  note: string;
 }

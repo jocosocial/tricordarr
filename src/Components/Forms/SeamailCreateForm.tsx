@@ -33,7 +33,7 @@ interface InnerSeamailCreateFormProps {
 const InnerSeamailCreateForm = ({onValidationChange, showPostAsOptions = true}: InnerSeamailCreateFormProps) => {
   const {values, setFieldValue, isValid, dirty} = useFormikContext<SeamailFormValues>();
 
-  useElevationFieldSync('createdByModerator', 'createdByTwitarrTeam');
+  useElevationFieldSync('createdByModerator', 'createdByTwitarrTeam', 'createdByCommunitySupport');
 
   useEffect(() => {
     // Only consider the form valid if it's both valid AND has been touched

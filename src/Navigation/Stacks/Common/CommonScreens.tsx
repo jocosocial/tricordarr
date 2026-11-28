@@ -35,6 +35,13 @@ import {AnnouncementHelpScreen} from '#src/Screens/Admin/AnnouncementHelpScreen'
 import {EventFeedbackHelpScreen} from '#src/Screens/Admin/EventFeedbackHelpScreen';
 import {RegistrationCodeHelpScreen} from '#src/Screens/Admin/RegistrationCodeHelpScreen';
 import {BoardgameHelpScreen} from '#src/Screens/Boardgames/BoardgameHelpScreen';
+import {CommunitySupportActionLogScreen} from '#src/Screens/CommunitySupport/CommunitySupportActionLogScreen';
+import {CommunitySupportHelpScreen} from '#src/Screens/CommunitySupport/CommunitySupportHelpScreen';
+import {CommunitySupportHomeScreen} from '#src/Screens/CommunitySupport/CommunitySupportHomeScreen';
+import {CommunitySupportReportCreateScreen} from '#src/Screens/CommunitySupport/CommunitySupportReportCreateScreen';
+import {CommunitySupportReportScreen} from '#src/Screens/CommunitySupport/CommunitySupportReportScreen';
+import {CommunitySupportReportsScreen} from '#src/Screens/CommunitySupport/CommunitySupportReportsScreen';
+import {CommunitySupportReportStatusScreen} from '#src/Screens/CommunitySupport/CommunitySupportReportStatusScreen';
 import {DisabledHelpScreen} from '#src/Screens/Disabled/DisabledHelpScreen';
 import {PreRegistrationHelpScreen} from '#src/Screens/Disabled/PreRegistrationHelpScreen';
 import {EventAddPerformerScreen} from '#src/Screens/Event/EventAddPerformerScreen';
@@ -273,6 +280,41 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         name={CommonStackComponents.reportHelpScreen}
         component={ReportHelpScreen}
         options={{title: 'Report Help'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.communitySupportHomeScreen}
+        component={CommunitySupportHomeScreen}
+        options={{title: 'Community Support'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.communitySupportReportsScreen}
+        component={CommunitySupportReportsScreen}
+        options={{title: 'Reports'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.communitySupportReportScreen}
+        component={CommunitySupportReportScreen}
+        options={{title: 'Report'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.communitySupportReportCreateScreen}
+        component={CommunitySupportReportCreateScreen}
+        options={{title: 'New Report'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.communitySupportReportStatusScreen}
+        component={CommunitySupportReportStatusScreen}
+        options={{title: 'Change Status'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.communitySupportActionLogScreen}
+        component={CommunitySupportActionLogScreen}
+        options={{title: 'Community Support Log'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.communitySupportHelpScreen}
+        component={CommunitySupportHelpScreen}
+        options={{title: 'Community Support Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.moderatorHomeScreen}

@@ -120,6 +120,8 @@ export enum AppIcons {
   quartermaster = 'package-variant',
   quartermasterHave = 'hand-heart-outline',
   quartermasterNeed = 'hand-extended-outline',
+  communitySupport = 'lifebuoy',
+  communitySupportReport = 'clipboard-text-outline',
   show = 'eye',
   hide = 'eye-off',
   passed = 'check-circle-outline',

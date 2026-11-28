@@ -165,6 +165,16 @@ object NotificationEventTable {
         ongoing = false,
         messaging = false,
       ),
+      "communitySupportForumMention" to EventSpec(
+        type = "communitySupportForumMention",
+        channel = "forums",
+        title = "CommunitySupport Forum Mention",
+        url = "/forum/containingpost/{contentID}",
+        markAsReadUrl = null,
+        autoCancel = true,
+        ongoing = false,
+        messaging = false,
+      ),
       "incomingPhoneCall" to EventSpec(
         type = "incomingPhoneCall",
         channel = "krakentalkcalls",

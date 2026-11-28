@@ -72,6 +72,7 @@ const ForumThreadCreateScreenInner = ({route, navigation}: Props) => {
     // Forum doesn't take these params and keys off of the first post.
     postFormRef.current.setFieldValue('postAsModerator', values.postAsModerator);
     postFormRef.current.setFieldValue('postAsTwitarrTeam', values.postAsTwitarrTeam);
+    postFormRef.current.setFieldValue('postAsCommunitySupport', values.postAsCommunitySupport);
     postFormRef.current.values.text = replaceTriggerValues(postFormRef.current.values.text, ({name}) => `@${name}`);
     const forumData: ForumCreateData = {
       title: values.title,

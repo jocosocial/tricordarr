@@ -35,7 +35,9 @@ const totalNewCount = (data?: UserNotificationData) => {
     valueOrZero(data.moderatorData?.newModeratorSeamailMessageCount) +
     valueOrZero(data.moderatorData?.newTTSeamailMessageCount) +
     valueOrZero(data.moderatorData?.newModeratorForumMentionCount) +
-    valueOrZero(data.moderatorData?.newTTForumMentionCount)
+    valueOrZero(data.moderatorData?.newTTForumMentionCount) +
+    valueOrZero(data.communitySupportData?.newSeamailMessageCount) +
+    valueOrZero(data.communitySupportData?.newForumMentionCount)
   );
 };
 

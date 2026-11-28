@@ -5,12 +5,14 @@ import {Item} from 'react-navigation-header-buttons';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {FavoriteMenuItem} from '#src/Components/Menus/Items/FavoriteMenuItem';
 import {MuteMenuItem} from '#src/Components/Menus/Items/MuteMenuItem';
+import {PostAsCommunitySupportMenuItem} from '#src/Components/Menus/Items/PostAsCommunitySupportMenuItem';
 import {PostAsModeratorMenuItem} from '#src/Components/Menus/Items/PostAsModeratorMenuItem';
 import {PostAsTwitarrTeamMenuItem} from '#src/Components/Menus/Items/PostAsTwitarrTeamMenuItem';
 import {ReloadMenuItem} from '#src/Components/Menus/Items/ReloadMenuItem';
 import {PrivilegedMenuGroup} from '#src/Components/Menus/PrivilegedMenuGroup';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useMenu} from '#src/Hooks/useMenu';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
@@ -28,6 +30,7 @@ export const FezChatScreenActionsMenu = ({fezID, onRefresh}: FezChatActionsMenuP
   const {isChatEditable, isParticipant, isMuted, isFavorite} = useFezData({fezID: fezID});
   const navigation = useCommonStack();
   const {hasModerator, hasTwitarrTeam} = usePrivilege();
+  const canAccessCommunitySupport = useCommunitySupportAccess();
   const muteMutation = useFezMuteMutation();
   const favoriteMutation = useFezFavoriteMutation();
   const commonNavigation = useCommonStack();
@@ -112,6 +115,7 @@ export const FezChatScreenActionsMenu = ({fezID, onRefresh}: FezChatActionsMenuP
       <PrivilegedMenuGroup>
         {(hasModerator || hasTwitarrTeam) && <PostAsModeratorMenuItem closeMenu={closeMenu} />}
         {(hasModerator || hasTwitarrTeam) && <PostAsTwitarrTeamMenuItem closeMenu={closeMenu} />}
+        {canAccessCommunitySupport && <PostAsCommunitySupportMenuItem closeMenu={closeMenu} />}
         {hasModerator && (
           <Menu.Item
             leadingIcon={AppIcons.moderator}

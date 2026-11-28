@@ -27,6 +27,9 @@ export enum NotificationTypeData {
   /** A new or edited forum post that now @mentions @moderator. */
   moderatorForumMention = 'moderatorForumMention',
 
+  /** A new or edited forum post that now @mentions @CommunitySupport. */
+  communitySupportForumMention = 'communitySupportForumMention',
+
   /** Someone is trying to call this user via KrakenTalk.' */
   incomingPhoneCall = 'incomingPhoneCall',
 
@@ -161,6 +164,12 @@ export namespace NotificationTypeData {
     [NotificationTypeData.moderatorForumMention]: {
       title: 'Moderator Forum Mention',
       doc: 'A new or edited forum post that now @mentions @moderator.',
+      channel: 'forums',
+      url: '/forum/containingpost/{contentID}',
+    },
+    [NotificationTypeData.communitySupportForumMention]: {
+      title: 'CommunitySupport Forum Mention',
+      doc: 'A new or edited forum post that now @mentions @CommunitySupport.',
       channel: 'forums',
       url: '/forum/containingpost/{contentID}',
     },

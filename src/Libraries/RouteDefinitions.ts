@@ -105,6 +105,13 @@ export const allRoutes: RouteDefinition[] = [
   {screen: CommonStackComponents.forumThreadPostScreen, path: 'forum/containingpost/:postID'},
   {screen: CommonStackComponents.forumThreadScreen, path: 'forum/:forumID'},
 
+  // ==================== Community Support Routes ====================
+  {screen: CommonStackComponents.communitySupportReportCreateScreen, path: 'communitysupport/newreport'},
+  {screen: CommonStackComponents.communitySupportReportsScreen, path: 'communitysupport/reports'},
+  {screen: CommonStackComponents.communitySupportReportScreen, path: 'communitysupport/report/:reportID'},
+  {screen: CommonStackComponents.communitySupportActionLogScreen, path: 'communitysupport/log'},
+  {screen: CommonStackComponents.communitySupportHomeScreen, path: 'communitysupport'},
+
   // ==================== Moderator Routes ====================
   {screen: CommonStackComponents.moderateMicroKaraokeSongScreen, path: 'moderate/microkaraoke/song/:id'},
   {screen: CommonStackComponents.moderateMicroKaraokeSongsScreen, path: 'moderate/microkaraoke'},
@@ -154,6 +161,12 @@ export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
     CommonStackComponents.performerSelfScreen,
     // Quartermastarr routes
     CommonStackComponents.quartermasterItemScreen,
+    // Community Support routes
+    CommonStackComponents.communitySupportHomeScreen,
+    CommonStackComponents.communitySupportReportsScreen,
+    CommonStackComponents.communitySupportReportScreen,
+    CommonStackComponents.communitySupportReportCreateScreen,
+    CommonStackComponents.communitySupportActionLogScreen,
     // Hunt routes
     CommonStackComponents.huntScreen,
     CommonStackComponents.huntPuzzleScreen,

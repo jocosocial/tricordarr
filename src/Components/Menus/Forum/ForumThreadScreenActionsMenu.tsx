@@ -7,6 +7,7 @@ import {ForumThreadPinItem} from '#src/Components/Menus/Forum/Items/ForumThreadP
 import {FavoriteMenuItem} from '#src/Components/Menus/Items/FavoriteMenuItem';
 import {ModerateMenuItem} from '#src/Components/Menus/Items/ModerateMenuItem';
 import {MuteMenuItem} from '#src/Components/Menus/Items/MuteMenuItem';
+import {PostAsCommunitySupportMenuItem} from '#src/Components/Menus/Items/PostAsCommunitySupportMenuItem';
 import {PostAsModeratorMenuItem} from '#src/Components/Menus/Items/PostAsModeratorMenuItem';
 import {PostAsTwitarrTeamMenuItem} from '#src/Components/Menus/Items/PostAsTwitarrTeamMenuItem';
 import {ReloadMenuItem} from '#src/Components/Menus/Items/ReloadMenuItem';
@@ -18,6 +19,7 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
+import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {useMenu} from '#src/Hooks/useMenu';
 import {getShareLink, ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -33,6 +35,7 @@ interface ForumThreadActionsMenuProps {
 export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThreadActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const {hasModerator, hasTwitarrTeam} = usePrivilege();
+  const canAccessCommunitySupport = useCommunitySupportAccess();
   const {data: profilePublicData} = useUserProfileQuery();
   const {currentUserID} = useSession();
   const {serverUrl} = useSwiftarrQueryClient();
@@ -161,6 +164,7 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
       )}
       <PrivilegedMenuGroup>
         {hasTwitarrTeam && <PostAsTwitarrTeamMenuItem closeMenu={closeMenu} />}
+        {canAccessCommunitySupport && <PostAsCommunitySupportMenuItem closeMenu={closeMenu} />}
         {hasModerator && <PostAsModeratorMenuItem closeMenu={closeMenu} />}
         {hasModerator && <ModerateMenuItem closeMenu={closeMenu} resourceID={forumData.forumID} resource={'forum'} />}
         {hasModerator && (

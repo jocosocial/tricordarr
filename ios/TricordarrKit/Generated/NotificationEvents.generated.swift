@@ -29,6 +29,9 @@ enum NotificationTypeData: Codable {
 	/// A new or edited forum post that now @mentions @moderator.
 	case moderatorForumMention
 
+	/// A new or edited forum post that now @mentions @CommunitySupport.
+	case communitySupportForumMention
+
 	/// Someone is trying to call this user via KrakenTalk.'
 	case incomingPhoneCall
 
@@ -170,6 +173,16 @@ extension NotificationTypeData {
 				ongoing: false,
 				messaging: false
 			)
+		case .communitySupportForumMention:
+			return NotificationEventSpec(
+				title: "CommunitySupport Forum Mention",
+				url: "/forum/containingpost/{contentID}",
+				markAsReadUrl: nil,
+				channel: "forums",
+				autoCancel: true,
+				ongoing: false,
+				messaging: false
+			)
 		case .incomingPhoneCall:
 			return NotificationEventSpec(
 				title: "Incoming Call",
@@ -301,6 +314,7 @@ extension NotificationTypeData {
 		case .forumMention: return "forumMention"
 		case .twitarrTeamForumMention: return "twitarrTeamForumMention"
 		case .moderatorForumMention: return "moderatorForumMention"
+		case .communitySupportForumMention: return "communitySupportForumMention"
 		case .incomingPhoneCall: return "incomingPhoneCall"
 		case .phoneCallEnded: return "phoneCallEnded"
 		case .followedEventStarting: return "followedEventStarting"
@@ -329,6 +343,7 @@ extension NotificationTypeData {
 		case "forumMention": self = .forumMention
 		case "twitarrTeamForumMention": self = .twitarrTeamForumMention
 		case "moderatorForumMention": self = .moderatorForumMention
+		case "communitySupportForumMention": self = .communitySupportForumMention
 		case "incomingPhoneCall": self = .incomingPhoneCall
 		case "phoneCallEnded": self = .phoneCallEnded
 		case "followedEventStarting": self = .followedEventStarting
