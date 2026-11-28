@@ -1,4 +1,4 @@
-import FastImage, {ImageStyle as FastImageStyle, OnErrorEvent, OnProgressEvent} from '@d11/react-native-fast-image';
+import FastImage, {ImageStyle as FastImageStyle, OnErrorEvent} from '@d11/react-native-fast-image';
 import {type Source as FastImageSource} from '@d11/react-native-fast-image';
 import React from 'react';
 import {useCallback, useMemo, useState} from 'react';
@@ -207,14 +207,6 @@ export const APIImage = ({
   );
 
   /**
-   * Callback that fires when the image is loading. At least theoretically. When
-   * testing in low network conditions nothing happened. EDGE might have been too low.
-   */
-  const onProgress = useCallback((event: OnProgressEvent) => {
-    logger.debug('onProgress', event.nativeEvent.loaded, event.nativeEvent.total);
-  }, []);
-
-  /**
    * Preloads the full size image.
    */
   const requestFullPreload = useCallback(() => {
@@ -394,7 +386,6 @@ export const APIImage = ({
               source={imageSource}
               onLoad={onLoad}
               onError={onError}
-              onProgress={onProgress}
             />
           )}
           {mode === 'image' && (
@@ -404,7 +395,6 @@ export const APIImage = ({
               source={imageSource}
               onLoad={onLoad}
               onError={onError}
-              onProgress={onProgress}
             />
           )}
           {mode === 'avatar' && (
@@ -417,22 +407,10 @@ export const APIImage = ({
             />
           )}
           {mode === 'framedimage' && (
-            <AppFramedImage
-              image={imageSource}
-              onLoad={onLoad}
-              onError={onError}
-              onProgress={onProgress}
-              onImageSize={onImageSize}
-            />
+            <AppFramedImage image={imageSource} onLoad={onLoad} onError={onError} onImageSize={onImageSize} />
           )}
           {mode === 'scaledimage' && imageSource && (
-            <AppScaledImage
-              image={imageSource}
-              style={style as FastImageStyle}
-              onLoad={onLoad}
-              onError={onError}
-              onProgress={onProgress}
-            />
+            <AppScaledImage image={imageSource} style={style as FastImageStyle} onLoad={onLoad} onError={onError} />
           )}
           {showLoadingOverlay && (
             <View style={styles.imageLoadingOverlay} pointerEvents={'none'}>
