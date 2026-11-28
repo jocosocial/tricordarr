@@ -18,7 +18,7 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {createLogger, getLogEntries} from '#src/Libraries/Logger';
 import {LogEntry} from '#src/Libraries/Logger/types';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';

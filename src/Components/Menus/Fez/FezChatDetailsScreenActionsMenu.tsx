@@ -7,7 +7,7 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {createLogger} from '#src/Libraries/Logger';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';

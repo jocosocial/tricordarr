@@ -7,7 +7,7 @@ import {ContentText} from '#src/Components/Text/ContentText';
 import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {getTimeZoneLabel} from '#src/Libraries/DateTime';
 import {AnnouncementData} from '#src/Structs/ControllerStructs';
 

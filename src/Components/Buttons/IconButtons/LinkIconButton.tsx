@@ -3,7 +3,7 @@ import {Linking} from 'react-native';
 import {IconButton} from 'react-native-paper';
 import {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
 
 interface LinkIconButtonProps {
   icon: IconSource;

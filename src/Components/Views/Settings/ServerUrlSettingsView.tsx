@@ -9,7 +9,7 @@ import {useErrorHandler} from '#src/Context/Contexts/ErrorHandlerContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {useServerHealthStatus} from '#src/Hooks/useServerHealthStatus';
+import {useServerHealthStatus} from '#src/Hooks/Server/useServerHealthStatus';
 import {createLogger} from '#src/Libraries/Logger';
 import {ServerChoices} from '#src/Libraries/Network/ServerChoices';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';

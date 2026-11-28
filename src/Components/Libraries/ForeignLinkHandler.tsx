@@ -6,7 +6,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {useAccountSwitcher} from '#src/Hooks/useAccountSwitcher';
+import {useAccountSwitcher} from '#src/Hooks/Account/useAccountSwitcher';
 import {createLogger} from '#src/Libraries/Logger';
 import {clearAccountLink, stashServerLink} from '#src/Libraries/Notifications/AccountLink';
 import {appUrl, extractPathFromWebUrl, findLinkCandidates, isForeignAppLink} from '#src/Libraries/UrlParser';

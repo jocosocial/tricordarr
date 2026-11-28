@@ -3,7 +3,7 @@ import {useCallback} from 'react';
 import {useDeviceConfig} from '#src/Context/Contexts/DeviceConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
-import {useTwitarrWebview} from '#src/Hooks/useTwitarrWebview';
+import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
 import {createLogger} from '#src/Libraries/Logger';
 import {startPushProvider} from '#src/Libraries/Notifications/Push';
 import {TokenStringData} from '#src/Structs/ControllerStructs';

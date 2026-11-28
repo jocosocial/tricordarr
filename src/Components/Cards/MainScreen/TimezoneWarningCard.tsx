@@ -5,7 +5,7 @@ import {Card, IconButton, Text} from 'react-native-paper';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useDismissTimezoneWarning} from '#src/Hooks/useDismissTimezoneWarning';
+import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 export const TimezoneWarningCard = () => {

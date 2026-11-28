@@ -7,7 +7,7 @@ import {ModerationReportsList} from '#src/Components/Lists/Moderation/Moderation
 import {AppView} from '#src/Components/Views/AppView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useModeration} from '#src/Context/Contexts/ModerationContext';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {isClosedReportsParam} from '#src/Libraries/Moderation/ModerationStateContext';
 import {
   CommonStackComponents,

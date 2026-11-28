@@ -6,8 +6,8 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {ModerationLogList} from '#src/Components/Lists/Moderation/ModerationLogList';
 import {AppView} from '#src/Components/Views/AppView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
-import {usePagination} from '#src/Hooks/usePagination';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {usePagination} from '#src/Hooks/List/usePagination';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {
   CommonStackComponents,
   CommonStackParamList,

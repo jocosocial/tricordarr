@@ -7,8 +7,8 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
-import {useMenu} from '#src/Hooks/useMenu';
-import {useMenuBottomInset} from '#src/Hooks/useMenuBottomInset';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {FezData} from '#src/Structs/ControllerStructs';
 

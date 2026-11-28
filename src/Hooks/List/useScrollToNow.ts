@@ -3,7 +3,7 @@ import {useCallback, useEffect, useState} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import useDateTime, {calcCruiseDayTime} from '#src/Libraries/DateTime';
 import {getScheduleScrollIndex} from '#src/Libraries/Schedule';
 import {EventData, FezData} from '#src/Structs/ControllerStructs';

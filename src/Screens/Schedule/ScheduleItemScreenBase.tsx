@@ -28,7 +28,7 @@ import {FezType} from '#src/Enums/FezType';
 import {FezVisibility} from '#src/Enums/FezVisibility';
 import {AppIcons} from '#src/Enums/Icons';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {calcCruiseDayTime, getDurationString} from '#src/Libraries/DateTime';
 import {openFezChatScreen} from '#src/Libraries/Navigation';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';

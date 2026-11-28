@@ -12,8 +12,8 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {useQuartermasterCacheReducer} from '#src/Hooks/Quartermaster/useQuartermasterCacheReducer';
-import {useScrollToTopIntent} from '#src/Hooks/useScrollToTopIntent';
 import {createLogger} from '#src/Libraries/Logger';
 import {
   getEmptyQuartermasterFormValues,

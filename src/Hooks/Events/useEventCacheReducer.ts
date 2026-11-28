@@ -4,7 +4,7 @@ import {useCallback} from 'react';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {calcCruiseDayTime} from '#src/Libraries/DateTime';
 import {photographerListMembership, withUserPhotographing} from '#src/Libraries/Events/PhotographerCacheReduction';
 import {EventData, PerformerData, PerformerHeaderData, UserHeader} from '#src/Structs/ControllerStructs';

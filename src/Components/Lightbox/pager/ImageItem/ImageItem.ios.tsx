@@ -27,7 +27,7 @@ import {
   type ImageSource,
   type LightboxTransforms,
 } from '#src/Components/Lightbox/types';
-import {useNonReactiveCallback} from '#src/Hooks/useNonReactiveCallback';
+import {useNonReactiveCallback} from '#src/Hooks/Util/useNonReactiveCallback';
 
 const MAX_ORIGINAL_IMAGE_ZOOM = 2;
 const MIN_SCREEN_ZOOM = 2;

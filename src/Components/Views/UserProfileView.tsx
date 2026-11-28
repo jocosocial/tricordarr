@@ -8,7 +8,7 @@ import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {UserProfileAvatar} from '#src/Components/Views/UserProfileAvatar';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {SetRefreshing} from '#src/Hooks/useRefresh';
+import {SetRefreshing} from '#src/Hooks/List/useRefresh';
 import {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserProfileViewProps {

@@ -12,7 +12,7 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useCanAddAccount} from '#src/Hooks/useCanAddAccount';
+import {useCanAddAccount} from '#src/Hooks/Account/useCanAddAccount';
 import {MAX_ACCOUNTS_MESSAGE} from '#src/Libraries/Account';
 import {navigateToAddAccount} from '#src/Libraries/Navigation';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';

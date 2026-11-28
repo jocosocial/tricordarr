@@ -2,7 +2,7 @@
 
 ## RefreshControl
 
-- ALWAYS use `useRefresh` (`src/Hooks/useRefresh.ts`)
+- ALWAYS use `useRefresh` (`src/Hooks/List/useRefresh.ts`)
 - NEVER use React Query `isFetching` with RefreshControl
 - ALWAYS use `AppRefreshControl`
 - `isFetching*` flags are NOT for RefreshControl
@@ -24,6 +24,11 @@
 - Screens: `src/Screens`
 - Queries: `src/Queries`
 - Hooks: `src/Hooks`
+  - Hooks live in a domain/purpose subdirectory, never loose at the top level. Generic: `Util` (ref/callback/state
+    helpers), `List` (pagination, refresh, scroll, FlashList), `Menu`, `UI`, `Image`, `Time`, `Server`, `Account`,
+    `Onboarding`. Entity domains: `Admin`, `ChatList`, `Elevation`, `Events`, `Fez`, `Forum`, `Hunt`, `Keyboard`,
+    `Moderation`, `Performer`, `Photostream`, `Quartermaster`, `User`. Put a new hook in the closest existing folder
+    (import as `#src/Hooks/<Folder>/useX`); add a folder only when no existing one fits
 - Context: `src/Context`
 
 ## Debugging

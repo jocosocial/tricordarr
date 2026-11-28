@@ -18,7 +18,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {useHighlightAnimation} from '#src/Hooks/useHighlightAnimation';
+import {useHighlightAnimation} from '#src/Hooks/UI/useHighlightAnimation';
 import {PushNotificationConfig} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
 import {contentNotificationCategories, contentNotificationSections} from '#src/Libraries/Notifications/Content';

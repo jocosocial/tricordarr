@@ -5,7 +5,7 @@ import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerT
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {EventData, FezData} from '#src/Structs/ControllerStructs';
 import {DayPlannerItem} from '#src/Types/DayPlanner';
 

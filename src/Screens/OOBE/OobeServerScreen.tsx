@@ -16,7 +16,7 @@ import {useErrorHandler} from '#src/Context/Contexts/ErrorHandlerContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {OobeLocation} from '#src/Enums/OobeLocation';
-import {useExplicitServerHealthStatus} from '#src/Hooks/useServerHealthStatus';
+import {useExplicitServerHealthStatus} from '#src/Hooks/Server/useServerHealthStatus';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 

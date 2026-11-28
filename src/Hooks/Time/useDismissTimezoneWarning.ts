@@ -2,7 +2,7 @@ import moment from 'moment-timezone';
 import {useCallback} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {alertDismissTimezoneWarning} from '#src/Libraries/Alerts/SettingsAlerts';
 
 /**

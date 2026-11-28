@@ -4,7 +4,7 @@ import {useFormikContext} from 'formik';
 
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {assertBase64WithinSizeLimit} from '#src/Libraries/ImageSize';
 import {createLogger} from '#src/Libraries/Logger';
 import {ImageUploadData, PostContentData} from '#src/Structs/ControllerStructs';

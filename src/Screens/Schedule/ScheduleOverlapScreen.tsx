@@ -25,9 +25,9 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {ScheduleOverlapViewMode} from '#src/Enums/ScheduleOverlapViewMode';
-import {useMenu} from '#src/Hooks/useMenu';
-import {useRefresh} from '#src/Hooks/useRefresh';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {calcCruiseDayTime, eventsOverlap} from '#src/Libraries/DateTime';
 import {
   CommonStackComponents,

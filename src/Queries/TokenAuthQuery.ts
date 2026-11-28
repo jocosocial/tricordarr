@@ -13,7 +13,7 @@ import {AxiosError} from 'axios';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {useMaintenanceGate} from '#src/Hooks/useMaintenanceBlocked';
+import {useMaintenanceGate} from '#src/Hooks/Server/useMaintenanceBlocked';
 import {shouldQueryEnable} from '#src/Libraries/Network/APIClient';
 import {
   getNextPageParam,

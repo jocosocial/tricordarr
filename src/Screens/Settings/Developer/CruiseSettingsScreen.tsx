@@ -16,7 +16,7 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {useDisablePreRegistration} from '#src/Hooks/useDisablePreRegistration';
+import {useDisablePreRegistration} from '#src/Hooks/Onboarding/useDisablePreRegistration';
 import {createLogger} from '#src/Libraries/Logger';
 import {CruiseSettingsFormValues} from '#src/Types/FormValues';
 

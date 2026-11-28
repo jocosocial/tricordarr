@@ -3,7 +3,7 @@ import {RefreshControlProps} from 'react-native';
 
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {ModerationLogListItem} from '#src/Components/Lists/Items/Moderation/ModerationLogListItem';
-import {useAppFlashList} from '#src/Hooks/useAppFlashList';
+import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
 import {ModeratorActionLogData} from '#src/Structs/ControllerStructs';
 
 interface ModerationLogListProps {

@@ -8,7 +8,7 @@ import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrQueryClientContext} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {useServerUrl} from '#src/Hooks/useServerUrl';
+import {useServerUrl} from '#src/Hooks/Server/useServerUrl';
 import {createLogger} from '#src/Libraries/Logger';
 import {navigateToLogin} from '#src/Libraries/Navigation';
 import {BadResponseFormatError, createQueryClient, createSessionPersister} from '#src/Libraries/Network/APIClient';
