@@ -50,7 +50,7 @@ import {
   type Transform,
 } from '#src/Components/Lightbox/types';
 import {ImageViewerSnackbar} from '#src/Components/Snackbars/ImageViewerSnackbar';
-import {useLatestRef} from '#src/Hooks/useLatestRef';
+import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
 import {isIOS} from '#src/Libraries/Platform/Detection';
 import {StringOrError} from '#src/Types';
 

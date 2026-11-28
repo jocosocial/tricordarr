@@ -4,7 +4,7 @@ import {RefreshControlProps} from 'react-native';
 
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {BoardgameListItem} from '#src/Components/Lists/Items/Boardgames/BoardgameListItem';
-import {useAppFlashList} from '#src/Hooks/useAppFlashList';
+import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
 import {BoardgameData} from '#src/Structs/ControllerStructs';
 
 interface BoardgameFlatListProps {

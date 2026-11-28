@@ -7,7 +7,7 @@ import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {FezType} from '#src/Enums/FezType';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {
   filterItemsFromPages,
   findInPages,

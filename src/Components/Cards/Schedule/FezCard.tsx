@@ -15,7 +15,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {isUserInFez} from '#src/Libraries/FezMembership';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';

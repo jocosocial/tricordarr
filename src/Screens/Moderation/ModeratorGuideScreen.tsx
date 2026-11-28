@@ -11,7 +11,7 @@ import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleV
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {appUrl} from '#src/Libraries/UrlParser';
 import {
   CommonStackComponents,

@@ -15,7 +15,7 @@ import {Menu, MenuProps} from 'react-native-paper';
 import {MenuContextBridge, useMenuContextBridge} from '#src/Components/Menus/MenuContextBridge';
 import {MenuScrollIndicator} from '#src/Components/Views/MenuScrollIndicator';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useMenuBottomInset} from '#src/Hooks/useMenuBottomInset';
+import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 
 /**
  * Extended MenuProps that includes onScroll (added via patch to react-native-paper)

@@ -4,7 +4,7 @@ import {List} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {toSecureString} from '#src/Libraries/StringUtils';
 
 type ListItemDescription = React.ComponentProps<typeof List.Item>['description'];

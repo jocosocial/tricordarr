@@ -18,7 +18,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useDismissTimezoneWarning} from '#src/Hooks/useDismissTimezoneWarning';
+import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {TimeSettingsFormValues} from '#src/Types/FormValues';
 

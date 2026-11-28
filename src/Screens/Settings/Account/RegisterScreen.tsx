@@ -10,7 +10,7 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {useTwitarrWebview} from '#src/Hooks/useTwitarrWebview';
+import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {OobeStackComponents, OobeStackParamList, useOobeStack} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';

@@ -7,7 +7,7 @@ import {PrivilegedMenuGroup} from '#src/Components/Menus/PrivilegedMenuGroup';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
-import {useMenuBottomInset} from '#src/Hooks/useMenuBottomInset';
+import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {PhotostreamImageData} from '#src/Structs/ControllerStructs';
 

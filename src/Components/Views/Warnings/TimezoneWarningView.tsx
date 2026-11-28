@@ -3,7 +3,7 @@ import {Linking} from 'react-native';
 
 import {BaseWarningView} from '#src/Components/Views/Warnings/BaseWarningView';
 import {useTime} from '#src/Context/Contexts/TimeContext';
-import {useDismissTimezoneWarning} from '#src/Hooks/useDismissTimezoneWarning';
+import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
 import {appSiteUrl} from '#src/Libraries/UrlParser';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 

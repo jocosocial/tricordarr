@@ -23,7 +23,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useScheduleCruiseDay} from '#src/Context/Contexts/ScheduleCruiseDayContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {usePagerSelectedDay} from '#src/Hooks/usePagerSelectedDay';
+import {usePagerSelectedDay} from '#src/Hooks/Time/usePagerSelectedDay';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DayPlannerVariant} from '#src/Types/DayPlanner';
 

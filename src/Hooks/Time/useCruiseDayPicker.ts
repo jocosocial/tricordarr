@@ -2,7 +2,7 @@ import {type FlashListRef} from '@shopify/flash-list';
 import {Dispatch, SetStateAction, useCallback, useLayoutEffect, useRef, useState} from 'react';
 
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
-import {useFollowCruiseDayToday} from '#src/Hooks/useFollowCruiseDayToday';
+import {useFollowCruiseDayToday} from '#src/Hooks/Time/useFollowCruiseDayToday';
 
 const noopFollowToday = (_day: number) => {};
 

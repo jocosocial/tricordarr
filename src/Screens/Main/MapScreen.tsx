@@ -21,7 +21,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useCachedImageSource} from '#src/Hooks/useCachedImageSource';
+import {useCachedImageSource} from '#src/Hooks/Image/useCachedImageSource';
 import {MapTarget, resolveTarget, ShipSearchResult} from '#src/Libraries/ShipIndex';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';

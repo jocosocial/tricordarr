@@ -6,7 +6,7 @@ import {FilterMenuAnchor} from '#src/Components/Menus/FilterMenuAnchor';
 import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
 import {useSeamailFilter} from '#src/Context/Contexts/SeamailFilterContext';
 import {FezChatCategory, FezType} from '#src/Enums/FezType';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 
 export const SeamailFilterMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();

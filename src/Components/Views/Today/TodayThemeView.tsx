@@ -3,7 +3,7 @@ import React from 'react';
 import {DailyThemeCard} from '#src/Components/Cards/MainScreen/DailyThemeCard';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
-import {useDailyTheme} from '#src/Hooks/useDailyTheme';
+import {useDailyTheme} from '#src/Hooks/UI/useDailyTheme';
 
 const TodayThemeViewInner = () => {
   const dailyTheme = useDailyTheme();

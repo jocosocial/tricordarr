@@ -15,7 +15,7 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {alertApplyBulkUser} from '#src/Libraries/Alerts/AdminAlerts';
 import {createLogger} from '#src/Libraries/Logger';
 import {appSiteUrl} from '#src/Libraries/UrlParser';

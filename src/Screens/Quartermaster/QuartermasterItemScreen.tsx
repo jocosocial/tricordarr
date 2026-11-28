@@ -20,8 +20,8 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {AppIcons} from '#src/Enums/Icons';
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useQuartermasterViewer} from '#src/Hooks/Quartermaster/useQuartermasterViewer';
-import {useRefresh} from '#src/Hooks/useRefresh';
 import {
   canInteractWithQuartermasterItem,
   canMessageQuartermasterOwner,

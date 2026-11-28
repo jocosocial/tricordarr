@@ -16,7 +16,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {EventType} from '#src/Enums/EventType';
 import {ScheduleSource, ScheduleSourceKey} from '#src/Enums/ScheduleSource';
 import {ShutternautFilter, ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 
 // Paper's Menu pads the top and bottom of its surface by this much (Menu.tsx shadowMenuContainer).
 const MENU_VERTICAL_PADDING = 8;

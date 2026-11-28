@@ -20,7 +20,7 @@ import {useImage} from '#src/Context/Contexts/ImageContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
-import {useContentImageAttachment} from '#src/Hooks/useContentImageAttachment';
+import {useContentImageAttachment} from '#src/Hooks/Image/useContentImageAttachment';
 import {createLogger} from '#src/Libraries/Logger';
 import {saveImageQueryToLocal} from '#src/Libraries/Storage/ImageStorage';
 import {PostContentData} from '#src/Structs/ControllerStructs';

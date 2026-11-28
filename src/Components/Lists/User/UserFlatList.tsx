@@ -4,7 +4,7 @@ import {RefreshControlProps} from 'react-native';
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {UserFlatListItem} from '#src/Components/Lists/Items/User/UserFlatListItem';
 import {useSelection} from '#src/Context/Contexts/SelectionContext';
-import {useAppFlashList} from '#src/Hooks/useAppFlashList';
+import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
 import {type UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
 import {UserHeader} from '#src/Structs/ControllerStructs';
 

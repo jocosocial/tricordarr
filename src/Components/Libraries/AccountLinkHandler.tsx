@@ -5,7 +5,7 @@ import {Linking} from 'react-native';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {useAccountSwitcher} from '#src/Hooks/useAccountSwitcher';
+import {useAccountSwitcher} from '#src/Hooks/Account/useAccountSwitcher';
 import {createLogger} from '#src/Libraries/Logger';
 import {navigationRef} from '#src/Libraries/NavigationRef';
 import {

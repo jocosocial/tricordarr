@@ -5,7 +5,7 @@ import {Menu} from 'react-native-paper';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {createLogger} from '#src/Libraries/Logger';
 
 const logger = createLogger('OpenInSchedMenuItem.tsx');

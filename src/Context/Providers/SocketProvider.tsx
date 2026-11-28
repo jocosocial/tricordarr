@@ -7,7 +7,7 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SocketContext} from '#src/Context/Contexts/SocketContext';
 import {useWebSocketStorageReducer, WebSocketStorageActions} from '#src/Context/Reducers/Fez/FezSocketReducer';
-import {useLatestRef} from '#src/Hooks/useLatestRef';
+import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
 import {createLogger} from '#src/Libraries/Logger';
 import {buildWebSocket, getToken, OpenFezSocket} from '#src/Libraries/Network/Websockets';
 

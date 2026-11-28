@@ -20,8 +20,8 @@ import {EventFeedbackHostWarningView} from '#src/Components/Views/Warnings/Event
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useAppFlashList} from '#src/Hooks/useAppFlashList';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {getRoomName, matchRoomName} from '#src/Libraries/EventFeedbackRooms';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackEventListQuery} from '#src/Queries/EventFeedback/EventFeedbackQueries';

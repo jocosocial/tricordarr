@@ -49,7 +49,7 @@ jest.mock('#src/Context/Contexts/ConfigContext', () => ({
 jest.mock('#src/Context/Contexts/ElevationContext', () => ({useElevation: () => ({asPrivilegedUser: undefined})}));
 jest.mock('#src/Context/Contexts/StyleContext', () => ({useStyles: () => ({commonStyles: {}})}));
 jest.mock('#src/Enums/Icons', () => ({AppIcons: {}}));
-jest.mock('#src/Hooks/useContentImageAttachment', () => ({
+jest.mock('#src/Hooks/Image/useContentImageAttachment', () => ({
   useContentImageAttachment: () => ({attachPastedFiles: jest.fn()}),
 }));
 jest.mock('#src/Libraries/Logger', () => ({

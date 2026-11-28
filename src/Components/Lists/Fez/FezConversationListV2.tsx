@@ -12,7 +12,7 @@ import {FezPostListItem} from '#src/Components/Lists/Items/Fez/FezPostListItem';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTime} from '#src/Context/Contexts/TimeContext';
-import {useStickyTrue} from '#src/Hooks/useStickyTrue';
+import {useStickyTrue} from '#src/Hooks/Util/useStickyTrue';
 import {FezData, FezPostData} from '#src/Structs/ControllerStructs';
 
 interface FezConversationListV2Props {

@@ -11,8 +11,8 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
-import {useMenu} from '#src/Hooks/useMenu';
 import {ModeratedContentData} from '#src/Libraries/Moderation/ModerationStateContext';
 
 interface ModeratorStateViewProps {

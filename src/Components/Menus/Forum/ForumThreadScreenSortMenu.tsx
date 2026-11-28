@@ -7,7 +7,7 @@ import {MenuAnchor} from '#src/Components/Menus/MenuAnchor';
 import {useForumFilter} from '#src/Context/Contexts/ForumFilterContext';
 import {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 import {AppIcons} from '#src/Enums/Icons';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {CategoryData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadScreenSortMenuProps {

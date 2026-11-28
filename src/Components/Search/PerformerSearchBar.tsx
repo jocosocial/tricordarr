@@ -4,8 +4,8 @@ import React, {useMemo, useRef, useState} from 'react';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {PerformerFlashList} from '#src/Components/Lists/Performer/PerformerFlashList';
 import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
-import {useRefresh} from '#src/Hooks/useRefresh';
-import {useSafePagination} from '#src/Hooks/useSafePagination';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useSafePagination} from '#src/Hooks/List/useSafePagination';
 import {PerformerType, usePerformersQuery} from '#src/Queries/Performer/PerformerQueries';
 import {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 

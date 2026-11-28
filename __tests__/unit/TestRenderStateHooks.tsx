@@ -1,9 +1,9 @@
 import React from 'react';
 import {act, create, ReactTestRenderer} from 'react-test-renderer';
 
-import {useFirstDefined} from '#src/Hooks/useFirstDefined';
-import {useLatestRef} from '#src/Hooks/useLatestRef';
-import {useStickyTrue} from '#src/Hooks/useStickyTrue';
+import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
+import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
+import {useStickyTrue} from '#src/Hooks/Util/useStickyTrue';
 
 /**
  * Renders `useHook(props)` in a host component and records every value it returns, so a test can

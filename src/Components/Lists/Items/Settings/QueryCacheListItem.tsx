@@ -4,7 +4,7 @@ import {StyleSheet} from 'react-native';
 import {List} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
 
 interface QueryCacheListItemProps {
   query: Query;
