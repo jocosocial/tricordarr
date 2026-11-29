@@ -1,3 +1,10 @@
+scripts:
+  setup: |
+    # Copying node_modules took far longer since thats a single-threaded operation.
+    # NPM pulls from its local cache with threads. ~7s vs ~27s on my MBP.
+    npm ci
+    npx pod-install
+
 worktree:
   sharedDirectories:
     - .claude
