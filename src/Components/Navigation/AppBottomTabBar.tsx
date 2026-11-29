@@ -34,12 +34,9 @@ const getFocusedRouteName = (state: NavigationState | PartialState<NavigationSta
  * I suspect the React Navigation people were like "we're done with this crap" and made the Material
  * styling Paper's problem.
  *
- * The inconsistent pill animation is a known bug:
- * https://github.com/callstack/react-native-paper/issues/4767
- * I tried applying the code in https://github.com/callstack/react-native-paper/pull/4820
- * but it had unintended side effects on the styling of the tab buttons. So I am going to
- * leave it for now until it gets merged or sorted out.
- * https://github.com/jocosocial/tricordarr/issues/366
+ * The half-width active indicator (https://github.com/callstack/react-native-paper/issues/4767,
+ * https://github.com/jocosocial/tricordarr/issues/366) is fixed upstream in 5.15.5:
+ * https://github.com/callstack/react-native-paper/pull/5206
  */
 export const AppBottomTabBar = (props: BottomTabBarProps) => {
   const {footerHeight} = useLayout();
