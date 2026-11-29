@@ -19,6 +19,7 @@ import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {NavHeaderTitle} from '#src/Components/Text/NavHeaderTitle';
 import {AppView} from '#src/Components/Views/AppView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
+import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {FezMutedView} from '#src/Components/Views/Static/FezMutedView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {PostAsUserWarningView} from '#src/Components/Views/Warnings/PostAsUserWarningView';
@@ -129,6 +130,7 @@ const FezChatScreenInner = ({route}: Props) => {
     isFetchingPreviousPage,
     isFetching,
     isAwaitingFreshData,
+    error: fezError,
   } = useFezData({fezID: route.params.fezID, initialReadCountHint: route.params.initialReadCount});
   const {refetch: refetchUserNotificationData} = useUserNotificationDataQuery();
   useMarkFezReadEffect(fez, initialReadCount);
@@ -429,6 +431,18 @@ const FezChatScreenInner = ({route}: Props) => {
       }),
     [commonStyles, theme.colors.background],
   );
+
+  // A first load that failed has no chat to show; without this the loading view below spins forever.
+  if (!fez && fezError) {
+    return (
+      <ErrorView
+        message={'Unable to load this chat.'}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        onRetry={onRefresh}
+      />
+    );
+  }
 
   // This is kinda hax for the fezPostData below
   if (!fez || !isChatReady) {
