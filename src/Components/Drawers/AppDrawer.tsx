@@ -2,7 +2,7 @@ import {useBackHandler} from '@react-native-community/hooks';
 import {useNavigation} from '@react-navigation/native';
 import * as React from 'react';
 import {PropsWithChildren, useCallback, useEffect, useMemo} from 'react';
-import {Linking, ScrollView, StyleSheet} from 'react-native';
+import {ScrollView, StyleSheet} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import {Drawer} from 'react-native-drawer-layout';
 import {Badge, Drawer as PaperDrawer} from 'react-native-paper';
@@ -15,11 +15,13 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {appSiteUrl, appUrl} from '#src/Libraries/UrlParser';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 
 export const AppDrawer = ({children}: PropsWithChildren) => {
+  const openUrl = useOpenExternalUrl();
   const {drawerOpen, setDrawerOpen} = useDrawer();
   const {oobeCompleted} = useOobe();
   const {preRegistrationMode} = usePreRegistration();
@@ -124,29 +126,29 @@ export const AppDrawer = ({children}: PropsWithChildren) => {
                   <PaperDrawer.Item
                     label={`Your Profile (${profilePublicData?.header.username})`}
                     icon={AppIcons.profile}
-                    onPress={() => Linking.openURL(appUrl('profile'))}
+                    onPress={() => openUrl(appUrl('profile'))}
                   />
                   <PaperDrawer.Item
                     label={'Directory'}
                     icon={AppIcons.group}
-                    onPress={() => Linking.openURL(appUrl('users'))}
+                    onPress={() => openUrl(appUrl('users'))}
                   />
                   <PaperDrawer.Item
                     label={'Favorite Users'}
                     icon={AppIcons.userFavorite}
-                    onPress={() => Linking.openURL(appUrl('favorites'))}
+                    onPress={() => openUrl(appUrl('favorites'))}
                   />
                 </>
               )}
               <PaperDrawer.Item
                 label={'Performers'}
                 icon={AppIcons.performer}
-                onPress={() => Linking.openURL(appUrl('performers'))}
+                onPress={() => openUrl(appUrl('performers'))}
               />
               <PaperDrawer.Item
                 label={'Quartermastarr'}
                 icon={AppIcons.quartermaster}
-                onPress={() => Linking.openURL(appUrl('quartermaster'))}
+                onPress={() => openUrl(appUrl('quartermaster'))}
               />
             </PaperDrawer.Section>
             <PaperDrawer.Section title={'Entertainment'} showDivider={false}>
@@ -154,104 +156,80 @@ export const AppDrawer = ({children}: PropsWithChildren) => {
                 <PaperDrawer.Item
                   label={'Photo Stream'}
                   icon={AppIcons.photostream}
-                  onPress={() => Linking.openURL(appUrl('photostream'))}
+                  onPress={() => openUrl(appUrl('photostream'))}
                 />
               )}
               {hasVerified && (
                 <PaperDrawer.Item
                   label={'Micro Karaoke'}
                   icon={AppIcons.microKaraoke}
-                  onPress={() => Linking.openURL(appUrl('microkaraoke'))}
+                  onPress={() => openUrl(appUrl('microkaraoke'))}
                 />
               )}
               <PaperDrawer.Item
                 label={'Board Games'}
                 icon={AppIcons.games}
-                onPress={() => Linking.openURL(appUrl('boardgames'))}
+                onPress={() => openUrl(appUrl('boardgames'))}
               />
-              <PaperDrawer.Item
-                label={'Karaoke'}
-                icon={AppIcons.karaoke}
-                onPress={() => Linking.openURL(appUrl('karaoke'))}
-              />
-              <PaperDrawer.Item
-                label={'Lighter'}
-                icon={AppIcons.lighter}
-                onPress={() => Linking.openURL(appUrl('lighter'))}
-              />
+              <PaperDrawer.Item label={'Karaoke'} icon={AppIcons.karaoke} onPress={() => openUrl(appUrl('karaoke'))} />
+              <PaperDrawer.Item label={'Lighter'} icon={AppIcons.lighter} onPress={() => openUrl(appUrl('lighter'))} />
               <PaperDrawer.Item
                 label={'Daily Themes'}
                 icon={AppIcons.dailyTheme}
-                onPress={() => Linking.openURL(appUrl('dailyThemes'))}
+                onPress={() => openUrl(appUrl('dailyThemes'))}
               />
-              <PaperDrawer.Item
-                label={'Puzzle Hunts'}
-                icon={AppIcons.hunts}
-                onPress={() => Linking.openURL(appUrl('hunts'))}
-              />
+              <PaperDrawer.Item label={'Puzzle Hunts'} icon={AppIcons.hunts} onPress={() => openUrl(appUrl('hunts'))} />
             </PaperDrawer.Section>
             <PaperDrawer.Section title={'Documentation'} showDivider={false}>
-              <PaperDrawer.Item label={'Deck Map'} icon={AppIcons.map} onPress={() => Linking.openURL(appUrl('map'))} />
-              <PaperDrawer.Item
-                label={'Time Zones'}
-                icon={AppIcons.time}
-                onPress={() => Linking.openURL(appUrl('time'))}
-              />
-              <PaperDrawer.Item
-                label={'JoCo Cruise FAQ'}
-                icon={AppIcons.faq}
-                onPress={() => Linking.openURL(appUrl('faq'))}
-              />
+              <PaperDrawer.Item label={'Deck Map'} icon={AppIcons.map} onPress={() => openUrl(appUrl('map'))} />
+              <PaperDrawer.Item label={'Time Zones'} icon={AppIcons.time} onPress={() => openUrl(appUrl('time'))} />
+              <PaperDrawer.Item label={'JoCo Cruise FAQ'} icon={AppIcons.faq} onPress={() => openUrl(appUrl('faq'))} />
               <PaperDrawer.Item
                 label={'Code of Conduct'}
                 icon={AppIcons.codeofconduct}
-                onPress={() => Linking.openURL(appUrl('codeOfConduct'))}
+                onPress={() => openUrl(appUrl('codeOfConduct'))}
               />
-              <PaperDrawer.Item
-                label={'Help Manual'}
-                icon={AppIcons.help}
-                onPress={() => Linking.openURL(appUrl('help'))}
-              />
+              <PaperDrawer.Item label={'Help Manual'} icon={AppIcons.help} onPress={() => openUrl(appUrl('help'))} />
             </PaperDrawer.Section>
             <PaperDrawer.Section title={'Special Roles'} showDivider={false}>
               <PaperDrawer.Item
                 label={'Shadow Event Host Form'}
                 icon={AppIcons.feedback}
-                onPress={() => Linking.openURL(appUrl('eventfeedback'))}
+                onPress={() => openUrl(appUrl('eventfeedback'))}
               />
               {(hasPerformerSelfEditor || hasTwitarrTeam) && (
                 <PaperDrawer.Item
                   label={'Performer Profile'}
                   icon={AppIcons.performer}
-                  onPress={() => Linking.openURL(appUrl('performer', 'shadow', 'self'))}
+                  onPress={() => openUrl(appUrl('performer', 'shadow', 'self'))}
                 />
               )}
               {(hasShutternaut || hasShutternautManager || hasTwitarrTeam) && (
                 <PaperDrawer.Item
                   label={'Shutternauts'}
                   icon={AppIcons.shutternaut}
-                  onPress={() => Linking.openURL(appUrl('shutternauts'))}
+                  onPress={() => openUrl(appUrl('shutternauts'))}
                 />
               )}
               {(hasAccountManager || hasTwitarrTeam) && (
                 <PaperDrawer.Item
                   label={'Registration Codes'}
                   icon={AppIcons.registrationCode}
-                  onPress={() => Linking.openURL(appUrl('admin', 'regcodes'))}
+                  onPress={() => openUrl(appUrl('admin', 'regcodes'))}
                 />
               )}
               {(hasHuntManager || hasTwitarrTeam) && (
                 <PaperDrawer.Item
                   label={'Manage Puzzle Hunts'}
                   icon={AppIcons.hunts}
-                  onPress={() => Linking.openURL(appUrl('admin', 'hunts'))}
+                  onPress={() => openUrl(appUrl('admin', 'hunts'))}
                 />
               )}
               {hasModerator && (
                 <PaperDrawer.Item
                   label={'Moderator Actions'}
                   icon={AppIcons.moderator}
-                  onPress={() => Linking.openURL(appUrl('moderator'))}
+                  onPress={() => openUrl(appUrl('moderator'))}
                   right={getModBadge}
                 />
               )}
@@ -259,7 +237,7 @@ export const AppDrawer = ({children}: PropsWithChildren) => {
                 <PaperDrawer.Item
                   label={'Server Admin'}
                   icon={AppIcons.admin}
-                  onPress={() => Linking.openURL(appUrl('admin'))}
+                  onPress={() => openUrl(appUrl('admin'))}
                   right={getTTBadge}
                 />
               )}
@@ -268,12 +246,12 @@ export const AppDrawer = ({children}: PropsWithChildren) => {
               <PaperDrawer.Item
                 label={'Settings'}
                 icon={AppIcons.settings}
-                onPress={() => Linking.openURL(appUrl('settings'))}
+                onPress={() => openUrl(appUrl('settings'))}
               />
               <PaperDrawer.Item
                 label={'Twitarr Web UI'}
                 icon={AppIcons.webview}
-                onPress={() => Linking.openURL(appSiteUrl())}
+                onPress={() => openUrl(appSiteUrl())}
               />
             </PaperDrawer.Section>
             <PaperDrawer.Section title={`Version ${DeviceInfo.getVersion()}`} showDivider={false}>

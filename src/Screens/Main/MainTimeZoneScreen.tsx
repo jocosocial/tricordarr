@@ -1,6 +1,6 @@
 import moment from 'moment-timezone';
 import React, {useCallback, useEffect, useState} from 'react';
-import {Linking, View} from 'react-native';
+import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
@@ -14,6 +14,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
+import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {appSiteUrl} from '#src/Libraries/UrlParser';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useTimeZoneChangesQuery} from '#src/Queries/Admin/TimeZoneQueries';
@@ -45,6 +46,7 @@ export const MainTimeZoneScreen = () => {
 };
 
 const TimeZoneScreen = () => {
+  const openUrl = useOpenExternalUrl();
   const {data, refetch} = useTimeZoneChangesQuery();
   const navigation = useCommonStack();
   const {data: notificationData, refetch: refetchNotificationData} = useUserNotificationDataQuery();
@@ -91,7 +93,7 @@ const TimeZoneScreen = () => {
           <PrimaryActionButton
             testID={'checkDeviceTime-button'}
             buttonText={'Check Device Time'}
-            onPress={() => Linking.openURL(appSiteUrl('time'))}
+            onPress={() => openUrl(appSiteUrl('time'))}
           />
         </PaddedContentView>
         <ListSection>

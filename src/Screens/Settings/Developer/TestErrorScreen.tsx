@@ -37,6 +37,26 @@ export const TestErrorScreen = () => {
 
   const triggerCriticalFault = () => setFault(true);
 
+  // Async-throw cases: none of these are caught by a render boundary, so they exercise the global
+  // exception handler and unhandled-rejection tracker (see src/Libraries/Logger/ErrorHandlers.ts).
+  const triggerTimeoutThrow = () => {
+    setTimeout(() => {
+      throw new Error('Test uncaught error thrown in setTimeout');
+    }, 0);
+  };
+
+  const triggerHandlerThrow = () => {
+    // Mimics a socket message listener that throws while handling a message.
+    const fakeSocketHandler = (data: string) => {
+      JSON.parse(data);
+    };
+    setTimeout(() => fakeSocketHandler('{not valid json'), 0);
+  };
+
+  const triggerUnhandledRejection = () => {
+    void new Promise((_resolve, reject) => reject(new Error('Test unhandled promise rejection')));
+  };
+
   if (fault) {
     throw Error('Critical Fault');
   }
@@ -85,6 +105,28 @@ export const TestErrorScreen = () => {
             buttonText={'Trigger Critical Fault'}
             buttonColor={theme.colors.twitarrNegativeButton}
             onPress={triggerCriticalFault}
+          />
+        </PaddedContentView>
+        <PaddedContentView>
+          <PrimaryActionButton
+            testID={'triggerTimeoutThrow-button'}
+            buttonText={'Throw in setTimeout'}
+            buttonColor={theme.colors.twitarrNegativeButton}
+            onPress={triggerTimeoutThrow}
+          />
+          <PrimaryActionButton
+            testID={'triggerHandlerThrow-button'}
+            buttonText={'Throw in Socket-Style Handler'}
+            buttonColor={theme.colors.twitarrNegativeButton}
+            onPress={triggerHandlerThrow}
+            style={[commonStyles.marginTopSmall]}
+          />
+          <PrimaryActionButton
+            testID={'triggerUnhandledRejection-button'}
+            buttonText={'Unhandled Promise Rejection'}
+            buttonColor={theme.colors.twitarrNegativeButton}
+            onPress={triggerUnhandledRejection}
+            style={[commonStyles.marginTopSmall]}
           />
         </PaddedContentView>
       </ScrollingContentView>

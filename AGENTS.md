@@ -137,6 +137,12 @@ LoggedInScreen
 - `@typescript-eslint/no-floating-promises` is lint-enforced in `src/**`. Every promise must be awaited, `void`ed, or `.catch`ed; see `docs/Code Notes.md`, "Floating promises", for which to use
 - Do not make an event handler or effect `async` just to satisfy the rule
 
+## Uncaught Errors
+
+- Never `JSON.parse(event.data)` in a socket listener: use `parseSocketMessage` (`src/Libraries/Network/Websockets.ts`) and handle `undefined`
+- Never call `Linking.openURL` directly (lint-enforced): use `useOpenExternalUrl()` (`src/Hooks/UI/useOpenExternalUrl.ts`)
+- Global exception and unhandled-rejection logging is installed in `index.js` (`src/Libraries/Logger/ErrorHandlers.ts`); error boundaries log via `logBoundaryError`. See `docs/Code Notes.md`, "Uncaught errors and safety nets"
+
 ## Lists
 
 - Implementors of `BaseSwipeable.tsx` must have a `key`

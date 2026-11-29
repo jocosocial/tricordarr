@@ -10,6 +10,7 @@ import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {createLogger} from '#src/Libraries/Logger';
 import {navigate as navigationNavigate} from '#src/Libraries/NavigationRef';
+import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {recordNotificationEvent} from '#src/Libraries/NotificationLog';
 import {isEmulator, isIOS} from '#src/Libraries/Platform/Detection';
 import {ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
@@ -44,7 +45,10 @@ export const NotificationDataListener = () => {
     (event: WebSocketMessageEvent) => {
       logger.debug('wsMessageHandler received data from server:', event.data);
       void recordNotificationEvent(event.data, 'app', currentAccountID);
-      const notificationData = JSON.parse(event.data) as SocketNotificationData;
+      const notificationData = parseSocketMessage<SocketNotificationData>(event.data);
+      if (!notificationData) {
+        return;
+      }
       const notificationType = SocketNotificationData.getType(notificationData);
       logger.debug(`Notification type: ${notificationType}`);
       // Always refetch the UserNotificationData when we got a socket event.

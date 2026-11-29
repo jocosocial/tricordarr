@@ -28,6 +28,7 @@ import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToNow} from '#src/Hooks/List/useScrollToNow';
 import {useCruiseDayPicker} from '#src/Hooks/Time/useCruiseDayPicker';
+import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   LfgStackComponents,
@@ -149,7 +150,10 @@ const LfgListScreenInner = ({
 
   const notificationHandler = useCallback(
     (event: WebSocketMessageEvent) => {
-      const socketMessage = JSON.parse(event.data) as SocketNotificationData;
+      const socketMessage = parseSocketMessage<SocketNotificationData>(event.data);
+      if (!socketMessage) {
+        return;
+      }
       if (SocketNotificationData.getType(socketMessage) === NotificationTypeData.fezUnreadMsg) {
         void invalidateFez();
       } else {

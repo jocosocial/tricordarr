@@ -44,6 +44,7 @@ import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
 import {getFezInitialScrollIndex} from '#src/Libraries/ChatList/InitialScroll';
 import {createLogger} from '#src/Libraries/Logger';
 import {openFezParentScreen} from '#src/Libraries/Navigation';
+import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {
   CommonStackComponents,
   CommonStackParamList,
@@ -215,14 +216,16 @@ const FezChatScreenInner = ({route}: Props) => {
   const fezSocketMessageHandler = useCallback(
     (event: WebSocketMessageEvent) => {
       logger.info('fezSocketMessageHandler responding event', event);
-      const socketMessage = JSON.parse(event.data);
+      const socketMessage = parseSocketMessage<SocketFezMemberChangeData | SocketFezPostData>(event.data);
+      if (!socketMessage) {
+        return;
+      }
       if ('joined' in socketMessage) {
-        const memberChangeData = socketMessage as SocketFezMemberChangeData;
-        const changeActionString = memberChangeData.joined ? 'joined' : 'left';
-        const changeString = `User ${memberChangeData.user.username} has ${changeActionString} the chat.`;
+        const changeActionString = socketMessage.joined ? 'joined' : 'left';
+        const changeString = `User ${socketMessage.user.username} has ${changeActionString} the chat.`;
         setSnackbarPayload({message: changeString});
       } else if ('postID' in socketMessage) {
-        const socketFezPostData = socketMessage as SocketFezPostData;
+        const socketFezPostData = socketMessage;
         if (lastProcessedPostIDRef.current === socketFezPostData.postID) {
           return;
         }

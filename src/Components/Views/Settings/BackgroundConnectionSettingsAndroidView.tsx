@@ -217,7 +217,11 @@ export const BackgroundConnectionSettingsAndroidView = () => {
             testID={'stop-button'}
             buttonText={'Stop'}
             buttonColor={theme.colors.twitarrNegativeButton}
-            onPress={() => stopPushProvider().then(() => onRefresh())}
+            onPress={() =>
+              stopPushProvider()
+                .then(() => onRefresh())
+                .catch(error => logger.error('Failed to stop push provider', error))
+            }
             style={[commonStyles.marginTopSmall]}
           />
         </PaddedContentView>

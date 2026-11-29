@@ -23,9 +23,8 @@ export const useForumThreadQuery = (
     refetchOnMount: 'always',
   },
 ) => {
-  if (!forumID && !postID) {
-    throw new Error('Invalid usage of useForumThreadQuery()');
-  }
+  // With neither ID there is nothing to fetch. Return a disabled query rather than throwing during render.
+  const missingIDs = !forumID && !postID;
   let endpoint = `/forum/${forumID}`;
   let queryParams: {startPost?: number} | undefined;
   if (forumID && postID) {
@@ -33,7 +32,11 @@ export const useForumThreadQuery = (
   } else if (postID) {
     endpoint = `/forum/post/${postID}/forum`;
   }
-  return useTokenAuthPaginationQuery<ForumData>(endpoint, options, queryParams);
+  return useTokenAuthPaginationQuery<ForumData>(
+    endpoint,
+    missingIDs ? {...options, enabled: false} : options,
+    queryParams,
+  );
 };
 
 export const useForumThreadPinnedPostsQuery = (forumID?: string) => {

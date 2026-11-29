@@ -48,6 +48,16 @@ module.exports = {
           'See docs/Navigation.md, "MenuContextBridge".',
       },
     ],
+    // A raw Linking.openURL rejects when the OS can't open the URL, and in an onPress that is an
+    // unhandled rejection. Use useOpenExternalUrl instead.
+    'no-restricted-properties': [
+      'error',
+      {
+        object: 'Linking',
+        property: 'openURL',
+        message: 'Use useOpenExternalUrl() instead of Linking.openURL.',
+      },
+    ],
     // Maximum line length
     'max-len': [
       'error',
@@ -151,6 +161,11 @@ module.exports = {
         // accepts. Still warn on `void` used as a value (`x = void y`).
         'no-void': ['warn', {allowAsStatement: true}],
       },
+    },
+    {
+      // These own the Linking.openURL call (the hook itself, the deep link router that catches, and tests that spy on it).
+      files: ['src/Hooks/UI/useOpenExternalUrl.ts', 'src/Context/Providers/LinkingProvider.tsx', '__tests__/**'],
+      rules: {'no-restricted-properties': 'off'},
     },
     {
       // The re-exporting modules for generated code.
