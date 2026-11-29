@@ -1,30 +1,12 @@
 import {BottomTabBarProps} from '@react-navigation/bottom-tabs';
-import {CommonActions, NavigationState, PartialState} from '@react-navigation/native';
+import {CommonActions} from '@react-navigation/native';
 import {View} from 'react-native';
 import {BottomNavigation} from 'react-native-paper';
 
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
-import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 const logger = createLogger('AppBottomTabBar.tsx');
-
-/**
- * Walk nested navigator state to the leaf route currently on screen.
- * Nested `route.state` may be a partial state (e.g. after a deep link) with no `index`, in which
- * case React Navigation treats the last route as focused. Returns undefined if there is no route.
- */
-const getFocusedRouteName = (state: NavigationState | PartialState<NavigationState>): string | undefined => {
-  const route = state.routes[state.index ?? state.routes.length - 1];
-  if (!route) {
-    return undefined;
-  }
-  if (route.state) {
-    return getFocusedRouteName(route.state);
-  }
-  return route.name;
-};
 
 /**
  * Holy fuck what a regression this was.
@@ -43,7 +25,6 @@ const getFocusedRouteName = (state: NavigationState | PartialState<NavigationSta
  */
 export const AppBottomTabBar = (props: BottomTabBarProps) => {
   const {footerHeight} = useLayout();
-  const {setSnackbarPayload} = useSnackbar();
 
   // keyboardHidesNavigationBar defaults to true on Android. Paper then pulls the bar out of the
   // layout (position absolute) only after keyboardDidShow and puts it back only after
@@ -64,15 +45,6 @@ export const AppBottomTabBar = (props: BottomTabBarProps) => {
         safeAreaInsets={props.insets}
         keyboardHidesNavigationBar={false}
         onTabPress={({route, preventDefault}) => {
-          if (getFocusedRouteName(props.state) === CommonStackComponents.recoveryKeyScreen) {
-            preventDefault();
-            setSnackbarPayload({
-              message: 'Please acknowledge that you have saved your recovery key.',
-              messageType: 'info',
-            });
-            return;
-          }
-
           const event = props.navigation.emit({
             type: 'tabPress',
             target: route.key,
