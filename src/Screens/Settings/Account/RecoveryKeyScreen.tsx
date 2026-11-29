@@ -1,5 +1,5 @@
 import {StackScreenProps} from '@react-navigation/stack';
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {LayoutChangeEvent, StyleSheet, View, ViewInstance} from 'react-native';
 import {Text} from 'react-native-paper';
 import {captureRef} from 'react-native-view-shot';
@@ -15,6 +15,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOnboardingCommit} from '#src/Hooks/Onboarding/useOnboardingCommit';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
+import {useBlockTabPress} from '#src/Hooks/Util/useBlockTabPress';
 import {createLogger} from '#src/Libraries/Logger';
 import {saveImageToCameraRoll} from '#src/Libraries/Storage/ImageStorage';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -60,18 +61,25 @@ export const RecoveryKeyScreen = ({navigation, route}: Props) => {
     });
   }, [navigation]);
 
+  const showAcknowledgeReminder = useCallback(() => {
+    setSnackbarPayload({
+      message: 'Please acknowledge that you have saved your recovery key.',
+      messageType: 'info',
+    });
+  }, [setSnackbarPayload]);
+
+  // Tab presses are held off while this screen is up, same as leaving it any other way.
+  useBlockTabPress(showAcknowledgeReminder);
+
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', e => {
       if (!canLeaveRef.current) {
         e.preventDefault();
-        setSnackbarPayload({
-          message: 'Please acknowledge that you have saved your recovery key.',
-          messageType: 'info',
-        });
+        showAcknowledgeReminder();
       }
     });
     return unsubscribe;
-  }, [navigation, setSnackbarPayload]);
+  }, [navigation, showAcknowledgeReminder]);
 
   const onAcknowledge = async () => {
     if (pendingSignIn) {
