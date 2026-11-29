@@ -88,6 +88,18 @@ The bottom tab bar stays in the layout while the keyboard is open (`keyboardHide
 
 In an effect, keep the callback synchronous and `void` or `.catch` the inner async call. Never add an eslint-disable for this rule. `onPress={() => promise()}` is not flagged because the arrow returns the promise, but React Native drops it the same way, so prefer the forms above in new code.
 
+## Uncaught errors and safety nets
+
+Errors that no React render boundary sees (a throw in a `setTimeout`, a socket listener or any native-called callback, or a promise nobody handles) used to vanish into the console. Layers, outermost first:
+
+- `installErrorLogging()` (`src/Libraries/Logger/ErrorHandlers.ts`, called from `index.js`) wraps `ErrorUtils.setGlobalHandler` to log message and stack and flush the log file, then calls the previous handler. It is logging only: dev red box and release crash behavior are unchanged. It also enables Hermes' promise rejection tracker in every build (React Native only does in `__DEV__`) and logs unhandled rejections.
+- Two error boundaries log with `logBoundaryError` (in `ErrorHandlers.ts`; error plus `componentStack`): `CriticalErrorProvider` (themed `CriticalErrorView`) and the outermost `AppErrorBoundary` (`src/Components/Libraries/AppErrorBoundary.tsx`, wrapping everything in `App.tsx`) with the dependency-free `RootErrorFallback` (plain RN components, no Paper/theme/session) for failures in the providers above it.
+- Exercise all of these from Settings > Developers > Errors (`TestErrorScreen`, needs developer options enabled): render fault, `setTimeout` throw, socket-style handler throw, unhandled rejection.
+
+Do not `JSON.parse(event.data)` in a socket listener; use `parseSocketMessage<T>(event.data)` (`src/Libraries/Network/Websockets.ts`), which logs and returns `undefined` on a malformed frame, and return early on `undefined`.
+
+Do not call `Linking.openURL` directly (lint-enforced by `no-restricted-properties`, exempt only in the hook itself, `LinkingProvider.tsx` and tests). It rejects when the OS can't open the URL, and from an `onPress` that is an unhandled rejection. Use `useOpenExternalUrl(errorMessage?)` (`src/Hooks/UI/useOpenExternalUrl.ts`), which logs the failure and shows an error snackbar.
+
 ## ScrollingContentView `isStack`
 
 `isStack` says whether a navigation header sits above the screen. `false` (the current default) adds a top margin so content clears the top of a headerless screen; `true` adds none, so the first child controls its own spacing (`PaddedContentView padTop={true}`, or a full-width banner that should sit flush under the header).

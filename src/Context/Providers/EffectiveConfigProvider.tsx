@@ -39,7 +39,12 @@ export const EffectiveConfigProvider = ({children}: PropsWithChildren) => {
   );
 
   useEffect(() => {
-    NativeTricordarrModule.setAppConfig(JSON.stringify(appConfig));
+    // A native bridge failure must not crash the provider tree; the native side just keeps its previous config.
+    try {
+      NativeTricordarrModule.setAppConfig(JSON.stringify(appConfig));
+    } catch (error) {
+      logger.error('Failed to push app config to native module', error);
+    }
   }, [appConfig]);
 
   /**

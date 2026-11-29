@@ -13,6 +13,7 @@ import {KeyboardProvider} from 'react-native-keyboard-controller';
 import {en as paperEn, registerTranslation} from 'react-native-paper-dates';
 import {initialWindowMetrics, SafeAreaProvider} from 'react-native-safe-area-context';
 
+import {AppErrorBoundary} from '#src/Components/Libraries/AppErrorBoundary';
 import {TricordarrApp} from '#src/Components/Libraries/TricordarrApp';
 import {ConfigSessionProvider} from '#src/Context/Providers/ConfigSessionProvider';
 import {CriticalErrorProvider} from '#src/Context/Providers/CriticalErrorProvider.tsx';
@@ -74,52 +75,55 @@ function App(): React.JSX.Element {
    * SessionBoundaryProvider remounts everything beneath it on a session change (one QueryClient per
    * session). Everything above it is device-scoped.
    */
+  // Outermost boundary: covers providers above CriticalErrorProvider, which cannot render themed fallback.
   return (
-    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <GestureHandlerRootView style={styles.root}>
-        <ConfigSessionProvider>
-          <OobeProvider>
-            <PreRegistrationProvider>
-              <PermissionsProvider>
-                <ThemeProvider>
-                  <NavigationProvider>
-                    <KeyboardProvider>
-                      <StyleProvider>
-                        <ErrorHandlerProvider>
-                          <SnackbarProvider>
-                            <SessionBoundaryProvider>
-                              <SwiftarrQueryClientProvider>
-                                <LoadingProvider>
-                                  <CriticalErrorProvider>
-                                    <TwitarrProvider>
-                                      <EnableUserNotificationProvider>
-                                        <FilterProvider>
-                                          <SignOutProvider>
-                                            <HelperProvider>
-                                              <ShellProvider>
-                                                <TricordarrApp />
-                                              </ShellProvider>
-                                            </HelperProvider>
-                                          </SignOutProvider>
-                                        </FilterProvider>
-                                      </EnableUserNotificationProvider>
-                                    </TwitarrProvider>
-                                  </CriticalErrorProvider>
-                                </LoadingProvider>
-                              </SwiftarrQueryClientProvider>
-                            </SessionBoundaryProvider>
-                          </SnackbarProvider>
-                        </ErrorHandlerProvider>
-                      </StyleProvider>
-                    </KeyboardProvider>
-                  </NavigationProvider>
-                </ThemeProvider>
-              </PermissionsProvider>
-            </PreRegistrationProvider>
-          </OobeProvider>
-        </ConfigSessionProvider>
-      </GestureHandlerRootView>
-    </SafeAreaProvider>
+    <AppErrorBoundary>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        <GestureHandlerRootView style={styles.root}>
+          <ConfigSessionProvider>
+            <OobeProvider>
+              <PreRegistrationProvider>
+                <PermissionsProvider>
+                  <ThemeProvider>
+                    <NavigationProvider>
+                      <KeyboardProvider>
+                        <StyleProvider>
+                          <ErrorHandlerProvider>
+                            <SnackbarProvider>
+                              <SessionBoundaryProvider>
+                                <SwiftarrQueryClientProvider>
+                                  <LoadingProvider>
+                                    <CriticalErrorProvider>
+                                      <TwitarrProvider>
+                                        <EnableUserNotificationProvider>
+                                          <FilterProvider>
+                                            <SignOutProvider>
+                                              <HelperProvider>
+                                                <ShellProvider>
+                                                  <TricordarrApp />
+                                                </ShellProvider>
+                                              </HelperProvider>
+                                            </SignOutProvider>
+                                          </FilterProvider>
+                                        </EnableUserNotificationProvider>
+                                      </TwitarrProvider>
+                                    </CriticalErrorProvider>
+                                  </LoadingProvider>
+                                </SwiftarrQueryClientProvider>
+                              </SessionBoundaryProvider>
+                            </SnackbarProvider>
+                          </ErrorHandlerProvider>
+                        </StyleProvider>
+                      </KeyboardProvider>
+                    </NavigationProvider>
+                  </ThemeProvider>
+                </PermissionsProvider>
+              </PreRegistrationProvider>
+            </OobeProvider>
+          </ConfigSessionProvider>
+        </GestureHandlerRootView>
+      </SafeAreaProvider>
+    </AppErrorBoundary>
   );
 }
 

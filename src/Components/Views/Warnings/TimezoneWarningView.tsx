@@ -1,9 +1,9 @@
 import React from 'react';
-import {Linking} from 'react-native';
 
 import {BaseWarningView} from '#src/Components/Views/Warnings/BaseWarningView';
 import {useTime} from '#src/Context/Contexts/TimeContext';
 import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
+import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {appSiteUrl} from '#src/Libraries/UrlParser';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
@@ -13,6 +13,7 @@ import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Comm
  * Dismissal (for today or permanently) is persisted in AppConfig; re-enable it from Settings > Time.
  */
 export const TimezoneWarningView = () => {
+  const openUrl = useOpenExternalUrl();
   const {showTimeZoneWarning} = useTime();
   const commonStack = useCommonStack();
   const onPress = () => commonStack.push(CommonStackComponents.mainTimeZoneScreen);
@@ -20,7 +21,7 @@ export const TimezoneWarningView = () => {
   // The WebView seems to be reporting the wrong time. It sticks with a device default
   // and not what its currently set to.
   // This here for debugging.
-  const onLongPress = () => Linking.openURL(appSiteUrl('time'));
+  const onLongPress = () => openUrl(appSiteUrl('time'));
 
   const onDismiss = useDismissTimezoneWarning();
 

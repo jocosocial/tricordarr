@@ -1,6 +1,5 @@
 import {File, Paths} from 'expo-file-system';
 import React, {useEffect, useState} from 'react';
-import {Linking} from 'react-native';
 import {Text} from 'react-native-paper';
 import Share from 'react-native-share';
 
@@ -16,6 +15,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {alertApplyBulkUser} from '#src/Libraries/Alerts/AdminAlerts';
 import {createLogger} from '#src/Libraries/Logger';
 import {appSiteUrl} from '#src/Libraries/UrlParser';
@@ -46,6 +46,7 @@ export const AdminBulkUserScreen = () => {
 };
 
 const AdminBulkUserScreenInner = () => {
+  const openUrl = useOpenExternalUrl();
   const navigation = useCommonStack();
   const [uploaded, setUploaded] = useState(false);
   const {data, refetch, isLoading} = useBulkUserVerifyQuery({enabled: uploaded});
@@ -179,7 +180,7 @@ const AdminBulkUserScreenInner = () => {
           <PrimaryActionButton
             testID={'bulkWeb-button'}
             buttonText={'Open Web UI'}
-            onPress={() => Linking.openURL(appSiteUrl('admin'))}
+            onPress={() => openUrl(appSiteUrl('admin'))}
           />
         </PaddedContentView>
       </ScrollingContentView>

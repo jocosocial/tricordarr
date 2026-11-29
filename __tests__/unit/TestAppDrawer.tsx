@@ -27,6 +27,13 @@ jest.mock('react-native', () => ({
   StyleSheet: {create: (styles: object) => styles},
 }));
 
+// The hook's real module pulls in Browser.ts (expo-web-browser); stand in a thin wrapper over Linking.
+jest.mock('#src/Hooks/UI/useOpenExternalUrl', () => ({
+  useOpenExternalUrl: () => (url: string) => {
+    jest.requireMock('react-native').Linking.openURL(url);
+  },
+}));
+
 jest.mock('react-native-device-info', () => ({getVersion: () => 'test'}));
 jest.mock('react-native-drawer-layout', () => ({Drawer: 'Drawer'}));
 jest.mock('react-native-paper', () => ({

@@ -48,6 +48,7 @@ jest.mock('#src/Hooks/Fez/useFezData', () => ({
 }));
 jest.mock('#src/Hooks/List/useRefresh', () => ({useRefresh: () => ({refreshing: false, onRefresh: jest.fn()})}));
 jest.mock('#src/Libraries/Navigation', () => ({openFezChatScreen: jest.fn()}));
+jest.mock('#src/Libraries/Network/Websockets', () => ({parseSocketMessage: jest.fn()}));
 jest.mock('#src/Navigation/Stacks/Common/CommonStackComponents', () => ({
   CommonStackComponents: {lfgHelpScreen: 'lfgHelp', scheduleHelpScreen: 'scheduleHelp'},
 }));
