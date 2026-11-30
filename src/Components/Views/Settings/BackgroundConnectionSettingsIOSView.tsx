@@ -1,12 +1,12 @@
 import {Formik, FormikHelpers, FormikProps} from 'formik';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {SliderField} from '#src/Components/Forms/Fields/SliderField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {BackgroundConnectionSettingsForm} from '#src/Components/Forms/Settings/BackgroundConnectionSettingsForm';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
@@ -271,7 +271,7 @@ export const BackgroundConnectionSettingsIOSView = () => {
         </ListSection>
         <PaddedContentView padSides={false} padBottom={false}>
           <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
+            <FormView>
               <BooleanField
                 name={'enableBackgroundWorker'}
                 testID={'enableBackgroundWorker-switch'}
@@ -310,7 +310,7 @@ export const BackgroundConnectionSettingsIOSView = () => {
                 onSlidingComplete={handleHealthChange}
                 disabled={preRegistrationMode}
               />
-            </View>
+            </FormView>
           </Formik>
         </PaddedContentView>
         <PaddedContentView>

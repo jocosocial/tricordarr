@@ -1,13 +1,12 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {UrlTextField} from '#src/Components/Forms/Fields/UrlTextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {ServerChoices, ServerUrlChoice} from '#src/Libraries/Network/ServerChoices';
 import {ServerURLValidation} from '#src/Libraries/ValidationSchema';
 import {ServerUrlFormValues} from '#src/Types/FormValues';
@@ -23,26 +22,23 @@ const validationSchema = Yup.object().shape({
 });
 
 export const ServerUrlSettingForm = (props: ServerUrlFormProps) => {
-  const {commonStyles} = useStyles();
   return (
     <Formik initialValues={props.initialValues} onSubmit={props.onSubmit} validationSchema={validationSchema}>
       {({values, handleSubmit, isSubmitting, isValid, dirty, setFieldValue}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
-          <View style={[commonStyles.paddingBottom]}>
-            <PickerField<ServerUrlChoice>
-              name={'serverChoice'}
-              testID={'serverChoice-button'}
-              label={'Server'}
-              value={values.serverChoice}
-              choices={ServerChoices.serverChoices}
-              getTitle={c => c?.name || 'Unknown'}
-              onSelect={c => {
-                void setFieldValue('serverUrl', c?.serverUrl);
-              }}
-              disabled={props.disabled}
-            />
-          </View>
+          <PickerField<ServerUrlChoice>
+            name={'serverChoice'}
+            testID={'serverChoice-button'}
+            label={'Server'}
+            value={values.serverChoice}
+            choices={ServerChoices.serverChoices}
+            getTitle={c => c?.name || 'Unknown'}
+            onSelect={c => {
+              void setFieldValue('serverUrl', c?.serverUrl);
+            }}
+            disabled={props.disabled}
+          />
           <UrlTextField
             name={'serverUrl'}
             testID={'serverUrl-input'}
@@ -52,12 +48,11 @@ export const ServerUrlSettingForm = (props: ServerUrlFormProps) => {
           <PrimaryActionButton
             disabled={!isValid || isSubmitting || !dirty}
             isLoading={isSubmitting}
-            viewStyle={commonStyles.marginTopSmall}
             onPress={handleSubmit}
             buttonText={'Save'}
             testID={'serverUrlSave-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

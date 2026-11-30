@@ -1,6 +1,6 @@
 import {useField, useFormikContext} from 'formik';
 import React from 'react';
-import {StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {Button, HelperText} from 'react-native-paper';
 
 import {AppMenu} from '#src/Components/Menus/AppMenu';
@@ -19,7 +19,6 @@ interface PickerFieldProps<TData> {
   value: TData | undefined;
   choices: TData[];
   getTitle: (value: TData | undefined) => string;
-  viewStyle?: StyleProp<ViewStyle>;
   addUndefinedOption?: boolean;
   onSelect?: (value: TData | undefined) => void;
   anchorButtonMode?: 'text' | 'outlined' | 'contained' | 'elevated' | 'contained-tonal';
@@ -35,7 +34,6 @@ export const PickerField = <TData,>({
   value,
   choices,
   getTitle,
-  viewStyle,
   addUndefinedOption = false,
   onSelect,
   anchorButtonMode = 'outlined',
@@ -98,7 +96,7 @@ export const PickerField = <TData,>({
       visible={visible}
       onDismiss={closeMenu}
       anchor={
-        <View style={viewStyle}>
+        <View>
           <Button
             testID={testID}
             buttonColor={theme.colors.background}

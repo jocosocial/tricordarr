@@ -7,6 +7,7 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {SliderField} from '#src/Components/Forms/Fields/SliderField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
@@ -227,62 +228,64 @@ export const EventSettingsScreen = () => {
       <ScrollingContentView isStack={true}>
         <PaddedContentView padSides={false}>
           <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
+            <>
               <ListSection>
                 <ListSubheader>General</ListSubheader>
-                <BooleanField
-                  name={'enableLateDayFlip'}
-                  testID={'enableLateDayFlip-switch'}
-                  label={'Enable Late-Night Day Flip'}
-                  helperText={
-                    'Start and end your days at 3:00AM rather than 12:00AM midnight. Affects schedule viewing, the day planner, and daily themes.'
-                  }
-                  onPress={handleEnableLateDayFlip}
-                  value={enableLateDayFlip}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  name={'compactThemeEvents'}
-                  testID={'compactThemeEvents-switch'}
-                  label={'Compact Theme Events'}
-                  helperText={
-                    'Show daily theme events as compact cards in the Day Planner instead of spanning their full duration (typically all day). The event itself is unchanged — only the card size is affected.'
-                  }
-                  onPress={handleCompactThemeEvents}
-                  value={compactThemeEvents}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  name={'expandTimelinesByDefault'}
-                  testID={'expandTimelinesByDefault-switch'}
-                  label={'Expand Timelines by Default'}
-                  helperText={
-                    'Open the Day Planner, Shutternaut Calendar, and Overlapping Events timeline with Expand on, giving each event a fixed width and scrolling sideways. The Expand button still switches it for that visit.'
-                  }
-                  onPress={handleExpandTimelinesByDefault}
-                  value={expandTimelinesByDefault}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  name={'showMarkersOutsideCruiseWeek'}
-                  testID={'showMarkersOutsideCruiseWeek-switch'}
-                  label={'Time Markers Outside Cruise Week'}
-                  helperText={
-                    'Show "Now" and "Soon" markers on schedule cards even when the current date is outside the cruise week (e.g. during Preregistration). When off, these markers only appear during the actual cruise.' +
-                    (appConfig.enableDeveloperOptions
-                      ? ' Developer Mode is enabled, so this setting is always treated as on.'
-                      : '')
-                  }
-                  onPress={handleShowMarkersOutsideCruiseWeek}
-                  value={showMarkersOutsideCruiseWeek}
-                  disabled={appConfig.enableDeveloperOptions}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
+                <FormView>
+                  <BooleanField
+                    name={'enableLateDayFlip'}
+                    testID={'enableLateDayFlip-switch'}
+                    label={'Enable Late-Night Day Flip'}
+                    helperText={
+                      'Start and end your days at 3:00AM rather than 12:00AM midnight. Affects schedule viewing, the day planner, and daily themes.'
+                    }
+                    onPress={handleEnableLateDayFlip}
+                    value={enableLateDayFlip}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    name={'compactThemeEvents'}
+                    testID={'compactThemeEvents-switch'}
+                    label={'Compact Theme Events'}
+                    helperText={
+                      'Show daily theme events as compact cards in the Day Planner instead of spanning their full duration (typically all day). The event itself is unchanged — only the card size is affected.'
+                    }
+                    onPress={handleCompactThemeEvents}
+                    value={compactThemeEvents}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    name={'expandTimelinesByDefault'}
+                    testID={'expandTimelinesByDefault-switch'}
+                    label={'Expand Timelines by Default'}
+                    helperText={
+                      'Open the Day Planner, Shutternaut Calendar, and Overlapping Events timeline with Expand on, giving each event a fixed width and scrolling sideways. The Expand button still switches it for that visit.'
+                    }
+                    onPress={handleExpandTimelinesByDefault}
+                    value={expandTimelinesByDefault}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    name={'showMarkersOutsideCruiseWeek'}
+                    testID={'showMarkersOutsideCruiseWeek-switch'}
+                    label={'Time Markers Outside Cruise Week'}
+                    helperText={
+                      'Show "Now" and "Soon" markers on schedule cards even when the current date is outside the cruise week (e.g. during Preregistration). When off, these markers only appear during the actual cruise.' +
+                      (appConfig.enableDeveloperOptions
+                        ? ' Developer Mode is enabled, so this setting is always treated as on.'
+                        : '')
+                    }
+                    onPress={handleShowMarkersOutsideCruiseWeek}
+                    value={showMarkersOutsideCruiseWeek}
+                    disabled={appConfig.enableDeveloperOptions}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                </FormView>
               </ListSection>
               <ListSection>
                 <ListSubheader>Timezone Labels</ListSubheader>
               </ListSection>
-            </View>
+            </>
           </Formik>
         </PaddedContentView>
         <PaddedContentView>
@@ -298,73 +301,77 @@ export const EventSettingsScreen = () => {
         </PaddedContentView>
         <PaddedContentView padSides={false}>
           <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
+            <>
               <ListSection>
                 <ListSubheader>LFG Integration</ListSubheader>
-                <BooleanField
-                  name={'eventsShowJoinedLfgs'}
-                  testID={'eventsShowJoinedLfgs-switch'}
-                  label={'Show Joined LFGs'}
-                  helperText={
-                    'Display community-created Looking For Group events that you have joined in the Schedule screen along with Official and Shadow Cruise events. These can always be viewed under the LFG tab of this app.'
-                  }
-                  onPress={handleJoinedLfgs}
-                  value={joined}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  name={'eventsShowOpenLfgs'}
-                  testID={'eventsShowOpenLfgs-switch'}
-                  label={'Show Open LFGs'}
-                  helperText={
-                    'Display community-created Looking For Group events that are open to you in the Schedule screen along with Official and Shadow Cruise events. These can always be viewed under the LFG tab of this app.'
-                  }
-                  onPress={handleOpenLfgs}
-                  value={open}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
+                <FormView>
+                  <BooleanField
+                    name={'eventsShowJoinedLfgs'}
+                    testID={'eventsShowJoinedLfgs-switch'}
+                    label={'Show Joined LFGs'}
+                    helperText={
+                      'Display community-created Looking For Group events that you have joined in the Schedule screen along with Official and Shadow Cruise events. These can always be viewed under the LFG tab of this app.'
+                    }
+                    onPress={handleJoinedLfgs}
+                    value={joined}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    name={'eventsShowOpenLfgs'}
+                    testID={'eventsShowOpenLfgs-switch'}
+                    label={'Show Open LFGs'}
+                    helperText={
+                      'Display community-created Looking For Group events that are open to you in the Schedule screen along with Official and Shadow Cruise events. These can always be viewed under the LFG tab of this app.'
+                    }
+                    onPress={handleOpenLfgs}
+                    value={open}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                </FormView>
               </ListSection>
               <ListSection>
                 <ListSubheader>Overlapping Events</ListSubheader>
-                <SliderField
-                  name={'overlapExcludeDurationHours'}
-                  testID={'overlapExcludeDurationHours-slider'}
-                  label={'Exclude Long Events from Overlap'}
-                  value={overlapExcludeDurationHours}
-                  minimumValue={0}
-                  maximumValue={24}
-                  step={1}
-                  unit={'hour'}
-                  helperText={
-                    'Events with a duration equal to or longer than this value (in hours) will be excluded from the overlap list. Set to 0 to show all overlapping events regardless of duration.'
-                  }
-                  onValueChange={(value: number) => {
-                    setOverlapExcludeDurationHours(value);
-                  }}
-                  onSlidingComplete={(value: number) => {
-                    updateAppConfig({
-                      ...appConfig,
-                      schedule: {
-                        ...appConfig.schedule,
-                        overlapExcludeDurationHours: value,
-                      },
-                    });
-                  }}
-                  style={[commonStyles.paddingHorizontalSmall, commonStyles.paddingTopSmall]}
-                />
-                <BooleanField
-                  name={'overlapOnlyYourEvents'}
-                  testID={'overlapOnlyYourEvents-switch'}
-                  label={'Show Only Your Events by Default'}
-                  helperText={
-                    'Start the Overlapping Events screen showing only events you have joined, own, or favorited. A temporary toggle is available in the header.'
-                  }
-                  onPress={handleOverlapOnlyYourEvents}
-                  value={overlapOnlyYourEvents}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
+                <FormView>
+                  <SliderField
+                    name={'overlapExcludeDurationHours'}
+                    testID={'overlapExcludeDurationHours-slider'}
+                    label={'Exclude Long Events from Overlap'}
+                    value={overlapExcludeDurationHours}
+                    minimumValue={0}
+                    maximumValue={24}
+                    step={1}
+                    unit={'hour'}
+                    helperText={
+                      'Events with a duration equal to or longer than this value (in hours) will be excluded from the overlap list. Set to 0 to show all overlapping events regardless of duration.'
+                    }
+                    onValueChange={(value: number) => {
+                      setOverlapExcludeDurationHours(value);
+                    }}
+                    onSlidingComplete={(value: number) => {
+                      updateAppConfig({
+                        ...appConfig,
+                        schedule: {
+                          ...appConfig.schedule,
+                          overlapExcludeDurationHours: value,
+                        },
+                      });
+                    }}
+                    style={[commonStyles.paddingHorizontalSmall, commonStyles.paddingTopSmall]}
+                  />
+                  <BooleanField
+                    name={'overlapOnlyYourEvents'}
+                    testID={'overlapOnlyYourEvents-switch'}
+                    label={'Show Only Your Events by Default'}
+                    helperText={
+                      'Start the Overlapping Events screen showing only events you have joined, own, or favorited. A temporary toggle is available in the header.'
+                    }
+                    onPress={handleOverlapOnlyYourEvents}
+                    value={overlapOnlyYourEvents}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                </FormView>
               </ListSection>
-            </View>
+            </>
           </Formik>
         </PaddedContentView>
         <PaddedContentView>
@@ -380,66 +387,68 @@ export const EventSettingsScreen = () => {
         </PaddedContentView>
         <PaddedContentView padSides={false}>
           <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
+            <>
               <ListSection>
                 <ListSubheader>Push Notifications</ListSubheader>
-                <BooleanField
-                  key={contentNotificationCategories.followedEventStarting.configKey}
-                  name={contentNotificationCategories.followedEventStarting.configKey}
-                  testID={`${contentNotificationCategories.followedEventStarting.configKey}-switch`}
-                  label={contentNotificationCategories.followedEventStarting.title}
-                  value={appConfig.pushNotifications.followedEventStarting}
-                  onPress={() => toggleValue(contentNotificationCategories.followedEventStarting.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.followedEventStarting.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  key={contentNotificationCategories.personalEventStarting.configKey}
-                  name={contentNotificationCategories.personalEventStarting.configKey}
-                  testID={`${contentNotificationCategories.personalEventStarting.configKey}-switch`}
-                  label={contentNotificationCategories.personalEventStarting.title}
-                  value={appConfig.pushNotifications.personalEventStarting}
-                  onPress={() => toggleValue(contentNotificationCategories.personalEventStarting.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.personalEventStarting.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  key={contentNotificationCategories.addedToPrivateEvent.configKey}
-                  name={contentNotificationCategories.addedToPrivateEvent.configKey}
-                  testID={`${contentNotificationCategories.addedToPrivateEvent.configKey}-switch`}
-                  label={contentNotificationCategories.addedToPrivateEvent.title}
-                  value={appConfig.pushNotifications.addedToPrivateEvent}
-                  onPress={() => toggleValue(contentNotificationCategories.addedToPrivateEvent.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.addedToPrivateEvent.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  key={contentNotificationCategories.privateEventCanceled.configKey}
-                  name={contentNotificationCategories.privateEventCanceled.configKey}
-                  testID={`${contentNotificationCategories.privateEventCanceled.configKey}-switch`}
-                  label={contentNotificationCategories.privateEventCanceled.title}
-                  value={appConfig.pushNotifications.privateEventCanceled}
-                  onPress={() => toggleValue(contentNotificationCategories.privateEventCanceled.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.privateEventCanceled.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  key={contentNotificationCategories.privateEventUnreadMsg.configKey}
-                  name={contentNotificationCategories.privateEventUnreadMsg.configKey}
-                  testID={`${contentNotificationCategories.privateEventUnreadMsg.configKey}-switch`}
-                  label={contentNotificationCategories.privateEventUnreadMsg.title}
-                  value={appConfig.pushNotifications.privateEventUnreadMsg}
-                  onPress={() => toggleValue(contentNotificationCategories.privateEventUnreadMsg.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.privateEventUnreadMsg.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
+                <FormView>
+                  <BooleanField
+                    key={contentNotificationCategories.followedEventStarting.configKey}
+                    name={contentNotificationCategories.followedEventStarting.configKey}
+                    testID={`${contentNotificationCategories.followedEventStarting.configKey}-switch`}
+                    label={contentNotificationCategories.followedEventStarting.title}
+                    value={appConfig.pushNotifications.followedEventStarting}
+                    onPress={() => toggleValue(contentNotificationCategories.followedEventStarting.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.followedEventStarting.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    key={contentNotificationCategories.personalEventStarting.configKey}
+                    name={contentNotificationCategories.personalEventStarting.configKey}
+                    testID={`${contentNotificationCategories.personalEventStarting.configKey}-switch`}
+                    label={contentNotificationCategories.personalEventStarting.title}
+                    value={appConfig.pushNotifications.personalEventStarting}
+                    onPress={() => toggleValue(contentNotificationCategories.personalEventStarting.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.personalEventStarting.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    key={contentNotificationCategories.addedToPrivateEvent.configKey}
+                    name={contentNotificationCategories.addedToPrivateEvent.configKey}
+                    testID={`${contentNotificationCategories.addedToPrivateEvent.configKey}-switch`}
+                    label={contentNotificationCategories.addedToPrivateEvent.title}
+                    value={appConfig.pushNotifications.addedToPrivateEvent}
+                    onPress={() => toggleValue(contentNotificationCategories.addedToPrivateEvent.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.addedToPrivateEvent.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    key={contentNotificationCategories.privateEventCanceled.configKey}
+                    name={contentNotificationCategories.privateEventCanceled.configKey}
+                    testID={`${contentNotificationCategories.privateEventCanceled.configKey}-switch`}
+                    label={contentNotificationCategories.privateEventCanceled.title}
+                    value={appConfig.pushNotifications.privateEventCanceled}
+                    onPress={() => toggleValue(contentNotificationCategories.privateEventCanceled.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.privateEventCanceled.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    key={contentNotificationCategories.privateEventUnreadMsg.configKey}
+                    name={contentNotificationCategories.privateEventUnreadMsg.configKey}
+                    testID={`${contentNotificationCategories.privateEventUnreadMsg.configKey}-switch`}
+                    label={contentNotificationCategories.privateEventUnreadMsg.title}
+                    value={appConfig.pushNotifications.privateEventUnreadMsg}
+                    onPress={() => toggleValue(contentNotificationCategories.privateEventUnreadMsg.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.privateEventUnreadMsg.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                </FormView>
               </ListSection>
-            </View>
+            </>
           </Formik>
         </PaddedContentView>
       </ScrollingContentView>

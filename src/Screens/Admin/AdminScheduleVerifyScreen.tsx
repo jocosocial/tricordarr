@@ -6,6 +6,7 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
@@ -111,7 +112,7 @@ const AdminScheduleVerifyScreenInner = () => {
             <PaddedContentView padTop={true}>
               <Formik initialValues={{addForumPosts: true, processDeletes: false}} onSubmit={onApply}>
                 {({handleSubmit}) => (
-                  <>
+                  <FormView>
                     <BooleanField
                       name={'addForumPosts'}
                       testID={'forumPosts-switch'}
@@ -129,7 +130,7 @@ const AdminScheduleVerifyScreenInner = () => {
                       onPress={handleSubmit}
                       isLoading={applyMutation.isPending}
                     />
-                  </>
+                  </FormView>
                 )}
               </Formik>
             </PaddedContentView>

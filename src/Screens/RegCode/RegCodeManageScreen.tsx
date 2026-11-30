@@ -9,6 +9,7 @@ import * as Yup from 'yup';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
@@ -112,7 +113,7 @@ const RegCodeManageScreenInner = ({navigation}: Props) => {
         <PaddedContentView padTop={true}>
           <Formik initialValues={{regCode: ''}} validationSchema={validationSchema} onSubmit={handleFind}>
             {({handleSubmit, values, resetForm}) => (
-              <>
+              <FormView>
                 <TextField
                   name={'regCode'}
                   testID={'regCodeSearch-field'}
@@ -142,7 +143,7 @@ const RegCodeManageScreenInner = ({navigation}: Props) => {
                   disabled={searching || !isWellFormed(values.regCode)}
                   isLoading={searching}
                 />
-              </>
+              </FormView>
             )}
           </Formik>
           {!searching && !isError && users && users.length === 0 && (

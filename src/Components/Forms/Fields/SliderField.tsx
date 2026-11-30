@@ -37,7 +37,7 @@ export const SliderField = (props: SliderFieldProps) => {
   };
 
   return (
-    <View style={[commonStyles.marginBottomSmall, props.style]}>
+    <View style={props.style}>
       <Text style={commonStyles.marginBottomSmall}>
         {props.label}: {props.value} {props.unit && pluralize(props.unit, props.value)}
       </Text>

@@ -1,5 +1,4 @@
 import React from 'react';
-import {StyleProp, ViewStyle} from 'react-native';
 
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {isIOS} from '#src/Libraries/Platform/Detection';
@@ -10,7 +9,6 @@ interface UrlTextFieldProps {
   label: string;
   disabled?: boolean;
   onChangeText?: (value: string) => void;
-  viewStyle?: StyleProp<ViewStyle>;
 }
 
 // keyboardType='url' on Android sets InputType.TYPE_TEXT_VARIATION_URI without
@@ -25,7 +23,6 @@ export const UrlTextField = (props: UrlTextFieldProps) => {
       label={props.label}
       disabled={props.disabled}
       onChangeText={props.onChangeText}
-      viewStyle={props.viewStyle}
       autoCapitalize={'none'}
       autoCorrect={false}
       spellCheck={false}

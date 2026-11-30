@@ -1,10 +1,10 @@
 import {Formik} from 'formik';
 import React, {useCallback, useEffect, useState} from 'react';
-import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
@@ -56,52 +56,56 @@ export const SocketSettingsScreen = () => {
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         isStack={true}>
         <Formik initialValues={{}} onSubmit={() => {}}>
-          <View>
+          <>
             <ListSection>
               <ListSubheader>Notification Socket</ListSubheader>
-              <DataFieldListItem title={'Socket State'} description={notificationSocketState} />
-              <PaddedContentView padSides={false}>
-                <BooleanField
-                  name={'enableNotificationSocket'}
-                  testID={'enableNotificationSocket-switch'}
-                  label={'Enable'}
-                  value={appConfig.enableNotificationSocket}
-                  onPress={toggleNotificationSocket}
-                  helperText={
-                    'Used for general purpose notifications across all app features. Not used for background connection.'
-                  }
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-              </PaddedContentView>
-              <PaddedContentView>
-                <SocketControlView
-                  title={'Reset Notification Socket'}
-                  disabled={!appConfig.enableNotificationSocket}
-                  onReset={closeNotificationSocket}
-                />
-                <Text variant={'bodyMedium'}>
-                  This triggers a socket close and open. The socket can be disabled or more persistently closed by
-                  disabling it above. You may need to refresh this screen for current state.
-                </Text>
-              </PaddedContentView>
+              <FormView>
+                <DataFieldListItem title={'Socket State'} description={notificationSocketState} />
+                <PaddedContentView padSides={false}>
+                  <BooleanField
+                    name={'enableNotificationSocket'}
+                    testID={'enableNotificationSocket-switch'}
+                    label={'Enable'}
+                    value={appConfig.enableNotificationSocket}
+                    onPress={toggleNotificationSocket}
+                    helperText={
+                      'Used for general purpose notifications across all app features. Not used for background connection.'
+                    }
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                </PaddedContentView>
+                <PaddedContentView>
+                  <SocketControlView
+                    title={'Reset Notification Socket'}
+                    disabled={!appConfig.enableNotificationSocket}
+                    onReset={closeNotificationSocket}
+                  />
+                  <Text variant={'bodyMedium'}>
+                    This triggers a socket close and open. The socket can be disabled or more persistently closed by
+                    disabling it above. You may need to refresh this screen for current state.
+                  </Text>
+                </PaddedContentView>
+              </FormView>
             </ListSection>
             <ListSection>
               <ListSubheader>Fez Socket</ListSubheader>
-              <PaddedContentView padSides={false}>
-                <BooleanField
-                  name={'enableFezSocket'}
-                  testID={'enableFezSocket-switch'}
-                  label={'Enable'}
-                  value={appConfig.enableFezSocket}
-                  onPress={toggleFezSocket}
-                  helperText={
-                    'Opened when a fez is loaded. Provides membership change messages in addition to content updates.'
-                  }
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-              </PaddedContentView>
+              <FormView>
+                <PaddedContentView padSides={false}>
+                  <BooleanField
+                    name={'enableFezSocket'}
+                    testID={'enableFezSocket-switch'}
+                    label={'Enable'}
+                    value={appConfig.enableFezSocket}
+                    onPress={toggleFezSocket}
+                    helperText={
+                      'Opened when a fez is loaded. Provides membership change messages in addition to content updates.'
+                    }
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                </PaddedContentView>
+              </FormView>
             </ListSection>
-          </View>
+          </>
         </Formik>
       </ScrollingContentView>
     </AppView>

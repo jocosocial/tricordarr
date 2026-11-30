@@ -8,6 +8,7 @@ import {DatePickerField} from '#src/Components/Forms/Fields/DatePickerField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {ShipCodePickerField} from '#src/Components/Forms/Fields/ShipCodePickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {DateValidation, IntegerValidation} from '#src/Libraries/ValidationSchema';
 import {CruiseSettingsFormValues} from '#src/Types/FormValues';
@@ -32,7 +33,7 @@ export const CruiseSettingsForm = (props: CruiseSettingsFormProps) => {
       validationSchema={validationSchema}
       enableReinitialize={true}>
       {({handleSubmit, isSubmitting, isValid, dirty, values}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
           <View style={commonStyles.paddingVertical}>
             <ShipCodePickerField
@@ -42,9 +43,7 @@ export const CruiseSettingsForm = (props: CruiseSettingsFormProps) => {
               value={values.shipCode}
             />
           </View>
-          <View style={commonStyles.paddingBottom}>
-            <DatePickerField name={'startDate'} testID={'cruiseStartDate-button'} />
-          </View>
+          <DatePickerField name={'startDate'} testID={'cruiseStartDate-button'} />
           <TextField
             name={'cruiseLength'}
             testID={'cruiseLength-input'}
@@ -60,7 +59,7 @@ export const CruiseSettingsForm = (props: CruiseSettingsFormProps) => {
             buttonText={'Save'}
             testID={'cruiseSettingsSave-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

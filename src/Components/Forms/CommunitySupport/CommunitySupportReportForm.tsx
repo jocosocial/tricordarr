@@ -1,15 +1,14 @@
 import {Formik, FormikHelpers} from 'formik';
-import React, {useMemo} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React from 'react';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
+import {PersonField} from '#src/Components/Forms/Fields/PersonField';
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {UserOrTextField} from '#src/Components/Forms/Fields/UserOrTextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {CommunitySupportReportIntent} from '#src/Enums/CommunitySupport';
 import {
   COMMUNITY_SUPPORT_CABIN_MAX,
@@ -19,9 +18,9 @@ import {
   COMMUNITY_SUPPORT_MEMBER_NAME_MAX,
   COMMUNITY_SUPPORT_OUTCOME_MAX,
   COMMUNITY_SUPPORT_REPORTER_HANDLE_MAX,
-  COMMUNITY_SUPPORT_REPORTER_NAME_MAX,
   COMMUNITY_SUPPORT_SUBJECT_NAME_MAX,
   COMMUNITY_SUPPORT_TIME_MAX,
+  getPersonPlainText,
 } from '#src/Libraries/CommunitySupport/CommunitySupportForm';
 import {CommunitySupportReportFormValues} from '#src/Types/FormValues';
 
@@ -42,12 +41,21 @@ const intentChoices = [CommunitySupportReportIntent.followUp, CommunitySupportRe
 const requiredText = (label: string, max: number) =>
   Yup.string().trim().max(max, `${label} has a ${max} character limit.`).required(`${label} is required.`);
 
+/**
+ * A person field's limit applies to what the user sees, not to the longer mention markup behind it.
+ */
+const personText = (label: string, max: number) =>
+  Yup.string().test(
+    'personLength',
+    `${label} has a ${max} character limit.`,
+    value => getPersonPlainText(value ?? '').length <= max,
+  );
+
 const validationSchema = Yup.object().shape({
   memberName: requiredText('Your name', COMMUNITY_SUPPORT_MEMBER_NAME_MAX),
-  reporterName: Yup.string().max(COMMUNITY_SUPPORT_REPORTER_NAME_MAX),
-  reporterHandleText: Yup.string().max(COMMUNITY_SUPPORT_REPORTER_HANDLE_MAX),
+  reporter: personText('The reporter', COMMUNITY_SUPPORT_REPORTER_HANDLE_MAX),
   reporterCabin: Yup.string().max(COMMUNITY_SUPPORT_CABIN_MAX),
-  subjectName: Yup.string().max(COMMUNITY_SUPPORT_SUBJECT_NAME_MAX),
+  subject: personText('The person the report is about', COMMUNITY_SUPPORT_SUBJECT_NAME_MAX),
   experienceTime: requiredText('When it happened', COMMUNITY_SUPPORT_TIME_MAX),
   experienceLocation: requiredText('Where it happened', COMMUNITY_SUPPORT_LOCATION_MAX),
   experienceDescription: requiredText('A description', COMMUNITY_SUPPORT_DESCRIPTION_MAX),
@@ -60,47 +68,23 @@ const validationSchema = Yup.object().shape({
  * wants done, and what happened. Follows the website's report form.
  */
 export const CommunitySupportReportForm = ({initialValues, onSubmit}: CommunitySupportReportFormProps) => {
-  const {commonStyles} = useStyles();
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        picker: {
-          ...commonStyles.paddingBottom,
-        },
-        buttons: {
-          ...commonStyles.marginTopSmall,
-        },
-      }),
-    [commonStyles],
-  );
-
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, isSubmitting, isValid, dirty, values}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
           <TextField
             name={'memberName'}
             testID={'communitySupportMemberName-input'}
-            label={'Your name (Community Support member)'}
+            label={'Your name'}
             autoCapitalize={'words'}
             maxLength={COMMUNITY_SUPPORT_MEMBER_NAME_MAX}
           />
-          <TextField
-            name={'reporterName'}
-            testID={'communitySupportReporterName-input'}
-            label={'Name of the reporter (optional)'}
-            autoCapitalize={'words'}
-            maxLength={COMMUNITY_SUPPORT_REPORTER_NAME_MAX}
-          />
-          <UserOrTextField
-            userName={'reporterUser'}
-            textName={'reporterHandleText'}
-            testID={'communitySupportReporter'}
-            label={"Reporter's Twitarr username (optional)"}
-            textLabel={'Or type a handle (optional)'}
-            maxLength={COMMUNITY_SUPPORT_REPORTER_HANDLE_MAX}
-            helperText={'Pick the account if they have one, so the report is linked to it.'}
+          <PersonField
+            name={'reporter'}
+            testID={'communitySupportReporter-input'}
+            label={'Reporter (optional)'}
+            helperText={'Type @ to pick their account, or just type a name.'}
           />
           <TextField
             name={'reporterCabin'}
@@ -108,13 +92,11 @@ export const CommunitySupportReportForm = ({initialValues, onSubmit}: CommunityS
             label={'Cabin number (optional)'}
             maxLength={COMMUNITY_SUPPORT_CABIN_MAX}
           />
-          <UserOrTextField
-            userName={'subjectUser'}
-            textName={'subjectName'}
-            testID={'communitySupportSubject'}
+          <PersonField
+            name={'subject'}
+            testID={'communitySupportSubject-input'}
             label={'Who is the report about? (optional)'}
-            textLabel={'Or type a name (optional)'}
-            maxLength={COMMUNITY_SUPPORT_SUBJECT_NAME_MAX}
+            helperText={'Type @ to pick their account, or just type a name.'}
           />
           <BooleanField
             name={'reporterExperienced'}
@@ -133,7 +115,6 @@ export const CommunitySupportReportForm = ({initialValues, onSubmit}: CommunityS
             value={values.intent}
             choices={intentChoices}
             getTitle={intent => (intent ? CommunitySupportReportIntent.getLabel(intent) : 'Select')}
-            viewStyle={styles.picker}
           />
           <BooleanField
             name={'mayContact'}
@@ -167,7 +148,7 @@ export const CommunitySupportReportForm = ({initialValues, onSubmit}: CommunityS
           <TextField
             name={'preferredOutcome'}
             testID={'communitySupportOutcome-input'}
-            label={'Preferred resolution or outcome (optional)'}
+            label={'Preferred outcome (optional)'}
             autoCapitalize={'sentences'}
             multiline={true}
             numberOfLines={3}
@@ -176,22 +157,21 @@ export const CommunitySupportReportForm = ({initialValues, onSubmit}: CommunityS
           <TextField
             name={'livedExperiences'}
             testID={'communitySupportLivedExperiences-input'}
-            label={'Lived experiences the team should know about (optional)'}
+            label={'Lived experiences (optional)'}
+            infoText={'Anything the team should know about the people involved.'}
             autoCapitalize={'sentences'}
             multiline={true}
             numberOfLines={3}
             maxLength={COMMUNITY_SUPPORT_LIVED_EXPERIENCES_MAX}
           />
-          <View style={styles.buttons}>
-            <PrimaryActionButton
-              disabled={isSubmitting || !isValid || !dirty}
-              isLoading={isSubmitting}
-              onPress={() => handleSubmit()}
-              buttonText={'Submit'}
-              testID={'communitySupportSubmit-button'}
-            />
-          </View>
-        </View>
+          <PrimaryActionButton
+            disabled={isSubmitting || !isValid || !dirty}
+            isLoading={isSubmitting}
+            onPress={() => handleSubmit()}
+            buttonText={'Submit'}
+            testID={'communitySupportSubmit-button'}
+          />
+        </FormView>
       )}
     </Formik>
   );

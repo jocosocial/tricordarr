@@ -1,10 +1,10 @@
 import {Formik, FormikHelpers} from 'formik';
 import React, {useState} from 'react';
-import {View} from 'react-native';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {CruiseSettingsForm} from '#src/Components/Forms/Settings/CruiseSettingsForm';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
@@ -127,7 +127,7 @@ export const CruiseSettingsScreen = () => {
         </PaddedContentView>
         <ListSubheader>Client</ListSubheader>
         <Formik initialValues={{}} onSubmit={() => {}}>
-          <View>
+          <FormView>
             <BooleanField
               name={'dismissMinAccessWarning'}
               testID={'dismissMinAccessWarning-switch'}
@@ -137,7 +137,7 @@ export const CruiseSettingsScreen = () => {
               helperText={'Hide the banner shown when the server has a minimum access level restriction.'}
               style={commonStyles.paddingHorizontalSmall}
             />
-          </View>
+          </FormView>
         </Formik>
       </ScrollingContentView>
     </AppView>

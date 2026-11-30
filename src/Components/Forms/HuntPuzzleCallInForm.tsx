@@ -1,11 +1,10 @@
 import {Formik, FormikHelpers} from 'formik';
-import React, {useMemo} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React from 'react';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {PuzzleAnswerValidation} from '#src/Libraries/ValidationSchema';
 import {HuntPuzzleCallInFormValues} from '#src/Types/FormValues';
 
@@ -25,18 +24,6 @@ interface HuntPuzzleCallInFormProps {
  * Answer submission form for an unsolved puzzle.
  */
 export const HuntPuzzleCallInForm = ({onSubmit}: HuntPuzzleCallInFormProps) => {
-  const {commonStyles} = useStyles();
-
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        button: {
-          ...commonStyles.marginTopSmall,
-        },
-      }),
-    [commonStyles.marginTopSmall],
-  );
-
   return (
     <Formik
       enableReinitialize
@@ -44,7 +31,7 @@ export const HuntPuzzleCallInForm = ({onSubmit}: HuntPuzzleCallInFormProps) => {
       onSubmit={onSubmit}
       validationSchema={validationSchema}>
       {({handleSubmit, isSubmitting, values}) => (
-        <View>
+        <FormView>
           <TextField
             autoCapitalize={'none'}
             autoCorrect={false}
@@ -60,10 +47,9 @@ export const HuntPuzzleCallInForm = ({onSubmit}: HuntPuzzleCallInFormProps) => {
             buttonText={'Submit'}
             disabled={!values.puzzleAnswer.trim() || isSubmitting}
             isLoading={isSubmitting}
-            style={styles.button}
             testID={'puzzleAnswerSubmit-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

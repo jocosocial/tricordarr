@@ -1,8 +1,8 @@
 import {Formik} from 'formik';
 import React, {useState} from 'react';
-import {View} from 'react-native';
 
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
@@ -74,7 +74,7 @@ export const AccessibilitySettingsScreen = () => {
           <ListSubheader>Theme</ListSubheader>
         </ListSection>
         <Formik initialValues={{}} onSubmit={() => {}}>
-          <View>
+          <FormView>
             <BooleanField
               name={'useSystemTheme'}
               testID={'useSystemTheme-switch'}
@@ -94,13 +94,13 @@ export const AccessibilitySettingsScreen = () => {
               disabled={useSystemTheme}
               style={commonStyles.paddingHorizontalSmall}
             />
-          </View>
+          </FormView>
         </Formik>
         <ListSection>
           <ListSubheader>Lists</ListSubheader>
         </ListSection>
         <Formik initialValues={{}} onSubmit={() => {}}>
-          <View>
+          <FormView>
             <BooleanField
               name={'reverseSwipeOrientation'}
               testID={'reverseSwipeOrientation-switch'}
@@ -121,7 +121,7 @@ export const AccessibilitySettingsScreen = () => {
               helperText={'Show a button to scroll to top or bottom in long lists.'}
               style={commonStyles.paddingHorizontalSmall}
             />
-          </View>
+          </FormView>
         </Formik>
       </ScrollingContentView>
     </AppView>

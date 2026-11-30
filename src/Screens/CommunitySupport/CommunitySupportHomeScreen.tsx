@@ -3,6 +3,7 @@ import React, {useEffect} from 'react';
 import {View} from 'react-native';
 import {Divider} from 'react-native-paper';
 
+import {CommunitySupportFAB} from '#src/Components/Buttons/FloatingActionButtons/CommunitySupportFAB';
 import {useCommunitySupportHelpHeaderButtons} from '#src/Components/Buttons/HeaderButtons/CommunitySupportHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
@@ -49,11 +50,6 @@ const CommunitySupportHomeScreenInner = () => {
           <Divider bold={true} />
           <ListSection>
             <NavigationListItem
-              title={'New Report'}
-              description={'Write up something an attendee told you.'}
-              navComponent={CommonStackComponents.communitySupportReportCreateScreen}
-            />
-            <NavigationListItem
               title={'Reports'}
               description={'Review reports, change their status, and discuss them.'}
               navComponent={CommonStackComponents.communitySupportReportsScreen}
@@ -81,6 +77,7 @@ const CommunitySupportHomeScreenInner = () => {
           </ListSection>
         </View>
       </ScrollingContentView>
+      <CommunitySupportFAB />
     </AppView>
   );
 };

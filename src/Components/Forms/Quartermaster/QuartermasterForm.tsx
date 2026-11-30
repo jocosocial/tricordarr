@@ -1,6 +1,5 @@
 import {Formik, FormikHelpers} from 'formik';
-import React, {useMemo, useRef, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {useRef, useState} from 'react';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -10,7 +9,7 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {SuggestedTextField} from '#src/Components/Forms/Fields/SuggestedTextField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import {
   QUARTERMASTER_DESCRIPTION_MAX,
@@ -70,26 +69,12 @@ export const QuartermasterForm = ({
   onSubmitAndAddAnother,
   buttonText = 'Save',
 }: QuartermasterFormProps) => {
-  const {commonStyles} = useStyles();
   const {data: profilePublicData} = useUserProfileQuery();
   // Which button started the submit. Formik has one onSubmit, so the secondary button flags
   // itself here before calling handleSubmit.
   const addAnotherRef = useRef(false);
   // Mirrors the ref for rendering, so the spinner lands on the button that was pressed.
   const [addingAnother, setAddingAnother] = useState(false);
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        picker: {
-          ...commonStyles.paddingBottom,
-        },
-        buttons: {
-          ...commonStyles.marginTopSmall,
-          ...commonStyles.gapSmall,
-        },
-      }),
-    [commonStyles],
-  );
 
   const handleSubmit = async (values: QuartermasterFormValues, helpers: FormikHelpers<QuartermasterFormValues>) => {
     const addAnother = addAnotherRef.current;
@@ -108,7 +93,7 @@ export const QuartermasterForm = ({
   return (
     <Formik initialValues={initialValues} onSubmit={handleSubmit} validationSchema={validationSchema}>
       {({handleSubmit: submitForm, isSubmitting, isValid, dirty, values}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
           <AvatarImageField<QuartermasterFormValues>
             name={'image'}
@@ -123,7 +108,6 @@ export const QuartermasterForm = ({
             value={values.category}
             choices={QuartermasterCategory.all}
             getTitle={category => (category ? QuartermasterCategory.getDescription(category) : 'Select')}
-            viewStyle={styles.picker}
           />
           <TextField
             name={'itemName'}
@@ -155,32 +139,30 @@ export const QuartermasterForm = ({
             label={'Post anonymously'}
             helperText={'Hides your name from other users. A location is required so people can find you.'}
           />
-          <View style={styles.buttons}>
+          <PrimaryActionButton
+            disabled={isSubmitting || !isValid || !dirty}
+            isLoading={isSubmitting && !addingAnother}
+            onPress={() => {
+              addAnotherRef.current = false;
+              submitForm();
+            }}
+            buttonText={buttonText}
+            testID={'quartermasterSubmit-button'}
+          />
+          {onSubmitAndAddAnother && (
             <PrimaryActionButton
               disabled={isSubmitting || !isValid || !dirty}
-              isLoading={isSubmitting && !addingAnother}
+              isLoading={isSubmitting && addingAnother}
               onPress={() => {
-                addAnotherRef.current = false;
+                addAnotherRef.current = true;
+                setAddingAnother(true);
                 submitForm();
               }}
-              buttonText={buttonText}
-              testID={'quartermasterSubmit-button'}
+              buttonText={'Save & Add Another'}
+              testID={'quartermasterSubmitAddAnother-button'}
             />
-            {onSubmitAndAddAnother && (
-              <PrimaryActionButton
-                disabled={isSubmitting || !isValid || !dirty}
-                isLoading={isSubmitting && addingAnother}
-                onPress={() => {
-                  addAnotherRef.current = true;
-                  setAddingAnother(true);
-                  submitForm();
-                }}
-                buttonText={'Save & Add Another'}
-                testID={'quartermasterSubmitAddAnother-button'}
-              />
-            )}
-          </View>
-        </View>
+          )}
+        </FormView>
       )}
     </Formik>
   );

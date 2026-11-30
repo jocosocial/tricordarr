@@ -6,6 +6,7 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
@@ -75,7 +76,7 @@ const AdminDiscordRegCodeScreenInner = () => {
               });
             }}>
             {({handleSubmit, isSubmitting}) => (
-              <>
+              <FormView>
                 <DirtyDetectionField />
                 <TextField
                   name={'discordUsername'}
@@ -90,7 +91,7 @@ const AdminDiscordRegCodeScreenInner = () => {
                   disabled={isSubmitting}
                   isLoading={mutation.isPending}
                 />
-              </>
+              </FormView>
             )}
           </Formik>
         </PaddedContentView>

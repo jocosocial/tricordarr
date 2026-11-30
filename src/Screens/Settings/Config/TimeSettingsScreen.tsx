@@ -6,6 +6,7 @@ import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {TimeSettingsForm} from '#src/Components/Forms/Settings/TimeSettingsForm';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
@@ -123,7 +124,7 @@ export const TimeSettingsScreen = () => {
           <ListSubheader>Warnings</ListSubheader>
         </ListSection>
         <Formik initialValues={{}} onSubmit={() => {}}>
-          <View>
+          <FormView>
             <BooleanField
               name={'silenceTimezoneWarnings'}
               testID={'silenceTimezoneWarnings-switch'}
@@ -140,7 +141,7 @@ export const TimeSettingsScreen = () => {
                 </Text>
               </PaddedContentView>
             )}
-          </View>
+          </FormView>
         </Formik>
         {appConfig.enableDeveloperOptions && (
           <>
@@ -153,7 +154,7 @@ export const TimeSettingsScreen = () => {
               <ListSubheader>Developer Options</ListSubheader>
             </ListSection>
             <Formik initialValues={{}} onSubmit={() => {}}>
-              <View>
+              <FormView>
                 <BooleanField
                   name={'forceShowTimezoneWarning'}
                   testID={'forceShowTimezoneWarning-switch'}
@@ -166,7 +167,7 @@ export const TimeSettingsScreen = () => {
                   disabled={appConfig.silenceTimezoneWarnings}
                   style={commonStyles.paddingHorizontalSmall}
                 />
-              </View>
+              </FormView>
             </Formik>
           </>
         )}

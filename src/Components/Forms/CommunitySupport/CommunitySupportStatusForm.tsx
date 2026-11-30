@@ -1,13 +1,12 @@
 import {Formik, FormikHelpers} from 'formik';
 import React, {useMemo} from 'react';
-import {StyleSheet, View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {COMMUNITY_SUPPORT_NOTE_MAX} from '#src/Libraries/CommunitySupport/CommunitySupportForm';
 import {CommunitySupportStatusFormValues} from '#src/Types/FormValues';
@@ -38,19 +37,6 @@ export const CommunitySupportStatusForm = ({
   currentStatus,
   onSubmit,
 }: CommunitySupportStatusFormProps) => {
-  const {commonStyles} = useStyles();
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        picker: {
-          ...commonStyles.paddingBottom,
-        },
-        buttons: {
-          ...commonStyles.marginTopSmall,
-        },
-      }),
-    [commonStyles],
-  );
   const choices = useMemo(
     () => CommunitySupportReportStatus.all.filter(status => status !== currentStatus),
     [currentStatus],
@@ -59,7 +45,7 @@ export const CommunitySupportStatusForm = ({
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, isSubmitting, isValid, values}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
           <PickerField<CommunitySupportReportStatus>
             name={'status'}
@@ -68,7 +54,6 @@ export const CommunitySupportStatusForm = ({
             value={values.status}
             choices={choices}
             getTitle={status => (status ? CommunitySupportReportStatus.getLabel(status) : 'Select')}
-            viewStyle={styles.picker}
           />
           <TextField
             name={'note'}
@@ -79,16 +64,14 @@ export const CommunitySupportStatusForm = ({
             numberOfLines={3}
             maxLength={COMMUNITY_SUPPORT_NOTE_MAX}
           />
-          <View style={styles.buttons}>
-            <PrimaryActionButton
-              disabled={isSubmitting || !isValid}
-              isLoading={isSubmitting}
-              onPress={() => handleSubmit()}
-              buttonText={'Update'}
-              testID={'communitySupportStatusSubmit-button'}
-            />
-          </View>
-        </View>
+          <PrimaryActionButton
+            disabled={isSubmitting || !isValid}
+            isLoading={isSubmitting}
+            onPress={() => handleSubmit()}
+            buttonText={'Update'}
+            testID={'communitySupportStatusSubmit-button'}
+          />
+        </FormView>
       )}
     </Formik>
   );

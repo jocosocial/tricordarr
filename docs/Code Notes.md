@@ -78,6 +78,29 @@ Reference implementations: `FezChatScreen.tsx`, `ForumThreadScreenBase.tsx` (lis
 
 The bottom tab bar stays in the layout while the keyboard is open (`keyboardHidesNavigationBar={false}` in `AppBottomTabBar`). Paper's Android default hides the bar only after `keyboardDidShow` and restores it only after `keyboardDidHide`, so every composer screen resized a second time after each keyboard transition: a visible flicker on open, and on close the chat list drew at full height with the bar sliding over the composer. The keyboard covers the bar anyway, and the KAV padding is measured from its own frame, so the offset heuristic above is unaffected.
 
+## Form field layout
+
+Form fields (`TextField`, `PickerField`, `BooleanField`, the date/time pickers, and so on) own **no outer
+spacing**, and none reserves space for an error line: an error `HelperText` is only rendered while there is
+an error. Spacing between fields comes from the container, `FormView`
+(`src/Components/Forms/FormView.tsx`), which is a column with one flex `gap` (`commonStyles.gapSmall`) and a small vertical inset (`commonStyles.paddingVerticalSmall`) so it does not touch a list header or the screen edge. Make it the root of a
+`<Formik>` render, or the settings-screen equivalent, and put the fields and the submit button straight inside:
+
+```tsx
+<Formik ...>
+  {({handleSubmit}) => (
+    <FormView>
+      <TextField name={'title'} ... />
+      <PickerField ... />
+      <PrimaryActionButton ... />
+    </FormView>
+  )}
+</Formik>
+```
+
+Do not wrap each field in a `<View style={paddingBottom}>`, and do not add a `viewStyle`/margin prop to a field.
+The tradeoff: a field's error line appearing shifts the fields below it down, since the space is not held.
+
 ## Floating promises
 
 `@typescript-eslint/no-floating-promises` is an error in `src/**` and `App.tsx`. A promise nobody awaits, returns or catches turns its rejection into an unhandled-rejection LogBox error whose stack shows only the rejection tracker, not the call site (the expo-file-system 58 `File.write` startup error was one). Every promise-returning call has to say which of these it is:

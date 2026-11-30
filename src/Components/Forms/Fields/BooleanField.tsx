@@ -41,7 +41,10 @@ export const BooleanField = ({
 
   const styles = StyleSheet.create({
     ripple: {
-      ...commonStyles.marginVerticalSmall,
+      alignSelf: 'stretch',
+    },
+    content: {
+      width: '100%',
     },
     wrapper: {
       ...commonStyles.flexRow,
@@ -49,6 +52,8 @@ export const BooleanField = ({
       ...commonStyles.justifySpaceBetween,
     },
     label: {
+      ...commonStyles.flex,
+      ...commonStyles.marginRight,
       color: textColor,
     },
     helperText: {
@@ -62,7 +67,7 @@ export const BooleanField = ({
       style={[styles.ripple, style]}
       onPress={onPress || onPressDefault}
       disabled={disabled}>
-      <View>
+      <View style={styles.content}>
         <View style={styles.wrapper}>
           <Text style={styles.label}>
             {icon && (

@@ -5,6 +5,7 @@ import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
@@ -76,75 +77,79 @@ export const LfgSettingsScreen = () => {
       <ScrollingContentView isStack={true}>
         <PaddedContentView padSides={false}>
           <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
+            <>
               <ListSection>
                 <ListSubheader>General</ListSubheader>
-                <BooleanField
-                  name={'hidePastLfgs'}
-                  testID={'hidePastLfgs-switch'}
-                  label={'Hide Past LFGs by Default'}
-                  onPress={handleHidePastLfgs}
-                  style={commonStyles.paddingHorizontalSmall}
-                  helperText={
-                    'Default to not showing LFGs that have already happened. You can still use the filters to view them.'
-                  }
-                  value={hidePastLfgs}
-                />
+                <FormView>
+                  <BooleanField
+                    name={'hidePastLfgs'}
+                    testID={'hidePastLfgs-switch'}
+                    label={'Hide Past LFGs by Default'}
+                    onPress={handleHidePastLfgs}
+                    style={commonStyles.paddingHorizontalSmall}
+                    helperText={
+                      'Default to not showing LFGs that have already happened. You can still use the filters to view them.'
+                    }
+                    value={hidePastLfgs}
+                  />
+                </FormView>
               </ListSection>
-            </View>
+            </>
           </Formik>
         </PaddedContentView>
         <PaddedContentView padSides={false}>
           <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
+            <>
               <ListSection>
                 <ListSubheader>Push Notifications</ListSubheader>
-                <BooleanField
-                  key={contentNotificationCategories.fezUnreadMsg.configKey}
-                  name={contentNotificationCategories.fezUnreadMsg.configKey}
-                  testID={`${contentNotificationCategories.fezUnreadMsg.configKey}-switch`}
-                  label={contentNotificationCategories.fezUnreadMsg.title}
-                  value={appConfig.pushNotifications.fezUnreadMsg}
-                  onPress={() => toggleValue(contentNotificationCategories.fezUnreadMsg.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.fezUnreadMsg.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  key={contentNotificationCategories.joinedLFGStarting.configKey}
-                  name={contentNotificationCategories.joinedLFGStarting.configKey}
-                  testID={`${contentNotificationCategories.joinedLFGStarting.configKey}-switch`}
-                  label={contentNotificationCategories.joinedLFGStarting.title}
-                  value={appConfig.pushNotifications.joinedLFGStarting}
-                  onPress={() => toggleValue(contentNotificationCategories.joinedLFGStarting.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.joinedLFGStarting.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  key={contentNotificationCategories.addedToLFG.configKey}
-                  name={contentNotificationCategories.addedToLFG.configKey}
-                  testID={`${contentNotificationCategories.addedToLFG.configKey}-switch`}
-                  label={contentNotificationCategories.addedToLFG.title}
-                  value={appConfig.pushNotifications.addedToLFG}
-                  onPress={() => toggleValue(contentNotificationCategories.addedToLFG.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.addedToLFG.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  key={contentNotificationCategories.lfgCanceled.configKey}
-                  name={contentNotificationCategories.lfgCanceled.configKey}
-                  testID={`${contentNotificationCategories.lfgCanceled.configKey}-switch`}
-                  label={contentNotificationCategories.lfgCanceled.title}
-                  value={appConfig.pushNotifications.lfgCanceled}
-                  onPress={() => toggleValue(contentNotificationCategories.lfgCanceled.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.lfgCanceled.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
+                <FormView>
+                  <BooleanField
+                    key={contentNotificationCategories.fezUnreadMsg.configKey}
+                    name={contentNotificationCategories.fezUnreadMsg.configKey}
+                    testID={`${contentNotificationCategories.fezUnreadMsg.configKey}-switch`}
+                    label={contentNotificationCategories.fezUnreadMsg.title}
+                    value={appConfig.pushNotifications.fezUnreadMsg}
+                    onPress={() => toggleValue(contentNotificationCategories.fezUnreadMsg.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.fezUnreadMsg.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    key={contentNotificationCategories.joinedLFGStarting.configKey}
+                    name={contentNotificationCategories.joinedLFGStarting.configKey}
+                    testID={`${contentNotificationCategories.joinedLFGStarting.configKey}-switch`}
+                    label={contentNotificationCategories.joinedLFGStarting.title}
+                    value={appConfig.pushNotifications.joinedLFGStarting}
+                    onPress={() => toggleValue(contentNotificationCategories.joinedLFGStarting.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.joinedLFGStarting.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    key={contentNotificationCategories.addedToLFG.configKey}
+                    name={contentNotificationCategories.addedToLFG.configKey}
+                    testID={`${contentNotificationCategories.addedToLFG.configKey}-switch`}
+                    label={contentNotificationCategories.addedToLFG.title}
+                    value={appConfig.pushNotifications.addedToLFG}
+                    onPress={() => toggleValue(contentNotificationCategories.addedToLFG.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.addedToLFG.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    key={contentNotificationCategories.lfgCanceled.configKey}
+                    name={contentNotificationCategories.lfgCanceled.configKey}
+                    testID={`${contentNotificationCategories.lfgCanceled.configKey}-switch`}
+                    label={contentNotificationCategories.lfgCanceled.title}
+                    value={appConfig.pushNotifications.lfgCanceled}
+                    onPress={() => toggleValue(contentNotificationCategories.lfgCanceled.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.lfgCanceled.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                </FormView>
               </ListSection>
-            </View>
+            </>
           </Formik>
         </PaddedContentView>
       </ScrollingContentView>

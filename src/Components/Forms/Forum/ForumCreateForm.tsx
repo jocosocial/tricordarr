@@ -5,6 +5,7 @@ import * as Yup from 'yup';
 import {PrivilegedAccountButtons} from '#src/Components/Buttons/SegmentedButtons/PrivilegedAccountButtons';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useElevationFieldSync} from '#src/Hooks/Elevation/useElevationFieldSync';
 import {InfoStringValidation} from '#src/Libraries/ValidationSchema';
@@ -36,9 +37,11 @@ const InnerForm = ({onValidationChange}: InnerFormProps) => {
 
   return (
     <PaddedContentView>
-      <DirtyDetectionField />
-      <TextField name={'title'} testID={'forumCreateTitle-input'} label={'Title'} />
-      <PrivilegedAccountButtons testIDPrefix={'forumCreatePostAs'} label={'Post as User'} />
+      <FormView>
+        <DirtyDetectionField />
+        <TextField name={'title'} testID={'forumCreateTitle-input'} label={'Title'} />
+        <PrivilegedAccountButtons testIDPrefix={'forumCreatePostAs'} label={'Post as User'} />
+      </FormView>
     </PaddedContentView>
   );
 };

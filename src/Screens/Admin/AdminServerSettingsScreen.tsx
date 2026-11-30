@@ -10,6 +10,7 @@ import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -186,7 +187,7 @@ const AdminServerSettingsScreenInner = () => {
             validationSchema={validationSchema}
             enableReinitialize={true}>
             {({handleSubmit, isSubmitting, isValid, values}) => (
-              <>
+              <FormView>
                 <DirtyDetectionField />
                 <PickerField
                   name={'minUserAccessLevel'}
@@ -313,7 +314,6 @@ const AdminServerSettingsScreenInner = () => {
                   choices={EventNotificationSetting.all}
                   getTitle={value => EventNotificationSetting.getLabel(value as EventNotificationSetting)}
                   disabled={!canEditSettings}
-                  viewStyle={commonStyles.marginBottom}
                 />
                 <PickerField
                   name={'upcomingLFGNotificationSetting'}
@@ -333,7 +333,7 @@ const AdminServerSettingsScreenInner = () => {
                     isLoading={isSubmitting}
                   />
                 )}
-              </>
+              </FormView>
             )}
           </Formik>
         </PaddedContentView>

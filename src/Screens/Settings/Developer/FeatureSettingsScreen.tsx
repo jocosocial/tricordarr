@@ -1,10 +1,10 @@
 import {Formik} from 'formik';
 import React, {useState} from 'react';
-import {View} from 'react-native';
 import {DataTable, Text} from 'react-native-paper';
 
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
@@ -84,7 +84,7 @@ export const FeatureSettingsScreen = () => {
           <ListSubheader>Experiments</ListSubheader>
           <PaddedContentView padSides={false}>
             <Formik initialValues={{}} onSubmit={() => {}}>
-              <View>
+              <FormView>
                 <BooleanField
                   name={'enableExperiments'}
                   testID={'enableExperiments-switch'}
@@ -96,7 +96,7 @@ export const FeatureSettingsScreen = () => {
                   onPress={handleEnableExperiments}
                   style={commonStyles.paddingHorizontalSmall}
                 />
-              </View>
+              </FormView>
             </Formik>
           </PaddedContentView>
         </ListSection>

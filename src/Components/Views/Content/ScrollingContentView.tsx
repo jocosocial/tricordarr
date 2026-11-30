@@ -1,4 +1,4 @@
-import React, {forwardRef, PropsWithChildren} from 'react';
+import React, {forwardRef, PropsWithChildren, useCallback, useMemo, useState} from 'react';
 import {
   LayoutChangeEvent,
   NativeScrollEvent,
@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import {KeyboardAwareScrollView, KeyboardAwareScrollViewRef} from 'react-native-keyboard-controller';
 
+import {ScrollLockContext} from '#src/Context/Contexts/ScrollLockContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 interface ScrollingContentViewProps {
@@ -37,10 +38,17 @@ interface ScrollingContentViewProps {
  * is gone, this renders `KeyboardAwareScrollView` directly, which is why
  * `automaticallyAdjustKeyboardInsets` was removed: stacking it back on top of
  * KeyboardAwareScrollView would double the scroll distance again.
+ *
+ * It can be locked by a scroller nested inside it (see `useScrollLock`), so a drag that starts in the
+ * nested scroller does not carry over to this one when the nested one runs out of content.
  */
 export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChildren<ScrollingContentViewProps>>(
   ({children, isStack = false, refreshControl, overScroll = false, onScroll, onLayout, style, bottomOffset}, ref) => {
     const {commonStyles, styleDefaults} = useStyles();
+    const [scrollLocked, setScrollLocked] = useState(false);
+    const lockScroll = useCallback(() => setScrollLocked(true), []);
+    const unlockScroll = useCallback(() => setScrollLocked(false), []);
+    const scrollLock = useMemo(() => ({lockScroll, unlockScroll, canLock: true}), [lockScroll, unlockScroll]);
 
     const styles = StyleSheet.create({
       scrollView: {
@@ -62,10 +70,13 @@ export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChil
         // Forgot Password and other form screens in this view have the same miss.
         keyboardShouldPersistTaps={'handled'}
         bottomOffset={bottomOffset ?? styleDefaults.marginSize}
+        scrollEnabled={!scrollLocked}
         scrollsToTop={false}>
-        <View style={styles.scrollView} onLayout={onLayout}>
-          {children}
-        </View>
+        <ScrollLockContext.Provider value={scrollLock}>
+          <View style={styles.scrollView} onLayout={onLayout}>
+            {children}
+          </View>
+        </ScrollLockContext.Provider>
       </KeyboardAwareScrollView>
     );
   },

@@ -7,6 +7,7 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
@@ -84,7 +85,7 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
         <PaddedContentView>
           <Formik initialValues={{schedule: ''}} onSubmit={onUpload}>
             {({handleSubmit, isSubmitting}) => (
-              <>
+              <FormView>
                 <TextField
                   name={'schedule'}
                   testID={'ics-field'}
@@ -99,7 +100,7 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
                   disabled={isSubmitting || uploadMutation.isPending}
                   isLoading={uploadMutation.isPending}
                 />
-              </>
+              </FormView>
             )}
           </Formik>
         </PaddedContentView>

@@ -6,6 +6,7 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
@@ -101,107 +102,110 @@ export const ForumSettingsScreen = () => {
       <ScrollingContentView isStack={true}>
         <PaddedContentView padSides={false}>
           <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
+            <>
               <ListSection>
                 <ListSubheader>General</ListSubheader>
-                <PickerField<ForumSort | undefined>
-                  name={'defaultForumSortOrder'}
-                  testID={'defaultForumSortOrder-button'}
-                  label={'Default Sort Order'}
-                  value={defaultSortOrder}
-                  choices={[ForumSort.create, ForumSort.title, ForumSort.update, ForumSort.event, undefined]}
-                  getTitle={value => ForumSort.getLabel(value)}
-                  anchorButtonMode={'contained'}
-                  helperText={
-                    'Optionally specify the ordering you would like to see forum threads appear in. You can always change or disable this in the screen but your default will reset when the app re-launches. By default (or if set to None) the server will return results in Most Recent Post order.'
-                  }
-                  onSelect={handleSortOrder}
-                />
-                <PickerField<ForumSortDirection | undefined>
-                  name={'defaultForumSortDirection'}
-                  testID={'defaultForumSortDirection-button'}
-                  label={'Default Sort Direction'}
-                  value={defaultSortDirection}
-                  choices={[ForumSortDirection.ascending, ForumSortDirection.descending, undefined]}
-                  getTitle={value => ForumSortDirection.getLabel(value)}
-                  anchorButtonMode={'contained'}
-                  helperText={
-                    'Optionally specify the sort direction you would like to see forum threads appear in. You can always change or disable this in the screen but your default will reset when the app re-launches. By default (or if set to None) the server will return results in the Descending direction.'
-                  }
-                  onSelect={handleSortDirection}
-                  viewStyle={commonStyles.paddingBottomSmall}
-                />
-                <BooleanField
-                  name={'highlightForumAlertWords'}
-                  testID={'highlightForumAlertWords-switch'}
-                  label={'Highlight Forum Alert Words'}
-                  value={highlightAlertWords}
-                  helperText={
-                    'Visually identify your alert keywords in forums like 🚨this🚨. Disabling this has no effect on your notifications for the alert words.'
-                  }
-                  onPress={handleHighlightAlerts}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
+                <FormView>
+                  <PickerField<ForumSort | undefined>
+                    name={'defaultForumSortOrder'}
+                    testID={'defaultForumSortOrder-button'}
+                    label={'Default Sort Order'}
+                    value={defaultSortOrder}
+                    choices={[ForumSort.create, ForumSort.title, ForumSort.update, ForumSort.event, undefined]}
+                    getTitle={value => ForumSort.getLabel(value)}
+                    anchorButtonMode={'contained'}
+                    helperText={
+                      'Optionally specify the ordering you would like to see forum threads appear in. You can always change or disable this in the screen but your default will reset when the app re-launches. By default (or if set to None) the server will return results in Most Recent Post order.'
+                    }
+                    onSelect={handleSortOrder}
+                  />
+                  <PickerField<ForumSortDirection | undefined>
+                    name={'defaultForumSortDirection'}
+                    testID={'defaultForumSortDirection-button'}
+                    label={'Default Sort Direction'}
+                    value={defaultSortDirection}
+                    choices={[ForumSortDirection.ascending, ForumSortDirection.descending, undefined]}
+                    getTitle={value => ForumSortDirection.getLabel(value)}
+                    anchorButtonMode={'contained'}
+                    helperText={
+                      'Optionally specify the sort direction you would like to see forum threads appear in. You can always change or disable this in the screen but your default will reset when the app re-launches. By default (or if set to None) the server will return results in the Descending direction.'
+                    }
+                    onSelect={handleSortDirection}
+                  />
+                  <BooleanField
+                    name={'highlightForumAlertWords'}
+                    testID={'highlightForumAlertWords-switch'}
+                    label={'Highlight Forum Alert Words'}
+                    value={highlightAlertWords}
+                    helperText={
+                      'Visually identify your alert keywords in forums like 🚨this🚨. Disabling this has no effect on your notifications for the alert words.'
+                    }
+                    onPress={handleHighlightAlerts}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                </FormView>
               </ListSection>
               <ListSection>
                 <ListSubheader>Push Notifications</ListSubheader>
+                <FormView>
+                  <BooleanField
+                    key={contentNotificationCategories.forumMention.configKey}
+                    name={contentNotificationCategories.forumMention.configKey}
+                    testID={`${contentNotificationCategories.forumMention.configKey}-switch`}
+                    label={contentNotificationCategories.forumMention.title}
+                    value={appConfig.pushNotifications.forumMention}
+                    onPress={() => toggleValue(contentNotificationCategories.forumMention.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.forumMention.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    key={contentNotificationCategories.alertwordPost.configKey}
+                    name={contentNotificationCategories.alertwordPost.configKey}
+                    testID={`${contentNotificationCategories.alertwordPost.configKey}-switch`}
+                    label={contentNotificationCategories.alertwordPost.title}
+                    value={appConfig.pushNotifications.alertwordPost}
+                    onPress={() => toggleValue(contentNotificationCategories.alertwordPost.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.alertwordPost.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    key={contentNotificationCategories.twitarrTeamForumMention.configKey}
+                    name={contentNotificationCategories.twitarrTeamForumMention.configKey}
+                    testID={`${contentNotificationCategories.twitarrTeamForumMention.configKey}-switch`}
+                    label={contentNotificationCategories.twitarrTeamForumMention.title}
+                    value={appConfig.pushNotifications.twitarrTeamForumMention}
+                    onPress={() => toggleValue(contentNotificationCategories.twitarrTeamForumMention.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.twitarrTeamForumMention.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    key={contentNotificationCategories.moderatorForumMention.configKey}
+                    name={contentNotificationCategories.moderatorForumMention.configKey}
+                    testID={`${contentNotificationCategories.moderatorForumMention.configKey}-switch`}
+                    label={contentNotificationCategories.moderatorForumMention.title}
+                    value={appConfig.pushNotifications.moderatorForumMention}
+                    onPress={() => toggleValue(contentNotificationCategories.moderatorForumMention.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.moderatorForumMention.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                  <BooleanField
+                    key={contentNotificationCategories.communitySupportForumMention.configKey}
+                    name={contentNotificationCategories.communitySupportForumMention.configKey}
+                    testID={`${contentNotificationCategories.communitySupportForumMention.configKey}-switch`}
+                    label={contentNotificationCategories.communitySupportForumMention.title}
+                    value={appConfig.pushNotifications.communitySupportForumMention}
+                    onPress={() => toggleValue(contentNotificationCategories.communitySupportForumMention.configKey)}
+                    disabled={!hasNotificationPermission}
+                    helperText={contentNotificationCategories.communitySupportForumMention.description}
+                    style={commonStyles.paddingHorizontalSmall}
+                  />
+                </FormView>
               </ListSection>
-              <BooleanField
-                key={contentNotificationCategories.forumMention.configKey}
-                name={contentNotificationCategories.forumMention.configKey}
-                testID={`${contentNotificationCategories.forumMention.configKey}-switch`}
-                label={contentNotificationCategories.forumMention.title}
-                value={appConfig.pushNotifications.forumMention}
-                onPress={() => toggleValue(contentNotificationCategories.forumMention.configKey)}
-                disabled={!hasNotificationPermission}
-                helperText={contentNotificationCategories.forumMention.description}
-                style={commonStyles.paddingHorizontalSmall}
-              />
-              <BooleanField
-                key={contentNotificationCategories.alertwordPost.configKey}
-                name={contentNotificationCategories.alertwordPost.configKey}
-                testID={`${contentNotificationCategories.alertwordPost.configKey}-switch`}
-                label={contentNotificationCategories.alertwordPost.title}
-                value={appConfig.pushNotifications.alertwordPost}
-                onPress={() => toggleValue(contentNotificationCategories.alertwordPost.configKey)}
-                disabled={!hasNotificationPermission}
-                helperText={contentNotificationCategories.alertwordPost.description}
-                style={commonStyles.paddingHorizontalSmall}
-              />
-              <BooleanField
-                key={contentNotificationCategories.twitarrTeamForumMention.configKey}
-                name={contentNotificationCategories.twitarrTeamForumMention.configKey}
-                testID={`${contentNotificationCategories.twitarrTeamForumMention.configKey}-switch`}
-                label={contentNotificationCategories.twitarrTeamForumMention.title}
-                value={appConfig.pushNotifications.twitarrTeamForumMention}
-                onPress={() => toggleValue(contentNotificationCategories.twitarrTeamForumMention.configKey)}
-                disabled={!hasNotificationPermission}
-                helperText={contentNotificationCategories.twitarrTeamForumMention.description}
-                style={commonStyles.paddingHorizontalSmall}
-              />
-              <BooleanField
-                key={contentNotificationCategories.moderatorForumMention.configKey}
-                name={contentNotificationCategories.moderatorForumMention.configKey}
-                testID={`${contentNotificationCategories.moderatorForumMention.configKey}-switch`}
-                label={contentNotificationCategories.moderatorForumMention.title}
-                value={appConfig.pushNotifications.moderatorForumMention}
-                onPress={() => toggleValue(contentNotificationCategories.moderatorForumMention.configKey)}
-                disabled={!hasNotificationPermission}
-                helperText={contentNotificationCategories.moderatorForumMention.description}
-                style={commonStyles.paddingHorizontalSmall}
-              />
-              <BooleanField
-                key={contentNotificationCategories.communitySupportForumMention.configKey}
-                name={contentNotificationCategories.communitySupportForumMention.configKey}
-                testID={`${contentNotificationCategories.communitySupportForumMention.configKey}-switch`}
-                label={contentNotificationCategories.communitySupportForumMention.title}
-                value={appConfig.pushNotifications.communitySupportForumMention}
-                onPress={() => toggleValue(contentNotificationCategories.communitySupportForumMention.configKey)}
-                disabled={!hasNotificationPermission}
-                helperText={contentNotificationCategories.communitySupportForumMention.description}
-                style={commonStyles.paddingHorizontalSmall}
-              />
-            </View>
+            </>
           </Formik>
         </PaddedContentView>
       </ScrollingContentView>

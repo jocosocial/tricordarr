@@ -1,11 +1,11 @@
 import {Formik} from 'formik';
 import React, {useCallback, useEffect, useState} from 'react';
-import {View} from 'react-native';
 import {HelperText, Text} from 'react-native-paper';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
@@ -126,7 +126,7 @@ export const BackgroundConnectionSettingsAndroidView = () => {
         </ListSection>
         <PaddedContentView padSides={false} padBottom={false}>
           <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
+            <FormView>
               <BooleanField
                 name={'enableBackgroundWorker'}
                 testID={'enableBackgroundWorker-switch'}
@@ -158,7 +158,7 @@ export const BackgroundConnectionSettingsAndroidView = () => {
                   value={appConfig.backgroundNotifications}
                 />
               )}
-            </View>
+            </FormView>
           </Formik>
         </PaddedContentView>
         {statuses.length === 0 && (

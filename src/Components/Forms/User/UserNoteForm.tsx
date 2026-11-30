@@ -1,12 +1,11 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {UserNoteFormValues} from '#src/Types/FormValues';
 
 interface UserNoteFormProps {
@@ -18,18 +17,12 @@ const validationSchema = Yup.object().shape({});
 
 // https://formik.org/docs/guides/react-native
 export const UserNoteForm = ({onSubmit, initialValues}: UserNoteFormProps) => {
-  const {commonStyles} = useStyles();
-  const styles = {
-    inputContainer: [],
-    buttonContainer: [commonStyles.marginTopSmall],
-  };
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, isSubmitting, values}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
           <TextField
-            viewStyle={styles.inputContainer}
             name={'note'}
             testID={'userNote-input'}
             label={'Note'}
@@ -40,12 +33,11 @@ export const UserNoteForm = ({onSubmit, initialValues}: UserNoteFormProps) => {
           <PrimaryActionButton
             disabled={!values.note || isSubmitting}
             isLoading={isSubmitting}
-            viewStyle={styles.buttonContainer}
             onPress={handleSubmit}
             buttonText={'Save'}
             testID={'userNoteSave-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

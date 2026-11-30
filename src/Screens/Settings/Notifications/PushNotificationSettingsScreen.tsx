@@ -8,6 +8,7 @@ import Animated from 'react-native-reanimated';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
@@ -238,7 +239,7 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
                 return (
                   <View key={group.title}>
                     <ListSubheader>{group.title}</ListSubheader>
-                    <View>
+                    <FormView>
                       {group.categories.map(category => {
                         const isHighlighted = highlightedCategory === category.configKey;
                         return (
@@ -261,7 +262,7 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
                           </Animated.View>
                         );
                       })}
-                    </View>
+                    </FormView>
                   </View>
                 );
               })}
@@ -309,7 +310,7 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
             </Text>
           </PaddedContentView>
           <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
+            <FormView>
               <BooleanField
                 name={'markReadCancelPush'}
                 testID={'markReadCancelPush-switch'}
@@ -319,7 +320,7 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
                 helperText={'Applies to Seamails, LFGs, and Private Events.'}
                 style={commonStyles.paddingHorizontalSmall}
               />
-            </View>
+            </FormView>
           </Formik>
         </ListSection>
       </ScrollingContentView>

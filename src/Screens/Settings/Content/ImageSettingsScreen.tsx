@@ -1,9 +1,9 @@
 import {Formik} from 'formik';
 import React from 'react';
-import {View} from 'react-native';
 
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {SliderField} from '#src/Components/Forms/Fields/SliderField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -72,7 +72,7 @@ export const ImageSettingsScreen = () => {
       <ScrollingContentView isStack={true}>
         <PaddedContentView padSides={false}>
           <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
+            <FormView>
               <BooleanField
                 name={'imageGalleryView'}
                 testID={'imageGalleryView-switch'}
@@ -138,7 +138,7 @@ export const ImageSettingsScreen = () => {
                 }
                 value={autoCompressOversizedImages}
               />
-            </View>
+            </FormView>
           </Formik>
         </PaddedContentView>
       </ScrollingContentView>

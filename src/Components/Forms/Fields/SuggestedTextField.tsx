@@ -31,7 +31,6 @@ export const SuggestedTextField = ({
   secureTextEntry,
   label,
   left,
-  viewStyle,
   inputMode,
   autoCapitalize,
   autoCorrect,
@@ -94,7 +93,7 @@ export const SuggestedTextField = ({
       onScroll={() => Keyboard.dismiss()}
       header={headerComponent}
       anchor={
-        <View style={viewStyle}>
+        <View>
           <TextInput
             testID={testID}
             mode={mode}
@@ -115,9 +114,7 @@ export const SuggestedTextField = ({
             disabled={disabled || isSubmitting}
             outlineStyle={styles.outline}
           />
-          <HelperText type={'error'} visible={shouldShowError}>
-            {shouldShowError ? meta.error : undefined}
-          </HelperText>
+          {shouldShowError && <HelperText type={'error'}>{meta.error}</HelperText>}
         </View>
       }>
       {suggestions.map((suggestion, index) => {

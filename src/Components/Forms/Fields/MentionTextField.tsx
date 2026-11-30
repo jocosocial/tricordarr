@@ -24,7 +24,7 @@ const MentionTextFieldContext = createContext<MentionTextFieldContextType | unde
  * Reads the mention wiring published by MentionTextFieldProvider. Throws rather than degrading
  * silently, since a field rendered outside the provider would look fine but never suggest.
  */
-const useMentionTextFieldContext = () => {
+export const useMentionTextFieldContext = () => {
   const context = useContext(MentionTextFieldContext);
   if (!context) {
     throw new Error('MentionTextField components must be rendered inside a MentionTextFieldProvider.');
@@ -40,6 +40,11 @@ interface MentionTextFieldProviderProps {
    * rather than defaulted so each composer states which it wants.
    */
   enableMentions: boolean;
+  /**
+   * Only @user mentions are special. Hashtags and links are left as plain text, with none of their
+   * styling, for a field that holds a name or username rather than a post.
+   */
+  usersOnly?: boolean;
   /**
    * Receives the underlying TextInput so callers can focus it or move the caret. Needed
    * when something outside the form writes into the field, since the user is otherwise
@@ -58,7 +63,13 @@ interface MentionTextFieldProviderProps {
  * input sits in a row flanked by the insert and submit buttons. The hooks here need Formik
  * context, so this has to be a component inside <Formik>, not a hook the form itself calls.
  */
-export const MentionTextFieldProvider = ({name, enableMentions, inputRef, children}: MentionTextFieldProviderProps) => {
+export const MentionTextFieldProvider = ({
+  name,
+  enableMentions,
+  usersOnly = false,
+  inputRef,
+  children,
+}: MentionTextFieldProviderProps) => {
   const {commonStyles} = useStyles();
   const [field, _, helpers] = useField<string>(name);
   const textInputRef = useRef<TextInputInstance | null>(null);
@@ -81,13 +92,14 @@ export const MentionTextFieldProvider = ({name, enableMentions, inputRef, childr
   );
 
   const triggersConfig: TriggersConfig<'mention' | 'hashtag'> = useMemo(() => {
-    const config: Partial<TriggersConfig<'mention' | 'hashtag'>> = {
-      hashtag: {
+    const config: Partial<TriggersConfig<'mention' | 'hashtag'>> = {};
+    if (!usersOnly) {
+      config.hashtag = {
         trigger: '#',
         allowedSpacesCount: 0,
         textStyle: commonStyles.bold,
-      },
-    };
+      };
+    }
     if (enableMentions) {
       config.mention = {
         trigger: '@',
@@ -98,18 +110,20 @@ export const MentionTextFieldProvider = ({name, enableMentions, inputRef, childr
     // while that trigger is actually active, so consumers already treat the entries as optional
     // (see the triggers.mention checks below). Omitting one here is what turns the trigger off.
     return config as TriggersConfig<'mention' | 'hashtag'>;
-  }, [commonStyles.bold, enableMentions]);
+  }, [commonStyles.bold, enableMentions, usersOnly]);
 
-  const patternsConfig: PatternsConfig = useMemo(
-    () => ({
-      url: {
-        pattern:
-          /(https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|www\.[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9]+\.[^\s]{2,}|www\.[a-zA-Z0-9]+\.[^\s]{2,})/gi,
-        textStyle: commonStyles.linkText,
-      },
-    }),
-    [commonStyles.linkText],
-  );
+  const patternsConfig = useMemo<PatternsConfig>(() => {
+    const config: PatternsConfig = {};
+    if (usersOnly) {
+      return config;
+    }
+    config.url = {
+      pattern:
+        /(https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|www\.[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9]+\.[^\s]{2,}|www\.[a-zA-Z0-9]+\.[^\s]{2,})/gi,
+      textStyle: commonStyles.linkText,
+    };
+    return config;
+  }, [commonStyles.linkText, usersOnly]);
 
   /**
    * Some AI code bloat but it works. Needed to add a space after a mention is inserted.
@@ -156,6 +170,10 @@ export const MentionTextFieldProvider = ({name, enableMentions, inputRef, childr
       pendingMentionInsertionRef.current = true;
       // Call the original onSelect to insert the mention
       originalOnSelect(mention);
+      // Inserting the mention leaves the input without focus. On Android that hands focus to whichever
+      // other input comes first, which is a visible jump in a form with several. Take it back once the
+      // insertion has settled.
+      requestAnimationFrame(() => textInputRef.current?.focus());
     };
   }, [triggers.mention]);
 
@@ -179,18 +197,26 @@ export const MentionTextFieldProvider = ({name, enableMentions, inputRef, childr
   return <MentionTextFieldContext.Provider value={contextValue}>{children}</MentionTextFieldContext.Provider>;
 };
 
+interface MentionTextFieldSuggestionsProps {
+  /**
+   * Place the list below its input instead of above it. The list orders itself for where it sits, so
+   * the best matches are nearest the input either way; put it on the matching side of the input.
+   */
+  below?: boolean;
+}
+
 /**
  * The @mention suggestion list for the enclosing provider's field. Renders nothing unless a
  * mention is being typed. Place this where it can occupy the composer's full width.
  */
-export const MentionTextFieldSuggestions = () => {
+export const MentionTextFieldSuggestions = ({below = false}: MentionTextFieldSuggestionsProps) => {
   const {mentionTriggerProps} = useMentionTextFieldContext();
 
   if (!mentionTriggerProps) {
     return null;
   }
 
-  return <ContentPostMentionSuggestionsView {...mentionTriggerProps} />;
+  return <ContentPostMentionSuggestionsView {...mentionTriggerProps} below={below} />;
 };
 
 interface MentionTextFieldProps {

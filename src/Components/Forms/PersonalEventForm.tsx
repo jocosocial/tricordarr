@@ -1,6 +1,5 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -12,8 +11,8 @@ import {SuggestedTextField} from '#src/Components/Forms/Fields/SuggestedTextFiel
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {TimePickerField} from '#src/Components/Forms/Fields/TimePickerField';
 import {UserChipsField} from '#src/Components/Forms/Fields/UserChipsField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {FezVisibility} from '#src/Enums/FezVisibility';
 import {getUserSuggestedLocations} from '#src/Libraries/Ship';
 import {DateValidation, InfoStringValidation} from '#src/Libraries/ValidationSchema';
@@ -55,27 +54,16 @@ export const PersonalEventForm = ({
   showVisibility = create,
   showParticipants = create,
 }: PersonalEventFormProps) => {
-  const {commonStyles} = useStyles();
-  const styles = {
-    inputContainer: [],
-    buttonContainer: [commonStyles.marginTopSmall],
-  };
   const {data: profilePublicData} = useUserProfileQuery();
   const {preRegistrationMode} = usePreRegistration();
 
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting, isValid, dirty, setFieldValue}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
+          <TextField name={'title'} testID={'personalEventTitle-input'} label={'Title'} />
           <TextField
-            viewStyle={styles.inputContainer}
-            name={'title'}
-            testID={'personalEventTitle-input'}
-            label={'Title'}
-          />
-          <TextField
-            viewStyle={styles.inputContainer}
             name={'info'}
             testID={'personalEventInfo-input'}
             label={'Info'}
@@ -83,27 +71,20 @@ export const PersonalEventForm = ({
             numberOfLines={3}
           />
           <SuggestedTextField
-            viewStyle={styles.inputContainer}
             name={'location'}
             testID={'personalEventLocation-input'}
             label={'Location'}
             autoCapitalize={'words'}
             suggestions={getUserSuggestedLocations(profilePublicData)}
           />
-          <View style={[commonStyles.paddingBottom]}>
-            <DatePickerField name={'startDate'} testID={'personalEventStartDate-button'} limitRange={true} />
-          </View>
-          <View style={[commonStyles.paddingBottom]}>
-            <TimePickerField name={'startTime'} testID={'personalEventStartTime-button'} />
-          </View>
-          <View style={[commonStyles.paddingBottom]}>
-            <DurationPickerField
-              name={'duration'}
-              testID={'personalEventDuration-button'}
-              label={'Duration'}
-              value={values.duration}
-            />
-          </View>
+          <DatePickerField name={'startDate'} testID={'personalEventStartDate-button'} limitRange={true} />
+          <TimePickerField name={'startTime'} testID={'personalEventStartTime-button'} />
+          <DurationPickerField
+            name={'duration'}
+            testID={'personalEventDuration-button'}
+            label={'Duration'}
+            value={values.duration}
+          />
           {showParticipants && (
             <UserChipsField
               name={'initialUsers'}
@@ -135,12 +116,11 @@ export const PersonalEventForm = ({
           <PrimaryActionButton
             disabled={!values.title || isSubmitting || !isValid || !dirty}
             isLoading={isSubmitting}
-            viewStyle={styles.buttonContainer}
             onPress={handleSubmit}
             buttonText={buttonText}
             testID={'personalEventSubmit-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

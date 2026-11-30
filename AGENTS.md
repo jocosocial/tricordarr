@@ -41,6 +41,12 @@
 
 - ALL guidance on verifying work (typecheck, lint, tests, known failures) lives in `docs/Testing.md`. Read it before running checks or reporting work complete.
 
+## Form Layout
+
+- Fields own no outer spacing and never reserve an error line. Put fields in a `FormView`
+  (`src/Components/Forms/FormView.tsx`), which spaces them with a `gap`. No per-field wrapper `View`s or
+  margin/`viewStyle` props. See `docs/Code Notes.md`, "Form field layout"
+
 ## Help Screens
 
 - ALL Help guidance (what to document and how to build it) lives in `docs/Help.md`. Read it before adding or changing a Help screen. Do not add Help entries beyond it.
