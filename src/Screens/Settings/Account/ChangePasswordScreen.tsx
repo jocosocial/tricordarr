@@ -55,9 +55,7 @@ export const ChangePasswordScreen = () => {
             Changing password for user {profilePublicData.header.username} on server {serverUrl}.
           </Text>
         </PaddedContentView>
-        <PaddedContentView>
-          <ChangePasswordForm onSubmit={onSubmit} />
-        </PaddedContentView>
+        <ChangePasswordForm onSubmit={onSubmit} />
       </ScrollingContentView>
     </AppView>
   );

@@ -3,7 +3,6 @@ import React from 'react';
 
 import {ShadowPerformerForm} from '#src/Components/Forms/Performer/ShadowPerformerForm';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {usePerformerCacheReducer} from '#src/Hooks/Performer/usePerformerCacheReducer';
@@ -62,9 +61,7 @@ const PerformerEditScreenInner = ({navigation, route}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <PaddedContentView padTop={true}>
-          <ShadowPerformerForm onSubmit={onSubmit} initialValues={initialValues} buttonText={'Save'} />
-        </PaddedContentView>
+        <ShadowPerformerForm onSubmit={onSubmit} initialValues={initialValues} buttonText={'Save'} />
       </ScrollingContentView>
     </AppView>
   );

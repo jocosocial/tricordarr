@@ -8,7 +8,6 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {UserChipsField} from '#src/Components/Forms/Fields/UserChipsField';
 import {FormView} from '#src/Components/Forms/FormView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {FezType} from '#src/Enums/FezType';
 import {useElevationFieldSync} from '#src/Hooks/Elevation/useElevationFieldSync';
 import {SeamailFormValues} from '#src/Types/FormValues';
@@ -42,27 +41,25 @@ const InnerSeamailCreateForm = ({onValidationChange, showPostAsOptions = true}: 
   }, [isValid, dirty, onValidationChange]);
 
   return (
-    <PaddedContentView>
-      <FormView>
-        <DirtyDetectionField />
-        <UserChipsField
-          name={'initialUsers'}
-          testID={'seamailCreateParticipants-input'}
-          label={'Participants'}
-          minCount={1}
-        />
-        <TextField name={'title'} testID={'seamailCreateTitle-input'} label={'Subject'} />
-        <BooleanField
-          name={'fezType'}
-          testID={'seamailCreateOpen-switch'}
-          label={'Open Chat'}
-          helperText={'Allows you to add or remove users later.'}
-          onPress={() => setFieldValue('fezType', values.fezType === FezType.open ? FezType.closed : FezType.open)}
-          value={values.fezType === FezType.open}
-        />
-        {showPostAsOptions && <PrivilegedAccountButtons testIDPrefix={'seamailCreatePostAs'} label={'Post as User'} />}
-      </FormView>
-    </PaddedContentView>
+    <FormView>
+      <DirtyDetectionField />
+      <UserChipsField
+        name={'initialUsers'}
+        testID={'seamailCreateParticipants-input'}
+        label={'Participants'}
+        minCount={1}
+      />
+      <TextField name={'title'} testID={'seamailCreateTitle-input'} label={'Subject'} />
+      <BooleanField
+        name={'fezType'}
+        testID={'seamailCreateOpen-switch'}
+        label={'Open Chat'}
+        helperText={'Allows you to add or remove users later.'}
+        onPress={() => setFieldValue('fezType', values.fezType === FezType.open ? FezType.closed : FezType.open)}
+        value={values.fezType === FezType.open}
+      />
+      {showPostAsOptions && <PrivilegedAccountButtons testIDPrefix={'seamailCreatePostAs'} label={'Post as User'} />}
+    </FormView>
   );
 };
 

@@ -67,9 +67,7 @@ export const ChangeUsernameScreenBase = ({
           </Text>
         </PaddedContentView>
         {children}
-        <PaddedContentView>
-          <ChangeUsernameForm onSubmit={onSubmit} initialValues={{username: currentUsername}} />
-        </PaddedContentView>
+        <ChangeUsernameForm onSubmit={onSubmit} initialValues={{username: currentUsername}} />
       </ScrollingContentView>
     </AppView>
   );

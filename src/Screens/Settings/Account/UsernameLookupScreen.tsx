@@ -103,13 +103,13 @@ export const UsernameLookupScreen = ({route}: Props) => {
   return (
     <AppView disablePreRegistrationWarning={inSetupFlow}>
       <ScrollingContentView isStack={true}>
-        <PaddedContentView padTop={true}>
-          <Text style={commonStyles.marginBottom}>
+        <PaddedContentView padTop={true} padBottom={false}>
+          <Text>
             Looking up your username on {serverUrl}. You will need your registration code and either your recovery key
             or your current password.
           </Text>
-          <UsernameLookupForm onSubmit={onSubmit} />
         </PaddedContentView>
+        <UsernameLookupForm onSubmit={onSubmit} />
       </ScrollingContentView>
     </AppView>
   );

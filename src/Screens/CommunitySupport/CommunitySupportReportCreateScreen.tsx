@@ -6,7 +6,6 @@ import {useCommunitySupportHelpHeaderButtons} from '#src/Components/Buttons/Head
 import {CommunitySupportReportForm} from '#src/Components/Forms/CommunitySupport/CommunitySupportReportForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {getMentionSuggestionsMaxHeight} from '#src/Components/Views/Content/ContentPostMentionSuggestionsView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useCommunitySupportCacheReducer} from '#src/Hooks/CommunitySupport/useCommunitySupportCacheReducer';
@@ -67,9 +66,7 @@ const CommunitySupportReportCreateScreenInner = ({navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true} overScroll={true} bottomOffset={keyboardClearance}>
-        <PaddedContentView padTop={true}>
-          <CommunitySupportReportForm initialValues={initialValues} onSubmit={onSubmit} />
-        </PaddedContentView>
+        <CommunitySupportReportForm initialValues={initialValues} onSubmit={onSubmit} />
       </ScrollingContentView>
     </AppView>
   );

@@ -63,38 +63,36 @@ const AdminDiscordRegCodeScreenInner = () => {
         <DataFieldListItem title={'Allocated'} description={stats?.allocatedDiscordCodes} />
         <DataFieldListItem title={'Assigned'} description={stats?.assignedDiscordCodes} />
         <DataFieldListItem title={'Used'} description={stats?.usedDiscordCodes} />
-        <PaddedContentView padTop={true}>
-          <Formik
-            initialValues={{discordUsername: ''}}
-            onSubmit={(values, helpers) => {
-              mutation.mutate(values.discordUsername, {
-                onSuccess: data => {
-                  setResult(data);
-                  setSnackbarPayload({message: 'Registration code allocated.', messageType: 'success'});
-                },
-                onSettled: () => helpers.setSubmitting(false),
-              });
-            }}>
-            {({handleSubmit, isSubmitting}) => (
-              <FormView>
-                <DirtyDetectionField />
-                <TextField
-                  name={'discordUsername'}
-                  testID={'discordUsername-field'}
-                  label={'Discord Username'}
-                  autoCapitalize={'none'}
-                />
-                <PrimaryActionButton
-                  testID={'allocateDiscord-button'}
-                  buttonText={'Allocate'}
-                  onPress={handleSubmit}
-                  disabled={isSubmitting}
-                  isLoading={mutation.isPending}
-                />
-              </FormView>
-            )}
-          </Formik>
-        </PaddedContentView>
+        <Formik
+          initialValues={{discordUsername: ''}}
+          onSubmit={(values, helpers) => {
+            mutation.mutate(values.discordUsername, {
+              onSuccess: data => {
+                setResult(data);
+                setSnackbarPayload({message: 'Registration code allocated.', messageType: 'success'});
+              },
+              onSettled: () => helpers.setSubmitting(false),
+            });
+          }}>
+          {({handleSubmit, isSubmitting}) => (
+            <FormView>
+              <DirtyDetectionField />
+              <TextField
+                name={'discordUsername'}
+                testID={'discordUsername-field'}
+                label={'Discord Username'}
+                autoCapitalize={'none'}
+              />
+              <PrimaryActionButton
+                testID={'allocateDiscord-button'}
+                buttonText={'Allocate'}
+                onPress={handleSubmit}
+                disabled={isSubmitting}
+                isLoading={mutation.isPending}
+              />
+            </FormView>
+          )}
+        </Formik>
         {result && <DataFieldListItem title={'Assigned Code'} description={displayString(result.regCode)} />}
       </ScrollingContentView>
     </AppView>

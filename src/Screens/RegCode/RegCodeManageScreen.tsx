@@ -110,46 +110,44 @@ const RegCodeManageScreenInner = ({navigation}: Props) => {
         <ListSection>
           <ListSubheader>Search By Code</ListSubheader>
         </ListSection>
-        <PaddedContentView padTop={true}>
-          <Formik initialValues={{regCode: ''}} validationSchema={validationSchema} onSubmit={handleFind}>
-            {({handleSubmit, values, resetForm}) => (
-              <FormView>
-                <TextField
-                  name={'regCode'}
-                  testID={'regCodeSearch-field'}
-                  label={'Registration Code'}
-                  autoCapitalize={'characters'}
-                  autoCorrect={false}
-                  spellCheck={false}
-                  left={<TextInput.Icon icon={AppIcons.registrationCode} />}
-                  right={
-                    values.regCode ? (
-                      <TextInput.Icon
-                        icon={AppIcons.close}
-                        onPress={() => {
-                          resetForm();
-                          setSubmittedCode('');
-                        }}
-                      />
-                    ) : undefined
-                  }
-                  showErrorWithoutTouch={false}
-                  maxLength={7}
-                />
-                <PrimaryActionButton
-                  testID={'regCodeSearch-button'}
-                  buttonText={'Search'}
-                  onPress={handleSubmit}
-                  disabled={searching || !isWellFormed(values.regCode)}
-                  isLoading={searching}
-                />
-              </FormView>
-            )}
-          </Formik>
-          {!searching && !isError && users && users.length === 0 && (
-            <Text>Valid code with no associated account yet.</Text>
+        <Formik initialValues={{regCode: ''}} validationSchema={validationSchema} onSubmit={handleFind}>
+          {({handleSubmit, values, resetForm}) => (
+            <FormView>
+              <TextField
+                name={'regCode'}
+                testID={'regCodeSearch-field'}
+                label={'Registration Code'}
+                autoCapitalize={'characters'}
+                autoCorrect={false}
+                spellCheck={false}
+                left={<TextInput.Icon icon={AppIcons.registrationCode} />}
+                right={
+                  values.regCode ? (
+                    <TextInput.Icon
+                      icon={AppIcons.close}
+                      onPress={() => {
+                        resetForm();
+                        setSubmittedCode('');
+                      }}
+                    />
+                  ) : undefined
+                }
+                showErrorWithoutTouch={false}
+                maxLength={7}
+              />
+              <PrimaryActionButton
+                testID={'regCodeSearch-button'}
+                buttonText={'Search'}
+                onPress={handleSubmit}
+                disabled={searching || !isWellFormed(values.regCode)}
+                isLoading={searching}
+              />
+            </FormView>
           )}
-        </PaddedContentView>
+        </Formik>
+        {!searching && !isError && users && users.length === 0 && (
+          <Text>Valid code with no associated account yet.</Text>
+        )}
         {users?.map(user => (
           <UserListItem
             key={user.userID}

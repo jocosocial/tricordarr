@@ -1,11 +1,11 @@
-import {Formik, FormikHelpers, FormikProps} from 'formik';
+import {FormikHelpers, FormikProps} from 'formik';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Text} from 'react-native-paper';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
-import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
-import {SliderField} from '#src/Components/Forms/Fields/SliderField';
+import {SliderRow} from '#src/Components/Forms/Fields/SliderRow';
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormView} from '#src/Components/Forms/FormView';
 import {BackgroundConnectionSettingsForm} from '#src/Components/Forms/Settings/BackgroundConnectionSettingsForm';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
@@ -269,50 +269,40 @@ export const BackgroundConnectionSettingsIOSView = () => {
         <ListSection>
           <ListSubheader>Settings</ListSubheader>
         </ListSection>
-        <PaddedContentView padSides={false} padBottom={false}>
-          <Formik initialValues={{}} onSubmit={() => {}}>
-            <FormView>
-              <BooleanField
-                name={'enableBackgroundWorker'}
-                testID={'enableBackgroundWorker-switch'}
-                label={'Enable Background Worker'}
-                onPress={handleEnable}
-                style={commonStyles.paddingHorizontalSmall}
-                helperText={'Use this to disable the worker if it is causing problems.'}
-                value={enable}
-                disabled={preRegistrationMode}
-              />
-              {currentAccount && (
-                <BooleanField
-                  name={'backgroundNotifications'}
-                  testID={'backgroundNotifications-switch'}
-                  label={'Notify When Not Active'}
-                  onPress={handleBackgroundNotifications}
-                  style={commonStyles.paddingHorizontalSmall}
-                  helperText={`Keep getting notifications for ${accountLabel(currentAccount)} while you are using another account. Each account kept connected uses a little more battery.`}
-                  value={appConfig.backgroundNotifications}
-                  disabled={preRegistrationMode}
-                />
-              )}
-              <SliderField
-                name={'fgsWorkerHealthTimer'}
-                testID={'fgsWorkerHealthTimer-slider'}
-                label={'Healthcheck Interval'}
-                value={fgsHealthTime}
-                minimumValue={10}
-                maximumValue={60}
-                step={10}
-                unit={'second'}
-                helperText={
-                  "Interval at which the app checks that the socket is open. Don't change this unless instructed to."
-                }
-                style={commonStyles.paddingHorizontalSmall}
-                onSlidingComplete={handleHealthChange}
-                disabled={preRegistrationMode}
-              />
-            </FormView>
-          </Formik>
-        </PaddedContentView>
+        <FormView>
+          <SwitchRow
+            testID={'enableBackgroundWorker-switch'}
+            label={'Enable Background Worker'}
+            onValueChange={handleEnable}
+            helperText={'Use this to disable the worker if it is causing problems.'}
+            value={enable}
+            disabled={preRegistrationMode}
+          />
+          {currentAccount && (
+            <SwitchRow
+              testID={'backgroundNotifications-switch'}
+              label={'Notify When Not Active'}
+              onValueChange={handleBackgroundNotifications}
+              helperText={`Keep getting notifications for ${accountLabel(currentAccount)} while you are using another account. Each account kept connected uses a little more battery.`}
+              value={appConfig.backgroundNotifications}
+              disabled={preRegistrationMode}
+            />
+          )}
+          <SliderRow
+            testID={'fgsWorkerHealthTimer-slider'}
+            label={'Healthcheck Interval'}
+            value={fgsHealthTime}
+            minimumValue={10}
+            maximumValue={60}
+            step={10}
+            unit={'second'}
+            helperText={
+              "Interval at which the app checks that the socket is open. Don't change this unless instructed to."
+            }
+            onSlidingComplete={handleHealthChange}
+            disabled={preRegistrationMode}
+          />
+        </FormView>
         <PaddedContentView>
           <BackgroundConnectionSettingsForm
             formikRef={formikRef}

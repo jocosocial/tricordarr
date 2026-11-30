@@ -43,9 +43,18 @@
 
 ## Form Layout
 
-- Fields own no outer spacing and never reserve an error line. Put fields in a `FormView`
-  (`src/Components/Forms/FormView.tsx`), which spaces them with a `gap`. No per-field wrapper `View`s or
-  margin/`viewStyle` props. See `docs/Code Notes.md`, "Form field layout"
+- `FormView` (`src/Components/Forms/FormView.tsx`) is the only owner of form spacing: inset on all four sides and
+  the gap between items. Everything in a form column is its direct child
+- NEVER put a `FormView` inside a `PaddedContentView`, or a `PaddedContentView` inside a `FormView` (dev builds warn)
+- Fields (`src/Components/Forms/Fields`) have no outer margin or padding and take no `style` or `viewStyle` prop.
+  Never wrap a field in a `View` to space it. Never use a negative margin
+- Titled groups (settings screens) use `FormSection`. Do not hand-assemble `ListSubheader` + `FormView`
+- A form component's root element is `FormView`. Its host screen renders it directly inside
+  `ScrollingContentView isStack={true}`
+- Only the `Switch` in a `BooleanField` is tappable. Do not wrap a field row in a touchable
+- `ContentPostForm` is a composer, not a form column, and is exempt
+- Settings > Developers > Form Gallery renders every field for checking spacing. See `docs/Code Notes.md`,
+  "Form field layout"
 
 ## Help Screens
 

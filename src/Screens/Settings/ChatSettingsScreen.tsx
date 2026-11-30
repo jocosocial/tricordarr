@@ -1,20 +1,15 @@
-import {Formik} from 'formik';
 import React from 'react';
 import {DataTable, Text} from 'react-native-paper';
 import {RESULTS} from 'react-native-permissions';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
-import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
-import {FormView} from '#src/Components/Forms/FormView';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {useSeamailFilter} from '#src/Context/Contexts/SeamailFilterContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {FezChatCategory} from '#src/Enums/FezType';
 import {PushNotificationConfig} from '#src/Libraries/AppConfig';
 import {contentNotificationCategories} from '#src/Libraries/Notifications/Content';
@@ -32,7 +27,6 @@ const chatNotificationCategories = [
 export const ChatSettingsScreen = () => {
   const {appConfig, updateAppConfig} = useConfig();
   const {hasNotificationPermission, microphonePermissionStatus, requestMicrophonePermission} = usePermissions();
-  const {commonStyles} = useStyles();
   const {setSeamailChatCategories} = useSeamailFilter();
   const [includeLfgs, setIncludeLfgs] = React.useState(appConfig.userPreferences.seamailIncludeLfgs ?? true);
   const [includePrivateEvents, setIncludePrivateEvents] = React.useState(
@@ -90,80 +84,57 @@ export const ChatSettingsScreen = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ListSection>
-          <ListSubheader>Permissions</ListSubheader>
-          <FormView>
-            <PaddedContentView padTop={true}>
-              <DataTable>
-                {microphonePermissionStatus === RESULTS.BLOCKED && (
-                  <Text>
-                    Microphone access has been blocked by your device. You'll need to enable it for this app manually in
-                    your device settings.
-                  </Text>
-                )}
-                {microphonePermissionStatus !== RESULTS.BLOCKED && (
-                  <PrimaryActionButton
-                    testID={'chatAllowMicrophone-button'}
-                    buttonText={microphonePermissionStatus === RESULTS.GRANTED ? 'Already Allowed' : 'Allow Microphone'}
-                    onPress={requestMicrophonePermission}
-                    disabled={microphonePermissionStatus === RESULTS.GRANTED}
-                  />
-                )}
-              </DataTable>
-            </PaddedContentView>
-          </FormView>
-        </ListSection>
-        <PaddedContentView padSides={false}>
-          <Formik initialValues={{}} onSubmit={() => {}}>
-            <>
-              <ListSection>
-                <ListSubheader>Seamail Chat List</ListSubheader>
-                <FormView>
-                  <BooleanField
-                    name={'seamailIncludeLfgs'}
-                    testID={'seamailIncludeLfgs-switch'}
-                    label={'Include LFGs'}
-                    value={includeLfgs}
-                    onPress={handleIncludeLfgs}
-                    helperText={
-                      'Show chats for Looking For Group events you have joined in the Seamail list. LFGs can always be viewed under the LFG tab.'
-                    }
-                    style={commonStyles.paddingHorizontalSmall}
-                  />
-                  <BooleanField
-                    name={'seamailIncludePrivateEvents'}
-                    testID={'seamailIncludePrivateEvents-switch'}
-                    label={'Include Private Events'}
-                    value={includePrivateEvents}
-                    onPress={handleIncludePrivateEvents}
-                    helperText={
-                      'Show chats for private events you are invited to in the Seamail list. Private events can always be viewed in the Schedule.'
-                    }
-                    style={commonStyles.paddingHorizontalSmall}
-                  />
-                </FormView>
-              </ListSection>
-              <ListSection>
-                <ListSubheader>Push Notifications</ListSubheader>
-                <FormView>
-                  {chatNotificationCategories.map(category => (
-                    <BooleanField
-                      key={category.configKey}
-                      name={category.configKey}
-                      testID={`${category.configKey}-switch`}
-                      label={category.title}
-                      value={appConfig.pushNotifications[category.configKey]}
-                      onPress={() => toggleValue(category.configKey)}
-                      disabled={!hasNotificationPermission}
-                      helperText={category.description}
-                      style={commonStyles.paddingHorizontalSmall}
-                    />
-                  ))}
-                </FormView>
-              </ListSection>
-            </>
-          </Formik>
-        </PaddedContentView>
+        <FormSection title={'Permissions'}>
+          <DataTable>
+            {microphonePermissionStatus === RESULTS.BLOCKED && (
+              <Text>
+                Microphone access has been blocked by your device. You'll need to enable it for this app manually in
+                your device settings.
+              </Text>
+            )}
+            {microphonePermissionStatus !== RESULTS.BLOCKED && (
+              <PrimaryActionButton
+                testID={'chatAllowMicrophone-button'}
+                buttonText={microphonePermissionStatus === RESULTS.GRANTED ? 'Already Allowed' : 'Allow Microphone'}
+                onPress={requestMicrophonePermission}
+                disabled={microphonePermissionStatus === RESULTS.GRANTED}
+              />
+            )}
+          </DataTable>
+        </FormSection>
+        <FormSection title={'Seamail Chat List'}>
+          <SwitchRow
+            testID={'seamailIncludeLfgs-switch'}
+            label={'Include LFGs'}
+            value={includeLfgs}
+            onValueChange={handleIncludeLfgs}
+            helperText={
+              'Show chats for Looking For Group events you have joined in the Seamail list. LFGs can always be viewed under the LFG tab.'
+            }
+          />
+          <SwitchRow
+            testID={'seamailIncludePrivateEvents-switch'}
+            label={'Include Private Events'}
+            value={includePrivateEvents}
+            onValueChange={handleIncludePrivateEvents}
+            helperText={
+              'Show chats for private events you are invited to in the Seamail list. Private events can always be viewed in the Schedule.'
+            }
+          />
+        </FormSection>
+        <FormSection title={'Push Notifications'}>
+          {chatNotificationCategories.map(category => (
+            <SwitchRow
+              key={category.configKey}
+              testID={`${category.configKey}-switch`}
+              label={category.title}
+              value={appConfig.pushNotifications[category.configKey]}
+              onValueChange={() => toggleValue(category.configKey)}
+              disabled={!hasNotificationPermission}
+              helperText={category.description}
+            />
+          ))}
+        </FormSection>
       </ScrollingContentView>
     </AppView>
   );

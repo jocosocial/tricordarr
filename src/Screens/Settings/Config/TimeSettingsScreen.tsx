@@ -1,23 +1,21 @@
-import {Formik, FormikHelpers} from 'formik';
+import {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
-import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
-import {FormView} from '#src/Components/Forms/FormView';
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {TimeSettingsForm} from '#src/Components/Forms/Settings/TimeSettingsForm';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -31,7 +29,6 @@ import {TimeSettingsFormValues} from '#src/Types/FormValues';
 export const TimeSettingsScreen = () => {
   const navigation = useCommonStack();
   const {appConfig, updateAppConfig} = useConfig();
-  const {commonStyles} = useStyles();
   const [forceShowTimezoneWarning, setForceShowTimezoneWarning] = useState(appConfig.forceShowTimezoneWarning);
   const [silenceTimezoneWarnings, setSilenceTimezoneWarnings] = useState(appConfig.silenceTimezoneWarnings);
   // Only show the snooze while it is still in the future.
@@ -117,32 +114,21 @@ export const TimeSettingsScreen = () => {
         <ListSection>
           <ListSubheader>Offset</ListSubheader>
         </ListSection>
-        <PaddedContentView padTop={true}>
-          <TimeSettingsForm onSubmit={onSubmit} initialValues={initialValues} />
-        </PaddedContentView>
-        <ListSection>
-          <ListSubheader>Warnings</ListSubheader>
-        </ListSection>
-        <Formik initialValues={{}} onSubmit={() => {}}>
-          <FormView>
-            <BooleanField
-              name={'silenceTimezoneWarnings'}
-              testID={'silenceTimezoneWarnings-switch'}
-              label={'Silence Timezone Warnings'}
-              onPress={toggleSilenceTimezoneWarnings}
-              value={silenceTimezoneWarnings}
-              helperText={'Hide timezone warnings throughout the app.'}
-              style={commonStyles.paddingHorizontalSmall}
-            />
-            {snoozeUntil && (
-              <PaddedContentView padTop={true}>
-                <Text>
-                  Dismissed for today. Warnings resume <RelativeTimeTag date={snoozeUntil} />.
-                </Text>
-              </PaddedContentView>
-            )}
-          </FormView>
-        </Formik>
+        <TimeSettingsForm onSubmit={onSubmit} initialValues={initialValues} />
+        <FormSection title={'Warnings'}>
+          <SwitchRow
+            testID={'silenceTimezoneWarnings-switch'}
+            label={'Silence Timezone Warnings'}
+            onValueChange={toggleSilenceTimezoneWarnings}
+            value={silenceTimezoneWarnings}
+            helperText={'Hide timezone warnings throughout the app.'}
+          />
+          {snoozeUntil && (
+            <Text>
+              Dismissed for today. Warnings resume <RelativeTimeTag date={snoozeUntil} />.
+            </Text>
+          )}
+        </FormSection>
         {appConfig.enableDeveloperOptions && (
           <>
             <ListSubheader>Date Internals</ListSubheader>
@@ -150,25 +136,18 @@ export const TimeSettingsScreen = () => {
             <DataFieldListItem title={'Adjusted Cruise Day Today'} description={adjustedCruiseDayToday.toString()} />
             <DataFieldListItem title={'Cruise Day Index'} description={cruiseDayIndex.toString()} />
             <DataFieldListItem title={'Adjusted Cruise Day Index'} description={adjustedCruiseDayIndex.toString()} />
-            <ListSection>
-              <ListSubheader>Developer Options</ListSubheader>
-            </ListSection>
-            <Formik initialValues={{}} onSubmit={() => {}}>
-              <FormView>
-                <BooleanField
-                  name={'forceShowTimezoneWarning'}
-                  testID={'forceShowTimezoneWarning-switch'}
-                  label={'Force Show Timezone Warning'}
-                  onPress={toggleForceShowTimezoneWarning}
-                  value={forceShowTimezoneWarning}
-                  helperText={
-                    'Always show the timezone warning throughout schedule, event, LFG, and private event screens.'
-                  }
-                  disabled={appConfig.silenceTimezoneWarnings}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-              </FormView>
-            </Formik>
+            <FormSection title={'Developer Options'}>
+              <SwitchRow
+                testID={'forceShowTimezoneWarning-switch'}
+                label={'Force Show Timezone Warning'}
+                onValueChange={toggleForceShowTimezoneWarning}
+                value={forceShowTimezoneWarning}
+                helperText={
+                  'Always show the timezone warning throughout schedule, event, LFG, and private event screens.'
+                }
+                disabled={appConfig.silenceTimezoneWarnings}
+              />
+            </FormSection>
           </>
         )}
       </ScrollingContentView>

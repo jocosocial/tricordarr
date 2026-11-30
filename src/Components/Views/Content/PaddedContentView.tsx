@@ -1,7 +1,11 @@
-import React, {PropsWithChildren} from 'react';
+import React, {PropsWithChildren, useContext, useEffect, useMemo} from 'react';
 import {StyleProp, View, ViewStyle} from 'react-native';
 
+import {FormLayoutContext} from '#src/Context/Contexts/FormLayoutContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {createLogger} from '#src/Libraries/Logger';
+
+const logger = createLogger('PaddedContentView.tsx');
 
 interface PaddedContentViewProps {
   padSides?: boolean;
@@ -13,7 +17,7 @@ interface PaddedContentViewProps {
 
 /**
  * High level container used to wrap content that maybe shouldn't extend
- * to the edges of the screen.
+ * to the edges of the screen. Never put one inside a FormView or around one: FormView owns form spacing.
  */
 export const PaddedContentView = ({
   children,
@@ -24,6 +28,14 @@ export const PaddedContentView = ({
   small = true,
 }: PropsWithChildren<PaddedContentViewProps>) => {
   const {commonStyles} = useStyles();
+  const {insideFormView} = useContext(FormLayoutContext);
+  const layout = useMemo(() => ({insidePaddedContentView: true, insideFormView: false}), []);
+
+  useEffect(() => {
+    if (__DEV__ && insideFormView) {
+      logger.warn('PaddedContentView is inside a FormView; FormView owns form spacing, remove the PaddedContentView.');
+    }
+  }, [insideFormView]);
   const paddedContentViewStyle = [
     ...[style],
     commonStyles.flex,
@@ -32,5 +44,9 @@ export const PaddedContentView = ({
     padBottom ? (small ? commonStyles.paddingBottomSmall : commonStyles.paddingBottom) : undefined,
   ];
 
-  return <View style={paddedContentViewStyle}>{children}</View>;
+  return (
+    <FormLayoutContext.Provider value={layout}>
+      <View style={paddedContentViewStyle}>{children}</View>
+    </FormLayoutContext.Provider>
+  );
 };

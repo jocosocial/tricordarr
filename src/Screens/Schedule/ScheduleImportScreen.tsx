@@ -131,9 +131,7 @@ export const ScheduleImportScreen = () => {
         <HelpTopicView>
           Import your Sched.com schedule favorites to Twitarr. See the Help screen for prerequisites and more details.
         </HelpTopicView>
-        <PaddedContentView>
-          <SchedImportForm initialValues={initialValues} onSubmit={onSubmit} />
-        </PaddedContentView>
+        <SchedImportForm initialValues={initialValues} onSubmit={onSubmit} />
         <PaddedContentView>
           {log.map((line, index) => (
             <Text key={index} selectable={true} variant={'bodySmall'}>

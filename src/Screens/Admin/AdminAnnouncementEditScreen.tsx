@@ -92,15 +92,13 @@ const AdminAnnouncementEditScreenInner = ({route, navigation}: Props) => {
 
   return (
     <AppView>
-      <ScrollingContentView>
-        <PaddedContentView>
-          <AdminAnnouncementForm
-            initialValues={initialValues}
-            onSubmit={onSubmit}
-            buttonText={announcement ? 'Save' : 'Create'}
-            showPostAsOptions={showPostAsOptions}
-          />
-        </PaddedContentView>
+      <ScrollingContentView isStack={true}>
+        <AdminAnnouncementForm
+          initialValues={initialValues}
+          onSubmit={onSubmit}
+          buttonText={announcement ? 'Save' : 'Create'}
+          showPostAsOptions={showPostAsOptions}
+        />
         {announcement && (
           <PaddedContentView>
             <PrimaryActionButton

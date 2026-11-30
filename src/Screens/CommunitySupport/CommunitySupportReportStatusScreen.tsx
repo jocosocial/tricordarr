@@ -4,7 +4,6 @@ import React, {useCallback} from 'react';
 
 import {CommunitySupportStatusForm} from '#src/Components/Forms/CommunitySupport/CommunitySupportStatusForm';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useCommunitySupportCacheReducer} from '#src/Hooks/CommunitySupport/useCommunitySupportCacheReducer';
@@ -68,13 +67,11 @@ const CommunitySupportReportStatusScreenInner = ({navigation, route}: Props) => 
   return (
     <AppView>
       <ScrollingContentView isStack={true} overScroll={true}>
-        <PaddedContentView padTop={true}>
-          <CommunitySupportStatusForm
-            initialValues={getEmptyCommunitySupportStatusFormValues(report.status)}
-            currentStatus={report.status}
-            onSubmit={onSubmit}
-          />
-        </PaddedContentView>
+        <CommunitySupportStatusForm
+          initialValues={getEmptyCommunitySupportStatusFormValues(report.status)}
+          currentStatus={report.status}
+          onSubmit={onSubmit}
+        />
       </ScrollingContentView>
     </AppView>
   );

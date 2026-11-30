@@ -8,6 +8,7 @@ export type SettingsStackParamList = CommonStackParamList & {
   SettingsScreen: undefined;
   BackgroundConnectionSettingsScreen: undefined;
   TestErrorScreen: undefined;
+  FormGalleryScreen: undefined;
   SocketSettingsScreen: undefined;
   PushNotificationSettingsScreen: {
     notificationType?: string;
@@ -48,6 +49,7 @@ export enum SettingsStackScreenComponents {
   settings = 'SettingsScreen',
   backgroundConnectionSettings = 'BackgroundConnectionSettingsScreen',
   testError = 'TestErrorScreen',
+  formGallery = 'FormGalleryScreen',
   socketSettings = 'SocketSettingsScreen',
   pushNotificationSettings = 'PushNotificationSettingsScreen',
   oobeSettings = 'OobeSettingsScreen',

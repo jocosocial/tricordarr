@@ -1,6 +1,7 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {Checkbox, Text, TextInput, TouchableRipple} from 'react-native-paper';
+import {View} from 'react-native';
+import {Checkbox, Text, TextInput} from 'react-native-paper';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -39,15 +40,12 @@ const initialValues: UserCreateFormValues = {
 
 // https://formik.org/docs/guides/react-native
 export const UserCreateForm = ({onSubmit, onConductPress}: UserCreateFormProps) => {
-  const {commonStyles, styleDefaults} = useStyles();
+  const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
   const styles = {
-    // Bleeds out to the screen edges (undoing RegisterScreen's PaddedContentView) so the tap target is full width.
     consentRow: {
       ...commonStyles.flexRow,
       ...commonStyles.alignItemsCenter,
-      ...commonStyles.paddingHorizontalSmall,
-      marginHorizontal: -styleDefaults.marginSize / 2,
     },
     consentText: commonStyles.flex,
     consentLink: {color: theme.colors.twitarrNeutralButton, textDecorationLine: 'underline' as const},
@@ -87,23 +85,21 @@ export const UserCreateForm = ({onSubmit, onConductPress}: UserCreateFormProps) 
             autoComplete={'password-new'}
             showErrorWithoutTouch={false}
           />
-          <TouchableRipple
-            testID={'registerConduct-checkbox'}
-            style={styles.consentRow}
-            accessibilityRole={'checkbox'}
-            accessibilityState={{checked: values.agreedToConduct}}
-            onPress={() => setFieldValue('agreedToConduct', !values.agreedToConduct)}>
-            <>
-              <Checkbox.Android status={values.agreedToConduct ? 'checked' : 'unchecked'} />
-              <Text style={styles.consentText}>
-                I have read and agree to the Twit-arr Guidelines, the JoCo Cruise Code of Conduct, and the{' '}
-                <Text style={styles.consentLink} onPress={onConductPress} testID={'registerConduct-link'}>
-                  Twit-arr Code of Conduct
-                </Text>
-                .
+          <View style={styles.consentRow}>
+            <Checkbox.Android
+              testID={'registerConduct-checkbox'}
+              accessibilityLabel={'Agree to the Twit-arr Code of Conduct'}
+              status={values.agreedToConduct ? 'checked' : 'unchecked'}
+              onPress={() => setFieldValue('agreedToConduct', !values.agreedToConduct)}
+            />
+            <Text style={styles.consentText}>
+              I have read and agree to the Twit-arr Guidelines, the JoCo Cruise Code of Conduct, and the{' '}
+              <Text style={styles.consentLink} onPress={onConductPress} testID={'registerConduct-link'}>
+                Twit-arr Code of Conduct
               </Text>
-            </>
-          </TouchableRipple>
+              .
+            </Text>
+          </View>
           <PrimaryActionButton
             disabled={
               !values.agreedToConduct ||

@@ -82,28 +82,26 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
             Apply commits it.
           </Text>
         </PaddedContentView>
-        <PaddedContentView>
-          <Formik initialValues={{schedule: ''}} onSubmit={onUpload}>
-            {({handleSubmit, isSubmitting}) => (
-              <FormView>
-                <TextField
-                  name={'schedule'}
-                  testID={'ics-field'}
-                  label={'ICS File Contents'}
-                  multiline={true}
-                  numberOfLines={8}
-                />
-                <PrimaryActionButton
-                  testID={'scheduleUpload-button'}
-                  buttonText={'Upload'}
-                  onPress={handleSubmit}
-                  disabled={isSubmitting || uploadMutation.isPending}
-                  isLoading={uploadMutation.isPending}
-                />
-              </FormView>
-            )}
-          </Formik>
-        </PaddedContentView>
+        <Formik initialValues={{schedule: ''}} onSubmit={onUpload}>
+          {({handleSubmit, isSubmitting}) => (
+            <FormView>
+              <TextField
+                name={'schedule'}
+                testID={'ics-field'}
+                label={'ICS File Contents'}
+                multiline={true}
+                numberOfLines={8}
+              />
+              <PrimaryActionButton
+                testID={'scheduleUpload-button'}
+                buttonText={'Upload'}
+                onPress={handleSubmit}
+                disabled={isSubmitting || uploadMutation.isPending}
+                isLoading={uploadMutation.isPending}
+              />
+            </FormView>
+          )}
+        </Formik>
         <PaddedContentView>
           <PrimaryActionButton
             testID={'scheduleVerify-button'}

@@ -109,31 +109,29 @@ const AdminScheduleVerifyScreenInner = () => {
             <EventChangeList title={'Time Changes'} events={data.timeChangeEvents} />
             <EventChangeList title={'Location Changes'} events={data.locationChangeEvents} />
             <EventChangeList title={'Minor Changes'} events={data.minorChangeEvents} />
-            <PaddedContentView padTop={true}>
-              <Formik initialValues={{addForumPosts: true, processDeletes: false}} onSubmit={onApply}>
-                {({handleSubmit}) => (
-                  <FormView>
-                    <BooleanField
-                      name={'addForumPosts'}
-                      testID={'forumPosts-switch'}
-                      label={'Post schedule changes in event forum threads'}
-                    />
-                    <BooleanField
-                      name={'processDeletes'}
-                      testID={'processDeletes-switch'}
-                      label={'Process Deletes'}
-                      helperText={'Treat the uploaded file as the complete schedule. Leave off for a partial update.'}
-                    />
-                    <PrimaryActionButton
-                      testID={'scheduleApply-button'}
-                      buttonText={'Apply Update'}
-                      onPress={handleSubmit}
-                      isLoading={applyMutation.isPending}
-                    />
-                  </FormView>
-                )}
-              </Formik>
-            </PaddedContentView>
+            <Formik initialValues={{addForumPosts: true, processDeletes: false}} onSubmit={onApply}>
+              {({handleSubmit}) => (
+                <FormView>
+                  <BooleanField
+                    name={'addForumPosts'}
+                    testID={'forumPosts-switch'}
+                    label={'Post schedule changes in event forum threads'}
+                  />
+                  <BooleanField
+                    name={'processDeletes'}
+                    testID={'processDeletes-switch'}
+                    label={'Process Deletes'}
+                    helperText={'Treat the uploaded file as the complete schedule. Leave off for a partial update.'}
+                  />
+                  <PrimaryActionButton
+                    testID={'scheduleApply-button'}
+                    buttonText={'Apply Update'}
+                    onPress={handleSubmit}
+                    isLoading={applyMutation.isPending}
+                  />
+                </FormView>
+              )}
+            </Formik>
           </>
         )}
       </ScrollingContentView>

@@ -23,6 +23,7 @@ import {CheckpointPreviewSettingScreen} from '#src/Screens/Settings/Developer/Ch
 import {CheckpointSettingScreen} from '#src/Screens/Settings/Developer/CheckpointSettingScreen';
 import {CruiseSettingsScreen} from '#src/Screens/Settings/Developer/CruiseSettingsScreen';
 import {FeatureSettingsScreen} from '#src/Screens/Settings/Developer/FeatureSettingsScreen';
+import {FormGalleryScreen} from '#src/Screens/Settings/Developer/FormGalleryScreen';
 import {LoadingSettingScreen} from '#src/Screens/Settings/Developer/LoadingSettingScreen';
 import {OobeSettingsScreen} from '#src/Screens/Settings/Developer/OobeSettingsScreen';
 import {QueryDataSettingsScreen} from '#src/Screens/Settings/Developer/QueryDataSettingsScreen';
@@ -55,6 +56,11 @@ export const SettingsStackNavigator = () => {
         name={SettingsStackScreenComponents.backgroundConnectionSettings}
         component={BackgroundConnectionSettingsScreen}
         options={{title: 'Background Connection'}}
+      />
+      <Stack.Screen
+        name={SettingsStackScreenComponents.formGallery}
+        component={FormGalleryScreen}
+        options={{title: 'Form Gallery'}}
       />
       <Stack.Screen
         name={SettingsStackScreenComponents.testError}

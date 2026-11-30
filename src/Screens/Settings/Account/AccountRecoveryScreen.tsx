@@ -7,7 +7,6 @@ import {UserRecoveryForm} from '#src/Components/Forms/User/UserRecoveryForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -23,7 +22,6 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.accoun
  */
 export const AccountRecoveryScreen = ({route}: Props) => {
   const recoveryMutation = useUserRecoveryMutation();
-  const {commonStyles} = useStyles();
   const {serverUrl: sessionServerUrl} = useSwiftarrQueryClient();
   const serverUrl = normalizeServerUrl(route.params?.serverUrl ?? sessionServerUrl);
   const inSetupFlow = !!route.params?.mode;
@@ -60,10 +58,10 @@ export const AccountRecoveryScreen = ({route}: Props) => {
   return (
     <AppView disablePreRegistrationWarning={inSetupFlow}>
       <ScrollingContentView>
-        <PaddedContentView>
-          <Text style={commonStyles.marginBottom}>Recovering your account on {serverUrl}.</Text>
-          <UserRecoveryForm onSubmit={onSubmit} />
+        <PaddedContentView padTop={true} padBottom={false}>
+          <Text>Recovering your account on {serverUrl}.</Text>
         </PaddedContentView>
+        <UserRecoveryForm onSubmit={onSubmit} />
       </ScrollingContentView>
     </AppView>
   );

@@ -80,11 +80,16 @@ The bottom tab bar stays in the layout while the keyboard is open (`keyboardHide
 
 ## Form field layout
 
-Form fields (`TextField`, `PickerField`, `BooleanField`, the date/time pickers, and so on) own **no outer
-spacing**, and none reserves space for an error line: an error `HelperText` is only rendered while there is
-an error. Spacing between fields comes from the container, `FormView`
-(`src/Components/Forms/FormView.tsx`), which is a column with one flex `gap` (`commonStyles.gapSmall`) and a small vertical inset (`commonStyles.paddingVerticalSmall`) so it does not touch a list header or the screen edge. Make it the root of a
-`<Formik>` render, or the settings-screen equivalent, and put the fields and the submit button straight inside:
+`FormView` (`src/Components/Forms/FormView.tsx`) is the single owner of form spacing: a column with one flex `gap`
+and the same inset (`commonStyles.paddingSmall`) on all four sides. Form fields (`TextField`, `PickerField`,
+`BooleanField`, the date/time pickers, and so on) own **no outer spacing**, take no `style`/`viewStyle` prop, and none
+reserves space for an error line: an error `HelperText` is only rendered while there is an error. Because `FormView`
+owns the horizontal inset too, a form is never inside a `PaddedContentView`, and its host screen renders it directly
+inside `<ScrollingContentView isStack={true}>`. In development `FormView` and `PaddedContentView` log a warning
+(via `FormLayoutContext`) when one is nested in the other.
+
+Make `FormView` the root of a `<Formik>` render, or the settings-screen equivalent, and put the fields and the submit
+button straight inside:
 
 ```tsx
 <Formik ...>
@@ -98,8 +103,18 @@ an error. Spacing between fields comes from the container, `FormView`
 </Formik>
 ```
 
-Do not wrap each field in a `<View style={paddingBottom}>`, and do not add a `viewStyle`/margin prop to a field.
-The tradeoff: a field's error line appearing shifts the fields below it down, since the space is not held.
+Anything that belongs in the column (a `SegmentedButtons`, intro text, the submit button) is a direct child and gets the
+same gap. A child that renders `null` takes no gap. Settings-style screens with titled groups use `FormSection`
+(`title` + children): a full-width `ListSubheader` followed by a `FormView`.
+
+Do not wrap a field in a `<View style={paddingBottom}>`, do not add a margin prop to a field, and do not use a negative
+margin to bleed a row to the screen edge. The tradeoff: a field's error line appearing shifts the fields below it down,
+since the space is not held.
+
+`BooleanField` only toggles from its `Switch` (which carries the `testID` and an `accessibilityLabel`); the label and
+helper text are not tappable. `ContentPostForm` is a composer, not a form column, and keeps its own layout.
+`MentionTextField` is an input primitive that keeps a `style` prop for the composer and `PersonField` that wrap it.
+Settings > Developers > Form Gallery renders each field in a `FormView` and a `FormSection` for checking spacing.
 
 ## Floating promises
 

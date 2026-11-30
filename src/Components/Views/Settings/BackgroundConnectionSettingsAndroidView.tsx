@@ -1,10 +1,9 @@
-import {Formik} from 'formik';
 import React, {useCallback, useEffect, useState} from 'react';
 import {HelperText, Text} from 'react-native-paper';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
-import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
@@ -124,43 +123,33 @@ export const BackgroundConnectionSettingsAndroidView = () => {
         <ListSection>
           <ListSubheader>Settings</ListSubheader>
         </ListSection>
-        <PaddedContentView padSides={false} padBottom={false}>
-          <Formik initialValues={{}} onSubmit={() => {}}>
-            <FormView>
-              <BooleanField
-                name={'enableBackgroundWorker'}
-                testID={'enableBackgroundWorker-switch'}
-                label={'Enable Background Worker'}
-                onPress={handleEnable}
-                style={commonStyles.paddingHorizontalSmall}
-                helperText={'Use this to disable the worker if it is causing problems.'}
-                value={enable}
-              />
-              <BooleanField
-                name={'keepRunningAfterCruise'}
-                testID={'keepRunningAfterCruise-switch'}
-                label={'Keep Running After the Cruise'}
-                onPress={handleKeepRunningAfterCruise}
-                style={commonStyles.paddingHorizontalSmall}
-                helperText={
-                  'After the cruise ends, the worker stops restarting itself when the phone reboots or the app updates. Opening the app still starts it.'
-                }
-                value={appConfig.keepRunningAfterCruise}
-              />
-              {currentAccount && (
-                <BooleanField
-                  name={'backgroundNotifications'}
-                  testID={'backgroundNotifications-switch'}
-                  label={'Notify When Not Active'}
-                  onPress={handleBackgroundNotifications}
-                  style={commonStyles.paddingHorizontalSmall}
-                  helperText={`Keep getting notifications for ${accountLabel(currentAccount)} while you are using another account. Each account kept connected uses a little more battery.`}
-                  value={appConfig.backgroundNotifications}
-                />
-              )}
-            </FormView>
-          </Formik>
-        </PaddedContentView>
+        <FormView>
+          <SwitchRow
+            testID={'enableBackgroundWorker-switch'}
+            label={'Enable Background Worker'}
+            onValueChange={handleEnable}
+            helperText={'Use this to disable the worker if it is causing problems.'}
+            value={enable}
+          />
+          <SwitchRow
+            testID={'keepRunningAfterCruise-switch'}
+            label={'Keep Running After the Cruise'}
+            onValueChange={handleKeepRunningAfterCruise}
+            helperText={
+              'After the cruise ends, the worker stops restarting itself when the phone reboots or the app updates. Opening the app still starts it.'
+            }
+            value={appConfig.keepRunningAfterCruise}
+          />
+          {currentAccount && (
+            <SwitchRow
+              testID={'backgroundNotifications-switch'}
+              label={'Notify When Not Active'}
+              onValueChange={handleBackgroundNotifications}
+              helperText={`Keep getting notifications for ${accountLabel(currentAccount)} while you are using another account. Each account kept connected uses a little more battery.`}
+              value={appConfig.backgroundNotifications}
+            />
+          )}
+        </FormView>
         {statuses.length === 0 && (
           <ListSection>
             <ListSubheader>Status</ListSubheader>

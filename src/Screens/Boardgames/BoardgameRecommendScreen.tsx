@@ -11,7 +11,6 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {BoardgameRecommendationForm} from '#src/Components/Forms/BoardgameRecommendationForm';
 import {BoardgameFlatList} from '#src/Components/Lists/Boardgames/BoardgameFlatList';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
@@ -41,9 +40,7 @@ const ListHeader = ({
   games: BoardgameData[];
 }) => (
   <>
-    <PaddedContentView padTop={true}>
-      <BoardgameRecommendationForm initialValues={initialValues} onSubmit={onSubmit} />
-    </PaddedContentView>
+    <BoardgameRecommendationForm initialValues={initialValues} onSubmit={onSubmit} />
     {games.length > 0 && <Divider bold={true} />}
   </>
 );

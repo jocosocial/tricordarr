@@ -1,10 +1,10 @@
-import {Formik, FormikHelpers} from 'formik';
+import {FormikHelpers} from 'formik';
 import React, {useState} from 'react';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
-import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
-import {FormView} from '#src/Components/Forms/FormView';
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {CruiseSettingsForm} from '#src/Components/Forms/Settings/CruiseSettingsForm';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
@@ -14,7 +14,6 @@ import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useDisablePreRegistration} from '#src/Hooks/Onboarding/useDisablePreRegistration';
 import {createLogger} from '#src/Libraries/Logger';
@@ -28,7 +27,6 @@ export const CruiseSettingsScreen = () => {
   const {preRegistrationMode} = usePreRegistration();
   const {promptDisablePreRegistration} = useDisablePreRegistration();
   const {theme} = useAppTheme();
-  const {commonStyles} = useStyles();
   const [refreshing, setRefreshing] = useState(false);
   const {updateClientSettings} = useClientSettings();
   const [dismissMinAccessWarning, setDismissMinAccessWarning] = useState(appConfig.dismissMinAccessWarning);
@@ -113,9 +111,7 @@ export const CruiseSettingsScreen = () => {
             buttonColor={theme.colors.twitarrNeutralButton}
           />
         </PaddedContentView>
-        <PaddedContentView>
-          <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} />
-        </PaddedContentView>
+        <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} />
         <ListSubheader>Pre-Registration</ListSubheader>
         <PaddedContentView padTop={true}>
           <PrimaryActionButton
@@ -125,20 +121,15 @@ export const CruiseSettingsScreen = () => {
             buttonColor={theme.colors.twitarrNeutralButton}
           />
         </PaddedContentView>
-        <ListSubheader>Client</ListSubheader>
-        <Formik initialValues={{}} onSubmit={() => {}}>
-          <FormView>
-            <BooleanField
-              name={'dismissMinAccessWarning'}
-              testID={'dismissMinAccessWarning-switch'}
-              label={'Hide Maintenance Mode Warning'}
-              onPress={handleDismissMinAccessWarning}
-              value={dismissMinAccessWarning}
-              helperText={'Hide the banner shown when the server has a minimum access level restriction.'}
-              style={commonStyles.paddingHorizontalSmall}
-            />
-          </FormView>
-        </Formik>
+        <FormSection title={'Client'}>
+          <SwitchRow
+            testID={'dismissMinAccessWarning-switch'}
+            label={'Hide Maintenance Mode Warning'}
+            onValueChange={handleDismissMinAccessWarning}
+            value={dismissMinAccessWarning}
+            helperText={'Hide the banner shown when the server has a minimum access level restriction.'}
+          />
+        </FormSection>
       </ScrollingContentView>
     </AppView>
   );
