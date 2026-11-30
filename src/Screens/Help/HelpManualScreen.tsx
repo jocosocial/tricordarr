@@ -183,6 +183,12 @@ export const HelpManualScreen = () => {
             onPress={() => commonNavigation.push(CommonStackComponents.moderatorHelpScreen)}
           />
           <DataFieldListItem
+            title={'Community Support'}
+            description={'Reports, discussion, and the shared mailbox for the Community Support team.'}
+            icon={AppIcons.communitySupport}
+            onPress={() => commonNavigation.push(CommonStackComponents.communitySupportHelpScreen)}
+          />
+          <DataFieldListItem
             title={'Server Admin'}
             description={'TwitarrTeam, THO, and admin tools in the app.'}
             icon={AppIcons.admin}

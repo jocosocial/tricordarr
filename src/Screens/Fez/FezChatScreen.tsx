@@ -115,7 +115,7 @@ export const FezChatScreen = (props: Props) => {
 };
 
 const FezChatScreenInner = ({route}: Props) => {
-  const {asModerator, asTwitarrTeam} = useElevation();
+  const {asModerator, asTwitarrTeam, asCommunitySupport} = useElevation();
   const {
     fezData: fez,
     fezPages,
@@ -295,6 +295,7 @@ const FezChatScreenInner = ({route}: Props) => {
             images: [],
             postAsModerator: asModerator,
             postAsTwitarrTeam: asTwitarrTeam,
+            postAsCommunitySupport: asCommunitySupport,
           },
         });
         appendPostToCache(route.params.fezID, response.data);
@@ -316,6 +317,7 @@ const FezChatScreenInner = ({route}: Props) => {
       dispatchScrollToTop,
       asModerator,
       asTwitarrTeam,
+      asCommunitySupport,
     ],
   );
 

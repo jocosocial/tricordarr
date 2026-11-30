@@ -2,6 +2,11 @@ import {QueryKey} from '@tanstack/react-query';
 import {HttpStatusCode} from 'axios';
 
 import {SwiftarrClientApp, SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {
+  CommunitySupportActionType,
+  CommunitySupportReportIntent,
+  CommunitySupportReportStatus,
+} from '#src/Enums/CommunitySupport';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {DinnerTeam} from '#src/Enums/DinnerTeam';
 import {FezType} from '#src/Enums/FezType';
@@ -129,6 +134,20 @@ interface ModeratorNotificationData {
   newTTForumMentionCount: number;
 }
 
+/// Notification counts for the Community Support team: its role holders, and TwitarrTeam and above.
+/// Used inside UserNotificationData.
+export interface CommunitySupportNotificationData {
+  /// The number of Community Support reports that are new or in progress.
+  openReportCount: number;
+
+  /// The number of Seamails to @CommunitySupport (more precisely, ones where @CommunitySupport is a participant) that have new messages.
+  /// Like `ModeratorNotificationData.newModeratorSeamailMessageCount`, this counts the shared mailbox's threads, not the user's own.
+  newSeamailMessageCount: number;
+
+  /// Number of forum post @mentions the user has not read for @CommunitySupport.
+  newForumMentionCount: number;
+}
+
 export interface UserNotificationData {
   /// Always an ISO 8601 date in UTC, like "2020-03-07T12:00:00Z"
   serverTime: string;
@@ -200,6 +219,8 @@ export interface UserNotificationData {
 
   /// Will be nil for non-moderator accounts.
   moderatorData?: ModeratorNotificationData;
+  /// Will be nil for accounts that aren't on the Community Support team or TwitarrTeam and above.
+  communitySupportData?: CommunitySupportNotificationData;
   /// Notification counts that are only relevant for Moderators (and TwitarrTeam).
 }
 
@@ -323,6 +344,9 @@ export interface PostContentData {
   /// If the poster has moderator privileges and this field is TRUE, this post will be authored by 'TwitarrTeam' instead of the author.
   /// Set this to FALSE unless the user is a moderator who specifically chooses this option.
   postAsTwitarrTeam: boolean;
+  /// If the poster holds the Community Support role (or is TwitarrTeam or above) and this field is TRUE, this post will be authored by 'CommunitySupport'
+  /// instead of the author. Set this to FALSE unless the user specifically chooses this option.
+  postAsCommunitySupport?: boolean;
 }
 
 export interface FezContentData {
@@ -353,6 +377,9 @@ export interface FezContentData {
   createdByModerator?: boolean;
   /// If TRUE, the Fez will be created by user @TwitarrTeam instead of the current user. Current user must be a TT member.
   createdByTwitarrTeam?: boolean;
+  /// If TRUE, the Fez will be created by user @CommunitySupport instead of the current user. Current user must be on the Community Support team
+  /// (hold the Community Support role) or be TwitarrTeam or above.
+  createdByCommunitySupport?: boolean;
   /// If set, creates the fez's opening post at creation time instead of requiring a separate call.
   /// Not valid for personal events, which don't have posts. Seamail types must have zero images.
   firstPost?: PostContentData;
@@ -1987,4 +2014,164 @@ export interface QuartermasterModerationData {
   edits: QuartermasterEditLogData[];
   /// User reports against this item.
   reports: ReportModerationData[];
+}
+
+/**
+ * Used to file a Community Support report. Community Support role holders, and TwitarrTeam and above, may submit one.
+ * Required: `memberName`, `experienceTime`, `experienceLocation`, `experienceDescription`.
+ * Required by: `POST /api/v3/communitysupport/report`
+ */
+export interface CommunitySupportReportCreateData {
+  /// The name of the team member filing the report. 100 characters max.
+  memberName: string;
+  /// Name of the reporter. Optional. 100 characters max.
+  reporterName?: string;
+  /// The reporter's account, if they have one and the team member picked it.
+  reporterUserID?: string;
+  /// Free-text handle for the reporter, if not picked from the user list. 100 characters max.
+  reporterHandleText?: string;
+  /// 50 characters max.
+  reporterCabin?: string;
+  /// The person the report is about, if picked from the user list.
+  subjectUserID?: string;
+  /// Free-text name of the person the report is about. 100 characters max.
+  subjectName?: string;
+  /// The reporter experienced this themselves.
+  reporterExperienced: boolean;
+  /// The reporter witnessed this happen to someone else.
+  reporterWitnessed: boolean;
+  /// Whether the reporter wants follow-up.
+  intent: CommunitySupportReportIntent;
+  /// May JoCo Cruise contact the reporter?
+  mayContact: boolean;
+  /// When it happened, in the reporter's words. 200 characters max.
+  experienceTime: string;
+  /// 200 characters max.
+  experienceLocation: string;
+  /// 10000 characters max.
+  experienceDescription: string;
+  /// 5000 characters max.
+  preferredOutcome?: string;
+  /// 5000 characters max.
+  livedExperiences?: string;
+}
+
+/**
+ * Used to change a report's status, optionally with a note explaining why.
+ * Required by: `POST /api/v3/communitysupport/report/:report_id/status`
+ */
+export interface CommunitySupportStatusChangeData {
+  /// The new status. The server rejects the report's current status.
+  status: CommunitySupportReportStatus;
+  /// 5000 characters max.
+  note?: string;
+}
+
+/**
+ * One entry in the Community Support log.
+ * Returned by: `GET /api/v3/communitysupport/actionlog`, and inside `CommunitySupportReportData`.
+ */
+export interface CommunitySupportActionData {
+  id: string;
+  actionType: CommunitySupportActionType;
+  /// A readable name for `actionType`, suitable for showing directly.
+  actionLabel: string;
+  /// The team member who did it.
+  actor: UserHeader;
+  /// The report it was done to. Nil for team-wide entries.
+  reportID?: string;
+  oldStatus?: CommunitySupportReportStatus;
+  newStatus?: CommunitySupportReportStatus;
+  /// The text of a note, or empty.
+  note: string;
+  createdAt: string;
+}
+
+/**
+ * A row in the report queue.
+ * Returned by: `GET /api/v3/communitysupport/reports`
+ */
+export interface CommunitySupportReportListData {
+  id: string;
+  createdAt: string;
+  status: CommunitySupportReportStatus;
+  statusLabel: string;
+  intent: CommunitySupportReportIntent;
+  /// Where it happened, in the reporter's words.
+  experienceLocation: string;
+  /// "Name - Location - When", where the name is that of the person the report is about. For showing as the report's heading.
+  title: string;
+  /// The team member who filed it.
+  author: UserHeader;
+  /// True if a discussion thread has been started in the private forum.
+  hasDiscussion: boolean;
+}
+
+/**
+ * A page of the report queue.
+ * Returned by: `GET /api/v3/communitysupport/reports`
+ */
+export interface CommunitySupportReportListPageData {
+  /// Pagination into the result set.
+  paginator: Paginator;
+  /// The reports in the result set, newest first.
+  items: CommunitySupportReportListData[];
+}
+
+/**
+ * A page of the Community Support log.
+ * Returned by: `GET /api/v3/communitysupport/actionlog`
+ */
+export interface CommunitySupportActionListData {
+  /// Pagination into the result set.
+  paginator: Paginator;
+  /// The log entries in the result set, newest first.
+  items: CommunitySupportActionData[];
+}
+
+/**
+ * A whole report with its timeline.
+ * Returned by: `POST /api/v3/communitysupport/report`, `GET /api/v3/communitysupport/report/:report_id`
+ */
+export interface CommunitySupportReportData {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  status: CommunitySupportReportStatus;
+  statusLabel: string;
+  /// "Name - Location - When", where the name is that of the person the report is about. For showing as the report's heading.
+  title: string;
+  /// The team member who filed it.
+  author: UserHeader;
+  memberName: string;
+  reporterName: string;
+  reporter?: UserHeader;
+  reporterHandleText: string;
+  reporterCabin: string;
+  subject?: UserHeader;
+  subjectName: string;
+  reporterExperienced: boolean;
+  reporterWitnessed: boolean;
+  intent: CommunitySupportReportIntent;
+  mayContact: boolean;
+  experienceTime: string;
+  experienceLocation: string;
+  experienceDescription: string;
+  preferredOutcome: string;
+  livedExperiences: string;
+  /// The discussion thread in the private Community Support forum, if one has been started.
+  forumID?: string;
+  /// Everything done to this report, oldest first.
+  actions: CommunitySupportActionData[];
+}
+
+/**
+ * The result of asking for a report's discussion thread.
+ * Returned by: `POST /api/v3/communitysupport/report/:report_id/discussion`
+ */
+export interface CommunitySupportDiscussionData {
+  /// The thread in the private Community Support forum.
+  forumID: string;
+  /// True if this request started the thread; false if the report already had one.
+  created: boolean;
 }

@@ -53,6 +53,12 @@ const urlPathLabelMappings = [
   {pattern: /\/quartermaster\/about/, label: 'Quartermastarr Info Link', icon: AppIcons.quartermaster},
   {pattern: /\/quartermaster\/[^/?#]+/, label: 'Quartermastarr Item Link', icon: AppIcons.quartermaster},
   {pattern: /\/quartermaster.*/, label: 'Quartermastarr Have Link', icon: AppIcons.quartermaster},
+  {
+    pattern: /\/communitysupport\/report\/[^/?#]+/,
+    label: 'Community Support Report Link',
+    icon: AppIcons.communitySupport,
+  },
+  {pattern: /\/communitysupport.*/, label: 'Community Support Link', icon: AppIcons.communitySupport},
 ];
 
 interface HyperlinkTextProps {

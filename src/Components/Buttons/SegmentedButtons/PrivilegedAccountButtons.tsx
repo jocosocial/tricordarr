@@ -8,6 +8,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
+import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {SegmentedButtonType} from '#src/Types';
 
@@ -20,7 +21,7 @@ interface PrivilegedAccountButtonsProps {
 }
 
 /**
- * Privilege-gated Self / Moderator / TwitarrTeam switcher. Updates elevation so the
+ * Privilege-gated Self / Moderator / TwitarrTeam / CommunitySupport switcher. Updates elevation so the
  * current screen can query and post as the selected identity.
  */
 export const PrivilegedAccountButtons = ({
@@ -32,6 +33,7 @@ export const PrivilegedAccountButtons = ({
 }: PrivilegedAccountButtonsProps) => {
   const {data: profilePublicData} = useUserProfileQuery();
   const {hasModerator, hasTwitarrTeam} = usePrivilege();
+  const canAccessCommunitySupport = useCommunitySupportAccess();
   const {asPrivilegedUser, becomeUser, clearElevation} = useElevation();
   const [forUser, setForUser] = useState(asPrivilegedUser || profilePublicData?.header.username);
   const {theme} = useAppTheme();
@@ -70,6 +72,16 @@ export const PrivilegedAccountButtons = ({
       });
     }
 
+    if (canAccessCommunitySupport) {
+      tempButtons.push({
+        value: PrivilegedUserAccounts.CommunitySupport,
+        label: 'CommunitySupport',
+        icon: AppIcons.communitySupport,
+        onPress: () => becomeUser(PrivilegedUserAccounts.CommunitySupport),
+        testID: `${testIDPrefix}CommunitySupport-button`,
+      });
+    }
+
     if (tempButtons.length !== 0 && profilePublicData) {
       tempButtons.unshift({
         value: profilePublicData.header.username,
@@ -83,6 +95,7 @@ export const PrivilegedAccountButtons = ({
     setButtons(tempButtons);
   }, [
     becomeUser,
+    canAccessCommunitySupport,
     clearElevation,
     hasModerator,
     hasTwitarrTeam,

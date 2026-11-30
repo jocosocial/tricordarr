@@ -33,6 +33,7 @@ const logger = createLogger('ContentPostForm.tsx');
 const getPrivilegeFlags = (asPrivilegedUser?: keyof typeof PrivilegedUserAccounts) => ({
   postAsModerator: asPrivilegedUser === PrivilegedUserAccounts.moderator,
   postAsTwitarrTeam: asPrivilegedUser === PrivilegedUserAccounts.TwitarrTeam,
+  postAsCommunitySupport: asPrivilegedUser === PrivilegedUserAccounts.CommunitySupport,
 });
 
 /**
@@ -48,6 +49,7 @@ const ElevationPrivilegeSync = () => {
     const flags = getPrivilegeFlags(asPrivilegedUser);
     void setFieldValue('postAsModerator', flags.postAsModerator);
     void setFieldValue('postAsTwitarrTeam', flags.postAsTwitarrTeam);
+    void setFieldValue('postAsCommunitySupport', flags.postAsCommunitySupport);
   }, [asPrivilegedUser, setFieldValue]);
 
   return null;

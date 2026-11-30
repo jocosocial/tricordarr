@@ -109,6 +109,11 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
             KaraokeSearchScreen: getPath(MainStackComponents.karaokeSearchScreen),
             KaraokeFavoritesListScreen: getPath(MainStackComponents.karaokeFavoritesListScreen),
             KaraokeLogPerformanceScreen: getPath(MainStackComponents.karaokeLogPerformanceScreen),
+            CommunitySupportHomeScreen: getPath(CommonStackComponents.communitySupportHomeScreen),
+            CommunitySupportReportsScreen: getPath(CommonStackComponents.communitySupportReportsScreen),
+            CommunitySupportReportScreen: uuidPath(getPath(CommonStackComponents.communitySupportReportScreen)),
+            CommunitySupportReportCreateScreen: getPath(CommonStackComponents.communitySupportReportCreateScreen),
+            CommunitySupportActionLogScreen: getPath(CommonStackComponents.communitySupportActionLogScreen),
             ModeratorHomeScreen: getPath(CommonStackComponents.moderatorHomeScreen),
             ModeratorReportsScreen: {
               path: 'reports/:closed?',

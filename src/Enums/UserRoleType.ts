@@ -31,6 +31,9 @@ export enum UserRoleType {
   accountmanager = 'accountmanager',
   /// Hunt Managers can create and modify Puzzle Hunts.
   huntmanager = 'huntmanager',
+  /// Community Support team members. They can file and review Community Support reports, read and post in the private Community Support forum category,
+  /// and read the shared @CommunitySupport seamail mailbox. TwitarrTeam and above have the same access without needing the role.
+  communitysupport = 'communitysupport',
 }
 
 export namespace UserRoleType {
@@ -54,6 +57,8 @@ export namespace UserRoleType {
         return 'Account Manager';
       case UserRoleType.huntmanager:
         return 'Hunt Manager';
+      case UserRoleType.communitysupport:
+        return 'Community Support';
     }
   };
 

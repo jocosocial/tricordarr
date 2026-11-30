@@ -146,4 +146,5 @@ export const PrivilegedUserAccounts = {
   TwitarrTeam: 'TwitarrTeam',
   THO: 'THO',
   moderator: 'moderator',
+  CommunitySupport: 'CommunitySupport',
 } as const;

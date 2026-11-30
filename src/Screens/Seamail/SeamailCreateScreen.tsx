@@ -68,6 +68,7 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
     title: route.params?.initialTitle ?? '',
     createdByTwitarrTeam: asPrivilegedUser === PrivilegedUserAccounts.TwitarrTeam,
     createdByModerator: asPrivilegedUser === PrivilegedUserAccounts.moderator,
+    createdByCommunitySupport: asPrivilegedUser === PrivilegedUserAccounts.CommunitySupport,
   };
 
   /**
@@ -90,6 +91,7 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
           // Whatever we picked in the SeamailCreate is what should be set in the Post.
           postAsModerator: values.createdByModerator,
           postAsTwitarrTeam: values.createdByTwitarrTeam,
+          postAsCommunitySupport: values.createdByCommunitySupport,
         },
       };
       try {
@@ -98,7 +100,9 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
           ? 'TwitarrTeam'
           : values.createdByModerator
             ? 'moderator'
-            : undefined;
+            : values.createdByCommunitySupport
+              ? 'CommunitySupport'
+              : undefined;
         // The create response already carries the opening post in members.posts, so priming
         // the detail cache here is enough -- no appendPost, which would double the counts.
         createFez(response.data, forUser);

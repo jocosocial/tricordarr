@@ -15,6 +15,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {appSiteUrl, appUrl} from '#src/Libraries/UrlParser';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
@@ -27,6 +28,7 @@ export const AppDrawer = ({children}: PropsWithChildren) => {
   const {preRegistrationMode} = usePreRegistration();
   const {hasTwitarrTeam, hasModerator, hasVerified} = usePrivilege();
   const {hasShutternaut, hasShutternautManager, hasAccountManager, hasHuntManager, hasPerformerSelfEditor} = useRoles();
+  const canAccessCommunitySupport = useCommunitySupportAccess();
   const {data: userNotificationData} = useUserNotificationDataQuery({
     enabled: oobeCompleted && !preRegistrationMode,
   });
@@ -94,6 +96,18 @@ export const AppDrawer = ({children}: PropsWithChildren) => {
       count += userNotificationData.moderatorData.openReportCount;
       count += userNotificationData.moderatorData.newModeratorForumMentionCount;
       count += userNotificationData.moderatorData.newModeratorSeamailMessageCount;
+    }
+    if (count) {
+      return <Badge>{count}</Badge>;
+    }
+  };
+
+  const getCommunitySupportBadge = () => {
+    let count = 0;
+    if (userNotificationData?.communitySupportData) {
+      count += userNotificationData.communitySupportData.openReportCount;
+      count += userNotificationData.communitySupportData.newForumMentionCount;
+      count += userNotificationData.communitySupportData.newSeamailMessageCount;
     }
     if (count) {
       return <Badge>{count}</Badge>;
@@ -223,6 +237,14 @@ export const AppDrawer = ({children}: PropsWithChildren) => {
                   label={'Manage Puzzle Hunts'}
                   icon={AppIcons.hunts}
                   onPress={() => openUrl(appUrl('admin', 'hunts'))}
+                />
+              )}
+              {canAccessCommunitySupport && (
+                <PaperDrawer.Item
+                  label={'Community Support'}
+                  icon={AppIcons.communitySupport}
+                  onPress={() => openUrl(appUrl('communitysupport'))}
+                  right={getCommunitySupportBadge}
                 />
               )}
               {hasModerator && (

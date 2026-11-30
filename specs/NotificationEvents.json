@@ -141,6 +141,12 @@
       "doc": "A new or edited forum post that now @mentions @moderator.",
       "url": "/forum/containingpost/{contentID}"
     },
+    "communitySupportForumMention": {
+      "channel": "forums",
+      "title": "CommunitySupport Forum Mention",
+      "doc": "A new or edited forum post that now @mentions @CommunitySupport.",
+      "url": "/forum/containingpost/{contentID}"
+    },
     "incomingPhoneCall": {
       "channel": "krakentalkcalls",
       "title": "Incoming Call",

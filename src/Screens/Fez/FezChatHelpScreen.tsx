@@ -8,6 +8,7 @@ import {EditButtonHelpTopicView} from '#src/Components/Views/Help/Common/EditBut
 import {FavoriteChatHelpTopicView} from '#src/Components/Views/Help/Common/FavoriteChatHelpTopicView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
 import {MuteButtonHelpTopicView} from '#src/Components/Views/Help/Common/MuteButtonHelpTopicView';
+import {PostAsCommunitySupportHelpTopicView} from '#src/Components/Views/Help/Common/PostAsCommunitySupportHelpTopicView';
 import {PostAsModeratorHelpTopicView} from '#src/Components/Views/Help/Common/PostAsModeratorHelpTopicView';
 import {PostAsTwitarrTeamHelpTopicView} from '#src/Components/Views/Help/Common/PostAsTwitarrTeamHelpTopicView';
 import {ReloadButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReloadButtonHelpTopicView';
@@ -60,6 +61,7 @@ export const FezChatHelpScreen = () => {
           <MuteButtonHelpTopicView />
           <PostAsModeratorHelpTopicView />
           <PostAsTwitarrTeamHelpTopicView />
+          <PostAsCommunitySupportHelpTopicView />
           <HelpButtonHelpTopicView />
         </HelpChapterTitleView>
       </ScrollingContentView>

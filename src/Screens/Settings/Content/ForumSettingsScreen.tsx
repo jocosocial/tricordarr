@@ -190,6 +190,17 @@ export const ForumSettingsScreen = () => {
                 helperText={contentNotificationCategories.moderatorForumMention.description}
                 style={commonStyles.paddingHorizontalSmall}
               />
+              <BooleanField
+                key={contentNotificationCategories.communitySupportForumMention.configKey}
+                name={contentNotificationCategories.communitySupportForumMention.configKey}
+                testID={`${contentNotificationCategories.communitySupportForumMention.configKey}-switch`}
+                label={contentNotificationCategories.communitySupportForumMention.title}
+                value={appConfig.pushNotifications.communitySupportForumMention}
+                onPress={() => toggleValue(contentNotificationCategories.communitySupportForumMention.configKey)}
+                disabled={!hasNotificationPermission}
+                helperText={contentNotificationCategories.communitySupportForumMention.description}
+                style={commonStyles.paddingHorizontalSmall}
+              />
             </View>
           </Formik>
         </PaddedContentView>

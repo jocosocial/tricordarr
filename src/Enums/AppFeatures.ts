@@ -62,6 +62,7 @@ export enum SwiftarrFeature {
   hunts = 'hunts',
   eventFeedback = 'eventFeedback',
   quartermaster = 'quartermaster',
+  communitySupport = 'communitySupport',
   all = 'all',
   /// For clients use. Clients need to be prepared for additional values to be added serverside. Those new values get decoded as 'unknown'.
   unknown = 'unknown',
@@ -111,6 +112,8 @@ export namespace SwiftarrFeature {
         return 'Event Feedback';
       case SwiftarrFeature.quartermaster:
         return 'Quartermaster';
+      case SwiftarrFeature.communitySupport:
+        return 'Community Support';
       case SwiftarrFeature.all:
         return 'All Features';
       default:
@@ -163,6 +166,8 @@ export namespace SwiftarrFeature {
         return 'Shadow event host feedback form.';
       case SwiftarrFeature.quartermaster:
         return 'Have / need item board.';
+      case SwiftarrFeature.communitySupport:
+        return 'Community Support reports, private forum, and shared mailbox.';
       default:
         return '';
     }

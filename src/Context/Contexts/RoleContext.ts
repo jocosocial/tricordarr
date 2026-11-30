@@ -11,6 +11,7 @@ export interface RoleContextType {
   hasPerformerSelfEditor: boolean;
   hasAccountManager: boolean;
   hasHuntManager: boolean;
+  hasCommunitySupport: boolean;
   hasRole: (role: UserRoleType) => boolean;
   refetch: () => Promise<void>;
 }
@@ -24,6 +25,7 @@ export const RoleContext = createContext<RoleContextType>({
   hasPerformerSelfEditor: false,
   hasAccountManager: false,
   hasHuntManager: false,
+  hasCommunitySupport: false,
   hasRole: () => false,
   refetch: async () => {},
 });
