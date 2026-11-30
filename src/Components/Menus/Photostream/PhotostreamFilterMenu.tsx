@@ -3,7 +3,7 @@ import React from 'react';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {FilterMenuAnchor} from '#src/Components/Menus/FilterMenuAnchor';
 import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {usePhotostreamLocationDataQuery} from '#src/Queries/Photostream/PhotostreamQueries';
 
 interface PhotostreamFilterMenuProps {

@@ -11,8 +11,8 @@ import {useForumFilter} from '#src/Context/Contexts/ForumFilterContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {ForumSort} from '#src/Enums/ForumSortFilter';
 import {AppIcons} from '#src/Enums/Icons';
-import {useRefresh} from '#src/Hooks/useRefresh';
-import {useSafePagination} from '#src/Hooks/useSafePagination';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useSafePagination} from '#src/Hooks/List/useSafePagination';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumSearchQuery} from '#src/Queries/Forum/ForumThreadSearchQueries';
 import {CategoryData, ForumListData} from '#src/Structs/ControllerStructs';
@@ -64,7 +64,7 @@ export const ForumThreadSearchBar = (props: Props) => {
 
   const onSearch = () => {
     setEnable(true);
-    refetch();
+    void refetch();
     Keyboard.dismiss();
   };
 
@@ -76,7 +76,7 @@ export const ForumThreadSearchBar = (props: Props) => {
     fetchNextPage: () => {
       if (!isFetchingNextPage) {
         setRefreshing(true);
-        fetchNextPage().finally(() => setRefreshing(false));
+        void fetchNextPage().finally(() => setRefreshing(false));
       }
     },
   });
@@ -84,7 +84,7 @@ export const ForumThreadSearchBar = (props: Props) => {
   const handleLoadPrevious = () => {
     if (!isFetchingPreviousPage && hasPreviousPage) {
       setRefreshing(true);
-      fetchPreviousPage().finally(() => setRefreshing(false));
+      void fetchPreviousPage().finally(() => setRefreshing(false));
     }
   };
 

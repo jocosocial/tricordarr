@@ -19,8 +19,8 @@ import {ModeratorEditUsernameButtonView} from '#src/Components/Views/Moderation/
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {UserProfileView} from '#src/Components/Views/UserProfileView';
 import {AppIcons} from '#src/Enums/Icons';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
-import {useRefresh} from '#src/Hooks/useRefresh';
 import {profilePublicDataFromUpload} from '#src/Libraries/Moderation/Content';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {

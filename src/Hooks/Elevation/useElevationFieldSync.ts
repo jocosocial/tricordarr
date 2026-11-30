@@ -18,8 +18,8 @@ export const useElevationFieldSync = (
   const {asPrivilegedUser} = useElevation();
 
   useEffect(() => {
-    setFieldValue(moderatorField, asPrivilegedUser === PrivilegedUserAccounts.moderator);
-    setFieldValue(twitarrTeamField, asPrivilegedUser === PrivilegedUserAccounts.TwitarrTeam);
-    setFieldValue(communitySupportField, asPrivilegedUser === PrivilegedUserAccounts.CommunitySupport);
+    void setFieldValue(moderatorField, asPrivilegedUser === PrivilegedUserAccounts.moderator);
+    void setFieldValue(twitarrTeamField, asPrivilegedUser === PrivilegedUserAccounts.TwitarrTeam);
+    void setFieldValue(communitySupportField, asPrivilegedUser === PrivilegedUserAccounts.CommunitySupport);
   }, [asPrivilegedUser, moderatorField, twitarrTeamField, communitySupportField, setFieldValue]);
 };

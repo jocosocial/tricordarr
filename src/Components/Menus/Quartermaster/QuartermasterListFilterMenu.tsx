@@ -5,7 +5,7 @@ import {FilterMenuAnchor} from '#src/Components/Menus/FilterMenuAnchor';
 import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
 import {useQuartermasterFilter} from '#src/Context/Contexts/QuartermasterFilterContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 
 /**
  * Filter menu for the Quartermastarr list. "My Items" narrows whichever of Have/Need is

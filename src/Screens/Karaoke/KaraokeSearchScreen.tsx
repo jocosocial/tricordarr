@@ -7,8 +7,8 @@ import {KaraokeSongList, type KaraokeSongListItem} from '#src/Components/Lists/K
 import {KaraokeSearchBar} from '#src/Components/Search/KaraokeSearchBar';
 import {AppView} from '#src/Components/Views/AppView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {usePagination} from '#src/Hooks/usePagination';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {usePagination} from '#src/Hooks/List/usePagination';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useKaraokeSongsQuery} from '#src/Queries/Karaoke/KaraokeQueries';

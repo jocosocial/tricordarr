@@ -10,7 +10,7 @@ import {ListSection} from '#src/Components/Lists/ListSection';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {
   CommonStackComponents,
   CommonStackParamList,

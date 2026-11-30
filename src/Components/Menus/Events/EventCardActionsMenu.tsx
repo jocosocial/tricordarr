@@ -14,8 +14,8 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {EventType} from '#src/Enums/EventType';
 import {AppIcons} from '#src/Enums/Icons';
-import {useMenu} from '#src/Hooks/useMenu';
-import {useMenuBottomInset} from '#src/Hooks/useMenuBottomInset';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {EventData} from '#src/Structs/ControllerStructs';
@@ -68,20 +68,8 @@ export const EventCardActionsMenuItems = ({eventData, closeMenu}: EventCardActio
       {isShadow && <SetOrganizerMenuItem closeMenu={closeMenu} eventID={eventData.eventID} />}
       <PrivilegedMenuGroup>
         {hasTwitarrTeam && <ManagePerformersMenuItem eventID={eventData.eventID} />}
-        {hasShutternaut && (
-          <PhotographingMenuItem
-            eventID={eventData.eventID}
-            shutternautData={eventData.shutternautData}
-            closeMenu={closeMenu}
-          />
-        )}
-        {hasShutternautManager && (
-          <NeedsPhotographerMenuItem
-            eventID={eventData.eventID}
-            shutternautData={eventData.shutternautData}
-            closeMenu={closeMenu}
-          />
-        )}
+        {hasShutternaut && <PhotographingMenuItem event={eventData} closeMenu={closeMenu} />}
+        {hasShutternautManager && <NeedsPhotographerMenuItem event={eventData} closeMenu={closeMenu} />}
       </PrivilegedMenuGroup>
       <ShareMenuItem contentType={ShareContentType.event} contentID={eventData.eventID} closeMenu={closeMenu} />
     </>

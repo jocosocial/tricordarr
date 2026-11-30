@@ -1,7 +1,6 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useQueryClient} from '@tanstack/react-query';
 import React, {useEffect} from 'react';
-import {Linking} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {useModerationHeaderButtons} from '#src/Components/Buttons/HeaderButtons/ModerationHeaderButtons';
@@ -16,7 +15,8 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {ModerationActionRow} from '#src/Components/Views/Moderation/ModerationActionRow';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {alertApproveMicroKaraokeSong, alertDeleteMicroKaraokeSnippet} from '#src/Libraries/Alerts/ModerationAlerts';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
@@ -40,6 +40,7 @@ import {MicroKaraokeCompletedSong, ModeratorActionLogResponseData} from '#src/St
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateMicroKaraokeSongScreen>;
 
 const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
+  const openUrl = useOpenExternalUrl('Unable to open the video.');
   const songID = Number.parseInt(route.params.id, 10);
   const navigation = useCommonStack();
   const queryClient = useQueryClient();
@@ -164,7 +165,7 @@ const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
                     disabled: !snippet.videoURL,
                     onPress: () => {
                       if (snippet.videoURL) {
-                        Linking.openURL(snippet.videoURL);
+                        openUrl(snippet.videoURL);
                       }
                     },
                   },

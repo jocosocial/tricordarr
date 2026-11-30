@@ -16,6 +16,7 @@ import PagerView, {
   type PagerViewOnPageSelectedEvent,
   type PageScrollStateChangedNativeEvent,
 } from 'react-native-pager-view';
+import {Portal} from 'react-native-paper';
 import Animated, {
   type AnimatableValue,
   type AnimatedRef,
@@ -49,6 +50,7 @@ import {
   type Transform,
 } from '#src/Components/Lightbox/types';
 import {ImageViewerSnackbar} from '#src/Components/Snackbars/ImageViewerSnackbar';
+import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
 import {isIOS} from '#src/Libraries/Platform/Detection';
 import {StringOrError} from '#src/Types';
 
@@ -66,6 +68,9 @@ const FAST_SPRING: WithSpringConfig = {
   damping: 150,
   stiffness: 900,
 };
+
+// How long taps are still ignored after the header actions menu closes.
+const MENU_DISMISS_TAP_GUARD_MS = 300;
 
 function canAnimate(lightbox: Lightbox, reduceMotion: boolean): boolean {
   if (reduceMotion) {
@@ -105,6 +110,8 @@ export default function ImageViewRoot({
     setActiveLightbox(nextLightbox);
     setImageIndex(nextLightbox.index);
   }
+  // Dismissed but still mounted for the close animation, until onFullyClosed unmounts it.
+  const isClosing = !!activeLightbox && !nextLightbox;
 
   useEffect(() => {
     if (!nextLightbox) {
@@ -138,7 +145,7 @@ export default function ImageViewRoot({
       thumbRects.set({});
     });
     requestAnimationFrame(() => {
-      FastImage.clearMemoryCache();
+      void FastImage.clearMemoryCache();
     });
   }, [thumbRects]);
 
@@ -157,6 +164,8 @@ export default function ImageViewRoot({
     scheduleOnRN(onRequestClose);
   }, [onRequestClose, openProgress]);
 
+  // The lightbox renders above the app's Portal.Host, so Paper menus opened from its header would
+  // portal beneath it. The nested Portal.Host below keeps them inside the overlay.
   return (
     // Keep it always mounted to avoid flicker on the first frame.
     <View
@@ -164,33 +173,36 @@ export default function ImageViewRoot({
       aria-modal
       accessibilityViewIsModal
       aria-hidden={!activeLightbox}>
-      <Animated.View
-        ref={ref}
-        style={styles.container}
-        collapsable={false}
-        onLayout={e => {
-          const layout = e.nativeEvent.layout;
-          setOrientation(layout.height > layout.width ? 'portrait' : 'landscape');
-        }}>
-        {activeLightbox && (
-          <ImageView
-            key={activeLightbox.id + '-' + orientation}
-            lightbox={activeLightbox}
-            imageIndex={imageIndex}
-            setImageIndex={setImageIndex}
-            orientation={orientation}
-            onRequestClose={onRequestClose}
-            onPressSave={onPressSave}
-            onPressShare={onPressShare}
-            viewerMessage={viewerMessage}
-            setViewerMessage={setViewerMessage}
-            onFlyAway={onFlyAway}
-            safeAreaRef={ref}
-            openProgress={openProgress}
-            thumbRects={thumbRects}
-          />
-        )}
-      </Animated.View>
+      <Portal.Host>
+        <Animated.View
+          ref={ref}
+          style={styles.container}
+          collapsable={false}
+          onLayout={e => {
+            const layout = e.nativeEvent.layout;
+            setOrientation(layout.height > layout.width ? 'portrait' : 'landscape');
+          }}>
+          {activeLightbox && (
+            <ImageView
+              key={activeLightbox.id + '-' + orientation}
+              lightbox={activeLightbox}
+              imageIndex={imageIndex}
+              setImageIndex={setImageIndex}
+              orientation={orientation}
+              onRequestClose={onRequestClose}
+              onPressSave={onPressSave}
+              onPressShare={onPressShare}
+              viewerMessage={viewerMessage}
+              setViewerMessage={setViewerMessage}
+              onFlyAway={onFlyAway}
+              safeAreaRef={ref}
+              openProgress={openProgress}
+              thumbRects={thumbRects}
+              isClosing={isClosing}
+            />
+          )}
+        </Animated.View>
+      </Portal.Host>
     </View>
   );
 }
@@ -209,6 +221,7 @@ function ImageView({
   safeAreaRef,
   openProgress,
   thumbRects,
+  isClosing,
 }: {
   lightbox: Lightbox;
   imageIndex: number;
@@ -223,6 +236,7 @@ function ImageView({
   safeAreaRef: AnimatedRef<View>;
   openProgress: SharedValue<number>;
   thumbRects: SharedValue<Record<number, MeasuredDimensions | null>>;
+  isClosing: boolean;
 }) {
   const {images, allowSave = true, allowShare = true} = lightbox;
   // Capture at mount: after a rotation remount this is the preserved
@@ -234,13 +248,40 @@ function ImageView({
   const [showControls, setShowControls] = useState(true);
   const [isInfoVisible, setIsInfoVisible] = useState(false);
   const [footerHeight, setFooterHeight] = useState(0);
+  // Taps that land while the header actions menu is open must not hide the chrome the menu is anchored to.
+  // The tap that dismisses the menu also reaches the lightbox's tap gesture, after the menu has already
+  // reported closed. The guard is therefore released after a short delay so that tap is swallowed too,
+  // making hiding the chrome take a second tap.
+  const isMenuOpenRef = useRef(false);
+  const menuReleaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onMenuVisibleChange = useCallback((visible: boolean) => {
+    if (menuReleaseTimerRef.current) {
+      clearTimeout(menuReleaseTimerRef.current);
+      menuReleaseTimerRef.current = null;
+    }
+    if (visible) {
+      isMenuOpenRef.current = true;
+      setShowControls(true);
+      return;
+    }
+    menuReleaseTimerRef.current = setTimeout(() => {
+      isMenuOpenRef.current = false;
+      menuReleaseTimerRef.current = null;
+    }, MENU_DISMISS_TAP_GUARD_MS);
+  }, []);
+  useEffect(() => {
+    return () => {
+      if (menuReleaseTimerRef.current) {
+        clearTimeout(menuReleaseTimerRef.current);
+      }
+    };
+  }, []);
   const dismissSwipeTranslateY = useSharedValue(0);
   const isFlyingAway = useSharedValue(false);
   const isPagerDragging = useSharedValue(false);
   const activeIndexSV = useSharedValue(initialImageIndex);
   const isScaledSV = useSharedValue(false);
-  const imageIndexRef = useRef(imageIndex);
-  imageIndexRef.current = imageIndex;
+  const imageIndexRef = useLatestRef(imageIndex);
 
   const containerStyle = useAnimatedStyle(() => {
     if (openProgress.get() < 1) {
@@ -317,9 +358,12 @@ function ImageView({
     } else {
       onRequestClose();
     }
-  }, [isAnimated, images, thumbRects, onRequestClose]);
+  }, [imageIndexRef, isAnimated, images, thumbRects, onRequestClose]);
 
   const onTap = useCallback(() => {
+    if (isMenuOpenRef.current) {
+      return;
+    }
     setShowControls(show => !show);
   }, []);
 
@@ -384,6 +428,7 @@ function ImageView({
               openProgress={openProgress}
               thumbRects={thumbRects}
               imageIndex={i}
+              isClosing={isClosing}
             />
           </View>
         ))}
@@ -395,6 +440,7 @@ function ImageView({
             onPressShare={allowShare ? () => onPressShare(images[imageIndex]) : undefined}
             onPressSave={allowSave ? () => onPressSave(images[imageIndex]) : undefined}
             onPressInfo={() => setIsInfoVisible(visible => !visible)}
+            onMenuVisibleChange={onMenuVisibleChange}
             imageCount={images.length}
             activeIndex={imageIndex}
           />
@@ -434,6 +480,7 @@ const LightboxImage = memo(function LightboxImage({
   dismissSwipeTranslateY,
   thumbRects,
   imageIndex,
+  isClosing,
 }: {
   imageSrc: ImageSource;
   onRequestClose: () => void;
@@ -448,6 +495,7 @@ const LightboxImage = memo(function LightboxImage({
   dismissSwipeTranslateY: SharedValue<number>;
   thumbRects: SharedValue<Record<number, MeasuredDimensions | null>>;
   imageIndex: number;
+  isClosing: boolean;
 }) {
   const [fetchedDims, setFetchedDims] = useState<Dimensions | null>(null);
   const dims = fetchedDims ?? imageSrc.dimensions ?? imageSrc.thumbDimensions;
@@ -609,6 +657,7 @@ const LightboxImage = memo(function LightboxImage({
       imageDimensions={dims ?? undefined}
       dismissSwipePan={dismissSwipePan}
       transforms={transforms}
+      isClosing={isClosing}
     />
   );
 });

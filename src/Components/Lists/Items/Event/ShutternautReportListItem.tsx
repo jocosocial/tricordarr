@@ -7,7 +7,7 @@ import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {getDurationString} from '#src/Libraries/DateTime';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ShutternautScheduleReportData} from '#src/Structs/ControllerStructs';

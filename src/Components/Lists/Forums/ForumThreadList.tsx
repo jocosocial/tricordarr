@@ -5,7 +5,7 @@ import {RefreshControlProps} from 'react-native';
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {ForumThreadListItem} from '#src/Components/Lists/Items/Forum/ForumThreadListItem';
 import {useSelection} from '#src/Context/Contexts/SelectionContext';
-import {useAppFlashList} from '#src/Hooks/useAppFlashList';
+import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
 import {ForumListData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadListProps {

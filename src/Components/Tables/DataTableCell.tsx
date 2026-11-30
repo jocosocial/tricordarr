@@ -2,7 +2,7 @@ import React, {PropsWithChildren} from 'react';
 import {StyleProp, ViewStyle} from 'react-native';
 import {DataTable} from 'react-native-paper';
 
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
 
 interface Props extends PropsWithChildren {
   value?: string | number;

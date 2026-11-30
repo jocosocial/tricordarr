@@ -1,7 +1,7 @@
 import {StackScreenProps} from '@react-navigation/stack';
 import {Formik} from 'formik';
 import React, {useEffect, useRef, useState} from 'react';
-import {ScrollView, View} from 'react-native';
+import {ScrollViewInstance, View, ViewInstance} from 'react-native';
 import {DataTable, SegmentedButtons, Text} from 'react-native-paper';
 import {requestNotifications, RESULTS} from 'react-native-permissions';
 import Animated from 'react-native-reanimated';
@@ -18,7 +18,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {useHighlightAnimation} from '#src/Hooks/useHighlightAnimation';
+import {useHighlightAnimation} from '#src/Hooks/UI/useHighlightAnimation';
 import {PushNotificationConfig} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
 import {contentNotificationCategories, contentNotificationSections} from '#src/Libraries/Notifications/Content';
@@ -45,9 +45,9 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
   const [muteDuration] = useState(0);
   const [muteNotifications, setMuteNotifications] = useState(appConfig.muteNotifications);
   const [markReadCancelPush, setMarkReadCancelPush] = useState(appConfig.markReadCancelPush);
-  const scrollViewRef = useRef<ScrollView>(null);
-  const scrollContentRef = useRef<View | null>(null);
-  const categoryRefs = useRef<Record<string, View | null>>({});
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const scrollContentRef = useRef<ViewInstance | null>(null);
+  const categoryRefs = useRef<Record<string, ViewInstance | null>>({});
   const [highlightedCategory, setHighlightedCategory] = useState<string | null>(null);
   const notificationType = route.params?.notificationType;
   const hasScrolledToCategory = useRef(false);
@@ -108,13 +108,15 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
   };
 
   const handleEnable = () => {
-    requestNotifications([]).then(({status}) => {
-      setNotificationPermissionStatus(status);
-      setHasNotificationPermission(status === RESULTS.GRANTED);
-      if (status === RESULTS.GRANTED) {
-        startPushProvider();
-      }
-    });
+    requestNotifications([])
+      .then(({status}) => {
+        setNotificationPermissionStatus(status);
+        setHasNotificationPermission(status === RESULTS.GRANTED);
+        if (status === RESULTS.GRANTED) {
+          return startPushProvider();
+        }
+      })
+      .catch(error => logger.error('Failed to enable push notifications', error));
   };
 
   const toggleMarkReadCancelPush = () => {
@@ -243,7 +245,7 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
                           <Animated.View
                             key={category.configKey}
                             ref={(ref: React.ComponentRef<typeof Animated.View> | null) => {
-                              categoryRefs.current[category.configKey] = ref as View | null;
+                              categoryRefs.current[category.configKey] = ref as ViewInstance | null;
                             }}
                             style={isHighlighted ? pulseAnimatedStyle : undefined}>
                             <BooleanField

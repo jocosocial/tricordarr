@@ -18,8 +18,8 @@ import {useQuartermasterFilter} from '#src/Context/Contexts/QuartermasterFilterC
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
-import {usePagination} from '#src/Hooks/usePagination';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {usePagination} from '#src/Hooks/List/usePagination';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {getQuartermasterLinkParams} from '#src/Libraries/Quartermaster/QuartermasterLinks';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
@@ -91,7 +91,7 @@ const QuartermasterListScreenInner = ({navigation, route}: Props) => {
   const items = useMemo(() => data?.pages.flatMap(p => p.items) ?? [], [data]);
 
   const onReload = useCallback(() => {
-    refetch();
+    void refetch();
   }, [refetch]);
 
   const getNavButtons = useCallback(

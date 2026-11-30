@@ -2,7 +2,7 @@
 
 ## RefreshControl
 
-- ALWAYS use `useRefresh` (`src/Hooks/useRefresh.ts`)
+- ALWAYS use `useRefresh` (`src/Hooks/List/useRefresh.ts`)
 - NEVER use React Query `isFetching` with RefreshControl
 - ALWAYS use `AppRefreshControl`
 - `isFetching*` flags are NOT for RefreshControl
@@ -24,6 +24,11 @@
 - Screens: `src/Screens`
 - Queries: `src/Queries`
 - Hooks: `src/Hooks`
+  - Hooks live in a domain/purpose subdirectory, never loose at the top level. Generic: `Util` (ref/callback/state
+    helpers), `List` (pagination, refresh, scroll, FlashList), `Menu`, `UI`, `Image`, `Time`, `Server`, `Account`,
+    `Onboarding`. Entity domains: `Admin`, `ChatList`, `Elevation`, `Events`, `Fez`, `Forum`, `Hunt`, `Keyboard`,
+    `Moderation`, `Performer`, `Photostream`, `Quartermaster`, `User`. Put a new hook in the closest existing folder
+    (import as `#src/Hooks/<Folder>/useX`); add a folder only when no existing one fits
 - Context: `src/Context`
 
 ## Debugging
@@ -31,6 +36,10 @@
 - iOS localhost: `127.0.0.1`
 - Android emulator: `10.0.2.2`
 - Tell users they may need `adb reverse tcp:7848 tcp:7848` to port forward
+
+## Testing
+
+- ALL guidance on verifying work (typecheck, lint, tests, known failures) lives in `docs/Testing.md`. Read it before running checks or reporting work complete.
 
 ## Help Screens
 
@@ -111,8 +120,8 @@ LoggedInScreen
 
 ## Keyboard Avoidance
 
-- `AppView` has no global keyboard handling (removed, see issue #573). A plain scrollable form needs nothing — `ScrollingContentView` already handles it. A screen with a fixed composer/button below a form or list (`ContentPostForm` below `ScrollingContentView` or a chat `ConversationListV2`) needs a local `KeyboardAvoidingView` (`behavior='padding'`, offset from `useKeyboardVerticalOffset`) wrapping both as flex siblings — see `docs/Code Notes.md` under "Keyboard Avoidance" for the pattern and reference screens.
-- Do NOT use `KeyboardStickyView` / `KeyboardAwareLegendList` / `useKeyboardChatComposerInset` for a composer pinned above the bottom tab bar — confirmed broken for that layout (details in `docs/Code Notes.md`).
+- `AppView` has no global keyboard handling (removed, see issue #573). A plain scrollable form needs nothing — `ScrollingContentView` already handles it. A screen with a fixed composer/button below a form or list (`ContentPostForm` below `ScrollingContentView` or a chat `ChatList`) needs a local `KeyboardAvoidingView` (`behavior='padding'`, offset from `useKeyboardVerticalOffset`) wrapping both as flex siblings — see `docs/Code Notes.md` under "Keyboard Avoidance" for the pattern and reference screens.
+- Do NOT use `KeyboardStickyView` / `useKeyboardChatComposerInset` for a composer pinned above the bottom tab bar — confirmed broken for that layout (details in `docs/Code Notes.md`).
 
 ## Code Smells
 
@@ -122,6 +131,17 @@ LoggedInScreen
 - New or altered functions must have docstrings. Omitting props is OK.
 - A component docstring says what the component is for, in a sentence or two. Do not enumerate its cases, branches, or literal strings; that restates the implementation and goes stale
 - Avoid inline JSX comments (`{/* ... */}` inside the returned markup). Put the comment in the component body, above the logic or variable it explains
+
+## Floating Promises
+
+- `@typescript-eslint/no-floating-promises` is lint-enforced in `src/**`. Every promise must be awaited, `void`ed, or `.catch`ed; see `docs/Code Notes.md`, "Floating promises", for which to use
+- Do not make an event handler or effect `async` just to satisfy the rule
+
+## Uncaught Errors
+
+- Never `JSON.parse(event.data)` in a socket listener: use `parseSocketMessage` (`src/Libraries/Network/Websockets.ts`) and handle `undefined`
+- Never call `Linking.openURL` directly (lint-enforced): use `useOpenExternalUrl()` (`src/Hooks/UI/useOpenExternalUrl.ts`)
+- Global exception and unhandled-rejection logging is installed in `index.js` (`src/Libraries/Logger/ErrorHandlers.ts`); error boundaries log via `logBoundaryError`. See `docs/Code Notes.md`, "Uncaught errors and safety nets"
 
 ## Lists
 

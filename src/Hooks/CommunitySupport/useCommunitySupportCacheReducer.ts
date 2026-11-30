@@ -80,7 +80,7 @@ export const useCommunitySupportCacheReducer = () => {
    */
   const createReport = useCallback(
     (report: CommunitySupportReportData) => {
-      queryClient.cancelQueries({queryKey: [COMMUNITY_SUPPORT_REPORTS_KEY]});
+      void queryClient.cancelQueries({queryKey: [COMMUNITY_SUPPORT_REPORTS_KEY]});
       for (const query of queryClient.getQueryCache().findAll({queryKey: [COMMUNITY_SUPPORT_REPORTS_KEY]})) {
         const params = query.queryKey[1] as CommunitySupportReportListParams | undefined;
         queryClient.setQueryData<InfiniteData<CommunitySupportReportListPageData>>(query.queryKey, oldData =>
@@ -106,7 +106,7 @@ export const useCommunitySupportCacheReducer = () => {
    */
   const updateReport = useCallback(
     (report: CommunitySupportReportData, previous?: CommunitySupportReportData) => {
-      queryClient.cancelQueries({queryKey: [COMMUNITY_SUPPORT_REPORTS_KEY]});
+      void queryClient.cancelQueries({queryKey: [COMMUNITY_SUPPORT_REPORTS_KEY]});
       queryClient.setQueriesData<CommunitySupportReportData>(
         {queryKey: [getCommunitySupportReportEndpoint(report.id)]},
         () => report,
@@ -137,7 +137,7 @@ export const useCommunitySupportCacheReducer = () => {
    */
   const startDiscussion = useCallback(
     (reportID: string, forumID: string) => {
-      queryClient.cancelQueries({queryKey: [COMMUNITY_SUPPORT_REPORTS_KEY]});
+      void queryClient.cancelQueries({queryKey: [COMMUNITY_SUPPORT_REPORTS_KEY]});
       queryClient.setQueriesData<CommunitySupportReportData>(
         {queryKey: [getCommunitySupportReportEndpoint(reportID)]},
         oldData => (oldData ? {...oldData, forumID} : oldData),

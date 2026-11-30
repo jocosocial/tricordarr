@@ -5,7 +5,7 @@ import {FilterMenuAnchor} from '#src/Components/Menus/FilterMenuAnchor';
 import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
 import {useCommunitySupportFilter} from '#src/Context/Contexts/CommunitySupportFilterContext';
 import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 
 /**
  * Filter menu for the Community Support report list. Each status is a row that can be toggled on or

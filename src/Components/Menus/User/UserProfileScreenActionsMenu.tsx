@@ -11,7 +11,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {alertBlock, alertMute} from '#src/Libraries/Alerts/UserAlerts';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
@@ -65,7 +65,7 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
     const invalidations = UserHeader.getRelationKeys().map(key => {
       return queryClient.invalidateQueries({queryKey: key});
     });
-    Promise.all(invalidations);
+    void Promise.all(invalidations);
   };
 
   const handleBlock = () => {

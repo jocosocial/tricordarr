@@ -47,6 +47,8 @@ export interface ScheduleConfig {
   overlapViewMode: ScheduleOverlapViewMode;
   overlapOnlyYourEvents: boolean;
   compactThemeEvents: boolean;
+  /** Day Planner style timelines open with Expand on. The header button still toggles it per visit. */
+  expandTimelinesByDefault: boolean;
   timeZoneLabelMode: TimeZoneLabelMode;
   showMarkersOutsideCruiseWeek: boolean;
 }
@@ -67,6 +69,8 @@ export interface UserPreferences {
   highlightForumAlertWords: boolean;
   autosavePhotos: boolean;
   autoCompressOversizedImages: boolean;
+  /** Show a post's images as one sideways-scrolling row rather than stacked. */
+  imageGalleryView: boolean;
   shareOpensSheet: boolean;
   seamailIncludeLfgs: boolean;
   seamailIncludePrivateEvents: boolean;
@@ -143,6 +147,11 @@ export interface AppConfig extends ServerConfigFields {
   manualTimeOffset: number;
   forceShowTimezoneWarning: boolean;
   silenceTimezoneWarnings: boolean;
+  /**
+   * Device-wide. Epoch milliseconds until which the time zone warnings are hidden ("dismiss for today").
+   * Stored as a number so the JSON-persisted config needs no revival. Undefined means not snoozed.
+   */
+  timezoneWarningSnoozeUntil?: number;
   dismissWelcomeAboard: boolean;
   backgroundNotifications: boolean;
   /**
@@ -188,6 +197,7 @@ export const defaultAppConfig: AppConfig = {
     overlapViewMode: ScheduleOverlapViewMode.timeline,
     overlapOnlyYourEvents: true,
     compactThemeEvents: true,
+    expandTimelinesByDefault: false,
     timeZoneLabelMode: TimeZoneLabelMode.offset,
     showMarkersOutsideCruiseWeek: false,
   },
@@ -222,6 +232,7 @@ export const defaultAppConfig: AppConfig = {
     highlightForumAlertWords: true,
     autosavePhotos: true,
     autoCompressOversizedImages: true,
+    imageGalleryView: true,
     shareOpensSheet: false,
     seamailIncludeLfgs: true,
     seamailIncludePrivateEvents: true,

@@ -20,10 +20,10 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
-import {useRefresh} from '#src/Hooks/useRefresh';
-import {useScrollToTopIntent} from '#src/Hooks/useScrollToTopIntent';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
+import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezMembershipMutation} from '#src/Queries/Fez/FezMembershipQueries';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -82,7 +82,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
       {
         onSuccess: response => {
           updateMembership(fezData.fezID, response.data);
-          dispatchScrollToTop(LfgStackComponents.lfgListScreen, {key: 'endpoint', value: 'joined'});
+          dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
         },
         onSettled: () => setRefreshing(false),
       },
@@ -120,7 +120,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
         {
           onSuccess: response => {
             updateMembership(lfg.fezID, response.data, 'join');
-            dispatchScrollToTop(LfgStackComponents.lfgListScreen, {key: 'endpoint', value: 'joined'});
+            dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
           },
           onSettled: () => setRefreshing(false),
         },

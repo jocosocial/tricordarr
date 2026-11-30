@@ -17,7 +17,7 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommunitySupportReportIntent} from '#src/Enums/CommunitySupport';
 import {useCommunitySupportCacheReducer} from '#src/Hooks/CommunitySupport/useCommunitySupportCacheReducer';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {createLogger} from '#src/Libraries/Logger';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCommunitySupportDiscussionMutation} from '#src/Queries/CommunitySupport/CommunitySupportMutations';
@@ -88,7 +88,7 @@ const CommunitySupportReportScreenInner = ({navigation, route}: Props) => {
       const response = await discussionMutation.mutateAsync({reportID});
       startDiscussion(reportID, response.data.forumID);
       // The discussion endpoint returns only the thread, not the timeline entry it created.
-      refetch();
+      void refetch();
       navigation.push(CommonStackComponents.forumThreadScreen, {forumID: response.data.forumID});
     } catch (error) {
       logger.error('Community Support discussion start failed.', error);

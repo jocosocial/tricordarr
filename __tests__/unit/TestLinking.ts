@@ -55,7 +55,14 @@ describe('incoming link routes', () => {
     [`/lfg/${uuid}/chat`, 'LfgChatScreen'],
     ['/events', 'ScheduleDayScreen'],
     [`/events/${uuid}`, 'EventScreen'],
-    ['/events/photographerreport', 'SiteUILinkScreen'],
+    ['/events/photographerreport', 'ShutternautReportScreen'],
+    ['/dayplanner', 'ScheduleDayPlannerScreen'],
+    ['/dayplanner/shutternauts', 'ShutternautCalendarScreen'],
+    ['/shutternauts', 'ShutternautHomeScreen'],
+    ['/userrole/shutternaut/manage', 'ShutternautManageScreen'],
+    ['/admin/regcodes', 'RegCodeManageScreen'],
+    [`/admin/regcodes/showuser/${uuid}`, 'UserRegCodeScreen'],
+    ['/admin/hunts', 'HuntManageScreen'],
     [`/events/personal/${uuid}`, 'SiteUILinkScreen'],
     ['/boardgames', 'BoardgameListScreen'],
     [`/boardgames/${uuid}`, 'SiteUILinkScreen'],
@@ -98,6 +105,11 @@ describe('incoming link routes', () => {
   it('passes a known LFG endpoint through as a param', () => {
     const state = JSON.stringify(getStateFromPath('/lfg/joined', navigationLinking.config));
     expect(state).toContain('"endpoint":"joined"');
+  });
+
+  it('maps the old /lfg/open link onto the all list', () => {
+    const state = JSON.stringify(getStateFromPath('/lfg/open', navigationLinking.config));
+    expect(state).toContain('"endpoint":"all"');
   });
 
   it('round-trips restricted params without the regex', () => {

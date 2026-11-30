@@ -9,8 +9,8 @@ import {ForumPostList} from '#src/Components/Lists/Forums/ForumPostList';
 import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useRefresh} from '#src/Hooks/useRefresh';
-import {useSafePagination} from '#src/Hooks/useSafePagination';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useSafePagination} from '#src/Hooks/List/useSafePagination';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumPostSearchQuery} from '#src/Queries/Forum/ForumPostSearchQueries';
 import {CategoryData, ForumData, ForumListData, PostData} from '#src/Structs/ControllerStructs';
@@ -54,7 +54,7 @@ export const ForumPostSearchBar = (props: ForumPostSearchBarProps) => {
 
   const onSearch = () => {
     setQueryEnable(true);
-    refetch();
+    void refetch();
     Keyboard.dismiss();
   };
 
@@ -66,7 +66,7 @@ export const ForumPostSearchBar = (props: ForumPostSearchBarProps) => {
     fetchNextPage: () => {
       if (!isFetchingNextPage && queryEnable) {
         setRefreshing(true);
-        fetchNextPage().finally(() => setRefreshing(false));
+        void fetchNextPage().finally(() => setRefreshing(false));
       }
     },
   });

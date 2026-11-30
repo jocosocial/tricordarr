@@ -472,6 +472,8 @@ export interface UserCreateData {
   /// Verification code, emailed to all cruisegoers by THO before embarkation. On success, user will be created with .verified access level, consuming this code.
   /// Required for creating 'parent' accounts; must be nil when used to create a sub-account with `POST /api/v3/user/add`.
   verification?: string;
+  /// Confirmation that the user has read and agreed to the terms of use. `POST /api/v3/user/create` requires this to be `true` (400 otherwise); `POST /api/v3/user/add` does not use it.
+  agreeToTerms?: boolean;
 }
 
 /// Optional sub-struct that only gets filled out for users with the Shutternaut role.
@@ -879,6 +881,12 @@ export interface ForumData {
   eventID?: string;
   /// If this forum is pinned or not.
   isPinned?: boolean;
+  /// The number of posts the user had read in this forum before this request, with the same
+  /// definition as `ForumListData.readCount`, so `readCount - paginator.start` is the index of the
+  /// first unread post within `posts`. Only the response to a request without an explicit `start`
+  /// reflects where the user was when they opened the thread; every fetch moves the read marker.
+  /// Absent from servers without jocosocial/swiftarr#688.
+  readCount?: number;
 }
 
 export interface PostData {
@@ -1723,10 +1731,13 @@ export namespace UserModerationData {
   export const getCacheKeys = (userID?: string): QueryKey[] => {
     const keys = ReportModerationData.getCacheKeys();
     if (userID) {
-      keys.push([`/mod/user/${userID}`]);
+      keys.push(getDetailCacheKey(userID));
     }
     return keys.concat(UserHeader.getCacheKeys());
   };
+
+  /** Cache key of one user's `GET /mod/user/:id`. */
+  export const getDetailCacheKey = (userID: string): QueryKey => [`/mod/user/${userID}`];
 }
 
 /**

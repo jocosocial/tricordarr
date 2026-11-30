@@ -2,7 +2,6 @@ import {StackScreenProps} from '@react-navigation/stack';
 import {AxiosError} from 'axios';
 import {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect} from 'react';
-import {Linking} from 'react-native';
 import {Divider, Text} from 'react-native-paper';
 
 import {HuntHeaderButtons} from '#src/Components/Buttons/HeaderButtons/HuntHeaderButtons';
@@ -21,8 +20,9 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {useHuntPuzzleData} from '#src/Hooks/useHuntPuzzleData';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useHuntPuzzleData} from '#src/Hooks/Hunt/useHuntPuzzleData';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {appUrl} from '#src/Libraries/UrlParser';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -54,6 +54,7 @@ export const HuntPuzzleScreen = (props: Props) => {
  * Puzzle body, call-in form, and prior submissions for one puzzle.
  */
 const HuntPuzzleScreenInner = ({navigation, route}: Props) => {
+  const openUrl = useOpenExternalUrl();
   const {puzzle, isLoading, error, isSolved, callInsNewestFirst, refetch} = useHuntPuzzleData({
     puzzleID: route.params.puzzleID,
   });
@@ -151,7 +152,7 @@ const HuntPuzzleScreenInner = ({navigation, route}: Props) => {
             <PrimaryActionButton
               testID={'puzzleLogin-button'}
               buttonText={'Login'}
-              onPress={() => Linking.openURL(appUrl('login'))}
+              onPress={() => openUrl(appUrl('login'))}
               style={commonStyles.marginTopSmall}
             />
           </PaddedContentView>

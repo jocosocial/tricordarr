@@ -1,31 +1,24 @@
 import React, {useCallback} from 'react';
-import {Linking} from 'react-native';
 import {Menu} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useMenu} from '#src/Hooks/useMenu';
-import {createLogger} from '#src/Libraries/Logger';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-
-const logger = createLogger('ScheduleImportScreenActionsMenu.tsx');
 
 export const ScheduleImportScreenActionsMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();
   const {appConfig} = useConfig();
-  const {setSnackbarPayload} = useSnackbar();
+  const openUrl = useOpenExternalUrl('Unable to open Sched in your browser.');
   const commonNavigation = useCommonStack();
 
   const handleOpenInBrowser = useCallback(() => {
     closeMenu();
-    Linking.openURL(appConfig.schedBaseUrl).catch(error => {
-      logger.error('Failed to open Sched URL in browser.', error);
-      setSnackbarPayload({message: 'Unable to open Sched in your browser.', messageType: 'error'});
-    });
-  }, [appConfig.schedBaseUrl, closeMenu, setSnackbarPayload]);
+    openUrl(appConfig.schedBaseUrl);
+  }, [appConfig.schedBaseUrl, closeMenu, openUrl]);
 
   const handleCruiseSettings = useCallback(() => {
     closeMenu();

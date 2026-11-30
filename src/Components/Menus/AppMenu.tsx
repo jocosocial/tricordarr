@@ -4,16 +4,18 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
+  ScrollViewInstance,
   ScrollViewProps,
   StyleSheet,
   View,
+  ViewInstance,
 } from 'react-native';
 import {Menu, MenuProps} from 'react-native-paper';
 
 import {MenuContextBridge, useMenuContextBridge} from '#src/Components/Menus/MenuContextBridge';
 import {MenuScrollIndicator} from '#src/Components/Views/MenuScrollIndicator';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useMenuBottomInset} from '#src/Hooks/useMenuBottomInset';
+import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 
 /**
  * Extended MenuProps that includes onScroll (added via patch to react-native-paper)
@@ -67,8 +69,8 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
   const [contentHeight, setContentHeight] = useState(0);
   const [scrollY, setScrollY] = useState(0);
   const [isAtBottom, setIsAtBottom] = useState(false);
-  const scrollViewRef = useRef<ScrollView>(null);
-  const containerRef = useRef<View>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const containerRef = useRef<ViewInstance>(null);
   const itemLayoutsRef = useRef(new Map<string, AppMenuItemLayout>());
   const pendingAutoScrollRef = useRef(false);
 

@@ -13,8 +13,8 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
-import {usePagination} from '#src/Hooks/usePagination';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {usePagination} from '#src/Hooks/List/usePagination';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {
   CommonStackComponents,
   HelpScreenComponents,
@@ -115,7 +115,7 @@ export const ForumPostScreenBase = ({
 
   useEffect(() => {
     if (refreshOnUserNotification && notificationCount) {
-      onRefresh();
+      void onRefresh();
     }
   }, [notificationCount, onRefresh, refreshOnUserNotification]);
 
@@ -130,7 +130,7 @@ export const ForumPostScreenBase = ({
       setForumPosts(data.pages.flatMap(p => p.posts));
     }
     if (notificationCount) {
-      refetchUserNotificationData();
+      void refetchUserNotificationData();
     }
   }, [data, notificationCount, refetchUserNotificationData]);
 

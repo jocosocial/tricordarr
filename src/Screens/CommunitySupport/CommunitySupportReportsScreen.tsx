@@ -13,8 +13,8 @@ import {AppView} from '#src/Components/Views/AppView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useCommunitySupportFilter} from '#src/Context/Contexts/CommunitySupportFilterContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {usePagination} from '#src/Hooks/usePagination';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {usePagination} from '#src/Hooks/List/usePagination';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCommunitySupportReportsQuery} from '#src/Queries/CommunitySupport/CommunitySupportQueries';
 import {CommunitySupportFeatureScreen} from '#src/Screens/Checkpoint/CommunitySupportFeatureScreen';
@@ -40,7 +40,7 @@ const CommunitySupportReportsScreenInner = ({navigation}: Props) => {
   const reports = useMemo(() => data?.pages.flatMap(page => page.items) ?? [], [data]);
 
   const onReload = useCallback(() => {
-    refetch();
+    void refetch();
   }, [refetch]);
 
   const getNavButtons = useCallback(

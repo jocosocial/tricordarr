@@ -48,6 +48,16 @@ module.exports = {
           'See docs/Navigation.md, "MenuContextBridge".',
       },
     ],
+    // A raw Linking.openURL rejects when the OS can't open the URL, and in an onPress that is an
+    // unhandled rejection. Use useOpenExternalUrl instead.
+    'no-restricted-properties': [
+      'error',
+      {
+        object: 'Linking',
+        property: 'openURL',
+        message: 'Use useOpenExternalUrl() instead of Linking.openURL.',
+      },
+    ],
     // Maximum line length
     'max-len': [
       'error',
@@ -78,6 +88,10 @@ module.exports = {
         argsIgnorePattern: '^_',
       },
     ],
+    // Components must be pure: no reading or writing ref.current during render. Use state (the
+    // "adjust state while rendering" pattern, e.g. useStickyTrue / useFirstDefined), or write the ref
+    // in an effect (useLatestRef / useNonReactiveCallback).
+    'react-hooks/refs': 'error',
     // React prop validation
     'react/jsx-no-undef': 'error',
     'react/no-typos': 'error',
@@ -136,6 +150,23 @@ module.exports = {
     'import/no-named-as-default-member': 'off',
   },
   overrides: [
+    {
+      // A promise that is neither awaited, returned, `void`ed nor `.catch`ed swallows its rejection
+      // into an unhandled-rejection LogBox error with no call site. Make every fire-and-forget explicit.
+      // See docs/Code Notes.md, "Floating promises".
+      files: ['src/**/*.ts', 'src/**/*.tsx', 'App.tsx'],
+      rules: {
+        '@typescript-eslint/no-floating-promises': 'error',
+        // `void promise();` as a statement is the explicit fire-and-forget form the rule above
+        // accepts. Still warn on `void` used as a value (`x = void y`).
+        'no-void': ['warn', {allowAsStatement: true}],
+      },
+    },
+    {
+      // These own the Linking.openURL call (the hook itself, the deep link router that catches, and tests that spy on it).
+      files: ['src/Hooks/UI/useOpenExternalUrl.ts', 'src/Context/Providers/LinkingProvider.tsx', '__tests__/**'],
+      rules: {'no-restricted-properties': 'off'},
+    },
     {
       // The re-exporting modules for generated code.
       files: ['src/Structs/SocketStructs.ts'],

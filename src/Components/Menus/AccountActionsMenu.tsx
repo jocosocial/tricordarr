@@ -6,7 +6,7 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {accountLabel} from '#src/Libraries/Account';
 import {alertRemoveAccount, alertSignOutAccount} from '#src/Libraries/Alerts/AuthAlerts';
 import {createLogger} from '#src/Libraries/Logger';

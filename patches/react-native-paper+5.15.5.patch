@@ -1,0 +1,650 @@
+diff --git a/node_modules/react-native-paper/lib/commonjs/components/Menu/Menu.js b/node_modules/react-native-paper/lib/commonjs/components/Menu/Menu.js
+index dea22ec..6860a29 100644
+--- a/node_modules/react-native-paper/lib/commonjs/components/Menu/Menu.js
++++ b/node_modules/react-native-paper/lib/commonjs/components/Menu/Menu.js
+@@ -93,6 +93,8 @@ const isBrowser = () => _reactNative.Platform.OS === 'web' && 'document' in glob
+ const Menu = ({
+   visible,
+   statusBarHeight,
++  bottomInset,
++  topInset,
+   overlayAccessibilityLabel = 'Close menu',
+   testID = 'menu',
+   anchor,
+@@ -108,6 +110,7 @@ const Menu = ({
+ }) => {
+   const theme = (0, _theming.useInternalTheme)(themeOverrides);
+   const insets = (0, _reactNativeSafeAreaContext.useSafeAreaInsets)();
++  const reservedBottom = bottomInset ?? insets.bottom;
+   const [rendered, setRendered] = React.useState(visible);
+   const [left, setLeft] = React.useState(0);
+   const [top, setTop] = React.useState(0);
+@@ -223,7 +226,7 @@ const Menu = ({
+       width: menuLayoutResult.width
+     });
+     setWindowLayout({
+-      height: windowLayoutResult.height - keyboardHeightRef.current,
++      height: windowLayoutResult.height - Math.max(keyboardHeightRef.current, reservedBottom),
+       width: windowLayoutResult.width
+     });
+     attachListeners();
+@@ -249,7 +252,7 @@ const Menu = ({
+         prevRendered.current = true;
+       });
+     });
+-  }, [anchor, attachListeners, measureAnchorLayout, theme]);
++  }, [anchor, attachListeners, measureAnchorLayout, reservedBottom, theme]);
+   const hide = React.useCallback(() => {
+     removeListeners();
+     const {
+@@ -261,6 +264,13 @@ const Menu = ({
+       easing: EASING,
+       useNativeDriver: true
+     }).start(() => {
++      // Reopened while this hide animation was running: the visible effect saw prevRendered still
++      // true and skipped show(), so unmounting now would leave visible=true, rendered=false forever.
++      if (prevVisible.current) {
++        prevRendered.current = false;
++        show();
++        return;
++      }
+       setMenuLayout({
+         width: 0,
+         height: 0
+@@ -269,7 +279,7 @@ const Menu = ({
+       prevRendered.current = false;
+       focusFirstDOMNode(anchorRef.current);
+     });
+-  }, [removeListeners, theme]);
++  }, [removeListeners, show, theme]);
+   const updateVisibility = React.useCallback(async display => {
+     // Menu is rendered in Portal, which updates items asynchronously
+     // We need to do the same here so that the ref is up-to-date
+@@ -418,6 +428,18 @@ const Menu = ({
+       topTransformation = scrollableMenuHeight === windowLayout.height - 2 * SCREEN_INDENT ? -SCREEN_INDENT * 2 : windowLayout.height - menuLayout.height - SCREEN_INDENT - additionalVerticalValue;
+     }
+   }
++  // Keep the menu out from under the status bar / display cutout. Paper only guards the top edge
++  // when opening below the anchor, so a menu flipped above a low anchor, or anchored by coordinates near
++  // the top, can otherwise draw under it. Anything pushed down is shrunk (scrollable) to stay on screen.
++  const minTop = (topInset ?? insets.top) + SCREEN_INDENT;
++  const renderedTop = isCoordinate(anchor) ? topTransformation : topTransformation + additionalVerticalValue;
++  if (renderedTop < minTop) {
++    topTransformation += minTop - renderedTop;
++    if (minTop + (scrollableMenuHeight || menuLayout.height) > windowLayout.height - SCREEN_INDENT) {
++      scrollableMenuHeight = windowLayout.height - SCREEN_INDENT - minTop;
++    }
++  }
++
+   const shadowMenuContainerStyle = {
+     opacity: opacityAnimationRef.current,
+     transform: [{
+diff --git a/node_modules/react-native-paper/lib/commonjs/components/Menu/MenuItem.js b/node_modules/react-native-paper/lib/commonjs/components/Menu/MenuItem.js
+index d8695dd..cedc992 100644
+--- a/node_modules/react-native-paper/lib/commonjs/components/Menu/MenuItem.js
++++ b/node_modules/react-native-paper/lib/commonjs/components/Menu/MenuItem.js
+@@ -53,6 +53,7 @@ const MenuItem = ({
+   accessibilityState,
+   theme: themeOverrides,
+   titleMaxFontSizeMultiplier = 1.5,
++  titleNumberOfLines = 1,
+   hitSlop
+ }) => {
+   const theme = (0, _theming.useInternalTheme)(themeOverrides);
+@@ -88,7 +89,7 @@ const MenuItem = ({
+   return /*#__PURE__*/React.createElement(_TouchableRipple.default, {
+     style: [styles.container, {
+       paddingHorizontal: containerPadding
+-    }, dense && styles.md3DenseContainer, style],
++    }, dense && styles.md3DenseContainer, titleNumberOfLines !== 1 && styles.wrappingContainer, style],
+     onPress: onPress,
+     disabled: disabled,
+     testID: testID,
+@@ -99,7 +100,7 @@ const MenuItem = ({
+     rippleColor: rippleColor,
+     hitSlop: hitSlop
+   }, /*#__PURE__*/React.createElement(_reactNative.View, {
+-    style: [styles.row, containerStyle]
++    style: [styles.row, titleNumberOfLines !== 1 && styles.wrappingRow, containerStyle]
+   }, leadingIcon ? /*#__PURE__*/React.createElement(_reactNative.View, {
+     style: [!isV3 && styles.item, {
+       width: iconWidth
+@@ -113,12 +114,12 @@ const MenuItem = ({
+     style: [!isV3 && styles.item, styles.content, {
+       minWidth,
+       maxWidth
+-    }, isV3 && (leadingIcon ? styles.md3LeadingIcon : styles.md3WithoutLeadingIcon), contentStyle],
++    }, isV3 && (leadingIcon ? styles.md3LeadingIcon : styles.md3WithoutLeadingIcon), titleNumberOfLines !== 1 && styles.wrappingContent, contentStyle],
+     pointerEvents: "none"
+   }, /*#__PURE__*/React.createElement(_Text.default, {
+     variant: "bodyLarge",
+     selectable: false,
+-    numberOfLines: 1,
++    numberOfLines: titleNumberOfLines,
+     testID: `${testID}-title`,
+     style: [!isV3 && styles.title, titleTextStyle, titleStyle],
+     maxFontSizeMultiplier: titleMaxFontSizeMultiplier
+@@ -141,12 +142,20 @@ const styles = _reactNative.StyleSheet.create({
+     height: 48,
+     justifyContent: 'center'
+   },
++  wrappingContainer: {
++    height: undefined,
++    minHeight: 48,
++    paddingVertical: 8
++  },
+   md3DenseContainer: {
+     height: 32
+   },
+   row: {
+     flexDirection: 'row'
+   },
++  wrappingRow: {
++    alignItems: 'center'
++  },
+   title: {
+     fontSize: 16
+   },
+@@ -156,6 +165,9 @@ const styles = _reactNative.StyleSheet.create({
+   content: {
+     justifyContent: 'center'
+   },
++  wrappingContent: {
++    paddingRight: 8
++  },
+   md3LeadingIcon: {
+     marginLeft: 12
+   },
+diff --git a/node_modules/react-native-paper/lib/module/components/Menu/Menu.js b/node_modules/react-native-paper/lib/module/components/Menu/Menu.js
+index f0c9330..295c546 100644
+--- a/node_modules/react-native-paper/lib/module/components/Menu/Menu.js
++++ b/node_modules/react-native-paper/lib/module/components/Menu/Menu.js
+@@ -85,6 +85,8 @@ const isBrowser = () => Platform.OS === 'web' && 'document' in global;
+ const Menu = ({
+   visible,
+   statusBarHeight,
++  bottomInset,
++  topInset,
+   overlayAccessibilityLabel = 'Close menu',
+   testID = 'menu',
+   anchor,
+@@ -100,6 +102,7 @@ const Menu = ({
+ }) => {
+   const theme = useInternalTheme(themeOverrides);
+   const insets = useSafeAreaInsets();
++  const reservedBottom = bottomInset ?? insets.bottom;
+   const [rendered, setRendered] = React.useState(visible);
+   const [left, setLeft] = React.useState(0);
+   const [top, setTop] = React.useState(0);
+@@ -215,7 +218,7 @@ const Menu = ({
+       width: menuLayoutResult.width
+     });
+     setWindowLayout({
+-      height: windowLayoutResult.height - keyboardHeightRef.current,
++      height: windowLayoutResult.height - Math.max(keyboardHeightRef.current, reservedBottom),
+       width: windowLayoutResult.width
+     });
+     attachListeners();
+@@ -241,7 +244,7 @@ const Menu = ({
+         prevRendered.current = true;
+       });
+     });
+-  }, [anchor, attachListeners, measureAnchorLayout, theme]);
++  }, [anchor, attachListeners, measureAnchorLayout, reservedBottom, theme]);
+   const hide = React.useCallback(() => {
+     removeListeners();
+     const {
+@@ -253,6 +256,13 @@ const Menu = ({
+       easing: EASING,
+       useNativeDriver: true
+     }).start(() => {
++      // Reopened while this hide animation was running: the visible effect saw prevRendered still
++      // true and skipped show(), so unmounting now would leave visible=true, rendered=false forever.
++      if (prevVisible.current) {
++        prevRendered.current = false;
++        show();
++        return;
++      }
+       setMenuLayout({
+         width: 0,
+         height: 0
+@@ -261,7 +271,7 @@ const Menu = ({
+       prevRendered.current = false;
+       focusFirstDOMNode(anchorRef.current);
+     });
+-  }, [removeListeners, theme]);
++  }, [removeListeners, show, theme]);
+   const updateVisibility = React.useCallback(async display => {
+     // Menu is rendered in Portal, which updates items asynchronously
+     // We need to do the same here so that the ref is up-to-date
+@@ -410,6 +420,18 @@ const Menu = ({
+       topTransformation = scrollableMenuHeight === windowLayout.height - 2 * SCREEN_INDENT ? -SCREEN_INDENT * 2 : windowLayout.height - menuLayout.height - SCREEN_INDENT - additionalVerticalValue;
+     }
+   }
++  // Keep the menu out from under the status bar / display cutout. Paper only guards the top edge
++  // when opening below the anchor, so a menu flipped above a low anchor, or anchored by coordinates near
++  // the top, can otherwise draw under it. Anything pushed down is shrunk (scrollable) to stay on screen.
++  const minTop = (topInset ?? insets.top) + SCREEN_INDENT;
++  const renderedTop = isCoordinate(anchor) ? topTransformation : topTransformation + additionalVerticalValue;
++  if (renderedTop < minTop) {
++    topTransformation += minTop - renderedTop;
++    if (minTop + (scrollableMenuHeight || menuLayout.height) > windowLayout.height - SCREEN_INDENT) {
++      scrollableMenuHeight = windowLayout.height - SCREEN_INDENT - minTop;
++    }
++  }
++
+   const shadowMenuContainerStyle = {
+     opacity: opacityAnimationRef.current,
+     transform: [{
+diff --git a/node_modules/react-native-paper/lib/module/components/Menu/MenuItem.js b/node_modules/react-native-paper/lib/module/components/Menu/MenuItem.js
+index 0158113..5472793 100644
+--- a/node_modules/react-native-paper/lib/module/components/Menu/MenuItem.js
++++ b/node_modules/react-native-paper/lib/module/components/Menu/MenuItem.js
+@@ -45,6 +45,7 @@ const MenuItem = ({
+   accessibilityState,
+   theme: themeOverrides,
+   titleMaxFontSizeMultiplier = 1.5,
++  titleNumberOfLines = 1,
+   hitSlop
+ }) => {
+   const theme = useInternalTheme(themeOverrides);
+@@ -80,7 +81,7 @@ const MenuItem = ({
+   return /*#__PURE__*/React.createElement(TouchableRipple, {
+     style: [styles.container, {
+       paddingHorizontal: containerPadding
+-    }, dense && styles.md3DenseContainer, style],
++    }, dense && styles.md3DenseContainer, titleNumberOfLines !== 1 && styles.wrappingContainer, style],
+     onPress: onPress,
+     disabled: disabled,
+     testID: testID,
+@@ -91,7 +92,7 @@ const MenuItem = ({
+     rippleColor: rippleColor,
+     hitSlop: hitSlop
+   }, /*#__PURE__*/React.createElement(View, {
+-    style: [styles.row, containerStyle]
++    style: [styles.row, titleNumberOfLines !== 1 && styles.wrappingRow, containerStyle]
+   }, leadingIcon ? /*#__PURE__*/React.createElement(View, {
+     style: [!isV3 && styles.item, {
+       width: iconWidth
+@@ -105,12 +106,12 @@ const MenuItem = ({
+     style: [!isV3 && styles.item, styles.content, {
+       minWidth,
+       maxWidth
+-    }, isV3 && (leadingIcon ? styles.md3LeadingIcon : styles.md3WithoutLeadingIcon), contentStyle],
++    }, isV3 && (leadingIcon ? styles.md3LeadingIcon : styles.md3WithoutLeadingIcon), titleNumberOfLines !== 1 && styles.wrappingContent, contentStyle],
+     pointerEvents: "none"
+   }, /*#__PURE__*/React.createElement(Text, {
+     variant: "bodyLarge",
+     selectable: false,
+-    numberOfLines: 1,
++    numberOfLines: titleNumberOfLines,
+     testID: `${testID}-title`,
+     style: [!isV3 && styles.title, titleTextStyle, titleStyle],
+     maxFontSizeMultiplier: titleMaxFontSizeMultiplier
+@@ -133,12 +134,20 @@ const styles = StyleSheet.create({
+     height: 48,
+     justifyContent: 'center'
+   },
++  wrappingContainer: {
++    height: undefined,
++    minHeight: 48,
++    paddingVertical: 8
++  },
+   md3DenseContainer: {
+     height: 32
+   },
+   row: {
+     flexDirection: 'row'
+   },
++  wrappingRow: {
++    alignItems: 'center'
++  },
+   title: {
+     fontSize: 16
+   },
+@@ -148,6 +157,9 @@ const styles = StyleSheet.create({
+   content: {
+     justifyContent: 'center'
+   },
++  wrappingContent: {
++    paddingRight: 8
++  },
+   md3LeadingIcon: {
+     marginLeft: 12
+   },
+diff --git a/node_modules/react-native-paper/lib/typescript/components/Menu/Menu.d.ts b/node_modules/react-native-paper/lib/typescript/components/Menu/Menu.d.ts
+index 4dc4540..a75d58d 100644
+--- a/node_modules/react-native-paper/lib/typescript/components/Menu/Menu.d.ts
++++ b/node_modules/react-native-paper/lib/typescript/components/Menu/Menu.d.ts
+@@ -26,6 +26,19 @@ export type Props = {
+      * This is automatically handled on iOS.
+      */
+     statusBarHeight?: number;
++    /**
++     * Space reserved at the bottom of the window that the menu must not draw into, e.g. the system
++     * navigation bar and any bottom tab bar. With Android edge-to-edge the window height includes
++     * the navigation bar, so without this the menu can open underneath it. Defaults to the bottom
++     * safe area inset. The keyboard height takes precedence when it is larger.
++     */
++    bottomInset?: number;
++    /**
++     * Space reserved at the top of the window that the menu must not draw into, e.g. the status bar
++     * and display cutout. With Android edge-to-edge the window extends underneath them. Defaults to
++     * the top safe area inset.
++     */
++    topInset?: number;
+     /**
+      * Callback called when Menu is dismissed. The `visible` prop needs to be updated when this is called.
+      */
+@@ -117,7 +130,7 @@ export declare const ELEVATION_LEVELS_MAP: ElevationLevels[];
+  * wrapping is not necessary if you use Paper's `Modal` instead.
+  */
+ declare const Menu: {
+-    ({ visible, statusBarHeight, overlayAccessibilityLabel, testID, anchor, onDismiss, anchorPosition, contentStyle, style, elevation, mode, children, theme: themeOverrides, keyboardShouldPersistTaps, }: Props): React.JSX.Element;
++    ({ visible, statusBarHeight, bottomInset, topInset, overlayAccessibilityLabel, testID, anchor, onDismiss, anchorPosition, contentStyle, style, elevation, mode, children, theme: themeOverrides, keyboardShouldPersistTaps, }: Props): React.JSX.Element;
+     Item: {
+         ({ leadingIcon, trailingIcon, dense, title, disabled, background, onPress, style, containerStyle, contentStyle, titleStyle, rippleColor: customRippleColor, testID, accessibilityLabel, accessibilityState, theme: themeOverrides, titleMaxFontSizeMultiplier, hitSlop, }: import("./MenuItem").Props): React.JSX.Element;
+         displayName: string;
+diff --git a/node_modules/react-native-paper/lib/typescript/components/Menu/MenuItem.d.ts b/node_modules/react-native-paper/lib/typescript/components/Menu/MenuItem.d.ts
+index d4d611a..eecd00e 100644
+--- a/node_modules/react-native-paper/lib/typescript/components/Menu/MenuItem.d.ts
++++ b/node_modules/react-native-paper/lib/typescript/components/Menu/MenuItem.d.ts
+@@ -1,5 +1,5 @@
+ import * as React from 'react';
+-import { AccessibilityState, ColorValue, GestureResponderEvent, PressableAndroidRippleConfig, StyleProp, TextStyle, ViewStyle } from 'react-native';
++import { AccessibilityState, ColorValue, GestureResponderEvent, LayoutChangeEvent, PressableAndroidRippleConfig, StyleProp, TextStyle, ViewStyle } from 'react-native';
+ import type { ThemeProp } from '../../types';
+ import { IconSource } from '../Icon';
+ import { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
+@@ -39,10 +39,23 @@ export type Props = {
+      * Function to execute on press.
+      */
+     onPress?: (e: GestureResponderEvent) => void;
++    /**
++     * Function to execute on long press.
++     */
++    onLongPress?: (e: GestureResponderEvent) => void;
++    /**
++     * Function to execute on layout.
++     */
++    onLayout?: (e: LayoutChangeEvent) => void;
+     /**
+      * Specifies the largest possible scale a title font can reach.
+      */
+     titleMaxFontSizeMultiplier?: number;
++    /**
++     * Truncates the title after a given number of lines. Use `0` for an unlimited number of
++     * lines, letting long titles wrap instead of being clipped with an ellipsis.
++     */
++    titleNumberOfLines?: number;
+     /**
+      * Style that is passed to the root TouchableRipple container.
+      * @optional
+@@ -108,7 +121,7 @@ export type Props = {
+  * ```
+  */
+ declare const MenuItem: {
+-    ({ leadingIcon, trailingIcon, dense, title, disabled, background, onPress, style, containerStyle, contentStyle, titleStyle, rippleColor: customRippleColor, testID, accessibilityLabel, accessibilityState, theme: themeOverrides, titleMaxFontSizeMultiplier, hitSlop, }: Props): React.JSX.Element;
++    ({ leadingIcon, trailingIcon, dense, title, disabled, background, onPress, onLongPress, onLayout, style, containerStyle, contentStyle, titleStyle, rippleColor: customRippleColor, testID, accessibilityLabel, accessibilityState, theme: themeOverrides, titleMaxFontSizeMultiplier, titleNumberOfLines, hitSlop, }: Props): React.JSX.Element;
+     displayName: string;
+ };
+ export default MenuItem;
+diff --git a/node_modules/react-native-paper/src/components/Menu/Menu.tsx b/node_modules/react-native-paper/src/components/Menu/Menu.tsx
+index 669656c..dde7c9b 100644
+--- a/node_modules/react-native-paper/src/components/Menu/Menu.tsx
++++ b/node_modules/react-native-paper/src/components/Menu/Menu.tsx
+@@ -51,6 +51,19 @@ export type Props = {
+    * This is automatically handled on iOS.
+    */
+   statusBarHeight?: number;
++  /**
++   * Space reserved at the bottom of the window that the menu must not draw into, e.g. the system
++   * navigation bar and any bottom tab bar. With Android edge-to-edge the window height includes
++   * the navigation bar, so without this the menu can open underneath it. Defaults to the bottom
++   * safe area inset. The keyboard height takes precedence when it is larger.
++   */
++  bottomInset?: number;
++  /**
++   * Space reserved at the top of the window that the menu must not draw into, e.g. the status bar
++   * and display cutout. With Android edge-to-edge the window extends underneath them. Defaults to
++   * the top safe area inset.
++   */
++  topInset?: number;
+   /**
+    * Callback called when Menu is dismissed. The `visible` prop needs to be updated when this is called.
+    */
+@@ -89,6 +102,10 @@ export type Props = {
+    * Inner ScrollView prop
+    */
+   keyboardShouldPersistTaps?: ScrollViewProps['keyboardShouldPersistTaps'];
++  /**
++   * Fires at most once per frame during scrolling of the inner ScrollView.
++   */
++  onScroll?: ScrollViewProps['onScroll'];
+   /**
+    * testID to be used on tests.
+    */
+@@ -182,6 +199,8 @@ const isBrowser = () => Platform.OS === 'web' && 'document' in global;
+ const Menu = ({
+   visible,
+   statusBarHeight,
++  bottomInset,
++  topInset,
+   overlayAccessibilityLabel = 'Close menu',
+   testID = 'menu',
+   anchor,
+@@ -194,9 +213,11 @@ const Menu = ({
+   children,
+   theme: themeOverrides,
+   keyboardShouldPersistTaps,
++  onScroll,
+ }: Props) => {
+   const theme = useInternalTheme(themeOverrides);
+   const insets = useSafeAreaInsets();
++  const reservedBottom = bottomInset ?? insets.bottom;
+   const [rendered, setRendered] = React.useState(visible);
+   const [left, setLeft] = React.useState(0);
+   const [top, setTop] = React.useState(0);
+@@ -340,7 +361,9 @@ const Menu = ({
+     });
+ 
+     setWindowLayout({
+-      height: windowLayoutResult.height - keyboardHeightRef.current,
++      height:
++        windowLayoutResult.height -
++        Math.max(keyboardHeightRef.current, reservedBottom),
+       width: windowLayoutResult.width,
+     });
+ 
+@@ -365,7 +388,7 @@ const Menu = ({
+         prevRendered.current = true;
+       });
+     });
+-  }, [anchor, attachListeners, measureAnchorLayout, theme]);
++  }, [anchor, attachListeners, measureAnchorLayout, reservedBottom, theme]);
+ 
+   const hide = React.useCallback(() => {
+     removeListeners();
+@@ -378,12 +401,19 @@ const Menu = ({
+       easing: EASING,
+       useNativeDriver: true,
+     }).start(() => {
++      // Reopened while this hide animation was running: the visible effect saw prevRendered still
++      // true and skipped show(), so unmounting now would leave visible=true, rendered=false forever.
++      if (prevVisible.current) {
++        prevRendered.current = false;
++        show();
++        return;
++      }
+       setMenuLayout({ width: 0, height: 0 });
+       setRendered(false);
+       prevRendered.current = false;
+       focusFirstDOMNode(anchorRef.current);
+     });
+-  }, [removeListeners, theme]);
++  }, [removeListeners, show, theme]);
+ 
+   const updateVisibility = React.useCallback(
+     async (display: boolean) => {
+@@ -601,6 +631,20 @@ const Menu = ({
+     }
+   }
+ 
++  // Keep the menu out from under the status bar / display cutout. Paper only guards the top edge
++  // when opening below the anchor, so a menu flipped above a low anchor, or anchored by coordinates near
++  // the top, can otherwise draw under it. Anything pushed down is shrunk (scrollable) to stay on screen.
++  const minTop = (topInset ?? insets.top) + SCREEN_INDENT;
++  const renderedTop = isCoordinate(anchor)
++    ? topTransformation
++    : topTransformation + additionalVerticalValue;
++  if (renderedTop < minTop) {
++    topTransformation += minTop - renderedTop;
++    if (minTop + (scrollableMenuHeight || menuLayout.height) > windowLayout.height - SCREEN_INDENT) {
++      scrollableMenuHeight = windowLayout.height - SCREEN_INDENT - minTop;
++    }
++  }
++
+   const shadowMenuContainerStyle = {
+     opacity: opacityAnimationRef.current,
+     transform: [
+@@ -687,6 +731,7 @@ const Menu = ({
+                 {(scrollableMenuHeight && (
+                   <ScrollView
+                     keyboardShouldPersistTaps={keyboardShouldPersistTaps}
++                    onScroll={onScroll}
+                   >
+                     {children}
+                   </ScrollView>
+diff --git a/node_modules/react-native-paper/src/components/Menu/MenuItem.tsx b/node_modules/react-native-paper/src/components/Menu/MenuItem.tsx
+index 4b8eb37..8326c71 100644
+--- a/node_modules/react-native-paper/src/components/Menu/MenuItem.tsx
++++ b/node_modules/react-native-paper/src/components/Menu/MenuItem.tsx
+@@ -3,6 +3,7 @@ import {
+   AccessibilityState,
+   ColorValue,
+   GestureResponderEvent,
++  LayoutChangeEvent,
+   PressableAndroidRippleConfig,
+   StyleProp,
+   StyleSheet,
+@@ -61,10 +62,23 @@ export type Props = {
+    * Function to execute on press.
+    */
+   onPress?: (e: GestureResponderEvent) => void;
++    /**
++   * Function to execute on long press.
++   */
++    onLongPress?: (e: GestureResponderEvent) => void;
++  /**
++   * Function to execute on layout.
++   */
++  onLayout?: (e: LayoutChangeEvent) => void;
+   /**
+    * Specifies the largest possible scale a title font can reach.
+    */
+   titleMaxFontSizeMultiplier?: number;
++  /**
++   * Truncates the title after a given number of lines. Use `0` for an unlimited number of
++   * lines, letting long titles wrap instead of being clipped with an ellipsis.
++   */
++  titleNumberOfLines?: number;
+   /**
+    * Style that is passed to the root TouchableRipple container.
+    * @optional
+@@ -138,6 +152,8 @@ const MenuItem = ({
+   disabled,
+   background,
+   onPress,
++  onLongPress,
++  onLayout,
+   style,
+   containerStyle,
+   contentStyle,
+@@ -148,6 +164,7 @@ const MenuItem = ({
+   accessibilityState,
+   theme: themeOverrides,
+   titleMaxFontSizeMultiplier = 1.5,
++  titleNumberOfLines = 1,
+   hitSlop,
+ }: Props) => {
+   const theme = useInternalTheme(themeOverrides);
+@@ -184,9 +201,12 @@ const MenuItem = ({
+         styles.container,
+         { paddingHorizontal: containerPadding },
+         dense && styles.md3DenseContainer,
++        titleNumberOfLines !== 1 && styles.wrappingContainer,
+         style,
+       ]}
+       onPress={onPress}
++      onLongPress={onLongPress}
++      onLayout={onLayout}
+       disabled={disabled}
+       testID={testID}
+       background={background}
+@@ -196,7 +216,9 @@ const MenuItem = ({
+       rippleColor={rippleColor}
+       hitSlop={hitSlop}
+     >
+-      <View style={[styles.row, containerStyle]}>
++      <View
++        style={[styles.row, titleNumberOfLines !== 1 && styles.wrappingRow, containerStyle]}
++      >
+         {leadingIcon ? (
+           <View
+             style={[!isV3 && styles.item, { width: iconWidth }]}
+@@ -214,6 +236,7 @@ const MenuItem = ({
+               (leadingIcon
+                 ? styles.md3LeadingIcon
+                 : styles.md3WithoutLeadingIcon),
++            titleNumberOfLines !== 1 && styles.wrappingContent,
+             contentStyle,
+           ]}
+           pointerEvents="none"
+@@ -221,7 +244,7 @@ const MenuItem = ({
+           <Text
+             variant="bodyLarge"
+             selectable={false}
+-            numberOfLines={1}
++            numberOfLines={titleNumberOfLines}
+             testID={`${testID}-title`}
+             style={[!isV3 && styles.title, titleTextStyle, titleStyle]}
+             maxFontSizeMultiplier={titleMaxFontSizeMultiplier}
+@@ -251,12 +274,24 @@ const styles = StyleSheet.create({
+     height: 48,
+     justifyContent: 'center',
+   },
++  // Overrides the fixed single-line `height` with a `minHeight` plus vertical breathing room,
++  // letting the container grow to fit a title wrapped across multiple lines.
++  wrappingContainer: {
++    height: undefined,
++    minHeight: 48,
++    paddingVertical: 8,
++  },
+   md3DenseContainer: {
+     height: 32,
+   },
+   row: {
+     flexDirection: 'row',
+   },
++  // Centers the leading/trailing icons against a title that has wrapped to multiple lines,
++  // instead of stretching to match the row's cross-axis (the default for `flexDirection: 'row'`).
++  wrappingRow: {
++    alignItems: 'center',
++  },
+   title: {
+     fontSize: 16,
+   },
+@@ -266,6 +301,13 @@ const styles = StyleSheet.create({
+   content: {
+     justifyContent: 'center',
+   },
++  // getContentMaxWidth() sizes the content view to span the full width left over after the
++  // container's own horizontal padding and any icons, with no margin of its own. That's fine
++  // for a single truncated line (the ellipsis reads as a gap), but a wrapped line of text can
++  // run flush to the container's edge, so reserve a little breathing room on the right.
++  wrappingContent: {
++    paddingRight: 8,
++  },
+   md3LeadingIcon: {
+     marginLeft: 12,
+   },

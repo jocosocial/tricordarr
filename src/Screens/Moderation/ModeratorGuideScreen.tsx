@@ -1,6 +1,6 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useMemo} from 'react';
-import {FlatList, Linking, StyleSheet} from 'react-native';
+import {FlatList, StyleSheet} from 'react-native';
 import {Divider, Text, TouchableRipple} from 'react-native-paper';
 
 import {useModerationHeaderButtons} from '#src/Components/Buttons/HeaderButtons/ModerationHeaderButtons';
@@ -11,7 +11,8 @@ import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleV
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
+import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {appUrl} from '#src/Libraries/UrlParser';
 import {
   CommonStackComponents,
@@ -89,6 +90,7 @@ const CannedResponsesList = ({responses}: CannedResponsesListProps) => {
 };
 
 const ModeratorGuideScreenInner = () => {
+  const openUrl = useOpenExternalUrl();
   const navigation = useCommonStack();
   const getNavButtons = useModerationHeaderButtons();
 
@@ -196,7 +198,7 @@ const ModeratorGuideScreenInner = () => {
             title={'Code of Conduct'}
             description={'The JoCo Cruise Code of Conduct that this guide is based on.'}
             icon={AppIcons.codeofconduct}
-            onPress={() => Linking.openURL(appUrl('codeOfConduct'))}
+            onPress={() => openUrl(appUrl('codeOfConduct'))}
           />
         </HelpChapterTitleView>
       </ScrollingContentView>

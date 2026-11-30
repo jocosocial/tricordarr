@@ -17,7 +17,7 @@ import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {EventType} from '#src/Enums/EventType';
 import {AppIcons} from '#src/Enums/Icons';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {EventData} from '#src/Structs/ControllerStructs';
@@ -94,20 +94,8 @@ export const EventScreenActionsMenu = (props: EventScreenActionsMenuProps) => {
       )}
       <PrivilegedMenuGroup>
         {hasTwitarrTeam && <ManagePerformersMenuItem eventID={props.event.eventID} />}
-        {hasShutternaut && (
-          <PhotographingMenuItem
-            eventID={props.event.eventID}
-            shutternautData={props.event.shutternautData}
-            closeMenu={closeMenu}
-          />
-        )}
-        {hasShutternautManager && (
-          <NeedsPhotographerMenuItem
-            eventID={props.event.eventID}
-            shutternautData={props.event.shutternautData}
-            closeMenu={closeMenu}
-          />
-        )}
+        {hasShutternaut && <PhotographingMenuItem event={props.event} closeMenu={closeMenu} />}
+        {hasShutternautManager && <NeedsPhotographerMenuItem event={props.event} closeMenu={closeMenu} />}
       </PrivilegedMenuGroup>
       <ShareMenuItem contentType={ShareContentType.event} contentID={props.event.eventID} closeMenu={closeMenu} />
       <Menu.Item title={'Help'} leadingIcon={AppIcons.help} onPress={handleHelp} />

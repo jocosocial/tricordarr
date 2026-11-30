@@ -12,7 +12,7 @@ import {ServerSettingsReadOnlyWarningView} from '#src/Components/Views/Warnings/
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {
   computeFeatureDeltas,
   settingsUpdateFromFeatureDeltas,

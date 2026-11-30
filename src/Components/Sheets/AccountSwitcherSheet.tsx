@@ -5,8 +5,8 @@ import {AppBottomSheetButton} from '#src/Components/Sheets/AppBottomSheetButton'
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useAccountSwitcher} from '#src/Hooks/useAccountSwitcher';
-import {useCanAddAccount} from '#src/Hooks/useCanAddAccount';
+import {useAccountSwitcher} from '#src/Hooks/Account/useAccountSwitcher';
+import {useCanAddAccount} from '#src/Hooks/Account/useCanAddAccount';
 import {
   accountLabel,
   AccountListEntry,

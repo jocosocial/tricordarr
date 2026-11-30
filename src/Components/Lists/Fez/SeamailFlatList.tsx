@@ -5,7 +5,7 @@ import {RefreshControlProps} from 'react-native';
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {FezChatListItem} from '#src/Components/Lists/Items/Fez/FezChatListItem';
 import {useSelection} from '#src/Context/Contexts/SelectionContext';
-import {useAppFlashList} from '#src/Hooks/useAppFlashList';
+import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
 import {FezData} from '#src/Structs/ControllerStructs';
 
 interface SeamailFlatListProps {
