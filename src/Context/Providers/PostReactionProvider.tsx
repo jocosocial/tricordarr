@@ -1,4 +1,4 @@
-import React, {PropsWithChildren, useCallback, useMemo, useRef} from 'react';
+import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react';
 
 import {PostReactionContext, PostReactionContextType} from '#src/Context/Contexts/PostReactionContext';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
@@ -24,7 +24,7 @@ export const PostReactionProvider = ({children}: PropsWithChildren) => {
   const {updatePostReactions: updateForumPostReactions} = useForumCacheReducer();
   const {updatePostReactions: updateFezPostReactions} = useFezCacheReducer();
   const {mutateAsync} = usePostReactionMutation();
-  const pendingStore = useRef(createReactionPendingStore()).current;
+  const [pendingStore] = useState(createReactionPendingStore);
 
   const sendReaction = useCallback(
     async (target: ReactionTarget, reaction: string, action: ReactionAction) => {
