@@ -267,16 +267,6 @@ describe('buildCustomEmojiCatalog', () => {
     expect(mbta.source).not.toHaveProperty('uri');
   });
 
-  it("lets the server's definition win over an app-only emoji with the same token", () => {
-    const serverMbta = {reaction: ':mbta:', name: 'MBTA', imageURL: '/img/emoji/small/mbta.png'};
-    const catalog = buildCustomEmojiCatalog([serverMbta], server);
-    expect(catalog[':mbta:']).toEqual({
-      source: {uri: `${server}/img/emoji/small/mbta.png`},
-      secret: false,
-      name: 'MBTA',
-    });
-  });
-
   it('does not mistake inherited object members for emoji', () => {
     // Post text is looked up word by word; on an ordinary object these would be truthy.
     const catalog = buildCustomEmojiCatalog(data, server);

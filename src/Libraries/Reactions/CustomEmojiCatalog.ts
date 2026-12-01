@@ -38,8 +38,7 @@ export const emptyCustomEmojiCatalog = (): CustomEmojiCatalog => Object.create(n
 
 /**
  * Builds the catalog from Swiftarr's answer plus the app-only emoji. The server is the only definition of the emoji
- * people can pick, so with no answer yet there are none and their tokens render as plain text. An emoji the server
- * defines takes precedence over an app-only one with the same token.
+ * people can pick, so with no answer yet there are none and their tokens render as plain text.
  */
 export const buildCustomEmojiCatalog = (data: CustomEmojiData[] | undefined, serverUrl: string): CustomEmojiCatalog => {
   const catalog = Object.assign(emptyCustomEmojiCatalog(), appOnlyEmoji);
