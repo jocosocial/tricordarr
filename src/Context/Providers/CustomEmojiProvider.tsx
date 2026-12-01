@@ -9,10 +9,11 @@ import {useOpenQuery} from '#src/Queries/OpenQuery';
 /**
  * Provides the custom emoji catalog to pickers and post rendering.
  *
- * Swiftarr's catalog is the only definition of custom emoji; the app bundles none. A bundled list
- * was a second definition that the server could add to but never remove from. The catalog is kept
- * in the persisted query cache and its images in FastImage's disk cache, so both survive an offline
- * start once they have loaded. Until the first load, emoji tokens render as plain text.
+ * Swiftarr's catalog is the only definition of the custom emoji people can pick; the app bundles only
+ * its app-only easter eggs (see CustomEmojiCatalog). A bundled list of the server's emoji was a second
+ * definition that the server could add to but never remove from. The catalog is kept in the persisted
+ * query cache and its images in FastImage's disk cache, so both survive an offline start once they have
+ * loaded. Until the first load, the server's emoji tokens render as plain text.
  *
  * This is a provider rather than a hook that queries: every emoji, reaction badge and post body
  * reads the catalog, and a long thread would otherwise hold a query observer for each of them. It
@@ -33,7 +34,8 @@ export const CustomEmojiProvider = ({children}: PropsWithChildren) => {
   // re-downloads a URL it has cached, which is fine because an emoji's image is never changed: a new
   // picture means a new emoji, with its own URL.
   useEffect(() => {
-    const sources = Object.values(catalog).map(emoji => ({uri: emoji.uri}));
+    // App-only emoji are bundled, so only the server's need downloading.
+    const sources = Object.values(catalog).flatMap(emoji => (typeof emoji.source === 'number' ? [] : [emoji.source]));
     if (sources.length > 0) {
       FastImage.preload(sources);
     }

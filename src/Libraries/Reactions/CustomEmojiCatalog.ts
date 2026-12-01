@@ -1,3 +1,5 @@
+import {ImageRequireSource} from 'react-native';
+
 /** One custom emoji as `GET /client/emoji` returns it. */
 export interface CustomEmojiData {
   /// The token typed in posts and stored as a reaction, such as `:arr:`.
@@ -6,18 +8,26 @@ export interface CustomEmojiData {
   name: string;
   /// Where the image lives, relative to the server.
   imageURL: string;
-  /// Secret emoji render like any other but are left out of pickers and emoji lists.
-  secret?: boolean;
 }
 
 export interface CustomEmojiEntry {
-  uri: string;
+  /// The image: on the server for the server's emoji, bundled with the app for an app-only one.
+  source: {uri: string} | ImageRequireSource;
+  /// App-only emoji render in posts like any other but are left out of pickers and emoji lists.
   secret: boolean;
   name: string;
 }
 
 /** Custom emoji keyed by token, such as `:arr:`. */
 export type CustomEmojiCatalog = Record<string, CustomEmojiEntry>;
+
+/**
+ * Emoji only this app knows: easter eggs that render where they are typed in posts. Swiftarr doesn't list them or
+ * accept them as reactions, so they are secret and no picker offers them.
+ */
+const appOnlyEmoji: Record<string, CustomEmojiEntry> = {
+  ':mbta:': {source: require('#assets/emoji/small/mbta.png'), secret: true, name: 'MBTA'},
+};
 
 /**
  * An empty catalog. It has no prototype because it is indexed with arbitrary text from posts and
@@ -27,16 +37,17 @@ export type CustomEmojiCatalog = Record<string, CustomEmojiEntry>;
 export const emptyCustomEmojiCatalog = (): CustomEmojiCatalog => Object.create(null);
 
 /**
- * Builds the catalog from Swiftarr's answer. The server is the only definition of custom emoji, so
- * with no answer yet there are none and their tokens render as plain text.
+ * Builds the catalog from Swiftarr's answer plus the app-only emoji. The server is the only definition of the emoji
+ * people can pick, so with no answer yet there are none and their tokens render as plain text. An emoji the server
+ * defines takes precedence over an app-only one with the same token.
  */
 export const buildCustomEmojiCatalog = (data: CustomEmojiData[] | undefined, serverUrl: string): CustomEmojiCatalog => {
-  const catalog = emptyCustomEmojiCatalog();
+  const catalog = Object.assign(emptyCustomEmojiCatalog(), appOnlyEmoji);
   for (const emoji of data ?? []) {
     try {
       catalog[emoji.reaction] = {
-        uri: new URL(emoji.imageURL, serverUrl).toString(),
-        secret: !!emoji.secret,
+        source: {uri: new URL(emoji.imageURL, serverUrl).toString()},
+        secret: false,
         name: emoji.name,
       };
     } catch {

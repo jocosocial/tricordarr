@@ -245,21 +245,36 @@ describe('postDataFromDetail', () => {
 describe('buildCustomEmojiCatalog', () => {
   const server = 'https://twitarr.example';
   const data: CustomEmojiData[] = [
-    {reaction: ':arr:', name: 'arr', imageURL: '/img/emoji/small/arr.png', secret: false},
-    {reaction: ':mbta:', name: 'MBTA', imageURL: '/img/emoji/small/mbta.png', secret: true},
-    // A server that predates the secret flag omits it.
+    {reaction: ':arr:', name: 'arr', imageURL: '/img/emoji/small/arr.png'},
     {reaction: ':joco:', name: 'Joco', imageURL: '/img/emoji/small/joco.png'},
   ];
 
-  it('is empty until the server has answered, since the app bundles no emoji', () => {
-    expect(Object.keys(buildCustomEmojiCatalog(undefined, server))).toEqual([]);
+  it('holds only the app-only emoji until the server has answered', () => {
+    expect(Object.keys(buildCustomEmojiCatalog(undefined, server))).toEqual([':mbta:']);
   });
 
-  it('resolves image URLs against the server and carries the secret flag', () => {
+  it("resolves the server's image URLs against the server, and none of its emoji are secret", () => {
     const catalog = buildCustomEmojiCatalog(data, server);
-    expect(catalog[':arr:']).toEqual({uri: `${server}/img/emoji/small/arr.png`, secret: false, name: 'arr'});
-    expect(catalog[':mbta:'].secret).toBe(true);
+    expect(catalog[':arr:']).toEqual({source: {uri: `${server}/img/emoji/small/arr.png`}, secret: false, name: 'arr'});
     expect(catalog[':joco:'].secret).toBe(false);
+  });
+
+  it('includes the MBTA easter egg as a secret emoji with a bundled image', () => {
+    // Swiftarr dropped MBTA from its catalog; the app keeps rendering it in posts but never offers it in a picker.
+    const mbta = buildCustomEmojiCatalog(data, server)[':mbta:'];
+    expect(mbta.secret).toBe(true);
+    expect(mbta.name).toBe('MBTA');
+    expect(mbta.source).not.toHaveProperty('uri');
+  });
+
+  it("lets the server's definition win over an app-only emoji with the same token", () => {
+    const serverMbta = {reaction: ':mbta:', name: 'MBTA', imageURL: '/img/emoji/small/mbta.png'};
+    const catalog = buildCustomEmojiCatalog([serverMbta], server);
+    expect(catalog[':mbta:']).toEqual({
+      source: {uri: `${server}/img/emoji/small/mbta.png`},
+      secret: false,
+      name: 'MBTA',
+    });
   });
 
   it('does not mistake inherited object members for emoji', () => {
@@ -272,7 +287,7 @@ describe('buildCustomEmojiCatalog', () => {
 
   it('skips an emoji whose image URL cannot be resolved', () => {
     const catalog = buildCustomEmojiCatalog(data, '');
-    expect(Object.keys(catalog)).toEqual([]);
+    expect(Object.keys(catalog)).toEqual([':mbta:']);
   });
 });
 

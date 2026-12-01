@@ -17,7 +17,7 @@ interface EmojiProps {
 }
 
 /**
- * Renders a custom emoji from the server's catalog, or nothing for a token the catalog lacks.
+ * Renders a custom emoji from the catalog, or nothing for a token the catalog lacks.
  *
  * Uses FastImage rather than React Native's Image so the picture comes from the same disk cache as
  * avatars and photos, which CustomEmojiProvider fills ahead of time. The emoji's name is its
@@ -41,7 +41,7 @@ export const Emoji = ({emojiName, style, textFontSize}: EmojiProps) => {
   }
   return (
     <FastImage
-      source={{uri: emoji.uri}}
+      source={emoji.source}
       style={mergedStyle as FastImageStyle}
       resizeMode={FastImage.resizeMode.contain}
       accessible={true}
