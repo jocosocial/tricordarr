@@ -15,9 +15,10 @@ import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {openFezChatScreen} from '#src/Libraries/Navigation';
 import {isHttpNotFoundError} from '#src/Libraries/Network/Retry';
+import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -117,7 +118,10 @@ const LfgScreenInner = ({navigation, route}: Props) => {
 
   const notificationHandler = useCallback(
     (event: WebSocketMessageEvent) => {
-      const socketMessage = JSON.parse(event.data) as SocketNotificationData;
+      const socketMessage = parseSocketMessage<SocketNotificationData>(event.data);
+      if (!socketMessage) {
+        return;
+      }
       if (SocketNotificationData.getType(socketMessage) === NotificationTypeData.fezUnreadMsg) {
         if (lfg && lfg.members && lfg.fezID === socketMessage.contentID) {
           setLfg({

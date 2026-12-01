@@ -5,7 +5,7 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {TimeDivider} from '#src/Components/Lists/Dividers/TimeDivider';
 import {ScheduleFlatList} from '#src/Components/Lists/Schedule/ScheduleFlatList';
 import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {EventData} from '#src/Structs/ControllerStructs';
 

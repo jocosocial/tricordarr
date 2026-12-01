@@ -12,7 +12,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useAnnouncementsQuery} from '#src/Queries/Alert/AnnouncementQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';

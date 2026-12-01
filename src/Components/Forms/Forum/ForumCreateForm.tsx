@@ -27,7 +27,7 @@ interface InnerFormProps {
 const InnerForm = ({onValidationChange}: InnerFormProps) => {
   const {isValid, dirty} = useFormikContext<ForumThreadValues>();
 
-  useElevationFieldSync('postAsModerator', 'postAsTwitarrTeam');
+  useElevationFieldSync('postAsModerator', 'postAsTwitarrTeam', 'postAsCommunitySupport');
 
   useEffect(() => {
     // Only consider the form valid if it's both valid AND has been touched
@@ -48,6 +48,7 @@ export const ForumCreateForm = ({onSubmit, formRef, onValidationChange}: ForumCr
     title: '',
     postAsModerator: false,
     postAsTwitarrTeam: false,
+    postAsCommunitySupport: false,
   };
   return (
     <Formik

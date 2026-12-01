@@ -5,12 +5,13 @@ import {Item} from 'react-navigation-header-buttons';
 
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {ShareMenuItem} from '#src/Components/Menus/Items/ShareMenuItem';
+import {PrivilegedMenuGroup} from '#src/Components/Menus/PrivilegedMenuGroup';
 import {UserVCardDownloadMenuItem} from '#src/Components/Menus/User/UserVCardDownloadMenuItem';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {alertBlock, alertMute} from '#src/Libraries/Alerts/UserAlerts';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
@@ -64,7 +65,7 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
     const invalidations = UserHeader.getRelationKeys().map(key => {
       return queryClient.invalidateQueries({queryKey: key});
     });
-    Promise.all(invalidations);
+    void Promise.all(invalidations);
   };
 
   const handleBlock = () => {
@@ -124,7 +125,6 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
       visible={visible}
       onDismiss={closeMenu}
       anchor={<Item title={'Actions'} iconName={AppIcons.menu} onPress={openMenu} />}>
-      <ShareMenuItem contentType={ShareContentType.user} contentID={profile.header.userID} closeMenu={closeMenu} />
       <UserVCardDownloadMenuItem header={profile.header} closeMenu={closeMenu} />
       <Divider bold={true} />
       <Menu.Item
@@ -138,21 +138,18 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
         onPress={handleMute}
       />
       <Menu.Item leadingIcon={AppIcons.report} title={'Report'} onPress={handleReport} />
-      {(hasModerator || hasTwitarrTeam || hasAccountManager) && (
-        <>
-          <Divider bold={true} />
-          {hasModerator && (
-            <>
-              <Menu.Item leadingIcon={AppIcons.moderator} title={'Moderate Profile'} onPress={handleModerate} />
-              <Menu.Item leadingIcon={AppIcons.moderator} title={'Moderate User'} onPress={handleModerateUser} />
-            </>
-          )}
-          {(hasTwitarrTeam || hasAccountManager) && (
-            <Menu.Item leadingIcon={AppIcons.registrationCode} title={'Registration'} onPress={handleRegCode} />
-          )}
-        </>
-      )}
-      <Divider bold={true} />
+      <PrivilegedMenuGroup>
+        {hasModerator && (
+          <Menu.Item leadingIcon={AppIcons.moderator} title={'Moderate Profile'} onPress={handleModerate} />
+        )}
+        {hasModerator && (
+          <Menu.Item leadingIcon={AppIcons.moderator} title={'Moderate User'} onPress={handleModerateUser} />
+        )}
+        {(hasTwitarrTeam || hasAccountManager) && (
+          <Menu.Item leadingIcon={AppIcons.registrationCode} title={'Registration'} onPress={handleRegCode} />
+        )}
+      </PrivilegedMenuGroup>
+      <ShareMenuItem contentType={ShareContentType.user} contentID={profile.header.userID} closeMenu={closeMenu} />
       <Menu.Item leadingIcon={AppIcons.help} title={'Help'} onPress={handleHelp} />
     </AppMenu>
   );

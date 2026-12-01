@@ -13,9 +13,9 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {useCruiseDayPicker} from '#src/Hooks/useCruiseDayPicker';
-import {usePagination} from '#src/Hooks/usePagination';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {usePagination} from '#src/Hooks/List/usePagination';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useCruiseDayPicker} from '#src/Hooks/Time/useCruiseDayPicker';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventPhotographerReportQuery} from '#src/Queries/Events/EventPhotographerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -56,11 +56,10 @@ const ShutternautReportScreenInner = ({navigation}: Props) => {
   const listRef = useRef<FlashListRef<ShutternautScheduleReportData>>(null);
   const [reportRows, setReportRows] = useState<ShutternautScheduleReportData[]>([]);
 
-  // The report is a cruise-wide overview, so it opens on All Days rather than today.
+  // Opens on the current cruise day like the other schedule screens; All Days is still a header tap away.
   const {selectedCruiseDay, isSwitchingDays, handleSetCruiseDay, onDataLoaded, onQueryError} = useCruiseDayPicker({
     listRef,
     clearList: useCallback(() => setReportRows([]), []),
-    defaultCruiseDay: 0,
   });
 
   const {data, refetch, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage} =

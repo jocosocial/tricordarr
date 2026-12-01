@@ -72,20 +72,25 @@ export const MicroKaraokeSongListItem = ({mkSong}: MicroKaraokeSongListItemProps
   const onDownload = async () => {
     setDownloading(true);
     setDownloadedSnippets(0);
-    await refetch();
-    if (data) {
-      logger.debug(`There are ${data.snippetVideoURLs.length} snippets available`);
-      setAvailableSnippets(data.snippetVideoURLs.length);
-      for (const snippetVideoURL of data.snippetVideoURLs) {
-        try {
-          await downloadFile(snippetVideoURL);
-          setDownloadedSnippets(prev => prev + 1);
-        } catch (error) {
-          logger.error(`Error with url ${snippetVideoURL}`, error);
+    try {
+      await refetch();
+      if (data) {
+        logger.debug(`There are ${data.snippetVideoURLs.length} snippets available`);
+        setAvailableSnippets(data.snippetVideoURLs.length);
+        for (const snippetVideoURL of data.snippetVideoURLs) {
+          try {
+            await downloadFile(snippetVideoURL);
+            setDownloadedSnippets(prev => prev + 1);
+          } catch (error) {
+            logger.error(`Error with url ${snippetVideoURL}`, error);
+          }
         }
       }
+    } catch (error) {
+      logger.error('Error preparing song download', error);
+    } finally {
+      setDownloading(false);
     }
-    setDownloading(false);
   };
 
   const onClear = async () => {

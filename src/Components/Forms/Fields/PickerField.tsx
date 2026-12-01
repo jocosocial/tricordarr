@@ -7,7 +7,7 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {createLogger} from '#src/Libraries/Logger';
 
 const logger = createLogger('PickerField.tsx');
@@ -56,7 +56,7 @@ export const PickerField = <TData,>({
 
   const handleSelect = (newValue: TData | undefined) => {
     logger.debug('Selecting value', newValue);
-    setFieldValue(name, newValue);
+    void setFieldValue(name, newValue);
     closeMenu();
     if (onSelect) {
       onSelect(newValue);

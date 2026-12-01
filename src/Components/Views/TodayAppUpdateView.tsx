@@ -4,7 +4,7 @@ import DeviceInfo from 'react-native-device-info';
 
 import {AppUpdateCard} from '#src/Components/Cards/MainScreen/AppUpdateCard';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
-import {useClientConfig} from '#src/Hooks/useClientConfig';
+import {useClientConfig} from '#src/Hooks/Server/useClientConfig';
 
 export const TodayAppUpdateView = () => {
   const {data} = useClientConfig();

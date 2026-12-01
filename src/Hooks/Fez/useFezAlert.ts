@@ -3,7 +3,7 @@ import {useCallback} from 'react';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {FezType} from '#src/Enums/FezType';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
-import {useScrollToTopIntent} from '#src/Hooks/useScrollToTopIntent';
+import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {alertCancel, alertDelete, alertLeave} from '#src/Libraries/Alerts/FezAlerts';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';

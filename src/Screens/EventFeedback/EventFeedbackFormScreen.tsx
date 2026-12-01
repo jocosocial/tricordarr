@@ -15,7 +15,7 @@ import {EventFeedbackHostWarningView} from '#src/Components/Views/Warnings/Event
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackCreateMutation} from '#src/Queries/EventFeedback/EventFeedbackMutations';
 import {useEventFeedbackByUidQuery} from '#src/Queries/EventFeedback/EventFeedbackQueries';

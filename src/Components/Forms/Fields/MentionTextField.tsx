@@ -1,7 +1,7 @@
+import PasteInput, {PasteInputProps, PasteTextInputInstance} from '@mattermost/react-native-paste-input';
 import {useField} from 'formik';
 import React, {createContext, useCallback, useContext, useMemo, useRef} from 'react';
-import {StyleProp, ViewStyle} from 'react-native';
-import {TextInput} from 'react-native';
+import {StyleProp, TextInputInstance, ViewStyle} from 'react-native';
 import {PatternsConfig, TriggersConfig, useMentions} from 'react-native-controlled-mentions';
 
 import {ContentPostMentionSuggestionsView} from '#src/Components/Views/Content/ContentPostMentionSuggestionsView';
@@ -14,7 +14,7 @@ interface MentionTextFieldContextType {
   textInputProps: ReturnType<typeof useMentions>['textInputProps'];
   /** Undefined while no @mention is being typed. */
   mentionTriggerProps?: MentionTriggerProps;
-  setInputRefs: (node: TextInput | null) => void;
+  setInputRefs: (node: TextInputInstance | null) => void;
   onBlur: () => void;
 }
 
@@ -45,7 +45,7 @@ interface MentionTextFieldProviderProps {
    * when something outside the form writes into the field, since the user is otherwise
    * left with text they cannot type after.
    */
-  inputRef?: React.MutableRefObject<TextInput | null>;
+  inputRef?: React.MutableRefObject<TextInputInstance | null>;
   children: React.ReactNode;
 }
 
@@ -61,7 +61,7 @@ interface MentionTextFieldProviderProps {
 export const MentionTextFieldProvider = ({name, enableMentions, inputRef, children}: MentionTextFieldProviderProps) => {
   const {commonStyles} = useStyles();
   const [field, _, helpers] = useField<string>(name);
-  const textInputRef = useRef<TextInput | null>(null);
+  const textInputRef = useRef<TextInputInstance | null>(null);
   const pendingMentionInsertionRef = useRef<boolean>(false);
 
   /**
@@ -71,7 +71,7 @@ export const MentionTextFieldProvider = ({name, enableMentions, inputRef, childr
    */
   const callerInputRef = inputRef;
   const setInputRefs = useCallback(
-    (node: TextInput | null) => {
+    (node: TextInputInstance | null) => {
       textInputRef.current = node;
       if (callerInputRef) {
         callerInputRef.current = node;
@@ -116,14 +116,14 @@ export const MentionTextFieldProvider = ({name, enableMentions, inputRef, childr
    */
   const handleChange = useCallback(
     (text: string) => {
-      helpers.setValue(text);
+      void helpers.setValue(text);
       // If we're expecting a mention insertion and the text doesn't end with a space, add one
       if (pendingMentionInsertionRef.current && text && !text.endsWith(' ')) {
         pendingMentionInsertionRef.current = false;
         // Use requestAnimationFrame to ensure the text update is complete
         requestAnimationFrame(() => {
           const newText = text + ' ';
-          helpers.setValue(newText);
+          void helpers.setValue(newText);
           // Move cursor to end after adding space
           if (textInputRef.current) {
             textInputRef.current.setNativeProps({
@@ -196,18 +196,26 @@ export const MentionTextFieldSuggestions = () => {
 interface MentionTextFieldProps {
   testID: string;
   style?: StyleProp<ViewStyle>;
+  /** Receives files (images, etc) pasted into the field. Text pastes edit the field as usual. */
+  onPaste?: PasteInputProps['onPaste'];
 }
 
 /**
- * The text input for the enclosing provider's field.
+ * The text input for the enclosing provider's field. It is a PasteInput rather than a plain
+ * TextInput so that an image on the clipboard can be pasted straight into the composer.
  */
-export const MentionTextField = ({testID, style}: MentionTextFieldProps) => {
+export const MentionTextField = ({testID, style, onPaste}: MentionTextFieldProps) => {
   const {textInputProps, setInputRefs, onBlur} = useMentionTextFieldContext();
 
+  // PasteInput hands back the TextInput itself on iOS and a TextInput-compatible host instance
+  // on Android, so the rest of the app keeps treating the ref as a TextInput.
+  const setPasteInputRefs = setInputRefs as unknown as React.Ref<PasteTextInputInstance>;
+
   return (
-    <TextInput
+    <PasteInput
       testID={testID}
-      ref={setInputRefs}
+      ref={setPasteInputRefs}
+      onPaste={onPaste}
       // The textInputProps provides onChangeText and onSelectionChange.
       {...textInputProps}
       style={style}

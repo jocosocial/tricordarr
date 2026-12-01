@@ -11,7 +11,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useUserHeader} from '#src/Context/Contexts/UserHeaderContext';
 import {styleDefaults} from '#src/Context/Providers/StyleProvider';
 import {AppIcons} from '#src/Enums/Icons';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
 import {UserHeader} from '#src/Structs/ControllerStructs';
 

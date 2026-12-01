@@ -5,7 +5,7 @@ import {AppBottomSheet} from '#src/Components/Sheets/AppBottomSheet';
 import {AppBottomSheetButton} from '#src/Components/Sheets/AppBottomSheetButton';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {DownloadSheetContent, getDownloadFileName, getDownloadSheetTitle} from '#src/Libraries/Download';
 import {saveTextToPickedDirectory} from '#src/Libraries/Storage/saveTextToPickedDirectory';
 import {shareTextAsCachedFile} from '#src/Libraries/Storage/shareTextAsCachedFile';

@@ -15,7 +15,7 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {defaultAppConfig} from '#src/Libraries/AppConfig';
 import {flushLogs, getCurrentLogFile} from '#src/Libraries/Logger';
 import {saveTextToPickedDirectory} from '#src/Libraries/Storage/saveTextToPickedDirectory';

@@ -1,7 +1,7 @@
 import {PropsWithChildren} from 'react';
 
 import {MaintenanceModeView} from '#src/Components/Views/Static/MaintenanceModeView';
-import {useMaintenanceBlocked} from '#src/Hooks/useMaintenanceBlocked';
+import {useMaintenanceBlocked} from '#src/Hooks/Server/useMaintenanceBlocked';
 
 /**
  * Checkpoint to ensure the server isn't in maintenance mode for the current user. If logged

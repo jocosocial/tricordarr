@@ -6,7 +6,7 @@ import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem
 import {useForumFilter} from '#src/Context/Contexts/ForumFilterContext';
 import {ForumFilter} from '#src/Enums/ForumSortFilter';
 import {AppIcons} from '#src/Enums/Icons';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 
 export const ForumThreadScreenFilterMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();

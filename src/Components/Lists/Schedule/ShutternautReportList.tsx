@@ -4,7 +4,7 @@ import {RefreshControlProps} from 'react-native';
 
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {ShutternautReportListItem} from '#src/Components/Lists/Items/Event/ShutternautReportListItem';
-import {useAppFlashList} from '#src/Hooks/useAppFlashList';
+import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
 import {ShutternautScheduleReportData} from '#src/Structs/ControllerStructs';
 
 interface ShutternautReportListProps {

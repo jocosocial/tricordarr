@@ -1,7 +1,7 @@
 import FastImage, {type ImageStyle as FastImageStyle} from '@d11/react-native-fast-image';
 import {StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {LayoutChangeEvent, ScrollView, StyleSheet, View} from 'react-native';
+import {LayoutChangeEvent, ScrollViewInstance, StyleSheet, View, ViewInstance} from 'react-native';
 import {ActivityIndicator} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
@@ -21,7 +21,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useCachedImageSource} from '#src/Hooks/useCachedImageSource';
+import {useCachedImageSource} from '#src/Hooks/Image/useCachedImageSource';
 import {MapTarget, resolveTarget, ShipSearchResult} from '#src/Libraries/ShipIndex';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -48,7 +48,7 @@ export const MapScreen = ({navigation, route}: Props) => {
   const [refreshing, setRefreshing] = useState(false);
   const handleRefresh = useCallback(() => {
     setRefreshing(true);
-    refetch().finally(() => setRefreshing(false));
+    void refetch().finally(() => setRefreshing(false));
   }, [refetch]);
 
   const [activeTarget, setActiveTarget] = useState<MapTarget | undefined>(undefined);
@@ -63,9 +63,9 @@ export const MapScreen = ({navigation, route}: Props) => {
   const [searchVisible, setSearchVisible] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
 
-  const scrollViewRef = useRef<ScrollView>(null);
-  const scrollContentRef = useRef<View | null>(null);
-  const imageContainerRef = useRef<View | null>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const scrollContentRef = useRef<ViewInstance | null>(null);
+  const imageContainerRef = useRef<ViewInstance | null>(null);
   const lastScrolledKey = useRef<string | undefined>(undefined);
   const preloadedRef = useRef(false);
   const previousShipRef = useRef<string | undefined>(undefined);

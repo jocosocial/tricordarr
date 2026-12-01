@@ -38,7 +38,7 @@ export const ServerUrlSettingForm = (props: ServerUrlFormProps) => {
               choices={ServerChoices.serverChoices}
               getTitle={c => c?.name || 'Unknown'}
               onSelect={c => {
-                setFieldValue('serverUrl', c?.serverUrl);
+                void setFieldValue('serverUrl', c?.serverUrl);
               }}
               disabled={props.disabled}
             />
@@ -48,10 +48,6 @@ export const ServerUrlSettingForm = (props: ServerUrlFormProps) => {
             testID={'serverUrl-input'}
             label={'URL'}
             disabled={values.serverChoice.name !== 'Other'}
-            onChangeText={v => {
-              setFieldValue('serverUrl', v);
-              setFieldValue('serverChoice', {name: 'Other', serverUrl: ''});
-            }}
           />
           <PrimaryActionButton
             disabled={!isValid || isSubmitting || !dirty}

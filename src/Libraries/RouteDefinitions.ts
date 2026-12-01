@@ -30,6 +30,11 @@ export const allRoutes: RouteDefinition[] = [
   {screen: MainStackComponents.mainScreen, path: 'home'},
   {screen: CommonStackComponents.helpIndexScreen, path: 'help'},
   {screen: CommonStackComponents.adminScreen, path: 'admin'},
+  {screen: CommonStackComponents.regCodeManageScreen, path: 'admin/regcodes'},
+  {screen: CommonStackComponents.userRegCodeScreen, path: 'admin/regcodes/showuser/:userID'},
+  {screen: CommonStackComponents.huntManageScreen, path: 'admin/hunts'},
+  {screen: CommonStackComponents.shutternautHomeScreen, path: 'shutternauts'},
+  {screen: CommonStackComponents.shutternautManageScreen, path: 'userrole/shutternaut/manage'},
   {screen: CommonStackComponents.aboutTricordarrScreen, path: 'about-app'},
   {screen: CommonStackComponents.aboutTwitarrScreen, path: 'about'},
   {screen: CommonStackComponents.privacyScreen, path: 'privacy'},
@@ -93,17 +98,27 @@ export const allRoutes: RouteDefinition[] = [
 
   // ==================== Schedule Tab Routes ====================
   {screen: CommonStackComponents.scheduleDayScreen, path: 'events'},
+  {screen: CommonStackComponents.shutternautReportScreen, path: 'events/photographerreport'},
   {screen: CommonStackComponents.eventScreen, path: 'events/:eventID'},
+  {screen: CommonStackComponents.scheduleDayPlannerScreen, path: 'dayplanner'},
+  {screen: CommonStackComponents.shutternautCalendarScreen, path: 'dayplanner/shutternauts'},
   {screen: CommonStackComponents.personalEventScreen, path: 'privateevent/:eventID'},
   {screen: CommonStackComponents.eventFeedbackFormScreen, path: 'eventfeedback/form/:eventUID'},
   {screen: CommonStackComponents.eventFeedbackSelectScreen, path: 'eventfeedback'},
 
   // ==================== Forum Tab Routes ====================
   {screen: ForumStackComponents.forumCategoriesScreen, path: 'forums'},
-  {screen: ForumStackComponents.forumCategoryScreen, path: 'forums/:categoryID'},
-  {screen: ForumStackComponents.forumPostMentionScreen, path: 'forumpost/mentions'},
+  {screen: CommonStackComponents.forumCategoryScreen, path: 'forums/:categoryID'},
+  {screen: CommonStackComponents.forumPostMentionScreen, path: 'forumpost/mentions'},
   {screen: CommonStackComponents.forumThreadPostScreen, path: 'forum/containingpost/:postID'},
   {screen: CommonStackComponents.forumThreadScreen, path: 'forum/:forumID'},
+
+  // ==================== Community Support Routes ====================
+  {screen: CommonStackComponents.communitySupportReportCreateScreen, path: 'communitysupport/newreport'},
+  {screen: CommonStackComponents.communitySupportReportsScreen, path: 'communitysupport/reports'},
+  {screen: CommonStackComponents.communitySupportReportScreen, path: 'communitysupport/report/:reportID'},
+  {screen: CommonStackComponents.communitySupportActionLogScreen, path: 'communitysupport/log'},
+  {screen: CommonStackComponents.communitySupportHomeScreen, path: 'communitysupport'},
 
   // ==================== Moderator Routes ====================
   {screen: CommonStackComponents.moderateMicroKaraokeSongScreen, path: 'moderate/microkaraoke/song/:id'},
@@ -133,11 +148,17 @@ export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
     // Forum routes
     CommonStackComponents.forumThreadPostScreen,
     CommonStackComponents.forumThreadScreen,
+    CommonStackComponents.forumPostMentionScreen,
     // Event routes
     CommonStackComponents.eventScreen,
     CommonStackComponents.personalEventScreen,
     CommonStackComponents.eventFeedbackSelectScreen,
     CommonStackComponents.eventFeedbackFormScreen,
+    CommonStackComponents.shutternautCalendarScreen,
+    CommonStackComponents.shutternautReportScreen,
+    CommonStackComponents.shutternautHomeScreen,
+    CommonStackComponents.shutternautManageScreen,
+    CommonStackComponents.scheduleDayPlannerScreen,
     // LFG routes
     CommonStackComponents.lfgChatScreen,
     CommonStackComponents.lfgScreen,
@@ -153,9 +174,19 @@ export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
     CommonStackComponents.performerSelfScreen,
     // Quartermastarr routes
     CommonStackComponents.quartermasterItemScreen,
+    // Community Support routes
+    CommonStackComponents.communitySupportHomeScreen,
+    CommonStackComponents.communitySupportReportsScreen,
+    CommonStackComponents.communitySupportReportScreen,
+    CommonStackComponents.communitySupportReportCreateScreen,
+    CommonStackComponents.communitySupportActionLogScreen,
     // Hunt routes
     CommonStackComponents.huntScreen,
     CommonStackComponents.huntPuzzleScreen,
+    // Admin routes
+    CommonStackComponents.regCodeManageScreen,
+    CommonStackComponents.userRegCodeScreen,
+    CommonStackComponents.huntManageScreen,
     // Info routes
     CommonStackComponents.privacyScreen,
     // Moderator routes

@@ -12,8 +12,8 @@ import {PhotostreamListItem} from '#src/Components/Lists/Items/Photostream/Photo
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {usePagination} from '#src/Hooks/usePagination';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {usePagination} from '#src/Hooks/List/usePagination';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {PaginationQueryParams} from '#src/Queries/Pagination';
 import {ErrorResponse, PhotostreamListData} from '#src/Structs/ControllerStructs';
 import {PhotostreamImageData} from '#src/Structs/ControllerStructs';

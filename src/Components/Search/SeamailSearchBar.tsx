@@ -6,8 +6,8 @@ import {SeamailFlatList} from '#src/Components/Lists/Fez/SeamailFlatList';
 import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
 import {useSeamailFilter} from '#src/Context/Contexts/SeamailFilterContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useRefresh} from '#src/Hooks/useRefresh';
-import {useSafePagination} from '#src/Hooks/useSafePagination';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useSafePagination} from '#src/Hooks/List/useSafePagination';
 import {useFezListQuery} from '#src/Queries/Fez/FezQueries';
 import {FezData} from '#src/Structs/ControllerStructs';
 
@@ -40,7 +40,7 @@ export const SeamailSearchBar = () => {
   };
   const onSearch = () => {
     setQueryEnable(true);
-    refetch();
+    void refetch();
     Keyboard.dismiss();
   };
 
@@ -52,7 +52,7 @@ export const SeamailSearchBar = () => {
     fetchNextPage: () => {
       if (!isFetchingNextPage && queryEnable) {
         setRefreshing(true);
-        fetchNextPage().finally(() => setRefreshing(false));
+        void fetchNextPage().finally(() => setRefreshing(false));
       }
     },
   });

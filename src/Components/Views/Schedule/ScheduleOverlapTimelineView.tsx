@@ -5,7 +5,7 @@ import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerT
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {EventData, FezData} from '#src/Structs/ControllerStructs';
 import {DayPlannerItem} from '#src/Types/DayPlanner';
 
@@ -20,6 +20,8 @@ interface ScheduleOverlapTimelineViewProps {
   pinnedItemId: string;
   /** Content above the timeline that scrolls and refreshes with it. */
   header?: React.ReactNode;
+  /** Fixed-width lanes that scroll sideways (see DayPlannerTimelineView's `expanded`). */
+  expanded: boolean;
 }
 
 /**
@@ -33,6 +35,7 @@ export const ScheduleOverlapTimelineView = ({
   refreshControl,
   pinnedItemId,
   header,
+  expanded,
 }: ScheduleOverlapTimelineViewProps) => {
   const {appConfig} = useConfig();
   const {commonStyles} = useStyles();
@@ -82,6 +85,7 @@ export const ScheduleOverlapTimelineView = ({
         showEndLabel={true}
         pinnedItemId={pinnedItemId}
         header={header}
+        expanded={expanded}
       />
     </View>
   );

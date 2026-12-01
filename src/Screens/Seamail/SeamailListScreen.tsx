@@ -14,6 +14,7 @@ import {SeamailFlatList} from '#src/Components/Lists/Fez/SeamailFlatList';
 import {SeamailFilterMenu} from '#src/Components/Menus/Seamail/SeamailFilterMenu';
 import {SeamailListScreenActionsMenu} from '#src/Components/Menus/Seamail/SeamailListScreenActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
+import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
@@ -28,8 +29,9 @@ import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
 import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {usePagination} from '#src/Hooks/usePagination';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
+import {usePagination} from '#src/Hooks/List/usePagination';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
@@ -73,22 +75,25 @@ export const SeamailListScreen = (props: Props) => {
 
 const SeamailListScreenInner = ({navigation, route}: Props) => {
   const {hasTwitarrTeam, hasModerator} = usePrivilege();
+  const canAccessCommunitySupport = useCommunitySupportAccess();
   const {asPrivilegedUser} = useElevation();
   const {seamailOnlyNew, setSeamailOnlyNew, seamailFavorite, fezType} = useSeamailFilter();
-  const {data, refetch, isFetchingNextPage, hasNextPage, fetchNextPage, isLoading, isFetching} = useFezListQuery({
-    endpoint: 'joined',
-    fezType,
-    forUser: asPrivilegedUser,
-    onlyNew: seamailOnlyNew,
-    favorite: seamailFavorite,
-    // The refetch options here mimick what happens with UserNotificationData in
-    // NotificationDataPoller. The NotificationDataListener will handle updating based
-    // on socket events, but privileged user seamail actions do not get socket events.
-    options: {
-      refetchOnWindowFocus: asPrivilegedUser ? 'always' : false,
-      refetchOnMount: !!asPrivilegedUser,
+  const {data, error, refetch, isFetchingNextPage, hasNextPage, fetchNextPage, isLoading, isFetching} = useFezListQuery(
+    {
+      endpoint: 'joined',
+      fezType,
+      forUser: asPrivilegedUser,
+      onlyNew: seamailOnlyNew,
+      favorite: seamailFavorite,
+      // The refetch options here mimick what happens with UserNotificationData in
+      // NotificationDataPoller. The NotificationDataListener will handle updating based
+      // on socket events, but privileged user seamail actions do not get socket events.
+      options: {
+        refetchOnWindowFocus: asPrivilegedUser ? 'always' : false,
+        refetchOnMount: !!asPrivilegedUser,
+      },
     },
-  });
+  );
   const {closeFezSocket} = useSocket();
   const isFocused = useIsFocused();
   const {refetch: refetchUserNotificationData} = useUserNotificationDataQuery();
@@ -175,6 +180,18 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
     }
   }, [route.params, setSeamailOnlyNew]);
 
+  // A first load that failed has no list to show; "No Results" would read as an empty inbox.
+  if (!data && error) {
+    return (
+      <ErrorView
+        message={'Unable to load Seamail.'}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        onRetry={onRefresh}
+      />
+    );
+  }
+
   if (isLoading) {
     return (
       <AppView>
@@ -189,7 +206,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
         <SelectionButtons items={fezList.map(fromFezData)} />
       ) : (
         currentUserID != null &&
-        (hasTwitarrTeam || hasModerator) && (
+        (hasTwitarrTeam || hasModerator || canAccessCommunitySupport) && (
           // For some reason, SegmentedButtons hates the flex in PaddedContentView.
           <View style={[commonStyles.paddingSmall]}>
             <SeamailAccountButtons />

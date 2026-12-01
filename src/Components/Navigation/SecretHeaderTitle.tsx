@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {NavHeaderTitle} from '#src/Components/Text/NavHeaderTitle';
-import {useSecretTrigger} from '#src/Hooks/useSecretTrigger';
+import {useSecretTrigger} from '#src/Hooks/UI/useSecretTrigger';
 
 interface SecretHeaderTitleProps {
   title: string;

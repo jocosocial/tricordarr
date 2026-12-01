@@ -8,7 +8,7 @@ import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useServerHealthStatus} from '#src/Hooks/useServerHealthStatus';
+import {useServerHealthStatus} from '#src/Hooks/Server/useServerHealthStatus';
 import {HealthResponse} from '#src/Structs/ControllerStructs';
 
 const RESULT_ICON_SIZE = 100;
@@ -76,8 +76,8 @@ export const HealthcheckResultView = ({healthQuery, checking, passed}: Healthche
       )}
       {!passed && (
         <Text style={commonStyles.textCenter}>
-          Server check failed. Press the Help button for troubleshooting steps. If the issue persists, go to the Twitarr
-          or JoCo Cruise Info Desk for assistance.
+          Server check failed. Press the Help button at the top for troubleshooting steps. If the issue persists, go to
+          the Twitarr or JoCo Cruise Info Desk for assistance.
         </Text>
       )}
       {updatedAt && (

@@ -23,7 +23,8 @@ Reducers live at `src/Hooks/<Domain>/use<Domain>CacheReducer.ts`, one per entity
 action reads and writes the query cache directly through `setQueryData` / `setQueriesData` and
 returns new objects so React Query re-renders. Wrap each action in `useCallback` so memoized
 children aren't invalidated on every render. Actions stay **synchronous** — callers treat them as
-cache writes, so anything async (`cancelQueries`) is fired without awaiting.
+cache writes, so anything async (`cancelQueries`) is fired without awaiting, marked `void` (see
+`docs/Code Notes.md`, "Floating promises").
 
 Name actions for what the user did, not for the endpoint that did it. Several actions are shared by
 a menu item, a swipeable and a detail screen; the name has to make sense at all three.
@@ -102,7 +103,7 @@ it. The reducers therefore cancel before writing — but a cancel must be scoped
 actually hold data:
 
 ```ts
-queryClient.cancelQueries({
+void queryClient.cancelQueries({
   queryKey: [LIST_KEY],
   predicate: query => query.state.data !== undefined,
 });
@@ -176,7 +177,8 @@ Order of operations:
 
 **When NOT to do this:**
 
-- **The new state can't be computed locally.** `PhotographingMenuItem`'s `photographers` header list needs the server's `UserHeader` (name/photo), which the client doesn't have — that part stays a post-success refetch even though the boolean flip itself is optimistic. LFG join (`LFGMembershipView` → `updateMembership`) needs the server's full returned `FezData`, because only the server knows whether you landed in the group or on the waitlist.
+- **The new state can't be computed locally.** (`PhotographingMenuItem` used to be listed here, but the user's own `UserHeader` comes from the cached `/user/profile`, so `updatePhotographer` now edits the `photographers` list too. Don't let that list go stale: the event screen, the schedule's photographer filters, and the Shutternaut Calendar all read it, and a stale list cached on one screen gets primed into the next one. `src/Libraries/Events/PhotographerCacheReduction.ts` has the membership rules.) LFG join (`LFGMembershipView` → `updateMembership`) needs the server's full returned `FezData`, because only the server knows whether you landed in the group or on the waitlist.
+- **The affected screen is rarely used and always refetches.** The Shutternaut coverage report (`/events/photographerreport`) is not updated by photographer changes. A Shutternaut Manager runs it so infrequently that a reducer for its pages (row update, removal, sorted insert, paginator totals) is not worth the code. `useEventPhotographerReportQuery` refetches on every mount instead, so the report is never stale when opened. Don't add report handling to `updatePhotographer` / `updateNeedsPhotographer`.
 - **The action is destructive and confirmed.** Delete, cancel, leave-a-group: the user already confirmed through an alert; rolling back an optimistic delete on failure is a worse surprise than a half-second wait. Apply these in `onSuccess`.
 - **The result depends on the server and isn't a simple flip.** Bulk imports, admin diff apply, thread/message create-then-navigate flows: there's no single "new value" to show optimistically, or the screen navigates away before it would matter anyway.
 
@@ -214,7 +216,7 @@ eventFavoriteMutation.mutate(
 
 A mutating toggle (favorite/mute/pin) counts as a **mutating item** under `AGENTS.md`'s Menus section, not a filter item — that ambiguity is what makes this worth stating. If we ever revisit, the follow-up order is: fix the in-flight `disabled` gaps first, then rewrite the Menus rules around "can you compute the new value locally", then convert — with verification aimed squarely at the forced-failure path.
 
-**`cancelQueries` before the optimistic write.** TanStack's optimistic-update recipe starts with `queryClient.cancelQueries(...)` for a reason: a refetch that was already in flight when the user tapped will resolve _after_ our optimistic write and stomp it back to the stale value — the same flicker this pattern exists to remove, on the same slow network that makes the window wide. Rather than asking every call site to remember this, the cancel is folded into the reducer actions themselves (`updateFavorite`, `updateMute`, `updatePinned`, `updatePostPin`, `updatePostBookmark`), since they already know which query keys they touch. See "`cancelQueries` only where there is data" above for the one thing that cancel must not catch. `cancelQueries` returns a promise; the reducers stay synchronous and fire it without awaiting (fire-and-forget) rather than becoming `async`, since callers already treat these as synchronous cache writes.
+**`cancelQueries` before the optimistic write.** TanStack's optimistic-update recipe starts with `queryClient.cancelQueries(...)` for a reason: a refetch that was already in flight when the user tapped will resolve _after_ our optimistic write and stomp it back to the stale value — the same flicker this pattern exists to remove, on the same slow network that makes the window wide. Rather than asking every call site to remember this, the cancel is folded into the reducer actions themselves (`updateFavorite`, `updateMute`, `updatePinned`, `updatePostPin`, `updatePostBookmark`), since they already know which query keys they touch. See "`cancelQueries` only where there is data" above for the one thing that cancel must not catch. `cancelQueries` returns a promise; the reducers stay synchronous and fire it with `void` rather than becoming `async`, since callers already treat these as synchronous cache writes. Not awaiting is safe: `cancelQueries` cancels each matching fetch synchronously (the returned promise only reports when the cancelled fetches have settled) and it never rejects. Do not "fix" it with `await`, which would make the reducer async and let the caller's `mutate()` run before the optimistic write.
 
 ## Invalidation is an escape hatch
 
@@ -230,6 +232,13 @@ named action — `invalidateFez` and `invalidateForum` — and those are called 
 
 Both escape hatches skip queries with no `queryFn` (persisted-cache entries whose screen hasn't
 mounted this session), since React Query has nothing to refetch them with and throws otherwise.
+
+**Fetching a fez detail marks it read.** Swiftarr marks a fez read on every `GET /fez/:id`, so a
+detail refetch is never side-effect free. `invalidateFez` refetches the detail only when it is
+`active` (the lists still use `'all'`), and `useFezData` subscribes the detail query only while its
+screen is focused (`subscribed: isFocused`). Together these keep a chat that is cached, or mounted
+under another tab, from being refetched, and so marked read and its notifications cleared, when a
+new post arrives or the app returns to the foreground. It refetches when the user views it again.
 
 If you are reaching for `invalidateQueries` on a success path, the reducer is missing an action or a
 predicate — write that instead. Refetching a page of results over the ship's network is the cost

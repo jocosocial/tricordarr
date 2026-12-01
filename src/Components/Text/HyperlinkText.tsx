@@ -9,7 +9,7 @@ import {useLinking} from '#src/Context/Contexts/LinkingContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {openInBrowser} from '#src/Libraries/Browser';
 import {createLogger} from '#src/Libraries/Logger';
 import {appLinkPrefix, isTwitarrUrl} from '#src/Libraries/UrlParser';
@@ -53,6 +53,12 @@ const urlPathLabelMappings = [
   {pattern: /\/quartermaster\/about/, label: 'Quartermastarr Info Link', icon: AppIcons.quartermaster},
   {pattern: /\/quartermaster\/[^/?#]+/, label: 'Quartermastarr Item Link', icon: AppIcons.quartermaster},
   {pattern: /\/quartermaster.*/, label: 'Quartermastarr Have Link', icon: AppIcons.quartermaster},
+  {
+    pattern: /\/communitysupport\/report\/[^/?#]+/,
+    label: 'Community Support Report Link',
+    icon: AppIcons.communitySupport,
+  },
+  {pattern: /\/communitysupport.*/, label: 'Community Support Link', icon: AppIcons.communitySupport},
 ];
 
 interface HyperlinkTextProps {

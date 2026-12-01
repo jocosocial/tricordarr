@@ -9,6 +9,7 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ForumStackComponents, ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
@@ -40,6 +41,7 @@ export const ForumPostMentionScreen = (props: Props) => {
  */
 const ForumPostMentionScreenInner = () => {
   const {hasTwitarrTeam, hasModerator} = usePrivilege();
+  const canAccessCommunitySupport = useCommunitySupportAccess();
   const {asPrivilegedUser} = useElevation();
   const {currentUserID} = useSession();
   const {commonStyles} = useStyles();
@@ -67,7 +69,7 @@ const ForumPostMentionScreenInner = () => {
   const queryParams = asPrivilegedUser ? {mentionname: asPrivilegedUser} : {mentionself: true};
 
   const header =
-    currentUserID != null && (hasTwitarrTeam || hasModerator) ? (
+    currentUserID != null && (hasTwitarrTeam || hasModerator || canAccessCommunitySupport) ? (
       <View style={styles.accountButtons}>
         <PrivilegedAccountButtons
           selfNotificationCount={userNotificationData?.newForumMentionCount}

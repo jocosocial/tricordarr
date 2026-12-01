@@ -7,8 +7,8 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {useQuartermasterCacheReducer} from '#src/Hooks/Quartermaster/useQuartermasterCacheReducer';
-import {useScrollToTopIntent} from '#src/Hooks/useScrollToTopIntent';
 import {createLogger} from '#src/Libraries/Logger';
 import {toQuartermasterContentData, toQuartermasterFormValues} from '#src/Libraries/Quartermaster/QuartermasterForm';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
@@ -66,7 +66,7 @@ const QuartermasterEditScreenInner = ({navigation, route}: Props) => {
       // A moderator edits from the moderate screen, whose payload (content, edit history) can't be
       // patched locally. It stays mounted under this screen, so refetch it. A no-op when nothing
       // has loaded that query.
-      invalidateQueryKeys(queryClient, [[getQuartermasterModerationEndpoint(item.itemID)]]);
+      void invalidateQueryKeys(queryClient, [[getQuartermasterModerationEndpoint(item.itemID)]]);
       dispatchScrollToTop(MainStackComponents.quartermasterListScreen);
       navigation.goBack();
     } catch (error) {

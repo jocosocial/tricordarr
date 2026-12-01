@@ -9,8 +9,8 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDataContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useBackgroundConnectionStatus} from '#src/Hooks/useBackgroundConnectionStatus';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useBackgroundConnectionStatus} from '#src/Hooks/Server/useBackgroundConnectionStatus';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
@@ -114,6 +114,21 @@ export const NotificationsMenu = () => {
           <Divider bold={true} />
         </>
       )}
+      {!!data?.communitySupportData?.newForumMentionCount && (
+        <>
+          <Menu.Item
+            title={`${data.communitySupportData.newForumMentionCount} new @CommunitySupport forum ${pluralize('mention', data.communitySupportData.newForumMentionCount)}`}
+            titleNumberOfLines={0}
+            leadingIcon={AppIcons.communitySupport}
+            onPress={() =>
+              commonNavigation.push(CommonStackComponents.forumPostMentionScreen, {
+                asPrivilegedUser: 'CommunitySupport',
+              })
+            }
+          />
+          <Divider bold={true} />
+        </>
+      )}
       {!!data?.addedToSeamailCount && (
         <Menu.Item
           title={`Added to ${data?.addedToSeamailCount} new ${pluralize('seamail', data?.addedToSeamailCount)}`}
@@ -157,6 +172,20 @@ export const NotificationsMenu = () => {
             commonNavigation.push(CommonStackComponents.seamailListScreen, {
               onlyNew: true,
               asPrivilegedUser: 'TwitarrTeam',
+              noDrawer: true,
+            })
+          }
+        />
+      )}
+      {!!data?.communitySupportData?.newSeamailMessageCount && (
+        <Menu.Item
+          title={`${data.communitySupportData.newSeamailMessageCount} new @CommunitySupport ${pluralize('message', data.communitySupportData.newSeamailMessageCount)}`}
+          titleNumberOfLines={0}
+          leadingIcon={AppIcons.communitySupport}
+          onPress={() =>
+            commonNavigation.push(CommonStackComponents.seamailListScreen, {
+              onlyNew: true,
+              asPrivilegedUser: 'CommunitySupport',
               noDrawer: true,
             })
           }

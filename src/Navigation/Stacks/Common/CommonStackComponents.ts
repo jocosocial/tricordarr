@@ -87,6 +87,16 @@ export type CommonStackParamList = {
   };
   ReportHelpScreen: undefined;
   ModeratorHomeScreen: undefined;
+  CommunitySupportHomeScreen: undefined;
+  CommunitySupportReportsScreen: undefined;
+  CommunitySupportReportScreen: {
+    reportID: string;
+  };
+  CommunitySupportReportCreateScreen: undefined;
+  CommunitySupportReportStatusScreen: {
+    reportID: string;
+  };
+  CommunitySupportActionLogScreen: undefined;
   ModeratorReportsScreen: {
     closed?: boolean;
   };
@@ -147,6 +157,9 @@ export type CommonStackParamList = {
     eventID: string;
   };
   ShutternautReportScreen: undefined;
+  ShutternautCalendarScreen: undefined;
+  ShutternautHomeScreen: undefined;
+  ShutternautManageScreen: undefined;
   PhotostreamEventScreen: WithScrollToTopIntent<{
     eventID: string;
   }>;
@@ -155,6 +168,15 @@ export type CommonStackParamList = {
   }>;
   PersonalEventScreen: {
     eventID: string;
+  };
+  ForumCategoryScreen: WithScrollToTopIntent<{
+    categoryID: string;
+  }>;
+  ForumThreadSearchScreen: {
+    category?: CategoryData;
+  };
+  ForumThreadCreateScreen: {
+    categoryId: string;
   };
   ForumThreadScreen: WithElevation<{
     forumID: string;
@@ -368,6 +390,7 @@ export type CommonStackParamList = {
   BoardgameHelpScreen: undefined;
   PhotostreamHelpScreen: undefined;
   QuartermasterHelpScreen: undefined;
+  CommunitySupportHelpScreen: undefined;
   KaraokeHelpScreen: undefined;
   MicroKaraokeHelpScreen: undefined;
   MapHelpScreen: undefined;
@@ -476,9 +499,18 @@ export enum CommonStackComponents {
   reportScreen = 'ReportScreen',
   reportHelpScreen = 'ReportHelpScreen',
   moderatorHomeScreen = 'ModeratorHomeScreen',
+  communitySupportHomeScreen = 'CommunitySupportHomeScreen',
+  communitySupportReportsScreen = 'CommunitySupportReportsScreen',
+  communitySupportReportScreen = 'CommunitySupportReportScreen',
+  communitySupportReportCreateScreen = 'CommunitySupportReportCreateScreen',
+  communitySupportReportStatusScreen = 'CommunitySupportReportStatusScreen',
+  communitySupportActionLogScreen = 'CommunitySupportActionLogScreen',
   moderatorReportsScreen = 'ModeratorReportsScreen',
   moderatorLogScreen = 'ModeratorLogScreen',
   shutternautReportScreen = 'ShutternautReportScreen',
+  shutternautCalendarScreen = 'ShutternautCalendarScreen',
+  shutternautHomeScreen = 'ShutternautHomeScreen',
+  shutternautManageScreen = 'ShutternautManageScreen',
   moderatorGuideScreen = 'ModeratorGuideScreen',
   moderateForumPostScreen = 'ModerateForumPostScreen',
   moderateForumThreadScreen = 'ModerateForumThreadScreen',
@@ -501,6 +533,9 @@ export enum CommonStackComponents {
   eventScreen = 'EventScreen',
   photostreamEventScreen = 'PhotostreamEventScreen',
   photostreamUserScreen = 'PhotostreamUserScreen',
+  forumCategoryScreen = 'ForumCategoryScreen',
+  forumThreadSearchScreen = 'ForumThreadSearchScreen',
+  forumThreadCreateScreen = 'ForumThreadCreateScreen',
   forumThreadScreen = 'ForumThreadScreen',
   alertKeywords = 'AlertKeywordsScreen',
   muteKeywords = 'MuteKeywordsScreen',
@@ -601,6 +636,7 @@ export enum CommonStackComponents {
   boardgameHelpScreen = 'BoardgameHelpScreen',
   photostreamHelpScreen = 'PhotostreamHelpScreen',
   quartermasterHelpScreen = 'QuartermasterHelpScreen',
+  communitySupportHelpScreen = 'CommunitySupportHelpScreen',
   karaokeHelpScreen = 'KaraokeHelpScreen',
   microKaraokeHelpScreen = 'MicroKaraokeHelpScreen',
   mapHelpScreen = 'MapHelpScreen',
@@ -701,6 +737,7 @@ export type HelpScreenComponents =
   | CommonStackComponents.boardgameHelpScreen
   | CommonStackComponents.photostreamHelpScreen
   | CommonStackComponents.quartermasterHelpScreen
+  | CommonStackComponents.communitySupportHelpScreen
   | CommonStackComponents.karaokeHelpScreen
   | CommonStackComponents.microKaraokeHelpScreen
   | CommonStackComponents.userProfileHelpScreen

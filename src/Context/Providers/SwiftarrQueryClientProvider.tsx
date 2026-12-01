@@ -8,7 +8,7 @@ import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrQueryClientContext} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {useServerUrl} from '#src/Hooks/useServerUrl';
+import {useServerUrl} from '#src/Hooks/Server/useServerUrl';
 import {createLogger} from '#src/Libraries/Logger';
 import {navigateToLogin} from '#src/Libraries/Navigation';
 import {BadResponseFormatError, createQueryClient, createSessionPersister} from '#src/Libraries/Network/APIClient';
@@ -197,11 +197,13 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
   // https://tanstack.com/query/v4/docs/react/guides/query-invalidation
   const onSuccess = () => {
     logger.debug('Successfully loaded query client.');
-    queryClient.resumePausedMutations().then(() => {
-      queryClient.invalidateQueries().then(() => {
+    queryClient
+      .resumePausedMutations()
+      .then(() => queryClient.invalidateQueries())
+      .then(() => {
         logger.debug('Finished resuming offline data.');
-      });
-    });
+      })
+      .catch(error => logger.error('Failed to resume offline data', error));
   };
 
   // Eeeek. I don't love this. But LoadingView uses AppView which is where we do the Disruption banner.

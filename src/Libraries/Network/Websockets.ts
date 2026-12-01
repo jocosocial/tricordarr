@@ -181,3 +181,17 @@ export const buildPhoneCallWebSocket = async (callID: string, userID?: string) =
     },
   );
 };
+
+/**
+ * Parse the JSON payload of a websocket message. A malformed or truncated frame (lossy ship network)
+ * is logged and returns undefined instead of throwing out of the socket listener, so callers must
+ * handle undefined by ignoring the message.
+ */
+export const parseSocketMessage = <T = unknown>(data: unknown): T | undefined => {
+  try {
+    return JSON.parse(data as string) as T;
+  } catch (error) {
+    logger.error('Failed to parse socket message', error);
+    return undefined;
+  }
+};

@@ -35,6 +35,13 @@ import {AnnouncementHelpScreen} from '#src/Screens/Admin/AnnouncementHelpScreen'
 import {EventFeedbackHelpScreen} from '#src/Screens/Admin/EventFeedbackHelpScreen';
 import {RegistrationCodeHelpScreen} from '#src/Screens/Admin/RegistrationCodeHelpScreen';
 import {BoardgameHelpScreen} from '#src/Screens/Boardgames/BoardgameHelpScreen';
+import {CommunitySupportActionLogScreen} from '#src/Screens/CommunitySupport/CommunitySupportActionLogScreen';
+import {CommunitySupportHelpScreen} from '#src/Screens/CommunitySupport/CommunitySupportHelpScreen';
+import {CommunitySupportHomeScreen} from '#src/Screens/CommunitySupport/CommunitySupportHomeScreen';
+import {CommunitySupportReportCreateScreen} from '#src/Screens/CommunitySupport/CommunitySupportReportCreateScreen';
+import {CommunitySupportReportScreen} from '#src/Screens/CommunitySupport/CommunitySupportReportScreen';
+import {CommunitySupportReportsScreen} from '#src/Screens/CommunitySupport/CommunitySupportReportsScreen';
+import {CommunitySupportReportStatusScreen} from '#src/Screens/CommunitySupport/CommunitySupportReportStatusScreen';
 import {DisabledHelpScreen} from '#src/Screens/Disabled/DisabledHelpScreen';
 import {PreRegistrationHelpScreen} from '#src/Screens/Disabled/PreRegistrationHelpScreen';
 import {EventAddPerformerScreen} from '#src/Screens/Event/EventAddPerformerScreen';
@@ -43,6 +50,7 @@ import {EventPerformersManageScreen} from '#src/Screens/Event/EventPerformersMan
 import {EventScreen} from '#src/Screens/Event/EventScreen';
 import {EventSearchScreen} from '#src/Screens/Event/EventSearchScreen';
 import {EventSettingsScreen} from '#src/Screens/Event/EventSettingsScreen';
+import {ShutternautCalendarScreen} from '#src/Screens/Event/ShutternautCalendarScreen';
 import {ShutternautReportScreen} from '#src/Screens/Event/ShutternautReportScreen';
 import {EventFeedbackFormScreen} from '#src/Screens/EventFeedback/EventFeedbackFormScreen';
 import {EventFeedbackSelectScreen} from '#src/Screens/EventFeedback/EventFeedbackSelectScreen';
@@ -52,6 +60,7 @@ import {FezChatHelpScreen} from '#src/Screens/Fez/FezChatHelpScreen';
 import {FezChatScreen} from '#src/Screens/Fez/FezChatScreen';
 import {ForumCategoriesHelpScreen} from '#src/Screens/Forum/ForumCategoriesHelpScreen';
 import {ForumCategoryHelpScreen} from '#src/Screens/Forum/ForumCategoryHelpScreen';
+import {ForumCategoryScreen} from '#src/Screens/Forum/ForumCategoryScreen';
 import {ForumHelpScreen} from '#src/Screens/Forum/ForumHelpScreen';
 import {ForumPostMentionHelpScreen} from '#src/Screens/Forum/ForumPostMentionHelpScreen';
 import {ForumPostSearchHelpScreen} from '#src/Screens/Forum/ForumPostSearchHelpScreen';
@@ -65,9 +74,11 @@ import {ForumPostMentionScreen} from '#src/Screens/Forum/Post/ForumPostMentionSc
 import {ForumPostPinnedScreen} from '#src/Screens/Forum/Post/ForumPostPinnedScreen';
 import {ForumPostSearchScreen} from '#src/Screens/Forum/Post/ForumPostSearchScreen';
 import {ForumPostUserScreen} from '#src/Screens/Forum/Post/ForumPostUserScreen';
+import {ForumThreadCreateScreen} from '#src/Screens/Forum/Thread/ForumThreadCreateScreen';
 import {ForumThreadEditScreen} from '#src/Screens/Forum/Thread/ForumThreadEditScreen';
 import {ForumThreadPostScreen} from '#src/Screens/Forum/Thread/ForumThreadPostScreen';
 import {ForumThreadScreen} from '#src/Screens/Forum/Thread/ForumThreadScreen';
+import {ForumThreadSearchScreen} from '#src/Screens/Forum/Thread/ForumThreadSearchScreen';
 import {ForumThreadUserScreen} from '#src/Screens/Forum/Thread/ForumThreadUserScreen';
 import {HelpManualScreen} from '#src/Screens/Help/HelpManualScreen';
 import {ModeratorHelpScreen} from '#src/Screens/Help/ModeratorHelpScreen';
@@ -182,6 +193,8 @@ import {LoggingHelpScreen} from '#src/Screens/Settings/LoggingHelpScreen';
 import {NetworkHelpScreen} from '#src/Screens/Settings/NetworkHelpScreen';
 import {NotificationLogHelpScreen} from '#src/Screens/Settings/Notifications/NotificationLogHelpScreen';
 import {NotificationLogScreen} from '#src/Screens/Settings/Notifications/NotificationLogScreen';
+import {ShutternautHomeScreen} from '#src/Screens/Shutternaut/ShutternautHomeScreen';
+import {ShutternautManageScreen} from '#src/Screens/Shutternaut/ShutternautManageScreen';
 import {SiteUIHelpScreen} from '#src/Screens/SiteUI/SiteUIHelpScreen';
 import {SiteUILinkScreen} from '#src/Screens/SiteUI/SiteUILinkScreen';
 import {SiteUIScreen} from '#src/Screens/SiteUI/SiteUIScreen';
@@ -197,6 +210,23 @@ import {UserProfilesHelpScreen} from '#src/Screens/User/UserProfilesHelpScreen';
 import {UserRegCodeScreen} from '#src/Screens/User/UserRegCodeScreen';
 import {UserSelfProfileScreen} from '#src/Screens/User/UserSelfProfileScreen';
 import {UsersListScreen} from '#src/Screens/User/UsersListScreen';
+
+/**
+ * Route identity for chat screens (seamail, LFG, private event), so each chat gets its own screen
+ * instance. Without `getId`, a `navigate` to the screen that is already focused only replaces its
+ * params, and React keeps the same component: a notification or link for another chat, tapped while
+ * in a chat, reused that screen, carrying its frozen initial scroll index, `readyToShow`, read count
+ * and socket de-dupe into the new chat (wrong position, or a FlashList crash when the stale index
+ * was past the new chat's first page). With `getId`, a different chat pushes a new route, and the
+ * same chat returns to its existing one.
+ */
+const getFezChatId = ({params}: {params?: {fezID: string}}) => params?.fezID;
+
+/** Route identity for forum threads; see `getFezChatId`. */
+const getForumThreadId = ({params}: {params?: {forumID: string}}) => params?.forumID;
+
+/** Route identity for a forum thread opened at a post; see `getFezChatId`. */
+const getForumThreadPostId = ({params}: {params?: {postID: string}}) => params?.postID;
 
 /**
  * The "Common Screens" pattern was adopted from
@@ -275,6 +305,41 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         options={{title: 'Report Help'}}
       />
       <Stack.Screen
+        name={CommonStackComponents.communitySupportHomeScreen}
+        component={CommunitySupportHomeScreen}
+        options={{title: 'Community Support'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.communitySupportReportsScreen}
+        component={CommunitySupportReportsScreen}
+        options={{title: 'Reports'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.communitySupportReportScreen}
+        component={CommunitySupportReportScreen}
+        options={{title: 'Report'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.communitySupportReportCreateScreen}
+        component={CommunitySupportReportCreateScreen}
+        options={{title: 'New Report'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.communitySupportReportStatusScreen}
+        component={CommunitySupportReportStatusScreen}
+        options={{title: 'Change Status'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.communitySupportActionLogScreen}
+        component={CommunitySupportActionLogScreen}
+        options={{title: 'Community Support Log'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.communitySupportHelpScreen}
+        component={CommunitySupportHelpScreen}
+        options={{title: 'Community Support Help'}}
+      />
+      <Stack.Screen
         name={CommonStackComponents.moderatorHomeScreen}
         component={ModeratorHomeScreen}
         options={{title: 'Moderator'}}
@@ -295,6 +360,21 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         name={CommonStackComponents.shutternautReportScreen}
         component={ShutternautReportScreen}
         options={{title: 'Photographer Report'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.shutternautCalendarScreen}
+        component={ShutternautCalendarScreen}
+        options={{title: 'Shutternaut Calendar'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.shutternautHomeScreen}
+        component={ShutternautHomeScreen}
+        options={{title: 'Shutternauts'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.shutternautManageScreen}
+        component={ShutternautManageScreen}
+        options={{title: 'Manage Shutternauts'}}
       />
       <Stack.Screen
         name={CommonStackComponents.moderatorGuideScreen}
@@ -408,8 +488,24 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         options={{title: 'User Photos'}}
       />
       <Stack.Screen
+        name={CommonStackComponents.forumCategoryScreen}
+        component={ForumCategoryScreen}
+        options={{title: 'Forums'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.forumThreadSearchScreen}
+        component={ForumThreadSearchScreen}
+        options={{title: 'Forum Search'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.forumThreadCreateScreen}
+        component={ForumThreadCreateScreen}
+        options={{title: 'New Forum'}}
+      />
+      <Stack.Screen
         name={CommonStackComponents.forumThreadScreen}
         component={ForumThreadScreen}
+        getId={getForumThreadId}
         options={{
           title: 'Forum',
         }}
@@ -427,6 +523,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
       <Stack.Screen
         name={CommonStackComponents.forumThreadPostScreen}
         component={ForumThreadPostScreen}
+        getId={getForumThreadPostId}
         options={{
           title: 'Forum',
         }}
@@ -484,6 +581,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
       <Stack.Screen
         name={CommonStackComponents.seamailChatScreen}
         component={FezChatScreen}
+        getId={getFezChatId}
         // The simple headerTitle string below gets overwritten in the SeamailScreen component.
         // This is here as a performance optimization.
         // The reason it renders in the component is that deep linking doesnt pass in the title
@@ -528,6 +626,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
       <Stack.Screen
         name={CommonStackComponents.lfgChatScreen}
         component={FezChatScreen}
+        getId={getFezChatId}
         options={{title: FezType.getChatTitle(FezType.activity)}}
       />
       <Stack.Screen
@@ -799,6 +898,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
       <Stack.Screen
         name={CommonStackComponents.privateEventChatScreen}
         component={FezChatScreen}
+        getId={getFezChatId}
         options={{title: FezType.getChatTitle(FezType.privateEvent)}}
       />
       <Stack.Screen

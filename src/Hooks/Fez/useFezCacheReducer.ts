@@ -1,6 +1,5 @@
 import {InfiniteData, InvalidateQueryFilters, useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
-import notifee from 'react-native-notify-kit';
 import {v4 as uuidv4} from 'uuid';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
@@ -8,7 +7,7 @@ import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {FezType} from '#src/Enums/FezType';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {
   filterItemsFromPages,
   findInPages,
@@ -21,6 +20,7 @@ import {
 } from '#src/Libraries/CacheReduction';
 import {calcCruiseDayTime, swiftTimestampToISO} from '#src/Libraries/DateTime';
 import {publicFezField} from '#src/Libraries/Moderation/Content';
+import {cancelContentNotification} from '#src/Libraries/Notifications/Content';
 import {applyFezPostReactions} from '#src/Libraries/Reactions/ReactionCacheReduction';
 import {applyAppendedPostCounts, applyMarkReadCounts, postReadCountsUnchanged} from '#src/Libraries/UnreadCounts';
 import {
@@ -761,9 +761,9 @@ export const useFezCacheReducer = () => {
   const updateFavorite = useCallback(
     (fezID: string, isFavorite: boolean) => {
       for (const keyPrefix of fezListKeyPrefixes) {
-        queryClient.cancelQueries({queryKey: [keyPrefix]});
+        void queryClient.cancelQueries({queryKey: [keyPrefix]});
       }
-      queryClient.cancelQueries({queryKey: [`/fez/${fezID}`]});
+      void queryClient.cancelQueries({queryKey: [`/fez/${fezID}`]});
 
       const favoriteUpdater = (fez: FezData): FezData => ({
         ...fez,
@@ -821,9 +821,9 @@ export const useFezCacheReducer = () => {
   const updateMute = useCallback(
     (fezID: string, isMuted: boolean) => {
       for (const keyPrefix of fezListKeyPrefixes) {
-        queryClient.cancelQueries({queryKey: [keyPrefix]});
+        void queryClient.cancelQueries({queryKey: [keyPrefix]});
       }
-      queryClient.cancelQueries({queryKey: [`/fez/${fezID}`]});
+      void queryClient.cancelQueries({queryKey: [`/fez/${fezID}`]});
       const muteUpdater = (fez: FezData): FezData => ({
         ...fez,
         members: fez.members ? {...fez.members, isMuted} : fez.members,
@@ -877,7 +877,7 @@ export const useFezCacheReducer = () => {
       updateFezInAllListCaches(fezID, readUpdater);
       updateFezDetailCache(fezID, readUpdater);
       if (appConfig.markReadCancelPush) {
-        notifee.cancelDisplayedNotification(fezID);
+        void cancelContentNotification(fezID);
       }
     },
     [appConfig.markReadCancelPush, updateFezInAllListCaches, updateFezDetailCache],
@@ -901,8 +901,11 @@ export const useFezCacheReducer = () => {
         queryClient.invalidateQueries({queryKey: [key], predicate: hasQueryFn, refetchType: 'all'}),
       );
       if (fezID) {
+        // Only an active (focused, see useFezData) detail query refetches. Swiftarr marks the fez
+        // read on every detail GET, so refetching a cached or out-of-view chat when a new post
+        // arrives would mark it read unseen; it is marked stale and refetches when next viewed.
         invalidations.push(
-          queryClient.invalidateQueries({queryKey: [`/fez/${fezID}`], predicate: hasQueryFn, refetchType: 'all'}),
+          queryClient.invalidateQueries({queryKey: [`/fez/${fezID}`], predicate: hasQueryFn, refetchType: 'active'}),
         );
       }
       return Promise.all(invalidations);

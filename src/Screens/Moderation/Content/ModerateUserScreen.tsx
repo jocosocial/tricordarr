@@ -16,8 +16,8 @@ import {ModerationUserAlternateAccountsSectionView} from '#src/Components/Views/
 import {ModerationReportsSection} from '#src/Components/Views/Moderation/ModerationReportsSection';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {AppIcons} from '#src/Enums/Icons';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
-import {useRefresh} from '#src/Hooks/useRefresh';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
   CommonStackComponents,
@@ -72,7 +72,7 @@ const ModerateUserScreenInner = ({route}: Props) => {
           onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: data.header.userID})}
         />
         <ModerationUserAccessSectionView
-          userID={id}
+          user={data.header}
           accessLevel={data.accessLevel}
           tempQuarantineEndTime={data.tempQuarantineEndTime}
           testIDPrefix={'userModerate'}

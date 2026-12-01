@@ -53,6 +53,11 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
             MainScreen: getPath(MainStackComponents.mainScreen),
             HelpIndexScreen: getPath(CommonStackComponents.helpIndexScreen),
             AdminScreen: getPath(CommonStackComponents.adminScreen),
+            RegCodeManageScreen: getPath(CommonStackComponents.regCodeManageScreen),
+            UserRegCodeScreen: uuidPath(getPath(CommonStackComponents.userRegCodeScreen)),
+            HuntManageScreen: getPath(CommonStackComponents.huntManageScreen),
+            ShutternautHomeScreen: getPath(CommonStackComponents.shutternautHomeScreen),
+            ShutternautManageScreen: getPath(CommonStackComponents.shutternautManageScreen),
             EventFeedbackSelectScreen: getPath(CommonStackComponents.eventFeedbackSelectScreen),
             EventFeedbackFormScreen: getPath(CommonStackComponents.eventFeedbackFormScreen),
             AboutTricordarrScreen: getPath(CommonStackComponents.aboutTricordarrScreen),
@@ -104,6 +109,11 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
             KaraokeSearchScreen: getPath(MainStackComponents.karaokeSearchScreen),
             KaraokeFavoritesListScreen: getPath(MainStackComponents.karaokeFavoritesListScreen),
             KaraokeLogPerformanceScreen: getPath(MainStackComponents.karaokeLogPerformanceScreen),
+            CommunitySupportHomeScreen: getPath(CommonStackComponents.communitySupportHomeScreen),
+            CommunitySupportReportsScreen: getPath(CommonStackComponents.communitySupportReportsScreen),
+            CommunitySupportReportScreen: uuidPath(getPath(CommonStackComponents.communitySupportReportScreen)),
+            CommunitySupportReportCreateScreen: getPath(CommonStackComponents.communitySupportReportCreateScreen),
+            CommunitySupportActionLogScreen: getPath(CommonStackComponents.communitySupportActionLogScreen),
             ModeratorHomeScreen: getPath(CommonStackComponents.moderatorHomeScreen),
             ModeratorReportsScreen: {
               path: 'reports/:closed?',
@@ -142,18 +152,19 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
           initialRouteName: LfgStackComponents.lfgListScreen,
           screens: {
             LfgListScreen: {
-              path: 'lfg/:endpoint(open|joined|owner|former)?',
+              path: 'lfg/:endpoint(all|open|joined|owner|former)?',
               parse: {
                 endpoint: (value?: string) => {
-                  // Default to 'open' when no endpoint in URL
-                  if (!value || value === '') return 'open';
+                  // Default to 'all' when no endpoint in URL. 'open' is the old name for the Find list,
+                  // which is now part of 'all'; keep it so existing links still land on the list.
+                  if (!value || value === '' || value === 'open') return 'all';
                   return value;
                 },
               },
               stringify: {
                 endpoint: (value: string) => {
-                  // /lfg maps to 'open', others include endpoint in URL
-                  return (value === 'open' ? undefined : value) as string;
+                  // /lfg maps to 'all', others include endpoint in URL
+                  return (value === 'all' ? undefined : value) as string;
                 },
               },
             },
@@ -168,14 +179,17 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
             ScheduleDayScreen: getPath(CommonStackComponents.scheduleDayScreen),
             EventScreen: uuidPath(getPath(CommonStackComponents.eventScreen)),
             PersonalEventScreen: uuidPath(getPath(CommonStackComponents.personalEventScreen)),
+            ScheduleDayPlannerScreen: getPath(CommonStackComponents.scheduleDayPlannerScreen),
+            ShutternautCalendarScreen: getPath(CommonStackComponents.shutternautCalendarScreen),
+            ShutternautReportScreen: getPath(CommonStackComponents.shutternautReportScreen),
           },
         }),
         ForumsTab: tabLinkConfig<ForumStackParamList>({
           initialRouteName: ForumStackComponents.forumCategoriesScreen,
           screens: {
             ForumCategoriesScreen: getPath(ForumStackComponents.forumCategoriesScreen),
-            ForumCategoryScreen: uuidPath(getPath(ForumStackComponents.forumCategoryScreen)),
-            ForumPostMentionScreen: getPath(ForumStackComponents.forumPostMentionScreen),
+            ForumCategoryScreen: uuidPath(getPath(CommonStackComponents.forumCategoryScreen)),
+            ForumPostMentionScreen: getPath(CommonStackComponents.forumPostMentionScreen),
             ForumThreadScreen: uuidPath(getPath(CommonStackComponents.forumThreadScreen)),
             ForumThreadPostScreen: getPath(CommonStackComponents.forumThreadPostScreen),
           },

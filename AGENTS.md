@@ -2,7 +2,7 @@
 
 ## RefreshControl
 
-- ALWAYS use `useRefresh` (`src/Hooks/useRefresh.ts`)
+- ALWAYS use `useRefresh` (`src/Hooks/List/useRefresh.ts`)
 - NEVER use React Query `isFetching` with RefreshControl
 - ALWAYS use `AppRefreshControl`
 - `isFetching*` flags are NOT for RefreshControl
@@ -24,6 +24,11 @@
 - Screens: `src/Screens`
 - Queries: `src/Queries`
 - Hooks: `src/Hooks`
+  - Hooks live in a domain/purpose subdirectory, never loose at the top level. Generic: `Util` (ref/callback/state
+    helpers), `List` (pagination, refresh, scroll, FlashList), `Menu`, `UI`, `Image`, `Time`, `Server`, `Account`,
+    `Onboarding`. Entity domains: `Admin`, `ChatList`, `Elevation`, `Events`, `Fez`, `Forum`, `Hunt`, `Keyboard`,
+    `Moderation`, `Performer`, `Photostream`, `Quartermaster`, `User`. Put a new hook in the closest existing folder
+    (import as `#src/Hooks/<Folder>/useX`); add a folder only when no existing one fits
 - Context: `src/Context`
 
 ## Debugging
@@ -31,6 +36,10 @@
 - iOS localhost: `127.0.0.1`
 - Android emulator: `10.0.2.2`
 - Tell users they may need `adb reverse tcp:7848 tcp:7848` to port forward
+
+## Testing
+
+- ALL guidance on verifying work (typecheck, lint, tests, known failures) lives in `docs/Testing.md`. Read it before running checks or reporting work complete.
 
 ## Help Screens
 
@@ -75,6 +84,16 @@ LoggedInScreen
 - Navigation items: NO `onClose`
 - Action items (e.g. Share): MUST provide `onClose`
 - Order (from right): three-dots menu, filter, search, any other special actions
+- Item order in an actions menu: normal actions, then privileged actions, then Share, then Help (Help is
+  ALWAYS last; Share is immediately before it, or last when the menu has no Help)
+- Privileged (role-gated: moderator, Twitarr Team, shutternaut, etc.) actions form ONE contiguous group
+  between bold dividers, no dividers inside it even across roles. Wrap them in `PrivilegedMenuGroup`
+  (`src/Components/Menus/PrivilegedMenuGroup.tsx`), gating each item on its role at the call site (it
+  renders nothing when all are gated off; `leadingDivider`/`trailingDivider` false when the group is first/last)
+- Toggle items (block/mute/favorite) are plain `Menu.Item`s: the title flips with state and the icon uses
+  `getStateLoadingIcon`. A toggle whose title must stay fixed (Photographing, Needs Photographer) shows
+  state with a check-mark leading icon and the `commonStyles.surfaceVariant` row highlight. Do NOT use
+  `SelectableMenuItem` (right-justified check) outside filter/sort/picker menus
 
 ## Queries / Mutations
 
@@ -95,10 +114,14 @@ LoggedInScreen
   call goes BEFORE `mutation.mutate()`, with a rollback + invalidate in `onError` — see
   `docs/Cache and State.md` under "Optimistic Cache Updates"
 
+## ScrollingContentView
+
+- ALWAYS pass `isStack` explicitly. `isStack={true}` for any screen under a navigation header (nearly all of them); `false` only for headerless screens (OOBE welcome, location, pre-registration). Put `padTop` on the first `PaddedContentView`. See `docs/Code Notes.md`, "ScrollingContentView `isStack`"
+
 ## Keyboard Avoidance
 
-- `AppView` has no global keyboard handling (removed, see issue #573). A plain scrollable form needs nothing — `ScrollingContentView` already handles it. A screen with a fixed composer/button below a form or list (`ContentPostForm` below `ScrollingContentView` or a chat `ConversationListV2`) needs a local `KeyboardAvoidingView` (`behavior='padding'`, offset from `useKeyboardVerticalOffset`) wrapping both as flex siblings — see `docs/Code Notes.md` under "Keyboard Avoidance" for the pattern and reference screens.
-- Do NOT use `KeyboardStickyView` / `KeyboardAwareLegendList` / `useKeyboardChatComposerInset` for a composer pinned above the bottom tab bar — confirmed broken for that layout (details in `docs/Code Notes.md`).
+- `AppView` has no global keyboard handling (removed, see issue #573). A plain scrollable form needs nothing — `ScrollingContentView` already handles it. A screen with a fixed composer/button below a form or list (`ContentPostForm` below `ScrollingContentView` or a chat `ChatList`) needs a local `KeyboardAvoidingView` (`behavior='padding'`, offset from `useKeyboardVerticalOffset`) wrapping both as flex siblings — see `docs/Code Notes.md` under "Keyboard Avoidance" for the pattern and reference screens.
+- Do NOT use `KeyboardStickyView` / `useKeyboardChatComposerInset` for a composer pinned above the bottom tab bar — confirmed broken for that layout (details in `docs/Code Notes.md`).
 
 ## Code Smells
 
@@ -108,6 +131,17 @@ LoggedInScreen
 - New or altered functions must have docstrings. Omitting props is OK.
 - A component docstring says what the component is for, in a sentence or two. Do not enumerate its cases, branches, or literal strings; that restates the implementation and goes stale
 - Avoid inline JSX comments (`{/* ... */}` inside the returned markup). Put the comment in the component body, above the logic or variable it explains
+
+## Floating Promises
+
+- `@typescript-eslint/no-floating-promises` is lint-enforced in `src/**`. Every promise must be awaited, `void`ed, or `.catch`ed; see `docs/Code Notes.md`, "Floating promises", for which to use
+- Do not make an event handler or effect `async` just to satisfy the rule
+
+## Uncaught Errors
+
+- Never `JSON.parse(event.data)` in a socket listener: use `parseSocketMessage` (`src/Libraries/Network/Websockets.ts`) and handle `undefined`
+- Never call `Linking.openURL` directly (lint-enforced): use `useOpenExternalUrl()` (`src/Hooks/UI/useOpenExternalUrl.ts`)
+- Global exception and unhandled-rejection logging is installed in `index.js` (`src/Libraries/Logger/ErrorHandlers.ts`); error boundaries log via `logBoundaryError`. See `docs/Code Notes.md`, "Uncaught errors and safety nets"
 
 ## Lists
 
@@ -146,6 +180,15 @@ Use `createLogger` rather than `console.log`
 
 - Regenerate with `npx patch-package <package>`
 - Before regenerating, remove build artifacts from the package in `node_modules` (e.g. `android/{.gradle,build}`) or the patch will include binaries
+
+## Notification Events
+
+- Edit only `specs/NotificationEvents.json`; never edit `*.generated.*` files
+- Never import from a `*.generated` TS file (lint-enforced); import `NotificationTypeData` from `#src/Structs/SocketStructs`, which re-exports it
+- After changing it, run `npm run codegen:notifications`
+- Every `NotificationTypeData` value must be in `events` or `unposted`
+- Every entry needs a `title` and a `doc` string; the `doc` becomes the doc comment on the TS and Swift enum cases
+- The TS and Swift `NotificationTypeData` enums are generated from the JSON, so a new type needs no hand edit on any platform
 
 ## Commits
 

@@ -1,9 +1,9 @@
 import React from 'react';
-import {Linking} from 'react-native';
 import {IconButton} from 'react-native-paper';
 import {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
+import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 
 interface LinkIconButtonProps {
   icon: IconSource;
@@ -12,6 +12,7 @@ interface LinkIconButtonProps {
 }
 
 export const LinkIconButton = (props: LinkIconButtonProps) => {
+  const openUrl = useOpenExternalUrl();
   const {setString} = useClipboard();
 
   if (!props.link) {
@@ -22,7 +23,7 @@ export const LinkIconButton = (props: LinkIconButtonProps) => {
     <IconButton
       testID={props.testID}
       icon={props.icon}
-      onPress={() => Linking.openURL(props.link as string)}
+      onPress={() => openUrl(props.link as string)}
       onLongPress={() => setString(props.link as string)}
     />
   );

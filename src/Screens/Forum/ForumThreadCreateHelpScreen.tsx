@@ -5,6 +5,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {EmojiPickerHelpTopicView} from '#src/Components/Views/Help/Common/EmojiPickerHelpTopicView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
 import {InsertButtonHelpTopicView} from '#src/Components/Views/Help/Common/InsertButtonHelpTopicView';
+import {PostAsCommunitySupportHelpTopicView} from '#src/Components/Views/Help/Common/PostAsCommunitySupportHelpTopicView';
 import {PostAsModeratorHelpTopicView} from '#src/Components/Views/Help/Common/PostAsModeratorHelpTopicView';
 import {PostAsTwitarrTeamHelpTopicView} from '#src/Components/Views/Help/Common/PostAsTwitarrTeamHelpTopicView';
 import {SubmitButtonHelpTopicView} from '#src/Components/Views/Help/Common/SubmitButtonHelpTopicView';
@@ -28,6 +29,7 @@ export const ForumThreadCreateHelpScreen = () => {
           </HelpTopicView>
           <PostAsModeratorHelpTopicView />
           <PostAsTwitarrTeamHelpTopicView />
+          <PostAsCommunitySupportHelpTopicView />
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'First Post'}>
           <InsertButtonHelpTopicView enablePhotos={true} />

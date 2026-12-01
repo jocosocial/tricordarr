@@ -14,8 +14,8 @@ import {ServerUrlSettingsView} from '#src/Components/Views/Settings/ServerUrlSet
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useRefresh} from '#src/Hooks/useRefresh';
-import {useServerHealthStatus} from '#src/Hooks/useServerHealthStatus';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useServerHealthStatus} from '#src/Hooks/Server/useServerHealthStatus';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 export const ConfigServerUrlScreen = () => {

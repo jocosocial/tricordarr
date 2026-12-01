@@ -11,7 +11,7 @@ import axios, {AxiosError} from 'axios';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {useMaintenanceGate} from '#src/Hooks/useMaintenanceBlocked';
+import {useMaintenanceGate} from '#src/Hooks/Server/useMaintenanceBlocked';
 import {getClientIdentityHeaders} from '#src/Libraries/Network/ClientHeaders';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import {

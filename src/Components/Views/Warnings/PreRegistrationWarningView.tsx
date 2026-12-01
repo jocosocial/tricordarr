@@ -3,8 +3,8 @@ import React from 'react';
 import {BaseWarningView} from '#src/Components/Views/Warnings/BaseWarningView';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useDisablePreRegistration} from '#src/Hooks/useDisablePreRegistration';
-import {useSecretTrigger} from '#src/Hooks/useSecretTrigger';
+import {useDisablePreRegistration} from '#src/Hooks/Onboarding/useDisablePreRegistration';
+import {useSecretTrigger} from '#src/Hooks/UI/useSecretTrigger';
 import {navigateToBoarding} from '#src/Libraries/Navigation';
 
 /**

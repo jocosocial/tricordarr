@@ -1,25 +1,12 @@
 import {BottomTabBarProps} from '@react-navigation/bottom-tabs';
-import {CommonActions, NavigationState} from '@react-navigation/native';
+import {CommonActions} from '@react-navigation/native';
 import {View} from 'react-native';
 import {BottomNavigation} from 'react-native-paper';
 
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
-import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 const logger = createLogger('AppBottomTabBar.tsx');
-
-/**
- * Walk nested navigator state to the leaf route currently on screen.
- */
-const getFocusedRouteName = (state: NavigationState): string => {
-  const route = state.routes[state.index];
-  if (route.state) {
-    return getFocusedRouteName(route.state as NavigationState);
-  }
-  return route.name;
-};
 
 /**
  * Holy fuck what a regression this was.
@@ -29,17 +16,19 @@ const getFocusedRouteName = (state: NavigationState): string => {
  * I suspect the React Navigation people were like "we're done with this crap" and made the Material
  * styling Paper's problem.
  *
- * The inconsistent pill animation is a known bug:
- * https://github.com/callstack/react-native-paper/issues/4767
- * I tried applying the code in https://github.com/callstack/react-native-paper/pull/4820
- * but it had unintended side effects on the styling of the tab buttons. So I am going to
- * leave it for now until it gets merged or sorted out.
- * https://github.com/jocosocial/tricordarr/issues/366
+ * The half-width active indicator (https://github.com/callstack/react-native-paper/issues/4767,
+ * https://github.com/jocosocial/tricordarr/issues/366) is fixed upstream in 5.15.5:
+ * https://github.com/callstack/react-native-paper/pull/5206
  */
 export const AppBottomTabBar = (props: BottomTabBarProps) => {
   const {footerHeight} = useLayout();
-  const {setSnackbarPayload} = useSnackbar();
 
+  // keyboardHidesNavigationBar defaults to true on Android. Paper then pulls the bar out of the
+  // layout (position absolute) only after keyboardDidShow and puts it back only after
+  // keyboardDidHide, so every screen with a composer resizes twice per keyboard cycle and a chat
+  // list briefly draws at the full height with the bar sliding over the composer. The keyboard
+  // already covers the bar (the window does not resize under react-native-keyboard-controller), and
+  // the KeyboardAvoidingView padding is measured from its own frame, so nothing needs the bar hidden.
   return (
     <View
       collapsable={false}
@@ -51,16 +40,8 @@ export const AppBottomTabBar = (props: BottomTabBarProps) => {
       <BottomNavigation.Bar
         navigationState={props.state}
         safeAreaInsets={props.insets}
+        keyboardHidesNavigationBar={false}
         onTabPress={({route, preventDefault}) => {
-          if (getFocusedRouteName(props.state) === CommonStackComponents.recoveryKeyScreen) {
-            preventDefault();
-            setSnackbarPayload({
-              message: 'Please acknowledge that you have saved your recovery key.',
-              messageType: 'info',
-            });
-            return;
-          }
-
           const event = props.navigation.emit({
             type: 'tabPress',
             target: route.key,
