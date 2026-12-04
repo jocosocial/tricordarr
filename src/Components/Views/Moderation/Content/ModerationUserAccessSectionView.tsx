@@ -17,13 +17,18 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
+import {
+  ModeratorActionLogResponseDataHelpers,
+  UserModerationDataHelpers,
+} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {
   useUserSetAccessLevelMutation,
   useUserTempQuarantineMutation,
 } from '#src/Queries/Moderation/ModerationMutations';
-import {ModeratorActionLogResponseData, UserHeader, UserModerationData} from '#src/Structs/ControllerStructs';
+import {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface ModerationUserAccessSectionViewProps {
   user: UserHeader;
@@ -90,7 +95,7 @@ export const ModerationUserAccessSectionView = ({
    * Refetch the moderator action log, whose new entries are written by the server.
    */
   const invalidateActionLog = async () => {
-    await invalidateQueryKeys(queryClient, ModeratorActionLogResponseData.getCacheKeys());
+    await invalidateQueryKeys(queryClient, ModeratorActionLogResponseDataHelpers.getCacheKeys());
   };
 
   /**
@@ -99,7 +104,7 @@ export const ModerationUserAccessSectionView = ({
   const invalidate = async () => {
     await invalidateQueryKeys(
       queryClient,
-      UserModerationData.getCacheKeys(user.userID).concat(ModeratorActionLogResponseData.getCacheKeys()),
+      UserModerationDataHelpers.getCacheKeys(user.userID).concat(ModeratorActionLogResponseDataHelpers.getCacheKeys()),
     );
   };
 
@@ -115,7 +120,7 @@ export const ModerationUserAccessSectionView = ({
         onSuccess: async () => {
           await invalidateActionLog();
           setSnackbarPayload({
-            message: `Access level set to ${UserAccessLevel.getLabel(level)}.`,
+            message: `Access level set to ${UserAccessLevelHelpers.getLabel(level)}.`,
             messageType: 'info',
           });
         },
@@ -147,7 +152,7 @@ export const ModerationUserAccessSectionView = ({
       <ListSection>
         <ListSubheader>Access</ListSubheader>
       </ListSection>
-      <DataFieldListItem title={'Current Access Level'} description={UserAccessLevel.getLabel(accessLevel)} />
+      <DataFieldListItem title={'Current Access Level'} description={UserAccessLevelHelpers.getLabel(accessLevel)} />
       <PaddedContentView>
         <AppMenu
           visible={visible}
@@ -166,7 +171,7 @@ export const ModerationUserAccessSectionView = ({
             <Menu.Item
               key={level}
               dense={false}
-              title={UserAccessLevel.getLabel(level)}
+              title={UserAccessLevelHelpers.getLabel(level)}
               disabled={level === accessLevel}
               onPress={() => onSetAccessLevel(level)}
             />

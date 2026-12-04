@@ -2,6 +2,7 @@ import React from 'react';
 
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {ShipCode} from '#src/Enums/ShipCode';
+import {ShipCodeHelpers} from '#src/Helpers/Enums/ShipCodeHelpers';
 
 interface ShipCodePickerFieldProps {
   name: string;
@@ -11,7 +12,7 @@ interface ShipCodePickerFieldProps {
   disabled?: boolean;
 }
 
-const getTitle = (choice: ShipCode | undefined) => ShipCode.getLabel(choice);
+const getTitle = (choice: ShipCode | undefined) => ShipCodeHelpers.getLabel(choice);
 
 export const ShipCodePickerField = ({name, testID, label, value, disabled}: ShipCodePickerFieldProps) => {
   return (
@@ -20,7 +21,7 @@ export const ShipCodePickerField = ({name, testID, label, value, disabled}: Ship
       testID={testID}
       label={label}
       value={value}
-      choices={ShipCode.all}
+      choices={ShipCodeHelpers.all}
       getTitle={getTitle}
       disabled={disabled}
     />

@@ -11,11 +11,11 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNoteCreateMutation, useUserNoteDeleteMutation} from '#src/Queries/Users/UserNoteMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {UserHeader} from '#src/Structs/ControllerStructs';
 import {UserNoteFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.userPrivateNoteScreen>;
@@ -47,7 +47,7 @@ const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
       },
       {
         onSuccess: () => {
-          const invalidations = UserHeader.getCacheKeys(route.params.user.header).map(key => {
+          const invalidations = UserHeaderHelpers.getCacheKeys(route.params.user.header).map(key => {
             return queryClient.invalidateQueries({queryKey: key});
           });
           void Promise.all(invalidations);
@@ -64,7 +64,7 @@ const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
       },
       {
         onSuccess: async () => {
-          const invalidations = UserHeader.getCacheKeys(route.params.user.header).map(key => {
+          const invalidations = UserHeaderHelpers.getCacheKeys(route.params.user.header).map(key => {
             return queryClient.invalidateQueries({queryKey: key});
           });
           await Promise.all(invalidations);

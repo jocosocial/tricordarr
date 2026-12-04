@@ -1,4 +1,3 @@
-import {QueryKey} from '@tanstack/react-query';
 import {HttpStatusCode} from 'axios';
 
 import {SwiftarrClientApp, SwiftarrFeature} from '#src/Enums/AppFeatures';
@@ -42,25 +41,6 @@ export interface UserHeader {
   userImage?: string;
   /// An optional preferred form of address.
   preferredPronoun?: string;
-}
-
-export namespace UserHeader {
-  export const getCacheKeys = (header?: UserHeader): QueryKey[] => {
-    let cacheKeys: QueryKey[] = [['/user/profile']];
-    if (header) {
-      cacheKeys.push([`/users/${header.userID}/profile`]);
-      cacheKeys.push([`/users/find/${header.username}`]);
-    }
-    return cacheKeys;
-  };
-
-  export const getRelationKeys = (header?: UserHeader): QueryKey[] => {
-    const keys = [['/users/favorites'], ['/users/blocks'], ['/users/mutes']];
-    if (header) {
-      return getCacheKeys(header).concat(keys);
-    }
-    return keys;
-  };
 }
 
 export interface ProfilePublicData {
@@ -222,12 +202,6 @@ export interface UserNotificationData {
   /// Will be nil for accounts that aren't on the Community Support team or TwitarrTeam and above.
   communitySupportData?: CommunitySupportNotificationData;
   /// Notification counts that are only relevant for Moderators (and TwitarrTeam).
-}
-
-export namespace UserNotificationData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/notification/global']];
-  };
 }
 
 export interface Paginator {
@@ -412,12 +386,6 @@ export interface AnnouncementData {
   isDeleted: boolean;
 }
 
-export namespace AnnouncementData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/notification/announcements']];
-  };
-}
-
 export interface DailyThemeData {
   /// The theme's ID Probably only useful for admins in order to edit or delete themes.
   themeID: string;
@@ -429,12 +397,6 @@ export interface DailyThemeData {
   image?: string;
   /// Day of cruise, counted from `Settings.shared.cruiseStartDate`. 0 is embarkation day. Values could be negative (e.g. Day -1 is "Anticipation Day")
   cruiseDay: number;
-}
-
-export namespace DailyThemeData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/notification/dailythemes']];
-  };
 }
 
 export interface UserPasswordData {
@@ -572,19 +534,6 @@ export interface EventFeedbackData {
   issuesString: string;
 }
 
-export namespace EventFeedbackData {
-  export const getCacheKeys = (eventUID?: string, eventID?: string): QueryKey[] => {
-    const keys: QueryKey[] = [['/feedback/eventlist']];
-    if (eventUID) {
-      keys.push([`/feedback/uid/${encodeURIComponent(eventUID)}`]);
-    }
-    if (eventID) {
-      keys.push([`/feedback/id/${eventID}`]);
-    }
-    return keys;
-  };
-}
-
 /**
  * Event lists for the host feedback picker.
  * Returned by `GET /api/v3/feedback/eventlist`.
@@ -598,12 +547,6 @@ export interface EventFeedbackSelectionData {
   matchingRoom: EventData[];
   /// All events eligible for feedback (shadow/workshop that have started).
   events: EventData[];
-}
-
-export namespace EventFeedbackSelectionData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/feedback/eventlist']];
-  };
 }
 
 /**
@@ -650,16 +593,6 @@ export interface EventFeedbackReport {
   adminFields?: AdminFields;
 }
 
-export namespace EventFeedbackReport {
-  export const getCacheKeys = (feedbackID?: string): QueryKey[] => {
-    const keys: QueryKey[] = [['/admin/feedback/reports']];
-    if (feedbackID) {
-      keys.push([`/admin/feedback/report/${feedbackID}`]);
-    }
-    return keys;
-  };
-}
-
 /**
  * Statistics on shadow events and feedback reports.
  * Returned by `GET /api/v3/admin/feedback/stats`.
@@ -673,12 +606,6 @@ export interface EventFeedbackStats {
   totalFeedbackReports: number;
   /// How many shadow events have at least one report.
   uniqueEventsWithFeedback: number;
-}
-
-export namespace EventFeedbackStats {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/admin/feedback/stats']];
-  };
 }
 
 export interface UserProfileUploadData {
@@ -742,16 +669,6 @@ export interface KaraokePerformedSongsResult {
   paginator: Paginator;
 }
 
-export namespace KaraokeSongData {
-  export const getCacheKeys = (songID?: string): QueryKey[] => {
-    const keys: QueryKey[] = [['/karaoke'], ['/karaoke/latest']];
-    if (songID) {
-      keys.push([`/karaoke/${songID}`]);
-    }
-    return keys;
-  };
-}
-
 export interface NoteCreateData {
   /// The text of the note.
   note: string;
@@ -781,15 +698,6 @@ export interface RegistrationCodeUserData {
   hasUsedRegCodeForPasswordRecovery: boolean;
   /// Account creation time of the primary user. Nil if the code has not been used to create an account.
   accountCreatedAt?: string;
-}
-
-export namespace RegistrationCodeUserData {
-  export const getCacheKeys = (userID?: string): QueryKey[] => {
-    if (userID) {
-      return [[`/admin/regcodes/findbyuser/${userID}`]];
-    }
-    return [['/admin/regcodes/findbyuser']];
-  };
 }
 
 export interface ImageUploadData {
@@ -1184,12 +1092,6 @@ export interface TimeZoneChangeData {
   currentOffsetSeconds: number;
 }
 
-export namespace TimeZoneChangeData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/admin/timezonechanges']];
-  };
-}
-
 /// Parameters for the game recommender engine. Pass these values in, get back a `BoardgameResponseData` with a
 /// list of games filtered to match the criteria, and sorted based on how well they match the criteria. The sort takes into account each games'
 /// overall rating from BGG, the recommended number of players (not just min and max allowed players), the average playtime,
@@ -1291,29 +1193,12 @@ export interface BoardgameData {
   isFavorite: boolean;
 }
 
-export namespace BoardgameData {
-  export const getCacheKeys = (boardgameID?: string): QueryKey[] => {
-    let queryKeys: QueryKey[] = [['/boardgames']];
-    if (boardgameID) {
-      queryKeys.push([`/boardgames/${boardgameID}`]);
-      queryKeys.push([`/boardgames/expansions/${boardgameID}`]);
-    }
-    return queryKeys;
-  };
-}
-
 /// Used to return a list of hunts.
 /// We probably don't have enough of them to require a paginator for now.
 /// Returned by:
 /// * `GET /api/v3/hunts`
 export interface HuntListData {
   hunts: HuntListItemData[];
-}
-
-export namespace HuntListData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/hunts']];
-  };
 }
 
 export interface HuntListItemData {
@@ -1336,17 +1221,6 @@ export interface HuntData {
   puzzles: HuntPuzzleData[];
   /// If any puzzles are locked, the time of the next one to unlock.
   nextUnlockTime?: string;
-}
-
-export namespace HuntData {
-  export const getCacheKeys = (huntID?: string): QueryKey[] => {
-    const keys = HuntListData.getCacheKeys();
-    if (huntID) {
-      keys.push([`/hunts/${huntID}`]);
-      keys.push([`/hunts/${huntID}/admin`]);
-    }
-    return keys;
-  };
 }
 
 export interface HuntPuzzleData {
@@ -1497,13 +1371,6 @@ export interface ReportModerationData {
   updateTime: string;
 }
 
-export namespace ReportModerationData {
-  export const getCacheKeys = (): QueryKey[] => {
-    const keys: QueryKey[] = [['/mod/reports']];
-    return keys.concat(UserNotificationData.getCacheKeys());
-  };
-}
-
 /**
  * Previous edit of a twarrt or forum post. The saved edit is the state BEFORE the editor changed it.
  */
@@ -1583,21 +1450,6 @@ export interface ForumPostModerationData {
   reports: ReportModerationData[];
 }
 
-export namespace ForumPostModerationData {
-  export const getCacheKeys = (postID?: string, forumID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys();
-    if (postID) {
-      keys.push([`/mod/forumpost/${postID}`]);
-      keys.push([`/forum/post/${postID}`]);
-      keys.push([`/forum/post/${postID}/forum`]);
-    }
-    if (forumID) {
-      keys.push([`/forum/${forumID}`]);
-    }
-    return keys;
-  };
-}
-
 /**
  * Data a moderator needs to review a forum thread.
  * Returned by `GET /api/v3/mod/forum/:id`
@@ -1614,25 +1466,6 @@ export interface ForumModerationData {
   reports: ReportModerationData[];
 }
 
-export namespace ForumModerationData {
-  /**
-   * Query keys to invalidate after a forum-thread moderation mutation.
-   * Includes the category index and, when `categoryID` is set, the
-   * per-category thread list used by ForumCategoryScreen.
-   */
-  export const getCacheKeys = (forumID?: string, categoryID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys().concat([['/forum/categories']]);
-    if (forumID) {
-      keys.push([`/mod/forum/${forumID}`]);
-      keys.push([`/forum/${forumID}`]);
-    }
-    if (categoryID) {
-      keys.push([`/forum/categories/${categoryID}`]);
-    }
-    return keys;
-  };
-}
-
 /**
  * Data a moderator needs to review a fez (LFG or seamail).
  * Returned by `GET /api/v3/mod/fez/:id`
@@ -1644,27 +1477,6 @@ export interface FezModerationData {
   moderationStatus: ContentModerationStatus;
   edits: FezEditLogData[];
   reports: ReportModerationData[];
-}
-
-export namespace FezModerationData {
-  /**
-   * Query keys to invalidate after a fez moderation mutation.
-   * Includes the four fez list endpoints used by LFG, seamail, and
-   * private-event screens, matching `useFezCacheReducer` prefixes.
-   */
-  export const getCacheKeys = (fezID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys().concat([
-      ['/fez/joined'],
-      ['/fez/owner'],
-      ['/fez/open'],
-      ['/fez/former'],
-    ]);
-    if (fezID) {
-      keys.push([`/mod/fez/${fezID}`]);
-      keys.push([`/fez/${fezID}`]);
-    }
-    return keys;
-  };
 }
 
 /**
@@ -1680,19 +1492,6 @@ export interface FezPostModerationData {
   reports: ReportModerationData[];
 }
 
-export namespace FezPostModerationData {
-  export const getCacheKeys = (postID?: string, fezID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys();
-    if (postID) {
-      keys.push([`/mod/fezpost/${postID}`]);
-    }
-    if (fezID) {
-      keys.push([`/fez/${fezID}`]);
-    }
-    return keys;
-  };
-}
-
 /**
  * Data a moderator needs to review a user profile.
  * Returned by `GET /api/v3/mod/profile/:id`
@@ -1702,17 +1501,6 @@ export interface ProfileModerationData {
   moderationStatus: ContentModerationStatus;
   edits: ProfileEditLogData[];
   reports: ReportModerationData[];
-}
-
-export namespace ProfileModerationData {
-  export const getCacheKeys = (userID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys();
-    if (userID) {
-      keys.push([`/mod/profile/${userID}`]);
-      keys.push([`/users/${userID}/profile`]);
-    }
-    return keys.concat(UserHeader.getCacheKeys());
-  };
 }
 
 /**
@@ -1727,19 +1515,6 @@ export interface UserModerationData {
   reports: ReportModerationData[];
 }
 
-export namespace UserModerationData {
-  export const getCacheKeys = (userID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys();
-    if (userID) {
-      keys.push(getDetailCacheKey(userID));
-    }
-    return keys.concat(UserHeader.getCacheKeys());
-  };
-
-  /** Cache key of one user's `GET /mod/user/:id`. */
-  export const getDetailCacheKey = (userID: string): QueryKey => [`/mod/user/${userID}`];
-}
-
 /**
  * Data a moderator needs to review a photostream photo.
  * Returned by `GET /api/v3/mod/photostream/:id`
@@ -1749,21 +1524,6 @@ export interface PhotostreamModerationData {
   isDeleted: boolean;
   moderationStatus: ContentModerationStatus;
   reports: ReportModerationData[];
-}
-
-export namespace PhotostreamModerationData {
-  /**
-   * The `/photostream` list caches are deliberately absent: they are patched in place by
-   * `usePhotostreamCacheReducer` rather than invalidated (#622). Only the moderation-side
-   * caches belong here.
-   */
-  export const getCacheKeys = (photoID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys();
-    if (photoID) {
-      keys.push([`/mod/photostream/${photoID}`]);
-    }
-    return keys;
-  };
 }
 
 /**
@@ -1821,17 +1581,6 @@ export interface PersonalEventModerationData {
   reports: ReportModerationData[];
 }
 
-export namespace PersonalEventModerationData {
-  export const getCacheKeys = (eventID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys();
-    if (eventID) {
-      keys.push([`/mod/privateevent/${eventID}`]);
-      keys.push([`/fez/${eventID}`]);
-    }
-    return keys;
-  };
-}
-
 /**
  * A Micro Karaoke clip as returned to moderators.
  * Returned by `GET /api/v3/mod/microkaraoke/snippets/:song_id`
@@ -1842,17 +1591,6 @@ export interface MicroKaraokeSnippetModeration {
   snippetIndex: number;
   user: UserHeader;
   videoURL?: string;
-}
-
-export namespace MicroKaraokeCompletedSong {
-  export const getModerationCacheKeys = (songID?: number): QueryKey[] => {
-    const keys: QueryKey[] = [['/mod/microkaraoke/songlist']];
-    if (songID !== undefined) {
-      keys.push([`/mod/microkaraoke/song/${songID}`]);
-      keys.push([`/mod/microkaraoke/snippets/${songID}`]);
-    }
-    return keys.concat(ReportModerationData.getCacheKeys());
-  };
 }
 
 /**
@@ -1876,12 +1614,6 @@ export interface ModeratorActionLogData {
 export interface ModeratorActionLogResponseData {
   actions: ModeratorActionLogData[];
   paginator: Paginator;
-}
-
-export namespace ModeratorActionLogResponseData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/mod/moderationlog']];
-  };
 }
 
 /**

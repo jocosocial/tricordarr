@@ -8,6 +8,7 @@ import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {openFezParentScreen} from '#src/Libraries/Navigation';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -35,7 +36,7 @@ export const FezChatListItemSwipeable = (props: FezChatListItemSwipeableProps) =
   const commonNavigation = useCommonStack();
   const {fez} = props;
   const {fezID, members} = fez;
-  const isLfg = FezType.isLFGType(fez.fezType);
+  const isLfg = FezTypeHelpers.isLFGType(fez.fezType);
   const isPrivateEvent = fez.fezType === FezType.privateEvent;
   const showParentScreen = isLfg || isPrivateEvent;
 

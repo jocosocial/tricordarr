@@ -1,7 +1,8 @@
 import {InfiniteData, useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
 
-import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
+import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {
   applyCreatedActions,
   applyCreatedReport,
@@ -41,16 +42,18 @@ export const useCommunitySupportCacheReducer = () => {
       if (delta === 0) {
         return;
       }
-      queryClient.setQueriesData<UserNotificationData>({queryKey: UserNotificationData.getCacheKeys()[0]}, oldData =>
-        oldData?.communitySupportData
-          ? {
-              ...oldData,
-              communitySupportData: {
-                ...oldData.communitySupportData,
-                openReportCount: Math.max(0, oldData.communitySupportData.openReportCount + delta),
-              },
-            }
-          : oldData,
+      queryClient.setQueriesData<UserNotificationData>(
+        {queryKey: UserNotificationDataHelpers.getCacheKeys()[0]},
+        oldData =>
+          oldData?.communitySupportData
+            ? {
+                ...oldData,
+                communitySupportData: {
+                  ...oldData.communitySupportData,
+                  openReportCount: Math.max(0, oldData.communitySupportData.openReportCount + delta),
+                },
+              }
+            : oldData,
       );
     },
     [queryClient],
@@ -92,7 +95,7 @@ export const useCommunitySupportCacheReducer = () => {
         () => report,
       );
       addActionsToLog(report, new Set(report.actions.map(action => action.id)));
-      adjustOpenReportCount(CommunitySupportReportStatus.isOpen(report.status) ? 1 : 0);
+      adjustOpenReportCount(CommunitySupportReportStatusHelpers.isOpen(report.status) ? 1 : 0);
     },
     [queryClient, addActionsToLog, adjustOpenReportCount],
   );
@@ -120,8 +123,8 @@ export const useCommunitySupportCacheReducer = () => {
       if (previous) {
         const knownActionIDs = new Set(previous.actions.map(action => action.id));
         addActionsToLog(report, new Set(report.actions.filter(a => !knownActionIDs.has(a.id)).map(a => a.id)));
-        const wasOpen = CommunitySupportReportStatus.isOpen(previous.status);
-        const isOpen = CommunitySupportReportStatus.isOpen(report.status);
+        const wasOpen = CommunitySupportReportStatusHelpers.isOpen(previous.status);
+        const isOpen = CommunitySupportReportStatusHelpers.isOpen(report.status);
         adjustOpenReportCount(wasOpen === isOpen ? 0 : isOpen ? 1 : -1);
       }
     },

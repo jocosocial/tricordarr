@@ -5,6 +5,7 @@ import {
   CommunitySupportReportIntent,
   CommunitySupportReportStatus,
 } from '#src/Enums/CommunitySupport';
+import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {
   applyCreatedActions,
   applyCreatedReport,
@@ -26,7 +27,7 @@ const makeReport = (id: string, status = CommunitySupportReportStatus.new): Comm
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-01-01T00:00:00Z',
   status,
-  statusLabel: CommunitySupportReportStatus.getLabel(status),
+  statusLabel: CommunitySupportReportStatusHelpers.getLabel(status),
   title: `Report ${id}`,
   author,
   memberName: 'Member',
@@ -50,7 +51,7 @@ const makeRow = (id: string, status = CommunitySupportReportStatus.new) => ({
   id,
   createdAt: '2026-01-01T00:00:00Z',
   status,
-  statusLabel: CommunitySupportReportStatus.getLabel(status),
+  statusLabel: CommunitySupportReportStatusHelpers.getLabel(status),
   intent: CommunitySupportReportIntent.followUp,
   experienceLocation: 'Pool',
   title: `Report ${id}`,
@@ -77,7 +78,7 @@ describe('reportMatchesParams', () => {
   });
 
   it('matches only the filtered statuses', () => {
-    const open = {status: CommunitySupportReportStatus.openStatuses()};
+    const open = {status: CommunitySupportReportStatusHelpers.openStatuses()};
     expect(reportMatchesParams(open, CommunitySupportReportStatus.inProgress)).toBe(true);
     expect(reportMatchesParams(open, CommunitySupportReportStatus.resolved)).toBe(false);
   });
@@ -87,7 +88,7 @@ describe('applyCreatedReport', () => {
   it('prepends the report to a list whose filter includes its status and bumps the total', () => {
     const result = applyCreatedReport(
       makeData(['a']),
-      {status: CommunitySupportReportStatus.openStatuses()},
+      {status: CommunitySupportReportStatusHelpers.openStatuses()},
       makeReport('x'),
     );
     expect(ids(result)).toEqual(['x', 'a']);
@@ -115,7 +116,7 @@ describe('applyUpdatedReport', () => {
   it('replaces the row in place when it still belongs', () => {
     const result = applyUpdatedReport(
       makeData(['a', 'b']),
-      {status: CommunitySupportReportStatus.openStatuses()},
+      {status: CommunitySupportReportStatusHelpers.openStatuses()},
       makeReport('b', CommunitySupportReportStatus.inProgress),
     );
     expect(ids(result)).toEqual(['a', 'b']);
@@ -126,7 +127,7 @@ describe('applyUpdatedReport', () => {
   it('removes the row when its new status leaves the filter', () => {
     const result = applyUpdatedReport(
       makeData(['a', 'b']),
-      {status: CommunitySupportReportStatus.openStatuses()},
+      {status: CommunitySupportReportStatusHelpers.openStatuses()},
       makeReport('a', CommunitySupportReportStatus.resolved),
     );
     expect(ids(result)).toEqual(['b']);

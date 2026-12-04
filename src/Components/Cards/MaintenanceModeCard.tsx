@@ -6,7 +6,7 @@ import {AppImage} from '#src/Components/Images/AppImage';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
 
 // @ts-ignore
 import maintenance from '#assets/maintenance.jpg';
@@ -37,8 +37,8 @@ export const MaintenanceModeCard = () => {
       <Card.Title title={'Maintenance Mode'} titleStyle={styles.title} />
       <Card.Content style={styles.content}>
         <Text style={styles.text}>
-          The server is currently in maintenance mode. Only {UserAccessLevel.getLabel(minAccessLevel)} users and above
-          may use this section of Twitarr right now.
+          The server is currently in maintenance mode. Only {UserAccessLevelHelpers.getLabel(minAccessLevel)} users and
+          above may use this section of Twitarr right now.
         </Text>
       </Card.Content>
       <AppImage image={fromAsset(maintenance, 'maintenance.jpg')} mode={'cardcover'} />

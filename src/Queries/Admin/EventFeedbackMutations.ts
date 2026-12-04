@@ -1,6 +1,7 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {EventFeedbackReportHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {EventFeedbackReport} from '#src/Structs/ControllerStructs';
 
@@ -26,7 +27,7 @@ export const useEventFeedbackMarkMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: (_data, variables) => {
-      EventFeedbackReport.getCacheKeys(variables.feedbackID).forEach(key =>
+      EventFeedbackReportHelpers.getCacheKeys(variables.feedbackID).forEach(key =>
         queryClient.invalidateQueries({queryKey: key}),
       );
     },

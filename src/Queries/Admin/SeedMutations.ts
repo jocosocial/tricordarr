@@ -1,8 +1,8 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {BoardgameDataHelpers, KaraokeSongDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {BoardgameData, KaraokeSongData} from '#src/Structs/ControllerStructs';
 
 export const useReloadKaraokeMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
@@ -14,7 +14,7 @@ export const useReloadKaraokeMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      KaraokeSongData.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      KaraokeSongDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -29,7 +29,7 @@ export const useReloadBoardgamesMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      BoardgameData.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      BoardgameDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };

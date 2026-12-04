@@ -18,6 +18,7 @@ import {useBoardgameData} from '#src/Context/Contexts/BoardgameDataContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {BoardgameDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
@@ -26,7 +27,6 @@ import {useBoardgameQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {BoardgameData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<MainStackParamList, MainStackComponents.boardgameScreen>;
 
@@ -65,7 +65,7 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
         },
         {
           onSuccess: async () => {
-            const invalidations = BoardgameData.getCacheKeys(data.gameID).map(key => {
+            const invalidations = BoardgameDataHelpers.getCacheKeys(data.gameID).map(key => {
               return queryClient.invalidateQueries({queryKey: key});
             });
             await Promise.all(invalidations);

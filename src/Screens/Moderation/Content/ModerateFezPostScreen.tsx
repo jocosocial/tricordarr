@@ -16,7 +16,8 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/ModerationDeletedWarningView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {FezPostModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import {alertDeleteModeratedContent, alertViewPrivateSeamail} from '#src/Libraries/Alerts/ModerationAlerts';
@@ -30,7 +31,6 @@ import {
 import {useFezPostDeleteMutation} from '#src/Queries/Fez/FezPostMutations';
 import {useFezPostModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
-import {FezPostModerationData} from '#src/Structs/ControllerStructs';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateFezPostScreen>;
 
@@ -41,7 +41,7 @@ const ModerateFezPostScreenInner = ({route}: Props) => {
   const {commonStyles} = useStyles();
   const {data, refetch, isLoading} = useFezPostModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(FezPostModerationData.getCacheKeys(id));
+  const actions = useModerationContentActions(FezPostModerationDataHelpers.getCacheKeys(id));
   const deleteMutation = useFezPostDeleteMutation();
   const fezShare = data ? getFezPublicShare(data.fezType, data.fezID) : undefined;
   const getNavButtons = useModerationHeaderButtons({
@@ -92,11 +92,11 @@ const ModerateFezPostScreenInner = ({route}: Props) => {
 
   const onViewInContext = () => {
     const openChat = () => {
-      navigation.push(FezType.getChatScreen(data.fezType), {
+      navigation.push(FezTypeHelpers.getChatScreen(data.fezType), {
         fezID: data.fezID,
       });
     };
-    if (FezType.isSeamailType(data.fezType)) {
+    if (FezTypeHelpers.isSeamailType(data.fezType)) {
       alertViewPrivateSeamail(openChat);
       return;
     }

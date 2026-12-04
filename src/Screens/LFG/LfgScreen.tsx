@@ -14,6 +14,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {SocketNotificationDataHelpers} from '#src/Helpers/Structs/SocketStructsHelpers';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {openFezChatScreen} from '#src/Libraries/Navigation';
@@ -122,7 +123,7 @@ const LfgScreenInner = ({navigation, route}: Props) => {
       if (!socketMessage) {
         return;
       }
-      if (SocketNotificationData.getType(socketMessage) === NotificationTypeData.fezUnreadMsg) {
+      if (SocketNotificationDataHelpers.getType(socketMessage) === NotificationTypeData.fezUnreadMsg) {
         if (lfg && lfg.members && lfg.fezID === socketMessage.contentID) {
           setLfg({
             ...lfg,

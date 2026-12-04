@@ -11,9 +11,10 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useEventFavoriteMutation} from '#src/Queries/Events/EventFavoriteMutations';
-import {EventData, UserNotificationData} from '#src/Structs/ControllerStructs';
+import {EventData} from '#src/Structs/ControllerStructs';
 import {ScheduleCardMarkerType} from '#src/Types';
 
 interface EventCardProps {
@@ -185,7 +186,7 @@ export const EventCard = ({
       },
       {
         onSuccess: async () => {
-          const invalidations = UserNotificationData.getCacheKeys().map(key =>
+          const invalidations = UserNotificationDataHelpers.getCacheKeys().map(key =>
             queryClient.invalidateQueries({queryKey: key}),
           );
           await Promise.all(invalidations);

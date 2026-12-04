@@ -9,9 +9,9 @@ import {QuartermasterListItemSwipeable} from '#src/Components/Swipeables/Quarter
 import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {AppIcons} from '#src/Enums/Icons';
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
 import {useQuartermasterViewer} from '#src/Hooks/Quartermaster/useQuartermasterViewer';
 import {
   canInteractWithQuartermasterItem,
@@ -112,7 +112,7 @@ const QuartermasterListItemInternal = ({item}: QuartermasterListItemProps) => {
       // Quarantined rows say so in their title; only the other restricted state (locked) needs a chip.
       restricted && !quarantined ? (
         <View style={styles.right}>
-          <Chip compact={true}>{ContentModerationStatus.getLabel(item.moderationStatus)}</Chip>
+          <Chip compact={true}>{ContentModerationStatusHelpers.getLabel(item.moderationStatus)}</Chip>
         </View>
       ) : null,
     [restricted, quarantined, item.moderationStatus, styles.right],

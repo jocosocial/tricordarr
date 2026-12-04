@@ -2,6 +2,7 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {ReportData, UserHeader} from '#src/Structs/ControllerStructs';
@@ -41,7 +42,7 @@ export const useSetModerationStateMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
 
   const queryHandler = async ({path, contentID, state}: SetModerationStateProps) => {
-    const apiState = ContentModerationStatus.getApiParameter(state);
+    const apiState = ContentModerationStatusHelpers.getApiParameter(state);
     return await apiPost(`/mod/${path}/${contentID}/setstate/${apiState}`);
   };
 

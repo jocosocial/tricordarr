@@ -16,6 +16,7 @@ import {ModerationContentVisibilitySectionView} from '#src/Components/Views/Mode
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/ModerationDeletedWarningView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {PhotostreamModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import {usePhotostreamCacheReducer} from '#src/Hooks/Photostream/usePhotostreamCacheReducer';
@@ -29,7 +30,6 @@ import {
 import {usePhotostreamModerationDeleteMutation} from '#src/Queries/Moderation/ModerationMutations';
 import {usePhotostreamModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
-import {PhotostreamModerationData} from '#src/Structs/ControllerStructs';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderatePhotostreamScreen>;
 
@@ -39,7 +39,7 @@ const ModeratePhotostreamScreenInner = ({route}: Props) => {
   const {setSnackbarPayload} = useSnackbar();
   const {data, refetch, isLoading} = usePhotostreamModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(PhotostreamModerationData.getCacheKeys(id));
+  const actions = useModerationContentActions(PhotostreamModerationDataHelpers.getCacheKeys(id));
   const deleteMutation = usePhotostreamModerationDeleteMutation();
   const {removeImage} = usePhotostreamCacheReducer();
   const getNavButtons = useModerationHeaderButtons({

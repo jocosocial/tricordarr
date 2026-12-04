@@ -1,9 +1,10 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {SettingsAdminDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
+import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {SettingsAdminData, SettingsUpdateData} from '#src/Structs/AdminControllerStructs';
-import {UserNotificationData} from '#src/Structs/ControllerStructs';
+import {SettingsUpdateData} from '#src/Structs/AdminControllerStructs';
 
 export const useAdminSettingsUpdateMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
@@ -15,8 +16,8 @@ export const useAdminSettingsUpdateMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      SettingsAdminData.getCacheKeys()
-        .concat(UserNotificationData.getCacheKeys())
+      SettingsAdminDataHelpers.getCacheKeys()
+        .concat(UserNotificationDataHelpers.getCacheKeys())
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });

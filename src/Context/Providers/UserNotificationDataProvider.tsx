@@ -4,7 +4,7 @@ import {
   UserNotificationDataContext,
   UserNotificationDataContextType,
 } from '#src/Context/Contexts/UserNotificationDataContext';
-import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {FezData, UserNotificationData} from '#src/Structs/ControllerStructs';
 
 /**
@@ -74,13 +74,13 @@ export const isAddedTo = (data: UserNotificationData | undefined, fez: FezData):
   if (!data) {
     return false;
   }
-  if (FezType.isSeamailType(fez.fezType)) {
+  if (FezTypeHelpers.isSeamailType(fez.fezType)) {
     return data.addedToSeamailIDs.includes(fez.fezID);
   }
-  if (FezType.isLFGType(fez.fezType)) {
+  if (FezTypeHelpers.isLFGType(fez.fezType)) {
     return data.addedToLFGIDs.includes(fez.fezID);
   }
-  if (FezType.isPrivateEventType(fez.fezType)) {
+  if (FezTypeHelpers.isPrivateEventType(fez.fezType)) {
     return data.addedToPrivateEventIDs.includes(fez.fezID);
   }
   return false;

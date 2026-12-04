@@ -13,10 +13,11 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {DinnerTeam} from '#src/Enums/DinnerTeam';
 import {AppIcons} from '#src/Enums/Icons';
+import {ProfileModerationDataHelpers, UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserProfileMutation} from '#src/Queries/User/UserProfileMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import {ProfileModerationData, UserHeader, UserProfileUploadData} from '#src/Structs/ControllerStructs';
+import {UserProfileUploadData} from '#src/Structs/ControllerStructs';
 import {UserProfileFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.userProfileEditScreen>;
@@ -90,8 +91,8 @@ const UserProfileEditScreenInner = ({route, navigation}: Props) => {
       {
         onSettled: () => helpers.setSubmitting(false),
         onSuccess: async () => {
-          const keys = UserHeader.getCacheKeys(route.params.user.header).concat(
-            ProfileModerationData.getCacheKeys(route.params.user.header.userID),
+          const keys = UserHeaderHelpers.getCacheKeys(route.params.user.header).concat(
+            ProfileModerationDataHelpers.getCacheKeys(route.params.user.header.userID),
           );
           const invalidations = keys.map(key => {
             return queryClient.invalidateQueries({queryKey: key});

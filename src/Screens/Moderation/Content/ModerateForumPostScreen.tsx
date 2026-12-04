@@ -20,6 +20,7 @@ import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/Moder
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {ForumPostModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
@@ -34,7 +35,7 @@ import {
 import {useForumPostDeleteMutation} from '#src/Queries/Forum/ForumPostMutations';
 import {useForumPostModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
-import {ForumPostModerationData, PostEditLogData} from '#src/Structs/ControllerStructs';
+import {PostEditLogData} from '#src/Structs/ControllerStructs';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateForumPostScreen>;
 
@@ -45,7 +46,7 @@ const ModerateForumPostScreenInner = ({route}: Props) => {
   const {commonStyles} = useStyles();
   const {data, refetch, isLoading} = useForumPostModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(ForumPostModerationData.getCacheKeys(id));
+  const actions = useModerationContentActions(ForumPostModerationDataHelpers.getCacheKeys(id));
   const deleteMutation = useForumPostDeleteMutation();
   const {deletePost} = useForumCacheReducer();
   const getNavButtons = useModerationHeaderButtons({

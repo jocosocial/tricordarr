@@ -7,18 +7,3 @@ export enum DinnerTeam {
   gold = 'gold',
   sro = 'sro',
 }
-
-export namespace DinnerTeam {
-  export const getLabel = (team?: DinnerTeam) => {
-    switch (team) {
-      case DinnerTeam.red:
-        return 'Red Team';
-      case DinnerTeam.gold:
-        return 'Gold Team';
-      case DinnerTeam.sro:
-        return 'Club SRO';
-      default:
-        return 'None';
-    }
-  };
-}

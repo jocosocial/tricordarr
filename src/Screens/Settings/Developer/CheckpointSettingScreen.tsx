@@ -4,7 +4,7 @@ import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {CheckpointPreview} from '#src/Enums/CheckpointPreview';
+import {CheckpointPreviewHelpers} from '#src/Helpers/Enums/CheckpointPreviewHelpers';
 import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 
 /**
@@ -17,11 +17,11 @@ export const CheckpointSettingScreen = () => {
     <AppView>
       <ScrollingContentView isStack={true}>
         <ListSection>
-          {CheckpointPreview.getAll().map(preview => (
+          {CheckpointPreviewHelpers.getAll().map(preview => (
             <NavigationListItem
               key={preview}
-              title={CheckpointPreview.getTitle(preview)}
-              description={CheckpointPreview.getDescription(preview)}
+              title={CheckpointPreviewHelpers.getTitle(preview)}
+              description={CheckpointPreviewHelpers.getDescription(preview)}
               navComponent={SettingsStackScreenComponents.checkpointPreviewSettingScreen}
               params={{preview: preview}}
             />

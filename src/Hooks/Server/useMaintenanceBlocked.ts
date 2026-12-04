@@ -1,6 +1,7 @@
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
 
 /**
  * Endpoints the server keeps answering while in maintenance mode. They are how the app learns
@@ -18,7 +19,9 @@ export const useMaintenanceBlocked = () => {
   const userAccessLevel = currentAccount?.accessLevel;
   return (
     isAccessRestricted &&
-    (isLoggedIn ? !UserAccessLevel.hasAccess(userAccessLevel ?? UserAccessLevel.unverified, minAccessLevel) : true)
+    (isLoggedIn
+      ? !UserAccessLevelHelpers.hasAccess(userAccessLevel ?? UserAccessLevel.unverified, minAccessLevel)
+      : true)
   );
 };
 

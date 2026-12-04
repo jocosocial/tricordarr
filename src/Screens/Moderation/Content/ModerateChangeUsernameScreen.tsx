@@ -6,6 +6,12 @@ import {Text} from 'react-native-paper';
 
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {
+  ModeratorActionLogResponseDataHelpers,
+  ProfileModerationDataHelpers,
+  UserHeaderHelpers,
+  UserModerationDataHelpers,
+} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {
   CommonStackComponents,
@@ -15,12 +21,6 @@ import {
 import {useUserUsernameMutation} from '#src/Queries/User/UserMutations';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import {ChangeUsernameScreenBase} from '#src/Screens/Settings/Account/ChangeUsernameScreenBase';
-import {
-  ModeratorActionLogResponseData,
-  ProfileModerationData,
-  UserHeader,
-  UserModerationData,
-} from '#src/Structs/ControllerStructs';
 import {ChangeUsernameFormValues} from '#src/Types/FormValues';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateChangeUsernameScreen>;
@@ -48,10 +48,10 @@ const ModerateChangeUsernameScreenInner = ({route}: Props) => {
         onSuccess: async () => {
           await invalidateQueryKeys(
             queryClient,
-            ProfileModerationData.getCacheKeys(userID)
-              .concat(UserModerationData.getCacheKeys(userID))
-              .concat(UserHeader.getCacheKeys({userID, username}))
-              .concat(ModeratorActionLogResponseData.getCacheKeys()),
+            ProfileModerationDataHelpers.getCacheKeys(userID)
+              .concat(UserModerationDataHelpers.getCacheKeys(userID))
+              .concat(UserHeaderHelpers.getCacheKeys({userID, username}))
+              .concat(ModeratorActionLogResponseDataHelpers.getCacheKeys()),
           );
           setSnackbarPayload({message: 'Successfully changed username!'});
           navigation.goBack();

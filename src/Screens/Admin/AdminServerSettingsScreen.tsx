@@ -21,6 +21,8 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {EventNotificationSetting} from '#src/Enums/EventNotificationSetting';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {EventNotificationSettingHelpers} from '#src/Helpers/Enums/EventNotificationSettingHelpers';
+import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {IntegerValidation} from '#src/Libraries/ValidationSchema';
@@ -194,7 +196,7 @@ const AdminServerSettingsScreenInner = () => {
                 label={'Minimum Access Level'}
                 value={values.minUserAccessLevel}
                 choices={MIN_ACCESS_CHOICES}
-                getTitle={value => UserAccessLevel.getLabel(value as UserAccessLevel)}
+                getTitle={value => UserAccessLevelHelpers.getLabel(value as UserAccessLevel)}
                 disabled={!canEditSettings}
               />
               <BooleanField
@@ -310,8 +312,8 @@ const AdminServerSettingsScreenInner = () => {
                 testID={'eventNotify-picker'}
                 label={'Upcoming Event Notifications'}
                 value={values.upcomingEventNotificationSetting}
-                choices={EventNotificationSetting.all}
-                getTitle={value => EventNotificationSetting.getLabel(value as EventNotificationSetting)}
+                choices={EventNotificationSettingHelpers.all}
+                getTitle={value => EventNotificationSettingHelpers.getLabel(value as EventNotificationSetting)}
                 disabled={!canEditSettings}
               />
               <PickerField
@@ -319,8 +321,8 @@ const AdminServerSettingsScreenInner = () => {
                 testID={'lfgNotify-picker'}
                 label={'Upcoming LFG Notifications'}
                 value={values.upcomingLFGNotificationSetting}
-                choices={EventNotificationSetting.all}
-                getTitle={value => EventNotificationSetting.getLabel(value as EventNotificationSetting)}
+                choices={EventNotificationSettingHelpers.all}
+                getTitle={value => EventNotificationSettingHelpers.getLabel(value as EventNotificationSetting)}
                 disabled={!canEditSettings}
               />
               {canEditSettings && (

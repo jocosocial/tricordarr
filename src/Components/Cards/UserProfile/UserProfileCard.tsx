@@ -4,7 +4,7 @@ import {Card} from 'react-native-paper';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {DinnerTeam} from '#src/Enums/DinnerTeam';
+import {DinnerTeamHelpers} from '#src/Helpers/Enums/DinnerTeamHelpers';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {parseRoomNumber} from '#src/Libraries/ShipIndex';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -37,7 +37,7 @@ export const UserProfileCard = ({user}: UserProfileCardProps) => {
             <DataFieldListItem title={'Pronouns'} description={user.header.preferredPronoun} />
           )}
           {user.dinnerTeam && (
-            <DataFieldListItem title={'Dinner Team'} description={DinnerTeam.getLabel(user.dinnerTeam)} />
+            <DataFieldListItem title={'Dinner Team'} description={DinnerTeamHelpers.getLabel(user.dinnerTeam)} />
           )}
           {user.email && (
             <DataFieldListItem

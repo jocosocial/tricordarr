@@ -11,6 +11,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
+import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {alertBlock, alertMute} from '#src/Libraries/Alerts/UserAlerts';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
@@ -18,7 +19,7 @@ import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserMuteMutation} from '#src/Queries/Users/UserMuteMutations';
-import {ProfilePublicData, UserHeader} from '#src/Structs/ControllerStructs';
+import {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserProfileActionsMenuProps {
   profile: ProfilePublicData;
@@ -63,7 +64,7 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
   };
 
   const invalidateRelations = () => {
-    const invalidations = UserHeader.getRelationKeys().map(key => {
+    const invalidations = UserHeaderHelpers.getRelationKeys().map(key => {
       return queryClient.invalidateQueries({queryKey: key});
     });
     void Promise.all(invalidations);

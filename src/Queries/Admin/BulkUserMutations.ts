@@ -1,6 +1,7 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {BulkUserUpdateVerificationDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {BulkUserUpdateVerificationData} from '#src/Structs/AdminControllerStructs';
 
@@ -38,7 +39,9 @@ export const useBulkUserUploadMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      BulkUserUpdateVerificationData.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      BulkUserUpdateVerificationDataHelpers.getCacheKeys().forEach(key =>
+        queryClient.invalidateQueries({queryKey: key}),
+      );
     },
   });
 };
@@ -54,7 +57,9 @@ export const useBulkUserApplyMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      BulkUserUpdateVerificationData.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      BulkUserUpdateVerificationDataHelpers.getCacheKeys().forEach(key =>
+        queryClient.invalidateQueries({queryKey: key}),
+      );
     },
   });
 };

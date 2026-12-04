@@ -4,7 +4,7 @@ import {RefreshControlProps} from 'react-native';
 
 import {FezCard} from '#src/Components/Cards/Schedule/FezCard';
 import {ScheduleFlatListBase} from '#src/Components/Lists/Schedule/ScheduleFlatListBase';
-import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useLFGStackNavigation} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {FezData} from '#src/Structs/ControllerStructs';
@@ -56,9 +56,9 @@ export const LFGFlatList = ({
           fez={item}
           showDay={showDayInCard}
           onPress={() => {
-            if (FezType.isLFGType(item.fezType)) {
+            if (FezTypeHelpers.isLFGType(item.fezType)) {
               navigation.push(CommonStackComponents.lfgScreen, {fezID: item.fezID});
-            } else if (FezType.isPrivateEventType(item.fezType)) {
+            } else if (FezTypeHelpers.isPrivateEventType(item.fezType)) {
               navigation.push(CommonStackComponents.personalEventScreen, {eventID: item.fezID});
             }
           }}

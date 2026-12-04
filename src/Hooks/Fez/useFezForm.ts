@@ -4,6 +4,7 @@ import {useCallback} from 'react';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {FezType} from '#src/Enums/FezType';
 import {FezVisibility} from '#src/Enums/FezVisibility';
+import {FezVisibilityHelpers} from '#src/Helpers/Enums/FezVisibilityHelpers';
 import {getApparentCruiseDate} from '#src/Libraries/DateTime';
 import {FezData, UserHeader} from '#src/Structs/ControllerStructs';
 import {FezFormValues} from '#src/Types/FormValues';
@@ -63,7 +64,7 @@ export const useFezForm = (): UseFezFormReturn => {
         minCapacity = 0,
         maxCapacity = 0,
         initialUsers = [],
-        visibility = FezVisibility.getDefault(fezType),
+        visibility = FezVisibilityHelpers.getDefault(fezType),
       } = params;
       const effectiveCruiseDay = cruiseDay !== undefined ? cruiseDay : adjustedCruiseDayToday;
       return {

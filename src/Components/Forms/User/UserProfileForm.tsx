@@ -10,6 +10,7 @@ import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {DinnerTeam} from '#src/Enums/DinnerTeam';
+import {DinnerTeamHelpers} from '#src/Helpers/Enums/DinnerTeamHelpers';
 import {EmailValidation, RoomNumberValidation} from '#src/Libraries/ValidationSchema';
 import {UserProfileFormValues} from '#src/Types/FormValues';
 
@@ -77,7 +78,7 @@ export const UserProfileForm = ({onSubmit, initialValues}: UserProfileFormProps)
             label={'Dinner Team'}
             value={values.dinnerTeam}
             choices={['red', 'gold', 'sro', '']}
-            getTitle={value => DinnerTeam.getLabel(value as DinnerTeam)}
+            getTitle={value => DinnerTeamHelpers.getLabel(value as DinnerTeam)}
           />
           <EmailTextField name={'email'} testID={'userProfileEmail-input'} label={'Email'} />
           <TextField

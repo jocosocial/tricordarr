@@ -7,12 +7,13 @@ import {HeaderFavoriteButton} from '#src/Components/Buttons/HeaderButtons/Header
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {EventScreenActionsMenu} from '#src/Components/Menus/Events/EventScreenActionsMenu';
 import {useSession} from '#src/Context/Contexts/SessionContext';
+import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFavoriteMutation} from '#src/Queries/Events/EventFavoriteMutations';
 import {useEventQuery} from '#src/Queries/Events/EventQueries';
 import {ScheduleItemScreenBase} from '#src/Screens/Schedule/ScheduleItemScreenBase';
-import {EventData, UserNotificationData} from '#src/Structs/ControllerStructs';
+import {EventData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventScreen>;
 
@@ -37,7 +38,7 @@ export const EventScreen = ({navigation, route}: Props) => {
         },
         {
           onSuccess: async () => {
-            const invalidations = UserNotificationData.getCacheKeys().map(key =>
+            const invalidations = UserNotificationDataHelpers.getCacheKeys().map(key =>
               queryClient.invalidateQueries({queryKey: key}),
             );
             await Promise.all(invalidations);

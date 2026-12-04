@@ -4,7 +4,7 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {FilterMenuAnchor} from '#src/Components/Menus/FilterMenuAnchor';
 import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
 import {useCommunitySupportFilter} from '#src/Context/Contexts/CommunitySupportFilterContext';
-import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 
 /**
@@ -31,10 +31,10 @@ export const CommunitySupportReportsFilterMenu = () => {
 
   return (
     <AppMenu visible={visible} onDismiss={closeMenu} anchor={menuAnchor}>
-      {CommunitySupportReportStatus.all.map(status => (
+      {CommunitySupportReportStatusHelpers.all.map(status => (
         <SelectableMenuItem
           key={status}
-          title={CommunitySupportReportStatus.getLabel(status)}
+          title={CommunitySupportReportStatusHelpers.getLabel(status)}
           selected={communitySupportStatuses.includes(status)}
           onPress={() => {
             toggleCommunitySupportStatus(status);

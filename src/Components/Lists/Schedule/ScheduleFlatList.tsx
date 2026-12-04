@@ -9,7 +9,7 @@ import {ScheduleFlatListBase} from '#src/Components/Lists/Schedule/ScheduleFlatL
 import {ScheduleItemHighlightView} from '#src/Components/Views/Schedule/ScheduleItemHighlightView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
-import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import useDateTime, {getTimeZoneOffset} from '#src/Libraries/DateTime';
 import {getScheduleItemMarker} from '#src/Libraries/Schedule';
@@ -80,7 +80,7 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
         appConfig.enableDeveloperOptions || appConfig.schedule.showMarkersOutsideCruiseWeek,
       );
       if ('fezID' in item) {
-        if (FezType.isLFGType(item.fezType)) {
+        if (FezTypeHelpers.isLFGType(item.fezType)) {
           return (
             <FezCard
               fez={item}

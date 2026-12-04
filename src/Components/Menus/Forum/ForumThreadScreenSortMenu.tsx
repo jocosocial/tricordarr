@@ -7,6 +7,7 @@ import {MenuAnchor} from '#src/Components/Menus/MenuAnchor';
 import {useForumFilter} from '#src/Context/Contexts/ForumFilterContext';
 import {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 import {AppIcons} from '#src/Enums/Icons';
+import {ForumSortHelpers} from '#src/Helpers/Enums/ForumSortFilterHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {CategoryData} from '#src/Structs/ControllerStructs';
 
@@ -53,26 +54,26 @@ export const ForumThreadScreenSortMenu = (props: ForumThreadScreenSortMenuProps)
     <AppMenu visible={visible} onDismiss={closeMenu} anchor={menuAnchor}>
       {props.category && props.category.isEventCategory && (
         <SelectableMenuItem
-          title={ForumSort.getLabel(ForumSort.event)}
+          title={ForumSortHelpers.getLabel(ForumSort.event)}
           leadingIcon={AppIcons.events}
           selected={forumSortOrder === ForumSort.event}
           onPress={() => handleFilterSelection(ForumSort.event)}
         />
       )}
       <SelectableMenuItem
-        title={ForumSort.getLabel(ForumSort.update)}
+        title={ForumSortHelpers.getLabel(ForumSort.update)}
         leadingIcon={AppIcons.recent}
         selected={forumSortOrder === ForumSort.update}
         onPress={() => handleFilterSelection(ForumSort.update)}
       />
       <SelectableMenuItem
-        title={ForumSort.getLabel(ForumSort.create)}
+        title={ForumSortHelpers.getLabel(ForumSort.create)}
         leadingIcon={AppIcons.new}
         selected={forumSortOrder === ForumSort.create}
         onPress={() => handleFilterSelection(ForumSort.create)}
       />
       <SelectableMenuItem
-        title={ForumSort.getLabel(ForumSort.title)}
+        title={ForumSortHelpers.getLabel(ForumSort.title)}
         leadingIcon={AppIcons.text}
         selected={forumSortOrder === ForumSort.title}
         onPress={() => handleFilterSelection(ForumSort.title)}

@@ -23,7 +23,7 @@ How `ChatList` works, what is easy to break, and the investigation spec it was b
 
 Checkpoints are feature gates that block screen content on certain conditions. Used to gate preregistration, not logged in, etc.
 
-A new checkpoint screen (`src/Screens/Checkpoint`) must also be added to `CheckpointPreview` (`src/Enums/CheckpointPreview.ts`). That drives Settings > Developers > Checkpoints, which previews the blocked view of every checkpoint without arranging the state that would normally trigger it.
+A new checkpoint screen (`src/Screens/Checkpoint`) must also be added to `CheckpointPreview` (`src/Enums/CheckpointPreview.ts`) and its helpers (`src/Helpers/Enums/CheckpointPreviewHelpers.ts`). That drives Settings > Developers > Checkpoints, which previews the blocked view of every checkpoint without arranging the state that would normally trigger it.
 
 ### Ordering
 

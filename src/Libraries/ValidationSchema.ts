@@ -1,6 +1,7 @@
 import * as Yup from 'yup';
 
 import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {isWellFormed} from '#src/Libraries/RegistrationCode';
 
 export const UsernameValidation = Yup.string()
@@ -45,8 +46,8 @@ export const SignedIntegerValidation = Yup.string()
   .matches(/^-?[0-9]+$/, 'Must be a whole number (negative values allowed).')
   .required('Integer required');
 
-// Object.values(FezType) also brings in the namespace functions which makes this very sad.
-export const LFGTypeValidation = Yup.mixed<FezType>().oneOf(FezType.lfgTypes, 'Invalid LFG type selected');
+// Only LFG types are valid here, so this uses the LFG subset rather than Object.values(FezType).
+export const LFGTypeValidation = Yup.mixed<FezType>().oneOf(FezTypeHelpers.lfgTypes, 'Invalid LFG type selected');
 
 export const DateValidation = Yup.date().required('Date is required');
 

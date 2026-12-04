@@ -1,8 +1,9 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {KaraokeSongDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {KaraokeSongData, NoteCreateData} from '#src/Structs/ControllerStructs';
+import {NoteCreateData} from '#src/Structs/ControllerStructs';
 
 interface KaraokeFavoriteMutationVariables {
   songID: string;
@@ -20,7 +21,7 @@ export const useKaraokeFavoriteMutation = () => {
 
   const mutation = useTokenAuthMutation(mutationFn, {
     onSuccess: (_data, variables) => {
-      const keys = KaraokeSongData.getCacheKeys(variables.songID);
+      const keys = KaraokeSongDataHelpers.getCacheKeys(variables.songID);
       keys.forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
@@ -43,7 +44,7 @@ export const useKaraokeLogPerformanceMutation = () => {
 
   const mutation = useTokenAuthMutation(mutationFn, {
     onSuccess: (_data, variables) => {
-      const keys = KaraokeSongData.getCacheKeys(variables.songID);
+      const keys = KaraokeSongDataHelpers.getCacheKeys(variables.songID);
       keys.forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });

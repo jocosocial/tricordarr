@@ -8,9 +8,10 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {createLogger} from '#src/Libraries/Logger';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
-import {FezData, UserHeader} from '#src/Structs/ControllerStructs';
+import {FezData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('FezParticipantFavoriteAllItem.tsx');
 
@@ -60,7 +61,7 @@ export const FezParticipantFavoriteAllItem = ({fez}: FezParticipantFavoriteAllIt
       const failed = results.filter(result => result.status === 'rejected').length;
 
       // Invalidate relation keys after all mutations complete
-      const invalidations = UserHeader.getRelationKeys().map(key => {
+      const invalidations = UserHeaderHelpers.getRelationKeys().map(key => {
         return queryClient.invalidateQueries({queryKey: key});
       });
       await Promise.all(invalidations);

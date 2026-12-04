@@ -1,8 +1,8 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {TimeZoneChangeDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {TimeZoneChangeData} from '#src/Structs/ControllerStructs';
 
 export const useReloadTimeZoneDataMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
@@ -14,7 +14,7 @@ export const useReloadTimeZoneDataMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      TimeZoneChangeData.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      TimeZoneChangeDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };

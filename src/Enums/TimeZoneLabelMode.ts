@@ -6,21 +6,3 @@ export enum TimeZoneLabelMode {
   abbreviation = 'abbreviation',
   hidden = 'hidden',
 }
-
-export namespace TimeZoneLabelMode {
-  /**
-   * Short label for settings UI (segmented buttons).
-   */
-  export const getLabel = (mode?: TimeZoneLabelMode) => {
-    switch (mode) {
-      case TimeZoneLabelMode.offset:
-        return 'Offset';
-      case TimeZoneLabelMode.abbreviation:
-        return 'Abbrev';
-      case TimeZoneLabelMode.hidden:
-        return 'Hidden';
-      default:
-        return 'Offset';
-    }
-  };
-}

@@ -14,11 +14,11 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserKeywordMutation} from '#src/Queries/User/UserMutations';
 import {useUserKeywordQuery} from '#src/Queries/User/UserQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
-import {UserNotificationData} from '#src/Structs/ControllerStructs';
 import {KeywordFormValues} from '#src/Types/FormValues';
 
 export const AlertKeywordsScreen = () => {
@@ -51,7 +51,7 @@ const AlertKeywordsScreenInner = () => {
       {
         onSuccess: async () => {
           setKeywords(keywords.filter(kw => kw !== keyword));
-          const invalidations = UserNotificationData.getCacheKeys()
+          const invalidations = UserNotificationDataHelpers.getCacheKeys()
             .concat([['/user/alertwords']])
             .map(key => queryClient.invalidateQueries({queryKey: key}));
           await Promise.all(invalidations);

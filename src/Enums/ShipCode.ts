@@ -9,20 +9,3 @@ export enum ShipCode {
   halKo = 'hal-ko',
   halNa = 'hal-na',
 }
-
-export namespace ShipCode {
-  export const getLabel = (code?: ShipCode): string => {
-    switch (code) {
-      case ShipCode.halEd:
-        return 'Eurodam';
-      case ShipCode.halKo:
-        return 'Koningsdam';
-      case ShipCode.halNa:
-        return 'Nieuw Amsterdam';
-      default:
-        return 'Unknown';
-    }
-  };
-
-  export const all: ShipCode[] = [ShipCode.halEd, ShipCode.halKo, ShipCode.halNa];
-}

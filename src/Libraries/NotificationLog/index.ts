@@ -1,5 +1,6 @@
 import {Directory, EncodingType, File, Paths} from 'expo-file-system';
 
+import {SocketNotificationDataHelpers} from '#src/Helpers/Structs/SocketStructsHelpers';
 import {createLogger} from '#src/Libraries/Logger';
 import {
   applyRetentionAndDedup,
@@ -102,7 +103,7 @@ export const recordNotificationEvent = async (
   }
   try {
     const notificationData = JSON.parse(rawData) as SocketNotificationData;
-    const type = SocketNotificationData.getType(notificationData);
+    const type = SocketNotificationDataHelpers.getType(notificationData);
     const entry: StoredNotificationLogEntry = {
       timestamp: new Date().toISOString(),
       type,

@@ -5,6 +5,7 @@ import {Badge} from 'react-native-paper';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 
 interface CommunitySupportStatusBadgeProps {
   status: CommunitySupportReportStatus;
@@ -47,7 +48,7 @@ export const CommunitySupportStatusBadge = ({status}: CommunitySupportStatusBadg
 
   return (
     <View style={styles.badgeContainer}>
-      <Badge style={styles.badge}>{CommunitySupportReportStatus.getLabel(status)}</Badge>
+      <Badge style={styles.badge}>{CommunitySupportReportStatusHelpers.getLabel(status)}</Badge>
     </View>
   );
 };

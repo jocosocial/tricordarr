@@ -7,6 +7,7 @@ import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {useModeration} from '#src/Context/Contexts/ModerationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {ReportType} from '#src/Enums/ReportType';
+import {ReportTypeHelpers} from '#src/Helpers/Enums/ReportTypeHelpers';
 import {ReportContentGroup} from '#src/Libraries/Moderation/ReportContentGroup';
 import {pushModerateScreen} from '#src/Libraries/ModerationNavigation';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -73,7 +74,7 @@ export const ModerationReportGroupListItem = ({group, showUnread = false}: Moder
 
   return (
     <ListItem
-      title={`@${group.reportedUser.username}'s ${ReportType.getLabel(group.reportType)}`}
+      title={`@${group.reportedUser.username}'s ${ReportTypeHelpers.getLabel(group.reportType)}`}
       titleStyle={styles.title}
       description={getStatusLabel(group)}
       descriptionNumberOfLines={2}

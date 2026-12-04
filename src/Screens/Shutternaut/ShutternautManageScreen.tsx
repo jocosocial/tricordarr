@@ -6,6 +6,7 @@ import {UserRoleManageView} from '#src/Components/Views/UserRoles/UserRoleManage
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {UserRoleType} from '#src/Enums/UserRoleType';
+import {UserRoleTypeHelpers} from '#src/Helpers/Enums/UserRoleTypeHelpers';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useAddShutternautMutation, useRemoveShutternautMutation} from '#src/Queries/Admin/UserRoleMutations';
 import {useShutternautsQuery} from '#src/Queries/Admin/UserRoleQueries';
@@ -52,7 +53,7 @@ const ShutternautManageScreenInner = ({navigation}: Props) => {
 
   return (
     <UserRoleManageView
-      roleName={UserRoleType.getLabel(UserRoleType.shutternaut)}
+      roleName={UserRoleTypeHelpers.getLabel(UserRoleType.shutternaut)}
       users={data}
       isLoading={isLoading}
       refetch={refetch}

@@ -16,6 +16,7 @@ import {ModerationUserAlternateAccountsSectionView} from '#src/Components/Views/
 import {ModerationReportsSection} from '#src/Components/Views/Moderation/ModerationReportsSection';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {AppIcons} from '#src/Enums/Icons';
+import {UserModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import {ShareContentType} from '#src/Libraries/Sharing';
@@ -26,7 +27,6 @@ import {
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
-import {UserModerationData} from '#src/Structs/ControllerStructs';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateUserScreen>;
 
@@ -35,7 +35,7 @@ const ModerateUserScreenInner = ({route}: Props) => {
   const navigation = useCommonStack();
   const {data, refetch, isLoading} = useUserModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(UserModerationData.getCacheKeys(id));
+  const actions = useModerationContentActions(UserModerationDataHelpers.getCacheKeys(id));
   const getNavButtons = useModerationHeaderButtons({
     contentType: ShareContentType.user,
     contentID: id,

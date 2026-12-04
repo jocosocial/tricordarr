@@ -59,11 +59,6 @@ export interface SocketNotificationData {
   callerAddress?: PhoneSocketServerAddress;
 }
 
-export namespace SocketNotificationData {
-  export const getType = (socketNotificationData: SocketNotificationData) =>
-    Object.keys(socketNotificationData.type)[0] as `${NotificationTypeData}`;
-}
-
 /**
  * Custom to Tricordarr. Health of one account's background notification socket, as reported by
  * the native side (Android's TwitarrPushService, or iOS's LocalPushExtension socket).

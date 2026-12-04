@@ -25,6 +25,7 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {ScheduleOverlapViewMode} from '#src/Enums/ScheduleOverlapViewMode';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
@@ -202,7 +203,7 @@ export const ScheduleOverlapScreen = ({navigation, route}: Props) => {
       // Only filter FezData items (LFGs and personal events)
       if ('fezID' in item) {
         // Exclude LFGs if feature is disabled
-        if (FezType.isLFGType(item.fezType)) {
+        if (FezTypeHelpers.isLFGType(item.fezType)) {
           if (getIsDisabled(SwiftarrFeature.friendlyfez)) {
             return false;
           }

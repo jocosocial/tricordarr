@@ -168,6 +168,18 @@ module.exports = {
       rules: {'no-restricted-properties': 'off'},
     },
     {
+      // Enum and struct files hold only types so they can be generated. Their helper logic lives in
+      // src/Helpers/{Enums,Structs}/<File>Helpers.ts as one `<Name>Helpers` object per type.
+      files: ['src/**/*.ts', 'src/**/*.tsx'],
+      excludedFiles: [
+        // Written by scripts/generate-notification-events.js.
+        'src/Structs/NotificationEvents.generated.ts',
+        // Not a Swiftarr struct; left as-is.
+        'src/Libraries/Storage/SessionStorage.ts',
+      ],
+      rules: {'@typescript-eslint/no-namespace': 'error'},
+    },
+    {
       // The re-exporting modules for generated code.
       files: ['src/Structs/SocketStructs.ts'],
       rules: {

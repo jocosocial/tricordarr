@@ -23,6 +23,7 @@ import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {SocketNotificationDataHelpers} from '#src/Helpers/Structs/SocketStructsHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
@@ -154,7 +155,7 @@ const LfgListScreenInner = ({
       if (!socketMessage) {
         return;
       }
-      if (SocketNotificationData.getType(socketMessage) === NotificationTypeData.fezUnreadMsg) {
+      if (SocketNotificationDataHelpers.getType(socketMessage) === NotificationTypeData.fezUnreadMsg) {
         void invalidateFez();
       } else {
         void refetch();

@@ -8,10 +8,10 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useUserUsernameMutation} from '#src/Queries/User/UserMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {ChangeUsernameScreenBase} from '#src/Screens/Settings/Account/ChangeUsernameScreenBase';
-import {UserHeader} from '#src/Structs/ControllerStructs';
 import {ChangeUsernameFormValues} from '#src/Types/FormValues';
 
 /**
@@ -34,7 +34,7 @@ export const ChangeUsernameScreen = () => {
       },
       {
         onSuccess: async () => {
-          const invalidations = UserHeader.getCacheKeys(profilePublicData?.header).map(key => {
+          const invalidations = UserHeaderHelpers.getCacheKeys(profilePublicData?.header).map(key => {
             return queryClient.invalidateQueries({queryKey: key});
           });
           await Promise.all(invalidations);

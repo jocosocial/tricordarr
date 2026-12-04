@@ -18,6 +18,8 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ScheduleOverlapViewMode} from '#src/Enums/ScheduleOverlapViewMode';
 import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
+import {ScheduleOverlapViewModeHelpers} from '#src/Helpers/Enums/ScheduleOverlapViewModeHelpers';
+import {TimeZoneLabelModeHelpers} from '#src/Helpers/Enums/TimeZoneLabelModeHelpers';
 import {PushNotificationConfig} from '#src/Libraries/AppConfig';
 import {contentNotificationCategories} from '#src/Libraries/Notifications/Content';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -27,17 +29,17 @@ import {SegmentedButtonType} from '#src/Types';
 const timeZoneLabelButtons: SegmentedButtonType[] = [
   {
     value: TimeZoneLabelMode.offset,
-    label: TimeZoneLabelMode.getLabel(TimeZoneLabelMode.offset),
+    label: TimeZoneLabelModeHelpers.getLabel(TimeZoneLabelMode.offset),
     testID: 'timeZoneLabelOffset-button',
   },
   {
     value: TimeZoneLabelMode.abbreviation,
-    label: TimeZoneLabelMode.getLabel(TimeZoneLabelMode.abbreviation),
+    label: TimeZoneLabelModeHelpers.getLabel(TimeZoneLabelMode.abbreviation),
     testID: 'timeZoneLabelAbbreviation-button',
   },
   {
     value: TimeZoneLabelMode.hidden,
-    label: TimeZoneLabelMode.getLabel(TimeZoneLabelMode.hidden),
+    label: TimeZoneLabelModeHelpers.getLabel(TimeZoneLabelMode.hidden),
     testID: 'timeZoneLabelHidden-button',
   },
 ];
@@ -45,12 +47,12 @@ const timeZoneLabelButtons: SegmentedButtonType[] = [
 const overlapViewModeButtons: SegmentedButtonType[] = [
   {
     value: ScheduleOverlapViewMode.list,
-    label: ScheduleOverlapViewMode.getLabel(ScheduleOverlapViewMode.list),
+    label: ScheduleOverlapViewModeHelpers.getLabel(ScheduleOverlapViewMode.list),
     testID: 'overlapViewModeList-button',
   },
   {
     value: ScheduleOverlapViewMode.timeline,
-    label: ScheduleOverlapViewMode.getLabel(ScheduleOverlapViewMode.timeline),
+    label: ScheduleOverlapViewModeHelpers.getLabel(ScheduleOverlapViewMode.timeline),
     testID: 'overlapViewModeTimeline-button',
   },
 ];

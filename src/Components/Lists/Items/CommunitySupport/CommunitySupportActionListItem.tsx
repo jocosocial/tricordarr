@@ -5,7 +5,7 @@ import {ListItem} from '#src/Components/Lists/ListItem';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {CommunitySupportActionData} from '#src/Structs/ControllerStructs';
 
@@ -43,7 +43,7 @@ const CommunitySupportActionListItemInternal = ({action, openReportOnPress}: Com
 
   const title =
     action.oldStatus && action.newStatus
-      ? `${action.actionLabel}: ${CommunitySupportReportStatus.getLabel(action.oldStatus)} → ${CommunitySupportReportStatus.getLabel(action.newStatus)}`
+      ? `${action.actionLabel}: ${CommunitySupportReportStatusHelpers.getLabel(action.oldStatus)} → ${CommunitySupportReportStatusHelpers.getLabel(action.newStatus)}`
       : action.actionLabel;
   const description = [`By ${getUserBylineString(action.actor, false, true)}`, action.note].filter(Boolean).join('\n');
 

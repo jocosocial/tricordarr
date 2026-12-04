@@ -10,6 +10,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {UserRoleManageView} from '#src/Components/Views/UserRoles/UserRoleManageView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {UserRoleType} from '#src/Enums/UserRoleType';
+import {UserRoleTypeHelpers} from '#src/Helpers/Enums/UserRoleTypeHelpers';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useAddUserRoleMutation, useRemoveUserRoleMutation} from '#src/Queries/Admin/UserRoleMutations';
 import {useUsersWithRoleQuery} from '#src/Queries/Admin/UserRoleQueries';
@@ -21,7 +22,7 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminU
 /**
  * Every role THO can assign, derived from the enum so new roles appear without a code change here.
  */
-const MANAGED_ROLES: UserRoleType[] = UserRoleType.allCases();
+const MANAGED_ROLES: UserRoleType[] = UserRoleTypeHelpers.allCases();
 
 export const AdminUserRolesScreen = (props: Props) => {
   const {hasTHO} = usePrivilege();
@@ -45,7 +46,7 @@ const AdminUserRolesScreenInner = ({route, navigation}: Props) => {
   }, [getNavButtons, navigation]);
 
   useEffect(() => {
-    navigation.setOptions({title: role ? UserRoleType.getLabel(role) : 'User Roles'});
+    navigation.setOptions({title: role ? UserRoleTypeHelpers.getLabel(role) : 'User Roles'});
   }, [navigation, role]);
 
   if (!role) {
@@ -58,8 +59,8 @@ const AdminUserRolesScreenInner = ({route, navigation}: Props) => {
           {MANAGED_ROLES.map(managedRole => (
             <NavigationListItem
               key={managedRole}
-              title={UserRoleType.getLabel(managedRole)}
-              description={`Users with the ${UserRoleType.getLabel(managedRole)} role.`}
+              title={UserRoleTypeHelpers.getLabel(managedRole)}
+              description={`Users with the ${UserRoleTypeHelpers.getLabel(managedRole)} role.`}
               navComponent={CommonStackComponents.adminUserRolesScreen}
               params={{role: managedRole}}
             />
@@ -94,7 +95,7 @@ const AdminUserRoleDetail = ({role, navigation}: AdminUserRoleDetailProps) => {
 
   return (
     <UserRoleManageView
-      roleName={UserRoleType.getLabel(role)}
+      roleName={UserRoleTypeHelpers.getLabel(role)}
       users={data}
       isLoading={isLoading}
       refetch={refetch}

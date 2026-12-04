@@ -15,6 +15,10 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {ModerationActionRow} from '#src/Components/Views/Moderation/ModerationActionRow';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {
+  MicroKaraokeCompletedSongHelpers,
+  ModeratorActionLogResponseDataHelpers,
+} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {alertApproveMicroKaraokeSong, alertDeleteMicroKaraokeSnippet} from '#src/Libraries/Alerts/ModerationAlerts';
@@ -35,7 +39,6 @@ import {
   useMicroKaraokeModerationSongQuery,
 } from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
-import {MicroKaraokeCompletedSong, ModeratorActionLogResponseData} from '#src/Structs/ControllerStructs';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateMicroKaraokeSongScreen>;
 
@@ -79,7 +82,9 @@ const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
   const invalidate = async () => {
     await invalidateQueryKeys(
       queryClient,
-      MicroKaraokeCompletedSong.getModerationCacheKeys(songID).concat(ModeratorActionLogResponseData.getCacheKeys()),
+      MicroKaraokeCompletedSongHelpers.getModerationCacheKeys(songID).concat(
+        ModeratorActionLogResponseDataHelpers.getCacheKeys(),
+      ),
     );
   };
 

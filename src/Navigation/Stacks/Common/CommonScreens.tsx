@@ -2,6 +2,7 @@ import {RouteProp} from '@react-navigation/native';
 import React from 'react';
 
 import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   USER_RELATION_SCREEN_TITLES,
@@ -586,7 +587,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         // This is here as a performance optimization.
         // The reason it renders in the component is that deep linking doesnt pass in the title
         // so it has to figure it out.
-        options={{title: FezType.getChatTitle(FezType.open)}}
+        options={{title: FezTypeHelpers.getChatTitle(FezType.open)}}
       />
       <Stack.Screen
         name={CommonStackComponents.fezChatDetailsScreen}
@@ -627,7 +628,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         name={CommonStackComponents.lfgChatScreen}
         component={FezChatScreen}
         getId={getFezChatId}
-        options={{title: FezType.getChatTitle(FezType.activity)}}
+        options={{title: FezTypeHelpers.getChatTitle(FezType.activity)}}
       />
       <Stack.Screen
         name={CommonStackComponents.lfgEditScreen}
@@ -899,7 +900,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         name={CommonStackComponents.privateEventChatScreen}
         component={FezChatScreen}
         getId={getFezChatId}
-        options={{title: FezType.getChatTitle(FezType.privateEvent)}}
+        options={{title: FezTypeHelpers.getChatTitle(FezType.privateEvent)}}
       />
       <Stack.Screen
         name={CommonStackComponents.scheduleImportScreen}

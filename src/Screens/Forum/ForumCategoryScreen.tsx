@@ -21,7 +21,7 @@ import {useForumFilter} from '#src/Context/Contexts/ForumFilterContext';
 import {useSelection} from '#src/Context/Contexts/SelectionContext';
 import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {ForumFilter} from '#src/Enums/ForumSortFilter';
+import {ForumFilterHelpers} from '#src/Helpers/Enums/ForumSortFilterHelpers';
 import {useForumListData} from '#src/Hooks/Forum/useForumListData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -137,7 +137,7 @@ const ForumCategoryScreenInner = ({route, navigation}: Props) => {
     return (
       <AppView>
         <ForumThreadsRelationsView
-          relationType={ForumFilter.toRelation(forumFilter)}
+          relationType={ForumFilterHelpers.toRelation(forumFilter)}
           category={category}
           title={category.title}
           scrollButtonRaised={!isUserRestricted}

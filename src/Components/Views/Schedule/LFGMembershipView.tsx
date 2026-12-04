@@ -6,7 +6,7 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
@@ -74,7 +74,7 @@ export const LFGMembershipView = ({lfg}: LFGMembershipViewProps) => {
     },
   });
 
-  const lfgNoun = FezType.isPrivateEventType(lfg.fezType) ? 'Private Event' : 'LFG';
+  const lfgNoun = FezTypeHelpers.isPrivateEventType(lfg.fezType) ? 'Private Event' : 'LFG';
 
   return (
     <View style={styles.outerContainer}>
@@ -89,7 +89,7 @@ export const LFGMembershipView = ({lfg}: LFGMembershipViewProps) => {
               isLoading={refreshing}
             />
           )}
-          {!isParticipant && !isWaitlist && FezType.isLFGType(lfg.fezType) && (
+          {!isParticipant && !isWaitlist && FezTypeHelpers.isLFGType(lfg.fezType) && (
             <PrimaryActionButton
               testID={'lfgJoin-button'}
               buttonText={isFull ? 'Join the waitlist' : 'Join this LFG'}

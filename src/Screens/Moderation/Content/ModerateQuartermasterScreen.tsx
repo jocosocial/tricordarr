@@ -17,7 +17,8 @@ import {ModerationContentVisibilitySectionView} from '#src/Components/Views/Mode
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/ModerationDeletedWarningView';
 import {AppIcons} from '#src/Enums/Icons';
-import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
+import {ReportModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import {useQuartermasterDelete} from '#src/Hooks/Quartermaster/useQuartermasterDelete';
@@ -31,7 +32,7 @@ import {
 import {useQuartermasterModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {getQuartermasterCacheKeys} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
-import {QuartermasterEditLogData, ReportModerationData} from '#src/Structs/ControllerStructs';
+import {QuartermasterEditLogData} from '#src/Structs/ControllerStructs';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateQuartermasterScreen>;
 
@@ -44,7 +45,7 @@ const ModerateQuartermasterScreenInner = ({route}: Props) => {
   const {data, refetch, isLoading} = useQuartermasterModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const actions = useModerationContentActions(
-    getQuartermasterCacheKeys({itemID: id}).concat(ReportModerationData.getCacheKeys()),
+    getQuartermasterCacheKeys({itemID: id}).concat(ReportModerationDataHelpers.getCacheKeys()),
   );
   const {deleteNow, isPending: isDeleting} = useQuartermasterDelete();
   const getNavButtons = useModerationHeaderButtons({
@@ -126,7 +127,7 @@ const ModerateQuartermasterScreenInner = ({route}: Props) => {
           disabled={data.isDeleted}
           onViewInContext={() => navigation.push(CommonStackComponents.quartermasterItemScreen, {itemID: id})}>
           <DataFieldListItem title={'Item'} description={item.itemName} />
-          <DataFieldListItem title={'Category'} description={QuartermasterCategory.getLabel(item.category)} />
+          <DataFieldListItem title={'Category'} description={QuartermasterCategoryHelpers.getLabel(item.category)} />
           {item.itemDescription ? <DataFieldListItem title={'Description'} description={item.itemDescription} /> : null}
           <DataFieldListItem title={'Location'} description={item.location || 'Not specified'} />
           <DataFieldListItem

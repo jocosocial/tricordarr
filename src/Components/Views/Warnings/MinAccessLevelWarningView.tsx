@@ -5,7 +5,7 @@ import {BaseWarningView} from '#src/Components/Views/Warnings/BaseWarningView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
 import {alertDismissMinAccessWarning} from '#src/Libraries/Alerts/SettingsAlerts';
 
 /**
@@ -39,7 +39,7 @@ export const MinAccessLevelWarningView = () => {
     <BaseWarningView
       variant={'neutral'}
       title={'Maintenance Mode'}
-      message={`Only ${UserAccessLevel.getLabel(minAccessLevel)} users and above may log in.`}
+      message={`Only ${UserAccessLevelHelpers.getLabel(minAccessLevel)} users and above may log in.`}
       containerStyle={styles.container}
       titleStyle={styles.text}
       messageStyle={styles.text}

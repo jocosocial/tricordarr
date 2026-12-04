@@ -4,6 +4,11 @@ import {useCallback} from 'react';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {UserRoleType} from '#src/Enums/UserRoleType';
 import {
+  AdminAccessLevelListDataHelpers,
+  AdminUserRoleListDataHelpers,
+} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
+import {UserModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {
   insertSortedByUsername,
   removeByUserID,
   withAccessLevel,
@@ -12,7 +17,6 @@ import {
 } from '#src/Libraries/Users/UserAccessCacheReduction';
 import {USER_WHOAMI_ENDPOINT} from '#src/Queries/User/UserQueries';
 import {getRelationListQueryKey, type UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
-import {AdminAccessLevelListData, AdminUserRoleListData} from '#src/Structs/AdminControllerStructs';
 import {CurrentUserData, UserHeader, UserModerationData} from '#src/Structs/ControllerStructs';
 
 /**
@@ -79,7 +83,7 @@ export const useUserCacheReducer = () => {
    */
   const setRole = useCallback(
     (role: UserRoleType, header: UserHeader, granted: boolean) => {
-      for (const queryKey of AdminUserRoleListData.getCacheKeys(role)) {
+      for (const queryKey of AdminUserRoleListDataHelpers.getCacheKeys(role)) {
         queryClient.setQueriesData<UserHeader[]>({queryKey}, oldData => {
           if (!oldData) {
             return oldData;
@@ -101,8 +105,8 @@ export const useUserCacheReducer = () => {
    */
   const setAccessLevel = useCallback(
     (header: UserHeader, accessLevel: UserAccessLevel) => {
-      for (const listLevel of AdminAccessLevelListData.listedLevels) {
-        const queryKey = AdminAccessLevelListData.getCacheKeyForLevel(listLevel);
+      for (const listLevel of AdminAccessLevelListDataHelpers.listedLevels) {
+        const queryKey = AdminAccessLevelListDataHelpers.getCacheKeyForLevel(listLevel);
         if (!queryKey) {
           continue;
         }
@@ -111,7 +115,7 @@ export const useUserCacheReducer = () => {
         );
       }
       queryClient.setQueriesData<UserModerationData>(
-        {queryKey: UserModerationData.getDetailCacheKey(header.userID)},
+        {queryKey: UserModerationDataHelpers.getDetailCacheKey(header.userID)},
         oldData => (oldData ? withAccessLevel(oldData, accessLevel) : oldData),
       );
       updateSelf(header.userID, data => withAccessLevel(data, accessLevel));

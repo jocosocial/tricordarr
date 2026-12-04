@@ -10,7 +10,7 @@ import {
   DayPlannerContextType,
 } from '#src/Context/Contexts/DayPlannerContext';
 import {EventType} from '#src/Enums/EventType';
-import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {getTimePartsInTz} from '#src/Libraries/DateTime';
 import {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
 import {DayPlannerColor, DayPlannerItem, DayPlannerItemWithLayout, DayPlannerThemeColors} from '#src/Types/DayPlanner';
@@ -123,7 +123,7 @@ const fromFez = (fez: FezData): DayPlannerItem | null => {
   if (!fez.startTime || !fez.endTime) {
     return null;
   }
-  const type = FezType.isLFGType(fez.fezType) ? 'lfg' : 'personalEvent';
+  const type = FezTypeHelpers.isLFGType(fez.fezType) ? 'lfg' : 'personalEvent';
   return {
     id: fez.fezID,
     title: fez.title,

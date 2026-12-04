@@ -1,4 +1,5 @@
 import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {canAccessCommunitySupport} from '#src/Libraries/CommunitySupport/CommunitySupportAccess';
 
 describe('canAccessCommunitySupport', () => {
@@ -17,11 +18,11 @@ describe('canAccessCommunitySupport', () => {
 
 describe('CommunitySupportReportStatus', () => {
   it('treats new and in progress as open', () => {
-    expect(CommunitySupportReportStatus.openStatuses()).toEqual([
+    expect(CommunitySupportReportStatusHelpers.openStatuses()).toEqual([
       CommunitySupportReportStatus.new,
       CommunitySupportReportStatus.inProgress,
     ]);
-    expect(CommunitySupportReportStatus.isOpen(CommunitySupportReportStatus.resolved)).toBe(false);
-    expect(CommunitySupportReportStatus.isOpen(CommunitySupportReportStatus.infoOnly)).toBe(false);
+    expect(CommunitySupportReportStatusHelpers.isOpen(CommunitySupportReportStatus.resolved)).toBe(false);
+    expect(CommunitySupportReportStatusHelpers.isOpen(CommunitySupportReportStatus.infoOnly)).toBe(false);
   });
 });

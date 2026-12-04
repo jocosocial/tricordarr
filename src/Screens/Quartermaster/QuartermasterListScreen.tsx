@@ -17,7 +17,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useQuartermasterFilter} from '#src/Context/Contexts/QuartermasterFilterContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {getQuartermasterLinkParams} from '#src/Libraries/Quartermaster/QuartermasterLinks';
@@ -155,7 +155,7 @@ const QuartermasterListScreenInner = ({navigation, route}: Props) => {
       </View>
       <SearchBarBase
         testID={'quartermasterSearch-input'}
-        placeholder={`Search ${QuartermasterCategory.getLabel(quartermasterCategory)} items`}
+        placeholder={`Search ${QuartermasterCategoryHelpers.getLabel(quartermasterCategory)} items`}
         searchQuery={searchInput}
         onChangeSearch={setSearchInput}
         onSearch={onSearch}
