@@ -1,6 +1,5 @@
 import {useCallback} from 'react';
 
-import {useDeviceConfig} from '#src/Context/Contexts/DeviceConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
@@ -21,8 +20,7 @@ const logger = createLogger('useOnboardingCommit.ts');
  * time these resolve.
  */
 export const useOnboardingCommit = (mode?: OnboardingMode) => {
-  const {signIn, switchToServer, currentSession, accountPreferences} = useSession();
-  const {deviceConfig, updateDeviceConfig} = useDeviceConfig();
+  const {signIn, switchToServer, currentSession} = useSession();
   const {oobeCompleted, setResumeMode} = useOobe();
   const {clearCookies} = useTwitarrWebview();
 
@@ -72,18 +70,15 @@ export const useOnboardingCommit = (mode?: OnboardingMode) => {
    * Commit without an account, to the anonymous session for `serverUrl`.
    *
    * Boarding this way deletes the pre-registration account with no account to hand its
-   * preferences to, so they become the device defaults: what the anonymous session uses, and what
-   * an account signed in later starts from.
+   * notification settings to, so they are discarded. An account signed in later starts from the
+   * fixed defaults. Device-wide settings are unaffected.
    */
   const commitAnonymous = useCallback(
     async (serverUrl: string): Promise<void> => {
       const boardFromSessionID = await prepare();
-      if (boardFromSessionID && accountPreferences) {
-        updateDeviceConfig({...deviceConfig, defaultPreferences: accountPreferences});
-      }
       await switchToServer(serverUrl, {boardFromSessionID});
     },
-    [prepare, switchToServer, accountPreferences, deviceConfig, updateDeviceConfig],
+    [prepare, switchToServer],
   );
 
   return {commitSignIn, commitAnonymous};

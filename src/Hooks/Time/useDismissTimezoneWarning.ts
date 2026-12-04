@@ -41,7 +41,6 @@ export const useDismissTimezoneWarning = (callbacks?: {onToday?: () => void; onP
       alertDismissTimezoneWarning(
         () => {
           updateAppConfig({
-            ...appConfig,
             timezoneWarningSnoozeUntil: getEndOfShipDay(),
             forceShowTimezoneWarning: false,
           });
@@ -49,7 +48,6 @@ export const useDismissTimezoneWarning = (callbacks?: {onToday?: () => void; onP
         },
         () => {
           updateAppConfig({
-            ...appConfig,
             silenceTimezoneWarnings: true,
             forceShowTimezoneWarning: false,
             timezoneWarningSnoozeUntil: undefined,
@@ -57,6 +55,6 @@ export const useDismissTimezoneWarning = (callbacks?: {onToday?: () => void; onP
           callbacks?.onPermanent?.();
         },
       ),
-    [appConfig, callbacks, getEndOfShipDay, updateAppConfig],
+    [callbacks, getEndOfShipDay, updateAppConfig],
   );
 };

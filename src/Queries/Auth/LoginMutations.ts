@@ -1,4 +1,5 @@
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {loginToServer} from '#src/Queries/ServerAuth';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 
@@ -19,7 +20,7 @@ export const useLoginMutation = () => {
   const queryHandler = async ({serverUrl, username, password}: LoginMutationProps) => {
     return await loginToServer(
       serverUrl,
-      appConfig.urlPrefix,
+      AppConstants.urlPrefix,
       username,
       password,
       appConfig.apiClientConfig.mutationTimeout,

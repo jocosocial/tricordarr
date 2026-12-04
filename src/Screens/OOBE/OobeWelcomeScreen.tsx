@@ -10,11 +10,11 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSecretTrigger} from '#src/Hooks/UI/useSecretTrigger';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
@@ -34,7 +34,6 @@ type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobeWelcom
 export const OobeWelcomeScreen = ({navigation}: Props) => {
   const {commonStyles} = useStyles();
   const {currentSession, switchToServer} = useSession();
-  const {appConfig} = useConfig();
   const {oobeFinish} = useOobe();
   const {fromAsset} = useAppImage();
   const rootNavigation = useRootStack();
@@ -58,7 +57,7 @@ export const OobeWelcomeScreen = ({navigation}: Props) => {
       // Skipping setup still needs a session to land in. Creating one remounts the navigators,
       // which then start in the app because setup is now complete.
       if (!currentSession) {
-        switchToServer(appConfig.serverUrl).catch(error => logger.error('Failed to create session:', error));
+        switchToServer(AppConstants.serverUrl).catch(error => logger.error('Failed to create session:', error));
         return;
       }
       rootNavigation.replace(RootStackComponents.rootContentScreen, {

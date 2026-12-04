@@ -1,5 +1,5 @@
 import {StackScreenProps} from '@react-navigation/stack';
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {ScrollViewInstance, View, ViewInstance} from 'react-native';
 import {DataTable, SegmentedButtons, Text} from 'react-native-paper';
 import {requestNotifications, RESULTS} from 'react-native-permissions';
@@ -17,6 +17,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useAccountNotifications} from '#src/Hooks/Account/useAccountNotifications';
 import {useHighlightAnimation} from '#src/Hooks/UI/useHighlightAnimation';
 import {PushNotificationConfig} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
@@ -34,6 +35,7 @@ export type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreen
 
 export const PushNotificationSettingsScreen = ({route}: Props) => {
   const {appConfig, updateAppConfig} = useConfig();
+  const {notifications, canEdit, isPushEnabled, togglePush, updateAccountNotifications} = useAccountNotifications();
   const {
     hasNotificationPermission,
     setNotificationPermissionStatus,
@@ -42,7 +44,11 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
   } = usePermissions();
   const {theme} = useAppTheme();
   const [muteDuration] = useState(0);
-  const [muteNotifications, setMuteNotifications] = useState(appConfig.muteNotifications);
+  const muteNotificationsUntil = notifications?.muteNotificationsUntil;
+  const muteNotifications = useMemo(
+    () => (muteNotificationsUntil ? new Date(muteNotificationsUntil) : undefined),
+    [muteNotificationsUntil],
+  );
   const [markReadCancelPush, setMarkReadCancelPush] = useState(appConfig.markReadCancelPush);
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const scrollContentRef = useRef<ViewInstance | null>(null);
@@ -66,43 +72,21 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
   ];
 
   const toggleMuteDuration = (value: string) => {
-    const muteUntilDate = new Date(new Date().getTime() + Number(value) * 60 * 1000);
-    setMuteNotifications(muteUntilDate);
-    updateAppConfig({
-      ...appConfig,
-      muteNotifications: muteUntilDate,
-    });
+    updateAccountNotifications({muteNotificationsUntil: new Date().getTime() + Number(value) * 60 * 1000});
   };
 
   const resumeNotifications = () => {
-    setMuteNotifications(undefined);
-    updateAppConfig({
-      ...appConfig,
-      muteNotifications: undefined,
-    });
-  };
-
-  const toggleValue = (configKey: keyof PushNotificationConfig) => {
-    let pushConfig = appConfig.pushNotifications;
-    // https://bobbyhadz.com/blog/typescript-cannot-assign-to-because-it-is-read-only-property
-    (pushConfig[configKey] as boolean) = !appConfig.pushNotifications[configKey];
-    updateAppConfig({
-      ...appConfig,
-      pushNotifications: pushConfig,
-    });
+    updateAccountNotifications({muteNotificationsUntil: undefined});
   };
 
   const setAllValue = (value: boolean) => {
-    let pushConfig = appConfig.pushNotifications;
-    Object.values(contentNotificationCategories).flatMap(c => {
+    const pushNotifications: Partial<PushNotificationConfig> = {};
+    Object.values(contentNotificationCategories).forEach(c => {
       if (!c.disabled) {
-        (pushConfig[c.configKey] as boolean) = value;
+        pushNotifications[c.configKey] = value;
       }
     });
-    updateAppConfig({
-      ...appConfig,
-      pushNotifications: pushConfig,
-    });
+    updateAccountNotifications({pushNotifications});
   };
 
   const handleEnable = () => {
@@ -120,22 +104,17 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
   const toggleMarkReadCancelPush = () => {
     const newValue = !markReadCancelPush;
     updateAppConfig({
-      ...appConfig,
       markReadCancelPush: newValue,
     });
     setMarkReadCancelPush(newValue);
   };
 
   useEffect(() => {
-    if (appConfig.muteNotifications && new Date() >= appConfig.muteNotifications) {
+    if (muteNotificationsUntil && Date.now() >= muteNotificationsUntil) {
       logger.debug('muteNotifications expired, clearing');
-      setMuteNotifications(undefined);
-      updateAppConfig({
-        ...appConfig,
-        muteNotifications: undefined,
-      });
+      updateAccountNotifications({muteNotificationsUntil: undefined});
     }
-  }, [appConfig, updateAppConfig]);
+  }, [muteNotificationsUntil, updateAccountNotifications]);
 
   // Auto-scroll to and highlight notification type when opened from notification
   const handleContentLayout = () => {
@@ -215,7 +194,7 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
               buttonColor={theme.colors.twitarrPositiveButton}
               buttonText={'Enable All Categories'}
               onPress={() => setAllValue(true)}
-              disabled={notificationPermissionStatus !== RESULTS.GRANTED}
+              disabled={!canEdit || notificationPermissionStatus !== RESULTS.GRANTED}
             />
           </PaddedContentView>
           <PaddedContentView>
@@ -224,7 +203,7 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
               buttonColor={theme.colors.twitarrNegativeButton}
               buttonText={'Disable All Categories'}
               onPress={() => setAllValue(false)}
-              disabled={notificationPermissionStatus !== RESULTS.GRANTED}
+              disabled={!canEdit || notificationPermissionStatus !== RESULTS.GRANTED}
             />
           </PaddedContentView>
           <View
@@ -246,9 +225,9 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
                         <SwitchRow
                           testID={`${category.configKey}-switch`}
                           label={category.title}
-                          value={appConfig.pushNotifications[category.configKey]}
-                          onValueChange={() => toggleValue(category.configKey)}
-                          disabled={!hasNotificationPermission || category.disabled}
+                          value={isPushEnabled(category.configKey)}
+                          onValueChange={() => togglePush(category.configKey)}
+                          disabled={!canEdit || !hasNotificationPermission || category.disabled}
                           helperText={category.description}
                         />
                       </Animated.View>
@@ -286,7 +265,7 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
               testID={'resume-button'}
               buttonText={'Resume'}
               onPress={resumeNotifications}
-              disabled={!muteNotifications}
+              disabled={!canEdit || !muteNotifications}
             />
           </PaddedContentView>
         </ListSection>

@@ -14,7 +14,6 @@ export const SettingsHeaderTitle = () => {
 
   const onReveal = () => {
     updateAppConfig({
-      ...appConfig,
       enableDeveloperOptions: !appConfig.enableDeveloperOptions,
     });
     setSnackbarPayload({

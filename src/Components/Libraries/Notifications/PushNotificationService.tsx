@@ -20,13 +20,23 @@ const logger = createLogger('PushNotificationService.tsx');
  */
 export const PushNotificationService = () => {
   const {enableUserNotifications} = useEnableUserNotification();
-  const {isLoading, accounts, currentSession, currentToken} = useSession();
+  const {isLoading, accounts, serverProfiles, currentSession, currentToken} = useSession();
   const {appConfig} = useConfig();
   // Signing out or removing an account that is not the active one remounts nothing, so watch the list.
-  const accountsKey = accounts.map(account => `${account.accountID}:${account.status}`).join(',');
-  const wifiNetworksKey = appConfig.wifiNetworkNames.join(',');
+  // An account's notification settings are part of it, so changing a toggle reaches native too.
+  const accountsKey = accounts
+    .map(account => `${account.accountID}:${account.status}:${JSON.stringify(account.notifications)}`)
+    .join(',');
+  // What native derives from a server: the wifi networks, when the cruise ends, and whether
+  // the account is in pre-registration. Keyed so a change to any server's profile reaches it.
+  const serverProfilesKey = serverProfiles
+    .map(
+      p =>
+        `${p.serverUrl}:${p.wifiNetworkNames.join('|')}:${p.cruiseStartDateStr}:${p.cruiseLength}:${p.portTimeZoneID}:${p.preRegistrationMode}:${p.preRegistrationOverride}`,
+    )
+    .join(',');
 
-  // The native provider decides from its own copy of the accounts and their preferences, so push
+  // The native provider decides from its own copy of the accounts and their notification settings, so push
   // every change to it. It works out from storage which accounts to serve (and stops when there
   // are none), which is why this also runs while the active session cannot be notified.
   useEffect(() => {
@@ -39,20 +49,13 @@ export const PushNotificationService = () => {
     isLoading,
     enableUserNotifications,
     accountsKey,
-    wifiNetworksKey,
+    serverProfilesKey,
     currentSession?.sessionID,
     currentToken?.token,
-    appConfig.pushNotifications,
-    appConfig.muteNotifications,
-    appConfig.backgroundNotifications,
-    appConfig.urlPrefix,
     appConfig.enableNotificationSocket,
     appConfig.enableBackgroundWorker,
-    // autoStartUntil is derived from these, so a change must reach native.
+    // autoStartUntil is derived from this, so a change must reach native.
     appConfig.keepRunningAfterCruise,
-    appConfig.cruiseStartDateStr,
-    appConfig.cruiseLength,
-    appConfig.portTimeZoneID,
   ]);
 
   return null;

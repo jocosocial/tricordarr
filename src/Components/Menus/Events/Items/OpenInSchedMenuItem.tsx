@@ -1,8 +1,8 @@
 import React, {useCallback} from 'react';
 import {Menu} from 'react-native-paper';
 
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 
@@ -12,11 +12,11 @@ interface OpenInSchedMenuItemProps {
 }
 
 export const OpenInSchedMenuItem = (props: OpenInSchedMenuItemProps) => {
-  const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
   const openUrl = useOpenExternalUrl('Unable to open Sched in your browser.');
   const {setString} = useClipboard();
 
-  const schedUrl = `${appConfig.schedBaseUrl}/event/${props.eventUid}`;
+  const schedUrl = `${serverProfile.schedBaseUrl}/event/${props.eventUid}`;
 
   const handlePress = useCallback(() => {
     props.closeMenu();
@@ -27,7 +27,7 @@ export const OpenInSchedMenuItem = (props: OpenInSchedMenuItemProps) => {
     setString(schedUrl);
   }, [schedUrl, setString]);
 
-  if (!appConfig.schedBaseUrl) {
+  if (!serverProfile.schedBaseUrl) {
     return null;
   }
 

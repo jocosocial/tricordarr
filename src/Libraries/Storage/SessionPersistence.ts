@@ -14,7 +14,6 @@ const EMPTY_STATE: SessionState = {
   sessions: [],
   serverProfiles: [],
   tokens: {},
-  preferences: {},
   currentSessionID: null,
   isLoading: false,
 };
@@ -58,17 +57,6 @@ export const persistSessionState = async (prev: SessionState | null, next: Sessi
       writes.push(SecureStore.deleteItemAsync(AccountStorageKeys.token(accountID)));
       // The webview cookie is the same credential under another name; it goes with the token.
       writes.push(SecureStore.deleteItemAsync(AccountStorageKeys.cookie(accountID)));
-    }
-  }
-
-  for (const [accountID, prefs] of Object.entries(next.preferences)) {
-    if (before.preferences[accountID] !== prefs) {
-      writes.push(AsyncStorage.setItem(AccountStorageKeys.preferences(accountID), JSON.stringify(prefs)));
-    }
-  }
-  for (const accountID of Object.keys(before.preferences)) {
-    if (!(accountID in next.preferences)) {
-      writes.push(AsyncStorage.removeItem(AccountStorageKeys.preferences(accountID)));
     }
   }
 

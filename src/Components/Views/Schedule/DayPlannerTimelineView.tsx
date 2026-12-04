@@ -30,6 +30,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DayPlannerItem, DayPlannerItemWithLayout, TimeSlotType} from '#src/Types/DayPlanner';
 
@@ -106,6 +107,7 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
     const {commonStyles} = useStyles();
     const commonNavigation = useCommonStack();
     const {appConfig} = useConfig();
+    const serverProfile = useServerProfile();
     const {adjustedCruiseDayToday} = useCruise();
     const {preRegistrationMode} = usePreRegistration();
     const {calculateItemLayout, generateTimeSlotLabels, getTimelineHeight} = useDayPlanner();
@@ -409,7 +411,7 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
                   dayStart={dayStart}
                   timelineHeight={getTimelineHeight(totalSlots)}
                   selectedCruiseDay={selectedCruiseDay}
-                  boatTimeZoneID={timeZoneID ?? appConfig.portTimeZoneID}
+                  boatTimeZoneID={timeZoneID ?? serverProfile.portTimeZoneID}
                 />
               )}
 

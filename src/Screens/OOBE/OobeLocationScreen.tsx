@@ -8,12 +8,12 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {styleDefaults} from '#src/Context/Providers/StyleProvider';
 import {OobeLocation} from '#src/Enums/OobeLocation';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
 // @ts-ignore
@@ -46,7 +46,6 @@ const screenStyles = StyleSheet.create({
 export const OobeLocationScreen = ({navigation}: Props) => {
   const {commonStyles} = useStyles();
   const {currentSession} = useSession();
-  const {appConfig} = useConfig();
   const {oobeCompleted} = useOobe();
   const {fromAsset} = useAppImage();
   const [selectedLocation, setSelectedLocation] = useState<OobeLocation | undefined>(undefined);
@@ -60,7 +59,7 @@ export const OobeLocationScreen = ({navigation}: Props) => {
       return;
     }
     const locationServerUrl =
-      selectedLocation === OobeLocation.land ? appConfig.preRegistrationServerUrl : appConfig.serverUrl;
+      selectedLocation === OobeLocation.land ? AppConstants.preRegistrationServerUrl : AppConstants.serverUrl;
     // Preserve the existing server when re-running setup after completion. Otherwise start on the
     // chosen location's server. Nothing is switched here; the account step does that.
     const serverUrl = oobeCompleted && currentSession ? currentSession.serverUrl : locationServerUrl;

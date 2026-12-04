@@ -12,6 +12,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useMaintenanceGate} from '#src/Hooks/Server/useMaintenanceBlocked';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {getClientIdentityHeaders} from '#src/Libraries/Network/ClientHeaders';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import {
@@ -47,17 +48,16 @@ const useExplicitServerQuery = <TData, TError extends Error>(
   options?: ExplicitServerQueryOptions<TData, TError>,
   recover?: (error: unknown) => TData,
 ): UseQueryResult<TData, TError> => {
-  const {appConfig} = useConfig();
   return useQuery<TData, TError, TData>({
     gcTime: 0,
     ...options,
     queryKey: [endpoint, {serverUrl}],
     queryFn: async () => {
-      const url = joinUrl(serverUrl, apiPrefixed ? appConfig.urlPrefix : undefined, endpoint);
+      const url = joinUrl(serverUrl, apiPrefixed ? AppConstants.urlPrefix : undefined, endpoint);
       try {
         const response = await axios.get<TData>(url, {
           headers: getClientIdentityHeaders(),
-          timeout: appConfig.apiClientConfig.requestTimeout,
+          timeout: AppConstants.requestTimeout,
           timeoutErrorMessage: 'Tricordarr/Axios request timeout.',
         });
         return response.data;

@@ -76,7 +76,6 @@ export const LoggingSettingsScreen = ({navigation}: Props) => {
     const newLevel = value as LogLevel;
     setLogLevel(newLevel);
     updateAppConfig({
-      ...appConfig,
       logLevel: newLevel,
     });
   };

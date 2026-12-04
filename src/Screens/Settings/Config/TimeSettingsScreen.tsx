@@ -40,7 +40,6 @@ export const TimeSettingsScreen = () => {
 
   const onSubmit = (values: TimeSettingsFormValues, helpers: FormikHelpers<TimeSettingsFormValues>) => {
     updateAppConfig({
-      ...appConfig,
       manualTimeOffset: Number(values.manualTimeOffset),
     });
     helpers.setSubmitting(false);
@@ -64,7 +63,6 @@ export const TimeSettingsScreen = () => {
       return;
     }
     updateAppConfig({
-      ...appConfig,
       silenceTimezoneWarnings: false,
       timezoneWarningSnoozeUntil: undefined,
     });
@@ -74,10 +72,9 @@ export const TimeSettingsScreen = () => {
   const toggleForceShowTimezoneWarning = () => {
     const newValue = !forceShowTimezoneWarning;
     updateAppConfig({
-      ...appConfig,
       forceShowTimezoneWarning: newValue,
-      timezoneWarningSnoozeUntil: newValue ? undefined : appConfig.timezoneWarningSnoozeUntil,
-      silenceTimezoneWarnings: newValue ? false : appConfig.silenceTimezoneWarnings,
+      // Forcing the warning on also lifts any snooze or silence, which would hide it.
+      ...(newValue ? {timezoneWarningSnoozeUntil: undefined, silenceTimezoneWarnings: false} : {}),
     });
     setForceShowTimezoneWarning(newValue);
     if (newValue) {

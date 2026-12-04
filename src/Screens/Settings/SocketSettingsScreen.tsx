@@ -22,14 +22,12 @@ export const SocketSettingsScreen = () => {
 
   async function toggleNotificationSocket() {
     updateAppConfig({
-      ...appConfig,
       enableNotificationSocket: !appConfig.enableNotificationSocket,
     });
   }
 
   async function toggleFezSocket() {
     updateAppConfig({
-      ...appConfig,
       enableFezSocket: !appConfig.enableFezSocket,
     });
   }

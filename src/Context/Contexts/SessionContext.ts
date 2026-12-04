@@ -1,6 +1,7 @@
 import {createContext, useContext} from 'react';
 
-import {AccountPreferences} from '#src/Libraries/AppConfig';
+import {AccountNotificationsPatch} from '#src/Libraries/AppConfig';
+import {ServerProfilePatch} from '#src/Libraries/ServerProfile';
 import {TokenStringData} from '#src/Structs/ControllerStructs';
 import {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
 
@@ -18,7 +19,7 @@ export interface SignInOptions {
   siteCookie?: string | null;
   /**
    * Boarding: the pre-registration session this sign-in replaces. Everything on that session's
-   * server is deleted in the same step, and its account's preferences seed the new account.
+   * server is deleted in the same step, and the new account inherits the notification settings of that session's account.
    */
   boardFromSessionID?: string;
 }
@@ -55,8 +56,6 @@ export interface SessionContextType {
   serverProfiles: ServerProfile[];
   /** Profile of currentSession's server, if one has been recorded. */
   serverProfile: ServerProfile | null;
-  /** The current account's preferences; null when anonymous (device defaults apply). */
-  accountPreferences: AccountPreferences | null;
   isLoggedIn: boolean;
   isLoading: boolean;
   /** An account switch is in flight. Further switches are ignored until it settles. */
@@ -81,13 +80,20 @@ export interface SessionContextType {
   switchToServer: (serverUrl: string, options?: SwitchOptions) => Promise<void>;
   /** Delete a session (and its cache file) without touching its account. For anonymous server sessions. */
   removeSession: (sessionID: string, options?: SwitchOptions) => Promise<void>;
-  /** Delete an account, its token, preferences and sessions (with their cache files). */
+  /** Delete an account, its token, notification settings and sessions (with their cache files). */
   removeAccount: (accountID: string, options?: SwitchOptions) => Promise<void>;
-  updateAccountPreferences: (accountID: string, patch: Partial<AccountPreferences>) => Promise<void>;
-  updateServerProfile: (
-    serverUrl: string,
-    patch: Partial<Omit<ServerProfile, 'serverUrl' | 'updatedAt'>>,
+  updateAccountNotifications: (accountID: string, patch: AccountNotificationsPatch) => Promise<void>;
+  /** Change per-account settings other than notifications. Components use `useEasterEgg()` and `useDismissMinAccessWarning()`. */
+  updateAccountSettings: (
+    accountID: string,
+    patch: Partial<Pick<Account, 'enableEasterEgg' | 'dismissMinAccessWarning'>>,
   ) => Promise<void>;
+  /**
+   * Merge a patch into a server's profile. Components use `useServerProfile()` instead. Pass
+   * `sourceSessionID` from asynchronous callers so a late result is dropped once that session is
+   * no longer current.
+   */
+  updateServerProfile: (serverUrl: string, patch: ServerProfilePatch, sourceSessionID?: string) => Promise<void>;
   /**
    * Locally force pre-registration mode on or off for a server, whatever the server reports.
    * Forcing it to what the server reports clears the override.
@@ -116,7 +122,6 @@ export const SessionContext = createContext<SessionContextType>({
   sessions: [],
   serverProfiles: [],
   serverProfile: null,
-  accountPreferences: null,
   isLoggedIn: false,
   isLoading: true,
   pendingAccountID: null,
@@ -131,7 +136,8 @@ export const SessionContext = createContext<SessionContextType>({
   switchToServer: async () => {},
   removeSession: async () => {},
   removeAccount: async () => {},
-  updateAccountPreferences: async () => {},
+  updateAccountNotifications: async () => {},
+  updateAccountSettings: async () => {},
   updateServerProfile: async () => {},
   setPreRegistrationOverride: async () => {},
   updateAccountIdentity: async () => {},

@@ -1,8 +1,8 @@
 import {type FlashListRef} from '@shopify/flash-list';
 import {useCallback, useEffect, useState} from 'react';
 
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import useDateTime, {calcCruiseDayTime} from '#src/Libraries/DateTime';
 import {getScheduleScrollIndex} from '#src/Libraries/Schedule';
@@ -74,7 +74,7 @@ export function useScrollToNow<T extends EventData | FezData>({
   listRef,
   selectedCruiseDay,
 }: UseScrollToNowOptions<T>): UseScrollToNowReturn {
-  const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
   const {startDate, endDate} = useCruise();
   const {tzAtTime} = useTimeZone();
   const [scrollNowIndex, setScrollNowIndex] = useState(0);
@@ -95,7 +95,7 @@ export function useScrollToNow<T extends EventData | FezData>({
       const index = getScheduleScrollIndex(nowDayTime, items, startDate, endDate, referenceTimeZoneID);
       setScrollNowIndex(index);
     }
-  }, [appConfig.portTimeZoneID, endDate, minutelyUpdatingDate, items, startDate, selectedCruiseDay, tzAtTime]);
+  }, [serverProfile.portTimeZoneID, endDate, minutelyUpdatingDate, items, startDate, selectedCruiseDay, tzAtTime]);
 
   /**
    * Scrolls to the "now" item. Only the very top of the list uses an offset scroll. Every other

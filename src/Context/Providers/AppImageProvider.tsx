@@ -4,17 +4,17 @@ import {lookup as lookupMimeType} from 'react-native-mime-types';
 
 import {type LightboxImage} from '#src/Components/Lightbox/types';
 import {AppImageContext, AppImageContextType, ToLightboxImageOptions} from '#src/Context/Contexts/AppImageContext';
-import {AppConfig} from '#src/Libraries/AppConfig';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import {APIImageSizePaths, AppImageMetaData, AppImageMode} from '#src/Types/AppImageMetaData';
 
-const fromFileName = (fileName: string, appConfig: AppConfig, serverUrl?: string): AppImageMetaData => {
-  const resolvedServerUrl = serverUrl ?? appConfig.serverUrl;
+const fromFileName = (fileName: string, serverUrl?: string): AppImageMetaData => {
+  const resolvedServerUrl = serverUrl ?? AppConstants.serverUrl;
   return {
     mode: AppImageMode.api,
     fileName: fileName,
-    thumbURI: `${resolvedServerUrl}${appConfig.urlPrefix}/image/${APIImageSizePaths.thumb}/${fileName}`,
-    fullURI: `${resolvedServerUrl}${appConfig.urlPrefix}/image/${APIImageSizePaths.full}/${fileName}`,
+    thumbURI: `${resolvedServerUrl}${AppConstants.urlPrefix}/image/${APIImageSizePaths.thumb}/${fileName}`,
+    fullURI: `${resolvedServerUrl}${AppConstants.urlPrefix}/image/${APIImageSizePaths.full}/${fileName}`,
     mimeType: lookupMimeType(fileName) || 'application/octet-stream',
   };
 };
@@ -25,8 +25,8 @@ const fromFileName = (fileName: string, appConfig: AppConfig, serverUrl?: string
  * /public/ship/<code>/deck1.png. No thumb/full split; these files are
  * served as-is.
  */
-const fromPublicPath = (path: string, appConfig: AppConfig, serverUrl?: string): AppImageMetaData => {
-  const resolvedServerUrl = serverUrl ?? appConfig.serverUrl;
+const fromPublicPath = (path: string, serverUrl?: string): AppImageMetaData => {
+  const resolvedServerUrl = serverUrl ?? AppConstants.serverUrl;
   return {
     mode: AppImageMode.api,
     fileName: path,
@@ -35,12 +35,12 @@ const fromPublicPath = (path: string, appConfig: AppConfig, serverUrl?: string):
   };
 };
 
-const fromIdenticon = (userID: string, appConfig: AppConfig, serverUrl?: string): AppImageMetaData => {
-  const resolvedServerUrl = serverUrl ?? appConfig.serverUrl;
+const fromIdenticon = (userID: string, serverUrl?: string): AppImageMetaData => {
+  const resolvedServerUrl = serverUrl ?? AppConstants.serverUrl;
   return {
     mode: AppImageMode.identicon,
     fileName: `${userID}.png`,
-    identiconURI: `${resolvedServerUrl}${appConfig.urlPrefix}/image/${APIImageSizePaths.identicon}/${userID}`,
+    identiconURI: `${resolvedServerUrl}${AppConstants.urlPrefix}/image/${APIImageSizePaths.identicon}/${userID}`,
     mimeType: 'image/png', // This comes from Swiftarr ImageController.swift
   };
 };

@@ -109,7 +109,7 @@ export const APIImage = ({
   const serverUrl = serverUrlOverride ?? sessionServerUrl;
   const {fromIdenticon, fromFileName, toLightboxImage} = useAppImage();
   const [imageSourceMetadata, setImageSourceMetadata] = useState<AppImageMetaData>(
-    staticSize === 'identicon' ? fromIdenticon(path, appConfig, serverUrl) : fromFileName(path, appConfig, serverUrl),
+    staticSize === 'identicon' ? fromIdenticon(path, serverUrl) : fromFileName(path, serverUrl),
   );
   const {setSnackbarPayload} = useSnackbar();
   const [imageSource, setImageSource] = useState<FastImageSource | undefined>(undefined);
@@ -230,10 +230,9 @@ export const APIImage = ({
    * the image viewer and what to show in the underlying image component.
    */
   React.useEffect(() => {
-    const nextMetadata =
-      staticSize === 'identicon' ? fromIdenticon(path, appConfig, serverUrl) : fromFileName(path, appConfig, serverUrl);
+    const nextMetadata = staticSize === 'identicon' ? fromIdenticon(path, serverUrl) : fromFileName(path, serverUrl);
     setImageSourceMetadata(nextMetadata);
-  }, [appConfig, path, serverUrl, staticSize, fromIdenticon, fromFileName]);
+  }, [path, serverUrl, staticSize, fromIdenticon, fromFileName]);
 
   /**
    * A new URI means a new download, so show the spinner again until it lands.

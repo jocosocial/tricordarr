@@ -1,7 +1,6 @@
 import React, {PropsWithChildren, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore} from 'react';
 import {v4 as uuidv4} from 'uuid';
 
-import {useDeviceConfig} from '#src/Context/Contexts/DeviceConfigContext';
 import {
   SessionContext,
   SessionContextType,
@@ -12,15 +11,17 @@ import {
 import {selectCurrentSession, SessionAction, SessionState} from '#src/Context/State/SessionState';
 import {SessionStore} from '#src/Context/State/SessionStore';
 import {MAX_ACCOUNTS, MAX_ACCOUNTS_MESSAGE} from '#src/Libraries/Account';
-import {AccountPreferences} from '#src/Libraries/AppConfig';
+import {AccountNotificationsPatch, defaultAccountNotifications} from '#src/Libraries/AppConfig';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {stashNavigationState} from '#src/Libraries/NavigationRef';
+import {ServerProfilePatch} from '#src/Libraries/ServerProfile';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
 import {loadSessionData} from '#src/Libraries/Storage/SessionLoader';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
 import {fetchWhoami} from '#src/Queries/ServerAuth';
 import {TokenStringData} from '#src/Structs/ControllerStructs';
-import {Account, ServerProfile} from '#src/Structs/SessionStructs';
+import {Account} from '#src/Structs/SessionStructs';
 
 const logger = createLogger('SessionProvider.tsx');
 
@@ -36,7 +37,6 @@ const logger = createLogger('SessionProvider.tsx');
  * https://github.com/bluesky-social/social-app/blob/55806f10870128f7702714b5968c64a0e908281e/src/state/session/index.tsx
  */
 export const SessionProvider = ({children}: PropsWithChildren) => {
-  const {deviceConfig} = useDeviceConfig();
   // Create store instance (persists across renders)
   const [store] = useState(() => new SessionStore());
 
@@ -72,7 +72,6 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
             sessions: [],
             serverProfiles: [],
             tokens: {},
-            preferences: {},
             lastSessionID: null,
           });
         }
@@ -95,11 +94,6 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
     }
     return state.tokens[currentAccount.accountID] ?? null;
   }, [currentAccount, state.tokens]);
-
-  const accountPreferences = useMemo(
-    () => (currentAccount ? (state.preferences[currentAccount.accountID] ?? null) : null),
-    [currentAccount, state.preferences],
-  );
 
   const serverProfile = useMemo(
     () => state.serverProfiles.find(p => p.serverUrl === currentSession?.serverUrl) ?? null,
@@ -232,11 +226,11 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       store.dispatch({
         type: 'server-profile-updated',
         serverUrl,
-        patch: {preRegistrationMode: serverUrl === normalizeServerUrl(deviceConfig.preRegistrationServerUrl)},
+        patch: {preRegistrationMode: serverUrl === normalizeServerUrl(AppConstants.preRegistrationServerUrl)},
         now: new Date().toISOString(),
       });
     },
-    [store, deviceConfig.preRegistrationServerUrl],
+    [store],
   );
 
   const switchToServer = useCallback(
@@ -280,12 +274,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       let username = '';
       let accessLevel = token.accessLevel;
       try {
-        const whoami = await fetchWhoami(
-          normalized,
-          deviceConfig.urlPrefix,
-          token.token,
-          deviceConfig.apiClientConfig.requestTimeout,
-        );
+        const whoami = await fetchWhoami(normalized, AppConstants.urlPrefix, token.token, AppConstants.requestTimeout);
         username = whoami.username;
         accessLevel = whoami.accessLevel;
       } catch (error) {
@@ -308,6 +297,9 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
         username,
         accessLevel,
         status: 'signedIn',
+        notifications: existing?.notifications ?? defaultAccountNotifications(),
+        enableEasterEgg: existing?.enableEasterEgg ?? false,
+        dismissMinAccessWarning: existing?.dismissMinAccessWarning ?? false,
         createdAt: now,
         lastUsedAt: now,
       };
@@ -323,7 +315,6 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
         account,
         token,
         newSessionID: uuidv4(),
-        preferences: deviceConfig.defaultPreferences,
         boardFromSessionID: options?.boardFromSessionID,
         now,
       });
@@ -335,7 +326,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       const stored = store.getState().accounts.find(a => a.serverUrl === normalized && a.userID === token.userID);
       return stored ?? account;
     },
-    [store, deviceConfig, trackFreshSession, seedServerProfile],
+    [store, trackFreshSession, seedServerProfile],
   );
 
   const signOut = useCallback(
@@ -376,19 +367,27 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
     [store],
   );
 
-  const updateAccountPreferences = useCallback(
-    async (accountID: string, patch: Partial<AccountPreferences>) => {
-      store.dispatch({type: 'preferences-updated', accountID, patch});
+  const updateAccountNotifications = useCallback(
+    async (accountID: string, patch: AccountNotificationsPatch) => {
+      store.dispatch({type: 'notifications-updated', accountID, patch});
+    },
+    [store],
+  );
+
+  const updateAccountSettings = useCallback(
+    async (accountID: string, patch: Partial<Pick<Account, 'enableEasterEgg' | 'dismissMinAccessWarning'>>) => {
+      store.dispatch({type: 'account-settings-updated', accountID, patch});
     },
     [store],
   );
 
   const updateServerProfile = useCallback(
-    async (serverUrl: string, patch: Partial<Omit<ServerProfile, 'serverUrl' | 'updatedAt'>>) => {
+    async (serverUrl: string, patch: ServerProfilePatch, sourceSessionID?: string) => {
       dispatchStamped(({now}) => ({
         type: 'server-profile-updated',
         serverUrl: normalizeServerUrl(serverUrl),
         patch,
+        sourceSessionID,
         now,
       }));
     },
@@ -451,7 +450,6 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       sessions: state.sessions,
       serverProfiles: state.serverProfiles,
       serverProfile,
-      accountPreferences,
       isLoggedIn,
       isLoading: state.isLoading,
       pendingAccountID,
@@ -464,7 +462,8 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       switchToServer,
       removeSession,
       removeAccount,
-      updateAccountPreferences,
+      updateAccountNotifications,
+      updateAccountSettings,
       updateServerProfile,
       setPreRegistrationOverride,
       updateAccountIdentity,
@@ -482,7 +481,6 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       state.serverProfiles,
       state.isLoading,
       serverProfile,
-      accountPreferences,
       isLoggedIn,
       pendingAccountID,
       freshServerSessionID,
@@ -494,7 +492,8 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       switchToServer,
       removeSession,
       removeAccount,
-      updateAccountPreferences,
+      updateAccountNotifications,
+      updateAccountSettings,
       updateServerProfile,
       setPreRegistrationOverride,
       updateAccountIdentity,

@@ -93,19 +93,24 @@ export const ClientSettingsProvider = ({children}: PropsWithChildren) => {
         if (serverProfile?.installationID && serverProfile.installationID !== settings.installationID) {
           logger.warn('Server installationID changed; the server may have been reset.', currentSession.serverUrl);
         }
-        await updateServerProfile(currentSession.serverUrl, {
-          installationID: settings.installationID,
-          cruiseLength: settings.cruiseLengthInDays,
-          cruiseStartDateStr: parseCruiseStartDate(settings.cruiseStartDate),
-          portTimeZoneID: settings.portTimeZoneID,
-          schedBaseUrl: parseScheduleUpdateURL(settings.scheduleUpdateURL),
-          canonicalHostnames: settings.canonicalHostnames,
-          preRegistrationMode: settings.enablePreregistration,
-          // Seeded once. After that the list belongs to the user (Background Connection settings).
-          ...(serverProfile?.wifiNetworkNames?.length || !settings.shipWifiSSID
-            ? {}
-            : {wifiNetworkNames: [settings.shipWifiSSID]}),
-        });
+        // sourceSessionID drops this write if the session was left (or its server retired at boarding) meanwhile.
+        await updateServerProfile(
+          currentSession.serverUrl,
+          {
+            installationID: settings.installationID,
+            cruiseLength: settings.cruiseLengthInDays,
+            cruiseStartDateStr: parseCruiseStartDate(settings.cruiseStartDate),
+            portTimeZoneID: settings.portTimeZoneID,
+            schedBaseUrl: parseScheduleUpdateURL(settings.scheduleUpdateURL),
+            canonicalHostnames: settings.canonicalHostnames,
+            preRegistrationMode: settings.enablePreregistration,
+            // Seeded once. After that the list belongs to the user (Background Connection settings).
+            ...(serverProfile?.wifiNetworkNames?.length || !settings.shipWifiSSID
+              ? {}
+              : {wifiNetworkNames: [settings.shipWifiSSID]}),
+          },
+          currentSession.sessionID,
+        );
       }
     },
     [currentSession, serverProfile, refetch, updateServerProfile],

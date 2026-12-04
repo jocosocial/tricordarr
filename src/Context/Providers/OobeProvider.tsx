@@ -1,7 +1,7 @@
 import React, {PropsWithChildren, useCallback, useEffect, useMemo, useState} from 'react';
 
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {OobeContext} from '#src/Context/Contexts/OobeContext';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
 import {OnboardingMode} from '#src/Types/RouteParams';
@@ -15,7 +15,6 @@ const logger = createLogger('OobeProvider.tsx');
  * route from a placeholder.
  */
 export const OobeProvider = ({children}: PropsWithChildren) => {
-  const {appConfig} = useConfig();
   const [completedVersion, setCompletedVersion] = useState<number>();
   const [resumeMode, setResumeMode] = useState<OnboardingMode | null>(null);
 
@@ -28,7 +27,7 @@ export const OobeProvider = ({children}: PropsWithChildren) => {
       });
   }, []);
 
-  const oobeCompleted = (completedVersion ?? 0) >= appConfig.oobeExpectedVersion;
+  const oobeCompleted = (completedVersion ?? 0) >= AppConstants.oobeExpectedVersion;
 
   /**
    * Record OOBE as completed at the expected version (or any version, for the developer reset).
@@ -39,9 +38,9 @@ export const OobeProvider = ({children}: PropsWithChildren) => {
   }, []);
 
   const oobeFinish = useCallback(async () => {
-    await setOobeCompletedVersion(appConfig.oobeExpectedVersion);
+    await setOobeCompletedVersion(AppConstants.oobeExpectedVersion);
     setResumeMode(null);
-  }, [appConfig.oobeExpectedVersion, setOobeCompletedVersion]);
+  }, [setOobeCompletedVersion]);
 
   const contextValue = useMemo(
     () => ({

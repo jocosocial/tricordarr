@@ -31,8 +31,8 @@ export const ContentPostImages = ({images, messageOnRight}: ContentPostImagesPro
   const gap = styleDefaults.marginSize / 4;
 
   const viewerImages = useMemo(
-    () => images.map(fileName => fromFileName(fileName, appConfig, serverUrl)),
-    [images, appConfig, serverUrl, fromFileName],
+    () => images.map(fileName => fromFileName(fileName, serverUrl)),
+    [images, serverUrl, fromFileName],
   );
 
   const rows = useMemo(() => {

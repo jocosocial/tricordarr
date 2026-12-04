@@ -10,11 +10,11 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {SignedInAccountView} from '#src/Components/Views/SignedInAccountView';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSignOut} from '#src/Context/Contexts/SignOutContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOnboardingCommit} from '#src/Hooks/Onboarding/useOnboardingCommit';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
 import {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
@@ -34,7 +34,6 @@ export const OobeAccountScreen = ({navigation, route}: Props) => {
   const {mode} = route.params;
   const serverUrl = normalizeServerUrl(route.params.serverUrl);
   const {isLoggedIn, currentAccount, currentSession} = useSession();
-  const {appConfig} = useConfig();
   const {confirmLogout} = useSignOut();
   const {commitAnonymous} = useOnboardingCommit(mode);
   const [busy, setBusy] = useState(false);
@@ -97,7 +96,7 @@ export const OobeAccountScreen = ({navigation, route}: Props) => {
             navigation.push(OobeStackComponents.oobeLoginScreen, {mode, serverUrl, username: boardingUsername})
           }
           onProceed={onProceed}
-          preRegistrationMode={serverUrl === normalizeServerUrl(appConfig.preRegistrationServerUrl)}
+          preRegistrationMode={serverUrl === normalizeServerUrl(AppConstants.preRegistrationServerUrl)}
           disabled={busy}
           hideCreate={hadAccount}
         />

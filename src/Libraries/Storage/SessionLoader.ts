@@ -6,7 +6,6 @@ const EMPTY: LoadedSessionData = {
   sessions: [],
   serverProfiles: [],
   tokens: {},
-  preferences: {},
   lastSessionID: null,
 };
 

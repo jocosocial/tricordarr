@@ -20,7 +20,7 @@ import {ScheduleOverlapViewMode} from '#src/Enums/ScheduleOverlapViewMode';
 import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
 import {ScheduleOverlapViewModeHelpers} from '#src/Helpers/Enums/ScheduleOverlapViewModeHelpers';
 import {TimeZoneLabelModeHelpers} from '#src/Helpers/Enums/TimeZoneLabelModeHelpers';
-import {PushNotificationConfig} from '#src/Libraries/AppConfig';
+import {useAccountNotifications} from '#src/Hooks/Account/useAccountNotifications';
 import {contentNotificationCategories} from '#src/Libraries/Notifications/Content';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
@@ -59,6 +59,7 @@ const overlapViewModeButtons: SegmentedButtonType[] = [
 
 export const EventSettingsScreen = () => {
   const {appConfig, updateAppConfig} = useConfig();
+  const {canEdit, isPushEnabled, togglePush} = useAccountNotifications();
   const {hasNotificationPermission} = usePermissions();
   const navigation = useSettingsStack();
   const [enableLateDayFlip, setEnableLateDayFlip] = useState(appConfig.schedule.enableLateDayFlip);
@@ -87,9 +88,7 @@ export const EventSettingsScreen = () => {
 
   const handleOpenLfgs = () => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         eventsShowOpenLfgs: !appConfig.schedule.eventsShowOpenLfgs,
       },
     });
@@ -98,9 +97,7 @@ export const EventSettingsScreen = () => {
 
   const handleJoinedLfgs = () => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         eventsShowJoinedLfgs: !appConfig.schedule.eventsShowJoinedLfgs,
       },
     });
@@ -109,9 +106,7 @@ export const EventSettingsScreen = () => {
 
   const handleEnableLateDayFlip = () => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         enableLateDayFlip: !appConfig.schedule.enableLateDayFlip,
       },
     });
@@ -120,9 +115,7 @@ export const EventSettingsScreen = () => {
 
   const handleCompactThemeEvents = () => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         compactThemeEvents: !appConfig.schedule.compactThemeEvents,
       },
     });
@@ -134,9 +127,7 @@ export const EventSettingsScreen = () => {
    */
   const handleExpandTimelinesByDefault = () => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         expandTimelinesByDefault: !appConfig.schedule.expandTimelinesByDefault,
       },
     });
@@ -148,9 +139,7 @@ export const EventSettingsScreen = () => {
    */
   const handleOverlapOnlyYourEvents = () => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         overlapOnlyYourEvents: !appConfig.schedule.overlapOnlyYourEvents,
       },
     });
@@ -159,9 +148,7 @@ export const EventSettingsScreen = () => {
 
   const handleShowMarkersOutsideCruiseWeek = () => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         showMarkersOutsideCruiseWeek: !appConfig.schedule.showMarkersOutsideCruiseWeek,
       },
     });
@@ -173,9 +160,7 @@ export const EventSettingsScreen = () => {
    */
   const handleTimeZoneLabelMode = (value: string) => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         timeZoneLabelMode: value as TimeZoneLabelMode,
       },
     });
@@ -186,21 +171,9 @@ export const EventSettingsScreen = () => {
    */
   const handleOverlapViewMode = (value: string) => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         overlapViewMode: value as ScheduleOverlapViewMode,
       },
-    });
-  };
-
-  const toggleValue = (configKey: keyof PushNotificationConfig) => {
-    let pushConfig = appConfig.pushNotifications;
-    // https://bobbyhadz.com/blog/typescript-cannot-assign-to-because-it-is-read-only-property
-    (pushConfig[configKey] as boolean) = !appConfig.pushNotifications[configKey];
-    updateAppConfig({
-      ...appConfig,
-      pushNotifications: pushConfig,
     });
   };
 
@@ -320,9 +293,7 @@ export const EventSettingsScreen = () => {
             }}
             onSlidingComplete={(value: number) => {
               updateAppConfig({
-                ...appConfig,
                 schedule: {
-                  ...appConfig.schedule,
                   overlapExcludeDurationHours: value,
                 },
               });
@@ -354,45 +325,45 @@ export const EventSettingsScreen = () => {
             key={contentNotificationCategories.followedEventStarting.configKey}
             testID={`${contentNotificationCategories.followedEventStarting.configKey}-switch`}
             label={contentNotificationCategories.followedEventStarting.title}
-            value={appConfig.pushNotifications.followedEventStarting}
-            onValueChange={() => toggleValue(contentNotificationCategories.followedEventStarting.configKey)}
-            disabled={!hasNotificationPermission}
+            value={isPushEnabled('followedEventStarting')}
+            onValueChange={() => togglePush(contentNotificationCategories.followedEventStarting.configKey)}
+            disabled={!canEdit || !hasNotificationPermission}
             helperText={contentNotificationCategories.followedEventStarting.description}
           />
           <SwitchRow
             key={contentNotificationCategories.personalEventStarting.configKey}
             testID={`${contentNotificationCategories.personalEventStarting.configKey}-switch`}
             label={contentNotificationCategories.personalEventStarting.title}
-            value={appConfig.pushNotifications.personalEventStarting}
-            onValueChange={() => toggleValue(contentNotificationCategories.personalEventStarting.configKey)}
-            disabled={!hasNotificationPermission}
+            value={isPushEnabled('personalEventStarting')}
+            onValueChange={() => togglePush(contentNotificationCategories.personalEventStarting.configKey)}
+            disabled={!canEdit || !hasNotificationPermission}
             helperText={contentNotificationCategories.personalEventStarting.description}
           />
           <SwitchRow
             key={contentNotificationCategories.addedToPrivateEvent.configKey}
             testID={`${contentNotificationCategories.addedToPrivateEvent.configKey}-switch`}
             label={contentNotificationCategories.addedToPrivateEvent.title}
-            value={appConfig.pushNotifications.addedToPrivateEvent}
-            onValueChange={() => toggleValue(contentNotificationCategories.addedToPrivateEvent.configKey)}
-            disabled={!hasNotificationPermission}
+            value={isPushEnabled('addedToPrivateEvent')}
+            onValueChange={() => togglePush(contentNotificationCategories.addedToPrivateEvent.configKey)}
+            disabled={!canEdit || !hasNotificationPermission}
             helperText={contentNotificationCategories.addedToPrivateEvent.description}
           />
           <SwitchRow
             key={contentNotificationCategories.privateEventCanceled.configKey}
             testID={`${contentNotificationCategories.privateEventCanceled.configKey}-switch`}
             label={contentNotificationCategories.privateEventCanceled.title}
-            value={appConfig.pushNotifications.privateEventCanceled}
-            onValueChange={() => toggleValue(contentNotificationCategories.privateEventCanceled.configKey)}
-            disabled={!hasNotificationPermission}
+            value={isPushEnabled('privateEventCanceled')}
+            onValueChange={() => togglePush(contentNotificationCategories.privateEventCanceled.configKey)}
+            disabled={!canEdit || !hasNotificationPermission}
             helperText={contentNotificationCategories.privateEventCanceled.description}
           />
           <SwitchRow
             key={contentNotificationCategories.privateEventUnreadMsg.configKey}
             testID={`${contentNotificationCategories.privateEventUnreadMsg.configKey}-switch`}
             label={contentNotificationCategories.privateEventUnreadMsg.title}
-            value={appConfig.pushNotifications.privateEventUnreadMsg}
-            onValueChange={() => toggleValue(contentNotificationCategories.privateEventUnreadMsg.configKey)}
-            disabled={!hasNotificationPermission}
+            value={isPushEnabled('privateEventUnreadMsg')}
+            onValueChange={() => togglePush(contentNotificationCategories.privateEventUnreadMsg.configKey)}
+            disabled={!canEdit || !hasNotificationPermission}
             helperText={contentNotificationCategories.privateEventUnreadMsg.description}
           />
         </FormSection>

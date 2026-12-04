@@ -1,5 +1,6 @@
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {createUserOnServer} from '#src/Queries/ServerAuth';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {KeywordData, UserCreateData, UserPasswordData, UserUsernameData} from '#src/Structs/ControllerStructs';
@@ -68,7 +69,7 @@ export const useUserCreateMutation = (options = {}) => {
   }: UserCreateData & {serverUrl: string}) =>
     await createUserOnServer(
       serverUrl,
-      appConfig.urlPrefix,
+      AppConstants.urlPrefix,
       {username, password, verification, agreeToTerms},
       appConfig.apiClientConfig.mutationTimeout,
     );

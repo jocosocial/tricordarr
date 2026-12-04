@@ -19,9 +19,7 @@ export const ShareSettingsScreen = () => {
   const handleShareOpensSheet = () => {
     const newShareOpensSheet = !shareOpensSheet;
     updateAppConfig({
-      ...appConfig,
       userPreferences: {
-        ...appConfig.userPreferences,
         shareOpensSheet: newShareOpensSheet,
       },
     });

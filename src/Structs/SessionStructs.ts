@@ -1,5 +1,6 @@
 import {ShipCode} from '#src/Enums/ShipCode';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import type {AccountNotifications} from '#src/Libraries/AppConfig';
 
 /**
  * Who. Deduped on (normalized serverUrl, userID). The token lives in SecureStore
@@ -18,6 +19,12 @@ export interface Account {
   accessLevel: UserAccessLevel;
   /** 'signedOut' keeps the row (the Bluesky pattern); 'revoked' means the server rejected the token. */
   status: AccountStatus;
+  /** This account's notification settings. The only settings that are per account. */
+  notifications: AccountNotifications;
+  /** Shows the Easter egg header on the Today screen. Per account; off by default. */
+  enableEasterEgg: boolean;
+  /** The user hid the maintenance mode (minimum access level) banner. Per account, not per server. */
+  dismissMinAccessWarning: boolean;
   createdAt: string; // ISO date string
   lastUsedAt: string; // ISO date string
 }
@@ -25,8 +32,8 @@ export interface Account {
 export type AccountStatus = 'signedIn' | 'signedOut' | 'revoked';
 
 /**
- * Which server. Keyed on normalized serverUrl. Replaces the per-server fields that used to live in
- * AppConfig.
+ * Which server. Keyed on normalized serverUrl. What a server reported (/client/settings) plus the local overrides of those values. Read it through
+ * useServerProfile, which fills gaps with defaults; storage stays sparse so "unknown" is distinguishable.
  */
 export interface ServerProfile {
   serverUrl: string;
@@ -50,7 +57,6 @@ export interface ServerProfile {
   preRegistrationOverride?: boolean;
   /** Seeded from shipWifiSSID. */
   wifiNetworkNames: string[];
-  dismissMinAccessWarning: boolean;
   updatedAt: string; // ISO date string
 }
 

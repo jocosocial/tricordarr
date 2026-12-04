@@ -15,7 +15,6 @@ export const NotificationPollerSettingsScreen = () => {
     helpers: FormikHelpers<NotificationPollingSettingsFormValues>,
   ) => {
     updateAppConfig({
-      ...appConfig,
       enableNotificationPolling: values.enableNotificationPolling,
       notificationPollInterval: values.notificationPollIntervalMinutes * 60 * 1000,
     });

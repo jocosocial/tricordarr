@@ -13,11 +13,11 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {createLogger} from '#src/Libraries/Logger';
 import {getCalFeedFromUrl, getEventUid} from '#src/Libraries/Schedule';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -29,7 +29,7 @@ const logger = createLogger('ScheduleImportScreen.tsx');
 
 export const ScheduleImportScreen = () => {
   const navigation = useCommonStack();
-  const {appConfig, updateAppConfig} = useConfig();
+  const {schedBaseUrl, updateServerProfile} = useServerProfile();
   const {data: twitarrEvents, refetch} = useEventsQuery({});
   const eventFavoriteMutation = useEventFavoriteMutation();
   const {updateFavorite} = useEventCacheReducer();
@@ -40,10 +40,7 @@ export const ScheduleImportScreen = () => {
 
   const writeLog = (line: string) => setLog(prevLogs => [...prevLogs, line]);
 
-  const initialValues = useMemo<SchedImportFormValues>(
-    () => ({username: '', schedUrl: appConfig.schedBaseUrl}),
-    [appConfig.schedBaseUrl],
-  );
+  const initialValues = useMemo<SchedImportFormValues>(() => ({username: '', schedUrl: schedBaseUrl}), [schedBaseUrl]);
 
   const getNavButtons = useCallback(() => {
     return (
@@ -63,10 +60,7 @@ export const ScheduleImportScreen = () => {
 
   const onSubmit = async (values: SchedImportFormValues, helpers: FormikHelpers<SchedImportFormValues>) => {
     setLog([]);
-    updateAppConfig({
-      ...appConfig,
-      schedBaseUrl: values.schedUrl,
-    });
+    updateServerProfile({schedBaseUrl: values.schedUrl});
     let successCount = 0,
       skipCount = 0;
     await refetch();

@@ -1,5 +1,6 @@
 import {checkNotifications, RESULTS} from 'react-native-permissions';
 
+import {flushAppConfigWrites} from '#src/Context/State/DeviceConfigStore';
 import {flushSessionWrites} from '#src/Context/State/SessionStore';
 import {createLogger} from '#src/Libraries/Logger';
 import {buildPushAccounts} from '#src/Libraries/Notifications/Push/PushAccounts';
@@ -13,12 +14,13 @@ const logger = createLogger('Push');
  * account that should have a socket, and start it, or stop it when there are none. Each platform
  * runs one provider holding one socket per account (Android's TwitarrPushService, iOS's local push
  * extension and its in-app stand-in). It is device-wide and keyed by account, so this runs on app
- * launch and after anything that changes the accounts, the active one, their tokens or their push
- * preferences, and is safe to call again: only sockets whose server or token changed are reopened.
+ * launch and after anything that changes the accounts, the active one, their tokens or their
+ * notification settings, and is safe to call again: only sockets whose server or token changed are reopened.
  */
 export const startPushProvider = async () => {
-  // The accounts are read from storage (LAST_SESSION_ID picks the active one); let a just-dispatched switch land first.
-  await flushSessionWrites();
+  // The accounts and settings are read from storage (LAST_SESSION_ID picks the active one); let
+  // just-dispatched writes land first.
+  await Promise.all([flushSessionWrites(), flushAppConfigWrites()]);
   const {status: notificationPermission} = await checkNotifications();
   // Android 13 API Level 33 added POST_NOTIFICATIONS permission. Devices less than that return UNAVAILABLE.
   // We can safely assume that notifications are allowed and available if that is the case.

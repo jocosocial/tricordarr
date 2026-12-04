@@ -13,6 +13,7 @@ import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
@@ -101,6 +102,7 @@ const DayPlannerPageComponent = ({
 }: DayPlannerPageProps) => {
   const {startDate} = useCruise();
   const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
   const {commonStyles} = useStyles();
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const hasPositioned = useRef(false);
@@ -205,8 +207,8 @@ const DayPlannerPageComponent = ({
   const {tzAtTime} = useTimeZone();
 
   const preliminaryBoundaries = useMemo(() => {
-    return getDayBoundaries(startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, appConfig.portTimeZoneID);
-  }, [startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, appConfig.portTimeZoneID, getDayBoundaries]);
+    return getDayBoundaries(startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, serverProfile.portTimeZoneID);
+  }, [startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, serverProfile.portTimeZoneID, getDayBoundaries]);
 
   const boatTimeZoneID = useMemo(() => {
     return tzAtTime(preliminaryBoundaries.dayStart);

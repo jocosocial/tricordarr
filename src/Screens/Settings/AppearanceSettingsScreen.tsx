@@ -20,9 +20,7 @@ export const AppearanceSettingsScreen = () => {
   const toggleSystemTheme = () => {
     const newValue = !appConfig.accessibility.useSystemTheme;
     updateAppConfig({
-      ...appConfig,
       accessibility: {
-        ...appConfig.accessibility,
         useSystemTheme: newValue,
       },
     });
@@ -32,9 +30,7 @@ export const AppearanceSettingsScreen = () => {
   const toggleDarkMode = () => {
     const newValue = !appConfig.accessibility.darkMode;
     updateAppConfig({
-      ...appConfig,
       accessibility: {
-        ...appConfig.accessibility,
         darkMode: newValue,
       },
     });
@@ -43,9 +39,7 @@ export const AppearanceSettingsScreen = () => {
 
   const handleOrientation = () => {
     updateAppConfig({
-      ...appConfig,
       userPreferences: {
-        ...appConfig.userPreferences,
         reverseSwipeOrientation: !reverseSwipeOrientation,
       },
     });
@@ -55,9 +49,7 @@ export const AppearanceSettingsScreen = () => {
   const handleShowScrollButton = () => {
     const newValue = !showScrollButton;
     updateAppConfig({
-      ...appConfig,
       userPreferences: {
-        ...appConfig.userPreferences,
         showScrollButton: newValue,
       },
     });
