@@ -150,9 +150,8 @@
   },
   "overrides": {
     "diff": "5.2.2",
-    "markdown-it": "14.3.3",
-    "xcode": {
-      "uuid": "11.1.1"
+    "@expo/fingerprint": {
+      "minimatch": "11.0.10"
     }
   },
   "engines": {
