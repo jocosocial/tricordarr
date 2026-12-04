@@ -80,6 +80,7 @@ export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActions
             navigation.push(CommonStackComponents.reportScreen, {
               contentType: ReportContentType.fez,
               contentID: props.event.fezID,
+              content: {kind: 'fez', data: props.event},
             });
           }}
         />

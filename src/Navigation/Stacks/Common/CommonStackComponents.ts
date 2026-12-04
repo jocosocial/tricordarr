@@ -5,6 +5,7 @@ import type {FezType} from '#src/Enums/FezType';
 import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import type {ReportContentType} from '#src/Enums/ReportContentType';
 import {UserRoleType} from '#src/Enums/UserRoleType';
+import type {ReportContent} from '#src/Libraries/Moderation/ReportContent';
 import {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import {type UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
 import {
@@ -84,6 +85,8 @@ export type CommonStackParamList = {
   ReportScreen: {
     contentType: ReportContentType;
     contentID: string | number;
+    // Previewed on the report screen so the reporter can confirm what they are reporting.
+    content?: ReportContent;
   };
   ReportHelpScreen: undefined;
   ModeratorHomeScreen: undefined;

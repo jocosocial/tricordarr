@@ -48,6 +48,7 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
     commonNavigation.push(CommonStackComponents.reportScreen, {
       contentType: ReportContentType.users,
       contentID: profile.header.userID,
+      content: {kind: 'user', data: profile.header},
     });
   };
   const handleRegCode = () => {

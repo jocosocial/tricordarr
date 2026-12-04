@@ -67,6 +67,7 @@ export const PersonalEventCardActionsMenuItems = ({eventData, closeMenu}: Person
             navigation.push(CommonStackComponents.reportScreen, {
               contentType: ReportContentType.fez,
               contentID: eventData.fezID,
+              content: {kind: 'fez', data: eventData},
             })
           }
         />

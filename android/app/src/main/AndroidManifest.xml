@@ -26,6 +26,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    <!-- Haptic feedback when entering list selection mode (Vibration.vibrate in SelectionProvider). -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
     <!-- Restart the push service after a reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Reconnect the push socket as soon as the network comes back. -->
