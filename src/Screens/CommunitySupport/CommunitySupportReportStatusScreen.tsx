@@ -27,7 +27,7 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.commun
  * returned to the report.
  */
 const CommunitySupportReportStatusScreenInner = ({navigation, route}: Props) => {
-  const {reportID} = route.params;
+  const {reportID, status: initialStatus} = route.params;
   const {data: report} = useCommunitySupportReportQuery(reportID);
   const statusMutation = useCommunitySupportStatusMutation();
   const {updateReport} = useCommunitySupportCacheReducer();
@@ -68,7 +68,10 @@ const CommunitySupportReportStatusScreenInner = ({navigation, route}: Props) => 
     <AppView>
       <ScrollingContentView isStack={true} overScroll={true}>
         <CommunitySupportStatusForm
-          initialValues={getEmptyCommunitySupportStatusFormValues(report.status)}
+          initialValues={{
+            ...getEmptyCommunitySupportStatusFormValues(report.status),
+            ...(initialStatus ? {status: initialStatus} : undefined),
+          }}
           currentStatus={report.status}
           onSubmit={onSubmit}
         />

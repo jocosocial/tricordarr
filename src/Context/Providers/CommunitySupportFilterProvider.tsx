@@ -4,12 +4,11 @@ import {CommunitySupportFilterContext} from '#src/Context/Contexts/CommunitySupp
 import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 
 /**
- * In-memory filter state for the Community Support report list. Resets on app restart.
+ * In-memory filter state for the Community Support report list. Starts with no statuses selected, which
+ * shows every report, matching the server. Resets on app restart.
  */
 export const CommunitySupportFilterProvider = ({children}: PropsWithChildren) => {
-  const [communitySupportStatuses, setCommunitySupportStatuses] = useState<CommunitySupportReportStatus[]>(
-    CommunitySupportReportStatus.openStatuses(),
-  );
+  const [communitySupportStatuses, setCommunitySupportStatuses] = useState<CommunitySupportReportStatus[]>([]);
 
   const toggleCommunitySupportStatus = useCallback((status: CommunitySupportReportStatus) => {
     setCommunitySupportStatuses(previous =>
@@ -18,20 +17,18 @@ export const CommunitySupportFilterProvider = ({children}: PropsWithChildren) =>
   }, []);
 
   const clearCommunitySupportFilters = useCallback(() => {
-    setCommunitySupportStatuses(CommunitySupportReportStatus.openStatuses());
+    setCommunitySupportStatuses([]);
   }, []);
 
-  const value = useMemo(() => {
-    const openStatuses = CommunitySupportReportStatus.openStatuses();
-    return {
+  const value = useMemo(
+    () => ({
       communitySupportStatuses,
       toggleCommunitySupportStatus,
       clearCommunitySupportFilters,
-      anyCommunitySupportFilterActive:
-        communitySupportStatuses.length !== openStatuses.length ||
-        openStatuses.some(status => !communitySupportStatuses.includes(status)),
-    };
-  }, [communitySupportStatuses, toggleCommunitySupportStatus, clearCommunitySupportFilters]);
+      anyCommunitySupportFilterActive: communitySupportStatuses.length > 0,
+    }),
+    [communitySupportStatuses, toggleCommunitySupportStatus, clearCommunitySupportFilters],
+  );
 
   return <CommunitySupportFilterContext.Provider value={value}>{children}</CommunitySupportFilterContext.Provider>;
 };

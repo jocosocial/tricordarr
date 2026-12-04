@@ -161,6 +161,10 @@ LoggedInScreen
 ## Lists
 
 - Implementors of `BaseSwipeable.tsx` must have a `key`
+- The row wrapped by a swipeable MUST have an opaque background (e.g. `backgroundColor: theme.colors.background` on its
+  `ListItem` style). Without one the swipe action panel shows through the row
+  - `ListItem` spreads its props after its own styles, so a `style` you pass replaces its default right padding. Add
+    `...commonStyles.paddingRightSmall` to that style, or the right padding no longer matches the left
 
 ## Logging
 

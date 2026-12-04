@@ -1,6 +1,7 @@
 import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
+import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import type {FezType} from '#src/Enums/FezType';
 import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import type {ReportContentType} from '#src/Enums/ReportContentType';
@@ -98,6 +99,8 @@ export type CommonStackParamList = {
   CommunitySupportReportCreateScreen: undefined;
   CommunitySupportReportStatusScreen: {
     reportID: string;
+    /** Status to pre-select in the form. Defaults to the first status other than the current one. */
+    status?: CommunitySupportReportStatus;
   };
   CommunitySupportActionLogScreen: undefined;
   ModeratorReportsScreen: {
