@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 
 import {LoadedSessionData} from '#src/Context/State/SessionState';
-import {AccountPreferences, reviveAccountPreferences} from '#src/Libraries/AppConfig';
+import {reviveAccountNotifications} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
 import {AccountStorageKeys, StorageKeys} from '#src/Libraries/Storage';
 import {TokenStringData} from '#src/Structs/ControllerStructs';
@@ -29,7 +29,14 @@ const readList = async <T>(key: string): Promise<T[]> => {
  * workers) because nothing here touches React.
  */
 export namespace SessionStorage {
-  export const getAccounts = (): Promise<Account[]> => readList<Account>(StorageKeys.ACCOUNTS);
+  export const getAccounts = async (): Promise<Account[]> =>
+    (await readList<Account>(StorageKeys.ACCOUNTS)).map(account => ({
+      ...account,
+      // Fills in a push type that a later release added.
+      notifications: reviveAccountNotifications(account.notifications),
+      enableEasterEgg: account.enableEasterEgg ?? false,
+      dismissMinAccessWarning: account.dismissMinAccessWarning ?? false,
+    }));
 
   export const getSessions = (): Promise<Session[]> => readList<Session>(StorageKeys.SESSIONS);
 
@@ -38,8 +45,7 @@ export namespace SessionStorage {
   /**
    * Whether the account-model storage exists yet. False until the first session is written.
    */
-  export const hasSessionsV2 = async (): Promise<boolean> =>
-    (await AsyncStorage.getItem(StorageKeys.SESSIONS)) !== null;
+  export const hasSessions = async (): Promise<boolean> => (await AsyncStorage.getItem(StorageKeys.SESSIONS)) !== null;
 
   /**
    * Token for an account, or null if it is signed out or has none.
@@ -71,23 +77,10 @@ export namespace SessionStorage {
   };
 
   /**
-   * Stored preferences for an account, filled in with defaults for anything newer than the stored copy.
-   */
-  export const getAccountPreferences = async (accountID: string): Promise<AccountPreferences | null> => {
-    try {
-      const data = await AsyncStorage.getItem(AccountStorageKeys.preferences(accountID));
-      return data ? reviveAccountPreferences(JSON.parse(data)) : null;
-    } catch (error) {
-      logger.error('Error loading preferences for account', accountID, error);
-      return null;
-    }
-  };
-
-  /**
    * Load the whole account model. Null when none has been written yet.
    */
   export const loadAll = async (): Promise<LoadedSessionData | null> => {
-    if (!(await hasSessionsV2())) {
+    if (!(await hasSessions())) {
       return null;
     }
     const [accounts, sessions, serverProfiles, lastSessionID] = await Promise.all([
@@ -97,22 +90,15 @@ export namespace SessionStorage {
       getLastSessionID(),
     ]);
     const tokens: LoadedSessionData['tokens'] = {};
-    const preferences: LoadedSessionData['preferences'] = {};
     await Promise.all(
       accounts.map(async account => {
-        const [token, prefs] = await Promise.all([
-          getTokenForAccount(account.accountID),
-          getAccountPreferences(account.accountID),
-        ]);
+        const token = await getTokenForAccount(account.accountID);
         if (token) {
           tokens[account.accountID] = token;
         }
-        if (prefs) {
-          preferences[account.accountID] = prefs;
-        }
       }),
     );
-    return {accounts, sessions, serverProfiles, tokens, preferences, lastSessionID};
+    return {accounts, sessions, serverProfiles, tokens, lastSessionID};
   };
 
   /**

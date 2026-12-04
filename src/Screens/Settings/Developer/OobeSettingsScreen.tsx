@@ -9,6 +9,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {RootStackComponents, useRootStack} from '#src/Navigation/Stacks/Root/RootStackComponents';
 
 export const OobeSettingsScreen = () => {
@@ -25,7 +26,7 @@ export const OobeSettingsScreen = () => {
     <AppView>
       <ScrollingContentView isStack={true}>
         <ListSubheader>Config</ListSubheader>
-        <DataFieldListItem title={'Expected'} description={String(appConfig.oobeExpectedVersion)} />
+        <DataFieldListItem title={'Expected'} description={String(AppConstants.oobeExpectedVersion)} />
         <DataFieldListItem title={'Completed'} description={String(oobeCompletedVersion)} />
         <PaddedContentView>
           <PrimaryActionButton testID={'reset-button'} buttonText={'Reset'} onPress={resetOobeVersion} />
@@ -36,7 +37,7 @@ export const OobeSettingsScreen = () => {
           <PrimaryActionButton
             testID={'reenableWelcomeCard-button'}
             buttonText={'Re-enable Welcome Card'}
-            onPress={() => updateAppConfig({...appConfig, dismissWelcomeAboard: false})}
+            onPress={() => updateAppConfig({dismissWelcomeAboard: false})}
           />
         </PaddedContentView>
         <ListSubheader>Debugging</ListSubheader>

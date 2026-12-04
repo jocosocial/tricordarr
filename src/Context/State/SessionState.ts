@@ -1,4 +1,4 @@
-import {AccountPreferences} from '#src/Libraries/AppConfig';
+import {AccountNotificationsPatch, applyAccountNotificationsPatch} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
 import {TokenStringData} from '#src/Structs/ControllerStructs';
 import {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
@@ -10,8 +10,8 @@ const logger = createLogger('SessionState.ts');
  * Inspired by Bluesky's session state management:
  * https://github.com/bluesky-social/social-app/blob/55806f10870128f7702714b5968c64a0e908281e/src/state/session/index.tsx
  *
- * Tokens and preferences are held in memory so the API client and config merge can read them
- * synchronously; SessionPersistence writes each one to its own storage key.
+ * Tokens are held in memory so the API client can read them synchronously; SessionPersistence
+ * writes each one to its own storage key. An account's notification settings are on the Account.
  */
 export interface SessionState {
   /** Most-recently-used first. */
@@ -20,8 +20,6 @@ export interface SessionState {
   serverProfiles: ServerProfile[];
   /** accountID -> token. Absent for signed out and revoked accounts. */
   tokens: Record<string, TokenStringData>;
-  /** accountID -> preferences. */
-  preferences: Record<string, AccountPreferences>;
   currentSessionID: string | null;
   isLoading: boolean;
 }
@@ -34,7 +32,6 @@ export interface LoadedSessionData {
   sessions: Session[];
   serverProfiles: ServerProfile[];
   tokens: Record<string, TokenStringData>;
-  preferences: Record<string, AccountPreferences>;
   lastSessionID: string | null;
 }
 
@@ -59,9 +56,10 @@ export type SessionAction =
       token: TokenStringData;
       /** Used only if a new session has to be created. */
       newSessionID: string;
-      /** Preferences for an account that has none yet. */
-      preferences: AccountPreferences;
-      /** Boarding: the pre-registration session being left for good. See retireServer. */
+      /**
+       * Boarding: the pre-registration session being left for good. See retireServer. A new account
+       * inherits the notification settings of the account that session belonged to.
+       */
       boardFromSessionID?: string;
       now: string;
     }
@@ -81,7 +79,7 @@ export type SessionAction =
       now: string;
     }
   | {
-      /** Delete the account, its token, its preferences and every session that references it. */
+      /** Delete the account, its token and every session that references it. */
       type: 'account-removed';
       accountID: string;
       newSessionID: string;
@@ -119,7 +117,12 @@ export type SessionAction =
       sourceSessionID?: string;
       now: string;
     }
-  | {type: 'preferences-updated'; accountID: string; patch: Partial<AccountPreferences>}
+  | {type: 'notifications-updated'; accountID: string; patch: AccountNotificationsPatch}
+  | {
+      type: 'account-settings-updated';
+      accountID: string;
+      patch: Partial<Pick<Account, 'enableEasterEgg' | 'dismissMinAccessWarning'>>;
+    }
   | {type: 'cleared'};
 
 /**
@@ -131,7 +134,6 @@ export function getInitialState(): SessionState {
     sessions: [],
     serverProfiles: [],
     tokens: {},
-    preferences: {},
     currentSessionID: null,
     isLoading: true,
   };
@@ -221,7 +223,7 @@ const reduceSwitchedToServer = (
 };
 
 /**
- * Boarding cutoff: delete everything on a server (its accounts with their tokens and preferences,
+ * Boarding cutoff: delete everything on a server (its accounts with their tokens and notification settings,
  * its sessions and its profile) so there is nothing left to switch back to. Called on the state
  * that has already moved to the new server, in the same reduction, so both never exist at once.
  * Does nothing if the current session is on that server (boarding onto the server being left).
@@ -232,15 +234,12 @@ const retireServer = (state: SessionState, serverUrl: string): SessionState => {
     return state;
   }
   const retired = new Set(state.accounts.filter(a => a.serverUrl === serverUrl).map(a => a.accountID));
-  const keep = <T>(record: Record<string, T>): Record<string, T> =>
-    Object.fromEntries(Object.entries(record).filter(([accountID]) => !retired.has(accountID)));
   return {
     ...state,
     accounts: state.accounts.filter(a => !retired.has(a.accountID)),
     sessions: state.sessions.filter(s => s.serverUrl !== serverUrl),
     serverProfiles: state.serverProfiles.filter(p => p.serverUrl !== serverUrl),
-    tokens: keep(state.tokens),
-    preferences: keep(state.preferences),
+    tokens: Object.fromEntries(Object.entries(state.tokens).filter(([accountID]) => !retired.has(accountID))),
   };
 };
 
@@ -287,7 +286,6 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         sessions: action.sessions,
         serverProfiles: action.serverProfiles,
         tokens: action.tokens,
-        preferences: action.preferences,
         currentSessionID: current ? current.sessionID : null,
         isLoading: false,
       };
@@ -297,18 +295,24 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       const incoming = action.account;
       const existing = state.accounts.find(a => a.serverUrl === incoming.serverUrl && a.userID === incoming.userID);
       const accountID = existing?.accountID ?? incoming.accountID;
+      // An account the device already holds keeps its notification settings. A new one inherits
+      // those of the account whose session it replaces (boarding), else starts from the defaults
+      // the incoming account carries.
+      const boardingFrom = state.sessions.find(s => s.sessionID === action.boardFromSessionID);
+      const inherited = boardingFrom?.accountID
+        ? state.accounts.find(a => a.accountID === boardingFrom.accountID)?.notifications
+        : undefined;
       const account: Account = {
         ...(existing ?? incoming),
         ...incoming,
         accountID,
+        notifications: existing?.notifications ?? inherited ?? incoming.notifications,
+        enableEasterEgg: existing?.enableEasterEgg ?? incoming.enableEasterEgg,
+        dismissMinAccessWarning: existing?.dismissMinAccessWarning ?? incoming.dismissMinAccessWarning,
         createdAt: existing?.createdAt ?? incoming.createdAt,
         status: 'signedIn',
         lastUsedAt: action.now,
       };
-      // Boarding carries the pre-registration account's preferences over to the account replacing it.
-      const boardingFrom = state.sessions.find(s => s.sessionID === action.boardFromSessionID);
-      const initialPreferences =
-        (boardingFrom?.accountID ? state.preferences[boardingFrom.accountID] : undefined) ?? action.preferences;
       let sessions = state.sessions;
       let session = findSession(sessions, account.serverUrl, accountID);
       if (!session) {
@@ -333,9 +337,6 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
           accounts: [account, ...state.accounts.filter(a => a.accountID !== accountID)],
           sessions,
           tokens: {...state.tokens, [accountID]: action.token},
-          preferences: state.preferences[accountID]
-            ? state.preferences
-            : {...state.preferences, [accountID]: initialPreferences},
         },
         session.sessionID,
         action.now,
@@ -363,13 +364,11 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       }
       const current = selectCurrentSession(state);
       const {[action.accountID]: _token, ...tokens} = state.tokens;
-      const {[action.accountID]: _prefs, ...preferences} = state.preferences;
       const next: SessionState = {
         ...state,
         accounts: state.accounts.filter(a => a.accountID !== action.accountID),
         sessions: state.sessions.filter(s => s.accountID !== action.accountID),
         tokens,
-        preferences,
       };
       if (current && current.accountID === action.accountID) {
         // Pointing at a session that no longer exists; leaveSession replaces it. The anonymous
@@ -433,7 +432,6 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       const existing = state.serverProfiles.find(p => p.serverUrl === action.serverUrl);
       const profile: ServerProfile = {
         wifiNetworkNames: [],
-        dismissMinAccessWarning: false,
         ...existing,
         ...action.patch,
         serverUrl: action.serverUrl,
@@ -447,13 +445,29 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       };
     }
 
-    case 'preferences-updated': {
-      const existing = state.preferences[action.accountID];
-      if (!existing) {
-        logger.warn('Attempted to update preferences for unknown account:', action.accountID);
+    case 'account-settings-updated': {
+      const account = state.accounts.find(a => a.accountID === action.accountID);
+      if (!account) {
+        logger.warn('Attempted to update settings for unknown account:', action.accountID);
         return state;
       }
-      return {...state, preferences: {...state.preferences, [action.accountID]: {...existing, ...action.patch}}};
+      return {
+        ...state,
+        accounts: state.accounts.map(a => (a.accountID === action.accountID ? {...a, ...action.patch} : a)),
+      };
+    }
+
+    case 'notifications-updated': {
+      const account = state.accounts.find(a => a.accountID === action.accountID);
+      if (!account) {
+        logger.warn('Attempted to update notifications for unknown account:', action.accountID);
+        return state;
+      }
+      const notifications = applyAccountNotificationsPatch(account.notifications, action.patch);
+      return {
+        ...state,
+        accounts: state.accounts.map(a => (a.accountID === action.accountID ? {...a, notifications} : a)),
+      };
     }
 
     case 'cleared': {

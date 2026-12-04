@@ -9,6 +9,7 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrQueryClientContext} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useServerUrl} from '#src/Hooks/Server/useServerUrl';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {navigateToLogin} from '#src/Libraries/Navigation';
 import {BadResponseFormatError, createQueryClient, createSessionPersister} from '#src/Libraries/Network/APIClient';
@@ -48,13 +49,13 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
    */
   const ServerQueryClient = useMemo(() => {
     const client = axios.create({
-      baseURL: joinUrl(serverUrl, appConfig.urlPrefix),
+      baseURL: joinUrl(serverUrl, AppConstants.urlPrefix),
       headers: {
         ...(isLoggedIn && tokenData ? {Authorization: `Bearer ${tokenData.token}`} : undefined),
         ...(isLoggedIn && tokenData ? {'X-Swiftarr-User': tokenData.userID} : undefined),
         ...getApiClientHeaders(),
       },
-      timeout: appConfig.apiClientConfig.requestTimeout,
+      timeout: AppConstants.requestTimeout,
       timeoutErrorMessage: 'Tricordarr/Axios request timeout.',
     });
     client.interceptors.request.use(async config => {
@@ -66,7 +67,7 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
       return config;
     });
     return client;
-  }, [appConfig.apiClientConfig.requestTimeout, serverUrl, appConfig.urlPrefix, isLoggedIn, tokenData]);
+  }, [serverUrl, isLoggedIn, tokenData]);
 
   /**
    * Raw
@@ -75,7 +76,7 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
     const client = axios.create({
       baseURL: serverUrl,
       headers: getClientIdentityHeaders(),
-      timeout: appConfig.apiClientConfig.requestTimeout,
+      timeout: AppConstants.requestTimeout,
       timeoutErrorMessage: 'Tricordarr/Axios request timeout.',
     });
     client.interceptors.request.use(async config => {
@@ -87,7 +88,7 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
       return config;
     });
     return client;
-  }, [appConfig.apiClientConfig.requestTimeout, serverUrl]);
+  }, [serverUrl]);
 
   /**
    * One QueryClient per mount, and SessionBoundaryProvider mounts once per session. Bluesky throws if the key
@@ -217,9 +218,9 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
     const timer = setTimeout(() => {
       logger.warn('Server switch suppression window expired; resuming normal error handling.');
       setServerSwitchInProgress(false);
-    }, appConfig.apiClientConfig.serverSwitchGracePeriod);
+    }, AppConstants.serverSwitchGracePeriod);
     return () => clearTimeout(timer);
-  }, [serverSwitchInProgress, appConfig.apiClientConfig.serverSwitchGracePeriod]);
+  }, [serverSwitchInProgress]);
 
   // Configure query cache error/success handlers
   useEffect(() => {

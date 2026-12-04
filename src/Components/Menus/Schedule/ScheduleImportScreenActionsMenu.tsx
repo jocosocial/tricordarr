@@ -3,22 +3,22 @@ import {Menu} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {AppMenu} from '#src/Components/Menus/AppMenu';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 export const ScheduleImportScreenActionsMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
   const openUrl = useOpenExternalUrl('Unable to open Sched in your browser.');
   const commonNavigation = useCommonStack();
 
   const handleOpenInBrowser = useCallback(() => {
     closeMenu();
-    openUrl(appConfig.schedBaseUrl);
-  }, [appConfig.schedBaseUrl, closeMenu, openUrl]);
+    openUrl(serverProfile.schedBaseUrl);
+  }, [serverProfile.schedBaseUrl, closeMenu, openUrl]);
 
   const handleCruiseSettings = useCallback(() => {
     closeMenu();

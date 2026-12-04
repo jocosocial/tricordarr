@@ -5,6 +5,7 @@ import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerT
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {EventData, FezData} from '#src/Structs/ControllerStructs';
 import {DayPlannerItem} from '#src/Types/DayPlanner';
@@ -38,6 +39,7 @@ export const ScheduleOverlapTimelineView = ({
   expanded,
 }: ScheduleOverlapTimelineViewProps) => {
   const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
   const {commonStyles} = useStyles();
   const {tzAtTime} = useTimeZone();
   const {fromEvent, fromFez, getItemsTimelineWindow} = useDayPlanner();
@@ -57,8 +59,8 @@ export const ScheduleOverlapTimelineView = ({
   }, [items, fromEvent, fromFez]);
 
   const boatTimeZoneID = useMemo(() => {
-    return plannerItems.length > 0 ? tzAtTime(plannerItems[0].startTime) : appConfig.portTimeZoneID;
-  }, [plannerItems, tzAtTime, appConfig.portTimeZoneID]);
+    return plannerItems.length > 0 ? tzAtTime(plannerItems[0].startTime) : serverProfile.portTimeZoneID;
+  }, [plannerItems, tzAtTime, serverProfile.portTimeZoneID]);
 
   const timelineWindow = useMemo(() => {
     return getItemsTimelineWindow(plannerItems, boatTimeZoneID, appConfig.schedule.compactThemeEvents);

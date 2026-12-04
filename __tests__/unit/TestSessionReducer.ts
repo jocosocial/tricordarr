@@ -47,7 +47,7 @@ import {getInitialState, selectCurrentSession, sessionReducer, SessionState} fro
 import {SessionStore} from '#src/Context/State/SessionStore';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {getAccountListEntries} from '#src/Libraries/Account';
-import {defaultAccountPreferences} from '#src/Libraries/AppConfig';
+import {defaultAccountNotifications} from '#src/Libraries/AppConfig';
 import {persistSessionState} from '#src/Libraries/Storage/SessionPersistence';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
 import {Account} from '#src/Structs/SessionStructs';
@@ -64,6 +64,9 @@ const makeAccount = (id: string, userID: string, serverUrl = SERVER): Account =>
   username: userID,
   accessLevel: UserAccessLevel.verified,
   status: 'signedIn',
+  notifications: defaultAccountNotifications(),
+  enableEasterEgg: false,
+  dismissMinAccessWarning: false,
   createdAt: t(0),
   lastUsedAt: t(0),
 });
@@ -77,7 +80,6 @@ const loaded = (): SessionState =>
     sessions: [],
     serverProfiles: [],
     tokens: {},
-    preferences: {},
     lastSessionID: null,
   });
 
@@ -87,7 +89,6 @@ const signIn = (state: SessionState, id: string, userID: string, sessionID: stri
     account: makeAccount(id, userID, serverUrl),
     token: token(userID),
     newSessionID: sessionID,
-    preferences: defaultAccountPreferences,
     now: t(now),
   });
 
@@ -97,7 +98,7 @@ describe('sessionReducer', () => {
     expect(state.accounts).toHaveLength(1);
     expect(state.accounts[0]).toMatchObject({accountID: 'a1', status: 'signedIn'});
     expect(state.tokens.a1).toEqual(token('u1'));
-    expect(state.preferences.a1).toEqual(defaultAccountPreferences);
+    expect(state.accounts[0].notifications).toEqual(defaultAccountNotifications());
     expect(state.sessions).toHaveLength(1);
     expect(state.currentSessionID).toBe('s1');
     expect(selectCurrentSession(state)?.accountID).toBe('a1');
@@ -149,13 +150,12 @@ describe('sessionReducer', () => {
     expect(state.sessions.some(s => s.sessionID === 'anon')).toBe(false);
   });
 
-  it('removing the current account deletes it, its token, prefs and sessions, and switches away', () => {
+  it('removing the current account deletes it, its token and sessions, and switches away', () => {
     let state = signIn(loaded(), 'a1', 'u1', 's1', 1);
     state = signIn(state, 'a2', 'u2', 's2', 2);
     state = sessionReducer(state, {type: 'account-removed', accountID: 'a2', newSessionID: 'anon', now: t(3)});
     expect(state.accounts.map(a => a.accountID)).toEqual(['a1']);
     expect(state.tokens.a2).toBeUndefined();
-    expect(state.preferences.a2).toBeUndefined();
     expect(state.sessions.some(s => s.accountID === 'a2')).toBe(false);
     expect(state.currentSessionID).toBe('s1');
   });
@@ -236,7 +236,7 @@ describe('sessionReducer', () => {
     expect(state.accounts.find(a => a.accountID === 'a2')?.status).toBe('revoked');
     expect(state.tokens.a2).toBeUndefined();
     expect(state.tokens.a1).toBeDefined();
-    expect(state.preferences.a2).toBeDefined();
+    expect(state.accounts.find(a => a.accountID === 'a2')?.notifications).toBeDefined();
     expect(state.sessions.some(s => s.accountID === 'a2')).toBe(true);
     expect(state.currentSessionID).toBe('s1');
   });
@@ -363,12 +363,73 @@ describe('sessionReducer', () => {
     expect(state.currentSessionID).toBeNull();
   });
 
-  it('updates preferences for one account only', () => {
+  it('updates notification settings for one account only, merging the push toggles', () => {
     let state = signIn(loaded(), 'a1', 'u1', 's1', 1);
     state = signIn(state, 'a2', 'u2', 's2', 2);
-    state = sessionReducer(state, {type: 'preferences-updated', accountID: 'a1', patch: {markReadCancelPush: false}});
-    expect(state.preferences.a1.markReadCancelPush).toBe(false);
-    expect(state.preferences.a2.markReadCancelPush).toBe(true);
+    state = sessionReducer(state, {
+      type: 'notifications-updated',
+      accountID: 'a1',
+      patch: {pushNotifications: {forumMention: false}},
+    });
+    const notificationsOf = (id: string) => state.accounts.find(a => a.accountID === id)!.notifications;
+    expect(notificationsOf('a1').pushNotifications.forumMention).toBe(false);
+    // Only the named toggle changed.
+    expect(notificationsOf('a1').pushNotifications.fezUnreadMsg).toBe(true);
+    expect(notificationsOf('a2').pushNotifications.forumMention).toBe(true);
+  });
+
+  it('a toggle patch writes a new accounts list without mutating the old one, so persistence sees it', () => {
+    const before = signIn(loaded(), 'a1', 'u1', 's1', 1);
+    const after = sessionReducer(before, {
+      type: 'notifications-updated',
+      accountID: 'a1',
+      patch: {pushNotifications: {forumMention: false}},
+    });
+    expect(after.accounts).not.toBe(before.accounts);
+    expect(before.accounts[0].notifications.pushNotifications.forumMention).toBe(true);
+  });
+
+  it('a new account does not share notification objects with another account', () => {
+    let state = signIn(loaded(), 'a1', 'u1', 's1', 1);
+    state = signIn(state, 'a2', 'u2', 's2', 2);
+    const [a2, a1] = state.accounts;
+    expect(a1.notifications.pushNotifications).not.toBe(a2.notifications.pushNotifications);
+  });
+
+  it('signing in to an account the device already holds keeps its notification settings', () => {
+    let state = signIn(loaded(), 'a1', 'u1', 's1', 1);
+    state = sessionReducer(state, {
+      type: 'notifications-updated',
+      accountID: 'a1',
+      patch: {backgroundNotifications: false},
+    });
+    state = signIn(state, 'a1-again', 'u1', 's1b', 2);
+    expect(state.accounts).toHaveLength(1);
+    expect(state.accounts[0].notifications.backgroundNotifications).toBe(false);
+  });
+
+  it('the Easter egg is per account and survives signing in again', () => {
+    let state = signIn(loaded(), 'a1', 'u1', 's1', 1);
+    state = signIn(state, 'a2', 'u2', 's2', 2);
+    state = sessionReducer(state, {type: 'account-settings-updated', accountID: 'a1', patch: {enableEasterEgg: true}});
+    expect(state.accounts.find(a => a.accountID === 'a1')?.enableEasterEgg).toBe(true);
+    expect(state.accounts.find(a => a.accountID === 'a2')?.enableEasterEgg).toBe(false);
+    state = signIn(state, 'a1-again', 'u1', 's1b', 3);
+    expect(state.accounts.find(a => a.accountID === 'a1')?.enableEasterEgg).toBe(true);
+  });
+
+  it('dismissing the maintenance banner is per account, not per server', () => {
+    let state = signIn(loaded(), 'a1', 'u1', 's1', 1);
+    state = signIn(state, 'a2', 'u2', 's2', 2);
+    state = sessionReducer(state, {
+      type: 'account-settings-updated',
+      accountID: 'a1',
+      patch: {dismissMinAccessWarning: true},
+    });
+    expect(state.accounts.find(a => a.accountID === 'a1')?.dismissMinAccessWarning).toBe(true);
+    // Same server, other account: still shown.
+    expect(state.accounts.find(a => a.accountID === 'a2')?.dismissMinAccessWarning).toBe(false);
+    expect(state.serverProfiles).toEqual([]);
   });
 
   it('upserts server profiles', () => {
@@ -403,7 +464,6 @@ describe('getAccountListEntries', () => {
       account: {...makeAccount('a1', 'u1'), createdAt: t(2)},
       token: token('u1'),
       newSessionID: 's1',
-      preferences: defaultAccountPreferences,
       now: t(2),
     });
     state = sessionReducer(state, {type: 'switched-to-server', serverUrl: SERVER, newSessionID: 'anon', now: t(3)});
@@ -432,7 +492,6 @@ describe('boarding', () => {
       account: makeAccount('pre', 'u1', PREREG),
       token: token('u1'),
       newSessionID: 'pre-s',
-      preferences: defaultAccountPreferences,
       now: t(3),
     });
     state = sessionReducer(state, {
@@ -441,17 +500,20 @@ describe('boarding', () => {
       patch: {cruiseLength: 7},
       now: t(4),
     });
-    return sessionReducer(state, {type: 'preferences-updated', accountID: 'pre', patch: {markReadCancelPush: false}});
+    return sessionReducer(state, {
+      type: 'notifications-updated',
+      accountID: 'pre',
+      patch: {backgroundNotifications: false, pushNotifications: {forumMention: false}},
+    });
   };
 
-  it('signing in deletes everything on the pre-registration server and carries its preferences over', () => {
+  it('signing in deletes everything on the pre-registration server and carries its notification settings over', () => {
     const before = preRegistered();
     const state = sessionReducer(before, {
       type: 'account-signed-in',
       account: makeAccount('ship', 'u2'),
       token: token('u2'),
       newSessionID: 'ship-s',
-      preferences: defaultAccountPreferences,
       boardFromSessionID: 'pre-s',
       now: t(5),
     });
@@ -459,9 +521,10 @@ describe('boarding', () => {
     expect(state.accounts.map(a => a.accountID)).toEqual(['ship', 'other']);
     expect(state.sessions.map(s => s.sessionID).sort()).toEqual(['s-other', 'ship-s']);
     expect(state.tokens.pre).toBeUndefined();
-    expect(state.preferences.pre).toBeUndefined();
     expect(state.serverProfiles.find(p => p.serverUrl === PREREG)).toBeUndefined();
-    expect(state.preferences.ship).toBe(before.preferences.pre);
+    expect(state.accounts.find(a => a.accountID === 'ship')?.notifications).toBe(
+      before.accounts.find(a => a.accountID === 'pre')?.notifications,
+    );
     expect(state.tokens.other).toEqual(token('u9'));
   });
 
@@ -485,7 +548,6 @@ describe('boarding', () => {
       account: makeAccount('pre2', 'u3', PREREG),
       token: token('u3'),
       newSessionID: 'pre2-s',
-      preferences: defaultAccountPreferences,
       boardFromSessionID: 'pre-s',
       now: t(5),
     });
@@ -493,7 +555,7 @@ describe('boarding', () => {
     expect(state.sessions).toHaveLength(before.sessions.length + 1);
   });
 
-  it('removes the retired tokens, preferences and cache files from storage', async () => {
+  it('removes the retired tokens and cache files from storage', async () => {
     mockAsyncStore.clear();
     mockSecureStore.clear();
     mockRemovedCacheKeys.length = 0;
@@ -505,7 +567,6 @@ describe('boarding', () => {
       sessions: seeded.sessions,
       serverProfiles: seeded.serverProfiles,
       tokens: seeded.tokens,
-      preferences: seeded.preferences,
       lastSessionID: seeded.currentSessionID,
     });
     // A load writes nothing, so put the seeded state on disk the way a previous run would have.
@@ -516,13 +577,11 @@ describe('boarding', () => {
       account: makeAccount('ship', 'u2'),
       token: token('u2'),
       newSessionID: 'ship-s',
-      preferences: defaultAccountPreferences,
       boardFromSessionID: 'pre-s',
       now: t(5),
     });
     await store.flush();
     expect(mockSecureStore.has('ACCOUNT_TOKEN_V1_pre')).toBe(false);
-    expect(mockAsyncStore.has('ACCOUNT_PREFS_V1_pre')).toBe(false);
     expect(mockSecureStore.has('ACCOUNT_TOKEN_V1_ship')).toBe(true);
     expect(mockRemovedCacheKeys.sort()).toEqual(['query-cache-pre-anon', 'query-cache-pre-s']);
     expect(mockSecureStore.get('LAST_SESSION_ID_V1')).toBe('ship-s');
@@ -544,7 +603,6 @@ describe('session persistence', () => {
       sessions: [],
       serverProfiles: [],
       tokens: {},
-      preferences: {},
       lastSessionID: null,
     });
     store.dispatch({
@@ -552,7 +610,6 @@ describe('session persistence', () => {
       account: makeAccount('a1', 'u1'),
       token: token('u1'),
       newSessionID: 's1',
-      preferences: defaultAccountPreferences,
       now: t(1),
     });
     store.dispatch({
@@ -560,7 +617,6 @@ describe('session persistence', () => {
       account: makeAccount('a2', 'u2'),
       token: token('u2'),
       newSessionID: 's2',
-      preferences: defaultAccountPreferences,
       now: t(2),
     });
     await store.flush();
@@ -576,15 +632,14 @@ describe('session persistence', () => {
     expect(loadedBack?.accounts.map(a => a.accountID)).toEqual(['a2', 'a1']);
     expect(loadedBack?.sessions.map(s => s.sessionID)).toEqual(['s1', 's2']);
     expect(Object.keys(loadedBack?.tokens ?? {}).sort()).toEqual(['a1', 'a2']);
-    expect(Object.keys(loadedBack?.preferences ?? {}).sort()).toEqual(['a1', 'a2']);
+    expect(loadedBack?.accounts.every(a => a.notifications.backgroundNotifications)).toBe(true);
   });
 
-  it('removing an account deletes its token, prefs and cache file', async () => {
+  it('removing an account deletes its token and cache file', async () => {
     const store = await seed();
     store.dispatch({type: 'account-removed', accountID: 'a1', newSessionID: 'anon', now: t(3)});
     await store.flush();
     expect(mockSecureStore.has('ACCOUNT_TOKEN_V1_a1')).toBe(false);
-    expect(mockAsyncStore.has('ACCOUNT_PREFS_V1_a1')).toBe(false);
     expect(mockRemovedCacheKeys).toEqual(['query-cache-s1']);
     expect(mockSecureStore.has('ACCOUNT_TOKEN_V1_a2')).toBe(true);
   });
@@ -597,7 +652,6 @@ describe('session persistence', () => {
     expect(mockRemovedCacheKeys).toEqual(['query-cache-s1']);
     const loadedBack = await SessionStorage.loadAll();
     expect(loadedBack?.accounts.find(a => a.accountID === 'a1')?.status).toBe('signedOut');
-    expect(loadedBack?.preferences.a1).toBeDefined();
   });
 
   it('writes nothing for an ignored action', async () => {
@@ -618,57 +672,50 @@ describe('session persistence', () => {
   it('persistSessionState with no previous state writes everything', async () => {
     const state = signIn(loaded(), 'a1', 'u1', 's1', 1);
     await persistSessionState(null, state);
-    expect(mockAsyncStore.get('ACCOUNTS_V1')).toBeDefined();
-    expect(mockAsyncStore.get('SESSIONS_V2')).toBeDefined();
+    expect(mockAsyncStore.get('ACCOUNTS_V2')).toBeDefined();
+    expect(mockAsyncStore.get('SESSIONS_V3')).toBeDefined();
     expect(mockSecureStore.get('ACCOUNT_TOKEN_V1_a1')).toBeDefined();
   });
 });
 
-describe('config split', () => {
-  const {defaultAppConfig, mergeAppConfig, splitAppConfig} = jest.requireActual('#src/Libraries/AppConfig');
-
-  it('merging the split of the default config reproduces it', () => {
-    const {device, preferences, server} = splitAppConfig(defaultAppConfig);
-    const merged = mergeAppConfig(device, preferences, server);
-    expect(JSON.parse(JSON.stringify(merged))).toEqual(JSON.parse(JSON.stringify(defaultAppConfig)));
-  });
-
-  it('keeps enableLateDayFlip device-wide and out of account preferences', () => {
-    const {device, preferences} = splitAppConfig({
-      ...defaultAppConfig,
-      schedule: {...defaultAppConfig.schedule, enableLateDayFlip: false},
+describe('boarding without an account', () => {
+  it('discards the pre-registration account notification settings; a later sign-in starts from the defaults', () => {
+    let state = sessionReducer(loaded(), {
+      type: 'switched-to-server',
+      serverUrl: 'https://start.twitarr.com',
+      newSessionID: 'pre-anon',
+      now: t(1),
     });
-    expect(device.enableLateDayFlip).toBe(false);
-    expect(preferences.schedule).not.toHaveProperty('enableLateDayFlip');
-  });
-
-  it('a sparse server profile does not blank out defaults', () => {
-    const {device, preferences} = splitAppConfig(defaultAppConfig);
-    const merged = mergeAppConfig(device, preferences, {cruiseLength: 5, schedBaseUrl: undefined});
-    expect(merged.cruiseLength).toBe(5);
-    expect(merged.portTimeZoneID).toBe(defaultAppConfig.portTimeZoneID);
-    expect(merged.schedBaseUrl).toBe(defaultAppConfig.schedBaseUrl);
+    state = signIn(state, 'pre', 'u1', 'pre-s', 2, 'https://start.twitarr.com');
+    state = sessionReducer(state, {
+      type: 'notifications-updated',
+      accountID: 'pre',
+      patch: {backgroundNotifications: false},
+    });
+    state = sessionReducer(state, {
+      type: 'switched-to-server',
+      serverUrl: SERVER,
+      newSessionID: 'ship-anon',
+      boardFromSessionID: 'pre-s',
+      now: t(3),
+    });
+    state = signIn(state, 'ship', 'u2', 'ship-s', 4);
+    expect(state.accounts.map(a => a.accountID)).toEqual(['ship']);
+    expect(state.accounts[0].notifications).toEqual(defaultAccountNotifications());
   });
 });
 
-describe('merge with a server profile', () => {
-  const {defaultAppConfig, mergeAppConfig, splitAppConfig} = jest.requireActual('#src/Libraries/AppConfig');
-
-  it("exposes the server's canonical hostnames from its profile", () => {
-    const {device, preferences} = splitAppConfig(defaultAppConfig);
-    expect(mergeAppConfig(device, preferences).canonicalHostnames).toEqual(['twitarr.com']);
-    const merged = mergeAppConfig(device, preferences, {canonicalHostnames: ['twitarr.com', 'joco.example']});
-    expect(merged.canonicalHostnames).toEqual(['twitarr.com', 'joco.example']);
-  });
-
-  it("does not let the profile's serverUrl replace the device's default server", () => {
-    const {device, preferences} = splitAppConfig(defaultAppConfig);
-    const merged = mergeAppConfig(device, preferences, {
-      serverUrl: 'https://start.twitarr.com',
-      cruiseLength: 5,
-      updatedAt: 'x',
+describe('stale server profile writes', () => {
+  it('drops a write whose source session is no longer current', () => {
+    let state = signIn(loaded(), 'a1', 'u1', 's1', 1);
+    state = signIn(state, 'a2', 'u2', 's2', 2, OTHER_SERVER);
+    const after = sessionReducer(state, {
+      type: 'server-profile-updated',
+      serverUrl: SERVER,
+      patch: {cruiseLength: 3},
+      sourceSessionID: 's1',
+      now: t(3),
     });
-    expect(merged.serverUrl).toBe(defaultAppConfig.serverUrl);
-    expect(merged.cruiseLength).toBe(5);
+    expect(after).toBe(state);
   });
 });

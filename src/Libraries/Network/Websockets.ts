@@ -1,6 +1,6 @@
 import ReconnectingWebSocket from 'reconnecting-websocket';
 
-import {getEffectiveConfig} from '#src/Libraries/EffectiveConfig';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {getAuthHeaders} from '#src/Libraries/Network/APIClient';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
@@ -28,8 +28,7 @@ const buildNormalizedWebSocketUrl = async (pathSuffix: string, errorContext?: st
     const suffix = errorContext ? ` ${errorContext}` : '';
     throw new Error(`[Websockets.ts] No current session found or session missing serverUrl${suffix}`);
   }
-  const {urlPrefix} = await getEffectiveConfig();
-  const httpUrl = `${session.serverUrl}${urlPrefix}${pathSuffix}`;
+  const httpUrl = `${session.serverUrl}${AppConstants.urlPrefix}${pathSuffix}`;
   return normalizeToWebSocketUrl(httpUrl);
 };
 

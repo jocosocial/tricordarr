@@ -19,7 +19,8 @@ jest.mock('#src/Libraries/Logger', () => ({
 }));
 
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
-import {defaultAccountPreferences, defaultDeviceConfig} from '#src/Libraries/AppConfig';
+import {defaultAccountNotifications, defaultAppConfig} from '#src/Libraries/AppConfig';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {
   clearAccountLink,
   consumeAccountLink,
@@ -43,6 +44,9 @@ const makeAccount = (id: string, overrides: Partial<Account> = {}): Account => (
   username: `name-${id}`,
   accessLevel: UserAccessLevel.verified,
   status: 'signedIn',
+  notifications: defaultAccountNotifications(),
+  enableEasterEgg: false,
+  dismissMinAccessWarning: false,
   createdAt: '2026-01-01T00:00:00.000Z',
   lastUsedAt: '2026-01-01T00:00:00.000Z',
   ...overrides,
@@ -52,20 +56,18 @@ const makeProfile = (serverUrl: string, preRegistrationMode: boolean): ServerPro
   serverUrl,
   preRegistrationMode,
   wifiNetworkNames: [],
-  dismissMinAccessWarning: false,
   updatedAt: '2026-01-01T00:00:00.000Z',
 });
 
-const optedOut = {...defaultAccountPreferences, backgroundNotifications: false};
+const optedOut = {...defaultAccountNotifications(), backgroundNotifications: false};
 
 const makeInputs = (overrides: Partial<PushAccountInputs> = {}): PushAccountInputs => ({
-  deviceConfig: defaultDeviceConfig,
-  oobeCompletedVersion: defaultDeviceConfig.oobeExpectedVersion,
+  appConfig: defaultAppConfig,
+  oobeCompletedVersion: AppConstants.oobeExpectedVersion,
   accounts: [makeAccount('a'), makeAccount('b')],
   serverProfiles: [makeProfile(SERVER, false), makeProfile(PREREG, true)],
   activeAccountID: 'a',
   tokens: {a: 'token-a', b: 'token-b'},
-  preferences: {},
   ...overrides,
 });
 
@@ -77,7 +79,7 @@ describe('selectPushAccounts', () => {
   });
 
   it('skips an inactive account that opted out', () => {
-    expect(ids(makeInputs({preferences: {b: optedOut}}))).toEqual(['a']);
+    expect(ids(makeInputs({accounts: [makeAccount('a'), makeAccount('b', {notifications: optedOut})]}))).toEqual(['a']);
   });
 
   it('keeps serving accounts while the active session is anonymous', () => {
@@ -85,7 +87,14 @@ describe('selectPushAccounts', () => {
   });
 
   it('skips every account that opted out while the active session is anonymous', () => {
-    expect(ids(makeInputs({activeAccountID: null, preferences: {a: optedOut, b: optedOut}}))).toEqual([]);
+    expect(
+      ids(
+        makeInputs({
+          activeAccountID: null,
+          accounts: [makeAccount('a', {notifications: optedOut}), makeAccount('b', {notifications: optedOut})],
+        }),
+      ),
+    ).toEqual([]);
   });
 
   it('skips accounts that are signed out, revoked, or have no token', () => {
@@ -103,8 +112,7 @@ describe('selectPushAccounts', () => {
 
   it('skips accounts on a server in pre-registration mode, even the active one', () => {
     const inputs = makeInputs({
-      accounts: [makeAccount('a', {serverUrl: PREREG}), makeAccount('b')],
-      preferences: {b: optedOut},
+      accounts: [makeAccount('a', {serverUrl: PREREG}), makeAccount('b', {notifications: optedOut})],
     });
     expect(ids(inputs)).toEqual([]);
   });
@@ -134,8 +142,8 @@ describe('selectPushAccounts', () => {
     });
 
     it('is dropped for every account when the device keeps running after the cruise', () => {
-      const deviceConfig = {...defaultDeviceConfig, keepRunningAfterCruise: true};
-      const accounts = selectPushAccounts(makeInputs({deviceConfig, serverProfiles: [cruiseProfile()]}));
+      const appConfig = {...defaultAppConfig, keepRunningAfterCruise: true};
+      const accounts = selectPushAccounts(makeInputs({appConfig, serverProfiles: [cruiseProfile()]}));
       expect(accounts).toHaveLength(2);
       accounts.forEach(account => expect(account.autoStartUntil).toBeUndefined());
     });
@@ -146,8 +154,8 @@ describe('selectPushAccounts', () => {
   });
 
   it('serves nothing while the background worker is switched off', () => {
-    const deviceConfig = {...defaultDeviceConfig, enableBackgroundWorker: false};
-    expect(ids(makeInputs({deviceConfig}))).toEqual([]);
+    const appConfig = {...defaultAppConfig, enableBackgroundWorker: false};
+    expect(ids(makeInputs({appConfig}))).toEqual([]);
   });
 
   it('gives each account the networks of its own server', () => {
@@ -166,23 +174,27 @@ describe('selectPushAccounts', () => {
 
   it('gives each account its own identity, token and preferences', () => {
     const mutedUntil = new Date('2026-03-01T12:00:00.000Z');
+    const defaults = defaultAccountNotifications();
     const inputs = makeInputs({
-      accounts: [makeAccount('a'), makeAccount('b', {serverUrl: 'https://beta.twitarr.com'})],
+      accounts: [
+        makeAccount('a'),
+        makeAccount('b', {
+          serverUrl: 'https://beta.twitarr.com',
+          notifications: {
+            ...defaults,
+            muteNotificationsUntil: mutedUntil.getTime(),
+            pushNotifications: {...defaults.pushNotifications, seamailUnreadMsg: false},
+          },
+        }),
+      ],
       serverProfiles: [],
-      preferences: {
-        b: {
-          ...defaultAccountPreferences,
-          muteNotifications: mutedUntil,
-          pushNotifications: {...defaultAccountPreferences.pushNotifications, seamailUnreadMsg: false},
-        },
-      },
     });
     const [a, b] = selectPushAccounts(inputs);
     expect(a).toMatchObject({accountID: 'a', username: 'name-a', serverUrl: SERVER, token: 'token-a'});
     expect(a.prefs.muteNotificationsUntil).toBeUndefined();
     expect(a.prefs.pushNotifications.seamailUnreadMsg).toBe(true);
     expect(b).toMatchObject({accountID: 'b', serverUrl: 'https://beta.twitarr.com', token: 'token-b'});
-    expect(b.urlPrefix).toBe(defaultDeviceConfig.urlPrefix);
+    expect(b.urlPrefix).toBe(AppConstants.urlPrefix);
     expect(b.prefs.muteNotificationsUntil).toBe(mutedUntil.getTime());
     expect(b.prefs.pushNotifications.seamailUnreadMsg).toBe(false);
   });

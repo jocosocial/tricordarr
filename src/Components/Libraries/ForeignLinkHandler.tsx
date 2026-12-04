@@ -2,11 +2,11 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {Linking} from 'react-native';
 
 import {ForeignLinkSheet} from '#src/Components/Sheets/ForeignLinkSheet';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useAccountSwitcher} from '#src/Hooks/Account/useAccountSwitcher';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {createLogger} from '#src/Libraries/Logger';
 import {clearAccountLink, stashServerLink} from '#src/Libraries/Notifications/AccountLink';
 import {appUrl, extractPathFromWebUrl, findLinkCandidates, isForeignAppLink} from '#src/Libraries/UrlParser';
@@ -25,13 +25,13 @@ let checkedInitialUrl = false;
  * OOBE is done, since the server choice isn't final until then.
  */
 export const ForeignLinkHandler = () => {
-  const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
   const {oobeCompleted} = useOobe();
   const {serverUrl} = useSwiftarrQueryClient();
   const {accounts, sessions, serverProfiles} = useSession();
   const {switchAccount} = useAccountSwitcher();
   const [sheetUrl, setSheetUrl] = useState<string | null>(null);
-  const canonicalHostnames = appConfig.canonicalHostnames;
+  const canonicalHostnames = serverProfile.canonicalHostnames;
 
   const handleUrl = useCallback(
     (url: string | null | undefined) => {

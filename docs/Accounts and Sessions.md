@@ -25,7 +25,7 @@ Context API: `useSession()` (`SessionContext.ts`). Notable: `signIn(serverUrl, t
 
 `SessionBoundaryProvider` remounts everything beneath it on every session change. Each mount of `SwiftarrQueryClientProvider` creates its own `QueryClient`, persister (`query-cache-<sessionID>`) and axios clients from that session's account token and server, so cached data cannot cross sessions. Sockets, filters, selection state and navigation reset with it. `queryKeyExtraData` (`[sessionID, serverUrl, userID]`) stays so cache reducers remain correct even if two clients ever shared a cache.
 
-Above the scope (device-scoped): Config, Session, EffectiveConfig, Oobe, PreRegistration, Permissions, Theme, Navigation, Keyboard, Style, ErrorHandler, Snackbar. Below it everything that touches the API client, query cache or sockets. See [Navigation](Navigation.md) for the navigator consequences.
+Above the scope (device-scoped): Config, Session, Oobe, PreRegistration, Permissions, Theme, Navigation, Keyboard, Style, ErrorHandler, Snackbar. Below it everything that touches the API client, query cache or sockets. See [Navigation](Navigation.md) for the navigator consequences.
 
 Because the scope unmounts, anything that must outlive the old session happens in `SessionProvider` before the dispatch, not in the scope. The background push provider is not one of those: it is device-wide and keyed by account, and the new session's `PushNotificationService` re-syncs it.
 
@@ -43,9 +43,9 @@ Because the scope unmounts, anything that must outlive the old session happens i
 
 First-run setup, boarding and Add Account are one flow (`OobeStackNavigator`) in three modes (`OnboardingMode` in `src/Types/RouteParams.ts`):
 
-- **firstRun**: Welcome, Location, Server, Account, *commit*, Session, Permissions, Finish.
-- **boarding**: Welcome Aboard (long-press the pre-registration banner), Server (pre-filled with the default, production, server), Account, *commit*, Session, Permissions, Finish.
-- **addAccount**: Server, Account, *commit*, Session (Done returns to the app).
+- **firstRun**: Welcome, Location, Server, Account, _commit_, Session, Permissions, Finish.
+- **boarding**: Welcome Aboard (long-press the pre-registration banner), Server (pre-filled with the default, production, server), Account, _commit_, Session, Permissions, Finish.
+- **addAccount**: Server, Account, _commit_, Session (Done returns to the app).
 
 The Session step (`OobeSessionScreen`) shows what the commit produced: the signed-in account (username, server, access level) or anonymous browsing on the server. It is the confirmation for every mode, so setup never shows the "Signed in as" toast. It offers no account changes; those are in Settings > Accounts. Paths that commit nothing because the session is already the chosen one (proceeding anonymously on the current server, confirming the account on a re-run, signing in again to the active account) push the same step.
 
@@ -61,25 +61,36 @@ Two rules hold it together:
 What the modes add:
 
 - Every mode sets `OobeProvider.resumeMode` to itself. The commit remounts the navigators; the root navigator then starts in the setup stack, which starts at the Session step instead of Welcome and hands it the mode. The flag is cleared by `oobeFinish`, or by the Session step's Done in **addAccount**.
-- **boarding** passes `boardFromSessionID`. In the same reduction that activates the new session, the reducer's `retireServer` deletes every account, session and the profile of the server being left, and persistence deletes their tokens, cookies, preferences and cache files. This is the cutoff: after it there is no pre-registration session to switch back to and the banner is gone. A sign-in seeds the new account's preferences from the pre-registration account's; proceeding without an account writes them to `DeviceConfig.defaultPreferences` instead, so the anonymous session uses them and a later sign-in starts from them. Both ways of committing cut off. Boarding onto the server being left (a developer toggling pre-registration on one server) retires nothing.
+- **boarding** passes `boardFromSessionID`. In the same reduction that activates the new session, the reducer's `retireServer` deletes every account, session and the profile of the server being left, and persistence deletes their tokens, cookies and cache files. This is the cutoff: after it there is no pre-registration session to switch back to and the banner is gone. A sign-in gives the new account the notification settings of the pre-registration account (`account-signed-in` with `boardFromSessionID`); proceeding without an account discards them, since there is no account to receive them, and a later sign-in starts from the fixed defaults. Device-wide settings are unaffected either way. Both ways of committing cut off. Boarding onto the server being left (a developer toggling pre-registration on one server) retires nothing.
 
-A registration shows its recovery key *before* signing in: `RegisterScreen` creates the user and gets a token, then hands both to `RecoveryKeyScreen` (`pendingSignIn`), and acknowledging the key commits. Signing in first would remount the navigators and the key would never be shown.
+A registration shows its recovery key _before_ signing in: `RegisterScreen` creates the user and gets a token, then hands both to `RecoveryKeyScreen` (`pendingSignIn`), and acknowledging the key commits. Signing in first would remount the navigators and the key would never be shown.
 
 Forgot Password / Forgot Username take the login form's `serverUrl` the same way (`recoverAccountOnServer`, `lookupUsernameOnServer`), so they work at every login step, including boarding, where the active session is still the pre-registration one.
 
 ## Config
 
-`AppConfig.ts` splits the old single blob three ways:
+There is no merged config object. Three kinds of data each have their own home, hook and setter. See `docs/Specifications/AppConfig Scope Analysis.md` for the reasoning.
 
-- **DeviceConfig** (`APP_CONFIG_V3`): urlPrefix, apiClientConfig, worker/socket flags, developer flags, accessibility, logLevel, timezone-warning flags, `enableLateDayFlip`, `serverUrl` (only "default server for a new session"), and `defaultPreferences`.
-- **AccountPreferences** (`ACCOUNT_PREFS_V1_<accountID>`): push toggles, mute, `markReadCancelPush`, `userPreferences.*`, `schedule.*` (minus `enableLateDayFlip`), `dismissWelcomeAboard`, `backgroundNotifications` (keep this account's notification socket while another account is active). A new account starts from `defaultPreferences`; with no account signed in, edits to preferences become the defaults.
-- **ServerProfile**: the per-server fields above.
+| Data                                                                                                                                                                                                                                                     | Hook                           | Stored                                           | Setter                              |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------ | ----------------------------------- |
+| Settings: everything a person configures that is the same whichever account or server is in use (UI and schedule preferences, `markReadCancelPush`, `dismissWelcomeAboard`, worker/socket flags, developer flags, `logLevel`, tunable `apiClientConfig`) | `useConfig()` -> `appConfig`   | `APP_CONFIG_V4`, held by `DeviceConfigStore`     | `updateAppConfig(patch)`            |
+| Notification settings: `pushNotifications`, `muteNotificationsUntil`, `backgroundNotifications`                                                                                                                                                          | `useAccountNotifications()`    | `notifications` on the `Account` (`ACCOUNTS_V2`) | `updateAccountNotifications(patch)` |
+| Maintenance banner dismissal: `dismissMinAccessWarning`                                                                                                                                                                                                  | `useDismissMinAccessWarning()` | on the `Account`                                 | `setDismissMinAccessWarning(bool)`  |
+| Server profile: what a server reported (cruise dates, time zone, sched URL, ship code, canonical hostnames, wifi networks) and the local override of it (`preRegistrationOverride`)                                                                      | `useServerProfile()`           | `SERVER_PROFILES_V1`                             | `updateServerProfile(patch)`        |
+| Constants: `serverUrl`, `preRegistrationServerUrl`, `urlPrefix`, `oobeExpectedVersion`, `requestTimeout`, `serverSwitchGracePeriod`                                                                                                                      | `AppConstants` import          | not stored                                       | nobody                              |
 
-`useConfig().appConfig` is the merged view (`EffectiveConfigProvider`), so its ~100 consumers did not change; `updateAppConfig(fullConfig)` splits the write back to the right home. Headless code (workers, push managers, mark-as-read) calls `getEffectiveConfig(sessionID?)`, which resolves the same merge through `LAST_SESSION_ID`. The merged view is what `setAppConfig` mirrors to native.
+Rules:
+
+- **Setters take a patch** and apply it to the store's current value, so a caller cannot write back a field it did not name and two writes in one tick both land. `updateAppConfig` and `updateAccountNotifications` merge their nested groups (`schedule`, `userPreferences`, `accessibility`, `apiClientConfig`; `pushNotifications`) one level deep: `updateAppConfig({schedule: {hidePastLfgs: true}})`. Never mutate a config object in place; there is no comparison step that would notice.
+- **UI preferences are device-wide**, as in Bluesky. Only notification settings are per account, because which account may buzz the phone is the one preference that differs between a personal and a moderator account. The maintenance banner dismissal is also per account (an anonymous session keeps it only while the banner stays mounted). An anonymous session has no account, so `useAccountNotifications().canEdit` is false and the controls are disabled.
+- **The server profile stays sparse in storage.** `useServerProfile()` fills gaps with defaults (`resolveServerProfile`) for reading only, so headless code can tell "unknown" from "known". Writes name only the fields they change. Asynchronous writers (`ClientSettingsProvider`) pass `sourceSessionID` so a late response cannot recreate a retired server's profile.
+- **A new account** starts from `defaultAccountNotifications()` (a fresh object each call). A sign-in that replaces a session (boarding) inherits that session's account's notification settings; an account the device already holds keeps its own.
+- **Headless code** reads storage directly: `getAppConfig()` for settings, `SessionStorage.getAccounts()` (which carry their notification settings) and `getServerProfiles()`. Anything that reads right after a write waits on `flushAppConfigWrites()` / `flushSessionWrites()` first (`startPushProvider` does).
+- **Native** is sent only what it reads. `setAppConfig` carries `enableDeveloperOptions` and `fgsWorkerHealthTimer` (iOS; Android ignores it), and `syncPushAccounts` carries each account's notification settings, token and server's wifi networks. Native never gets a copy of the whole config, so a UI setting added or removed in JS cannot break decoding there.
 
 ## No migration
 
-Storage from before the account model (`SESSIONS_DATA_V1`, `APP_CONFIG_V2`) is not read. A device that has only those keys loads an empty account model and default device config, so it runs setup like a fresh install. `loadSessionData` reads `SESSIONS_V2` and friends, or returns an empty model.
+Storage from before the account model (`SESSIONS_DATA_V1`, `APP_CONFIG_V2`) is not read, nor are `APP_CONFIG_V3`, `ACCOUNTS_V1`, `SESSIONS_V2` (sessions point at accounts, so they move together) and `ACCOUNT_PREFS_V1_<accountID>` from the earlier shape of the config. A device that has only those keys loads an empty account model and default device config, so it runs setup like a fresh install. `loadSessionData` reads `SESSIONS_V3` and friends, or returns an empty model.
 
 ## UI
 
@@ -87,11 +98,11 @@ Settings > Accounts (`AccountsSettingsScreen`): accounts with avatar, `username`
 
 ## Tests
 
-`__tests__/unit/TestSessionReducer.ts`: reducer transitions, stale-source guards, boarding (the cutoff and preference carry-over), persistence (including that removing an account deletes its token, preferences and cache file), and the config split/merge.
+`__tests__/unit/TestSessionReducer.ts`: reducer transitions, stale-source guards, boarding (the cutoff, notification settings carry-over and discard), persistence (including that removing an account deletes its token and cache file) and notification patches. `TestAppConfigPatch.ts`: the settings patch, `DeviceConfigStore` ordering and flush, account notification revival, and server profile resolution. `TestPushAccounts.ts`: which accounts native serves and what it is told.
 
 ## Open questions (decisions taken)
 
-- Preferences: `userPreferences.*` are all per-account (the Model section), including swipe orientation, scroll button and photo options that the draft proposed as device-wide. Moving individual fields to `DeviceConfig` is a local change in `pickAccountPreferences` / `splitAppConfig`.
+- Preferences: `userPreferences.*` and `schedule.*` are device-wide (the Config section). Two people sharing a phone share them, which is the cost of the design; they still have separate notification settings.
 - `preRegistrationMode` is on `ServerProfile`, not `Session` (it was on `Session` in the first draft).
 - No cap on accounts.
-- `backgroundNotifications` defaults to on. The device-wide `keepRunningAfterCruise` (Android: let the worker restart itself on boot or app update after the cruise ends) defaults to off.
+- `backgroundNotifications` (per account) defaults to on. The device-wide `keepRunningAfterCruise` (Android: let the worker restart itself on boot or app update after the cruise ends) defaults to off.

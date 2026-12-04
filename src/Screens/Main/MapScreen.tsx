@@ -22,6 +22,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useCachedImageSource} from '#src/Hooks/Image/useCachedImageSource';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {MapTarget, resolveTarget, ShipSearchResult} from '#src/Libraries/ShipIndex';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -36,6 +37,7 @@ const SCROLL_TOP_PADDING = 24;
 export const MapScreen = ({navigation, route}: Props) => {
   const {commonStyles} = useStyles();
   const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
   const {serverUrl} = useSwiftarrQueryClient();
   const {data: index, isLoading, isError, refetch, isRefetching} = useShipIndexQuery();
 
@@ -109,12 +111,12 @@ export const MapScreen = ({navigation, route}: Props) => {
     manualDeckNumber === undefined && shipDeck?.number === activeTarget?.deckNumber ? (activeTarget?.labels ?? []) : [];
 
   // Each ship's assets live under their own code (/public/ship/hal-ed/, .../hal-ko/,
-  // ...), so switching appConfig.shipCode is itself a different URL per deck image.
+  // ...), so switching serverProfile.shipCode is itself a different URL per deck image.
   // Stale cached images are handled the same way as everywhere else in the app:
   // "Clear Image Cache" on the Query Settings developer screen.
   const buildShipAssetUrl = useCallback(
-    (path: string) => joinUrl(serverUrl, '/public/ship', appConfig.shipCode, path),
-    [serverUrl, appConfig.shipCode],
+    (path: string) => joinUrl(serverUrl, '/public/ship', serverProfile.shipCode, path),
+    [serverUrl, serverProfile.shipCode],
   );
 
   const imageUri = shipDeck ? buildShipAssetUrl(shipDeck.image) : undefined;

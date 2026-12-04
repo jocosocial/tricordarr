@@ -1,4 +1,5 @@
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {usePublicMutation} from '#src/Queries/PublicMutation';
 import {lookupUsernameOnServer, recoverAccountOnServer} from '#src/Queries/ServerAuth';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
@@ -15,7 +16,7 @@ export const useUserRecoveryMutation = () => {
   const recoveryHandler = async ({serverUrl, ...recoveryData}: UserRecoveryData & {serverUrl: string}) => {
     return await recoverAccountOnServer(
       serverUrl,
-      appConfig.urlPrefix,
+      AppConstants.urlPrefix,
       recoveryData,
       appConfig.apiClientConfig.mutationTimeout,
     );
@@ -36,7 +37,7 @@ export const useUsernameLookupMutation = () => {
   const lookupHandler = async ({serverUrl, ...lookupData}: UserUsernameLookupData & {serverUrl: string}) => {
     return await lookupUsernameOnServer(
       serverUrl,
-      appConfig.urlPrefix,
+      AppConstants.urlPrefix,
       lookupData,
       appConfig.apiClientConfig.mutationTimeout,
     );

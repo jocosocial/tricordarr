@@ -11,32 +11,34 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useDismissMinAccessWarning} from '#src/Hooks/Account/useDismissMinAccessWarning';
 import {useDisablePreRegistration} from '#src/Hooks/Onboarding/useDisablePreRegistration';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {createLogger} from '#src/Libraries/Logger';
 import {CruiseSettingsFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('CruiseSettingsScreen.tsx');
 
 export const CruiseSettingsScreen = () => {
-  const {appConfig, updateAppConfig} = useConfig();
+  const serverProfile = useServerProfile();
+  const {updateServerProfile} = serverProfile;
   const {currentSession, setPreRegistrationOverride} = useSession();
   const {preRegistrationMode} = usePreRegistration();
   const {promptDisablePreRegistration} = useDisablePreRegistration();
   const {theme} = useAppTheme();
   const [refreshing, setRefreshing] = useState(false);
   const {updateClientSettings} = useClientSettings();
-  const [dismissMinAccessWarning, setDismissMinAccessWarning] = useState(appConfig.dismissMinAccessWarning);
+  const {dismissMinAccessWarning, setDismissMinAccessWarning} = useDismissMinAccessWarning();
 
   const initialValues: CruiseSettingsFormValues = {
-    portTimeZoneID: appConfig.portTimeZoneID,
-    cruiseLength: appConfig.cruiseLength.toString(),
-    startDate: appConfig.cruiseStartDate,
-    schedBaseUrl: appConfig.schedBaseUrl,
-    shipCode: appConfig.shipCode,
+    portTimeZoneID: serverProfile.portTimeZoneID,
+    cruiseLength: serverProfile.cruiseLength.toString(),
+    startDate: serverProfile.cruiseStartDate,
+    schedBaseUrl: serverProfile.schedBaseUrl,
+    shipCode: serverProfile.shipCode,
   };
 
   const onSubmit = (values: CruiseSettingsFormValues, helpers: FormikHelpers<CruiseSettingsFormValues>) => {
@@ -48,12 +50,10 @@ export const CruiseSettingsScreen = () => {
     const y = startDate.getFullYear();
     const m = String(startDate.getMonth() + 1).padStart(2, '0');
     const d = String(startDate.getDate()).padStart(2, '0');
-    updateAppConfig({
-      ...appConfig,
+    updateServerProfile({
       portTimeZoneID: values.portTimeZoneID,
       cruiseLength: Number(values.cruiseLength),
       cruiseStartDateStr: `${y}-${m}-${d}`,
-      cruiseStartDate: startDate,
       schedBaseUrl: values.schedBaseUrl,
       shipCode: values.shipCode,
     });
@@ -92,9 +92,7 @@ export const CruiseSettingsScreen = () => {
   };
 
   const handleDismissMinAccessWarning = () => {
-    const newValue = !dismissMinAccessWarning;
-    updateAppConfig({...appConfig, dismissMinAccessWarning: newValue});
-    setDismissMinAccessWarning(newValue);
+    setDismissMinAccessWarning(!dismissMinAccessWarning);
   };
 
   return (

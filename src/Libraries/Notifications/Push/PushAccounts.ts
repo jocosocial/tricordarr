@@ -1,7 +1,9 @@
 import moment from 'moment-timezone';
 
 import {isAccountPreRegistration} from '#src/Libraries/Account';
-import {AccountPreferences, DeviceConfig, getDeviceConfig, mergeAppConfig} from '#src/Libraries/AppConfig';
+import {AppConfig, getAppConfig} from '#src/Libraries/AppConfig';
+import {AppConstants} from '#src/Libraries/AppConstants';
+import {resolveServerProfile} from '#src/Libraries/ServerProfile';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
 import {Account, ServerProfile} from '#src/Structs/SessionStructs';
 
@@ -35,7 +37,7 @@ export interface PushAccount {
  * Everything `selectPushAccounts` decides from, already read out of storage.
  */
 export interface PushAccountInputs {
-  deviceConfig: DeviceConfig;
+  appConfig: AppConfig;
   oobeCompletedVersion: number;
   accounts: Account[];
   serverProfiles: ServerProfile[];
@@ -43,8 +45,6 @@ export interface PushAccountInputs {
   activeAccountID: string | null;
   /** Bearer tokens by accountID. An account with no entry is skipped. */
   tokens: Record<string, string | undefined>;
-  /** Stored preferences by accountID. An account with none uses the device defaults. */
-  preferences: Record<string, AccountPreferences | undefined>;
 }
 
 /**
@@ -77,20 +77,20 @@ export const cruiseEndMs = (profile?: ServerProfile): number | undefined => {
  * account on a server in pre-registration mode.
  */
 export const selectPushAccounts = (inputs: PushAccountInputs): PushAccount[] => {
-  const {deviceConfig, oobeCompletedVersion, accounts, serverProfiles, activeAccountID, tokens, preferences} = inputs;
-  if (!deviceConfig.enableBackgroundWorker || oobeCompletedVersion < deviceConfig.oobeExpectedVersion) {
+  const {appConfig, oobeCompletedVersion, accounts, serverProfiles, activeAccountID, tokens} = inputs;
+  if (!appConfig.enableBackgroundWorker || oobeCompletedVersion < AppConstants.oobeExpectedVersion) {
     return [];
   }
   const pushAccounts: PushAccount[] = [];
   for (const account of accounts) {
     const token = tokens[account.accountID];
-    const prefs = preferences[account.accountID] ?? deviceConfig.defaultPreferences;
+    const {notifications} = account;
     const profile = serverProfiles.find(p => p.serverUrl === account.serverUrl);
     const isActive = account.accountID === activeAccountID;
     if (account.status !== 'signedIn' || !token || isAccountPreRegistration(account, serverProfiles)) {
       continue;
     }
-    if (!isActive && !prefs.backgroundNotifications) {
+    if (!isActive && !notifications.backgroundNotifications) {
       continue;
     }
     pushAccounts.push({
@@ -98,16 +98,16 @@ export const selectPushAccounts = (inputs: PushAccountInputs): PushAccount[] => 
       userID: account.userID,
       username: account.username,
       serverUrl: account.serverUrl,
-      urlPrefix: deviceConfig.urlPrefix,
+      urlPrefix: AppConstants.urlPrefix,
       token,
-      enabled: deviceConfig.enableNotificationSocket,
+      enabled: appConfig.enableNotificationSocket,
       prefs: {
-        pushNotifications: {...prefs.pushNotifications},
-        muteNotificationsUntil: prefs.muteNotifications ? new Date(prefs.muteNotifications).getTime() : undefined,
+        pushNotifications: {...notifications.pushNotifications},
+        muteNotificationsUntil: notifications.muteNotificationsUntil,
       },
-      // The effective config supplies the same defaults the settings screen shows.
-      wifiNetworkNames: [...mergeAppConfig(deviceConfig, prefs, profile).wifiNetworkNames],
-      autoStartUntil: deviceConfig.keepRunningAfterCruise ? undefined : cruiseEndMs(profile),
+      // The account's own server supplies the list, with the same defaults the settings screen shows.
+      wifiNetworkNames: [...resolveServerProfile(profile).wifiNetworkNames],
+      autoStartUntil: appConfig.keepRunningAfterCruise ? undefined : cruiseEndMs(profile),
     });
   }
   return pushAccounts;
@@ -118,32 +118,25 @@ export const selectPushAccounts = (inputs: PushAccountInputs): PushAccount[] => 
  * outside React.
  */
 export const buildPushAccounts = async (): Promise<PushAccount[]> => {
-  const [deviceConfig, oobeCompletedVersion, accounts, serverProfiles, session] = await Promise.all([
-    getDeviceConfig(),
+  const [appConfig, oobeCompletedVersion, accounts, serverProfiles, session] = await Promise.all([
+    getAppConfig(),
     SessionStorage.getOobeCompletedVersion(),
     SessionStorage.getAccounts(),
     SessionStorage.getServerProfiles(),
     SessionStorage.getCurrentSession(),
   ]);
   const tokens: PushAccountInputs['tokens'] = {};
-  const preferences: PushAccountInputs['preferences'] = {};
   await Promise.all(
     accounts.map(async account => {
-      const [token, prefs] = await Promise.all([
-        SessionStorage.getTokenForAccount(account.accountID),
-        SessionStorage.getAccountPreferences(account.accountID),
-      ]);
-      tokens[account.accountID] = token?.token;
-      preferences[account.accountID] = prefs ?? undefined;
+      tokens[account.accountID] = (await SessionStorage.getTokenForAccount(account.accountID))?.token;
     }),
   );
   return selectPushAccounts({
-    deviceConfig,
+    appConfig,
     oobeCompletedVersion,
     accounts,
     serverProfiles,
     activeAccountID: session?.accountID ?? null,
     tokens,
-    preferences,
   });
 };

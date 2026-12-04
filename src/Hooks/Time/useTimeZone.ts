@@ -1,6 +1,6 @@
 import moment from 'moment-timezone';
 
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZoneChangesQuery} from '#src/Queries/Admin/TimeZoneQueries';
 
 /**
@@ -19,7 +19,7 @@ import {useTimeZoneChangesQuery} from '#src/Queries/Admin/TimeZoneQueries';
  */
 export const useTimeZone = () => {
   const {data} = useTimeZoneChangesQuery();
-  const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
 
   /**
    * Returns the TimeZone ID the ship will be in at the given Date, or the current time if no Date specified.
@@ -44,7 +44,7 @@ export const useTimeZone = () => {
     }
 
     // Fall back to port timezone
-    return appConfig.portTimeZoneID;
+    return serverProfile.portTimeZoneID;
   };
 
   /**
@@ -71,7 +71,7 @@ export const useTimeZone = () => {
       }
     }
 
-    const portAbbr = moment(actualTime).tz(appConfig.portTimeZoneID).format('z');
+    const portAbbr = moment(actualTime).tz(serverProfile.portTimeZoneID).format('z');
     return portAbbr || 'EST';
   };
 
@@ -95,7 +95,7 @@ export const useTimeZone = () => {
         .sort((a, b) => new Date(b.activeDate).getTime() - new Date(a.activeDate).getTime())[0];
 
       if (matchingChange) {
-        const portMoment = moment(actualTime).tz(appConfig.portTimeZoneID);
+        const portMoment = moment(actualTime).tz(serverProfile.portTimeZoneID);
         const boatTz = matchingChange.timeZoneID;
         const displayMoment = moment.tz(
           {

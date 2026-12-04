@@ -11,15 +11,14 @@ Small scalar config: AsyncStorage via `StorageKeys` in `src/Libraries/Storage/in
 | SecureStore | `ACCOUNT_TOKEN_V1_<accountID>` | account (secret) |
 | SecureStore | `ACCOUNT_COOKIE_V1_<accountID>` | account (secret): raw `swiftarr_session` webview cookie |
 | SecureStore | `LAST_SESSION_ID_V1` | device pointer; the one thing background code reads |
-| AsyncStorage | `ACCOUNTS_V1`, `SESSIONS_V2`, `SERVER_PROFILES_V1` | small metadata arrays |
-| AsyncStorage | `ACCOUNT_PREFS_V1_<accountID>` | account |
-| AsyncStorage | `APP_CONFIG_V3` | device |
+| AsyncStorage | `ACCOUNTS_V2`, `SESSIONS_V3`, `SERVER_PROFILES_V1` | small metadata arrays; an account row carries its notification settings |
+| AsyncStorage | `APP_CONFIG_V4` | device-wide settings |
 | AsyncStorage | `APP_OOBE_COMPLETED_VERSION_V1` | device |
 | File | `query-cache-<sessionID>.json` | session; deleted with the session |
 
 Tokens are in the Keychain/Keystore rather than AsyncStorage, one small value per account, which also sidesteps the ~2 KB value caution on older iOS that a single blob of every session was creeping toward.
 
-The pre-account-model keys (`SESSIONS_DATA_V1`, `APP_CONFIG_V2`) are never read; a device that only has them starts fresh. They are left in place (the `StorageKeys` versioning convention) rather than deleted.
+The earlier keys (`SESSIONS_DATA_V1`, `APP_CONFIG_V2`, `APP_CONFIG_V3`, `ACCOUNTS_V1`, `SESSIONS_V2`, `ACCOUNT_PREFS_V1_<accountID>`) are never read; a device that only has them starts fresh. They are left in place (the `StorageKeys` versioning convention) rather than deleted.
 
 React Query cache: a file in the documents directory via `QueryCacheStorage.ts`. One file per session, named `query-cache-${sessionID}.json`.
 

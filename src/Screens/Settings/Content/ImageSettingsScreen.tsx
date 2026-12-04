@@ -20,7 +20,6 @@ export const ImageSettingsScreen = () => {
   const handleLoadFullFirst = () => {
     const newvalue = !appConfig.skipThumbnails;
     updateAppConfig({
-      ...appConfig,
       skipThumbnails: newvalue,
     });
     setLoadFullFirst(newvalue);
@@ -29,9 +28,7 @@ export const ImageSettingsScreen = () => {
   const handleAutosavePhotos = () => {
     const newvalue = !appConfig.userPreferences.autosavePhotos;
     updateAppConfig({
-      ...appConfig,
       userPreferences: {
-        ...appConfig.userPreferences,
         autosavePhotos: newvalue,
       },
     });
@@ -41,9 +38,7 @@ export const ImageSettingsScreen = () => {
   const handleAutoCompressOversizedImages = () => {
     const newvalue = !appConfig.userPreferences.autoCompressOversizedImages;
     updateAppConfig({
-      ...appConfig,
       userPreferences: {
-        ...appConfig.userPreferences,
         autoCompressOversizedImages: newvalue,
       },
     });
@@ -54,9 +49,7 @@ export const ImageSettingsScreen = () => {
   const handleImageGalleryView = () => {
     const newvalue = !appConfig.userPreferences.imageGalleryView;
     updateAppConfig({
-      ...appConfig,
       userPreferences: {
-        ...appConfig.userPreferences,
         imageGalleryView: newvalue,
       },
     });
@@ -99,7 +92,6 @@ export const ImageSettingsScreen = () => {
             }}
             onSlidingComplete={(value: number) => {
               updateAppConfig({
-                ...appConfig,
                 imagePreloadDelaySeconds: value,
               });
             }}

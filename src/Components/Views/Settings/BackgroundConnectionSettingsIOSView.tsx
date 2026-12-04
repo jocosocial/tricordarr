@@ -22,6 +22,8 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useAccountNotifications} from '#src/Hooks/Account/useAccountNotifications';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {accountLabel} from '#src/Libraries/Account';
 import {createLogger} from '#src/Libraries/Logger';
 import {startPushProvider} from '#src/Libraries/Notifications/Push';
@@ -51,6 +53,8 @@ interface ForegroundProviderStatus {
 export const BackgroundConnectionSettingsIOSView = () => {
   const {commonStyles} = useStyles();
   const {appConfig, updateAppConfig} = useConfig();
+  const {wifiNetworkNames, updateServerProfile} = useServerProfile();
+  const {notifications, updateAccountNotifications} = useAccountNotifications();
   const {preRegistrationMode} = usePreRegistration();
   const [enable, setEnable] = useState(appConfig.enableBackgroundWorker);
   const [fgsHealthTime, setFgsHealthTime] = useState(appConfig.fgsWorkerHealthTimer / 1000);
@@ -73,7 +77,6 @@ export const BackgroundConnectionSettingsIOSView = () => {
   const handleEnable = () => {
     const newValue = !appConfig.enableBackgroundWorker;
     updateAppConfig({
-      ...appConfig,
       enableBackgroundWorker: newValue,
     });
     setEnable(newValue);
@@ -88,7 +91,6 @@ export const BackgroundConnectionSettingsIOSView = () => {
     const newValue = 1000 * seconds;
     if (newValue !== appConfig.fgsWorkerHealthTimer) {
       updateAppConfig({
-        ...appConfig,
         fgsWorkerHealthTimer: newValue,
       });
       setFgsHealthTime(seconds);
@@ -98,10 +100,7 @@ export const BackgroundConnectionSettingsIOSView = () => {
 
   const resetDefaultValues = () => {
     if (data && data.shipWifiSSID) {
-      updateAppConfig({
-        ...appConfig,
-        wifiNetworkNames: [data.shipWifiSSID],
-      });
+      updateServerProfile({wifiNetworkNames: [data.shipWifiSSID]});
       formikRef.current?.resetForm({
         values: {
           wifiNetworkNames: [data.shipWifiSSID],
@@ -123,10 +122,7 @@ export const BackgroundConnectionSettingsIOSView = () => {
     values: BackgroundConnectionSettingsFormValues,
     helpers: FormikHelpers<BackgroundConnectionSettingsFormValues>,
   ) => {
-    updateAppConfig({
-      ...appConfig,
-      wifiNetworkNames: values.wifiNetworkNames,
-    });
+    updateServerProfile({wifiNetworkNames: values.wifiNetworkNames});
     helpers.setSubmitting(false);
     helpers.resetForm({
       values: {
@@ -137,10 +133,9 @@ export const BackgroundConnectionSettingsIOSView = () => {
   };
 
   const handleBackgroundNotifications = () => {
-    updateAppConfig({
-      ...appConfig,
-      backgroundNotifications: !appConfig.backgroundNotifications,
-    });
+    if (notifications) {
+      updateAccountNotifications({backgroundNotifications: !notifications.backgroundNotifications});
+    }
   };
 
   /**
@@ -284,7 +279,7 @@ export const BackgroundConnectionSettingsIOSView = () => {
               label={'Notify When Not Active'}
               onValueChange={handleBackgroundNotifications}
               helperText={`Keep getting notifications for ${accountLabel(currentAccount)} while you are using another account. Each account kept connected uses a little more battery.`}
-              value={appConfig.backgroundNotifications}
+              value={notifications?.backgroundNotifications ?? false}
               disabled={preRegistrationMode}
             />
           )}
@@ -306,15 +301,14 @@ export const BackgroundConnectionSettingsIOSView = () => {
         <PaddedContentView>
           <BackgroundConnectionSettingsForm
             formikRef={formikRef}
-            initialValues={{wifiNetworkNames: appConfig.wifiNetworkNames || []}}
+            initialValues={{wifiNetworkNames}}
             onSubmit={handleSubmit}
             disabled={preRegistrationMode}
           />
           <PrimaryActionButton
             testID={'resetToDefaultNetworks-button'}
             disabled={
-              (appConfig.wifiNetworkNames?.length === 1 && appConfig.wifiNetworkNames[0] === data?.shipWifiSSID) ||
-              preRegistrationMode
+              (wifiNetworkNames.length === 1 && wifiNetworkNames[0] === data?.shipWifiSSID) || preRegistrationMode
             }
             onPress={resetDefaultValues}
             buttonText={'Reset to Default Networks'}

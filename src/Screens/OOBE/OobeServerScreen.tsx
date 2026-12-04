@@ -11,12 +11,12 @@ import {LocalNetworkPermissionView} from '#src/Components/Views/LocalNetworkPerm
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {ServerChoiceView} from '#src/Components/Views/ServerChoiceView';
 import {LocalNetworkPermissionWarningView} from '#src/Components/Views/Warnings/LocalNetworkPermissionWarningView';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useErrorHandler} from '#src/Context/Contexts/ErrorHandlerContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {OobeLocation} from '#src/Enums/OobeLocation';
 import {useExplicitServerHealthStatus} from '#src/Hooks/Server/useServerHealthStatus';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
@@ -30,10 +30,9 @@ type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobeServer
 export const OobeServerScreen = ({navigation, route}: Props) => {
   const {mode, location} = route.params;
   const {currentSession} = useSession();
-  const {appConfig} = useConfig();
   const {hasUnsavedWork} = useErrorHandler();
   const [serverUrl, setServerUrl] = useState(
-    route.params.serverUrl ?? currentSession?.serverUrl ?? appConfig.serverUrl,
+    route.params.serverUrl ?? currentSession?.serverUrl ?? AppConstants.serverUrl,
   );
   const health = useExplicitServerHealthStatus(serverUrl);
 

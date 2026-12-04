@@ -1,10 +1,10 @@
 import React, {PropsWithChildren, useCallback} from 'react';
 import {Linking} from 'react-native';
 
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {LinkingContext} from '#src/Context/Contexts/LinkingContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {createLogger} from '#src/Libraries/Logger';
 import {isNavigationReady, push} from '#src/Libraries/NavigationRef';
 import {isEmulator, isIOS} from '#src/Libraries/Platform/Detection';
@@ -14,7 +14,7 @@ import {appUrl, extractPathFromTricordarrUrl, extractPathFromWebUrl, isTwitarrUr
 const logger = createLogger('LinkingProvider.tsx');
 
 export const LinkingProvider = ({children}: PropsWithChildren) => {
-  const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
   const {serverUrl} = useSwiftarrQueryClient();
   const {setSnackbarPayload} = useSnackbar();
 
@@ -103,7 +103,7 @@ export const LinkingProvider = ({children}: PropsWithChildren) => {
         return;
       }
 
-      if (isTwitarrUrl(url, serverUrl, appConfig.canonicalHostnames)) {
+      if (isTwitarrUrl(url, serverUrl, serverProfile.canonicalHostnames)) {
         openAppUrl(appUrl(extractPathFromWebUrl(url)));
         return;
       }
@@ -129,7 +129,7 @@ export const LinkingProvider = ({children}: PropsWithChildren) => {
         setSnackbarPayload({message: 'Failed to open URL: ' + url, messageType: 'error'});
       });
     },
-    [serverUrl, appConfig.canonicalHostnames, openAppUrl, setSnackbarPayload],
+    [serverUrl, serverProfile.canonicalHostnames, openAppUrl, setSnackbarPayload],
   );
 
   return (

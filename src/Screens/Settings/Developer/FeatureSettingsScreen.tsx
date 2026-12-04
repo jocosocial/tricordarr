@@ -25,7 +25,6 @@ export const FeatureSettingsScreen = () => {
   const handleEnableExperiments = () => {
     const newValue = !appConfig.enableExperiments;
     updateAppConfig({
-      ...appConfig,
       enableExperiments: newValue,
     });
     setEnableExperiments(newValue);

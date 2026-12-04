@@ -8,9 +8,9 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {OobeLocation} from '#src/Enums/OobeLocation';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {OobeStackComponents, useOobeStack} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
 // @ts-ignore
@@ -23,7 +23,6 @@ import tricordarr from '#assets/PlayStore/tricordarr.jpg';
 export const OobePreregistrationScreen = () => {
   const {commonStyles} = useStyles();
   const navigation = useOobeStack();
-  const {appConfig} = useConfig();
   const {fromAsset} = useAppImage();
 
   const styles = StyleSheet.create({
@@ -43,7 +42,7 @@ export const OobePreregistrationScreen = () => {
     navigation.push(OobeStackComponents.oobeServerScreen, {
       mode: 'boarding',
       location: OobeLocation.ship,
-      serverUrl: appConfig.serverUrl,
+      serverUrl: AppConstants.serverUrl,
     });
   };
 

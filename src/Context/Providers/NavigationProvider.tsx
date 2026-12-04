@@ -4,11 +4,11 @@ import React, {PropsWithChildren, ReactElement, useCallback, useMemo} from 'reac
 import {PaperProvider} from 'react-native-paper';
 import {HeaderButtonsProvider} from 'react-navigation-header-buttons/HeaderButtonsProvider';
 
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {closeAllMenus} from '#src/Hooks/Menu/useMenu';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useServerUrl} from '#src/Hooks/Server/useServerUrl';
 import {navigationLinking} from '#src/Libraries/Linking';
 import {createLogger} from '#src/Libraries/Logger';
@@ -21,12 +21,12 @@ const logger = createLogger('NavigationProvider.tsx');
 
 export const NavigationProvider = ({children}: PropsWithChildren) => {
   const {navTheme, theme} = useAppTheme();
-  const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
   const {oobeCompleted} = useOobe();
   const serverUrl = useServerUrl();
   const {currentAccount} = useSession();
   const currentAccountID = currentAccount?.accountID ?? null;
-  const canonicalHostnames = appConfig.canonicalHostnames;
+  const canonicalHostnames = serverProfile.canonicalHostnames;
 
   /**
    * Add the session-dependent checks to the static linking config. ForeignLinkHandler tells the

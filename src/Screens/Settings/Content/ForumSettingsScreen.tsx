@@ -15,12 +15,13 @@ import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 import {AppIcons} from '#src/Enums/Icons';
 import {ForumSortDirectionHelpers, ForumSortHelpers} from '#src/Helpers/Enums/ForumSortFilterHelpers';
-import {PushNotificationConfig} from '#src/Libraries/AppConfig';
+import {useAccountNotifications} from '#src/Hooks/Account/useAccountNotifications';
 import {contentNotificationCategories} from '#src/Libraries/Notifications/Content';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 export const ForumSettingsScreen = () => {
   const {appConfig, updateAppConfig} = useConfig();
+  const {canEdit, isPushEnabled, togglePush} = useAccountNotifications();
   const {hasNotificationPermission} = usePermissions();
   const navigation = useCommonStack();
   const [defaultSortOrder, setDefaultSortOrder] = useState(appConfig.userPreferences.defaultForumSortOrder);
@@ -30,9 +31,7 @@ export const ForumSettingsScreen = () => {
 
   const handleSortOrder = (value: ForumSort | undefined) => {
     updateAppConfig({
-      ...appConfig,
       userPreferences: {
-        ...appConfig.userPreferences,
         defaultForumSortOrder: value,
       },
     });
@@ -42,9 +41,7 @@ export const ForumSettingsScreen = () => {
 
   const handleSortDirection = (value: ForumSortDirection | undefined) => {
     updateAppConfig({
-      ...appConfig,
       userPreferences: {
-        ...appConfig.userPreferences,
         defaultForumSortDirection: value,
       },
     });
@@ -52,21 +49,9 @@ export const ForumSettingsScreen = () => {
     setForumSortDirection(value);
   };
 
-  const toggleValue = (configKey: keyof PushNotificationConfig) => {
-    let pushConfig = appConfig.pushNotifications;
-    // https://bobbyhadz.com/blog/typescript-cannot-assign-to-because-it-is-read-only-property
-    (pushConfig[configKey] as boolean) = !appConfig.pushNotifications[configKey];
-    updateAppConfig({
-      ...appConfig,
-      pushNotifications: pushConfig,
-    });
-  };
-
   const handleHighlightAlerts = () => {
     updateAppConfig({
-      ...appConfig,
       userPreferences: {
-        ...appConfig.userPreferences,
         highlightForumAlertWords: !highlightAlertWords,
       },
     });
@@ -140,45 +125,45 @@ export const ForumSettingsScreen = () => {
                 key={contentNotificationCategories.forumMention.configKey}
                 testID={`${contentNotificationCategories.forumMention.configKey}-switch`}
                 label={contentNotificationCategories.forumMention.title}
-                value={appConfig.pushNotifications.forumMention}
-                onValueChange={() => toggleValue(contentNotificationCategories.forumMention.configKey)}
-                disabled={!hasNotificationPermission}
+                value={isPushEnabled('forumMention')}
+                onValueChange={() => togglePush(contentNotificationCategories.forumMention.configKey)}
+                disabled={!canEdit || !hasNotificationPermission}
                 helperText={contentNotificationCategories.forumMention.description}
               />
               <SwitchRow
                 key={contentNotificationCategories.alertwordPost.configKey}
                 testID={`${contentNotificationCategories.alertwordPost.configKey}-switch`}
                 label={contentNotificationCategories.alertwordPost.title}
-                value={appConfig.pushNotifications.alertwordPost}
-                onValueChange={() => toggleValue(contentNotificationCategories.alertwordPost.configKey)}
-                disabled={!hasNotificationPermission}
+                value={isPushEnabled('alertwordPost')}
+                onValueChange={() => togglePush(contentNotificationCategories.alertwordPost.configKey)}
+                disabled={!canEdit || !hasNotificationPermission}
                 helperText={contentNotificationCategories.alertwordPost.description}
               />
               <SwitchRow
                 key={contentNotificationCategories.twitarrTeamForumMention.configKey}
                 testID={`${contentNotificationCategories.twitarrTeamForumMention.configKey}-switch`}
                 label={contentNotificationCategories.twitarrTeamForumMention.title}
-                value={appConfig.pushNotifications.twitarrTeamForumMention}
-                onValueChange={() => toggleValue(contentNotificationCategories.twitarrTeamForumMention.configKey)}
-                disabled={!hasNotificationPermission}
+                value={isPushEnabled('twitarrTeamForumMention')}
+                onValueChange={() => togglePush(contentNotificationCategories.twitarrTeamForumMention.configKey)}
+                disabled={!canEdit || !hasNotificationPermission}
                 helperText={contentNotificationCategories.twitarrTeamForumMention.description}
               />
               <SwitchRow
                 key={contentNotificationCategories.moderatorForumMention.configKey}
                 testID={`${contentNotificationCategories.moderatorForumMention.configKey}-switch`}
                 label={contentNotificationCategories.moderatorForumMention.title}
-                value={appConfig.pushNotifications.moderatorForumMention}
-                onValueChange={() => toggleValue(contentNotificationCategories.moderatorForumMention.configKey)}
-                disabled={!hasNotificationPermission}
+                value={isPushEnabled('moderatorForumMention')}
+                onValueChange={() => togglePush(contentNotificationCategories.moderatorForumMention.configKey)}
+                disabled={!canEdit || !hasNotificationPermission}
                 helperText={contentNotificationCategories.moderatorForumMention.description}
               />
               <SwitchRow
                 key={contentNotificationCategories.communitySupportForumMention.configKey}
                 testID={`${contentNotificationCategories.communitySupportForumMention.configKey}-switch`}
                 label={contentNotificationCategories.communitySupportForumMention.title}
-                value={appConfig.pushNotifications.communitySupportForumMention}
-                onValueChange={() => toggleValue(contentNotificationCategories.communitySupportForumMention.configKey)}
-                disabled={!hasNotificationPermission}
+                value={isPushEnabled('communitySupportForumMention')}
+                onValueChange={() => togglePush(contentNotificationCategories.communitySupportForumMention.configKey)}
+                disabled={!canEdit || !hasNotificationPermission}
                 helperText={contentNotificationCategories.communitySupportForumMention.description}
               />
             </FormSection>

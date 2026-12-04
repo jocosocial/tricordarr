@@ -11,7 +11,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {useSeamailFilter} from '#src/Context/Contexts/SeamailFilterContext';
 import {FezChatCategory} from '#src/Enums/FezType';
-import {PushNotificationConfig} from '#src/Libraries/AppConfig';
+import {useAccountNotifications} from '#src/Hooks/Account/useAccountNotifications';
 import {contentNotificationCategories} from '#src/Libraries/Notifications/Content';
 
 const chatNotificationCategories = [
@@ -26,22 +26,13 @@ const chatNotificationCategories = [
 
 export const ChatSettingsScreen = () => {
   const {appConfig, updateAppConfig} = useConfig();
+  const {canEdit, isPushEnabled, togglePush} = useAccountNotifications();
   const {hasNotificationPermission, microphonePermissionStatus, requestMicrophonePermission} = usePermissions();
   const {setSeamailChatCategories} = useSeamailFilter();
   const [includeLfgs, setIncludeLfgs] = React.useState(appConfig.userPreferences.seamailIncludeLfgs ?? true);
   const [includePrivateEvents, setIncludePrivateEvents] = React.useState(
     appConfig.userPreferences.seamailIncludePrivateEvents ?? true,
   );
-
-  const toggleValue = (configKey: keyof PushNotificationConfig) => {
-    let pushConfig = appConfig.pushNotifications;
-    // https://bobbyhadz.com/blog/typescript-cannot-assign-to-because-it-is-read-only-property
-    (pushConfig[configKey] as boolean) = !appConfig.pushNotifications[configKey];
-    updateAppConfig({
-      ...appConfig,
-      pushNotifications: pushConfig,
-    });
-  };
 
   /**
    * Toggles whether joined LFG chats appear in the Seamail list.
@@ -50,9 +41,7 @@ export const ChatSettingsScreen = () => {
   const handleIncludeLfgs = () => {
     const newValue = !includeLfgs;
     updateAppConfig({
-      ...appConfig,
       userPreferences: {
-        ...appConfig.userPreferences,
         seamailIncludeLfgs: newValue,
       },
     });
@@ -69,9 +58,7 @@ export const ChatSettingsScreen = () => {
   const handleIncludePrivateEvents = () => {
     const newValue = !includePrivateEvents;
     updateAppConfig({
-      ...appConfig,
       userPreferences: {
-        ...appConfig.userPreferences,
         seamailIncludePrivateEvents: newValue,
       },
     });
@@ -128,9 +115,9 @@ export const ChatSettingsScreen = () => {
               key={category.configKey}
               testID={`${category.configKey}-switch`}
               label={category.title}
-              value={appConfig.pushNotifications[category.configKey]}
-              onValueChange={() => toggleValue(category.configKey)}
-              disabled={!hasNotificationPermission}
+              value={isPushEnabled(category.configKey)}
+              onValueChange={() => togglePush(category.configKey)}
+              disabled={!canEdit || !hasNotificationPermission}
               helperText={category.description}
             />
           ))}

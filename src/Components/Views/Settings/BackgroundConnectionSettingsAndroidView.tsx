@@ -18,6 +18,7 @@ import {useEnableUserNotification} from '#src/Context/Contexts/EnableUserNotific
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useAccountNotifications} from '#src/Hooks/Account/useAccountNotifications';
 import {accountLabel} from '#src/Libraries/Account';
 import {createLogger} from '#src/Libraries/Logger';
 import {startPushProvider, stopPushProvider} from '#src/Libraries/Notifications/Push';
@@ -34,6 +35,7 @@ export const BackgroundConnectionSettingsAndroidView = () => {
   const [refreshing, setRefreshing] = useState(false);
   const {enableUserNotifications} = useEnableUserNotification();
   const {appConfig, updateAppConfig} = useConfig();
+  const {notifications, updateAccountNotifications} = useAccountNotifications();
   const {accounts, currentAccount} = useSession();
   const [statuses, setStatuses] = useState<PerAccountStatus[]>([]);
   const [enable, setEnable] = useState(appConfig.enableBackgroundWorker);
@@ -74,22 +76,19 @@ export const BackgroundConnectionSettingsAndroidView = () => {
   const handleEnable = () => {
     const newValue = !appConfig.enableBackgroundWorker;
     updateAppConfig({
-      ...appConfig,
       enableBackgroundWorker: newValue,
     });
     setEnable(newValue);
   };
 
   const handleBackgroundNotifications = () => {
-    updateAppConfig({
-      ...appConfig,
-      backgroundNotifications: !appConfig.backgroundNotifications,
-    });
+    if (notifications) {
+      updateAccountNotifications({backgroundNotifications: !notifications.backgroundNotifications});
+    }
   };
 
   const handleKeepRunningAfterCruise = () => {
     updateAppConfig({
-      ...appConfig,
       keepRunningAfterCruise: !appConfig.keepRunningAfterCruise,
     });
   };
@@ -146,7 +145,7 @@ export const BackgroundConnectionSettingsAndroidView = () => {
               label={'Notify When Not Active'}
               onValueChange={handleBackgroundNotifications}
               helperText={`Keep getting notifications for ${accountLabel(currentAccount)} while you are using another account. Each account kept connected uses a little more battery.`}
-              value={appConfig.backgroundNotifications}
+              value={notifications?.backgroundNotifications ?? false}
             />
           )}
         </FormView>

@@ -4,11 +4,11 @@ import {type TextProps, type ViewProps} from 'react-native';
 import {Hyperlink} from 'react-native-hyperlink';
 
 import {LinkPillText} from '#src/Components/Text/LinkPillText';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useLinking} from '#src/Context/Contexts/LinkingContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {openInBrowser} from '#src/Libraries/Browser';
 import {createLogger} from '#src/Libraries/Logger';
@@ -68,7 +68,7 @@ interface HyperlinkTextProps {
 
 export const HyperlinkText = ({children, disableLinkInterpolation = false}: HyperlinkTextProps) => {
   const {openWebUrl} = useLinking();
-  const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
   const {serverUrl} = useSwiftarrQueryClient();
   const {commonStyles} = useStyles();
   const {setString} = useClipboard();
@@ -92,7 +92,7 @@ export const HyperlinkText = ({children, disableLinkInterpolation = false}: Hype
   };
 
   const handleText = (linkUrl: string): ReactNode => {
-    if (isTwitarrUrl(linkUrl, serverUrl, appConfig.canonicalHostnames)) {
+    if (isTwitarrUrl(linkUrl, serverUrl, serverProfile.canonicalHostnames)) {
       const matchedMapping = urlPathLabelMappings.find(mapping => {
         return mapping.pattern.test(linkUrl);
       });
