@@ -9,6 +9,8 @@ interface UsernameTextFieldProps {
   name?: string;
   label?: string;
   showErrorWithoutTouch?: boolean;
+  /** Omit the leading user icon. */
+  hideIcon?: boolean;
 }
 
 /**
@@ -21,13 +23,14 @@ export const UsernameTextField = ({
   name = 'username',
   label = 'Username',
   showErrorWithoutTouch,
+  hideIcon = false,
 }: UsernameTextFieldProps) => {
   return (
     <TextField
       name={name}
       testID={testID}
       label={label}
-      left={<TextInput.Icon icon={AppIcons.user} />}
+      left={hideIcon ? undefined : <TextInput.Icon icon={AppIcons.user} />}
       autoCapitalize={'none'}
       autoCorrect={false}
       spellCheck={false}
