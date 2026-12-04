@@ -1,4 +1,4 @@
-import {Image, Options} from 'react-native-image-crop-picker';
+import type {Image, Options} from 'react-native-image-crop-picker';
 
 /**
  * Helpers for comparing picked images against the server `maxImageSize` limit

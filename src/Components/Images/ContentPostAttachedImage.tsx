@@ -7,7 +7,7 @@ import {AppImage} from '#src/Components/Images/AppImage';
 import {ContentPostAttachment} from '#src/Components/Views/Content/ContentPostAttachment';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {ImageUploadData} from '#src/Structs/ControllerStructs';
+import type {ImageUploadData} from '#src/Structs/ControllerStructs';
 
 interface ContentPostAttachedImageProps {
   imageData: ImageUploadData;

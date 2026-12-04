@@ -1,5 +1,5 @@
 import React from 'react';
-import {TextStyle} from 'react-native';
+import type {TextStyle} from 'react-native';
 import {Menu} from 'react-native-paper';
 
 interface CruiseDayMenuItemProps {

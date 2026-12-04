@@ -1,11 +1,13 @@
-import FastImage, {ImageStyle as FastImageStyle, OnErrorEvent} from '@d11/react-native-fast-image';
-import {type Source as FastImageSource} from '@d11/react-native-fast-image';
-import React from 'react';
-import {useCallback, useMemo, useState} from 'react';
+import FastImage, {
+  type Source as FastImageSource,
+  type ImageStyle as FastImageStyle,
+  type OnErrorEvent,
+} from '@d11/react-native-fast-image';
+import React, {useCallback, useMemo, useState} from 'react';
 import {
   ActivityIndicator,
   type ImageStyle as RNImageStyle,
-  StyleProp,
+  type StyleProp,
   StyleSheet,
   TouchableOpacity,
   View,
@@ -27,9 +29,9 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {alertImagesDisabled} from '#src/Libraries/Alerts/ImageAlerts';
-import {type ImageSize} from '#src/Libraries/ImageLayout';
+import type {ImageSize} from '#src/Libraries/ImageLayout';
 import {createLogger} from '#src/Libraries/Logger';
-import {APIImageSizePaths, AppImageMetaData} from '#src/Types/AppImageMetaData';
+import type {APIImageSizePaths, AppImageMetaData} from '#src/Types/AppImageMetaData';
 
 const logger = createLogger('APIImage.tsx');
 

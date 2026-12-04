@@ -1,8 +1,8 @@
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
-import {FezType} from '#src/Enums/FezType';
+import type {FezType} from '#src/Enums/FezType';
 import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {
+import type {
   ForumData,
   ForumModerationData,
   PostData,

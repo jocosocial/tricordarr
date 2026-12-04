@@ -6,7 +6,7 @@ import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {getHuntCallInResultLabel} from '#src/Libraries/Hunts';
-import {HuntPuzzleCallInResultData} from '#src/Structs/ControllerStructs';
+import type {HuntPuzzleCallInResultData} from '#src/Structs/ControllerStructs';
 
 interface HuntPuzzleCallInListItemProps {
   callIn: HuntPuzzleCallInResultData;

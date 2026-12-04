@@ -8,7 +8,7 @@ import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {FezCreateScreenBase} from '#src/Screens/Fez/FezCreateScreenBase';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface Props {
   title?: string;

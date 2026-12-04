@@ -1,17 +1,17 @@
-import {QueryKey, useQueryClient} from '@tanstack/react-query';
+import {type QueryKey, useQueryClient} from '@tanstack/react-query';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
+import type {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
 import {ModeratorActionLogResponseDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {
-  ModerationSetStatePath,
+  type ModerationSetStatePath,
   useCloseReportsMutation,
   useHandleReportsMutation,
   useSetModerationStateMutation,
 } from '#src/Queries/Moderation/ModerationMutations';
-import {ReportModerationData} from '#src/Structs/ControllerStructs';
+import type {ReportModerationData} from '#src/Structs/ControllerStructs';
 
 /**
  * Shared set-state / handle-reports / close-reports helpers for per-content moderate screens.

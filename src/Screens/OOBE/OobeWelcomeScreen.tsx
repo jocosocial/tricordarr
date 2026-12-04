@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 import {Pressable, StyleSheet} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
@@ -17,7 +17,7 @@ import {useSecretTrigger} from '#src/Hooks/UI/useSecretTrigger';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
-import {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {RootStackComponents, useRootStack} from '#src/Navigation/Stacks/Root/RootStackComponents';
 import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 

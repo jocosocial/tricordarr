@@ -3,7 +3,7 @@ import React, {useCallback, useRef} from 'react';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {AppBottomTabBar} from '#src/Components/Navigation/AppBottomTabBar';
-import {TabPressGuard, TabPressGuardContext} from '#src/Context/Contexts/TabPressGuardContext';
+import {type TabPressGuard, TabPressGuardContext} from '#src/Context/Contexts/TabPressGuardContext';
 import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDataContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {getBadgeDisplayValue} from '#src/Libraries/StringUtils';
@@ -12,7 +12,7 @@ import {ForumStackNavigator} from '#src/Navigation/Stacks/Forum/ForumStackNaviga
 import {LfgStackNavigator} from '#src/Navigation/Stacks/Lfg/LfgStackNavigator';
 import {MainStackNavigator} from '#src/Navigation/Stacks/Main/MainStackNavigator';
 import {ScheduleStackNavigator} from '#src/Navigation/Stacks/Schedule/ScheduleStackNavigator';
-import {BottomTabComponents, BottomTabParamList} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
+import {BottomTabComponents, type BottomTabParamList} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 
 export const BottomTabNavigator = () => {

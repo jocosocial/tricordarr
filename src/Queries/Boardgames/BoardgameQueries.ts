@@ -1,9 +1,9 @@
 import {useOpenPaginationQuery, useOpenQuery} from '#src/Queries/OpenQuery';
-import {TokenAuthPaginationQueryOptionsTypeV2} from '#src/Queries/TokenAuthQuery';
+import type {TokenAuthPaginationQueryOptionsTypeV2} from '#src/Queries/TokenAuthQuery';
 import {
-  BoardgameData,
+  type BoardgameData,
   BoardgameDataSchema,
-  BoardgameResponseData,
+  type BoardgameResponseData,
   BoardgameResponseDataSchema,
 } from '#src/Structs/ControllerStructs';
 

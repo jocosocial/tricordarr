@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import {Formik} from 'formik';
 import React, {useEffect, useState} from 'react';
 import {Text} from 'react-native-paper';
@@ -18,7 +18,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useScheduleReloadMutation, useScheduleUploadMutation} from '#src/Queries/Admin/ScheduleMutations';
 import {useScheduleLogQuery} from '#src/Queries/Admin/ScheduleQueries';
 import {useReloadNotificationsMutation} from '#src/Queries/Admin/SeedMutations';

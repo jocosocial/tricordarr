@@ -1,7 +1,7 @@
 import {createContext, useContext} from 'react';
 
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
-import {ClientSettingsData} from '#src/Structs/ControllerStructs';
+import type {ClientSettingsData} from '#src/Structs/ControllerStructs';
 
 export const DEFAULT_MAX_FORUM_POST_IMAGES = 4;
 export const SHUTTERNAUT_MAX_FORUM_POST_IMAGES = 8;

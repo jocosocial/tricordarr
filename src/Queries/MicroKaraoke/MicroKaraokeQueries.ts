@@ -2,9 +2,9 @@ import {z} from 'zod';
 
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
-  MicroKaraokeCompletedSong,
+  type MicroKaraokeCompletedSong,
   MicroKaraokeCompletedSongSchema,
-  MicroKaraokeSongManifest,
+  type MicroKaraokeSongManifest,
   MicroKaraokeSongManifestSchema,
 } from '#src/Structs/ControllerStructs';
 

@@ -1,16 +1,16 @@
-import React, {forwardRef, PropsWithChildren, useCallback, useMemo, useState} from 'react';
+import React, {forwardRef, type PropsWithChildren, useCallback, useMemo, useState} from 'react';
 import {
-  LayoutChangeEvent,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  RefreshControlProps,
-  ScrollViewInstance,
-  StyleProp,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type RefreshControlProps,
+  type ScrollViewInstance,
+  type StyleProp,
   StyleSheet,
   View,
-  ViewStyle,
+  type ViewStyle,
 } from 'react-native';
-import {KeyboardAwareScrollView, KeyboardAwareScrollViewRef} from 'react-native-keyboard-controller';
+import {KeyboardAwareScrollView, type KeyboardAwareScrollViewRef} from 'react-native-keyboard-controller';
 
 import {ScrollLockContext} from '#src/Context/Contexts/ScrollLockContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';

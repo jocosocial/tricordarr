@@ -1,13 +1,13 @@
 import {
-  InfiniteData,
+  type InfiniteData,
   useInfiniteQuery,
-  UseInfiniteQueryResult,
+  type UseInfiniteQueryResult,
   useQuery,
-  UseQueryOptions,
-  UseQueryResult,
+  type UseQueryOptions,
+  type UseQueryResult,
 } from '@tanstack/react-query';
-import axios, {AxiosError} from 'axios';
-import {z} from 'zod';
+import axios, {type AxiosError} from 'axios';
+import type {z} from 'zod';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
@@ -20,11 +20,11 @@ import {joinUrl} from '#src/Libraries/UrlParser';
 import {
   getNextPageParam,
   getPreviousPageParam,
-  PaginationQueryOptionsType,
-  PaginationQueryParams,
-  WithPaginator,
+  type PaginationQueryOptionsType,
+  type PaginationQueryParams,
+  type WithPaginator,
 } from '#src/Queries/Pagination';
-import {ErrorResponse, FezData} from '#src/Structs/ControllerStructs';
+import type {ErrorResponse, FezData} from '#src/Structs/ControllerStructs';
 
 /**
  * Meta for a query that reads an explicit server rather than the session's. The session's

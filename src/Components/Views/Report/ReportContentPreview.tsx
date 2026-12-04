@@ -14,8 +14,8 @@ import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
-import {ReportContent} from '#src/Libraries/Moderation/ReportContent';
-import {ForumData} from '#src/Structs/ControllerStructs';
+import type {ReportContent} from '#src/Libraries/Moderation/ReportContent';
+import type {ForumData} from '#src/Structs/ControllerStructs';
 
 interface ReportContentPreviewProps {
   content: ReportContent;

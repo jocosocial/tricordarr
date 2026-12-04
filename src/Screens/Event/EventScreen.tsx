@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import {useQueryClient} from '@tanstack/react-query';
 import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
@@ -9,11 +9,11 @@ import {EventScreenActionsMenu} from '#src/Components/Menus/Events/EventScreenAc
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFavoriteMutation} from '#src/Queries/Events/EventFavoriteMutations';
 import {useEventQuery} from '#src/Queries/Events/EventQueries';
 import {ScheduleItemScreenBase} from '#src/Screens/Schedule/ScheduleItemScreenBase';
-import {EventData} from '#src/Structs/ControllerStructs';
+import type {EventData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventScreen>;
 

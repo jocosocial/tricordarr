@@ -3,7 +3,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {getHuntCacheKeys, getHuntPuzzleCacheKeys} from '#src/Queries/Hunts/HuntCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {HuntPuzzleCallInResultData, HuntPuzzleCallInResultDataSchema} from '#src/Structs/ControllerStructs';
+import {type HuntPuzzleCallInResultData, HuntPuzzleCallInResultDataSchema} from '#src/Structs/ControllerStructs';
 
 interface HuntPuzzleCallInMutationProps {
   puzzleID: string;

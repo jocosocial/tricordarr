@@ -12,7 +12,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {accountName, accountStatusLabel, isAccountPreRegistration} from '#src/Libraries/Account';
 import {serverUrlHost} from '#src/Libraries/ServerUrl';
-import {Account} from '#src/Structs/SessionStructs';
+import type {Account} from '#src/Structs/SessionStructs';
 
 interface AccountListItemProps {
   account: Account;

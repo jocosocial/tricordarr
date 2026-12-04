@@ -3,7 +3,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {HuntDataHelpers, HuntListDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {HuntCreateData, HuntPatchData, HuntPuzzlePatchData} from '#src/Structs/AdminControllerStructs';
+import type {HuntCreateData, HuntPatchData, HuntPuzzlePatchData} from '#src/Structs/AdminControllerStructs';
 
 export const useCreateHuntMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();

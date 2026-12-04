@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {BaseFAB} from '#src/Components/Buttons/FloatingActionButtons/BaseFAB';
-import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 interface QuartermasterFABProps {

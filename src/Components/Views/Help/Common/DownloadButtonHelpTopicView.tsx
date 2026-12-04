@@ -1,4 +1,4 @@
-import {PropsWithChildren} from 'react';
+import type {PropsWithChildren} from 'react';
 
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {AppIcons} from '#src/Enums/Icons';

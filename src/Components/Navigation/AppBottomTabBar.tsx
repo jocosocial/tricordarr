@@ -1,4 +1,4 @@
-import {BottomTabBarProps} from '@react-navigation/bottom-tabs';
+import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
 import {CommonActions} from '@react-navigation/native';
 import {View} from 'react-native';
 import {BottomNavigation} from 'react-native-paper';

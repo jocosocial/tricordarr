@@ -3,7 +3,7 @@ import React from 'react';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommonScreens} from '#src/Navigation/Stacks/Common/CommonScreens';
-import {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {SettingsStackNavigator} from '#src/Navigation/Stacks/Settings/SettingsStackNavigator';
 import {BoardgameCreateLfgScreen} from '#src/Screens/Boardgames/BoardgameCreateLfgScreen';
 import {BoardgameExpansionsScreen} from '#src/Screens/Boardgames/BoardgameExpansionsScreen';

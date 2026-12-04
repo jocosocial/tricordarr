@@ -41,18 +41,18 @@ import {scheduleOnRN, scheduleOnUI} from 'react-native-worklets';
 import {Footer} from '#src/Components/Lightbox/chrome/Footer';
 import {Header} from '#src/Components/Lightbox/chrome/Header';
 import ImageItem from '#src/Components/Lightbox/pager/ImageItem/ImageItem';
-import {type Lightbox} from '#src/Components/Lightbox/state';
-import {
-  type Dimensions,
-  type ImageSource,
-  type LightboxImage,
-  type LightboxTransforms,
-  type Transform,
+import type {Lightbox} from '#src/Components/Lightbox/state';
+import type {
+  Dimensions,
+  ImageSource,
+  LightboxImage,
+  LightboxTransforms,
+  Transform,
 } from '#src/Components/Lightbox/types';
 import {ImageViewerSnackbar} from '#src/Components/Snackbars/ImageViewerSnackbar';
 import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
 import {isIOS} from '#src/Libraries/Platform/Detection';
-import {StringOrError} from '#src/Types';
+import type {StringOrError} from '#src/Types';
 
 type Rect = {x: number; y: number; width: number; height: number};
 

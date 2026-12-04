@@ -1,12 +1,12 @@
 // https://www.reddit.com/r/typescript/comments/vdk8we/is_there_a_type_for_objects_with_arbitrary_keys/
-import {Animated, ColorValue, GestureResponderEvent, StyleProp, TextStyle, ViewStyle} from 'react-native';
-import Button from 'react-native-paper/lib/typescript/components/Button/Button';
-import {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
+import type {Animated, ColorValue, GestureResponderEvent, StyleProp, TextStyle, ViewStyle} from 'react-native';
+import type Button from 'react-native-paper/lib/typescript/components/Button/Button';
+import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 import type {$RemoveChildren} from 'react-native-paper/lib/typescript/types';
 
-import {EventType} from '#src/Enums/EventType';
-import {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
-import {ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
+import type {EventType} from '#src/Enums/EventType';
+import type {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
+import type {ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
 
 export type StringOrError = string | Error | undefined;
 

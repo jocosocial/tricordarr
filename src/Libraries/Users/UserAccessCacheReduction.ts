@@ -1,6 +1,6 @@
-import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
-import {UserRoleType} from '#src/Enums/UserRoleType';
-import {CurrentUserData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import type {UserRoleType} from '#src/Enums/UserRoleType';
+import type {CurrentUserData, UserHeader} from '#src/Structs/ControllerStructs';
 
 /** Compare by Unicode code points. Matches Swift's `$0.username < $1.username`. */
 export const usernameComparator = (a: UserHeader, b: UserHeader): number => {

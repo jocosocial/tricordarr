@@ -1,6 +1,6 @@
-import {FlashListRef} from '@shopify/flash-list';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {useCallback} from 'react';
-import {RefreshControlProps} from 'react-native';
+import type {RefreshControlProps} from 'react-native';
 
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {SpaceDivider} from '#src/Components/Lists/Dividers/SpaceDivider';
@@ -11,7 +11,7 @@ import {LoadingPreviousHeader} from '#src/Components/Lists/Headers/LoadingPrevio
 import {ForumPostListItem} from '#src/Components/Lists/Items/Forum/ForumPostListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTime} from '#src/Context/Contexts/TimeContext';
-import {ForumData, PostData} from '#src/Structs/ControllerStructs';
+import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostListProps {
   postList: PostData[];

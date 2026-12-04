@@ -1,6 +1,6 @@
 import {FlashList, type FlashListRef} from '@shopify/flash-list';
-import React, {ReactElement, useCallback} from 'react';
-import {NativeScrollEvent, NativeSyntheticEvent, RefreshControlProps, View} from 'react-native';
+import React, {type ReactElement, useCallback} from 'react';
+import {type NativeScrollEvent, type NativeSyntheticEvent, type RefreshControlProps, View} from 'react-native';
 
 import {SpaceDivider} from '#src/Components/Lists/Dividers/SpaceDivider';
 import {TimeDivider} from '#src/Components/Lists/Dividers/TimeDivider';
@@ -9,8 +9,8 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {getDayMarker, getTimeMarker} from '#src/Libraries/DateTime';
 import {getScheduleListTimeSeparatorID} from '#src/Libraries/Schedule';
-import {EventData, FezData} from '#src/Structs/ControllerStructs';
-import {MaintainVisibleContentPosition} from '#src/Types/Lists';
+import type {EventData, FezData} from '#src/Structs/ControllerStructs';
+import type {MaintainVisibleContentPosition} from '#src/Types/Lists';
 
 interface ScheduleFlatListBaseProps<TItem> {
   items: TItem[];

@@ -1,8 +1,8 @@
-import React, {PropsWithChildren, useCallback, useEffect, useMemo, useState, useSyncExternalStore} from 'react';
+import React, {type PropsWithChildren, useCallback, useEffect, useMemo, useState, useSyncExternalStore} from 'react';
 
 import {ConfigContext} from '#src/Context/Contexts/ConfigContext';
 import {DeviceConfigStore} from '#src/Context/State/DeviceConfigStore';
-import {AppConfig, AppConfigPatch, defaultAppConfig, getAppConfig} from '#src/Libraries/AppConfig';
+import {type AppConfig, type AppConfigPatch, defaultAppConfig, getAppConfig} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
 
 import NativeTricordarrModule from '#specs/NativeTricordarrModule';

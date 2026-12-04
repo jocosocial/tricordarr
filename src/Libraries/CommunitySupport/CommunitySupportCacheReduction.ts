@@ -1,15 +1,15 @@
-import {InfiniteData} from '@tanstack/react-query';
+import type {InfiniteData} from '@tanstack/react-query';
 
-import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {
   filterItemsFromPages,
   findInPages,
   insertAtEdge,
-  PageItemAccessor,
+  type PageItemAccessor,
   sortedInsertIntoPages,
   updateItemsInPages,
 } from '#src/Libraries/CacheReduction';
-import {
+import type {
   CommunitySupportActionData,
   CommunitySupportActionListData,
   CommunitySupportReportData,

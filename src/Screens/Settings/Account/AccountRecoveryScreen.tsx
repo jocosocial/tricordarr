@@ -1,5 +1,5 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {FormikHelpers} from 'formik';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {FormikHelpers} from 'formik';
 import React, {useState} from 'react';
 import {Text} from 'react-native-paper';
 
@@ -9,10 +9,10 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserRecoveryMutation} from '#src/Queries/Auth/RecoveryMutations';
-import {TokenStringData} from '#src/Structs/ControllerStructs';
-import {UserRegistrationFormValues} from '#src/Types/FormValues';
+import type {TokenStringData} from '#src/Structs/ControllerStructs';
+import type {UserRegistrationFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.accountRecoveryScreen>;
 

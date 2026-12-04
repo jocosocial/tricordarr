@@ -3,8 +3,8 @@ import {useQueryClient} from '@tanstack/react-query';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AnnouncementDataHelpers, UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {AnnouncementCreateData} from '#src/Structs/AdminControllerStructs';
-import {AnnouncementData, AnnouncementDataSchema} from '#src/Structs/ControllerStructs';
+import type {AnnouncementCreateData} from '#src/Structs/AdminControllerStructs';
+import {type AnnouncementData, AnnouncementDataSchema} from '#src/Structs/ControllerStructs';
 
 export const useCreateAnnouncementMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();

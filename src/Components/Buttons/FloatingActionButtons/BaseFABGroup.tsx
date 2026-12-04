@@ -3,14 +3,14 @@ import * as React from 'react';
 import {useCallback, useState} from 'react';
 import {StyleSheet} from 'react-native';
 import {FAB} from 'react-native-paper';
-import {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
+import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {FabGroupActionType} from '#src/Types';
+import type {FabGroupActionType} from '#src/Types';
 
 interface BaseFABProps {
   actions: FabGroupActionType[];

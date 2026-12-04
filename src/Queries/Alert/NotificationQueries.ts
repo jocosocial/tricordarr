@@ -1,7 +1,7 @@
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {STALE} from '#src/Libraries/Time/Time';
-import {TokenAuthQueryOptionsType, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {UserNotificationData, UserNotificationDataSchema} from '#src/Structs/ControllerStructs';
+import {type TokenAuthQueryOptionsType, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
+import {type UserNotificationData, UserNotificationDataSchema} from '#src/Structs/ControllerStructs';
 
 /**
  * Retrieve info on the number of each type of notification supported by Swiftarr.

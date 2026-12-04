@@ -1,4 +1,4 @@
-import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect} from 'react';
 
 import {ModeratorReportFAB} from '#src/Components/Buttons/FloatingActionButtons/ModeratorReportFAB';
@@ -25,13 +25,13 @@ import {alertRemovePrivateEventMember} from '#src/Libraries/Alerts/ModerationAle
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
   CommonStackComponents,
-  CommonStackParamList,
+  type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePrivateEventMemberRemoveMutation} from '#src/Queries/Moderation/ModerationMutations';
 import {usePrivateEventModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
-import {FezData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {FezData, UserHeader} from '#src/Structs/ControllerStructs';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderatePrivateEventScreen>;
 

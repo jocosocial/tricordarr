@@ -1,8 +1,8 @@
-import {InfiniteData} from '@tanstack/react-query';
+import type {InfiniteData} from '@tanstack/react-query';
 import {useMemo} from 'react';
 
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
-import {CategoryData, ForumListData} from '#src/Structs/ControllerStructs';
+import type {CategoryData, ForumListData} from '#src/Structs/ControllerStructs';
 
 /**
  * Derives a flat ForumListData[] and restriction flag from an

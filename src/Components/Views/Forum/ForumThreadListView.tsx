@@ -8,8 +8,8 @@ import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {useSelectable} from '#src/Context/Contexts/SelectableContext';
 import {useSelection} from '#src/Context/Contexts/SelectionContext';
 import {usePagination} from '#src/Hooks/List/usePagination';
-import {SetRefreshing} from '#src/Hooks/List/useRefresh';
-import {CategoryData, ForumListData} from '#src/Structs/ControllerStructs';
+import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
+import type {CategoryData, ForumListData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadListViewProps {
   hasNextPage?: boolean;

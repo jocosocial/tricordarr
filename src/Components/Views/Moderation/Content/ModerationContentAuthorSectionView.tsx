@@ -1,4 +1,4 @@
-import {PropsWithChildren} from 'react';
+import type {PropsWithChildren} from 'react';
 import {View} from 'react-native';
 
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';

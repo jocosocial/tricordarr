@@ -1,4 +1,4 @@
-import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect} from 'react';
 
 import {ModeratorReportFAB} from '#src/Components/Buttons/FloatingActionButtons/ModeratorReportFAB';
@@ -24,7 +24,7 @@ import {alertDeleteModeratedContent} from '#src/Libraries/Alerts/ModerationAlert
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
   CommonStackComponents,
-  CommonStackParamList,
+  type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePhotostreamModerationDeleteMutation} from '#src/Queries/Moderation/ModerationMutations';

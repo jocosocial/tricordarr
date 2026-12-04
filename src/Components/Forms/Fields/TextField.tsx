@@ -1,19 +1,19 @@
 import {useField, useFormikContext} from 'formik';
-import React, {ReactNode} from 'react';
+import React, {type ReactNode} from 'react';
 import {
-  FocusEvent,
-  KeyboardTypeOptions,
-  StyleProp,
+  type FocusEvent,
+  type KeyboardTypeOptions,
+  type StyleProp,
   StyleSheet,
-  TextInputSelectionChangeEvent,
-  TextStyle,
+  type TextInputSelectionChangeEvent,
+  type TextStyle,
   View,
 } from 'react-native';
 import {HelperText, TextInput} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {RNInputModeOptions} from '#src/Types';
+import type {RNInputModeOptions} from '#src/Types';
 
 export interface TextFieldProps {
   name: string;

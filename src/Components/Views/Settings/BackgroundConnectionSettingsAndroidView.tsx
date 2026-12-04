@@ -23,7 +23,7 @@ import {accountLabel} from '#src/Libraries/Account';
 import {createLogger} from '#src/Libraries/Logger';
 import {startPushProvider, stopPushProvider} from '#src/Libraries/Notifications/Push';
 import {getBackgroundStatuses} from '#src/Libraries/Notifications/Push/BackgroundStatus';
-import {PerAccountStatus} from '#src/Types/BackgroundConnection';
+import type {PerAccountStatus} from '#src/Types/BackgroundConnection';
 
 import NativeTricordarrModule from '#specs/NativeTricordarrModule';
 

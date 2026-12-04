@@ -1,6 +1,6 @@
 import {useNavigation} from '@react-navigation/native';
 import {useQueryClient} from '@tanstack/react-query';
-import {FormikHelpers} from 'formik';
+import type {FormikHelpers} from 'formik';
 import React from 'react';
 import {Text} from 'react-native-paper';
 
@@ -12,7 +12,7 @@ import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useUserUsernameMutation} from '#src/Queries/User/UserMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {ChangeUsernameScreenBase} from '#src/Screens/Settings/Account/ChangeUsernameScreenBase';
-import {ChangeUsernameFormValues} from '#src/Types/FormValues';
+import type {ChangeUsernameFormValues} from '#src/Types/FormValues';
 
 /**
  * Account-settings screen for changing the current user's own username.

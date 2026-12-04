@@ -1,6 +1,6 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 
-import {ModerationContext, ModerationContextType} from '#src/Context/Contexts/ModerationContext';
+import {ModerationContext, type ModerationContextType} from '#src/Context/Contexts/ModerationContext';
 import {
   FezModerationDataHelpers,
   FezPostModerationDataHelpers,
@@ -9,13 +9,13 @@ import {
   ProfileModerationDataHelpers,
   ReportModerationDataHelpers,
 } from '#src/Helpers/Structs/ControllerStructsHelpers';
-import {
+import type {
   ModeratedContentData,
   ModerationStateContext as ModerationStateData,
 } from '#src/Libraries/Moderation/ModerationStateContext';
-import {ReportContentGroup} from '#src/Libraries/Moderation/ReportContentGroup';
+import type {ReportContentGroup} from '#src/Libraries/Moderation/ReportContentGroup';
 import {getQuartermasterCacheKeys} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
-import {ReportModerationData} from '#src/Structs/ControllerStructs';
+import type {ReportModerationData} from '#src/Structs/ControllerStructs';
 
 /**
  * Derives set-state path, content ID, and cache keys from moderate-screen data.

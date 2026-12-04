@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
-import {ShipCode} from '#src/Enums/ShipCode';
+import type {ShipCode} from '#src/Enums/ShipCode';
 import {ShipCodeHelpers} from '#src/Helpers/Enums/ShipCodeHelpers';
 
 interface ShipCodePickerFieldProps {

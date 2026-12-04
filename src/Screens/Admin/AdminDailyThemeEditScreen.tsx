@@ -1,5 +1,5 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {FormikHelpers} from 'formik';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {FormikHelpers} from 'formik';
 import React, {useEffect} from 'react';
 
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
@@ -11,7 +11,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {alertDeleteDailyTheme} from '#src/Libraries/Alerts/AdminAlerts';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useCreateDailyThemeMutation,
   useDeleteDailyThemeMutation,
@@ -19,8 +19,8 @@ import {
 } from '#src/Queries/Admin/DailyThemeMutations';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
-import {DailyThemeUploadData} from '#src/Structs/AdminControllerStructs';
-import {AdminDailyThemeFormValues} from '#src/Types/FormValues';
+import type {DailyThemeUploadData} from '#src/Structs/AdminControllerStructs';
+import type {AdminDailyThemeFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminDailyThemeEditScreen>;
 

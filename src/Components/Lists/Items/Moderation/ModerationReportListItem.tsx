@@ -6,7 +6,7 @@ import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ReportModerationData} from '#src/Structs/ControllerStructs';
+import type {ReportModerationData} from '#src/Structs/ControllerStructs';
 
 interface ModerationReportListItemProps {
   report: ReportModerationData;

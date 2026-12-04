@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useState} from 'react';
 import {Text} from 'react-native-paper';
 
@@ -17,7 +17,7 @@ import {useOnboardingCommit} from '#src/Hooks/Onboarding/useOnboardingCommit';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
-import {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
 const logger = createLogger('OobeAccountScreen.tsx');
 

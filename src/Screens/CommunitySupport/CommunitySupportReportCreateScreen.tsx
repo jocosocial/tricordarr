@@ -1,5 +1,5 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {FormikHelpers} from 'formik';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect} from 'react';
 
 import {useCommunitySupportHelpHeaderButtons} from '#src/Components/Buttons/HeaderButtons/CommunitySupportHeaderButtons';
@@ -14,11 +14,11 @@ import {
   toCommunitySupportReportCreateData,
 } from '#src/Libraries/CommunitySupport/CommunitySupportForm';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCommunitySupportReportCreateMutation} from '#src/Queries/CommunitySupport/CommunitySupportMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {CommunitySupportFeatureScreen} from '#src/Screens/Checkpoint/CommunitySupportFeatureScreen';
-import {CommunitySupportReportFormValues} from '#src/Types/FormValues';
+import type {CommunitySupportReportFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('CommunitySupportReportCreateScreen.tsx');
 

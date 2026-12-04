@@ -1,5 +1,5 @@
 import {getScheduleItemMarker} from '#src/Libraries/Schedule';
-import {EventData} from '#src/Structs/ControllerStructs';
+import type {EventData} from '#src/Structs/ControllerStructs';
 
 describe('getScheduleItemMarker', () => {
   const portTimeZoneID = 'America/New_York';

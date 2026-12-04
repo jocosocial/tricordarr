@@ -1,5 +1,5 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {FormikHelpers} from 'formik';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {FormikHelpers} from 'formik';
 import React, {useCallback} from 'react';
 
 import {CommunitySupportStatusForm} from '#src/Components/Forms/CommunitySupport/CommunitySupportStatusForm';
@@ -12,11 +12,11 @@ import {
   toCommunitySupportStatusChangeData,
 } from '#src/Libraries/CommunitySupport/CommunitySupportForm';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCommunitySupportStatusMutation} from '#src/Queries/CommunitySupport/CommunitySupportMutations';
 import {useCommunitySupportReportQuery} from '#src/Queries/CommunitySupport/CommunitySupportQueries';
 import {CommunitySupportFeatureScreen} from '#src/Screens/Checkpoint/CommunitySupportFeatureScreen';
-import {CommunitySupportStatusFormValues} from '#src/Types/FormValues';
+import type {CommunitySupportStatusFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('CommunitySupportReportStatusScreen.tsx');
 

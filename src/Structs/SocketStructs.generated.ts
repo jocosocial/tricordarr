@@ -5,7 +5,12 @@
 
 import {z} from 'zod';
 
-import {ReactionData, ReactionDataSchema, UserHeader, UserHeaderSchema} from '#src/Structs/ControllerStructs.generated';
+import {
+  type ReactionData,
+  ReactionDataSchema,
+  type UserHeader,
+  UserHeaderSchema,
+} from '#src/Structs/ControllerStructs.generated';
 
 /**
  * FezPostData, modified to be easier for sockets.

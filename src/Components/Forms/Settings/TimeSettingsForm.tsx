@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -8,7 +8,7 @@ import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {createLogger} from '#src/Libraries/Logger';
 import {SignedIntegerValidation} from '#src/Libraries/ValidationSchema';
-import {TimeSettingsFormValues} from '#src/Types/FormValues';
+import type {TimeSettingsFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('TimeSettingsForm.tsx');
 

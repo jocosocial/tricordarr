@@ -1,4 +1,4 @@
-import {InfiniteData, useQueryClient} from '@tanstack/react-query';
+import {type InfiniteData, useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
 import {v4 as uuidv4} from 'uuid';
 
@@ -11,7 +11,7 @@ import {
   findInPages,
   insertAtEdge,
   moveItemToEdge,
-  PageItemAccessor,
+  type PageItemAccessor,
   sortedInsertIntoPages,
   updateItemsInPages,
 } from '#src/Libraries/CacheReduction';
@@ -22,7 +22,7 @@ import {
   applyMarkReadCounts,
   postReadCountsUnchanged,
 } from '#src/Libraries/UnreadCounts';
-import {
+import type {
   CategoryData,
   ForumData,
   ForumEditLogData,

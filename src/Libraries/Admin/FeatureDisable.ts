@@ -1,5 +1,5 @@
 import {SwiftarrClientApp, SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {SettingsAdminData, SettingsAppFeaturePair, SettingsUpdateData} from '#src/Structs/AdminControllerStructs';
+import type {SettingsAdminData, SettingsAppFeaturePair, SettingsUpdateData} from '#src/Structs/AdminControllerStructs';
 
 /**
  * Stable identity for an app:feature pair used when computing enable/disable deltas.

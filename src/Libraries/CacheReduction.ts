@@ -1,4 +1,4 @@
-import {InfiniteData} from '@tanstack/react-query';
+import type {InfiniteData} from '@tanstack/react-query';
 
 /**
  * Accessor pair for extracting and replacing a list of items within a page.

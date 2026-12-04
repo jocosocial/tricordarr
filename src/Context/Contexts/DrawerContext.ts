@@ -1,4 +1,4 @@
-import {createContext, Dispatch, ReactNode, SetStateAction, useContext} from 'react';
+import {createContext, type Dispatch, type ReactNode, type SetStateAction, useContext} from 'react';
 
 interface DrawerContextType {
   drawerOpen: boolean;

@@ -34,7 +34,7 @@ import {calcCruiseDayTime, getDurationString} from '#src/Libraries/DateTime';
 import {openFezChatScreen} from '#src/Libraries/Navigation';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {EventData, FezData} from '#src/Structs/ControllerStructs';
+import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
 interface Props {
   refreshing?: boolean;

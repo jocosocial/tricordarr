@@ -1,10 +1,10 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
 import {getForumThreadReadState} from '#src/Libraries/ChatList/InitialScroll';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumThreadQuery} from '#src/Queries/Forum/ForumThreadQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';

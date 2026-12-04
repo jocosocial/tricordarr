@@ -1,4 +1,4 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 import {List} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';

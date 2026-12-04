@@ -1,4 +1,4 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 import {View} from 'react-native';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';

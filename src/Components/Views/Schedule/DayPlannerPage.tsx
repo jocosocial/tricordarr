@@ -1,10 +1,16 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {GestureResponderEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance, View} from 'react-native';
+import {
+  type GestureResponderEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ScrollViewInstance,
+  View,
+} from 'react-native';
 import {ActivityIndicator} from 'react-native-paper';
 
 import {
   DayPlannerCardActionsMenu,
-  DayPlannerMenuTarget,
+  type DayPlannerMenuTarget,
 } from '#src/Components/Menus/Schedule/DayPlannerCardActionsMenu';
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
@@ -17,7 +23,7 @@ import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
-import {DayPlannerItem, DayPlannerVariant} from '#src/Types/DayPlanner';
+import type {DayPlannerItem, DayPlannerVariant} from '#src/Types/DayPlanner';
 
 export interface DayPlannerPageControls {
   scrollToNow: () => void;

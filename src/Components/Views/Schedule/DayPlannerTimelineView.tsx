@@ -1,12 +1,12 @@
 import React, {forwardRef, useCallback, useEffect, useMemo, useState} from 'react';
 import {
-  GestureResponderEvent,
-  LayoutChangeEvent,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  RefreshControlProps,
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type RefreshControlProps,
   ScrollView,
-  ScrollViewInstance,
+  type ScrollViewInstance,
   StyleSheet,
   View,
 } from 'react-native';
@@ -32,7 +32,7 @@ import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {DayPlannerItem, DayPlannerItemWithLayout, TimeSlotType} from '#src/Types/DayPlanner';
+import type {DayPlannerItem, DayPlannerItemWithLayout, TimeSlotType} from '#src/Types/DayPlanner';
 
 interface DayPlannerTimelineViewProps {
   items: DayPlannerItem[];

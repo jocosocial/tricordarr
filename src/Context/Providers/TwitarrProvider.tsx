@@ -1,4 +1,4 @@
-import {PropsWithChildren} from 'react';
+import type {PropsWithChildren} from 'react';
 
 import {CallProvider} from '#src/Context/Providers/CallProvider';
 import {ClientSettingsProvider} from '#src/Context/Providers/ClientSettingsProvider';

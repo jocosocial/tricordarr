@@ -1,12 +1,12 @@
-import {NavigatorScreenParams, useNavigation} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
+import {type NavigatorScreenParams, useNavigation} from '@react-navigation/native';
+import type {StackNavigationProp} from '@react-navigation/stack';
 
-import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
-import {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {SettingsStackParamList} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
-import {PerformerType} from '#src/Queries/Performer/PerformerQueries';
-import {BoardgameData} from '#src/Structs/ControllerStructs';
-import {Optional, WithScrollToTopIntent} from '#src/Types/RouteParams';
+import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {SettingsStackParamList} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
+import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
+import type {BoardgameData} from '#src/Structs/ControllerStructs';
+import type {Optional, WithScrollToTopIntent} from '#src/Types/RouteParams';
 
 export type MainStackParamList = CommonStackParamList & {
   MainScreen: undefined;

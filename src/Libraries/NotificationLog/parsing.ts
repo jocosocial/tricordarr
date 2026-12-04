@@ -1,4 +1,4 @@
-import {NotificationLogEntry, NotificationLogSource} from '#src/Libraries/NotificationLog/types';
+import type {NotificationLogEntry, NotificationLogSource} from '#src/Libraries/NotificationLog/types';
 
 // Pure JSONL (de)serialization and filtering logic for the notification log, kept in its own
 // module (no expo-file-system import) so it can be unit tested directly — importing

@@ -4,7 +4,7 @@ import React from 'react';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommonScreens} from '#src/Navigation/Stacks/Common/CommonScreens';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ScheduleStackParamList} from '#src/Navigation/Stacks/Schedule/ScheduleStackComponents';
+import type {ScheduleStackParamList} from '#src/Navigation/Stacks/Schedule/ScheduleStackComponents';
 
 export const ScheduleStackNavigator = () => {
   const {screenOptions} = useStyles();

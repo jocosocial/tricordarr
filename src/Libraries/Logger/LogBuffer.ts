@@ -1,4 +1,4 @@
-import {EncodingType, File} from 'expo-file-system';
+import {EncodingType, type File} from 'expo-file-system';
 
 import {LogLevel} from '#src/Libraries/Logger/types';
 

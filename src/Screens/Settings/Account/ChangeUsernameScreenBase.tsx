@@ -1,5 +1,5 @@
-import {FormikHelpers} from 'formik';
-import React, {PropsWithChildren, useCallback, useEffect} from 'react';
+import type {FormikHelpers} from 'formik';
+import React, {type PropsWithChildren, useCallback, useEffect} from 'react';
 import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
@@ -11,8 +11,8 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {HelpScreenComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ChangeUsernameFormValues} from '#src/Types/FormValues';
+import {type HelpScreenComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {ChangeUsernameFormValues} from '#src/Types/FormValues';
 
 interface ChangeUsernameScreenBaseProps extends PropsWithChildren {
   currentUsername: string;

@@ -8,7 +8,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {PerformerHeaderData} from '#src/Structs/ControllerStructs';
+import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 interface EventLinkedPerformerListItemProps {
   performer: PerformerHeaderData;

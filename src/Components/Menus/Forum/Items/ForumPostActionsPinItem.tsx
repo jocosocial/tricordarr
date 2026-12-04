@@ -5,7 +5,7 @@ import {getStateLoadingIcon} from '#src/Components/Icons/StateLoadingIcon';
 import {AppIcons} from '#src/Enums/Icons';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useForumPostPinMutation} from '#src/Queries/Forum/ForumPostPinMutations';
-import {ForumData, PostData} from '#src/Structs/ControllerStructs';
+import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostActionsPinItemProps {
   forumPost: PostData;

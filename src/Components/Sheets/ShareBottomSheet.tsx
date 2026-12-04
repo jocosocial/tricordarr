@@ -9,7 +9,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {openInBrowser} from '#src/Libraries/Browser';
 import {shareLinkToApps} from '#src/Libraries/ShareToApps';
-import {getShareLink, getShareSheetTitle, ShareContentType} from '#src/Libraries/Sharing';
+import {getShareLink, getShareSheetTitle, type ShareContentType} from '#src/Libraries/Sharing';
 
 interface ShareBottomSheetProps {
   contentType?: ShareContentType;

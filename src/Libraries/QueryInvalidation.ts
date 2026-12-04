@@ -1,4 +1,4 @@
-import {QueryKey, useQueryClient} from '@tanstack/react-query';
+import type {QueryKey, useQueryClient} from '@tanstack/react-query';
 
 /**
  * Invalidates every provided query key. Used after moderation mutations.

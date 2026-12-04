@@ -14,6 +14,13 @@
 
 - Swiftarr API dates are ISO8601 strings
 
+## Imports
+
+- Mark type-only imports with `type`, inline, one import per module: `import {type FezPostData, FezPostDataSchema} from
+  '...'`. A module whose names are all types is `import type {...}`. Lint-enforced and auto-fixed by `npm run lint:fix`
+  (`consistent-type-imports`, `no-import-type-side-effects`, `import/no-duplicates` with `prefer-inline`)
+- A zod schema (`FooSchema`) is a runtime value, never a `type` import
+
 ## Clipboard
 
 - Use `useClipboard()` for iOS feedback

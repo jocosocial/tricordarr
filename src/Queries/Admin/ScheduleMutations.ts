@@ -7,7 +7,7 @@ import {
 } from '#src/Helpers/Structs/AdminControllerStructsHelpers';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {EventsUpdateData, EventUpdateDifferenceData} from '#src/Structs/AdminControllerStructs';
+import type {EventsUpdateData, EventUpdateDifferenceData} from '#src/Structs/AdminControllerStructs';
 
 export const useScheduleUploadMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();

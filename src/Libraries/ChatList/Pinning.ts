@@ -15,7 +15,7 @@
  */
 
 import {AT_BOTTOM_EPSILON} from '#src/Libraries/ChatList/Constants';
-import {getDistanceFromBottom, ScrollMetrics} from '#src/Libraries/ChatList/ScrollButtons';
+import {getDistanceFromBottom, type ScrollMetrics} from '#src/Libraries/ChatList/ScrollButtons';
 
 /**
  * Whether the content outgrew the viewport while a page-fill pin is pending.

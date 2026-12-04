@@ -2,8 +2,8 @@ import React, {memo} from 'react';
 
 import {EventCard} from '#src/Components/Cards/Schedule/EventCard';
 import {EventCardActionsMenu} from '#src/Components/Menus/Events/EventCardActionsMenu';
-import {EventData} from '#src/Structs/ControllerStructs';
-import {ScheduleCardMarkerType} from '#src/Types';
+import type {EventData} from '#src/Structs/ControllerStructs';
+import type {ScheduleCardMarkerType} from '#src/Types';
 
 interface EventCardListItemProps {
   eventData: EventData;

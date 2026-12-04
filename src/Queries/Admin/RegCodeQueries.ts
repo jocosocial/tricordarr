@@ -3,12 +3,12 @@ import {z} from 'zod';
 import {isWellFormed, normalized} from '#src/Libraries/RegistrationCode';
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
-  RegistrationCodeStatsData,
+  type RegistrationCodeStatsData,
   RegistrationCodeStatsDataSchema,
-  RegistrationCodeUserData,
+  type RegistrationCodeUserData,
   RegistrationCodeUserDataSchema,
 } from '#src/Structs/AdminControllerStructs';
-import {UserHeader, UserHeaderSchema} from '#src/Structs/ControllerStructs';
+import {type UserHeader, UserHeaderSchema} from '#src/Structs/ControllerStructs';
 
 export const useRegCodeForUserQuery = ({userID}: {userID: string}) => {
   return useTokenAuthQuery<RegistrationCodeUserData>(`/admin/regcodes/findbyuser/${userID}`, {

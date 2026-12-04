@@ -2,9 +2,9 @@ import {z} from 'zod';
 
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
-  EventUpdateDifferenceData,
+  type EventUpdateDifferenceData,
   EventUpdateDifferenceDataSchema,
-  EventUpdateLogData,
+  type EventUpdateLogData,
   EventUpdateLogDataSchema,
 } from '#src/Structs/AdminControllerStructs';
 

@@ -1,10 +1,10 @@
 import {useOpenPaginationQuery, useOpenQuery} from '#src/Queries/OpenQuery';
-import {PaginationQueryOptionsType} from '#src/Queries/Pagination';
+import type {PaginationQueryOptionsType} from '#src/Queries/Pagination';
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
-  PerformerData,
+  type PerformerData,
   PerformerDataSchema,
-  PerformerResponseData,
+  type PerformerResponseData,
   PerformerResponseDataSchema,
 } from '#src/Structs/ControllerStructs';
 

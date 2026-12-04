@@ -1,7 +1,7 @@
-import {createContext, Dispatch, SetStateAction, useContext} from 'react';
+import {createContext, type Dispatch, type SetStateAction, useContext} from 'react';
 
-import {FezType} from '#src/Enums/FezType';
-import {LfgListSource} from '#src/Types';
+import type {FezType} from '#src/Enums/FezType';
+import type {LfgListSource} from '#src/Types';
 
 interface LfgFilterContextType {
   lfgCruiseDayFilter?: number;

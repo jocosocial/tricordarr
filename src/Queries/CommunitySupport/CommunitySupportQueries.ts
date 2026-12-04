@@ -1,4 +1,4 @@
-import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {
   COMMUNITY_SUPPORT_ACTION_LOG_KEY,
@@ -7,11 +7,11 @@ import {
 } from '#src/Queries/CommunitySupport/CommunitySupportCacheKeys';
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
-  CommunitySupportActionListData,
+  type CommunitySupportActionListData,
   CommunitySupportActionListDataSchema,
-  CommunitySupportReportData,
+  type CommunitySupportReportData,
   CommunitySupportReportDataSchema,
-  CommunitySupportReportListPageData,
+  type CommunitySupportReportListPageData,
   CommunitySupportReportListPageDataSchema,
 } from '#src/Structs/ControllerStructs';
 

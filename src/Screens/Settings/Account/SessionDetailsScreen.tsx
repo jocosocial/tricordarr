@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useEffect, useMemo, useState} from 'react';
 import {ScrollView, View} from 'react-native';
 
@@ -12,11 +12,11 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {accountLabel, isServerPreRegistration} from '#src/Libraries/Account';
 import {alertDeleteSession, alertRemoveAccount} from '#src/Libraries/Alerts/AuthAlerts';
 import {createLogger} from '#src/Libraries/Logger';
-import {
+import type {
   SettingsStackParamList,
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
-import {TokenStringData} from '#src/Structs/ControllerStructs';
+import type {TokenStringData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('SessionDetailsScreen.tsx');
 

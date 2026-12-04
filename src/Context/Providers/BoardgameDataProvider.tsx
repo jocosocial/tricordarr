@@ -1,7 +1,7 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 
-import {BoardgameDataContext, BoardgameDataContextType} from '#src/Context/Contexts/BoardgameDataContext';
-import {BoardgameData} from '#src/Structs/ControllerStructs';
+import {BoardgameDataContext, type BoardgameDataContextType} from '#src/Context/Contexts/BoardgameDataContext';
+import type {BoardgameData} from '#src/Structs/ControllerStructs';
 
 const getPlayers = (boardgame: BoardgameData) => {
   if (boardgame.minPlayers && boardgame.maxPlayers) {

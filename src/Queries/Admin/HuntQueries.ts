@@ -1,5 +1,5 @@
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {HuntData, HuntDataSchema, HuntListData, HuntListDataSchema} from '#src/Structs/ControllerStructs';
+import {type HuntData, HuntDataSchema, type HuntListData, HuntListDataSchema} from '#src/Structs/ControllerStructs';
 
 export const useHuntsQuery = (options = {}) => {
   return useTokenAuthQuery<HuntListData>('/hunts', {...options, schema: HuntListDataSchema});

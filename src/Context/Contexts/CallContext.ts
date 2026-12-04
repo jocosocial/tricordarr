@@ -1,7 +1,7 @@
 import {createContext, useContext} from 'react';
-import ReconnectingWebSocket from 'reconnecting-websocket';
+import type ReconnectingWebSocket from 'reconnecting-websocket';
 
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 export enum CallState {
   IDLE = 'idle',

@@ -1,6 +1,6 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {PerformerData, PerformerDataSchema, PerformerUploadData} from '#src/Structs/ControllerStructs';
+import {type PerformerData, PerformerDataSchema, type PerformerUploadData} from '#src/Structs/ControllerStructs';
 
 /**
  * Create or update the current user's performer profile. With an `eventID` this goes through

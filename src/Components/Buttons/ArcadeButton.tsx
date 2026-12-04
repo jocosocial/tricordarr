@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {Animated, GestureResponderEvent, StyleSheet, TouchableWithoutFeedback, View} from 'react-native';
+import {Animated, type GestureResponderEvent, StyleSheet, TouchableWithoutFeedback, View} from 'react-native';
 
 /**
  * This component was lifted from:

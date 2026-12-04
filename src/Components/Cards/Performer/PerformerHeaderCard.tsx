@@ -4,7 +4,7 @@ import {Card, Text} from 'react-native-paper';
 
 import {APIImage} from '#src/Components/Images/APIImage';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {PerformerHeaderData} from '#src/Structs/ControllerStructs';
+import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 interface PerformerHeaderCardProps {
   header: PerformerHeaderData;

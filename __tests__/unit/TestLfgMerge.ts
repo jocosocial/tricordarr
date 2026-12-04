@@ -1,5 +1,5 @@
 import {compareLfgByStartTime, getLfgSourcePlan, mergeLfgLists, onlyCancelledLfgs} from '#src/Libraries/LfgMerge';
-import {FezData} from '#src/Structs/ControllerStructs';
+import type {FezData} from '#src/Structs/ControllerStructs';
 
 const makeFez = (fezID: string, startTime: string, title = fezID, cancelled = false): FezData =>
   ({fezID, title, startTime, cancelled}) as unknown as FezData;

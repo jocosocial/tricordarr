@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -9,7 +9,7 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {TimePickerField} from '#src/Components/Forms/Fields/TimePickerField';
 import {FormView} from '#src/Components/Forms/FormView';
-import {AdminHuntPuzzleFormValues} from '#src/Types/FormValues';
+import type {AdminHuntPuzzleFormValues} from '#src/Types/FormValues';
 
 interface AdminPuzzleFormProps {
   initialValues: AdminHuntPuzzleFormValues;

@@ -1,5 +1,5 @@
 import {BottomSheetModalProvider} from '@gorhom/bottom-sheet';
-import {PropsWithChildren} from 'react';
+import type {PropsWithChildren} from 'react';
 
 import {DownloadSheetProvider} from '#src/Context/Providers/DownloadSheetProvider';
 import {ShareSheetProvider} from '#src/Context/Providers/ShareSheetProvider';

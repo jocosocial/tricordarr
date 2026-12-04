@@ -1,7 +1,7 @@
-import {QueryKey} from '@tanstack/react-query';
-import {AxiosInstance, AxiosRequestConfig, AxiosResponse} from 'axios';
-import {createContext, Dispatch, SetStateAction, useContext} from 'react';
-import {z} from 'zod';
+import type {QueryKey} from '@tanstack/react-query';
+import type {AxiosInstance, AxiosRequestConfig, AxiosResponse} from 'axios';
+import {createContext, type Dispatch, type SetStateAction, useContext} from 'react';
+import type {z} from 'zod';
 
 /**
  * Axios request config plus an optional schema the response body must match. A body that doesn't

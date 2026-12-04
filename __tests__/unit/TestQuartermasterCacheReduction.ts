@@ -1,4 +1,4 @@
-import {InfiniteData} from '@tanstack/react-query';
+import type {InfiniteData} from '@tanstack/react-query';
 
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
@@ -7,7 +7,7 @@ import {
   applyDeletedItem,
   applyUpdatedItem,
 } from '#src/Libraries/Quartermaster/QuartermasterCacheReduction';
-import {QuartermasterData, QuartermasterListData} from '#src/Structs/ControllerStructs';
+import type {QuartermasterData, QuartermasterListData} from '#src/Structs/ControllerStructs';
 
 const makeItem = (itemID: string, category = QuartermasterCategory.have): QuartermasterData => ({
   itemID,

@@ -5,7 +5,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {PostData} from '#src/Structs/ControllerStructs';
+import type {PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostActionsModerateItemProps {
   closeMenu: () => void;

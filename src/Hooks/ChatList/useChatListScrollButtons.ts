@@ -8,7 +8,7 @@ import {
   getScrollButtonDirection,
   getSecondaryEdge,
   isAtTop,
-  ScrollButtonDirection,
+  type ScrollButtonDirection,
 } from '#src/Libraries/ChatList/ScrollButtons';
 
 interface UseChatListScrollButtonsProps<TItem> {

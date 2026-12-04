@@ -12,7 +12,7 @@ import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {createLogger} from '#src/Libraries/Logger';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
-import {FezData} from '#src/Structs/ControllerStructs';
+import type {FezData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('FezChatDetailsScreenActionsMenu.tsx');
 

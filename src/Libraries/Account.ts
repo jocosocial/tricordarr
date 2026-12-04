@@ -1,5 +1,5 @@
 import {serverUrlHost} from '#src/Libraries/ServerUrl';
-import {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
+import type {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
 
 /**
  * The most accounts one device can hold, across all servers. Signed-out and revoked accounts count

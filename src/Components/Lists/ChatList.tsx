@@ -1,6 +1,6 @@
 import {FlashList, type FlashListRef, type ListRenderItem} from '@shopify/flash-list';
 import React, {useCallback, useMemo, useState} from 'react';
-import {RefreshControlProps, StyleProp, View, ViewStyle} from 'react-native';
+import {type RefreshControlProps, type StyleProp, View, type ViewStyle} from 'react-native';
 
 import {FloatingScrollButtonsView} from '#src/Components/Buttons/FloatingScrollButtonsView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';

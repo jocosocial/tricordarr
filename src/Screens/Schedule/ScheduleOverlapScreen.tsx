@@ -1,5 +1,5 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {type FlashListRef} from '@shopify/flash-list';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {ActivityIndicator, Menu, Text} from 'react-native-paper';
@@ -32,12 +32,12 @@ import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {calcCruiseDayTime, eventsOverlap} from '#src/Libraries/DateTime';
 import {
   CommonStackComponents,
-  CommonStackParamList,
+  type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
-import {EventData, FezData} from '#src/Structs/ControllerStructs';
+import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.scheduleOverlapScreen>;
 

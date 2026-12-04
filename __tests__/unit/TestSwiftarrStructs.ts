@@ -15,7 +15,6 @@ import {Generator} from '#scripts/generate-swiftarr-structs';
 import {parseSwiftSource} from '#scripts/lib/swiftarr-source';
 
 // Websockets.ts opens sockets with the session and config; parseSocketMessage needs neither.
-jest.mock('#src/Libraries/EffectiveConfig', () => ({}));
 jest.mock('#src/Libraries/Network/APIClient', () => ({}));
 jest.mock('#src/Libraries/Storage/SessionStorage', () => ({}));
 jest.mock('#src/Libraries/Logger', () => {
@@ -160,7 +159,7 @@ struct NotContent {
 const fixtureConfig = {
   outputs: [{ts: 'src/Structs/Fixture.generated.ts', swift: [{path: 'Fixture.swift'}]}],
   rename: {Record: 'HolderRecord'},
-  enums: {Mode: {import: '#src/Enums/Mode', swift: 'Mode.swift'}},
+  enums: {Mode: {import: '#src/Enums/Mode', swift: 'Mode.swift'}} as Record<string, {import: string; swift: string}>,
   overrides: {'Holder.special': {ts: 'Special', zod: 'z.custom<Special>()', doc: 'Overridden.'}},
   localFields: {UserHeader: {_local: {ts: 'boolean', zod: 'z.boolean()', optional: true, doc: 'Local.'}}},
   exclude: [],

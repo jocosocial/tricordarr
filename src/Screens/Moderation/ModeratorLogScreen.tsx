@@ -1,4 +1,4 @@
-import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useMemo} from 'react';
 
 import {useModerationHeaderButtons} from '#src/Components/Buttons/HeaderButtons/ModerationHeaderButtons';
@@ -9,8 +9,8 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {
-  CommonStackComponents,
-  CommonStackParamList,
+  type CommonStackComponents,
+  type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useModerationLogQuery} from '#src/Queries/Moderation/ModerationQueries';

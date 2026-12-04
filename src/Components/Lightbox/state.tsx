@@ -3,7 +3,7 @@ import {measure, type MeasuredDimensions} from 'react-native-reanimated';
 import {scheduleOnRN, scheduleOnUI} from 'react-native-worklets';
 import {v4 as uuidv4} from 'uuid';
 
-import {type LightboxImage} from '#src/Components/Lightbox/types';
+import type {LightboxImage} from '#src/Components/Lightbox/types';
 import {useNonReactiveCallback} from '#src/Hooks/Util/useNonReactiveCallback';
 
 export type Lightbox = {

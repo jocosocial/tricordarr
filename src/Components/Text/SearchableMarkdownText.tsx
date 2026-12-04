@@ -1,8 +1,8 @@
-import Markdown, {ASTNode, RenderRules} from '@ronradtke/react-native-markdown-display';
+import Markdown, {type ASTNode, type RenderRules} from '@ronradtke/react-native-markdown-display';
 import React, {useMemo} from 'react';
-import {StyleProp, TextStyle} from 'react-native';
+import type {StyleProp, TextStyle} from 'react-native';
 import {Text} from 'react-native-paper';
-import {VariantProp} from 'react-native-paper/lib/typescript/components/Typography/types';
+import type {VariantProp} from 'react-native-paper/lib/typescript/components/Typography/types';
 
 import {
   createTextgroupRule,

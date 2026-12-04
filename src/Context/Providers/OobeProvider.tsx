@@ -1,10 +1,10 @@
-import React, {PropsWithChildren, useCallback, useEffect, useMemo, useState} from 'react';
+import React, {type PropsWithChildren, useCallback, useEffect, useMemo, useState} from 'react';
 
 import {OobeContext} from '#src/Context/Contexts/OobeContext';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
-import {OnboardingMode} from '#src/Types/RouteParams';
+import type {OnboardingMode} from '#src/Types/RouteParams';
 
 const logger = createLogger('OobeProvider.tsx');
 

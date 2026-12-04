@@ -1,6 +1,6 @@
 import {AxiosError} from 'axios';
 import React from 'react';
-import {act, create, ReactTestRenderer} from 'react-test-renderer';
+import {act, create, type ReactTestRenderer} from 'react-test-renderer';
 
 import {LfgScreen} from '#src/Screens/LFG/LfgScreen';
 import {PersonalEventScreen} from '#src/Screens/PersonalEvent/PersonalEventScreen';

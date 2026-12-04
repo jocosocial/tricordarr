@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {BaseFAB} from '#src/Components/Buttons/FloatingActionButtons/BaseFAB';
-import {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
+import type {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
 
 interface UserListFABProps {
   mode: UserRelationMode;

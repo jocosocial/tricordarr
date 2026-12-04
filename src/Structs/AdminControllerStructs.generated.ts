@@ -15,21 +15,21 @@ import {FezVisibility} from '#src/Enums/FezVisibility';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {UserRoleType} from '#src/Enums/UserRoleType';
 import {
-  ClientAppLink,
+  type ClientAppLink,
   ClientAppLinkSchema,
-  DailyThemeData,
+  type DailyThemeData,
   DailyThemeDataSchema,
-  EventData,
+  type EventData,
   EventDataSchema,
-  ImageUploadData,
+  type ImageUploadData,
   ImageUploadDataSchema,
-  PerformerData,
+  type PerformerData,
   PerformerDataSchema,
-  PerformerHeaderData,
+  type PerformerHeaderData,
   PerformerHeaderDataSchema,
-  PerformerUploadData,
+  type PerformerUploadData,
   PerformerUploadDataSchema,
-  UserHeader,
+  type UserHeader,
   UserHeaderSchema,
 } from '#src/Structs/ControllerStructs.generated';
 

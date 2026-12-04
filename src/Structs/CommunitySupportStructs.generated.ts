@@ -10,7 +10,7 @@ import {
   CommunitySupportReportIntent,
   CommunitySupportReportStatus,
 } from '#src/Enums/CommunitySupport';
-import {UserHeader, UserHeaderSchema} from '#src/Structs/ControllerStructs.generated';
+import {type UserHeader, UserHeaderSchema} from '#src/Structs/ControllerStructs.generated';
 
 /**
  * Used to file a Community Support report. Community Support role holders, and TwitarrTeam and above, may submit one.

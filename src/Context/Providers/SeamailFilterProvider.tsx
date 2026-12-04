@@ -1,4 +1,4 @@
-import React, {PropsWithChildren, useEffect, useMemo, useState} from 'react';
+import React, {type PropsWithChildren, useEffect, useMemo, useState} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {SeamailFilterContext} from '#src/Context/Contexts/SeamailFilterContext';

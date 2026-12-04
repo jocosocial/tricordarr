@@ -1,16 +1,16 @@
 import {StackActions} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
+import type {StackNavigationProp} from '@react-navigation/stack';
 
 import {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {navigationRef} from '#src/Libraries/NavigationRef';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {OobeStackComponents} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {RootStackComponents} from '#src/Navigation/Stacks/Root/RootStackComponents';
 import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
-import {FezData} from '#src/Structs/ControllerStructs';
+import type {FezData} from '#src/Structs/ControllerStructs';
 
 /**
  * Pop to an existing screen in the current stack if it matches by name and ID,

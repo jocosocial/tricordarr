@@ -1,4 +1,4 @@
-import {FormikHelpers} from 'formik';
+import type {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
 import {Text} from 'react-native-paper';
@@ -19,7 +19,7 @@ import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {TimeSettingsFormValues} from '#src/Types/FormValues';
+import type {TimeSettingsFormValues} from '#src/Types/FormValues';
 
 /**
  * Registered both under SettingsStackNavigator (Account > Settings > Time) and directly

@@ -1,4 +1,4 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 import {StyleSheet, TouchableOpacity, View} from 'react-native';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';

@@ -11,7 +11,7 @@ import {anonymousSessionLabel} from '#src/Libraries/Account';
 import {alertRemoveAnonymousSession} from '#src/Libraries/Alerts/AuthAlerts';
 import {createLogger} from '#src/Libraries/Logger';
 import {SettingsStackScreenComponents, useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
-import {Session} from '#src/Structs/SessionStructs';
+import type {Session} from '#src/Structs/SessionStructs';
 
 const logger = createLogger('AnonymousSessionActionsMenu.tsx');
 

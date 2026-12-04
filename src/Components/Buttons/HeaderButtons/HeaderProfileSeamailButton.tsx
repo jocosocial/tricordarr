@@ -3,7 +3,7 @@ import {Item} from 'react-navigation-header-buttons';
 
 import {AppIcons} from '#src/Enums/Icons';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ProfilePublicData} from '#src/Structs/ControllerStructs';
+import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface HeaderProfileSeamailButtonProps {
   profile: ProfilePublicData;

@@ -1,12 +1,12 @@
 import React from 'react';
-import {StyleProp, StyleSheet, TextStyle} from 'react-native';
+import {type StyleProp, StyleSheet, type TextStyle} from 'react-native';
 import {Text} from 'react-native-paper';
-import {MD3TypescaleKey} from 'react-native-paper/lib/typescript/types';
+import type {MD3TypescaleKey} from 'react-native-paper/lib/typescript/types';
 
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface UserBylineTagProps {
   user: UserHeader;

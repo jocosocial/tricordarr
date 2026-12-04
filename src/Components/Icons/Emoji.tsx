@@ -1,5 +1,5 @@
 import React from 'react';
-import {Image, ImageStyle, StyleProp} from 'react-native';
+import {Image, type ImageStyle, type StyleProp} from 'react-native';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CustomEmoji} from '#src/Enums/Emoji';

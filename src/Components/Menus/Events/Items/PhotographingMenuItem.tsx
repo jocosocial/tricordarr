@@ -7,7 +7,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useEventPhotographerMutation} from '#src/Queries/Events/EventPhotographerMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
-import {EventData} from '#src/Structs/ControllerStructs';
+import type {EventData} from '#src/Structs/ControllerStructs';
 
 interface PhotographingMenuItemProps {
   event: EventData;

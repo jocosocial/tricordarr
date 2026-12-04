@@ -1,12 +1,12 @@
 import ReconnectingWebSocket from 'reconnecting-websocket';
-import {z} from 'zod';
+import type {z} from 'zod';
 
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {getAuthHeaders} from '#src/Libraries/Network/APIClient';
 import {validateWithSchema} from '#src/Libraries/Network/Validation';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
-import {WebSocketOptions} from '#src/Types';
+import type {WebSocketOptions} from '#src/Types';
 
 const logger = createLogger('Websockets.ts');
 

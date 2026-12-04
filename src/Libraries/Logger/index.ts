@@ -4,7 +4,7 @@ import {consoleTransport, logger as rnLogger} from 'react-native-logs';
 
 import {getAppConfig} from '#src/Libraries/AppConfig';
 import {LogBuffer} from '#src/Libraries/Logger/LogBuffer';
-import {LogEntry, Logger, LogLevel} from '#src/Libraries/Logger/types';
+import {type LogEntry, type Logger, LogLevel} from '#src/Libraries/Logger/types';
 
 // let currentLogLevel: LogLevel = __DEV__ ? LogLevel.DEBUG : LogLevel.WARN;
 let currentLogLevel: LogLevel = LogLevel.DEBUG;

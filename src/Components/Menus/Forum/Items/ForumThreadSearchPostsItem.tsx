@@ -1,10 +1,10 @@
-import {StackNavigationProp} from '@react-navigation/stack';
+import type {StackNavigationProp} from '@react-navigation/stack';
 import React from 'react';
 import {Item} from 'react-navigation-header-buttons';
 
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ForumData, ForumListData} from '#src/Structs/ControllerStructs';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {ForumData, ForumListData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadSearchPostsItemProps {
   navigation: StackNavigationProp<CommonStackParamList>;

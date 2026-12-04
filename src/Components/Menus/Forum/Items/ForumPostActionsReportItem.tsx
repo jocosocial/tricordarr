@@ -4,7 +4,7 @@ import {Menu} from 'react-native-paper';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {PostData} from '#src/Structs/ControllerStructs';
+import type {PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostActionsReportItemProps {
   closeMenu: () => void;

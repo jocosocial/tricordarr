@@ -1,4 +1,4 @@
-import {FormikHelpers} from 'formik';
+import type {FormikHelpers} from 'formik';
 import React from 'react';
 import {View} from 'react-native';
 
@@ -13,7 +13,7 @@ import {useServerHealthStatus} from '#src/Hooks/Server/useServerHealthStatus';
 import {createLogger} from '#src/Libraries/Logger';
 import {ServerChoices} from '#src/Libraries/Network/ServerChoices';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
-import {ServerUrlFormValues} from '#src/Types/FormValues';
+import type {ServerUrlFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('ServerUrlSettingsView.tsx');
 

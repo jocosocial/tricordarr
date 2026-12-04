@@ -1,7 +1,11 @@
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
 import React from 'react';
 import {StyleSheet, Text, View} from 'react-native';
-import {defaultRenderVisibleButton, HeaderButton, HeaderButtonsComponentType} from 'react-navigation-header-buttons';
+import {
+  defaultRenderVisibleButton,
+  HeaderButton,
+  type HeaderButtonsComponentType,
+} from 'react-navigation-header-buttons';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';

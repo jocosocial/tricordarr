@@ -4,7 +4,7 @@ import {z} from 'zod';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {EventFeedbackReportHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {EventFeedbackReport, EventFeedbackReportSchema} from '#src/Structs/ControllerStructs';
+import {type EventFeedbackReport, EventFeedbackReportSchema} from '#src/Structs/ControllerStructs';
 
 interface EventFeedbackMarkProps {
   feedbackID: string;

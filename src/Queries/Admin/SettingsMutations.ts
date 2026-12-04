@@ -4,7 +4,7 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {SettingsAdminDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
 import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {SettingsUpdateData} from '#src/Structs/AdminControllerStructs';
+import type {SettingsUpdateData} from '#src/Structs/AdminControllerStructs';
 
 export const useAdminSettingsUpdateMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();

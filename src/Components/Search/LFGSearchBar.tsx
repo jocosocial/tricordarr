@@ -1,4 +1,4 @@
-import {type FlashListRef} from '@shopify/flash-list';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {useEffect, useRef, useState} from 'react';
 
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
@@ -8,8 +8,8 @@ import {useLfgFilter} from '#src/Context/Contexts/LfgFilterContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useSafePagination} from '#src/Hooks/List/useSafePagination';
 import {useLfgSourceQuery} from '#src/Queries/Fez/LfgListQueries';
-import {FezData} from '#src/Structs/ControllerStructs';
-import {LfgListEndpoint} from '#src/Types';
+import type {FezData} from '#src/Structs/ControllerStructs';
+import type {LfgListEndpoint} from '#src/Types';
 
 interface LFGSearchBarProps {
   endpoint: LfgListEndpoint;

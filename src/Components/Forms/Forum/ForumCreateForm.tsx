@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers, FormikProps, useFormikContext} from 'formik';
+import {Formik, type FormikHelpers, type FormikProps, useFormikContext} from 'formik';
 import React, {useEffect} from 'react';
 import * as Yup from 'yup';
 
@@ -8,7 +8,7 @@ import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {useElevationFieldSync} from '#src/Hooks/Elevation/useElevationFieldSync';
 import {InfoStringValidation} from '#src/Libraries/ValidationSchema';
-import {ForumThreadValues} from '#src/Types/FormValues';
+import type {ForumThreadValues} from '#src/Types/FormValues';
 
 interface ForumCreateFormProps {
   onSubmit: (values: ForumThreadValues, formikBag: FormikHelpers<ForumThreadValues>) => void;

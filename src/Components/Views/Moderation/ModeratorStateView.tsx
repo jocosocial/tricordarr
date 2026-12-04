@@ -13,7 +13,7 @@ import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
-import {ModeratedContentData} from '#src/Libraries/Moderation/ModerationStateContext';
+import type {ModeratedContentData} from '#src/Libraries/Moderation/ModerationStateContext';
 
 interface ModeratorStateViewProps {
   data: ModeratedContentData;

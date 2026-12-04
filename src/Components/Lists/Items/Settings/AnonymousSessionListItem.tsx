@@ -11,7 +11,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {anonymousSessionName, isServerPreRegistration} from '#src/Libraries/Account';
 import {serverUrlHost} from '#src/Libraries/ServerUrl';
-import {Session} from '#src/Structs/SessionStructs';
+import type {Session} from '#src/Structs/SessionStructs';
 
 interface AnonymousSessionListItemProps {
   session: Session;

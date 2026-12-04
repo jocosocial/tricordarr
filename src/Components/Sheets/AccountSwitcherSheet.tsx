@@ -9,7 +9,7 @@ import {useAccountSwitcher} from '#src/Hooks/Account/useAccountSwitcher';
 import {useCanAddAccount} from '#src/Hooks/Account/useCanAddAccount';
 import {
   accountLabel,
-  AccountListEntry,
+  type AccountListEntry,
   anonymousSessionLabel,
   getAccountListEntries,
   isServerPreRegistration,

@@ -1,8 +1,8 @@
 import {useMemo} from 'react';
 
 import {huntPuzzleIsSolved} from '#src/Libraries/Hunts';
-import {HuntOpenQueryOptions, useHuntPuzzleQuery} from '#src/Queries/Hunts/HuntQueries';
-import {HuntPuzzleDetailData} from '#src/Structs/ControllerStructs';
+import {type HuntOpenQueryOptions, useHuntPuzzleQuery} from '#src/Queries/Hunts/HuntQueries';
+import type {HuntPuzzleDetailData} from '#src/Structs/ControllerStructs';
 
 interface UseHuntPuzzleDataOptions {
   puzzleID: string;

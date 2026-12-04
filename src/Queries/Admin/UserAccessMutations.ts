@@ -2,7 +2,7 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 export type UserAccessPromoteTarget = UserAccessLevel.moderator | UserAccessLevel.twitarrteam | UserAccessLevel.tho;
 

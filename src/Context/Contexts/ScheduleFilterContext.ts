@@ -1,8 +1,8 @@
-import {createContext, Dispatch, SetStateAction, useContext} from 'react';
+import {createContext, type Dispatch, type SetStateAction, useContext} from 'react';
 
-import {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
-import {ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
-import {ScheduleFilterSettings} from '#src/Types';
+import type {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
+import type {ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
+import type {ScheduleFilterSettings} from '#src/Types';
 
 interface ScheduleFilterContextType {
   eventSources: ScheduleSourceKey[];

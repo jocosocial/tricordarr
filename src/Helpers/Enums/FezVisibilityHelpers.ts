@@ -1,4 +1,4 @@
-import {FezType} from '#src/Enums/FezType';
+import type {FezType} from '#src/Enums/FezType';
 import {FezVisibility} from '#src/Enums/FezVisibility';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 

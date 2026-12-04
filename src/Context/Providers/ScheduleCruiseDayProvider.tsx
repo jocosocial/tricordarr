@@ -1,4 +1,4 @@
-import React, {PropsWithChildren, useState} from 'react';
+import React, {type PropsWithChildren, useState} from 'react';
 
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {ScheduleCruiseDayContext} from '#src/Context/Contexts/ScheduleCruiseDayContext';

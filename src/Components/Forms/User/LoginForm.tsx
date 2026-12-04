@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -9,8 +9,8 @@ import {FormView} from '#src/Components/Forms/FormView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {PasswordValidation, UsernameValidation} from '#src/Libraries/ValidationSchema';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {LoginFormValues} from '#src/Types/FormValues';
-import {OnboardingMode} from '#src/Types/RouteParams';
+import type {LoginFormValues} from '#src/Types/FormValues';
+import type {OnboardingMode} from '#src/Types/RouteParams';
 
 interface LoginFormProps {
   onSubmit: (values: LoginFormValues, helpers: FormikHelpers<LoginFormValues>) => void;

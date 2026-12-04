@@ -1,4 +1,4 @@
-import {AxiosResponse} from 'axios';
+import type {AxiosResponse} from 'axios';
 import React, {useState} from 'react';
 import {Item} from 'react-navigation-header-buttons';
 
@@ -6,11 +6,11 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
-import {SetRefreshing} from '#src/Hooks/List/useRefresh';
+import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
 import {useForumMarkReadMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
 import {useForumRelationMutation} from '#src/Queries/Forum/ForumThreadRelationMutations';
-import {ForumListData} from '#src/Structs/ControllerStructs';
-import {Selectable} from '#src/Types/Selectable';
+import type {ForumListData} from '#src/Structs/ControllerStructs';
+import type {Selectable} from '#src/Types/Selectable';
 
 interface ForumSelectionHeaderButtonsProps {
   setRefreshing: SetRefreshing;

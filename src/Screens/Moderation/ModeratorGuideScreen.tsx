@@ -1,4 +1,4 @@
-import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useMemo} from 'react';
 import {FlatList, StyleSheet} from 'react-native';
 import {Divider, Text, TouchableRipple} from 'react-native-paper';
@@ -15,8 +15,8 @@ import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {appUrl} from '#src/Libraries/UrlParser';
 import {
-  CommonStackComponents,
-  CommonStackParamList,
+  type CommonStackComponents,
+  type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';

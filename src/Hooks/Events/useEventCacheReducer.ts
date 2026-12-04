@@ -7,7 +7,7 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {calcCruiseDayTime} from '#src/Libraries/DateTime';
 import {photographerListMembership, withUserPhotographing} from '#src/Libraries/Events/PhotographerCacheReduction';
-import {EventData, PerformerData, PerformerHeaderData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {EventData, PerformerData, PerformerHeaderData, UserHeader} from '#src/Structs/ControllerStructs';
 
 /**
  * Insert an event into a sorted (by startTime ascending) array. Returns the

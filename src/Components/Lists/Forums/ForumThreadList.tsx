@@ -1,12 +1,12 @@
-import {type FlashListRef} from '@shopify/flash-list';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {useCallback, useEffect, useRef} from 'react';
-import {RefreshControlProps} from 'react-native';
+import type {RefreshControlProps} from 'react-native';
 
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {ForumThreadListItem} from '#src/Components/Lists/Items/Forum/ForumThreadListItem';
 import {useSelection} from '#src/Context/Contexts/SelectionContext';
 import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
-import {ForumListData} from '#src/Structs/ControllerStructs';
+import type {ForumListData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadListProps {
   refreshControl?: React.ReactElement<RefreshControlProps>;

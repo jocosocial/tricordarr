@@ -5,15 +5,15 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {SetRefreshing} from '#src/Hooks/List/useRefresh';
+import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
 import {useUserMuteMutation} from '#src/Queries/Users/UserMuteMutations';
 import {USER_RELATION_ACTIONS, type UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
-import {UserHeader} from '#src/Structs/ControllerStructs';
-import {Selectable} from '#src/Types/Selectable';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
+import type {Selectable} from '#src/Types/Selectable';
 
 interface UserListSelectionHeaderButtonsProps {
   mode: UserRelationMode;

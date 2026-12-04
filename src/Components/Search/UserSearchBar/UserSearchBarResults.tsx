@@ -6,7 +6,7 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useUserHeader} from '#src/Context/Contexts/UserHeaderContext';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 /**
  * Props for the UserSearchBarResults component

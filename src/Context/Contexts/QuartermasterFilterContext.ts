@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 
 interface QuartermasterFilterContextType {
   /** Which of the Have/Need lists is selected. Defaults to Have. */

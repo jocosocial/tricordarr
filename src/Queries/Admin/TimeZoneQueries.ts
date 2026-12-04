@@ -1,10 +1,10 @@
-import {UseQueryOptions} from '@tanstack/react-query';
-import {AxiosError} from 'axios';
+import type {UseQueryOptions} from '@tanstack/react-query';
+import type {AxiosError} from 'axios';
 
 import {STALE} from '#src/Libraries/Time/Time';
 import {useOpenQuery} from '#src/Queries/OpenQuery';
-import {TimeZoneChangeData, TimeZoneChangeDataSchema} from '#src/Structs/AdminControllerStructs';
-import {ErrorResponse} from '#src/Structs/ControllerStructs';
+import {type TimeZoneChangeData, TimeZoneChangeDataSchema} from '#src/Structs/AdminControllerStructs';
+import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
 type TimeZoneChangesQueryOptions = Omit<
   UseQueryOptions<TimeZoneChangeData, AxiosError<ErrorResponse>, TimeZoneChangeData>,

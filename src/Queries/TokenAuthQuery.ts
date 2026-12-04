@@ -1,15 +1,15 @@
 import {
-  InfiniteData,
-  QueryKey,
+  type InfiniteData,
+  type QueryKey,
   useInfiniteQuery,
-  UseInfiniteQueryOptions,
-  UseInfiniteQueryResult,
+  type UseInfiniteQueryOptions,
+  type UseInfiniteQueryResult,
   useQuery,
-  UseQueryOptions,
-  UseQueryResult,
+  type UseQueryOptions,
+  type UseQueryResult,
 } from '@tanstack/react-query';
-import {AxiosError} from 'axios';
-import {z} from 'zod';
+import type {AxiosError} from 'axios';
+import type {z} from 'zod';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
@@ -21,11 +21,11 @@ import {
   getNextPageParam,
   getPreviousPageParam,
   // PageParam,
-  PaginationQueryOptionsType,
-  PaginationQueryParams,
-  WithPaginator,
+  type PaginationQueryOptionsType,
+  type PaginationQueryParams,
+  type WithPaginator,
 } from '#src/Queries/Pagination';
-import {ErrorResponse, FezData} from '#src/Structs/ControllerStructs';
+import type {ErrorResponse, FezData} from '#src/Structs/ControllerStructs';
 
 export type TokenAuthQueryOptionsType<TData, TError extends Error = AxiosError<ErrorResponse>> = Omit<
   UseQueryOptions<TData, TError, TData>,

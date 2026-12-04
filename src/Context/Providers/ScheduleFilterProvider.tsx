@@ -1,13 +1,13 @@
-import React, {PropsWithChildren, useCallback, useEffect, useMemo, useState} from 'react';
+import React, {type PropsWithChildren, useCallback, useEffect, useMemo, useState} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {ScheduleFilterContext} from '#src/Context/Contexts/ScheduleFilterContext';
-import {EventType} from '#src/Enums/EventType';
-import {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
-import {ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
-import {ScheduleFilterSettings} from '#src/Types';
+import type {EventType} from '#src/Enums/EventType';
+import type {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
+import type {ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
+import type {ScheduleFilterSettings} from '#src/Types';
 
 /**
  * Provides the schedule filter state (see #458): sources (which lists contribute items —

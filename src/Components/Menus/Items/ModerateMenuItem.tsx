@@ -2,7 +2,7 @@ import * as React from 'react';
 import {Menu} from 'react-native-paper';
 
 import {AppIcons} from '#src/Enums/Icons';
-import {ModerateResource, pushModerateResource} from '#src/Libraries/ModerationNavigation';
+import {type ModerateResource, pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 interface ModerateMenuItemProps {

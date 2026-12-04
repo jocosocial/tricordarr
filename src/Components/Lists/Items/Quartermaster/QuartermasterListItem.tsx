@@ -19,7 +19,7 @@ import {
   isRestrictedQuartermasterItem,
 } from '#src/Libraries/Quartermaster/QuartermasterAccess';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {QuartermasterData} from '#src/Structs/ControllerStructs';
+import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
 interface QuartermasterListItemProps {
   item: QuartermasterData;

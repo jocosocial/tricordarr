@@ -1,7 +1,7 @@
 import {z} from 'zod';
 
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {UserHeader, UserHeaderSchema} from '#src/Structs/ControllerStructs';
+import {type UserHeader, UserHeaderSchema} from '#src/Structs/ControllerStructs';
 
 export const useModeratorsQuery = (options = {}) => {
   return useTokenAuthQuery<UserHeader[]>('/admin/moderators', {...options, schema: z.array(UserHeaderSchema)});

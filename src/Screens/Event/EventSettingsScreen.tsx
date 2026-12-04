@@ -24,7 +24,7 @@ import {useAccountNotifications} from '#src/Hooks/Account/useAccountNotification
 import {contentNotificationCategories} from '#src/Libraries/Notifications/Content';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
-import {SegmentedButtonType} from '#src/Types';
+import type {SegmentedButtonType} from '#src/Types';
 
 const timeZoneLabelButtons: SegmentedButtonType[] = [
   {

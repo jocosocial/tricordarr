@@ -1,7 +1,7 @@
-import React, {PropsWithChildren, useCallback, useMemo} from 'react';
+import React, {type PropsWithChildren, useCallback, useMemo} from 'react';
 import {StyleSheet} from 'react-native';
-import {SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
-import {SharedValue} from 'react-native-reanimated';
+import type {SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
+import type {SharedValue} from 'react-native-reanimated';
 
 import {SwipeableButton} from '#src/Components/Buttons/SwipeableButton';
 import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
@@ -15,7 +15,7 @@ import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponent
 import {useFezFavoriteMutation} from '#src/Queries/Fez/FezFavoriteMutations';
 import {useFezMarkReadMutation} from '#src/Queries/Fez/FezMutations';
 import {useFezMuteMutation} from '#src/Queries/Fez/FezMuteMutations';
-import {FezData} from '#src/Structs/ControllerStructs';
+import type {FezData} from '#src/Structs/ControllerStructs';
 
 interface FezChatListItemSwipeableProps extends PropsWithChildren {
   fez: FezData;

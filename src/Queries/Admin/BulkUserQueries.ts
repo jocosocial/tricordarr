@@ -1,6 +1,6 @@
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
-  BulkUserUpdateVerificationData,
+  type BulkUserUpdateVerificationData,
   BulkUserUpdateVerificationDataSchema,
 } from '#src/Structs/AdminControllerStructs';
 

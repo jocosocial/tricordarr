@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {GestureResponderEvent, StyleSheet, View} from 'react-native';
+import {type GestureResponderEvent, StyleSheet, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {Text, TouchableRipple} from 'react-native-paper';
 
@@ -14,7 +14,7 @@ import {
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {DayPlannerItemWithLayout} from '#src/Types/DayPlanner';
+import type {DayPlannerItemWithLayout} from '#src/Types/DayPlanner';
 
 const COMPACT_THEME_FADE_START = 1 - COMPACT_THEME_FADE_MINUTES / COMPACT_THEME_DURATION_MINUTES;
 

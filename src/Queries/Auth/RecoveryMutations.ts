@@ -3,7 +3,7 @@ import {AppConstants} from '#src/Libraries/AppConstants';
 import {usePublicMutation} from '#src/Queries/PublicMutation';
 import {lookupUsernameOnServer, recoverAccountOnServer} from '#src/Queries/ServerAuth';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {UserRecoveryData, UserUsernameLookupData} from '#src/Structs/ControllerStructs';
+import type {UserRecoveryData, UserUsernameLookupData} from '#src/Structs/ControllerStructs';
 
 /**
  * Reset an account's password on an explicit server. Like login, this does not go through the

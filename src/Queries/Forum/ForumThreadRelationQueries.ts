@@ -1,5 +1,5 @@
 import {useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
-import {ForumSearchData, ForumSearchDataSchema} from '#src/Structs/ControllerStructs';
+import {type ForumSearchData, ForumSearchDataSchema} from '#src/Structs/ControllerStructs';
 
 export interface ForumRelationQueryParams {
   start?: number;

@@ -1,11 +1,11 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
-import {RNInputModeOptions} from '#src/Types';
-import {SettingFormValues} from '#src/Types/FormValues';
+import type {RNInputModeOptions} from '#src/Types';
+import type {SettingFormValues} from '#src/Types/FormValues';
 
 interface SettingFormProps {
   value: string;

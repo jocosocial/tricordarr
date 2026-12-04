@@ -1,6 +1,6 @@
-import React, {PropsWithChildren, useMemo} from 'react';
+import React, {type PropsWithChildren, useMemo} from 'react';
 
-import {PrivilegeContext, PrivilegeContextType} from '#src/Context/Contexts/PrivilegeContext';
+import {PrivilegeContext, type PrivilegeContextType} from '#src/Context/Contexts/PrivilegeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';

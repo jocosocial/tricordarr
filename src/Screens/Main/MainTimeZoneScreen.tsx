@@ -20,7 +20,7 @@ import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Comm
 import {useTimeZoneChangesQuery} from '#src/Queries/Admin/TimeZoneQueries';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {TimeZoneChangeRecord} from '#src/Structs/AdminControllerStructs';
+import type {TimeZoneChangeRecord} from '#src/Structs/AdminControllerStructs';
 
 const getCleanISOString = (dateString: string): string => {
   return new Date(dateString).toISOString().split('.')[0] + 'Z';

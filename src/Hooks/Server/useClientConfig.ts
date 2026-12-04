@@ -2,7 +2,7 @@ import {compareVersions} from 'compare-versions';
 import {useMemo} from 'react';
 
 import {useClientConfigQuery} from '#src/Queries/Client/ClientQueries';
-import {SwiftarrClientConfig} from '#src/Structs/ControllerStructs';
+import type {SwiftarrClientConfig} from '#src/Structs/ControllerStructs';
 
 const isComparableVersion = (value: unknown): value is string => {
   if (typeof value !== 'string' || !value.trim()) {

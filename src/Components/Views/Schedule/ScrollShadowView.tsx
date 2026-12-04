@@ -1,5 +1,4 @@
-import {NativeScrollEvent, NativeSyntheticEvent} from 'react-native';
-import {StyleSheet} from 'react-native';
+import {type NativeScrollEvent, type NativeSyntheticEvent, StyleSheet} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Animated, {type SharedValue, useAnimatedStyle, useSharedValue, withTiming} from 'react-native-reanimated';
 

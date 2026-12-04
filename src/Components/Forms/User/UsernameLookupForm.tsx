@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import {TextInput} from 'react-native-paper';
 import * as Yup from 'yup';
@@ -8,7 +8,7 @@ import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {AppIcons} from '#src/Enums/Icons';
 import {AccountRecoveryValidation, RegistrationCodeValidation} from '#src/Libraries/ValidationSchema';
-import {UsernameLookupFormValues} from '#src/Types/FormValues';
+import type {UsernameLookupFormValues} from '#src/Types/FormValues';
 
 interface UsernameLookupFormProps {
   onSubmit: (values: UsernameLookupFormValues, helpers: FormikHelpers<UsernameLookupFormValues>) => void;

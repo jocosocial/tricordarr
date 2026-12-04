@@ -1,11 +1,11 @@
-import {MutationFunction} from '@tanstack/query-core';
-import {useMutation, UseMutationOptions, UseMutationResult} from '@tanstack/react-query';
-import {AxiosError} from 'axios';
+import type {MutationFunction} from '@tanstack/query-core';
+import {useMutation, type UseMutationOptions, type UseMutationResult} from '@tanstack/react-query';
+import type {AxiosError} from 'axios';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {createLogger} from '#src/Libraries/Logger';
 import {isResponseValidationError} from '#src/Libraries/Network/Retry';
-import {ErrorResponse} from '#src/Structs/ControllerStructs';
+import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('PublicMutation.ts');
 

@@ -1,7 +1,7 @@
 import {createContext, useContext} from 'react';
 
-import {LikeType} from '#src/Enums/LikeType';
-import {PostDetailData} from '#src/Structs/ControllerStructs';
+import type {LikeType} from '#src/Enums/LikeType';
+import type {PostDetailData} from '#src/Structs/ControllerStructs';
 
 export interface PostDetailDataContextType {
   hasUserReacted: (postData: PostDetailData, userID: string, likeType?: LikeType) => boolean;

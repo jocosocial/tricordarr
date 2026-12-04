@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
 import {Text} from 'react-native-paper';
@@ -18,7 +18,7 @@ import {OobeLocation} from '#src/Enums/OobeLocation';
 import {useExplicitServerHealthStatus} from '#src/Hooks/Server/useServerHealthStatus';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
 type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobeServerScreen>;
 

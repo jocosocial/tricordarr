@@ -6,7 +6,7 @@ import type {ChatListScrollArbiter} from '#src/Hooks/ChatList/useChatListScrollA
 import {
   computeAnchorError,
   initialReadyCheckState,
-  ReadyCheckState,
+  type ReadyCheckState,
   resolveAnchorIndex,
   stepReadyCheck,
 } from '#src/Libraries/ChatList/Anchor';

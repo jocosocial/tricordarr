@@ -1,5 +1,5 @@
 import {useIsFocused} from '@react-navigation/native';
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import pluralize from 'pluralize';
 import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
@@ -24,7 +24,7 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {ForumFilterHelpers} from '#src/Helpers/Enums/ForumSortFilterHelpers';
 import {useForumListData} from '#src/Hooks/Forum/useForumListData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumCategoryQuery} from '#src/Queries/Forum/ForumCategoryQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';

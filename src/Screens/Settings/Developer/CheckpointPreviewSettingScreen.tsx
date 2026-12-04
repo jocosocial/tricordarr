@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 
 import {DisabledView} from '#src/Components/Views/Static/DisabledView';
@@ -8,7 +8,7 @@ import {NoAccessView} from '#src/Components/Views/Static/NoAccessView';
 import {NotLoggedInView} from '#src/Components/Views/Static/NotLoggedInView';
 import {PreRegistrationView} from '#src/Components/Views/Static/PreRegistrationView';
 import {CheckpointPreview} from '#src/Enums/CheckpointPreview';
-import {
+import type {
   SettingsStackParamList,
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';

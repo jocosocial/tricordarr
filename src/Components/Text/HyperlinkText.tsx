@@ -1,6 +1,6 @@
 import LinkifyIt from 'linkify-it';
 import React, {type ReactElement, type ReactNode} from 'react';
-import {type TextProps, type ViewProps} from 'react-native';
+import type {TextProps, ViewProps} from 'react-native';
 import {Hyperlink} from 'react-native-hyperlink';
 
 import {LinkPillText} from '#src/Components/Text/LinkPillText';

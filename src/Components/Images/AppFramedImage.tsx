@@ -12,7 +12,7 @@ import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {type ImageSize} from '#src/Libraries/ImageLayout';
+import type {ImageSize} from '#src/Libraries/ImageLayout';
 
 interface AppFramedImageProps {
   /** Undefined while the source is still being resolved; the frame shows its loading state. */

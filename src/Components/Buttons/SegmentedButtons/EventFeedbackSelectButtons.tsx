@@ -1,7 +1,7 @@
-import React, {Dispatch, SetStateAction} from 'react';
+import React, {type Dispatch, type SetStateAction} from 'react';
 import {SegmentedButtons} from 'react-native-paper';
 
-import {SegmentedButtonType} from '#src/Types';
+import type {SegmentedButtonType} from '#src/Types';
 
 export type EventFeedbackSelectTab = 'all' | 'yours';
 

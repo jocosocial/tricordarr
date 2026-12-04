@@ -1,8 +1,8 @@
-import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react';
+import React, {type PropsWithChildren, useCallback, useMemo, useState} from 'react';
 
 import {ShareBottomSheet} from '#src/Components/Sheets/ShareBottomSheet';
 import {ShareSheetContext} from '#src/Context/Contexts/ShareSheetContext';
-import {ShareContentType} from '#src/Libraries/Sharing';
+import type {ShareContentType} from '#src/Libraries/Sharing';
 
 /**
  * Owns a single share bottom sheet so it stays mounted when Paper menus unmount their children.

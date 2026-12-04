@@ -1,7 +1,7 @@
-import {UseQueryResult} from '@tanstack/react-query';
+import type {UseQueryResult} from '@tanstack/react-query';
 
 import {isHealthyResponse, useExplicitServerHealthQuery, useHealthQuery} from '#src/Queries/Client/ClientQueries';
-import {HealthResponse} from '#src/Structs/ControllerStructs';
+import type {HealthResponse} from '#src/Structs/ControllerStructs';
 
 /**
  * Derives the result of a healthcheck from its query. While a check is running (including a

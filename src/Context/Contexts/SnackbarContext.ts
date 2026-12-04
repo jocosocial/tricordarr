@@ -1,6 +1,6 @@
-import {createContext, Dispatch, SetStateAction, useContext} from 'react';
+import {createContext, type Dispatch, type SetStateAction, useContext} from 'react';
 
-import {SnackbarPayload} from '#src/Types';
+import type {SnackbarPayload} from '#src/Types';
 
 interface SnackbarContextType {
   snackbarPayload?: SnackbarPayload;

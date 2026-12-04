@@ -1,7 +1,7 @@
 import {CommonActions, createNavigationContainerRef, StackActions} from '@react-navigation/native';
 
 import {createLogger} from '#src/Libraries/Logger';
-import {RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
+import type {RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
 
 const logger = createLogger('NavigationRef.ts');
 

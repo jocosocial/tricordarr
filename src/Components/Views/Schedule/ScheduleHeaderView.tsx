@@ -1,5 +1,5 @@
 import {FlashList, type FlashListRef} from '@shopify/flash-list';
-import React, {Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef} from 'react';
+import React, {type Dispatch, type SetStateAction, useCallback, useEffect, useMemo, useRef} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {type SharedValue, useSharedValue} from 'react-native-reanimated';
 
@@ -8,7 +8,7 @@ import {ScheduleHeaderDayButton} from '#src/Components/Buttons/ScheduleHeaderDay
 import {ScrollShadowView, useScrollShadow} from '#src/Components/Views/Schedule/ScrollShadowView';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {CruiseDayData} from '#src/Types';
+import type {CruiseDayData} from '#src/Types';
 
 interface ScheduleHeaderViewProps {
   selectedCruiseDay: number;

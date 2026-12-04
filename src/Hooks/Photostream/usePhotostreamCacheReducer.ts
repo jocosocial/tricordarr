@@ -1,8 +1,8 @@
-import {InfiniteData, useQueryClient} from '@tanstack/react-query';
+import {type InfiniteData, useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
 
-import {filterItemsFromPages, findInPages, insertAtEdge, PageItemAccessor} from '#src/Libraries/CacheReduction';
-import {PhotostreamImageData, PhotostreamListData} from '#src/Structs/ControllerStructs';
+import {filterItemsFromPages, findInPages, insertAtEdge, type PageItemAccessor} from '#src/Libraries/CacheReduction';
+import type {PhotostreamImageData, PhotostreamListData} from '#src/Structs/ControllerStructs';
 
 /**
  * Key prefix shared by every `/photostream` list query (global, event-, user- and

@@ -5,7 +5,7 @@ import {List} from 'react-native-paper';
 import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {LogEntry, LogLevel} from '#src/Libraries/Logger/types';
+import {type LogEntry, LogLevel} from '#src/Libraries/Logger/types';
 
 interface LogEntryListItemProps {
   entry: LogEntry;

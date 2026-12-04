@@ -21,7 +21,7 @@ import {useAllocateDiscordRegCodeMutation} from '#src/Queries/Admin/DiscordRegCo
 import {useRegCodeStatsQuery} from '#src/Queries/Admin/RegCodeQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
-import {RegistrationCodeUserData} from '#src/Structs/AdminControllerStructs';
+import type {RegistrationCodeUserData} from '#src/Structs/AdminControllerStructs';
 
 export const AdminDiscordRegCodeScreen = () => {
   const {hasTwitarrTeam} = usePrivilege();

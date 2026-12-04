@@ -1,4 +1,4 @@
-import {type FlashListRef} from '@shopify/flash-list';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {View} from 'react-native';
 import {Divider, Searchbar} from 'react-native-paper';
@@ -10,7 +10,7 @@ import {NotificationLogListItem} from '#src/Components/Lists/Items/Settings/Noti
 import {NotificationLogActionsMenu} from '#src/Components/Menus/Settings/NotificationLogActionsMenu';
 import {
   NotificationLogFilterMenu,
-  NotificationLogTimeFilter,
+  type NotificationLogTimeFilter,
 } from '#src/Components/Menus/Settings/NotificationLogFilterMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -23,7 +23,7 @@ import {
   getNotificationLogEntries,
   subscribeToNotificationLog,
 } from '#src/Libraries/NotificationLog';
-import {NotificationLogEntry} from '#src/Libraries/NotificationLog/types';
+import type {NotificationLogEntry} from '#src/Libraries/NotificationLog/types';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {NotificationTypeData} from '#src/Structs/SocketStructs';
 

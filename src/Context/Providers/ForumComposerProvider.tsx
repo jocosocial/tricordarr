@@ -1,10 +1,10 @@
-import {FormikProps} from 'formik';
-import React, {PropsWithChildren, useMemo} from 'react';
-import {TextInputInstance} from 'react-native';
+import type {FormikProps} from 'formik';
+import React, {type PropsWithChildren, useMemo} from 'react';
+import type {TextInputInstance} from 'react-native';
 
-import {ForumComposerContext, ForumComposerContextType} from '#src/Context/Contexts/ForumComposerContext';
+import {ForumComposerContext, type ForumComposerContextType} from '#src/Context/Contexts/ForumComposerContext';
 import {appendMention} from '#src/Libraries/StringUtils';
-import {PostContentData} from '#src/Structs/ControllerStructs';
+import type {PostContentData} from '#src/Structs/ControllerStructs';
 
 interface ForumComposerProviderProps {
   /** Formik ref for the thread's ContentPostForm. */

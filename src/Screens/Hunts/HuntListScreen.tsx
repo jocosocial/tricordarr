@@ -1,5 +1,5 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {AxiosError} from 'axios';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {AxiosError} from 'axios';
 import React, {useCallback, useEffect} from 'react';
 import {Divider, Text} from 'react-native-paper';
 
@@ -16,12 +16,12 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useHuntsQuery} from '#src/Queries/Hunts/HuntQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {ErrorResponse} from '#src/Structs/ControllerStructs';
+import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<MainStackParamList, MainStackComponents.huntListScreen>;
 

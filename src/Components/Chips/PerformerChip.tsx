@@ -6,7 +6,7 @@ import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {AvatarImage} from '#src/Components/Images/AvatarImage';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {PerformerHeaderData} from '#src/Structs/ControllerStructs';
+import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 interface PerformerChipProps {
   performerHeader: PerformerHeaderData;

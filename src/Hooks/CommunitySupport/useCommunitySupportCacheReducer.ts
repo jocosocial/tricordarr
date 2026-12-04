@@ -1,4 +1,4 @@
-import {InfiniteData, useQueryClient} from '@tanstack/react-query';
+import {type InfiniteData, useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
 
 import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
@@ -8,14 +8,14 @@ import {
   applyCreatedReport,
   applyDiscussionStarted,
   applyUpdatedReport,
-  CommunitySupportReportListParams,
+  type CommunitySupportReportListParams,
 } from '#src/Libraries/CommunitySupport/CommunitySupportCacheReduction';
 import {
   COMMUNITY_SUPPORT_ACTION_LOG_KEY,
   COMMUNITY_SUPPORT_REPORTS_KEY,
   getCommunitySupportReportEndpoint,
 } from '#src/Queries/CommunitySupport/CommunitySupportCacheKeys';
-import {
+import type {
   CommunitySupportActionListData,
   CommunitySupportReportData,
   CommunitySupportReportListPageData,

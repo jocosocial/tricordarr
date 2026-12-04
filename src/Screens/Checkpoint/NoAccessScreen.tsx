@@ -1,4 +1,4 @@
-import {PropsWithChildren} from 'react';
+import type {PropsWithChildren} from 'react';
 
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {NoAccessView} from '#src/Components/Views/Static/NoAccessView';

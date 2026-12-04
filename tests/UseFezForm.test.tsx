@@ -1,10 +1,10 @@
 import React from 'react';
-import {act, create, ReactTestRenderer} from 'react-test-renderer';
+import {act, create, type ReactTestRenderer} from 'react-test-renderer';
 
 import {FezVisibility} from '#src/Enums/FezVisibility';
-import {useFezForm, UseFezFormReturn} from '#src/Hooks/Fez/useFezForm';
-import {UserHeader} from '#src/Structs/ControllerStructs';
-import {FezFormValues} from '#src/Types/FormValues';
+import {useFezForm, type UseFezFormReturn} from '#src/Hooks/Fez/useFezForm';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
+import type {FezFormValues} from '#src/Types/FormValues';
 
 // FezType imports CommonStackComponents, which pulls in @react-navigation/native (ESM), which this
 // project's Jest config doesn't transform.

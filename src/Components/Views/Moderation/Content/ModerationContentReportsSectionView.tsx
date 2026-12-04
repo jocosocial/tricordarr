@@ -6,7 +6,7 @@ import {ModerationReportListItem} from '#src/Components/Lists/Items/Moderation/M
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
-import {ReportModerationData} from '#src/Structs/ControllerStructs';
+import type {ReportModerationData} from '#src/Structs/ControllerStructs';
 
 interface ModerationContentReportsSectionViewProps {
   reports: ReportModerationData[];

@@ -6,7 +6,7 @@ import {
   getForumThreadReadState,
   getInitialScrollIndex,
 } from '#src/Libraries/ChatList/InitialScroll';
-import {FezData, ForumData} from '#src/Structs/ControllerStructs';
+import type {FezData, ForumData} from '#src/Structs/ControllerStructs';
 
 const fez = (postCount: number, readCount: number, start: number): FezData =>
   ({
@@ -106,7 +106,9 @@ describe('getForumThreadReadState', () => {
   });
 
   it('is undefined when the server does not report a read count', () => {
-    const page = {...forumPage(200, 826, 0), readCount: undefined};
+    // readCount is required in ForumData now, but a page persisted before it was (or sent by an older
+    // server) can still lack it.
+    const page = {...forumPage(200, 826, 0), readCount: undefined as unknown as number};
     const data = {pages: [page], pageParams: [{start: undefined, limit: 50}]};
     expect(getForumThreadReadState(data)).toBeUndefined();
     // With no read state the thread opens on its last post rather than at a NaN index.

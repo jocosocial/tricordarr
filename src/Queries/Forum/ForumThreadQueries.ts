@@ -1,11 +1,11 @@
 import {z} from 'zod';
 
 import {
-  TokenAuthPaginationQueryOptionsTypeV2,
+  type TokenAuthPaginationQueryOptionsTypeV2,
   useTokenAuthPaginationQuery,
   useTokenAuthQuery,
 } from '#src/Queries/TokenAuthQuery';
-import {ForumData, ForumDataSchema, PostData, PostDataSchema} from '#src/Structs/ControllerStructs';
+import {type ForumData, ForumDataSchema, type PostData, PostDataSchema} from '#src/Structs/ControllerStructs';
 
 /**
  * Loads a forum thread, optionally starting at a specific post.

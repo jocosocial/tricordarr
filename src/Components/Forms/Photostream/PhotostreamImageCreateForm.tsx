@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import {Text} from 'react-native-paper';
 import * as Yup from 'yup';
@@ -10,8 +10,8 @@ import {FormView} from '#src/Components/Forms/FormView';
 import {PhotostreamImageSelectionView} from '#src/Components/Views/Photostream/PhotostreamImageSelectionView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {formatSecondsToHumanReadable} from '#src/Libraries/DateTime';
-import {EventData} from '#src/Structs/ControllerStructs';
-import {PhotostreamCreateFormValues} from '#src/Types/FormValues';
+import type {EventData} from '#src/Structs/ControllerStructs';
+import type {PhotostreamCreateFormValues} from '#src/Types/FormValues';
 
 interface PhotostreamImageCreateFormProps {
   onSubmit: (values: PhotostreamCreateFormValues, helpers: FormikHelpers<PhotostreamCreateFormValues>) => void;

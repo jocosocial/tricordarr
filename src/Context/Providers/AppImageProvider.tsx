@@ -1,12 +1,16 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 import {Image, type ImageRequireSource} from 'react-native';
 import {lookup as lookupMimeType} from 'react-native-mime-types';
 
-import {type LightboxImage} from '#src/Components/Lightbox/types';
-import {AppImageContext, AppImageContextType, ToLightboxImageOptions} from '#src/Context/Contexts/AppImageContext';
+import type {LightboxImage} from '#src/Components/Lightbox/types';
+import {
+  AppImageContext,
+  type AppImageContextType,
+  type ToLightboxImageOptions,
+} from '#src/Context/Contexts/AppImageContext';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {joinUrl} from '#src/Libraries/UrlParser';
-import {APIImageSizePaths, AppImageMetaData, AppImageMode} from '#src/Types/AppImageMetaData';
+import {APIImageSizePaths, type AppImageMetaData, AppImageMode} from '#src/Types/AppImageMetaData';
 
 const fromFileName = (fileName: string, serverUrl?: string): AppImageMetaData => {
   const resolvedServerUrl = serverUrl ?? AppConstants.serverUrl;

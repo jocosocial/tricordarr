@@ -11,7 +11,7 @@ import {
   joinUrl,
   shouldRouteIncomingLink,
 } from '#src/Libraries/UrlParser';
-import {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
+import type {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
 
 describe('appUrl', () => {
   it('joins a path onto the tricordarr scheme without a third slash', () => {

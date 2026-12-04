@@ -1,7 +1,7 @@
 import FastImage, {type ImageStyle as FastImageStyle} from '@d11/react-native-fast-image';
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {LayoutChangeEvent, ScrollViewInstance, StyleSheet, View, ViewInstance} from 'react-native';
+import {type LayoutChangeEvent, type ScrollViewInstance, StyleSheet, View, type ViewInstance} from 'react-native';
 import {ActivityIndicator} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
@@ -23,11 +23,11 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {AppIcons} from '#src/Enums/Icons';
 import {useCachedImageSource} from '#src/Hooks/Image/useCachedImageSource';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
-import {MapTarget, resolveTarget, ShipSearchResult} from '#src/Libraries/ShipIndex';
+import {type MapTarget, resolveTarget, type ShipSearchResult} from '#src/Libraries/ShipIndex';
 import {joinUrl} from '#src/Libraries/UrlParser';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useShipIndexQuery} from '#src/Queries/Ship/ShipQueries';
-import {ShipDeck} from '#src/Structs/ShipStructs';
+import type {ShipDeck} from '#src/Structs/ShipStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.mapScreen>;
 

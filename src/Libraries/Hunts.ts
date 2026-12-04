@@ -1,4 +1,4 @@
-import {HuntPuzzleCallInResultData, HuntPuzzleDetailData} from '#src/Structs/ControllerStructs';
+import type {HuntPuzzleCallInResultData, HuntPuzzleDetailData} from '#src/Structs/ControllerStructs';
 
 /**
  * True when the current user has a correct call-in on this puzzle.

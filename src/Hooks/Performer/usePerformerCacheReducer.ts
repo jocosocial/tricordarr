@@ -1,4 +1,4 @@
-import {InfiniteData, useQueryClient} from '@tanstack/react-query';
+import {type InfiniteData, useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
@@ -6,10 +6,15 @@ import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {
   filterItemsFromPages,
   findInPages,
-  PageItemAccessor,
+  type PageItemAccessor,
   sortedInsertIntoPages,
 } from '#src/Libraries/CacheReduction';
-import {EventData, PerformerData, PerformerHeaderData, PerformerResponseData} from '#src/Structs/ControllerStructs';
+import type {
+  EventData,
+  PerformerData,
+  PerformerHeaderData,
+  PerformerResponseData,
+} from '#src/Structs/ControllerStructs';
 
 /** Accessor for PerformerResponseData pages (performers is required). */
 const performerListAccessor: PageItemAccessor<PerformerResponseData, PerformerHeaderData> = {

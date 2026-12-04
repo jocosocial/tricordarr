@@ -8,7 +8,7 @@ import {
   withAccessLevelMembership,
   withRole,
 } from '#src/Libraries/Users/UserAccessCacheReduction';
-import {CurrentUserData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {CurrentUserData, UserHeader} from '#src/Structs/ControllerStructs';
 
 const header = (username: string): UserHeader => ({userID: `id-${username}`, username});
 

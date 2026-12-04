@@ -1,6 +1,6 @@
 import React from 'react';
 import {ActivityIndicator, IconButton} from 'react-native-paper';
-import {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
+import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';

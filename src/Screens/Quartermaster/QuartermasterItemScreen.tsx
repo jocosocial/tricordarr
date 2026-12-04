@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import {formatDistanceToNow} from 'date-fns';
 import React, {useCallback, useEffect, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
@@ -30,7 +30,7 @@ import {
   isRestrictedQuartermasterItem,
 } from '#src/Libraries/Quartermaster/QuartermasterAccess';
 import {guessDeckNumber} from '#src/Libraries/Ship';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useQuartermasterItemQuery} from '#src/Queries/Quartermaster/QuartermasterQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';

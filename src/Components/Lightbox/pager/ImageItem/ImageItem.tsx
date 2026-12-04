@@ -2,14 +2,10 @@
 
 import {memo} from 'react';
 import {View} from 'react-native';
-import {Gesture} from 'react-native-gesture-handler';
-import {type SharedValue} from 'react-native-reanimated';
+import type {Gesture} from 'react-native-gesture-handler';
+import type {SharedValue} from 'react-native-reanimated';
 
-import {
-  type Dimensions as ImageDimensions,
-  type ImageSource,
-  type LightboxTransforms,
-} from '#src/Components/Lightbox/types';
+import type {Dimensions as ImageDimensions, ImageSource, LightboxTransforms} from '#src/Components/Lightbox/types';
 
 type Props = {
   imageSrc: ImageSource;

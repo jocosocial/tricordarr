@@ -1,9 +1,9 @@
 import React, {useContext} from 'react';
-import {act, create, ReactTestRenderer} from 'react-test-renderer';
+import {act, create, type ReactTestRenderer} from 'react-test-renderer';
 
 import {LfgFilterContext} from '#src/Context/Contexts/LfgFilterContext';
 import {LfgFilterProvider} from '#src/Context/Providers/LfgFilterProvider';
-import {LfgListSource} from '#src/Types';
+import type {LfgListSource} from '#src/Types';
 
 let mockPreRegistrationMode = false;
 

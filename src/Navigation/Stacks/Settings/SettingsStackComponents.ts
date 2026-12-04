@@ -1,8 +1,8 @@
 import {useNavigation} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
+import type {StackNavigationProp} from '@react-navigation/stack';
 
-import {CheckpointPreview} from '#src/Enums/CheckpointPreview';
-import {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CheckpointPreview} from '#src/Enums/CheckpointPreview';
+import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 export type SettingsStackParamList = CommonStackParamList & {
   SettingsScreen: undefined;

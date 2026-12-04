@@ -18,7 +18,7 @@ import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {EventData} from '#src/Structs/ControllerStructs';
+import type {EventData} from '#src/Structs/ControllerStructs';
 
 interface EventCardActionsMenuItemsProps {
   eventData: EventData;

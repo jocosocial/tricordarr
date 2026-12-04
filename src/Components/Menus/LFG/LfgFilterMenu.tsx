@@ -6,13 +6,13 @@ import {FilterMenuAnchor} from '#src/Components/Menus/FilterMenuAnchor';
 import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
 import {useLfgFilter} from '#src/Context/Contexts/LfgFilterContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
-import {FezType} from '#src/Enums/FezType';
+import type {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {getBadgeDisplayValue} from '#src/Libraries/StringUtils';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
-import {LfgListSource} from '#src/Types';
+import type {LfgListSource} from '#src/Types';
 
 interface LfgFilterMenuProps {
   showTypes?: boolean;

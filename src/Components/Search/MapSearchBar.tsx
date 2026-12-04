@@ -1,13 +1,20 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {NativeScrollEvent, NativeSyntheticEvent, ScrollView, ScrollViewInstance, StyleSheet, View} from 'react-native';
+import {
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import {ListItem} from '#src/Components/Lists/ListItem';
 import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
 import {MenuScrollIndicator} from '#src/Components/Views/MenuScrollIndicator';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {searchLabels, ShipSearchResult} from '#src/Libraries/ShipIndex';
-import {ShipIndex} from '#src/Structs/ShipStructs';
+import {searchLabels, type ShipSearchResult} from '#src/Libraries/ShipIndex';
+import type {ShipIndex} from '#src/Structs/ShipStructs';
 
 interface MapSearchBarProps {
   visible: boolean;

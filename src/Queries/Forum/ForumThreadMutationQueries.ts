@@ -1,6 +1,6 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {ForumCreateData, ForumData, ForumDataSchema} from '#src/Structs/ControllerStructs';
+import {type ForumCreateData, type ForumData, ForumDataSchema} from '#src/Structs/ControllerStructs';
 
 interface ForumCreateMutationProps {
   categoryId: string;

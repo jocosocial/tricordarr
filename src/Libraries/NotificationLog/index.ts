@@ -6,12 +6,12 @@ import {
   applyRetentionAndDedup,
   parseJsonl,
   serializeEntry,
-  StoredNotificationLogEntry,
+  type StoredNotificationLogEntry,
   trimToMaxEntries,
 } from '#src/Libraries/NotificationLog/parsing';
-import {NotificationLogEntry, NotificationLogSource} from '#src/Libraries/NotificationLog/types';
+import type {NotificationLogEntry, NotificationLogSource} from '#src/Libraries/NotificationLog/types';
 import {isIOS} from '#src/Libraries/Platform/Detection';
-import {SocketNotificationData} from '#src/Structs/SocketStructs';
+import type {SocketNotificationData} from '#src/Structs/SocketStructs';
 
 import NativeTricordarrModule from '#specs/NativeTricordarrModule';
 

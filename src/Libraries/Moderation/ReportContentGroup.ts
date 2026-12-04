@@ -1,5 +1,5 @@
-import {ReportType} from '#src/Enums/ReportType';
-import {ReportModerationData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {ReportType} from '#src/Enums/ReportType';
+import type {ReportModerationData, UserHeader} from '#src/Structs/ControllerStructs';
 
 /**
  * A set of reports that all refer to the same piece of content.

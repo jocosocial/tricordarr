@@ -1,6 +1,6 @@
 import React from 'react';
 import {IconButton} from 'react-native-paper';
-import {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
+import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {AppIcons} from '#src/Enums/Icons';
 

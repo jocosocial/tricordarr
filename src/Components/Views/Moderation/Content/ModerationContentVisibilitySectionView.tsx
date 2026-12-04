@@ -1,4 +1,4 @@
-import React, {PropsWithChildren, useMemo} from 'react';
+import React, {type PropsWithChildren, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
@@ -10,7 +10,7 @@ import {ModeratorStateView} from '#src/Components/Views/Moderation/ModeratorStat
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {ModeratedContentData} from '#src/Libraries/Moderation/ModerationStateContext';
+import type {ModeratedContentData} from '#src/Libraries/Moderation/ModerationStateContext';
 
 interface ModerationContentVisibilitySectionViewProps extends PropsWithChildren {
   data?: ModeratedContentData;

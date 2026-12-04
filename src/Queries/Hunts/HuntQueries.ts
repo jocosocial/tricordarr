@@ -1,14 +1,14 @@
-import {UseQueryOptions} from '@tanstack/react-query';
-import {AxiosError} from 'axios';
+import type {UseQueryOptions} from '@tanstack/react-query';
+import type {AxiosError} from 'axios';
 
 import {useOpenQuery} from '#src/Queries/OpenQuery';
 import {
-  ErrorResponse,
-  HuntData,
+  type ErrorResponse,
+  type HuntData,
   HuntDataSchema,
-  HuntListData,
+  type HuntListData,
   HuntListDataSchema,
-  HuntPuzzleDetailData,
+  type HuntPuzzleDetailData,
   HuntPuzzleDetailDataSchema,
 } from '#src/Structs/ControllerStructs';
 

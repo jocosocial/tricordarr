@@ -1,4 +1,4 @@
-import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react';
+import React, {type PropsWithChildren, useCallback, useMemo, useState} from 'react';
 
 import {ElevationContext} from '#src/Context/Contexts/ElevationContext';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';

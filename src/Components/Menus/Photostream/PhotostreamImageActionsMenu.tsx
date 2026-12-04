@@ -1,4 +1,4 @@
-import React, {ReactNode} from 'react';
+import React, {type ReactNode} from 'react';
 import {Menu} from 'react-native-paper';
 
 import {ModerateMenuItem} from '#src/Components/Menus/Items/ModerateMenuItem';
@@ -9,7 +9,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {PhotostreamImageData} from '#src/Structs/ControllerStructs';
+import type {PhotostreamImageData} from '#src/Structs/ControllerStructs';
 
 interface PhotostreamImageActionsMenuProps {
   visible: boolean;

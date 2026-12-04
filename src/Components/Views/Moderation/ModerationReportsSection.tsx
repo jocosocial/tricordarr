@@ -7,7 +7,7 @@ import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useModeration} from '#src/Context/Contexts/ModerationContext';
-import {ReportModerationData} from '#src/Structs/ControllerStructs';
+import type {ReportModerationData} from '#src/Structs/ControllerStructs';
 
 interface ModerationReportsSectionProps {
   reports: ReportModerationData[];

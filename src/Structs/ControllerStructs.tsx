@@ -1,15 +1,15 @@
 import {z} from 'zod';
 
 import {
-  CommunitySupportActionData,
+  type CommunitySupportActionData,
   CommunitySupportActionDataSchema,
-  CommunitySupportReportListData,
+  type CommunitySupportReportListData,
   CommunitySupportReportListDataSchema,
 } from '#src/Structs/CommunitySupportStructs.generated';
 import {
-  Paginated,
+  type Paginated,
   PaginatedSchema,
-  ShutternautScheduleReportData,
+  type ShutternautScheduleReportData,
   ShutternautScheduleReportDataSchema,
 } from '#src/Structs/ControllerStructs.generated';
 

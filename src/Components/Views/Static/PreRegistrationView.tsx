@@ -12,7 +12,7 @@ import {useAppImage} from '#src/Context/Contexts/AppImageContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {
   CommonStackComponents,
-  HelpScreenComponents,
+  type HelpScreenComponents,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 

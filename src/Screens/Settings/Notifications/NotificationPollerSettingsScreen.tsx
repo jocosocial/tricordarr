@@ -1,11 +1,11 @@
-import {FormikHelpers} from 'formik';
+import type {FormikHelpers} from 'formik';
 import React from 'react';
 
 import {NotificationPollingSettingsForm} from '#src/Components/Forms/Settings/NotificationPollingSettingsForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {NotificationPollingSettingsFormValues} from '#src/Types/FormValues';
+import type {NotificationPollingSettingsFormValues} from '#src/Types/FormValues';
 
 export const NotificationPollerSettingsScreen = () => {
   const {appConfig, updateAppConfig} = useConfig();

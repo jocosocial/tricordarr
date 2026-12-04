@@ -1,5 +1,5 @@
-import {RouteProp, useRoute} from '@react-navigation/native';
-import {FormikHelpers} from 'formik';
+import {type RouteProp, useRoute} from '@react-navigation/native';
+import type {FormikHelpers} from 'formik';
 import React, {useCallback, useState} from 'react';
 import {Text} from 'react-native-paper';
 
@@ -13,10 +13,14 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {OobeStackComponents, OobeStackParamList, useOobeStack} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {
+  OobeStackComponents,
+  type OobeStackParamList,
+  useOobeStack,
+} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {useLoginMutation} from '#src/Queries/Auth/LoginMutations';
 import {useUserCreateMutation} from '#src/Queries/User/UserMutations';
-import {LoginFormValues, UserCreateFormValues} from '#src/Types/FormValues';
+import type {LoginFormValues, UserCreateFormValues} from '#src/Types/FormValues';
 
 /**
  * Create an account on a server (the route's, else the active session's) and log in to it. The

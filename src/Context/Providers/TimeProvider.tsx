@@ -1,5 +1,5 @@
 import moment from 'moment-timezone';
-import React, {PropsWithChildren, useCallback} from 'react';
+import React, {type PropsWithChildren, useCallback} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {TimeContext} from '#src/Context/Contexts/TimeContext';

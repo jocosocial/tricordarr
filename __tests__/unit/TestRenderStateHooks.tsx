@@ -1,5 +1,5 @@
 import React from 'react';
-import {act, create, ReactTestRenderer} from 'react-test-renderer';
+import {act, create, type ReactTestRenderer} from 'react-test-renderer';
 
 import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
 import {useLatestRef} from '#src/Hooks/Util/useLatestRef';

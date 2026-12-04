@@ -1,10 +1,10 @@
 import {useCallback} from 'react';
 
-import {SwitchOptions, SwitchResult, useSession} from '#src/Context/Contexts/SessionContext';
+import {type SwitchOptions, type SwitchResult, useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {accountName} from '#src/Libraries/Account';
 import {navigateToLogin} from '#src/Libraries/Navigation';
-import {Account} from '#src/Structs/SessionStructs';
+import type {Account} from '#src/Structs/SessionStructs';
 
 /**
  * Switch to an account from UI. A signed-out or revoked account opens the login form pre-filled

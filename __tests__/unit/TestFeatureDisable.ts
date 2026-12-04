@@ -5,7 +5,7 @@ import {
   settingsUpdateFromFeatureDeltas,
   toggleFeaturePair,
 } from '#src/Libraries/Admin/FeatureDisable';
-import {SettingsAdminData, SettingsAppFeaturePair} from '#src/Structs/AdminControllerStructs';
+import type {SettingsAdminData, SettingsAppFeaturePair} from '#src/Structs/AdminControllerStructs';
 
 describe('settingsUpdateFromFeatureDeltas', () => {
   it('always includes the current minUserAccessLevel so Swiftarr does not reset it to banned', () => {

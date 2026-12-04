@@ -1,10 +1,10 @@
 import {BUTTON_SCROLL_MAX_RETRIES, END_PIN_MS} from '#src/Libraries/ChatList/Constants';
 import {
-  ArbiterEvent,
+  type ArbiterEvent,
   initialScrollArbiterState,
   reduceScrollArbiter,
-  ScrollArbiterState,
-  ScrollCommand,
+  type ScrollArbiterState,
+  type ScrollCommand,
 } from '#src/Libraries/ChatList/ScrollArbiter';
 
 /** Folds events through the reducer, collecting every command issued along the way. */

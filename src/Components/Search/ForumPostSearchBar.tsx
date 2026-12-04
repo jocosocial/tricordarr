@@ -1,4 +1,4 @@
-import {FlashListRef} from '@shopify/flash-list';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Keyboard, View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
@@ -13,7 +13,7 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useSafePagination} from '#src/Hooks/List/useSafePagination';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumPostSearchQuery} from '#src/Queries/Forum/ForumPostSearchQueries';
-import {CategoryData, ForumData, ForumListData, PostData} from '#src/Structs/ControllerStructs';
+import type {CategoryData, ForumData, ForumListData, PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostSearchBarProps {
   category?: CategoryData;

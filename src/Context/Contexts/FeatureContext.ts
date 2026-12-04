@@ -1,6 +1,6 @@
-import {createContext, Dispatch, SetStateAction, useContext} from 'react';
+import {createContext, type Dispatch, type SetStateAction, useContext} from 'react';
 
-import {SwiftarrClientApp, SwiftarrFeature} from '#src/Enums/AppFeatures';
+import type {SwiftarrClientApp, SwiftarrFeature} from '#src/Enums/AppFeatures';
 
 export interface FeatureContextType {
   disabledFeatures: SwiftarrFeature[];

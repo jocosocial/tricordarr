@@ -1,5 +1,5 @@
 import {useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
-import {PostSearchData, PostSearchDataSchema} from '#src/Structs/ControllerStructs';
+import {type PostSearchData, PostSearchDataSchema} from '#src/Structs/ControllerStructs';
 
 export interface ForumPostSearchQueryParams {
   search?: string;

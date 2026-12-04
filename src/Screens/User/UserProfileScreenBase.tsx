@@ -27,7 +27,7 @@ import {useUserBlocksQuery} from '#src/Queries/Users/UserBlockQueries';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
 import {useUserMutesQuery} from '#src/Queries/Users/UserMuteQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
-import {ProfilePublicData} from '#src/Structs/ControllerStructs';
+import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface Props {
   data?: ProfilePublicData;

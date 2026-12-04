@@ -4,7 +4,7 @@ import {Menu} from 'react-native-paper';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {PostData} from '#src/Structs/ControllerStructs';
+import type {PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostActionsShowThreadItemProps {
   forumPost: PostData;

@@ -5,7 +5,7 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {HuntActionsMenu} from '#src/Components/Menus/Hunts/HuntActionsMenu';
 import {AppIcons} from '#src/Enums/Icons';
-import {ShareContentType} from '#src/Libraries/Sharing';
+import type {ShareContentType} from '#src/Libraries/Sharing';
 
 interface HuntHeaderButtonsProps {
   onHelp: () => void;

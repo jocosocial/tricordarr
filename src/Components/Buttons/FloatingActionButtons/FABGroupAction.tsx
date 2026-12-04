@@ -1,9 +1,9 @@
-import {GestureResponderEvent} from 'react-native';
-import {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
+import type {GestureResponderEvent} from 'react-native';
+import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {FabGroupActionType} from '#src/Types';
+import type {FabGroupActionType} from '#src/Types';
 
 interface Props {
   icon: IconSource;

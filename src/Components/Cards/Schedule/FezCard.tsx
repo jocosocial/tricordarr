@@ -20,8 +20,8 @@ import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {isUserInFez} from '#src/Libraries/FezMembership';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {FezData} from '#src/Structs/ControllerStructs';
-import {ScheduleCardMarkerType} from '#src/Types';
+import type {FezData} from '#src/Structs/ControllerStructs';
+import type {ScheduleCardMarkerType} from '#src/Types';
 
 interface FezCardProps {
   fez: FezData;

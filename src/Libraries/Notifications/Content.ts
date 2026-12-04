@@ -1,4 +1,4 @@
-import {PushNotificationConfig} from '#src/Libraries/AppConfig';
+import type {PushNotificationConfig} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
 import {getCurrentPushAccountID} from '#src/Libraries/Notifications/Push/PushAccounts';
 import {NotificationTypeData} from '#src/Structs/SocketStructs';

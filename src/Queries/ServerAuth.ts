@@ -5,17 +5,17 @@ import {getApiClientHeaders} from '#src/Libraries/Network/ClientHeaders';
 import {withValidatedData} from '#src/Libraries/Network/Validation';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import {
-  CreatedUserData,
+  type CreatedUserData,
   CreatedUserDataSchema,
-  CurrentUserData,
+  type CurrentUserData,
   CurrentUserDataSchema,
-  TokenStringData,
+  type TokenStringData,
   TokenStringDataSchema,
-  UserCreateData,
-  UserHeader,
+  type UserCreateData,
+  type UserHeader,
   UserHeaderSchema,
-  UserRecoveryData,
-  UserUsernameLookupData,
+  type UserRecoveryData,
+  type UserUsernameLookupData,
 } from '#src/Structs/ControllerStructs';
 
 /**

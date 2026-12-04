@@ -1,6 +1,6 @@
-import {TokenAuthPaginationQueryOptionsTypeV2, useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
+import {type TokenAuthPaginationQueryOptionsTypeV2, useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
 import {
-  ShutternautScheduleReportResponseData,
+  type ShutternautScheduleReportResponseData,
   ShutternautScheduleReportResponseDataSchema,
 } from '#src/Structs/ControllerStructs';
 

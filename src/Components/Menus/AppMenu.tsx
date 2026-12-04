@@ -1,16 +1,16 @@
 import React, {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Dimensions,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   ScrollView,
-  ScrollViewInstance,
-  ScrollViewProps,
+  type ScrollViewInstance,
+  type ScrollViewProps,
   StyleSheet,
   View,
-  ViewInstance,
+  type ViewInstance,
 } from 'react-native';
-import {Menu, MenuProps} from 'react-native-paper';
+import {Menu, type MenuProps} from 'react-native-paper';
 
 import {MenuContextBridge, useMenuContextBridge} from '#src/Components/Menus/MenuContextBridge';
 import {MenuScrollIndicator} from '#src/Components/Views/MenuScrollIndicator';

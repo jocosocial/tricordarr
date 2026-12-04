@@ -1,5 +1,5 @@
 import {applyRetentionAndDedup, parseJsonl, trimToMaxEntries} from '#src/Libraries/NotificationLog/parsing';
-import {NotificationLogEntry} from '#src/Libraries/NotificationLog/types';
+import type {NotificationLogEntry} from '#src/Libraries/NotificationLog/types';
 
 const makeLine = (
   overrides: Partial<Record<'timestamp' | 'type' | 'contentID' | 'info' | 'source' | 'raw', string>> = {},

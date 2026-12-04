@@ -1,5 +1,5 @@
 import React, {useCallback, useMemo} from 'react';
-import {RefreshControlProps, View} from 'react-native';
+import {type RefreshControlProps, View} from 'react-native';
 
 import {ChatList, type TChatListRefObject} from '#src/Components/Lists/ChatList';
 import {LabelDivider} from '#src/Components/Lists/Dividers/LabelDivider';
@@ -12,7 +12,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import type {ForumReadState} from '#src/Libraries/ChatList/InitialScroll';
-import {ForumData, PostData} from '#src/Structs/ControllerStructs';
+import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumConversationListV2Props {
   postList: PostData[];

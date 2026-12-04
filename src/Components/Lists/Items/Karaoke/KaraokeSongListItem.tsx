@@ -6,7 +6,7 @@ import {List} from 'react-native-paper';
 import {KaraokeListItemSwipeable} from '#src/Components/Swipeables/KaraokeListItemSwipeable';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {KaraokePerformedSongsData, KaraokeSongData} from '#src/Structs/ControllerStructs';
+import type {KaraokePerformedSongsData, KaraokeSongData} from '#src/Structs/ControllerStructs';
 
 /** Display item: performance row (latest list) or full song (search/favorites). */
 export type KaraokeSongListItemData = KaraokePerformedSongsData | KaraokeSongData;

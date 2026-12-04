@@ -3,9 +3,9 @@ import {z} from 'zod';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {
-  QuartermasterContentData,
-  QuartermasterCreateData,
-  QuartermasterData,
+  type QuartermasterContentData,
+  type QuartermasterCreateData,
+  type QuartermasterData,
   QuartermasterDataSchema,
 } from '#src/Structs/ControllerStructs';
 

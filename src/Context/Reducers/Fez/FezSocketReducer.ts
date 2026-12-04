@@ -1,5 +1,5 @@
 import {useReducer} from 'react';
-import ReconnectingWebSocket from 'reconnecting-websocket';
+import type ReconnectingWebSocket from 'reconnecting-websocket';
 
 import {createLogger} from '#src/Libraries/Logger';
 

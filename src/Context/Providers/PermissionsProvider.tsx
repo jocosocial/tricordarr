@@ -1,10 +1,10 @@
-import React, {PropsWithChildren, useCallback, useEffect, useState} from 'react';
-import {Permission, PermissionsAndroid, Platform} from 'react-native';
+import React, {type PropsWithChildren, useCallback, useEffect, useState} from 'react';
+import {type Permission, PermissionsAndroid, Platform} from 'react-native';
 import {
   checkNotifications,
   check as checkPermission,
   PERMISSIONS,
-  PermissionStatus,
+  type PermissionStatus,
   request as requestPermission,
   RESULTS,
 } from 'react-native-permissions';

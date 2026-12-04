@@ -1,6 +1,6 @@
-import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useQueryClient} from '@tanstack/react-query';
-import {FormikHelpers} from 'formik';
+import type {FormikHelpers} from 'formik';
 import React from 'react';
 import {Text} from 'react-native-paper';
 
@@ -15,13 +15,13 @@ import {
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {
   CommonStackComponents,
-  CommonStackParamList,
+  type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserUsernameMutation} from '#src/Queries/User/UserMutations';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import {ChangeUsernameScreenBase} from '#src/Screens/Settings/Account/ChangeUsernameScreenBase';
-import {ChangeUsernameFormValues} from '#src/Types/FormValues';
+import type {ChangeUsernameFormValues} from '#src/Types/FormValues';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateChangeUsernameScreen>;
 

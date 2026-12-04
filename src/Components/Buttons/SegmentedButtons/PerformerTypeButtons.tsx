@@ -2,8 +2,8 @@ import React from 'react';
 import {SegmentedButtons} from 'react-native-paper';
 
 import {AppIcons} from '#src/Enums/Icons';
-import {PerformerType} from '#src/Queries/Performer/PerformerQueries';
-import {SegmentedButtonType} from '#src/Types';
+import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
+import type {SegmentedButtonType} from '#src/Types';
 
 interface PerformerTypeButtonsProps {
   performerType: PerformerType;

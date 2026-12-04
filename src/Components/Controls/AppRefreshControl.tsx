@@ -1,5 +1,5 @@
 import React, {forwardRef} from 'react';
-import {RefreshControl, RefreshControlProps} from 'react-native';
+import {RefreshControl, type RefreshControlProps} from 'react-native';
 
 import {isIOS} from '#src/Libraries/Platform/Detection';
 

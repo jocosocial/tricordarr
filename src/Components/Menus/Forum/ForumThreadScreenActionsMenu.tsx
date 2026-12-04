@@ -25,7 +25,7 @@ import {getShareLink, ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumRelationMutation} from '#src/Queries/Forum/ForumThreadRelationMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
-import {ForumData} from '#src/Structs/ControllerStructs';
+import type {ForumData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadActionsMenuProps {
   forumData: ForumData;

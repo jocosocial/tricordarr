@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import {BaseFAB} from '#src/Components/Buttons/FloatingActionButtons/BaseFAB';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {CategoryData} from '#src/Structs/ControllerStructs';
+import type {CategoryData} from '#src/Structs/ControllerStructs';
 
 interface ForumFABProps {
   category: CategoryData;

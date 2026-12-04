@@ -3,11 +3,11 @@ import React, {useCallback, useState} from 'react';
 
 import ImageView from '#src/Components/Lightbox/pager/ImagePager';
 import {useLightbox, useLightboxControls} from '#src/Components/Lightbox/state';
-import {type LightboxImage} from '#src/Components/Lightbox/types';
+import type {LightboxImage} from '#src/Components/Lightbox/types';
 import {useSaveImage} from '#src/Hooks/Image/useSaveImage';
 import {useShareImage} from '#src/Hooks/Image/useShareImage';
 import {createLogger} from '#src/Libraries/Logger';
-import {StringOrError} from '#src/Types';
+import type {StringOrError} from '#src/Types';
 
 const logger = createLogger('Lightbox.tsx');
 

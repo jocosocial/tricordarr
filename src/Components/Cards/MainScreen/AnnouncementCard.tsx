@@ -9,7 +9,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {getTimeZoneLabel} from '#src/Libraries/DateTime';
-import {AnnouncementData} from '#src/Structs/ControllerStructs';
+import type {AnnouncementData} from '#src/Structs/ControllerStructs';
 
 interface AnnouncementCardProps {
   announcement: AnnouncementData;

@@ -2,16 +2,16 @@ import {z} from 'zod';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useOpenPaginationQuery, useOpenQuery} from '#src/Queries/OpenQuery';
-import {PaginationQueryParams} from '#src/Queries/Pagination';
-import {type TokenAuthPaginationQueryOptionsTypeV2} from '#src/Queries/TokenAuthQuery';
+import type {PaginationQueryParams} from '#src/Queries/Pagination';
+import type {TokenAuthPaginationQueryOptionsTypeV2} from '#src/Queries/TokenAuthQuery';
 import {
-  KaraokePerformedSongsResult,
+  type KaraokePerformedSongsResult,
   KaraokePerformedSongsResultSchema,
-  KaraokeSongData,
+  type KaraokeSongData,
   KaraokeSongDataSchema,
-  KaraokeSongResponseData,
+  type KaraokeSongResponseData,
   KaraokeSongResponseDataSchema,
-  Paginator,
+  type Paginator,
   PaginatorSchema,
 } from '#src/Structs/ControllerStructs';
 

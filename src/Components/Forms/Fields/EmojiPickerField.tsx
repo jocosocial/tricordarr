@@ -6,7 +6,7 @@ import {IconButton} from 'react-native-paper';
 import {Emoji} from '#src/Components/Icons/Emoji';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CustomEmoji} from '#src/Enums/Emoji';
-import {PostContentData} from '#src/Structs/ControllerStructs';
+import type {PostContentData} from '#src/Structs/ControllerStructs';
 
 export const EmojiPickerField = () => {
   const {commonStyles} = useStyles();

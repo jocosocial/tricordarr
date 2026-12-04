@@ -23,11 +23,7 @@ import {
   readTransform,
   type TransformMatrix,
 } from '#src/Components/Lightbox/pager/transforms';
-import {
-  type Dimensions as ImageDimensions,
-  type ImageSource,
-  type LightboxTransforms,
-} from '#src/Components/Lightbox/types';
+import type {Dimensions as ImageDimensions, ImageSource, LightboxTransforms} from '#src/Components/Lightbox/types';
 
 const MIN_SCREEN_ZOOM = 2;
 const MAX_ORIGINAL_IMAGE_ZOOM = 2;

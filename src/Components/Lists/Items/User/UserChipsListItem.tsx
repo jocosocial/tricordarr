@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet, TextStyle, View, ViewStyle} from 'react-native';
+import {StyleSheet, type TextStyle, View, type ViewStyle} from 'react-native';
 import {List} from 'react-native-paper';
 
 import {UserChip} from '#src/Components/Chips/UserChip';
@@ -7,7 +7,7 @@ import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface UserChipsListItemProps {
   users?: UserHeader[];

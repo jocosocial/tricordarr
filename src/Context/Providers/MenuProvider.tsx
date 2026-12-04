@@ -1,4 +1,4 @@
-import React, {PropsWithChildren, useCallback, useRef} from 'react';
+import React, {type PropsWithChildren, useCallback, useRef} from 'react';
 
 import {MenuContext} from '#src/Context/Contexts/MenuContext';
 import {createLogger} from '#src/Libraries/Logger';

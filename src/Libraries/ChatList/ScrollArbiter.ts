@@ -33,13 +33,13 @@
 import {END_PIN_MS} from '#src/Libraries/ChatList/Constants';
 import {hasOutgrownViewport, shouldRepinOnContentGrowth, shouldRepinOnResize} from '#src/Libraries/ChatList/Pinning';
 import {
-  ButtonScrollEdge,
-  ButtonScrollTarget,
+  type ButtonScrollEdge,
+  type ButtonScrollTarget,
   createButtonScrollTarget,
   getButtonRetryAction,
   getDistanceFromBottom,
   hasReachedButtonEdge,
-  ScrollMetrics,
+  type ScrollMetrics,
 } from '#src/Libraries/ChatList/ScrollButtons';
 
 export type ArbiterPhase = 'positioning' | 'settled';

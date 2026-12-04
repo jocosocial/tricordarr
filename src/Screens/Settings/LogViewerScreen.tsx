@@ -1,4 +1,4 @@
-import {type FlashListRef} from '@shopify/flash-list';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {View} from 'react-native';
 import {Divider, Searchbar} from 'react-native-paper';
@@ -10,8 +10,8 @@ import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {LogEntryListItem} from '#src/Components/Lists/Items/Settings/LogEntryListItem';
 import {
   LogViewerFilterMenu,
-  LogViewerLevelFilter,
-  LogViewerTimeFilter,
+  type LogViewerLevelFilter,
+  type LogViewerTimeFilter,
 } from '#src/Components/Menus/Settings/LogViewerFilterMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -20,7 +20,7 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {createLogger, getLogEntries} from '#src/Libraries/Logger';
-import {LogEntry} from '#src/Libraries/Logger/types';
+import type {LogEntry} from '#src/Libraries/Logger/types';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 

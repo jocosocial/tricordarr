@@ -1,12 +1,19 @@
-import {FlashList, type FlashListRef, ListRenderItem} from '@shopify/flash-list';
+import {FlashList, type FlashListRef, type ListRenderItem} from '@shopify/flash-list';
 import React, {forwardRef, useCallback, useRef, useState} from 'react';
-import {NativeScrollEvent, NativeSyntheticEvent, RefreshControlProps, StyleProp, View, ViewStyle} from 'react-native';
+import {
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type RefreshControlProps,
+  type StyleProp,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 import {FloatingScrollButtonsView} from '#src/Components/Buttons/FloatingScrollButtonsView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {MaintainVisibleContentPosition} from '#src/Types/Lists';
+import type {MaintainVisibleContentPosition} from '#src/Types/Lists';
 
 interface AppFlashListProps<TItem> {
   handleLoadNext?: () => void;

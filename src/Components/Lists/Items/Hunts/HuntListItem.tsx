@@ -3,7 +3,7 @@ import React, {memo, useCallback} from 'react';
 import {ListItem} from '#src/Components/Lists/ListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {HuntListItemData} from '#src/Structs/ControllerStructs';
+import type {HuntListItemData} from '#src/Structs/ControllerStructs';
 
 interface HuntListItemProps {
   hunt: HuntListItemData;

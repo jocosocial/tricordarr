@@ -1,4 +1,4 @@
-import React, {PropsWithChildren, useEffect, useRef, useState} from 'react';
+import React, {type PropsWithChildren, useEffect, useRef, useState} from 'react';
 import {Vibration} from 'react-native';
 
 import {SelectionContext} from '#src/Context/Contexts/SelectionContext';

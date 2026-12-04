@@ -7,7 +7,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts, UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
-import {SegmentedButtonType} from '#src/Types';
+import type {SegmentedButtonType} from '#src/Types';
 
 interface AnnouncementPostAsButtonsProps {
   name: string;

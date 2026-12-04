@@ -1,7 +1,7 @@
-import React, {PropsWithChildren} from 'react';
-import {StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
+import React, {type PropsWithChildren} from 'react';
+import {type StyleProp, StyleSheet, View, type ViewStyle} from 'react-native';
 import {IconButton, Text} from 'react-native-paper';
-import {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
+import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {HyperlinkText} from '#src/Components/Text/HyperlinkText';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';

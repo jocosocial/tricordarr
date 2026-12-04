@@ -8,7 +8,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {LfgStackComponents, useLFGStackNavigation} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
-import {LfgListEndpoint} from '#src/Types';
+import type {LfgListEndpoint} from '#src/Types';
 
 interface LfgListActionsMenuProps {
   endpoint: LfgListEndpoint;

@@ -1,4 +1,4 @@
-import {EventData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {EventData, UserHeader} from '#src/Structs/ControllerStructs';
 
 /**
  * Set whether the current user is photographing an event, keeping `photographers` in step with

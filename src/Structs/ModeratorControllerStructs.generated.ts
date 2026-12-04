@@ -11,23 +11,23 @@ import {ModeratorActionType} from '#src/Enums/ModeratorActionType';
 import {ReportType} from '#src/Enums/ReportType';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {
-  FezData,
+  type FezData,
   FezDataSchema,
-  FezPostData,
+  type FezPostData,
   FezPostDataSchema,
-  Paginator,
+  type Paginator,
   PaginatorSchema,
-  PersonalEventData,
+  type PersonalEventData,
   PersonalEventDataSchema,
-  PhotostreamImageData,
+  type PhotostreamImageData,
   PhotostreamImageDataSchema,
-  PostDetailData,
+  type PostDetailData,
   PostDetailDataSchema,
-  QuartermasterData,
+  type QuartermasterData,
   QuartermasterDataSchema,
-  UserHeader,
+  type UserHeader,
   UserHeaderSchema,
-  UserProfileUploadData,
+  type UserProfileUploadData,
   UserProfileUploadDataSchema,
 } from '#src/Structs/ControllerStructs.generated';
 

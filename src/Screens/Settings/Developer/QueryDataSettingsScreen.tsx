@@ -1,5 +1,5 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {Query, useQueryClient} from '@tanstack/react-query';
+import type {StackScreenProps} from '@react-navigation/stack';
+import {type Query, useQueryClient} from '@tanstack/react-query';
 import React, {useEffect, useState} from 'react';
 import {ScrollView} from 'react-native';
 import JSONTree from 'react-native-json-tree';
@@ -8,7 +8,7 @@ import {Text} from 'react-native-paper';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
-import {
+import type {
   SettingsStackParamList,
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';

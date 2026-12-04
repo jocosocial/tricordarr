@@ -1,7 +1,7 @@
 import {z} from 'zod';
 
 import {useOpenQuery} from '#src/Queries/OpenQuery';
-import {EventData, EventDataSchema} from '#src/Structs/ControllerStructs';
+import {type EventData, EventDataSchema} from '#src/Structs/ControllerStructs';
 
 type EventsQueryOpenOptions = Omit<Parameters<typeof useOpenQuery<EventData[]>>[1], 'schema'>;
 

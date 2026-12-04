@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import {FezData, UserNotificationData} from '#src/Structs/ControllerStructs';
+import type {FezData, UserNotificationData} from '#src/Structs/ControllerStructs';
 
 export interface UserNotificationDataContextType {
   totalNewCount: (data?: UserNotificationData) => number;

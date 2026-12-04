@@ -8,7 +8,7 @@ import Share from 'react-native-share';
 
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
 import {createLogger} from '#src/Libraries/Logger';
-import {AppImageMetaData, AppImageMode} from '#src/Types/AppImageMetaData';
+import {type AppImageMetaData, AppImageMode} from '#src/Types/AppImageMetaData';
 
 const logger = createLogger('useShareImage.ts');
 

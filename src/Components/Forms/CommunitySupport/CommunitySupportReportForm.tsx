@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -23,7 +23,7 @@ import {
   COMMUNITY_SUPPORT_TIME_MAX,
   getPersonPlainText,
 } from '#src/Libraries/CommunitySupport/CommunitySupportForm';
-import {CommunitySupportReportFormValues} from '#src/Types/FormValues';
+import type {CommunitySupportReportFormValues} from '#src/Types/FormValues';
 
 interface CommunitySupportReportFormProps {
   initialValues: CommunitySupportReportFormValues;

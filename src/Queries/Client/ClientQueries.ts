@@ -5,11 +5,11 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {STALE} from '#src/Libraries/Time/Time';
 import {useExplicitOpenQuery, useOpenQuery, usePublicQuery} from '#src/Queries/OpenQuery';
 import {
-  ClientSettingsData,
+  type ClientSettingsData,
   ClientSettingsDataSchema,
-  HealthResponse,
+  type HealthResponse,
   HealthResponseSchema,
-  SwiftarrClientConfig,
+  type SwiftarrClientConfig,
   SwiftarrClientConfigSchema,
 } from '#src/Structs/ControllerStructs';
 

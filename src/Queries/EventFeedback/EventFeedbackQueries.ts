@@ -1,8 +1,8 @@
-import {TokenAuthQueryOptionsType, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
+import {type TokenAuthQueryOptionsType, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
-  EventFeedbackReport,
+  type EventFeedbackReport,
   EventFeedbackReportSchema,
-  EventFeedbackSelectionData,
+  type EventFeedbackSelectionData,
   EventFeedbackSelectionDataSchema,
 } from '#src/Structs/ControllerStructs';
 

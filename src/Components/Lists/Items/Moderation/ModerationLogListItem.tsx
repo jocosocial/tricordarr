@@ -10,7 +10,7 @@ import {ModeratorActionTypeHelpers} from '#src/Helpers/Enums/ModeratorActionType
 import {ReportTypeHelpers} from '#src/Helpers/Enums/ReportTypeHelpers';
 import {pushModerateScreen} from '#src/Libraries/ModerationNavigation';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ModeratorActionLogData} from '#src/Structs/ControllerStructs';
+import type {ModeratorActionLogData} from '#src/Structs/ControllerStructs';
 
 interface ModerationLogListItemProps {
   action: ModeratorActionLogData;

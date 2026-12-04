@@ -4,7 +4,7 @@ import {Card, Text} from 'react-native-paper';
 import {APIImage} from '#src/Components/Images/APIImage';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {DailyThemeData} from '#src/Structs/ControllerStructs';
+import type {DailyThemeData} from '#src/Structs/ControllerStructs';
 
 interface DailyThemeCardProps {
   dailyTheme: DailyThemeData;

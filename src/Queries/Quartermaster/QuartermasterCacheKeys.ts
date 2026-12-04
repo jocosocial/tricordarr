@@ -1,4 +1,4 @@
-import {QueryKey} from '@tanstack/react-query';
+import type {QueryKey} from '@tanstack/react-query';
 
 /**
  * Key prefix shared by every Quartermastarr list query (have, need, mine, search).

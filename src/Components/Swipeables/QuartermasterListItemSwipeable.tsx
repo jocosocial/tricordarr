@@ -1,7 +1,7 @@
-import React, {PropsWithChildren, useCallback, useMemo} from 'react';
+import React, {type PropsWithChildren, useCallback, useMemo} from 'react';
 import {StyleSheet} from 'react-native';
-import {SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
-import {SharedValue} from 'react-native-reanimated';
+import type {SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
+import type {SharedValue} from 'react-native-reanimated';
 
 import {SwipeableButton} from '#src/Components/Buttons/SwipeableButton';
 import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
@@ -16,7 +16,7 @@ import {
   isOwnQuartermasterItem,
 } from '#src/Libraries/Quartermaster/QuartermasterAccess';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {QuartermasterData} from '#src/Structs/ControllerStructs';
+import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
 interface QuartermasterListItemSwipeableProps extends PropsWithChildren {
   item: QuartermasterData;

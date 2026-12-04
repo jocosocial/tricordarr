@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -7,7 +7,7 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {KeywordValidation} from '#src/Libraries/ValidationSchema';
-import {KeywordFormValues} from '#src/Types/FormValues';
+import type {KeywordFormValues} from '#src/Types/FormValues';
 
 const validationSchema = Yup.object().shape({
   keyword: KeywordValidation,

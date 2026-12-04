@@ -5,8 +5,8 @@ import {Image} from 'react-native';
 import * as mime from 'react-native-mime-types';
 
 import {createLogger} from '#src/Libraries/Logger';
-import {ImageQueryData} from '#src/Types';
-import {AppImageMetaData} from '#src/Types/AppImageMetaData';
+import type {ImageQueryData} from '#src/Types';
+import type {AppImageMetaData} from '#src/Types/AppImageMetaData';
 
 const logger = createLogger('ImageStorage.ts');
 

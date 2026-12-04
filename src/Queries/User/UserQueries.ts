@@ -1,14 +1,14 @@
 import {STALE} from '#src/Libraries/Time/Time';
-import {TokenAuthQueryOptionsType, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
+import {type TokenAuthQueryOptionsType, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
-  CurrentUserData,
+  type CurrentUserData,
   CurrentUserDataSchema,
-  KeywordData,
+  type KeywordData,
   KeywordDataSchema,
-  ProfilePublicData,
+  type ProfilePublicData,
   ProfilePublicDataSchema,
 } from '#src/Structs/ControllerStructs';
-import {KeywordType} from '#src/Types';
+import type {KeywordType} from '#src/Types';
 
 // The Keyword queries are a good example of the most recent pattern of designing queries and mutations.
 

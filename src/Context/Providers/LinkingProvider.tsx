@@ -1,4 +1,4 @@
-import React, {PropsWithChildren, useCallback} from 'react';
+import React, {type PropsWithChildren, useCallback} from 'react';
 import {Linking} from 'react-native';
 
 import {LinkingContext} from '#src/Context/Contexts/LinkingContext';

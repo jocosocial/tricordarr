@@ -1,12 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 
-import {LoadedSessionData} from '#src/Context/State/SessionState';
+import type {LoadedSessionData} from '#src/Context/State/SessionState';
 import {reviveAccountNotifications} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
 import {AccountStorageKeys, StorageKeys} from '#src/Libraries/Storage';
-import {TokenStringData} from '#src/Structs/ControllerStructs';
-import {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
+import type {TokenStringData} from '#src/Structs/ControllerStructs';
+import type {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
 
 const logger = createLogger('SessionStorage.ts');
 

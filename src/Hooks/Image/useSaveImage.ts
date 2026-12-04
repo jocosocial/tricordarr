@@ -7,7 +7,7 @@ import {
   saveImageDataURIToCameraRoll,
   saveImageURIToLocal,
 } from '#src/Libraries/Storage/ImageStorage';
-import {AppImageMetaData, AppImageMode} from '#src/Types/AppImageMetaData';
+import {type AppImageMetaData, AppImageMode} from '#src/Types/AppImageMetaData';
 
 const logger = createLogger('useSaveImage.ts');
 

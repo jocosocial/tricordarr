@@ -4,7 +4,7 @@ import {Text} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
-import {Account} from '#src/Structs/SessionStructs';
+import type {Account} from '#src/Structs/SessionStructs';
 
 interface SignedInAccountViewProps {
   account: Account;

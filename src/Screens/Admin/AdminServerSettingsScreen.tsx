@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React, {useEffect} from 'react';
 import {Text} from 'react-native-paper';
 import * as Yup from 'yup';
@@ -19,7 +19,7 @@ import {ServerSettingsReadOnlyWarningView} from '#src/Components/Views/Warnings/
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {EventNotificationSetting} from '#src/Enums/EventNotificationSetting';
+import type {EventNotificationSetting} from '#src/Enums/EventNotificationSetting';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {EventNotificationSettingHelpers} from '#src/Helpers/Enums/EventNotificationSettingHelpers';
 import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
@@ -31,7 +31,7 @@ import {useAdminSettingsUpdateMutation} from '#src/Queries/Admin/SettingsMutatio
 import {useAdminSettingsQuery} from '#src/Queries/Admin/SettingsQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
-import {SettingsAdminData, SettingsUpdateData} from '#src/Structs/AdminControllerStructs';
+import type {SettingsAdminData, SettingsUpdateData} from '#src/Structs/AdminControllerStructs';
 
 const MIN_ACCESS_CHOICES = [
   UserAccessLevel.banned,

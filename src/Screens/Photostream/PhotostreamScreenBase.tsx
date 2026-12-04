@@ -1,7 +1,7 @@
-import {FlashListRef} from '@shopify/flash-list';
-import {InfiniteData, UseInfiniteQueryResult} from '@tanstack/react-query';
-import {AxiosError} from 'axios';
-import React, {ReactNode, useCallback, useEffect, useMemo, useRef} from 'react';
+import type {FlashListRef} from '@shopify/flash-list';
+import type {InfiniteData, UseInfiniteQueryResult} from '@tanstack/react-query';
+import type {AxiosError} from 'axios';
+import React, {type ReactNode, useCallback, useEffect, useMemo, useRef} from 'react';
 import {Text} from 'react-native-paper';
 
 import {PhotostreamFAB} from '#src/Components/Buttons/FloatingActionButtons/PhotostreamFAB';
@@ -14,9 +14,8 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {PaginationQueryParams} from '#src/Queries/Pagination';
-import {ErrorResponse, PhotostreamListData} from '#src/Structs/ControllerStructs';
-import {PhotostreamImageData} from '#src/Structs/ControllerStructs';
+import type {PaginationQueryParams} from '#src/Queries/Pagination';
+import type {ErrorResponse, PhotostreamImageData, PhotostreamListData} from '#src/Structs/ControllerStructs';
 
 interface PhotostreamScreenBaseProps {
   queryResult: UseInfiniteQueryResult<

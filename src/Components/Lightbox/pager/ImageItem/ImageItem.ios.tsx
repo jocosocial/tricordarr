@@ -22,11 +22,7 @@ import Animated, {
 import {useSafeAreaFrame} from 'react-native-safe-area-context';
 import {scheduleOnRN} from 'react-native-worklets';
 
-import {
-  type Dimensions as ImageDimensions,
-  type ImageSource,
-  type LightboxTransforms,
-} from '#src/Components/Lightbox/types';
+import type {Dimensions as ImageDimensions, ImageSource, LightboxTransforms} from '#src/Components/Lightbox/types';
 import {useNonReactiveCallback} from '#src/Hooks/Util/useNonReactiveCallback';
 
 const MAX_ORIGINAL_IMAGE_ZOOM = 2;

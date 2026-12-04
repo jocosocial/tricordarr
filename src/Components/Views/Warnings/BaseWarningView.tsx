@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
-import {StyleSheet, TextStyle, TouchableOpacity, View, ViewStyle} from 'react-native';
+import {StyleSheet, type TextStyle, TouchableOpacity, View, type ViewStyle} from 'react-native';
 import {IconButton, Text} from 'react-native-paper';
-import {MD3TypescaleKey} from 'react-native-paper/src/types';
+import type {MD3TypescaleKey} from 'react-native-paper/src/types';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';

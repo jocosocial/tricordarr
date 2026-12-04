@@ -28,7 +28,7 @@ import {
 import {useBulkUserVerifyQuery} from '#src/Queries/Admin/BulkUserQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
-import {BulkUserUpdateCounts, BulkUserUpdateVerificationData} from '#src/Structs/AdminControllerStructs';
+import type {BulkUserUpdateCounts, BulkUserUpdateVerificationData} from '#src/Structs/AdminControllerStructs';
 
 const logger = createLogger('AdminBulkUserScreen.tsx');
 

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
-import {FezType} from '#src/Enums/FezType';
+import type {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 
 interface FezTypePickerFieldProps {

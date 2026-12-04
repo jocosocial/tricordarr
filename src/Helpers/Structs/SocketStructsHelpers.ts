@@ -1,5 +1,4 @@
-import {SocketNotificationData} from '#src/Structs/SocketStructs';
-import {NotificationTypeData} from '#src/Structs/SocketStructs';
+import type {NotificationTypeData, SocketNotificationData} from '#src/Structs/SocketStructs';
 
 /**
  * Helpers for reading socket notification payloads.

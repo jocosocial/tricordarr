@@ -8,7 +8,7 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {createLogger} from '#src/Libraries/Logger';
-import {AppImageMetaData, AppImageMode} from '#src/Types/AppImageMetaData';
+import {type AppImageMetaData, AppImageMode} from '#src/Types/AppImageMetaData';
 
 const logger = createLogger('ImageMetadataView.tsx');
 

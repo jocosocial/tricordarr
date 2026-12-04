@@ -1,8 +1,8 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 
-import {SelectableContext, SelectableContextType} from '#src/Context/Contexts/SelectableContext';
-import {FezData, ForumListData, UserHeader} from '#src/Structs/ControllerStructs';
-import {Selectable} from '#src/Types/Selectable';
+import {SelectableContext, type SelectableContextType} from '#src/Context/Contexts/SelectableContext';
+import type {FezData, ForumListData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {Selectable} from '#src/Types/Selectable';
 
 const fromForumListData = (forumListData: ForumListData): Selectable => {
   return {

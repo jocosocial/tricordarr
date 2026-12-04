@@ -5,7 +5,7 @@ import {Text} from 'react-native-paper';
 import {ForumCategoryListItemBase} from '#src/Components/Lists/Items/Forum/ForumCategoryListItemBase';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
-import {CategoryData} from '#src/Structs/ControllerStructs';
+import type {CategoryData} from '#src/Structs/ControllerStructs';
 
 interface ForumCategoryListItemProps {
   category: CategoryData;

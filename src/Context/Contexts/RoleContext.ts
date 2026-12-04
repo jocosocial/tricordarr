@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import {UserRoleType} from '#src/Enums/UserRoleType';
+import type {UserRoleType} from '#src/Enums/UserRoleType';
 
 export interface RoleContextType {
   roles: UserRoleType[];

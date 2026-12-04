@@ -8,7 +8,7 @@ import {
   isOwnQuartermasterItem,
   isQuarantinedQuartermasterItem,
   isRestrictedQuartermasterItem,
-  QuartermasterViewer,
+  type QuartermasterViewer,
 } from '#src/Libraries/Quartermaster/QuartermasterAccess';
 import {
   getEmptyQuartermasterFormValues,
@@ -16,7 +16,7 @@ import {
   toQuartermasterCreateData,
   toQuartermasterFormValues,
 } from '#src/Libraries/Quartermaster/QuartermasterForm';
-import {QuartermasterData} from '#src/Structs/ControllerStructs';
+import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
 const owner = {userID: 'owner-1', username: 'owner'};
 

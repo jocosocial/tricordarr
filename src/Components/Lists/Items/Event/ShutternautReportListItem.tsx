@@ -10,7 +10,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {getDurationString} from '#src/Libraries/DateTime';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ShutternautScheduleReportData} from '#src/Structs/ControllerStructs';
+import type {ShutternautScheduleReportData} from '#src/Structs/ControllerStructs';
 
 interface ShutternautReportListItemProps {
   reportData: ShutternautScheduleReportData;

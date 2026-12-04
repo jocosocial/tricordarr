@@ -7,7 +7,7 @@ import {
   EventFeedbackStatsHelpers,
 } from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {EventFeedbackData} from '#src/Structs/ControllerStructs';
+import type {EventFeedbackData} from '#src/Structs/ControllerStructs';
 
 /**
  * Creates or updates the current user's host feedback for an event.

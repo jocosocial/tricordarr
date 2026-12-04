@@ -1,7 +1,7 @@
 import {z} from 'zod';
 
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {AnnouncementData, AnnouncementDataSchema} from '#src/Structs/ControllerStructs';
+import {type AnnouncementData, AnnouncementDataSchema} from '#src/Structs/ControllerStructs';
 
 export const useAnnouncementsQuery = (options = {}, includeInactives = false) => {
   return useTokenAuthQuery<AnnouncementData[]>(

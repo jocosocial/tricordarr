@@ -1,4 +1,4 @@
-import {FezData} from '#src/Structs/ControllerStructs';
+import type {FezData} from '#src/Structs/ControllerStructs';
 
 /**
  * True if the user is actually a participant or on the waiting list of the fez. `fez.members` alone

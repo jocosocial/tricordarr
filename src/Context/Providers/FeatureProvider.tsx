@@ -1,11 +1,11 @@
-import React, {PropsWithChildren, useEffect, useState} from 'react';
+import React, {type PropsWithChildren, useEffect, useState} from 'react';
 
 import {FeatureContext} from '#src/Context/Contexts/FeatureContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {SwiftarrClientApp, SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
-import {DisabledFeature} from '#src/Structs/ControllerStructs';
+import type {DisabledFeature} from '#src/Structs/ControllerStructs';
 
 export const FeatureProvider = ({children}: PropsWithChildren) => {
   const {oobeCompleted} = useOobe();

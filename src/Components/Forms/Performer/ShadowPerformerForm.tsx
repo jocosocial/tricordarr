@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -12,7 +12,7 @@ import {
   OptionalBioStringValidation,
   OptionalURLValidation,
 } from '#src/Libraries/ValidationSchema';
-import {PerformerUploadData} from '#src/Structs/ControllerStructs';
+import type {PerformerUploadData} from '#src/Structs/ControllerStructs';
 
 interface ShadowPerformerFormProps<TData = PerformerUploadData> {
   onSubmit: (values: TData, helpers: FormikHelpers<TData>) => void;

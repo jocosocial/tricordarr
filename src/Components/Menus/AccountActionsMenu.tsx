@@ -11,7 +11,7 @@ import {accountLabel} from '#src/Libraries/Account';
 import {alertRemoveAccount, alertSignOutAccount} from '#src/Libraries/Alerts/AuthAlerts';
 import {createLogger} from '#src/Libraries/Logger';
 import {SettingsStackScreenComponents, useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
-import {Account} from '#src/Structs/SessionStructs';
+import type {Account} from '#src/Structs/SessionStructs';
 
 const logger = createLogger('AccountActionsMenu.tsx');
 

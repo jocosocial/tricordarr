@@ -1,10 +1,10 @@
-import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import {getQuartermasterItemEndpoint} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
-  QuartermasterData,
+  type QuartermasterData,
   QuartermasterDataSchema,
-  QuartermasterListData,
+  type QuartermasterListData,
   QuartermasterListDataSchema,
 } from '#src/Structs/ControllerStructs';
 

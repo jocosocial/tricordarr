@@ -1,8 +1,8 @@
 import {useQueryClient} from '@tanstack/react-query';
-import React, {PropsWithChildren, useCallback, useMemo} from 'react';
+import React, {type PropsWithChildren, useCallback, useMemo} from 'react';
 import {StyleSheet} from 'react-native';
-import {SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
-import {SharedValue} from 'react-native-reanimated';
+import type {SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
+import type {SharedValue} from 'react-native-reanimated';
 
 import {SwipeableButton} from '#src/Components/Buttons/SwipeableButton';
 import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
@@ -12,7 +12,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {BoardgameDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useBoardgameFavoriteMutation} from '#src/Queries/Boardgames/BoardgameMutations';
-import {BoardgameData} from '#src/Structs/ControllerStructs';
+import type {BoardgameData} from '#src/Structs/ControllerStructs';
 
 interface BoardgameListItemSwipeableProps extends PropsWithChildren {
   boardgame: BoardgameData;

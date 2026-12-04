@@ -1,4 +1,4 @@
-import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 
@@ -24,8 +24,8 @@ import {alertDeleteModeratedContent, alertViewPrivateSeamail} from '#src/Librari
 import {getFezPublicShare} from '#src/Libraries/Moderation/Share';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
-  CommonStackParamList,
+  type CommonStackComponents,
+  type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezPostDeleteMutation} from '#src/Queries/Fez/FezPostMutations';

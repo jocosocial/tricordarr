@@ -3,14 +3,14 @@ import {Alert} from 'react-native';
 
 import {BaseFABGroup} from '#src/Components/Buttons/FloatingActionButtons/BaseFABGroup';
 import {FabGroupAction} from '#src/Components/Buttons/FloatingActionButtons/FABGroupAction';
-import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {AppIcons} from '#src/Enums/Icons';
 import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {useCommunitySupportCacheReducer} from '#src/Hooks/CommunitySupport/useCommunitySupportCacheReducer';
 import {createLogger} from '#src/Libraries/Logger';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCommunitySupportStatusMutation} from '#src/Queries/CommunitySupport/CommunitySupportMutations';
-import {CommunitySupportReportData} from '#src/Structs/ControllerStructs';
+import type {CommunitySupportReportData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('CommunitySupportStatusFAB.tsx');
 

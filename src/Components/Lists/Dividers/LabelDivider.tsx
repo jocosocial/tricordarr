@@ -1,5 +1,5 @@
 import React from 'react';
-import {ColorValue, StyleProp, View, ViewStyle} from 'react-native';
+import {type ColorValue, type StyleProp, View, type ViewStyle} from 'react-native';
 import {Divider, Text} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';

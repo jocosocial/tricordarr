@@ -1,7 +1,7 @@
 import React, {useCallback, useMemo} from 'react';
-import {StyleProp, TextStyle} from 'react-native';
+import type {StyleProp, TextStyle} from 'react-native';
 import {Text} from 'react-native-paper';
-import {VariantProp} from 'react-native-paper/lib/typescript/components/Typography/types';
+import type {VariantProp} from 'react-native-paper/lib/typescript/components/Typography/types';
 
 import {Emoji} from '#src/Components/Icons/Emoji';
 import {HyperlinkText} from '#src/Components/Text/HyperlinkText';

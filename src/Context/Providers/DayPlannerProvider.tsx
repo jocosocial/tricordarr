@@ -1,19 +1,24 @@
-import {InfiniteData} from '@tanstack/react-query';
+import type {InfiniteData} from '@tanstack/react-query';
 import {parseISO} from 'date-fns';
 import moment from 'moment-timezone';
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 
 import {
   COMPACT_THEME_DURATION_MINUTES,
   DAY_PLANNER_CONFIG,
   DayPlannerContext,
-  DayPlannerContextType,
+  type DayPlannerContextType,
 } from '#src/Context/Contexts/DayPlannerContext';
 import {EventType} from '#src/Enums/EventType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {getTimePartsInTz} from '#src/Libraries/DateTime';
-import {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
-import {DayPlannerColor, DayPlannerItem, DayPlannerItemWithLayout, DayPlannerThemeColors} from '#src/Types/DayPlanner';
+import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
+import type {
+  DayPlannerColor,
+  DayPlannerItem,
+  DayPlannerItemWithLayout,
+  DayPlannerThemeColors,
+} from '#src/Types/DayPlanner';
 
 const dayMinutesMax = DAY_PLANNER_CONFIG.TOTAL_HOURS * 60;
 

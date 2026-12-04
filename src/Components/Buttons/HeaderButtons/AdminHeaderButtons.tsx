@@ -7,8 +7,8 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
 import {
   CommonStackComponents,
-  CommonStackParamList,
-  HelpScreenComponents,
+  type CommonStackParamList,
+  type HelpScreenComponents,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 

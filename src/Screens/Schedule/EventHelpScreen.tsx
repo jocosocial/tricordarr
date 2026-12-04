@@ -1,4 +1,4 @@
-import {RouteProp} from '@react-navigation/native';
+import type {RouteProp} from '@react-navigation/native';
 import React from 'react';
 
 import {AppView} from '#src/Components/Views/AppView';
@@ -15,7 +15,7 @@ import {ShareButtonHelpTopicView} from '#src/Components/Views/Help/Common/ShareB
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 type EventHelpScreenRouteProp = RouteProp<CommonStackParamList, 'EventHelpScreen'>;
 

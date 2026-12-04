@@ -1,6 +1,6 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import {FlashList} from '@shopify/flash-list';
-import {Query, useQueryClient} from '@tanstack/react-query';
+import {type Query, useQueryClient} from '@tanstack/react-query';
 import React, {useCallback, useEffect, useState} from 'react';
 import {Divider} from 'react-native-paper';
 
@@ -8,7 +8,7 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {QueryCacheListItem} from '#src/Components/Lists/Items/Settings/QueryCacheListItem';
 import {AppView} from '#src/Components/Views/AppView';
 import {
-  SettingsStackParamList,
+  type SettingsStackParamList,
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 

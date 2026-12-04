@@ -1,5 +1,5 @@
 import {photographerListMembership, withUserPhotographing} from '#src/Libraries/Events/PhotographerCacheReduction';
-import {EventData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {EventData, UserHeader} from '#src/Structs/ControllerStructs';
 
 const me = 'me';
 const meHeader: UserHeader = {userID: me, username: 'me', displayName: 'Me'};

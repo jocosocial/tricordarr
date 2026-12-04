@@ -3,7 +3,7 @@ import {Menu} from 'react-native-paper';
 
 import {useForumComposer} from '#src/Context/Contexts/ForumComposerContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {PostData} from '#src/Structs/ControllerStructs';
+import type {PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostActionsReplyItemProps {
   forumPost: PostData;

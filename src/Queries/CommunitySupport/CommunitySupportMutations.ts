@@ -1,12 +1,12 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {
-  CommunitySupportDiscussionData,
+  type CommunitySupportDiscussionData,
   CommunitySupportDiscussionDataSchema,
-  CommunitySupportReportCreateData,
-  CommunitySupportReportData,
+  type CommunitySupportReportCreateData,
+  type CommunitySupportReportData,
   CommunitySupportReportDataSchema,
-  CommunitySupportStatusChangeData,
+  type CommunitySupportStatusChangeData,
 } from '#src/Structs/ControllerStructs';
 
 /**

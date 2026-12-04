@@ -4,13 +4,13 @@ import {AppConstants} from '#src/Libraries/AppConstants';
 import {createUserOnServer} from '#src/Queries/ServerAuth';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {
-  KeywordData,
+  type KeywordData,
   KeywordDataSchema,
-  UserCreateData,
-  UserPasswordData,
-  UserUsernameData,
+  type UserCreateData,
+  type UserPasswordData,
+  type UserUsernameData,
 } from '#src/Structs/ControllerStructs';
-import {KeywordAction, KeywordType} from '#src/Types';
+import type {KeywordAction, KeywordType} from '#src/Types';
 
 interface KeywordMutationProps {
   action: KeywordAction;

@@ -1,10 +1,10 @@
 import {useCallback, useEffect, useMemo} from 'react';
 
-import {FezType} from '#src/Enums/FezType';
+import type {FezType} from '#src/Enums/FezType';
 import {getLfgSourcePlan, mergeLfgLists, onlyCancelledLfgs} from '#src/Libraries/LfgMerge';
 import {useLfgListQuery} from '#src/Queries/Fez/FezQueries';
-import {FezData} from '#src/Structs/ControllerStructs';
-import {LfgListEndpoint} from '#src/Types';
+import type {FezData} from '#src/Structs/ControllerStructs';
+import type {LfgListEndpoint} from '#src/Types';
 
 interface LfgSourceQueryOptions {
   endpoint: LfgListEndpoint;

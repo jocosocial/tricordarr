@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -9,10 +9,10 @@ import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField';
 import {FormView} from '#src/Components/Forms/FormView';
-import {DinnerTeam} from '#src/Enums/DinnerTeam';
+import type {DinnerTeam} from '#src/Enums/DinnerTeam';
 import {DinnerTeamHelpers} from '#src/Helpers/Enums/DinnerTeamHelpers';
 import {EmailValidation, RoomNumberValidation} from '#src/Libraries/ValidationSchema';
-import {UserProfileFormValues} from '#src/Types/FormValues';
+import type {UserProfileFormValues} from '#src/Types/FormValues';
 
 interface UserProfileFormProps {
   onSubmit: (values: UserProfileFormValues, helpers: FormikHelpers<UserProfileFormValues>) => void;

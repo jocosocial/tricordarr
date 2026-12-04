@@ -1,8 +1,8 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {
-  BoardgameRecommendationData,
-  BoardgameResponseData,
+  type BoardgameRecommendationData,
+  type BoardgameResponseData,
   BoardgameResponseDataSchema,
 } from '#src/Structs/ControllerStructs';
 

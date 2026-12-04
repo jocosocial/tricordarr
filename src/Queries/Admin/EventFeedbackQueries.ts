@@ -2,9 +2,9 @@ import {z} from 'zod';
 
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
-  EventFeedbackReport,
+  type EventFeedbackReport,
   EventFeedbackReportSchema,
-  EventFeedbackStats,
+  type EventFeedbackStats,
   EventFeedbackStatsSchema,
 } from '#src/Structs/ControllerStructs';
 

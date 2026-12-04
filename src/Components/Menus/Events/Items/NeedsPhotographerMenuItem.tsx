@@ -6,7 +6,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useEventNeedsPhotographerMutation} from '#src/Queries/Events/EventPhotographerMutations';
-import {EventData} from '#src/Structs/ControllerStructs';
+import type {EventData} from '#src/Structs/ControllerStructs';
 
 interface NeedsPhotographerMenuItemProps {
   event: EventData;

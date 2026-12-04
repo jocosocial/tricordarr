@@ -3,7 +3,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {KaraokeSongDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {NoteCreateData} from '#src/Structs/ControllerStructs';
+import type {NoteCreateData} from '#src/Structs/ControllerStructs';
 
 interface KaraokeFavoriteMutationVariables {
   songID: string;

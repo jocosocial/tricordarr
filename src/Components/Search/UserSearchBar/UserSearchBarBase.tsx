@@ -3,7 +3,7 @@ import {View} from 'react-native';
 
 import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
 import {UserSearchBarResults} from '#src/Components/Search/UserSearchBar/UserSearchBarResults';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface UserSearchBarBaseProps {
   /**

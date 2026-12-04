@@ -2,7 +2,7 @@ import {z} from 'zod';
 
 import {STALE} from '#src/Libraries/Time/Time';
 import {useOpenQuery} from '#src/Queries/OpenQuery';
-import {DailyThemeData, DailyThemeDataSchema} from '#src/Structs/ControllerStructs';
+import {type DailyThemeData, DailyThemeDataSchema} from '#src/Structs/ControllerStructs';
 
 /**
  * Retrieve the list of daily themes for the cruise.

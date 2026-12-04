@@ -1,5 +1,5 @@
 import {createLogger} from '#src/Libraries/Logger';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 import NativeTricordarrModule from '#specs/NativeTricordarrModule';
 

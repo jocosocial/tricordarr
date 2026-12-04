@@ -1,4 +1,4 @@
-import {type FlashListRef} from '@shopify/flash-list';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {useRef, useState} from 'react';
 
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
@@ -7,7 +7,7 @@ import {ScheduleFlatList} from '#src/Components/Lists/Schedule/ScheduleFlatList'
 import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
-import {EventData} from '#src/Structs/ControllerStructs';
+import type {EventData} from '#src/Structs/ControllerStructs';
 
 export const EventSearchBar = () => {
   const [queryEnable, setQueryEnable] = useState(false);

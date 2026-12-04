@@ -1,7 +1,7 @@
 import {useBackHandler} from '@react-native-community/hooks';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {View} from 'react-native';
-import {WebView, WebViewNavigation, WebViewProps} from 'react-native-webview';
+import {WebView, type WebViewNavigation, type WebViewProps} from 'react-native-webview';
 import {Item} from 'react-navigation-header-buttons';
 
 import {HeaderBackButton} from '#src/Components/Buttons/HeaderButtons/HeaderBackButton';

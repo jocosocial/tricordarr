@@ -1,6 +1,6 @@
-import {Formik, FormikHelpers, FormikProps, useFormikContext} from 'formik';
+import {Formik, type FormikHelpers, type FormikProps, useFormikContext} from 'formik';
 import React, {useEffect} from 'react';
-import {ScrollView, StyleProp, StyleSheet, TextInputInstance, View, ViewStyle} from 'react-native';
+import {ScrollView, type StyleProp, StyleSheet, type TextInputInstance, View, type ViewStyle} from 'react-native';
 import {IconButton} from 'react-native-paper';
 import * as Yup from 'yup';
 
@@ -23,7 +23,7 @@ import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useContentImageAttachment} from '#src/Hooks/Image/useContentImageAttachment';
 import {createLogger} from '#src/Libraries/Logger';
 import {saveImageQueryToLocal} from '#src/Libraries/Storage/ImageStorage';
-import {PostContentData} from '#src/Structs/ControllerStructs';
+import type {PostContentData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('ContentPostForm.tsx');
 

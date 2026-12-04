@@ -1,9 +1,9 @@
 import {FezType} from '#src/Enums/FezType';
-import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
+import type {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {TokenAuthPaginationQueryOptionsTypeV2, useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
-import {FezData, FezDataSchema, FezListData, FezListDataSchema} from '#src/Structs/ControllerStructs';
-import {FezListEndpoints} from '#src/Types';
+import {type TokenAuthPaginationQueryOptionsTypeV2, useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
+import {type FezData, FezDataSchema, type FezListData, FezListDataSchema} from '#src/Structs/ControllerStructs';
+import type {FezListEndpoints} from '#src/Types';
 
 // https://medium.com/@deshan.m/reusable-react-query-hooks-with-typescript-simplifying-api-calls-f2583b24c82a
 interface FezQueryProps {

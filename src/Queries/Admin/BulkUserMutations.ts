@@ -4,7 +4,7 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {BulkUserUpdateVerificationDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {
-  BulkUserUpdateVerificationData,
+  type BulkUserUpdateVerificationData,
   BulkUserUpdateVerificationDataSchema,
 } from '#src/Structs/AdminControllerStructs';
 

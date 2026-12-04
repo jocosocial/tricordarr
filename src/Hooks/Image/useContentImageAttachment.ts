@@ -1,4 +1,4 @@
-import {PastedFile} from '@mattermost/react-native-paste-input';
+import type {PastedFile} from '@mattermost/react-native-paste-input';
 import {File} from 'expo-file-system';
 import {useFormikContext} from 'formik';
 
@@ -7,7 +7,7 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {assertBase64WithinSizeLimit} from '#src/Libraries/ImageSize';
 import {createLogger} from '#src/Libraries/Logger';
-import {ImageUploadData, PostContentData} from '#src/Structs/ControllerStructs';
+import type {ImageUploadData, PostContentData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('useContentImageAttachment.ts');
 

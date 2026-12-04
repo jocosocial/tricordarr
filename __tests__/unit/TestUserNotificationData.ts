@@ -19,7 +19,7 @@ jest.mock('@react-navigation/stack', () => ({
 import {isAddedTo, totalNewSeamail} from '#src/Context/Providers/UserNotificationDataProvider';
 import {FezType} from '#src/Enums/FezType';
 import {getBadgeDisplayValue} from '#src/Libraries/StringUtils';
-import {FezData, UserNotificationData} from '#src/Structs/ControllerStructs';
+import type {FezData, UserNotificationData} from '#src/Structs/ControllerStructs';
 
 const notificationData = (overrides: Partial<UserNotificationData>): UserNotificationData =>
   ({

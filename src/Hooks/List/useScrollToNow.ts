@@ -1,4 +1,4 @@
-import {type FlashListRef} from '@shopify/flash-list';
+import type {FlashListRef} from '@shopify/flash-list';
 import {useCallback, useEffect, useState} from 'react';
 
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
@@ -6,7 +6,7 @@ import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import useDateTime, {calcCruiseDayTime} from '#src/Libraries/DateTime';
 import {getScheduleScrollIndex} from '#src/Libraries/Schedule';
-import {EventData, FezData} from '#src/Structs/ControllerStructs';
+import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
 interface UseScrollToNowOptions<T> {
   /**

@@ -1,4 +1,4 @@
-import {type Position} from '#src/Components/Lightbox/types';
+import type {Position} from '#src/Components/Lightbox/types';
 
 export type TransformMatrix = [number, number, number, number, number, number, number, number, number];
 

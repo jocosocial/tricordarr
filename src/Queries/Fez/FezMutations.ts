@@ -1,7 +1,7 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {FezContentData, FezData, FezDataSchema} from '#src/Structs/ControllerStructs';
-import {WithFezID} from '#src/Types';
+import {type FezContentData, type FezData, FezDataSchema} from '#src/Structs/ControllerStructs';
+import type {WithFezID} from '#src/Types';
 
 interface FezCreateMutationProps {
   fezContentData: FezContentData;

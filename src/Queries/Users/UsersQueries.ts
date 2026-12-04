@@ -1,8 +1,13 @@
 import {z} from 'zod';
 
-import {UserMatchSort} from '#src/Enums/UserMatchSort';
-import {TokenAuthQueryOptionsType, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {ProfilePublicData, ProfilePublicDataSchema, UserHeader, UserHeaderSchema} from '#src/Structs/ControllerStructs';
+import type {UserMatchSort} from '#src/Enums/UserMatchSort';
+import {type TokenAuthQueryOptionsType, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
+import {
+  type ProfilePublicData,
+  ProfilePublicDataSchema,
+  type UserHeader,
+  UserHeaderSchema,
+} from '#src/Structs/ControllerStructs';
 
 export const useUsersProfileQuery = (userID: string, options?: TokenAuthQueryOptionsType<ProfilePublicData>) => {
   return useTokenAuthQuery<ProfilePublicData>(`/users/${userID}/profile`, {

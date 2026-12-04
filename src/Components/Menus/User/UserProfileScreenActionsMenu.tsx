@@ -19,7 +19,7 @@ import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserMuteMutation} from '#src/Queries/Users/UserMuteMutations';
-import {ProfilePublicData} from '#src/Structs/ControllerStructs';
+import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserProfileActionsMenuProps {
   profile: ProfilePublicData;

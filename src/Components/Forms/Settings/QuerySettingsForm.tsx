@@ -4,7 +4,7 @@ import * as Yup from 'yup';
 
 import {SliderField} from '#src/Components/Forms/Fields/SliderField';
 import {FormView} from '#src/Components/Forms/FormView';
-import {QuerySettingsFormValues} from '#src/Types/FormValues';
+import type {QuerySettingsFormValues} from '#src/Types/FormValues';
 
 interface QuerySettingsFormProps {
   initialValues: QuerySettingsFormValues;

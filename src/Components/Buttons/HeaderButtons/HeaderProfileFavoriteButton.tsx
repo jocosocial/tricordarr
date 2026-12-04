@@ -4,7 +4,7 @@ import React from 'react';
 import {HeaderFavoriteButton} from '#src/Components/Buttons/HeaderButtons/HeaderFavoriteButton';
 import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
-import {ProfilePublicData} from '#src/Structs/ControllerStructs';
+import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface HeaderProfileFavoriteButtonProps {
   profile: ProfilePublicData;

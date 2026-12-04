@@ -3,7 +3,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {DailyThemeDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {DailyThemeUploadData} from '#src/Structs/AdminControllerStructs';
+import type {DailyThemeUploadData} from '#src/Structs/AdminControllerStructs';
 
 export const useCreateDailyThemeMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();

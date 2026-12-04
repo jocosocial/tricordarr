@@ -1,13 +1,13 @@
-import {Query, QueryKey} from '@tanstack/react-query';
+import type {Query, QueryKey} from '@tanstack/react-query';
 import {PersistQueryClientProvider} from '@tanstack/react-query-persist-client';
-import axios, {AxiosResponse, isAxiosError} from 'axios';
-import React, {PropsWithChildren, useCallback, useEffect, useMemo, useState} from 'react';
+import axios, {type AxiosResponse, isAxiosError} from 'axios';
+import React, {type PropsWithChildren, useCallback, useEffect, useMemo, useState} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {ApiRequestConfig, SwiftarrQueryClientContext} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {type ApiRequestConfig, SwiftarrQueryClientContext} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useServerUrl} from '#src/Hooks/Server/useServerUrl';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
@@ -17,7 +17,7 @@ import {getApiClientHeaders, getClientIdentityHeaders} from '#src/Libraries/Netw
 import {isHttpClientError, isResponseValidationError, shouldRetryQuery} from '#src/Libraries/Network/Retry';
 import {withValidatedData} from '#src/Libraries/Network/Validation';
 import {joinUrl} from '#src/Libraries/UrlParser';
-import {ErrorResponse} from '#src/Structs/ControllerStructs';
+import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('SwiftarrQueryClientProvider.tsx');
 

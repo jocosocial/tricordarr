@@ -1,7 +1,7 @@
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {STALE} from '#src/Libraries/Time/Time';
 import {usePublicQuery} from '#src/Queries/OpenQuery';
-import {ShipIndex, ShipIndexSchema} from '#src/Structs/ShipStructs';
+import {type ShipIndex, ShipIndexSchema} from '#src/Structs/ShipStructs';
 
 /**
  * The deck-map index (deck names, stateroom ranges, and every venue/cabin/facility

@@ -1,8 +1,8 @@
 import * as React from 'react';
-import {act, create, ReactTestRenderer} from 'react-test-renderer';
+import {act, create, type ReactTestRenderer} from 'react-test-renderer';
 
 import {ContentPostForm} from '#src/Components/Forms/ContentPostForm';
-import {PostContentData} from '#src/Structs/ControllerStructs';
+import type {PostContentData} from '#src/Structs/ControllerStructs';
 
 /**
  * Regression coverage for #533 ("Forum/Fez Posting Stopped Spinning Too Early").
@@ -61,6 +61,7 @@ jest.mock('#src/Types', () => ({ImageQueryData: {fromData: jest.fn()}}));
 const initialValues: PostContentData = {
   text: 'a post worth keeping',
   images: [],
+  postAsCommunitySupport: false,
   postAsModerator: false,
   postAsTwitarrTeam: false,
 };

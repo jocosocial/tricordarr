@@ -1,7 +1,7 @@
 import {useBackHandler} from '@react-native-community/hooks';
 import {useNavigation} from '@react-navigation/native';
 import * as React from 'react';
-import {PropsWithChildren, useCallback, useEffect, useMemo} from 'react';
+import {type PropsWithChildren, useCallback, useEffect, useMemo} from 'react';
 import {ScrollView, StyleSheet} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import {Drawer} from 'react-native-drawer-layout';

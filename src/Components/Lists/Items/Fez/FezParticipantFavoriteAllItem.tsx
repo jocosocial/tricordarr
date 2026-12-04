@@ -11,7 +11,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {createLogger} from '#src/Libraries/Logger';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
-import {FezData} from '#src/Structs/ControllerStructs';
+import type {FezData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('FezParticipantFavoriteAllItem.tsx');
 

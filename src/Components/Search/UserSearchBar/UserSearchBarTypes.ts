@@ -1,5 +1,5 @@
-import {UserMatchSort} from '#src/Enums/UserMatchSort';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserMatchSort} from '#src/Enums/UserMatchSort';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 /**
  * Common props interface for all UserSearchBar components

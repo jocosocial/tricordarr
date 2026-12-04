@@ -1,8 +1,8 @@
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
-  PhotostreamListData,
+  type PhotostreamListData,
   PhotostreamListDataSchema,
-  PhotostreamLocationData,
+  type PhotostreamLocationData,
   PhotostreamLocationDataSchema,
 } from '#src/Structs/ControllerStructs';
 

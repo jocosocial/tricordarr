@@ -3,7 +3,7 @@ import {Chip} from 'react-native-paper';
 
 import {AvatarImage} from '#src/Components/Images/AvatarImage';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 type UserChipProps = {
   onClose?: () => void;

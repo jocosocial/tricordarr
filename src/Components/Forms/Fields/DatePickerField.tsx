@@ -4,7 +4,7 @@ import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Button, HelperText} from 'react-native-paper';
 import {DatePickerModal} from 'react-native-paper-dates';
-import {CalendarDate, ValidRangeType} from 'react-native-paper-dates/src/Date/Calendar';
+import type {CalendarDate, ValidRangeType} from 'react-native-paper-dates/src/Date/Calendar';
 
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';

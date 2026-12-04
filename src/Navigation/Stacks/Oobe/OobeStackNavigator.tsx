@@ -4,7 +4,7 @@ import React, {useState} from 'react';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommonScreens} from '#src/Navigation/Stacks/Common/CommonScreens';
-import {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {OobeAccountScreen} from '#src/Screens/OOBE/OobeAccountScreen';
 import {OobeFinishScreen} from '#src/Screens/OOBE/OobeFinishScreen';
 import {OobeLocationScreen} from '#src/Screens/OOBE/OobeLocationScreen';

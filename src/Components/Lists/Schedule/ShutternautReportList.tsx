@@ -1,11 +1,11 @@
-import {type FlashListRef} from '@shopify/flash-list';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {useCallback} from 'react';
-import {RefreshControlProps} from 'react-native';
+import type {RefreshControlProps} from 'react-native';
 
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {ShutternautReportListItem} from '#src/Components/Lists/Items/Event/ShutternautReportListItem';
 import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
-import {ShutternautScheduleReportData} from '#src/Structs/ControllerStructs';
+import type {ShutternautScheduleReportData} from '#src/Structs/ControllerStructs';
 
 interface ShutternautReportListProps {
   items: ShutternautScheduleReportData[];

@@ -1,4 +1,4 @@
-import {InfiniteData} from '@tanstack/react-query';
+import type {InfiniteData} from '@tanstack/react-query';
 
 import {
   CommunitySupportActionType,
@@ -13,7 +13,7 @@ import {
   applyUpdatedReport,
   reportMatchesParams,
 } from '#src/Libraries/CommunitySupport/CommunitySupportCacheReduction';
-import {
+import type {
   CommunitySupportActionData,
   CommunitySupportActionListData,
   CommunitySupportReportData,

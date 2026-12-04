@@ -1,6 +1,10 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {ProfilePublicData, ProfilePublicDataSchema, UserProfileUploadData} from '#src/Structs/ControllerStructs';
+import {
+  type ProfilePublicData,
+  ProfilePublicDataSchema,
+  type UserProfileUploadData,
+} from '#src/Structs/ControllerStructs';
 
 interface userProfileHandlerProps {
   userID?: string;

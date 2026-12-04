@@ -5,7 +5,7 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {FilterMenuAnchor} from '#src/Components/Menus/FilterMenuAnchor';
 import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
 import {useSeamailFilter} from '#src/Context/Contexts/SeamailFilterContext';
-import {FezChatCategory} from '#src/Enums/FezType';
+import type {FezChatCategory} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 

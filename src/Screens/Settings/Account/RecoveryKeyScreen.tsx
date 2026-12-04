@@ -1,6 +1,6 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {LayoutChangeEvent, StyleSheet, View, ViewInstance} from 'react-native';
+import {type LayoutChangeEvent, StyleSheet, View, type ViewInstance} from 'react-native';
 import {Text} from 'react-native-paper';
 import {captureRef} from 'react-native-view-shot';
 
@@ -18,7 +18,7 @@ import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {useBlockTabPress} from '#src/Hooks/Util/useBlockTabPress';
 import {createLogger} from '#src/Libraries/Logger';
 import {saveImageToCameraRoll} from '#src/Libraries/Storage/ImageStorage';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 const logger = createLogger('RecoveryKeyScreen.tsx');
 

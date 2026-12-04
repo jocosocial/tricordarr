@@ -1,8 +1,8 @@
 import {z} from 'zod';
 
-import {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
+import type {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {CategoryData, CategoryDataSchema} from '#src/Structs/ControllerStructs';
+import {type CategoryData, CategoryDataSchema} from '#src/Structs/ControllerStructs';
 
 export const useForumCategoriesQuery = () => {
   return useTokenAuthQuery<CategoryData[]>('/forum/categories', {schema: z.array(CategoryDataSchema)});

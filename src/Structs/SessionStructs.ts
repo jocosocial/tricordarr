@@ -1,5 +1,5 @@
-import {ShipCode} from '#src/Enums/ShipCode';
-import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import type {ShipCode} from '#src/Enums/ShipCode';
+import type {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import type {AccountNotifications} from '#src/Libraries/AppConfig';
 
 /**

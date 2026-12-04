@@ -1,8 +1,7 @@
 import {DefaultTheme} from '@react-navigation/native';
 import {NavigationBar} from '@zoontek/react-native-navigation-bar';
-import {PropsWithChildren, useCallback, useMemo} from 'react';
-import {useColorScheme} from 'react-native';
-import {StatusBar} from 'react-native';
+import {type PropsWithChildren, useCallback, useMemo} from 'react';
+import {StatusBar, useColorScheme} from 'react-native';
 import {adaptNavigationTheme} from 'react-native-paper';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';

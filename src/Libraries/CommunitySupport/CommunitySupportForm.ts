@@ -1,9 +1,9 @@
 import {replaceTriggerValues, triggerRegEx} from 'react-native-controlled-mentions';
 
-import {CommunitySupportReportIntent, CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import {CommunitySupportReportIntent, type CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
-import {CommunitySupportReportCreateData, CommunitySupportStatusChangeData} from '#src/Structs/ControllerStructs';
-import {CommunitySupportReportFormValues, CommunitySupportStatusFormValues} from '#src/Types/FormValues';
+import type {CommunitySupportReportCreateData, CommunitySupportStatusChangeData} from '#src/Structs/ControllerStructs';
+import type {CommunitySupportReportFormValues, CommunitySupportStatusFormValues} from '#src/Types/FormValues';
 
 /** Swiftarr's limits on Community Support text fields. */
 export const COMMUNITY_SUPPORT_MEMBER_NAME_MAX = 100;

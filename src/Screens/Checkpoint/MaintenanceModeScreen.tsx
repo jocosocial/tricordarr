@@ -1,4 +1,4 @@
-import {PropsWithChildren} from 'react';
+import type {PropsWithChildren} from 'react';
 
 import {MaintenanceModeView} from '#src/Components/Views/Static/MaintenanceModeView';
 import {useMaintenanceBlocked} from '#src/Hooks/Server/useMaintenanceBlocked';
