@@ -56,7 +56,7 @@ PODS:
   - EXJSONUtils (58.0.1)
   - EXManifests (58.0.1):
     - ExpoModulesCore
-  - Expo (58.0.26):
+  - Expo (58.1.1):
     - ExpoModulesCore
     - ExpoModulesJSI
     - hermes-engine
@@ -178,7 +178,7 @@ PODS:
     - ExpoModulesCore
   - ExpoDomWebView (58.0.2):
     - ExpoModulesCore
-  - ExpoFileSystem (58.0.14):
+  - ExpoFileSystem (58.0.16):
     - ExpoModulesCore
   - ExpoFont (58.0.12):
     - ExpoModulesCore
@@ -186,7 +186,7 @@ PODS:
     - ExpoModulesCore
   - ExpoLogBox (58.0.15):
     - React-Core
-  - ExpoModulesCore (58.1.0):
+  - ExpoModulesCore (58.2.1):
     - ExpoModulesJSI
     - hermes-engine
     - RCTRequired
@@ -211,13 +211,13 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - ExpoModulesJSI (58.0.23):
+  - ExpoModulesJSI (58.0.24):
     - React-Core
     - ReactCommon
-  - ExpoModulesWorklets (58.1.0):
+  - ExpoModulesWorklets (58.2.1):
     - ExpoModulesCore
     - ExpoModulesJSI
-  - ExpoModulesWorkletsAdapter (58.1.0):
+  - ExpoModulesWorkletsAdapter (58.2.1):
     - ExpoModulesCore
     - ExpoModulesJSI
     - ExpoModulesWorklets
@@ -2872,10 +2872,10 @@ DEPENDENCIES:
   - ExpoFont (from `../node_modules/expo-font/ios`)
   - ExpoKeepAwake (from `../node_modules/expo-keep-awake/ios`)
   - "ExpoLogBox (from `../node_modules/@expo/log-box`)"
-  - ExpoModulesCore (from `../node_modules/expo/node_modules/expo-modules-core`)
+  - ExpoModulesCore (from `../node_modules/expo-modules-core`)
   - ExpoModulesJSI (from `../node_modules/expo-modules-jsi/apple`)
-  - ExpoModulesWorklets (from `../node_modules/expo/node_modules/expo-modules-core`)
-  - ExpoModulesWorkletsAdapter (from `../node_modules/expo/node_modules/expo-modules-core`)
+  - ExpoModulesWorklets (from `../node_modules/expo-modules-core`)
+  - ExpoModulesWorkletsAdapter (from `../node_modules/expo-modules-core`)
   - ExpoSecureStore (from `../node_modules/expo-secure-store/ios`)
   - ExpoWebBrowser (from `../node_modules/expo-web-browser/ios`)
   - EXUpdatesInterface (from `../node_modules/expo-updates-interface/ios`)
@@ -3043,13 +3043,13 @@ EXTERNAL SOURCES:
   ExpoLogBox:
     :path: "../node_modules/@expo/log-box"
   ExpoModulesCore:
-    :path: "../node_modules/expo/node_modules/expo-modules-core"
+    :path: "../node_modules/expo-modules-core"
   ExpoModulesJSI:
     :path: "../node_modules/expo-modules-jsi/apple"
   ExpoModulesWorklets:
-    :path: "../node_modules/expo/node_modules/expo-modules-core"
+    :path: "../node_modules/expo-modules-core"
   ExpoModulesWorkletsAdapter:
-    :path: "../node_modules/expo/node_modules/expo-modules-core"
+    :path: "../node_modules/expo-modules-core"
   ExpoSecureStore:
     :path: "../node_modules/expo-secure-store/ios"
   ExpoWebBrowser:
@@ -3283,7 +3283,7 @@ SPEC CHECKSUMS:
   EXConstants: aeda76f4be923fc719522ae162dd0b8c6483f9cc
   EXJSONUtils: d59bf6b18639752631a81818559b2675a46f99e2
   EXManifests: b0b83ad894166f7e080b18814c5e73aed46e366e
-  Expo: 23763d9c59158fd5cae2d5831d3e42576f61f011
+  Expo: 33d33ea37083184aaae88925fc3e685add007fed
   expo-dev-client: eff83b1668143764a2576c93d369d4d456aaa650
   expo-dev-launcher: 96661065fa48121d34aa7717d9fd278c80c5b785
   expo-dev-menu: 00a1108ee5f998295013524ae8d132801433075e
@@ -3291,14 +3291,14 @@ SPEC CHECKSUMS:
   ExpoAsset: eda9e4844b55b78d4e71a0e2de767a038f3a0806
   ExpoBlur: 66054b2033e8520e11c59e528bef3f2c9d78baf7
   ExpoDomWebView: b2a6d681b9d34c23b1f584321386ca8da1d36afb
-  ExpoFileSystem: 3f4f423755d1ed5ef084caeb3a62c4a3fca0bf12
+  ExpoFileSystem: de2e3209736aae3ca55899e8aaf62f267b7d61b5
   ExpoFont: daea737a2e3742f9a946f2884518e70dd37011f3
   ExpoKeepAwake: 3dc7cce59bdc13796f772ac54d3af1ca6b6954cd
   ExpoLogBox: 9bfba7bb99c806b678703e6c62323f3c4785e706
-  ExpoModulesCore: 14422e046fbe8669653396d79f8cc2c94dada405
-  ExpoModulesJSI: 6684bdf9d04f2e5e39f6b90189dcb0def22a55d6
-  ExpoModulesWorklets: 03d171c0296cdffc054e9570e9393a7655ef360d
-  ExpoModulesWorkletsAdapter: 33dd492e9c87db147c46e157c36d0761a48577c8
+  ExpoModulesCore: 7be96bfedf3a017fb4f05a2a5d0a16c82ff487d2
+  ExpoModulesJSI: e773ce22fa7cc9fb677dc70a6d31833e8c7f11c6
+  ExpoModulesWorklets: 7dd0ec40ea4a63a77666827d91c360413892574d
+  ExpoModulesWorkletsAdapter: f79f8f7ce07fe279663d4889f3d8ca35c476224d
   ExpoSecureStore: 76bccb307911bd866852e6161dda9b1e8e281b99
   ExpoWebBrowser: f70b404ac8e3a522e0757cb2b64b175e01cc47c5
   EXUpdatesInterface: 1c6a522d0eb0485f4de3fa55d0316288763b3f10
