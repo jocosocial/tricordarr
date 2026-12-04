@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 
-import {SessionState} from '#src/Context/State/SessionState';
+import type {SessionState} from '#src/Context/State/SessionState';
 import {createLogger} from '#src/Libraries/Logger';
 import {AccountStorageKeys, StorageKeys} from '#src/Libraries/Storage';
 import {getQueryCacheKey, queryCacheStorage} from '#src/Libraries/Storage/QueryCacheStorage';

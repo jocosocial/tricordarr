@@ -1,5 +1,5 @@
 import {differenceInCalendarDays} from 'date-fns';
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {CruiseContext} from '#src/Context/Contexts/CruiseContext';

@@ -1,6 +1,6 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
-import {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
+import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {FloatingScrollButton} from '#src/Components/Buttons/FloatingScrollButton';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';

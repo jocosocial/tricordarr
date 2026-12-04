@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
+import {type StyleProp, StyleSheet, View, type ViewStyle} from 'react-native';
 import {IconButton} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';

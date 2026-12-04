@@ -1,8 +1,8 @@
-import {InfiniteData} from '@tanstack/react-query';
+import type {InfiniteData} from '@tanstack/react-query';
 import {createContext, useContext} from 'react';
 
-import {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
-import {
+import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
+import type {
   DayPlannerColor,
   DayPlannerItem,
   DayPlannerItemWithLayout,

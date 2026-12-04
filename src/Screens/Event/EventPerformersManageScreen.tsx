@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
@@ -23,14 +23,14 @@ import {EventType} from '#src/Enums/EventType';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePerformerCacheReducer} from '#src/Hooks/Performer/usePerformerCacheReducer';
 import {alertLinkPerformer} from '#src/Libraries/Alerts/PerformerAlerts';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventQuery} from '#src/Queries/Events/EventQueries';
 import {usePerformerEventLinkMutation} from '#src/Queries/Performer/PerformerMutations';
-import {PerformerType} from '#src/Queries/Performer/PerformerQueries';
+import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
-import {PerformerHeaderData} from '#src/Structs/ControllerStructs';
+import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventPerformersManageScreen>;
 

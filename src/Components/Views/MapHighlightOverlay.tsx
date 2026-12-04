@@ -5,7 +5,7 @@ import Animated from 'react-native-reanimated';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useHighlightAnimation} from '#src/Hooks/UI/useHighlightAnimation';
-import {ShipLabel} from '#src/Structs/ShipStructs';
+import type {ShipLabel} from '#src/Structs/ShipStructs';
 
 interface MapHighlightOverlayProps {
   /// Rendered size of the deck image this overlay sits on top of, in points.

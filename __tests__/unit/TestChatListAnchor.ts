@@ -1,10 +1,10 @@
 import {
-  AnchorError,
+  type AnchorError,
   computeAnchorError,
   computeEndOffset,
   initialReadyCheckState,
-  ReadyCheckState,
-  ReadyCheckStep,
+  type ReadyCheckState,
+  type ReadyCheckStep,
   resolveAnchorIndex,
   stepReadyCheck,
 } from '#src/Libraries/ChatList/Anchor';

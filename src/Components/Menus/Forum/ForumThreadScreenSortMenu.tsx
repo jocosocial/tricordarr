@@ -9,7 +9,7 @@ import {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 import {AppIcons} from '#src/Enums/Icons';
 import {ForumSortHelpers} from '#src/Helpers/Enums/ForumSortFilterHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {CategoryData} from '#src/Structs/ControllerStructs';
+import type {CategoryData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadScreenSortMenuProps {
   category?: CategoryData;

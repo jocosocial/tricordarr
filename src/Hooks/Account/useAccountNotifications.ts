@@ -1,7 +1,7 @@
 import {useCallback, useMemo} from 'react';
 
 import {useSession} from '#src/Context/Contexts/SessionContext';
-import {AccountNotifications, AccountNotificationsPatch, PushNotificationConfig} from '#src/Libraries/AppConfig';
+import type {AccountNotifications, AccountNotificationsPatch, PushNotificationConfig} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
 
 const logger = createLogger('useAccountNotifications.ts');

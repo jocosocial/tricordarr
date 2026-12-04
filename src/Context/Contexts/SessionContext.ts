@@ -1,9 +1,9 @@
 import {createContext, useContext} from 'react';
 
-import {AccountNotificationsPatch} from '#src/Libraries/AppConfig';
-import {ServerProfilePatch} from '#src/Libraries/ServerProfile';
-import {TokenStringData} from '#src/Structs/ControllerStructs';
-import {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
+import type {AccountNotificationsPatch} from '#src/Libraries/AppConfig';
+import type {ServerProfilePatch} from '#src/Libraries/ServerProfile';
+import type {TokenStringData} from '#src/Structs/ControllerStructs';
+import type {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
 
 /**
  * Result of asking to switch accounts. 'needs-login' means the target has no usable token (signed

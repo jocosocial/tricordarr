@@ -1,7 +1,7 @@
 import React from 'react';
-import {StyleProp, StyleSheet, ViewStyle} from 'react-native';
+import {type StyleProp, StyleSheet, type ViewStyle} from 'react-native';
 import {FAB} from 'react-native-paper';
-import {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
+import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';

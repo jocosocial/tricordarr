@@ -17,7 +17,7 @@ import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useScheduleStackNavigation} from '#src/Navigation/Stacks/Schedule/ScheduleStackComponents';
-import {FezData} from '#src/Structs/ControllerStructs';
+import type {FezData} from '#src/Structs/ControllerStructs';
 
 interface PersonalEventScreenActionsMenuProps {
   event: FezData;

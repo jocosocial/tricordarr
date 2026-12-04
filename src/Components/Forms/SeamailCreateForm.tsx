@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers, FormikProps, useFormikContext} from 'formik';
+import {Formik, type FormikHelpers, type FormikProps, useFormikContext} from 'formik';
 import React, {useEffect} from 'react';
 import * as Yup from 'yup';
 
@@ -10,7 +10,7 @@ import {UserChipsField} from '#src/Components/Forms/Fields/UserChipsField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {FezType} from '#src/Enums/FezType';
 import {useElevationFieldSync} from '#src/Hooks/Elevation/useElevationFieldSync';
-import {SeamailFormValues} from '#src/Types/FormValues';
+import type {SeamailFormValues} from '#src/Types/FormValues';
 
 interface SeamailCreateFormProps {
   onSubmit: (values: SeamailFormValues, formikBag: FormikHelpers<SeamailFormValues>) => void;

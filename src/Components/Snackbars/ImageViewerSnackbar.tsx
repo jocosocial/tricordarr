@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import {StyleSheet} from 'react-native';
 
-import {SnackBarBase, SnackBarBaseProps} from '#src/Components/Snackbars/SnackBarBase';
+import {SnackBarBase, type SnackBarBaseProps} from '#src/Components/Snackbars/SnackBarBase';
 
 interface ImageViewerSnackbarProps extends SnackBarBaseProps {
   bottomOffset?: number;

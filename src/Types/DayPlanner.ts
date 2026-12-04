@@ -1,4 +1,4 @@
-import {EventData, FezData} from '#src/Structs/ControllerStructs';
+import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
 /**
  * Color categories for Day Planner items.

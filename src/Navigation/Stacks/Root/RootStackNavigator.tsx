@@ -1,5 +1,5 @@
 import {useNavigation} from '@react-navigation/native';
-import {createStackNavigator, StackNavigationProp} from '@react-navigation/stack';
+import {createStackNavigator, type StackNavigationProp} from '@react-navigation/stack';
 import React, {useEffect, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 
@@ -12,7 +12,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {createLogger} from '#src/Libraries/Logger';
 import {consumeStashedNavigationState, navigationRef} from '#src/Libraries/NavigationRef';
 import {OobeStackNavigator} from '#src/Navigation/Stacks/Oobe/OobeStackNavigator';
-import {RootStackComponents, RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
+import {RootStackComponents, type RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
 import {BottomTabNavigator} from '#src/Navigation/Tabs/Bottom/BottomTabNavigator';
 import {LighterScreen} from '#src/Screens/Main/LighterScreen';
 

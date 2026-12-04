@@ -11,7 +11,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {LikeType} from '#src/Enums/LikeType';
 import {useForumPostReactionMutation} from '#src/Queries/Forum/ForumPostBookmarkMutations';
 import {useForumPostQuery} from '#src/Queries/Forum/ForumPostQueries';
-import {PostData} from '#src/Structs/ControllerStructs';
+import type {PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostActionsReactionItemProps {
   forumPost: PostData;

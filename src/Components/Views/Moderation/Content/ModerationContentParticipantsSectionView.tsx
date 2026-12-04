@@ -8,7 +8,7 @@ import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface ModerationContentParticipantsSectionViewProps {
   participants: UserHeader[];

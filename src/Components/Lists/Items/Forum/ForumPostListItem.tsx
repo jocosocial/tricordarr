@@ -10,7 +10,7 @@ import {MessageViewContainer} from '#src/Components/Views/MessageViewContainer';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
-import {ForumData, PostData} from '#src/Structs/ControllerStructs';
+import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
 
 // https://github.com/akveo/react-native-ui-kitten/issues/1167
 interface ForumPostListItemProps {

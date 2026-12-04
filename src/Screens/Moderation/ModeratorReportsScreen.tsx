@@ -1,4 +1,4 @@
-import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useMemo} from 'react';
 
 import {useModerationHeaderButtons} from '#src/Components/Buttons/HeaderButtons/ModerationHeaderButtons';
@@ -10,8 +10,8 @@ import {useModeration} from '#src/Context/Contexts/ModerationContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {isClosedReportsParam} from '#src/Libraries/Moderation/ModerationStateContext';
 import {
-  CommonStackComponents,
-  CommonStackParamList,
+  type CommonStackComponents,
+  type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useModerationReportsQuery} from '#src/Queries/Moderation/ModerationQueries';

@@ -8,7 +8,7 @@ import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {EventFeedbackReport} from '#src/Structs/ControllerStructs';
+import type {EventFeedbackReport} from '#src/Structs/ControllerStructs';
 
 interface EventFeedbackReportListItemProps {
   report: EventFeedbackReport & {id: string};

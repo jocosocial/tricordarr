@@ -1,5 +1,5 @@
-import {createContext, Dispatch, SetStateAction, useContext} from 'react';
-import {PermissionStatus} from 'react-native-permissions';
+import {createContext, type Dispatch, type SetStateAction, useContext} from 'react';
+import type {PermissionStatus} from 'react-native-permissions';
 
 interface PermissionsContextType {
   hasNotificationPermission: boolean;

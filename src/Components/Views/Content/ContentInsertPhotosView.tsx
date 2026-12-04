@@ -6,8 +6,8 @@ import {ContentPostAttachedImage} from '#src/Components/Images/ContentPostAttach
 import {useLightboxControls} from '#src/Components/Lightbox/state';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {PostContentData} from '#src/Structs/ControllerStructs';
-import {AppImageMetaData} from '#src/Types/AppImageMetaData';
+import type {PostContentData} from '#src/Structs/ControllerStructs';
+import type {AppImageMetaData} from '#src/Types/AppImageMetaData';
 
 export const ContentInsertPhotosView = () => {
   const {commonStyles} = useStyles();

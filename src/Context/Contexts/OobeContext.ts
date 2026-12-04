@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import {OnboardingMode} from '#src/Types/RouteParams';
+import type {OnboardingMode} from '#src/Types/RouteParams';
 
 interface OobeContextType {
   oobeCompleted: boolean;

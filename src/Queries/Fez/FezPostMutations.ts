@@ -1,6 +1,6 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {FezPostData, PostContentData} from '#src/Structs/ControllerStructs';
+import {type FezPostData, FezPostDataSchema, type PostContentData} from '#src/Structs/ControllerStructs';
 
 // https://medium.com/@deshan.m/reusable-react-query-hooks-with-typescript-simplifying-api-calls-f2583b24c82a
 
@@ -13,7 +13,9 @@ export const useFezPostMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
 
   const queryHandler = async ({fezID, postContentData}: FezPostMutationProps) => {
-    return await apiPost<FezPostData, PostContentData>(`/fez/${fezID}/post`, postContentData);
+    return await apiPost<FezPostData, PostContentData>(`/fez/${fezID}/post`, postContentData, {
+      schema: FezPostDataSchema,
+    });
   };
 
   return useTokenAuthMutation(queryHandler);

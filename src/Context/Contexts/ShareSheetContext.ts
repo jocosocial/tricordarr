@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import {ShareContentType} from '#src/Libraries/Sharing';
+import type {ShareContentType} from '#src/Libraries/Sharing';
 
 export interface ShareSheetContextType {
   /**

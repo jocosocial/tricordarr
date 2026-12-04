@@ -1,5 +1,5 @@
-import React, {ReactNode} from 'react';
-import {StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
+import React, {type ReactNode} from 'react';
+import {type StyleProp, StyleSheet, View, type ViewStyle} from 'react-native';
 import {Card, Text, TouchableRipple} from 'react-native-paper';
 
 import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
@@ -9,8 +9,8 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {getDurationString} from '#src/Libraries/DateTime';
 import {isAndroid} from '#src/Libraries/Platform/Detection';
-import {UserHeader} from '#src/Structs/ControllerStructs';
-import {ScheduleCardMarkerType} from '#src/Types';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
+import type {ScheduleCardMarkerType} from '#src/Types';
 
 interface ScheduleItemCardBaseProps {
   title: string;

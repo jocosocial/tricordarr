@@ -8,7 +8,7 @@ import {
   UserMuteText,
 } from '#src/Components/Text/UserRelationsText';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
-import {type UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
+import type {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
 
 interface UserListHeaderProps {
   mode: UserRelationMode;

@@ -1,6 +1,6 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {type FlashListRef} from '@shopify/flash-list';
-import {FormikHelpers} from 'formik';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {FlashListRef} from '@shopify/flash-list';
+import type {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {View} from 'react-native';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
@@ -15,12 +15,12 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useBoardgameRecommendMutation} from '#src/Queries/Boardgames/BoardgameMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {BoardgameData, BoardgameRecommendationData} from '#src/Structs/ControllerStructs';
+import type {BoardgameData, BoardgameRecommendationData} from '#src/Structs/ControllerStructs';
 
 const defaultValues: BoardgameRecommendationData = {
   numPlayers: 2,

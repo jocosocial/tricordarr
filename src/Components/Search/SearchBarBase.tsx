@@ -1,6 +1,6 @@
-import {Query, useQueryClient} from '@tanstack/react-query';
+import {type Query, useQueryClient} from '@tanstack/react-query';
 import React, {useCallback, useEffect} from 'react';
-import {Keyboard, StyleSheet, ViewStyle} from 'react-native';
+import {Keyboard, StyleSheet, type ViewStyle} from 'react-native';
 import {HelperText, Searchbar} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';

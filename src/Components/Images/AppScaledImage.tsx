@@ -6,7 +6,7 @@ import FastImage, {
   type OnProgressEvent,
 } from '@d11/react-native-fast-image';
 import React, {useCallback, useEffect, useState} from 'react';
-import {StyleProp, StyleSheet, View} from 'react-native';
+import {type StyleProp, StyleSheet, View} from 'react-native';
 import {ActivityIndicator} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';

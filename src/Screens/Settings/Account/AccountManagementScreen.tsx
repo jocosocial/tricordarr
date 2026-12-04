@@ -1,5 +1,5 @@
 import {useFocusEffect} from '@react-navigation/native';
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useRef, useState} from 'react';
 
 import {MinorActionListItem} from '#src/Components/Lists/Items/MinorActionListItem';
@@ -15,7 +15,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {alertLoginAsAlt} from '#src/Libraries/Alerts/AuthAlerts';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
-  SettingsStackParamList,
+  type SettingsStackParamList,
   SettingsStackScreenComponents,
   useSettingsStack,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';

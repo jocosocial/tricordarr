@@ -5,7 +5,7 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {
   ModeratorShareActionsMenu,
-  ModeratorShareActionsMenuProps,
+  type ModeratorShareActionsMenuProps,
 } from '#src/Components/Menus/Moderation/ModeratorShareActionsMenu';
 import {AppIcons} from '#src/Enums/Icons';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';

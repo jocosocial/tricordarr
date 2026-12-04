@@ -1,11 +1,11 @@
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
-import {
+import type {
   ImageUploadData,
   QuartermasterContentData,
   QuartermasterCreateData,
   QuartermasterData,
 } from '#src/Structs/ControllerStructs';
-import {QuartermasterFormValues} from '#src/Types/FormValues';
+import type {QuartermasterFormValues} from '#src/Types/FormValues';
 
 /** Swiftarr's limits on Quartermastarr text fields. */
 export const QUARTERMASTER_NAME_MIN = 2;

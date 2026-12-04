@@ -6,7 +6,7 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {CategoryData} from '#src/Structs/ControllerStructs';
+import type {CategoryData} from '#src/Structs/ControllerStructs';
 
 interface ForumCategoryScreenSearchMenuProps {
   category: CategoryData;

@@ -1,4 +1,4 @@
-import {Query, QueryKey} from '@tanstack/react-query';
+import type {Query, QueryKey} from '@tanstack/react-query';
 import React, {useMemo} from 'react';
 import {StyleSheet} from 'react-native';
 import {List} from 'react-native-paper';

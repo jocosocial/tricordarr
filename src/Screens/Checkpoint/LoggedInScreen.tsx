@@ -1,4 +1,4 @@
-import {PropsWithChildren} from 'react';
+import type {PropsWithChildren} from 'react';
 
 import {NotLoggedInView} from '#src/Components/Views/Static/NotLoggedInView';
 import {useSession} from '#src/Context/Contexts/SessionContext';

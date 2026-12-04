@@ -8,7 +8,7 @@ import {useModeration} from '#src/Context/Contexts/ModerationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {ReportType} from '#src/Enums/ReportType';
 import {ReportTypeHelpers} from '#src/Helpers/Enums/ReportTypeHelpers';
-import {ReportContentGroup} from '#src/Libraries/Moderation/ReportContentGroup';
+import type {ReportContentGroup} from '#src/Libraries/Moderation/ReportContentGroup';
 import {pushModerateScreen} from '#src/Libraries/ModerationNavigation';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 

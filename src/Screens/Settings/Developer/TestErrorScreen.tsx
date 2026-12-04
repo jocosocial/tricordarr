@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {Alert} from 'react-native';
 import {Text} from 'react-native-paper';
+import {z} from 'zod';
 
 import {BaseFABGroup} from '#src/Components/Buttons/FloatingActionButtons/BaseFABGroup';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -23,6 +24,7 @@ export const TestErrorScreen = () => {
   const {snackbarPayload, setSnackbarPayload} = useSnackbar();
   const {commonStyles} = useStyles();
   const {refetch: refetchErrorQuery, isFetching: isFetchingError} = useOpenQuery('/nonexistant', {
+    schema: z.unknown(),
     enabled: false,
   });
   const {errorCount} = useSwiftarrQueryClient();

@@ -1,6 +1,6 @@
 import {AxiosError} from 'axios';
 import React from 'react';
-import {act, create, ReactTestRenderer} from 'react-test-renderer';
+import {act, create, type ReactTestRenderer} from 'react-test-renderer';
 
 import {LfgScreen} from '#src/Screens/LFG/LfgScreen';
 import {PersonalEventScreen} from '#src/Screens/PersonalEvent/PersonalEventScreen';
@@ -34,8 +34,6 @@ jest.mock('#src/Context/Contexts/PreRegistrationContext', () => ({
 }));
 jest.mock('#src/Context/Contexts/PrivilegeContext', () => ({usePrivilege: () => ({hasModerator: false})}));
 jest.mock('#src/Context/Contexts/SocketContext', () => ({useSocket: () => ({})}));
-jest.mock('#src/Enums/AppFeatures', () => ({SwiftarrFeature: {}}));
-jest.mock('#src/Enums/FezType', () => ({FezType: {privateEvent: 'privateEvent'}}));
 jest.mock('#src/Enums/Icons', () => ({AppIcons: {}}));
 jest.mock('#src/Hooks/Fez/useFezData', () => ({
   useFezData: () => ({

@@ -1,5 +1,5 @@
-import {RouteProp, StackActions, useNavigation, useRoute} from '@react-navigation/native';
-import {FormikHelpers} from 'formik';
+import {type RouteProp, StackActions, useNavigation, useRoute} from '@react-navigation/native';
+import type {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect, useMemo, useRef} from 'react';
 import {Text} from 'react-native-paper';
 
@@ -14,9 +14,9 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {useOnboardingCommit} from '#src/Hooks/Onboarding/useOnboardingCommit';
 import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
-import {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {useLoginMutation} from '#src/Queries/Auth/LoginMutations';
-import {LoginFormValues} from '#src/Types/FormValues';
+import type {LoginFormValues} from '#src/Types/FormValues';
 
 /**
  * Log in to a server. The server is explicit: the route's `serverUrl` (add account, sign a revoked

@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -9,7 +9,7 @@ import {BoardgameDurationPickerField} from '#src/Components/Forms/Fields/Boardga
 import {BoardgameNumPlayersPickerField} from '#src/Components/Forms/Fields/Boardgames/BoardgameNumPlayersPickerField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {IntegerValidation} from '#src/Libraries/ValidationSchema';
-import {BoardgameRecommendationData} from '#src/Structs/ControllerStructs';
+import type {BoardgameRecommendationData} from '#src/Structs/ControllerStructs';
 
 interface PersonalEventFormProps {
   onSubmit: (values: BoardgameRecommendationData, helpers: FormikHelpers<BoardgameRecommendationData>) => void;

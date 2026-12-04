@@ -1,4 +1,4 @@
-import React, {ReactNode} from 'react';
+import React, {type ReactNode} from 'react';
 
 import {ListItem} from '#src/Components/Lists/ListItem';
 import {ContentText} from '#src/Components/Text/ContentText';

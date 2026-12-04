@@ -1,11 +1,11 @@
 import {createContext, useContext} from 'react';
 
-import {
+import type {
   ModeratedContentData,
   ModerationStateContext as ModerationStateData,
 } from '#src/Libraries/Moderation/ModerationStateContext';
-import {ReportContentGroup} from '#src/Libraries/Moderation/ReportContentGroup';
-import {ReportModerationData} from '#src/Structs/ControllerStructs';
+import type {ReportContentGroup} from '#src/Libraries/Moderation/ReportContentGroup';
+import type {ReportModerationData} from '#src/Structs/ControllerStructs';
 
 export interface ModerationContextType {
   fromData: (data: ModeratedContentData) => ModerationStateData;

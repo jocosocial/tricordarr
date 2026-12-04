@@ -1,8 +1,8 @@
-import React, {PropsWithChildren, SetStateAction, useCallback, useState} from 'react';
+import React, {type PropsWithChildren, type SetStateAction, useCallback, useState} from 'react';
 
 import {SnackbarContext} from '#src/Context/Contexts/SnackbarContext';
 import {createLogger} from '#src/Libraries/Logger';
-import {SnackbarPayload} from '#src/Types';
+import type {SnackbarPayload} from '#src/Types';
 
 const logger = createLogger('SnackbarProvider.tsx');
 

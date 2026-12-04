@@ -151,6 +151,22 @@ module.exports = {
   },
   overrides: [
     {
+      // Type-only imports are marked with `type`, inline and merged into one import per module:
+      // `import {type FezPostData, FezPostDataSchema} from '...'`. A module whose names are all
+      // types becomes `import type {...}`, so the import is erased at runtime. Babel compiles one
+      // file at a time and can't tell types from values on its own, so the marker guarantees the
+      // import disappears. See AGENTS.md, "Imports".
+      files: ['**/*.ts', '**/*.tsx'],
+      rules: {
+        '@typescript-eslint/consistent-type-imports': [
+          'error',
+          {prefer: 'type-imports', fixStyle: 'inline-type-imports', disallowTypeAnnotations: true},
+        ],
+        '@typescript-eslint/no-import-type-side-effects': 'error',
+        'import/no-duplicates': ['error', {'prefer-inline': true}],
+      },
+    },
+    {
       // A promise that is neither awaited, returned, `void`ed nor `.catch`ed swallows its rejection
       // into an unhandled-rejection LogBox error with no call site. Make every fire-and-forget explicit.
       // See docs/Code Notes.md, "Floating promises".
@@ -180,8 +196,14 @@ module.exports = {
       rules: {'@typescript-eslint/no-namespace': 'error'},
     },
     {
-      // The re-exporting modules for generated code.
-      files: ['src/Structs/SocketStructs.ts'],
+      // The re-exporting modules for generated code, and the generated struct files, which import
+      // each other's types and schemas.
+      files: [
+        'src/Structs/ControllerStructs.tsx',
+        'src/Structs/AdminControllerStructs.tsx',
+        'src/Structs/SocketStructs.ts',
+        'src/Structs/*.generated.ts',
+      ],
       rules: {
         'no-restricted-imports': ['error', {patterns: ['./*', '../*']}],
       },

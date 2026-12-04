@@ -1,10 +1,10 @@
-import {CommunitySupportReportIntent, CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
-import {FezType} from '#src/Enums/FezType';
-import {FezVisibility} from '#src/Enums/FezVisibility';
-import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
-import {ShipCode} from '#src/Enums/ShipCode';
-import {ServerUrlChoice} from '#src/Libraries/Network/ServerChoices';
-import {EventData, ImageUploadData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {CommunitySupportReportIntent, CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import type {FezType} from '#src/Enums/FezType';
+import type {FezVisibility} from '#src/Enums/FezVisibility';
+import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import type {ShipCode} from '#src/Enums/ShipCode';
+import type {ServerUrlChoice} from '#src/Libraries/Network/ServerChoices';
+import type {EventData, ImageUploadData, UserHeader} from '#src/Structs/ControllerStructs';
 
 export interface SettingFormValues {
   settingValue: string;

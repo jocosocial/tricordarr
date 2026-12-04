@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 import {Text} from 'react-native-paper';
 import {requestNotifications, RESULTS} from 'react-native-permissions';
@@ -13,7 +13,7 @@ import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {BatteryOptimizationSettingsView} from '#src/Components/Views/Settings/BatteryOptimizationSettingsView';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
 type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobePermissionsScreen>;
 

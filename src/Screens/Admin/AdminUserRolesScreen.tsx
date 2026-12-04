@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useEffect} from 'react';
 
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
@@ -9,9 +9,9 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {UserRoleManageView} from '#src/Components/Views/UserRoles/UserRoleManageView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
-import {UserRoleType} from '#src/Enums/UserRoleType';
+import type {UserRoleType} from '#src/Enums/UserRoleType';
 import {UserRoleTypeHelpers} from '#src/Helpers/Enums/UserRoleTypeHelpers';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useAddUserRoleMutation, useRemoveUserRoleMutation} from '#src/Queries/Admin/UserRoleMutations';
 import {useUsersWithRoleQuery} from '#src/Queries/Admin/UserRoleQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';

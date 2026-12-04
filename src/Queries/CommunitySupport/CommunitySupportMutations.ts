@@ -1,10 +1,12 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {
-  CommunitySupportDiscussionData,
-  CommunitySupportReportCreateData,
-  CommunitySupportReportData,
-  CommunitySupportStatusChangeData,
+  type CommunitySupportDiscussionData,
+  CommunitySupportDiscussionDataSchema,
+  type CommunitySupportReportCreateData,
+  type CommunitySupportReportData,
+  CommunitySupportReportDataSchema,
+  type CommunitySupportStatusChangeData,
 } from '#src/Structs/ControllerStructs';
 
 /**
@@ -18,6 +20,7 @@ export const useCommunitySupportReportCreateMutation = () => {
     return await apiPost<CommunitySupportReportData, CommunitySupportReportCreateData>(
       '/communitysupport/report',
       createData,
+      {schema: CommunitySupportReportDataSchema},
     );
   };
 
@@ -41,6 +44,7 @@ export const useCommunitySupportStatusMutation = () => {
     return await apiPost<CommunitySupportReportData, CommunitySupportStatusChangeData>(
       `/communitysupport/report/${reportID}/status`,
       statusData,
+      {schema: CommunitySupportReportDataSchema},
     );
   };
 
@@ -55,7 +59,9 @@ export const useCommunitySupportDiscussionMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
 
   const queryHandler = async ({reportID}: {reportID: string}) => {
-    return await apiPost<CommunitySupportDiscussionData>(`/communitysupport/report/${reportID}/discussion`);
+    return await apiPost<CommunitySupportDiscussionData>(`/communitysupport/report/${reportID}/discussion`, undefined, {
+      schema: CommunitySupportDiscussionDataSchema,
+    });
   };
 
   return useTokenAuthMutation(queryHandler);

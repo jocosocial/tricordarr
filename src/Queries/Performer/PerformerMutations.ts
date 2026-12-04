@@ -1,6 +1,6 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {PerformerData, PerformerUploadData} from '#src/Structs/ControllerStructs';
+import {type PerformerData, PerformerDataSchema, type PerformerUploadData} from '#src/Structs/ControllerStructs';
 
 /**
  * Create or update the current user's performer profile. With an `eventID` this goes through
@@ -21,7 +21,7 @@ export const usePerformerUpsertMutation = () => {
   const queryHandler = async (props: QueryHandlerProps) => {
     const url = props.eventID ? `/performer/forevent/${props.eventID}` : '/performer/self';
     await apiPost<void, PerformerUploadData>(url, props.performerData);
-    return await apiGet<PerformerData, undefined>('/performer/self');
+    return await apiGet<PerformerData, undefined>('/performer/self', undefined, {schema: PerformerDataSchema});
   };
 
   return useTokenAuthMutation(queryHandler);

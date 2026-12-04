@@ -4,7 +4,7 @@ import React from 'react';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
-  SettingsStackParamList,
+  type SettingsStackParamList,
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import {AboutSettingsScreen} from '#src/Screens/Settings/AboutSettingsScreen';

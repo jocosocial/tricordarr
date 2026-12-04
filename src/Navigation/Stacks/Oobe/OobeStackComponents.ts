@@ -1,9 +1,9 @@
 import {useNavigation} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
+import type {StackNavigationProp} from '@react-navigation/stack';
 
-import {OobeLocation} from '#src/Enums/OobeLocation';
-import {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {OnboardingMode} from '#src/Types/RouteParams';
+import type {OobeLocation} from '#src/Enums/OobeLocation';
+import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {OnboardingMode} from '#src/Types/RouteParams';
 
 export type OobeStackParamList = CommonStackParamList & {
   OobeWelcomeScreen: undefined;

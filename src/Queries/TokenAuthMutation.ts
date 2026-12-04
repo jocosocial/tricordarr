@@ -1,10 +1,11 @@
-import {MutationFunction} from '@tanstack/query-core';
-import {useMutation, UseMutationOptions, UseMutationResult} from '@tanstack/react-query';
-import {AxiosError} from 'axios';
+import type {MutationFunction} from '@tanstack/query-core';
+import {useMutation, type UseMutationOptions, type UseMutationResult} from '@tanstack/react-query';
+import type {AxiosError} from 'axios';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {createLogger} from '#src/Libraries/Logger';
-import {ErrorResponse} from '#src/Structs/ControllerStructs';
+import {isResponseValidationError} from '#src/Libraries/Network/Retry';
+import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('TokenAuthMutation.ts');
 
@@ -16,6 +17,11 @@ const logger = createLogger('TokenAuthMutation.ts');
  * @returns A formatted error message string
  */
 function getErrorMessage(error: AxiosError<ErrorResponse>): string {
+  // The server accepted the request; only its reply was unreadable. Say so, so nobody repeats a
+  // write that already happened (#533).
+  if (isResponseValidationError(error)) {
+    return 'The server accepted this, but its reply was not understood. Refresh to see the result.';
+  }
   const statusCode = error.response?.status;
   let errorMessage: string;
 

@@ -7,7 +7,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
-import {PhotostreamImageData} from '#src/Structs/ControllerStructs';
+import type {PhotostreamImageData} from '#src/Structs/ControllerStructs';
 
 interface PhotostreamImageBodyViewProps {
   image: PhotostreamImageData;

@@ -1,5 +1,5 @@
-import React, {PropsWithChildren} from 'react';
-import {StyleProp, ViewStyle} from 'react-native';
+import React, {type PropsWithChildren} from 'react';
+import type {StyleProp, ViewStyle} from 'react-native';
 import {DataTable} from 'react-native-paper';
 
 import {useClipboard} from '#src/Hooks/UI/useClipboard';

@@ -1,8 +1,8 @@
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
-import {FezType} from '#src/Enums/FezType';
+import type {FezType} from '#src/Enums/FezType';
 import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {
+import type {
   ForumData,
   ForumModerationData,
   PostData,
@@ -24,6 +24,8 @@ export const postDataFromDetail = (detail: PostDetailData): PostData => {
     isBookmarked: detail.isBookmarked,
     userLike: detail.userLike,
     likeCount: detail.laughs.length + detail.likes.length + detail.loves.length,
+    reactions: detail.reactions,
+    reactionRevision: detail.reactionRevision,
   };
 };
 

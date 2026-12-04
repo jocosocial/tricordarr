@@ -1,4 +1,4 @@
-import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react';
+import React, {type PropsWithChildren, useCallback, useMemo, useState} from 'react';
 
 import {QuartermasterFilterContext} from '#src/Context/Contexts/QuartermasterFilterContext';
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';

@@ -1,7 +1,7 @@
 import {createContext, useContext} from 'react';
 
-import {FezData, ForumListData, UserHeader} from '#src/Structs/ControllerStructs';
-import {Selectable} from '#src/Types/Selectable';
+import type {FezData, ForumListData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {Selectable} from '#src/Types/Selectable';
 
 export interface SelectableContextType {
   fromForumListData: (forumListData: ForumListData) => Selectable;

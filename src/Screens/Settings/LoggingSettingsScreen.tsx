@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
 import {SegmentedButtons} from 'react-native-paper';
@@ -24,7 +24,7 @@ import {clearAllLogs, flushLogs, getCurrentLogFile, getLogFileInfo, setLogLevel}
 import {LogLevel} from '#src/Libraries/Logger/types';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
-  SettingsStackParamList,
+  type SettingsStackParamList,
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 

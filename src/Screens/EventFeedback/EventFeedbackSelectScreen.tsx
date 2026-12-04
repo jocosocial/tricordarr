@@ -1,5 +1,5 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {type FlashListRef} from '@shopify/flash-list';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
@@ -7,7 +7,7 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {
   EventFeedbackSelectButtons,
-  EventFeedbackSelectTab,
+  type EventFeedbackSelectTab,
 } from '#src/Components/Buttons/SegmentedButtons/EventFeedbackSelectButtons';
 import {EventCard} from '#src/Components/Cards/Schedule/EventCard';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
@@ -23,13 +23,13 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {getRoomName, matchRoomName} from '#src/Libraries/EventFeedbackRooms';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackEventListQuery} from '#src/Queries/EventFeedback/EventFeedbackQueries';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {EventData} from '#src/Structs/ControllerStructs';
+import type {EventData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventFeedbackSelectScreen>;
 

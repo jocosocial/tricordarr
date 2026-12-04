@@ -7,7 +7,7 @@ import {createLogger} from '#src/Libraries/Logger';
 import {getClientIdentityHeaders} from '#src/Libraries/Network/ClientHeaders';
 import {clearSiteCookie, extractSessionCookie, setSiteCookie} from '#src/Libraries/Network/SiteCookies';
 import {joinUrl} from '#src/Libraries/UrlParser';
-import {LoginFormValues} from '#src/Types/FormValues';
+import type {LoginFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('useTwitarrWebview.ts');
 

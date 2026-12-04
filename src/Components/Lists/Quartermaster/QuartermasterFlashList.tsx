@@ -1,13 +1,13 @@
-import {type FlashListRef} from '@shopify/flash-list';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {forwardRef, useCallback} from 'react';
-import {RefreshControlProps, View} from 'react-native';
+import {type RefreshControlProps, View} from 'react-native';
 
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {EndResultsFooter} from '#src/Components/Lists/Footers/EndResultsFooter';
 import {LoadingNextFooter} from '#src/Components/Lists/Footers/LoadingNextFooter';
 import {NoResultsFooter} from '#src/Components/Lists/Footers/NoResultsFooter';
 import {QuartermasterListItem} from '#src/Components/Lists/Items/Quartermaster/QuartermasterListItem';
-import {QuartermasterData} from '#src/Structs/ControllerStructs';
+import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
 interface QuartermasterFlashListProps {
   items: QuartermasterData[];

@@ -5,7 +5,7 @@ import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
 import {UserMatchSearchBar} from '#src/Components/Search/UserSearchBar/UserMatchSearchBar';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {AppIcons} from '#src/Enums/Icons';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface AdminUserManageListProps {
   users: UserHeader[] | undefined;

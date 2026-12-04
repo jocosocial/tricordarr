@@ -1,7 +1,7 @@
-import {type GetNextPageParamFunction, InfiniteData, QueryKey, UseInfiniteQueryOptions} from '@tanstack/react-query';
-import {AxiosError} from 'axios';
+import type {GetNextPageParamFunction, InfiniteData, QueryKey, UseInfiniteQueryOptions} from '@tanstack/react-query';
+import type {AxiosError} from 'axios';
 
-import {ErrorResponse, FezData, Paginator} from '#src/Structs/ControllerStructs';
+import type {ErrorResponse, FezData, Paginator} from '#src/Structs/ControllerStructs';
 
 /**
  * Tells useInfiniteQuery if there's a next page.

@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import {BoardgameData} from '#src/Structs/ControllerStructs';
+import type {BoardgameData} from '#src/Structs/ControllerStructs';
 
 export interface BoardgameDataContextType {
   getPlayers: (boardgame: BoardgameData) => string | undefined;

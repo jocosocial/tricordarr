@@ -1,4 +1,4 @@
-import {QueryKey} from '@tanstack/react-query';
+import type {QueryKey} from '@tanstack/react-query';
 
 /**
  * Key prefix shared by every Community Support report list query, whatever its status filter.

@@ -1,8 +1,8 @@
-import React, {PropsWithChildren} from 'react';
-import {ImageSourcePropType, ImageURISource} from 'react-native';
+import React, {type PropsWithChildren} from 'react';
+import type {ImageSourcePropType, ImageURISource} from 'react-native';
 
-import {ImageContext, ImageContextType} from '#src/Context/Contexts/ImageContext';
-import {ImageQueryData} from '#src/Types';
+import {ImageContext, type ImageContextType} from '#src/Context/Contexts/ImageContext';
+import type {ImageQueryData} from '#src/Types';
 
 const fromData = (data: string): ImageQueryData => {
   return {

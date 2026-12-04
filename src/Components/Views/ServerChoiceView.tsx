@@ -1,14 +1,17 @@
-import {FormikHelpers} from 'formik';
-import React, {ReactNode} from 'react';
+import type {FormikHelpers} from 'formik';
+import React, {type ReactNode} from 'react';
 
 import {ServerUrlSettingForm} from '#src/Components/Forms/Settings/ServerUrlSettingForm';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {HealthcheckResult, HealthcheckResultView} from '#src/Components/Views/Settings/ServerHealthcheckResultView';
+import {
+  type HealthcheckResult,
+  HealthcheckResultView,
+} from '#src/Components/Views/Settings/ServerHealthcheckResultView';
 import {useErrorHandler} from '#src/Context/Contexts/ErrorHandlerContext';
 import {ServerChoices} from '#src/Libraries/Network/ServerChoices';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
-import {ServerUrlFormValues} from '#src/Types/FormValues';
+import type {ServerUrlFormValues} from '#src/Types/FormValues';
 
 interface ServerChoiceViewProps {
   serverUrl: string;

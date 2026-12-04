@@ -1,6 +1,6 @@
-import {ParamListBase, useNavigation} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
-import React, {ReactNode, useMemo} from 'react';
+import {type ParamListBase, useNavigation} from '@react-navigation/native';
+import type {StackNavigationProp} from '@react-navigation/stack';
+import React, {type ReactNode, useMemo} from 'react';
 import {StyleSheet} from 'react-native';
 
 import {ForumNewBadge} from '#src/Components/Badges/ForumNewBadge';

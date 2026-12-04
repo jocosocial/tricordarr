@@ -4,7 +4,14 @@ import {HttpStatusCode, isAxiosError} from 'axios';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {STALE} from '#src/Libraries/Time/Time';
 import {useExplicitOpenQuery, useOpenQuery, usePublicQuery} from '#src/Queries/OpenQuery';
-import {ClientSettingsData, HealthResponse} from '#src/Structs/ControllerStructs';
+import {
+  type ClientSettingsData,
+  ClientSettingsDataSchema,
+  type HealthResponse,
+  HealthResponseSchema,
+  type SwiftarrClientConfig,
+  SwiftarrClientConfigSchema,
+} from '#src/Structs/ControllerStructs';
 
 /**
  * The body of a failed /client/health request. Axios throws on a 500, but the healthcheck endpoint
@@ -32,6 +39,7 @@ export const useHealthQuery = (options = {}) => {
   const queryKey = ['/client/health', undefined, ...queryKeyExtraData];
 
   return useOpenQuery<HealthResponse>('/client/health', {
+    schema: HealthResponseSchema,
     retry: false,
     gcTime: 0,
     staleTime: 0,
@@ -70,7 +78,7 @@ export const useExplicitServerHealthQuery = (serverUrl: string | undefined) => {
   return useExplicitOpenQuery<HealthResponse>(
     serverUrl,
     '/client/health',
-    {retry: false, staleTime: 0},
+    {schema: HealthResponseSchema, retry: false, staleTime: 0},
     recoverHealthResponse,
   );
 };
@@ -79,7 +87,8 @@ export const useExplicitServerHealthQuery = (serverUrl: string | undefined) => {
  * This has been reduced to just Tricordarr-specific data. aka latest version.
  */
 export const useClientConfigQuery = (options = {}) => {
-  return usePublicQuery<unknown>('/public/clients/tricordarr.json', {
+  return usePublicQuery<SwiftarrClientConfig>('/public/clients/tricordarr.json', {
+    schema: SwiftarrClientConfigSchema,
     ...options,
   });
 };
@@ -89,6 +98,7 @@ export const useClientConfigQuery = (options = {}) => {
  */
 export const useClientSettingsQuery = (options = {}) => {
   return useOpenQuery<ClientSettingsData>('/client/settings', {
+    schema: ClientSettingsDataSchema,
     staleTime: STALE.HOURS.TWENTY_FOUR,
     ...options,
   });

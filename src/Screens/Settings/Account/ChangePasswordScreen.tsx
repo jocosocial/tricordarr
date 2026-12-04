@@ -1,5 +1,5 @@
 import {useNavigation} from '@react-navigation/native';
-import {FormikHelpers} from 'formik';
+import type {FormikHelpers} from 'formik';
 import React from 'react';
 import {Text} from 'react-native-paper';
 
@@ -12,7 +12,7 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useUserPasswordMutation} from '#src/Queries/User/UserMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
-import {ChangePasswordFormValues} from '#src/Types/FormValues';
+import type {ChangePasswordFormValues} from '#src/Types/FormValues';
 
 export const ChangePasswordScreen = () => {
   const {data: profilePublicData} = useUserProfileQuery();

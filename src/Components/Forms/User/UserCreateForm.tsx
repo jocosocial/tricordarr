@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import {View} from 'react-native';
 import {Checkbox, Text, TextInput} from 'react-native-paper';
@@ -14,7 +14,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {PasswordValidation, RecoveryKeyValidation, UsernameValidation} from '#src/Libraries/ValidationSchema';
-import {UserCreateFormValues} from '#src/Types/FormValues';
+import type {UserCreateFormValues} from '#src/Types/FormValues';
 
 interface UserCreateFormProps {
   onConductPress: () => void;

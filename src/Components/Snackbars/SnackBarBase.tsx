@@ -1,9 +1,9 @@
 import React from 'react';
-import {Animated, StyleProp, StyleSheet, ViewStyle} from 'react-native';
+import {type Animated, type StyleProp, StyleSheet, type ViewStyle} from 'react-native';
 import {Snackbar, Text} from 'react-native-paper';
 
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {StringOrError} from '#src/Types';
+import type {StringOrError} from '#src/Types';
 
 export interface SnackBarBaseProps {
   message: StringOrError;

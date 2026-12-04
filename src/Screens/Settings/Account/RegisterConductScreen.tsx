@@ -1,4 +1,4 @@
-import {RouteProp, useRoute} from '@react-navigation/native';
+import {type RouteProp, useRoute} from '@react-navigation/native';
 import React from 'react';
 
 import {MarkdownScreenBase} from '#src/Components/Screens/MarkdownScreenBase';
@@ -6,7 +6,11 @@ import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
-import {OobeStackComponents, OobeStackParamList, useOobeStack} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {
+  OobeStackComponents,
+  type OobeStackParamList,
+  useOobeStack,
+} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {useExplicitServerConductQuery} from '#src/Queries/PublicQueries';
 
 /**

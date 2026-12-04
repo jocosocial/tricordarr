@@ -1,12 +1,12 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {ImageUploadData, UserHeader} from '#src/Structs/ControllerStructs';
+import {type ImageUploadData, type UserHeader, UserHeaderSchema} from '#src/Structs/ControllerStructs';
 
 export const useUserAvatarMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
 
   const imageUploadHandler = async (imageUploadData: ImageUploadData) => {
-    return await apiPost<UserHeader, ImageUploadData>('/user/image', imageUploadData);
+    return await apiPost<UserHeader, ImageUploadData>('/user/image', imageUploadData, {schema: UserHeaderSchema});
   };
 
   return useTokenAuthMutation(imageUploadHandler);

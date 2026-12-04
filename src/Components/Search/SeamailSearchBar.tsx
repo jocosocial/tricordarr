@@ -9,7 +9,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useSafePagination} from '#src/Hooks/List/useSafePagination';
 import {useFezListQuery} from '#src/Queries/Fez/FezQueries';
-import {FezData} from '#src/Structs/ControllerStructs';
+import type {FezData} from '#src/Structs/ControllerStructs';
 
 export const SeamailSearchBar = () => {
   const [searchQuery, setSearchQuery] = useState('');

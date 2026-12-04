@@ -1,6 +1,6 @@
 import {BottomSheetView} from '@gorhom/bottom-sheet';
-import React, {createContext, PropsWithChildren, useCallback, useContext, useState} from 'react';
-import {LayoutChangeEvent} from 'react-native';
+import React, {createContext, type PropsWithChildren, useCallback, useContext, useState} from 'react';
+import type {LayoutChangeEvent} from 'react-native';
 
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {styleDefaults} from '#src/Context/Providers/StyleProvider';

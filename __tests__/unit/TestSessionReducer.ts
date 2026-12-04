@@ -43,14 +43,19 @@ jest.mock('#src/Libraries/Logger', () => ({
   }),
 }));
 
-import {getInitialState, selectCurrentSession, sessionReducer, SessionState} from '#src/Context/State/SessionState';
+import {
+  getInitialState,
+  selectCurrentSession,
+  sessionReducer,
+  type SessionState,
+} from '#src/Context/State/SessionState';
 import {SessionStore} from '#src/Context/State/SessionStore';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {getAccountListEntries} from '#src/Libraries/Account';
 import {defaultAccountNotifications} from '#src/Libraries/AppConfig';
 import {persistSessionState} from '#src/Libraries/Storage/SessionPersistence';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
-import {Account} from '#src/Structs/SessionStructs';
+import type {Account} from '#src/Structs/SessionStructs';
 
 const SERVER = 'https://twitarr.com';
 const OTHER_SERVER = 'https://beta.twitarr.com';

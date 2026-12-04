@@ -3,7 +3,7 @@ import {useEffect, useState} from 'react';
 
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useDailyThemeQuery} from '#src/Queries/Alert/DailyThemeQueries';
-import {DailyThemeData} from '#src/Structs/ControllerStructs';
+import type {DailyThemeData} from '#src/Structs/ControllerStructs';
 
 const getThemeForDay = (
   cruiseDayIndex: number,

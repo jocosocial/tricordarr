@@ -1,4 +1,4 @@
-import React, {ReactNode} from 'react';
+import React, {type ReactNode} from 'react';
 import {Divider, Menu} from 'react-native-paper';
 
 import {ForumPostActionsDeleteItem} from '#src/Components/Menus/Forum/Items/ForumPostActionsDeleteItem';
@@ -20,7 +20,7 @@ import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ForumData, PostData} from '#src/Structs/ControllerStructs';
+import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostActionsMenuProps {
   visible: boolean;

@@ -43,6 +43,12 @@ const getLabel = (action?: ModeratorActionType): string => {
       return 'Temp Quarantine';
     case ModeratorActionType.tempQuarantineCleared:
       return 'Clear Temp Quarantine';
+    case ModeratorActionType.regCodeSearched:
+      return 'Search by Reg Code';
+    case ModeratorActionType.regCodeViewed:
+      return 'View Reg Code';
+    case ModeratorActionType.accountUnlocked:
+      return 'Unlock Account';
     default:
       return action ?? 'Unknown';
   }

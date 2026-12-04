@@ -1,4 +1,4 @@
-import {FormikHelpers} from 'formik';
+import type {FormikHelpers} from 'formik';
 import React, {useState} from 'react';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -18,7 +18,7 @@ import {useDismissMinAccessWarning} from '#src/Hooks/Account/useDismissMinAccess
 import {useDisablePreRegistration} from '#src/Hooks/Onboarding/useDisablePreRegistration';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {createLogger} from '#src/Libraries/Logger';
-import {CruiseSettingsFormValues} from '#src/Types/FormValues';
+import type {CruiseSettingsFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('CruiseSettingsScreen.tsx');
 

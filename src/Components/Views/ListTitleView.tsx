@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
-import {MD3TypescaleKey} from 'react-native-paper/src/types';
+import type {MD3TypescaleKey} from 'react-native-paper/src/types';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 

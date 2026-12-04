@@ -1,9 +1,9 @@
 import urlJoin from 'url-join';
 import URLParse from 'url-parse';
 
-import {AccountListEntry, getAccountListEntries} from '#src/Libraries/Account';
+import {type AccountListEntry, getAccountListEntries} from '#src/Libraries/Account';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
-import {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
+import type {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
 
 /**
  * Scheme prefix registered with React Navigation for in-app deep links.

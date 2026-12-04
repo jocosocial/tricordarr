@@ -1,4 +1,4 @@
-import React, {Fragment, PropsWithChildren} from 'react';
+import React, {Fragment, type PropsWithChildren} from 'react';
 
 import {useSession} from '#src/Context/Contexts/SessionContext';
 

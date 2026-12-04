@@ -1,10 +1,9 @@
 import {useField, useFormikContext} from 'formik';
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
-import {Keyboard} from 'react-native';
+import {Keyboard, StyleSheet, View} from 'react-native';
 import {HelperText, Menu, Text, TextInput} from 'react-native-paper';
 
-import {TextFieldProps} from '#src/Components/Forms/Fields/TextField';
+import type {TextFieldProps} from '#src/Components/Forms/Fields/TextField';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';

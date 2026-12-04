@@ -2,7 +2,7 @@ import {File} from 'expo-file-system';
 import {useFormikContext} from 'formik';
 import React from 'react';
 import {View} from 'react-native';
-import ImagePicker, {Image} from 'react-native-image-crop-picker';
+import ImagePicker, {type Image} from 'react-native-image-crop-picker';
 import {ActivityIndicator} from 'react-native-paper';
 import {PERMISSIONS, request as requestPermission} from 'react-native-permissions';
 
@@ -21,7 +21,7 @@ import {
 } from '#src/Libraries/ImageSize';
 import {createLogger} from '#src/Libraries/Logger';
 import {isIOS} from '#src/Libraries/Platform/Detection';
-import {PhotostreamCreateFormValues} from '#src/Types/FormValues';
+import type {PhotostreamCreateFormValues} from '#src/Types/FormValues';
 
 import NativeTricordarrModule from '#specs/NativeTricordarrModule';
 

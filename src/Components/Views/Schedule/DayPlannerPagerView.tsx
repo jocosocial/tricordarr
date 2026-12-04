@@ -25,7 +25,7 @@ import {useScheduleCruiseDay} from '#src/Context/Contexts/ScheduleCruiseDayConte
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {usePagerSelectedDay} from '#src/Hooks/Time/usePagerSelectedDay';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {DayPlannerVariant} from '#src/Types/DayPlanner';
+import type {DayPlannerVariant} from '#src/Types/DayPlanner';
 
 const AnimatedPagerView = Animated.createAnimatedComponent(PagerView);
 

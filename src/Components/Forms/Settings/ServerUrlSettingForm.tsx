@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -7,9 +7,9 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {UrlTextField} from '#src/Components/Forms/Fields/UrlTextField';
 import {FormView} from '#src/Components/Forms/FormView';
-import {ServerChoices, ServerUrlChoice} from '#src/Libraries/Network/ServerChoices';
+import {ServerChoices, type ServerUrlChoice} from '#src/Libraries/Network/ServerChoices';
 import {ServerURLValidation} from '#src/Libraries/ValidationSchema';
-import {ServerUrlFormValues} from '#src/Types/FormValues';
+import type {ServerUrlFormValues} from '#src/Types/FormValues';
 
 interface ServerUrlFormProps {
   initialValues: ServerUrlFormValues;

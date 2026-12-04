@@ -1,4 +1,4 @@
-import React, {PropsWithChildren, ReactElement} from 'react';
+import React, {type PropsWithChildren, type ReactElement} from 'react';
 import ErrorBoundary from 'react-native-error-boundary';
 
 import {CriticalErrorView} from '#src/Components/Views/Static/CriticalErrorView';

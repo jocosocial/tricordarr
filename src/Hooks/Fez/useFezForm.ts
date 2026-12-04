@@ -6,8 +6,8 @@ import {FezType} from '#src/Enums/FezType';
 import {FezVisibility} from '#src/Enums/FezVisibility';
 import {FezVisibilityHelpers} from '#src/Helpers/Enums/FezVisibilityHelpers';
 import {getApparentCruiseDate} from '#src/Libraries/DateTime';
-import {FezData, UserHeader} from '#src/Structs/ControllerStructs';
-import {FezFormValues} from '#src/Types/FormValues';
+import type {FezData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {FezFormValues} from '#src/Types/FormValues';
 
 export interface UseFezFormParams {
   /** Cruise day for start date; defaults to adjusted cruise day today when undefined. */

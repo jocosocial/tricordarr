@@ -1,5 +1,5 @@
 import {StyleSheet} from 'react-native';
-import {HeaderButtons, HeaderButtonsProps} from 'react-navigation-header-buttons';
+import {HeaderButtons, type HeaderButtonsProps} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButton} from '#src/Components/Buttons/MaterialHeaderButton';
 

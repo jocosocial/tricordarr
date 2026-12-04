@@ -1,7 +1,7 @@
 import {useAppState} from '@react-native-community/hooks';
 import {useIsFocused} from '@react-navigation/native';
-import {InfiniteData, QueryClient, useQueryClient} from '@tanstack/react-query';
-import {AxiosError} from 'axios';
+import {type InfiniteData, type QueryClient, useQueryClient} from '@tanstack/react-query';
+import type {AxiosError} from 'axios';
 import pluralize from 'pluralize';
 import {useCallback, useEffect, useMemo, useState} from 'react';
 
@@ -11,12 +11,12 @@ import {useTime} from '#src/Context/Contexts/TimeContext';
 import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDataContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
-import {findInPages, PageItemAccessor} from '#src/Libraries/CacheReduction';
+import {findInPages, type PageItemAccessor} from '#src/Libraries/CacheReduction';
 import {cancelContentNotification} from '#src/Libraries/Notifications/Content';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {defaultFezQueryOptions, useFezQuery} from '#src/Queries/Fez/FezQueries';
-import {TokenAuthPaginationQueryOptionsTypeV2} from '#src/Queries/TokenAuthQuery';
-import {ErrorResponse, FezData, FezListData, MembersOnlyData} from '#src/Structs/ControllerStructs';
+import type {TokenAuthPaginationQueryOptionsTypeV2} from '#src/Queries/TokenAuthQuery';
+import type {ErrorResponse, FezData, FezListData, MembersOnlyData} from '#src/Structs/ControllerStructs';
 
 const fezListKeyPrefixes = ['/fez/joined', '/fez/owner', '/fez/open', '/fez/former'];
 const fezListAccessor: PageItemAccessor<FezListData, FezData> = {

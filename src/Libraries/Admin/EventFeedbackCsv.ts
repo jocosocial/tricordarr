@@ -1,6 +1,6 @@
 import moment from 'moment-timezone';
 
-import {EventFeedbackReport, EventFeedbackStats} from '#src/Structs/ControllerStructs';
+import type {EventFeedbackReport, EventFeedbackStats} from '#src/Structs/ControllerStructs';
 
 /** Basename without extension; SAF/createFile add .csv from the mime type. */
 export const EVENT_FEEDBACK_CSV_BASENAME = 'event_feedback_reports';

@@ -1,8 +1,8 @@
-import PasteInput, {PasteInputProps, PasteTextInputInstance} from '@mattermost/react-native-paste-input';
+import PasteInput, {type PasteInputProps, type PasteTextInputInstance} from '@mattermost/react-native-paste-input';
 import {useField} from 'formik';
 import React, {createContext, useCallback, useContext, useMemo, useRef} from 'react';
-import {StyleProp, TextInputInstance, ViewStyle} from 'react-native';
-import {PatternsConfig, TriggersConfig, useMentions} from 'react-native-controlled-mentions';
+import type {StyleProp, TextInputInstance, ViewStyle} from 'react-native';
+import {type PatternsConfig, type TriggersConfig, useMentions} from 'react-native-controlled-mentions';
 
 import {ContentPostMentionSuggestionsView} from '#src/Components/Views/Content/ContentPostMentionSuggestionsView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';

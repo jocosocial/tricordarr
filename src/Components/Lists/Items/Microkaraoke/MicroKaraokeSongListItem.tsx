@@ -9,7 +9,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {createLogger} from '#src/Libraries/Logger';
 import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useMicroKaraokeSongQuery} from '#src/Queries/MicroKaraoke/MicroKaraokeQueries';
-import {MicroKaraokeCompletedSong} from '#src/Structs/ControllerStructs';
+import type {MicroKaraokeCompletedSong} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('MicroKaraokeSongListItem.tsx');
 

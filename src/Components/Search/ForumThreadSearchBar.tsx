@@ -15,7 +15,7 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useSafePagination} from '#src/Hooks/List/useSafePagination';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumSearchQuery} from '#src/Queries/Forum/ForumThreadSearchQueries';
-import {CategoryData, ForumListData} from '#src/Structs/ControllerStructs';
+import type {CategoryData, ForumListData} from '#src/Structs/ControllerStructs';
 
 interface Props {
   category?: CategoryData;

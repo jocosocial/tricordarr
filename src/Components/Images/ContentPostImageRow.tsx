@@ -1,10 +1,10 @@
 import React, {useCallback, useMemo, useState} from 'react';
-import {LayoutChangeEvent, ScrollView, StyleSheet, View} from 'react-native';
+import {type LayoutChangeEvent, ScrollView, StyleSheet, View} from 'react-native';
 
 import {ContentPostImageThumb} from '#src/Components/Images/ContentPostImageThumb';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {getImageCellSize, type ImageSize, POST_IMAGE_ASPECT_RATIO} from '#src/Libraries/ImageLayout';
-import {AppImageMetaData} from '#src/Types/AppImageMetaData';
+import type {AppImageMetaData} from '#src/Types/AppImageMetaData';
 
 interface ContentPostImageRowProps {
   /** Every image on the post. */

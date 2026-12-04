@@ -1,7 +1,7 @@
-import {QueryKey} from '@tanstack/react-query';
+import type {QueryKey} from '@tanstack/react-query';
 
-import {ModerationSetStatePath} from '#src/Queries/Moderation/ModerationMutations';
-import {
+import type {ModerationSetStatePath} from '#src/Queries/Moderation/ModerationMutations';
+import type {
   FezModerationData,
   FezPostModerationData,
   ForumModerationData,

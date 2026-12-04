@@ -1,5 +1,5 @@
 import {useIsRestoring} from '@tanstack/react-query';
-import React, {createContext, PropsWithChildren} from 'react';
+import React, {createContext, type PropsWithChildren} from 'react';
 
 import {AppLoadingScreen} from '#src/Components/Views/Static/AppLoadingScreen';
 import {createLogger} from '#src/Libraries/Logger';

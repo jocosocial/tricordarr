@@ -1,5 +1,5 @@
 import {isUserInFez} from '#src/Libraries/FezMembership';
-import {FezData} from '#src/Structs/ControllerStructs';
+import type {FezData} from '#src/Structs/ControllerStructs';
 
 const makeFez = (participants: string[], waitingList: string[] = [], hasMembers = true): FezData =>
   ({

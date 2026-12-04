@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -7,7 +7,7 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {UsernameValidation} from '#src/Libraries/ValidationSchema';
-import {ChangeUsernameFormValues} from '#src/Types/FormValues';
+import type {ChangeUsernameFormValues} from '#src/Types/FormValues';
 
 interface ChangeUsernameFormProps {
   onSubmit: (values: ChangeUsernameFormValues, helpers: FormikHelpers<ChangeUsernameFormValues>) => void;

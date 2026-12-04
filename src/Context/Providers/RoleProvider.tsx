@@ -1,4 +1,4 @@
-import React, {PropsWithChildren, useMemo} from 'react';
+import React, {type PropsWithChildren, useMemo} from 'react';
 
 import {RoleContext} from '#src/Context/Contexts/RoleContext';
 import {UserRoleType} from '#src/Enums/UserRoleType';

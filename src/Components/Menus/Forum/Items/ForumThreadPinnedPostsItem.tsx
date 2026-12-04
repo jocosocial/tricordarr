@@ -1,9 +1,9 @@
-import {StackNavigationProp} from '@react-navigation/stack';
+import type {StackNavigationProp} from '@react-navigation/stack';
 import React from 'react';
 import {Item} from 'react-navigation-header-buttons';
 
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 interface ForumThreadPinnedPostsItemProps {
   navigation: StackNavigationProp<CommonStackParamList>;

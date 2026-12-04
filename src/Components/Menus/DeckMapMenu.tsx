@@ -5,7 +5,7 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {ShipDeck} from '#src/Structs/ShipStructs';
+import type {ShipDeck} from '#src/Structs/ShipStructs';
 
 interface DeckMapMenuProps {
   decks: ShipDeck[];

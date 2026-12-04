@@ -1,4 +1,4 @@
-import {type FlashListRef} from '@shopify/flash-list';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {useMemo, useRef, useState} from 'react';
 
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
@@ -6,8 +6,8 @@ import {PerformerFlashList} from '#src/Components/Lists/Performer/PerformerFlash
 import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useSafePagination} from '#src/Hooks/List/useSafePagination';
-import {PerformerType, usePerformersQuery} from '#src/Queries/Performer/PerformerQueries';
-import {PerformerHeaderData} from '#src/Structs/ControllerStructs';
+import {type PerformerType, usePerformersQuery} from '#src/Queries/Performer/PerformerQueries';
+import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 interface PerformerSearchBarProps {
   performerType: PerformerType;

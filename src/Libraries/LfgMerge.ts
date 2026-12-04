@@ -1,5 +1,5 @@
-import {FezData} from '#src/Structs/ControllerStructs';
-import {LfgListEndpoint} from '#src/Types';
+import type {FezData} from '#src/Structs/ControllerStructs';
+import type {LfgListEndpoint} from '#src/Types';
 
 interface MergeLfgListsInput {
   /** Every LFG the user has joined or created, in any order. Must be the complete set. */

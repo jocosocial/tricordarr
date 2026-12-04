@@ -1,9 +1,11 @@
+import {z} from 'zod';
+
 import {
-  TokenAuthPaginationQueryOptionsTypeV2,
+  type TokenAuthPaginationQueryOptionsTypeV2,
   useTokenAuthPaginationQuery,
   useTokenAuthQuery,
 } from '#src/Queries/TokenAuthQuery';
-import {ForumData, PostData} from '#src/Structs/ControllerStructs';
+import {type ForumData, ForumDataSchema, type PostData, PostDataSchema} from '#src/Structs/ControllerStructs';
 
 /**
  * Loads a forum thread, optionally starting at a specific post.
@@ -34,13 +36,14 @@ export const useForumThreadQuery = (
   }
   return useTokenAuthPaginationQuery<ForumData>(
     endpoint,
-    missingIDs ? {...options, enabled: false} : options,
+    {...(missingIDs ? {...options, enabled: false} : options), schema: ForumDataSchema},
     queryParams,
   );
 };
 
 export const useForumThreadPinnedPostsQuery = (forumID?: string) => {
   return useTokenAuthQuery<PostData[]>(`/forum/${forumID}/pinnedposts`, {
+    schema: z.array(PostDataSchema),
     enabled: !!forumID,
   });
 };

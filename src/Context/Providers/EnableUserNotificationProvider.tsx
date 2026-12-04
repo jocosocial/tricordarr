@@ -1,4 +1,4 @@
-import React, {PropsWithChildren, useEffect, useState} from 'react';
+import React, {type PropsWithChildren, useEffect, useState} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {EnableUserNotificationContext} from '#src/Context/Contexts/EnableUserNotificationContext';

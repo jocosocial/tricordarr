@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {UserSearchBarBaseComponent} from '#src/Components/Search/UserSearchBar/UserSearchBarBase';
-import {UserSearchBarProps} from '#src/Components/Search/UserSearchBar/UserSearchBarTypes';
+import type {UserSearchBarProps} from '#src/Components/Search/UserSearchBar/UserSearchBarTypes';
 import {useUserSearchBar} from '#src/Components/Search/UserSearchBar/useUserSearchBar';
 import {UserMatchSort} from '#src/Enums/UserMatchSort';
 import {useUserMatchQuery} from '#src/Queries/Users/UsersQueries';

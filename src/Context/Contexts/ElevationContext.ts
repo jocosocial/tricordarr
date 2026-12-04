@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
+import type {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 
 export interface ElevationContextType {
   asPrivilegedUser?: keyof typeof PrivilegedUserAccounts;

@@ -1,7 +1,7 @@
-import {AccountNotificationsPatch, applyAccountNotificationsPatch} from '#src/Libraries/AppConfig';
+import {type AccountNotificationsPatch, applyAccountNotificationsPatch} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
-import {TokenStringData} from '#src/Structs/ControllerStructs';
-import {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
+import type {TokenStringData} from '#src/Structs/ControllerStructs';
+import type {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
 
 const logger = createLogger('SessionState.ts');
 

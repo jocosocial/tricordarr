@@ -1,5 +1,5 @@
 import {useNavigation} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
+import type {StackNavigationProp} from '@react-navigation/stack';
 import React from 'react';
 import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import ErrorBoundary from 'react-native-error-boundary';
@@ -11,7 +11,7 @@ import {CallState, useCall} from '#src/Context/Contexts/CallContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {createLogger} from '#src/Libraries/Logger';
-import {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
+import type {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 type NavigationProp = StackNavigationProp<ChatStackParamList>;

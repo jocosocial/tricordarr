@@ -1,18 +1,19 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import {notifyManager} from '@tanstack/react-query';
-import {FormikHelpers} from 'formik';
+import type {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {replaceTriggerValues} from 'react-native-controlled-mentions';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import {ActivityIndicator} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
-import ReconnectingWebSocket from 'reconnecting-websocket';
+import type ReconnectingWebSocket from 'reconnecting-websocket';
+import {z} from 'zod';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {ContentPostForm} from '#src/Components/Forms/ContentPostForm';
-import {type TChatListRef} from '#src/Components/Lists/ChatList';
+import type {TChatListRef} from '#src/Components/Lists/ChatList';
 import {FezConversationListV2} from '#src/Components/Lists/Fez/FezConversationListV2';
 import {FezChatScreenActionsMenu} from '#src/Components/Menus/Fez/FezChatScreenActionsMenu';
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
@@ -49,8 +50,8 @@ import {openFezParentScreen} from '#src/Libraries/Navigation';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {
   CommonStackComponents,
-  CommonStackParamList,
-  HelpScreenComponents,
+  type CommonStackParamList,
+  type HelpScreenComponents,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
@@ -58,10 +59,21 @@ import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueri
 import {useFezPostMutation} from '#src/Queries/Fez/FezPostMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {type FezPostData, type PostContentData} from '#src/Structs/ControllerStructs';
-import {SocketFezMemberChangeData, SocketFezPostData} from '#src/Structs/SocketStructs';
+import type {FezPostData, PostContentData} from '#src/Structs/ControllerStructs';
+import {
+  SocketFezMemberChangeDataSchema,
+  SocketFezPostDataSchema,
+  SocketFezReactionDataSchema,
+} from '#src/Structs/SocketStructs';
 
 const logger = createLogger('FezChatScreen.tsx');
+
+/** Everything the fez socket sends: a new post, a membership change, or a reaction update. */
+const fezSocketMessageSchema = z.union([
+  SocketFezPostDataSchema,
+  SocketFezMemberChangeDataSchema,
+  SocketFezReactionDataSchema,
+]);
 
 type Props = StackScreenProps<
   CommonStackParamList,
@@ -219,8 +231,13 @@ const FezChatScreenInner = ({route}: Props) => {
   const fezSocketMessageHandler = useCallback(
     (event: WebSocketMessageEvent) => {
       logger.info('fezSocketMessageHandler responding event', event);
-      const socketMessage = parseSocketMessage<SocketFezMemberChangeData | SocketFezPostData>(event.data);
+      const socketMessage = parseSocketMessage(event.data, fezSocketMessageSchema);
       if (!socketMessage) {
+        return;
+      }
+      // A reaction update also carries a postID, so rule it out before the new-post branch. This
+      // screen doesn't render reactions from the socket yet.
+      if ('reactionUpdate' in socketMessage) {
         return;
       }
       if ('joined' in socketMessage) {

@@ -1,6 +1,6 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {PostContentData, PostData} from '#src/Structs/ControllerStructs';
+import {type PostContentData, type PostData, PostDataSchema} from '#src/Structs/ControllerStructs';
 
 export const useForumPostDeleteMutation = () => {
   const {apiDelete} = useSwiftarrQueryClient();
@@ -16,7 +16,7 @@ export const useForumPostCreateMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
 
   const createQueryHandler = async ({forumID, postData}: {forumID: string; postData: PostContentData}) => {
-    return await apiPost<PostData, PostContentData>(`/forum/${forumID}/create`, postData);
+    return await apiPost<PostData, PostContentData>(`/forum/${forumID}/create`, postData, {schema: PostDataSchema});
   };
 
   return useTokenAuthMutation(createQueryHandler);
@@ -31,7 +31,9 @@ export const useForumPostUpdateMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
 
   const forumPostUpdateHandler = async ({postID, postContentData}: ForumPostUpdateMutationProps) => {
-    return await apiPost<PostData, PostContentData>(`/forum/post/${postID}/update`, postContentData);
+    return await apiPost<PostData, PostContentData>(`/forum/post/${postID}/update`, postContentData, {
+      schema: PostDataSchema,
+    });
   };
 
   return useTokenAuthMutation(forumPostUpdateHandler);

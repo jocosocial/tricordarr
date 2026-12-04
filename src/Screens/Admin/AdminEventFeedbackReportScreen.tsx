@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import moment from 'moment-timezone';
 import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
@@ -23,7 +23,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {calcCruiseDayTime, getEventTimeString} from '#src/Libraries/DateTime';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackMarkMutation} from '#src/Queries/Admin/EventFeedbackMutations';
 import {useEventFeedbackReportQuery} from '#src/Queries/Admin/EventFeedbackQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';

@@ -9,7 +9,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
-import {BoardgameData} from '#src/Structs/ControllerStructs';
+import type {BoardgameData} from '#src/Structs/ControllerStructs';
 
 interface BoardgameListItemProps {
   boardgame: BoardgameData;

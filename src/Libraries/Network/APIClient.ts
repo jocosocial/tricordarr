@@ -1,7 +1,7 @@
 // REST API client for interacting with the Swiftarr API.
 import {createAsyncStoragePersister} from '@tanstack/query-async-storage-persister';
 import {QueryClient} from '@tanstack/react-query';
-import {AxiosResponse} from 'axios';
+import type {AxiosResponse} from 'axios';
 import {encode as base64_encode} from 'base-64';
 import superjson from 'superjson';
 

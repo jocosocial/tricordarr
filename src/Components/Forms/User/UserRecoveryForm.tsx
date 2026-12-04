@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import {TextInput} from 'react-native-paper';
 import * as Yup from 'yup';
@@ -10,7 +10,7 @@ import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField'
 import {FormView} from '#src/Components/Forms/FormView';
 import {AppIcons} from '#src/Enums/Icons';
 import {AccountRecoveryValidation, PasswordValidation, UsernameValidation} from '#src/Libraries/ValidationSchema';
-import {UserRegistrationFormValues} from '#src/Types/FormValues';
+import type {UserRegistrationFormValues} from '#src/Types/FormValues';
 
 interface UserCreateFormProps {
   onSubmit: (values: UserRegistrationFormValues, helpers: FormikHelpers<UserRegistrationFormValues>) => void;

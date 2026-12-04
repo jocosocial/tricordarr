@@ -1,11 +1,11 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
-import {ReportContentType} from '#src/Enums/ReportContentType';
-import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import type {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
+import type {ReportContentType} from '#src/Enums/ReportContentType';
+import type {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {ReportData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {ReportData, UserHeader} from '#src/Structs/ControllerStructs';
 
 interface ModReportMutationProps {
   contentType: ReportContentType;

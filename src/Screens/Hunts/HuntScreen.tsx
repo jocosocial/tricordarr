@@ -1,6 +1,6 @@
 import {useIsFocused} from '@react-navigation/native';
-import {StackScreenProps} from '@react-navigation/stack';
-import {AxiosError} from 'axios';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {AxiosError} from 'axios';
 import React, {useCallback, useEffect} from 'react';
 import {Divider, Text} from 'react-native-paper';
 
@@ -22,12 +22,12 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {getEventTimeString} from '#src/Libraries/DateTime';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useHuntQuery} from '#src/Queries/Hunts/HuntQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {ErrorResponse} from '#src/Structs/ControllerStructs';
+import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.huntScreen>;
 

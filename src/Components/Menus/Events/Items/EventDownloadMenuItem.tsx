@@ -5,7 +5,7 @@ import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useEventIcsDownloadMutation} from '#src/Queries/Events/EventIcsMutations';
-import {EventData} from '#src/Structs/ControllerStructs';
+import type {EventData} from '#src/Structs/ControllerStructs';
 
 interface EventDownloadMenuItemProps {
   closeMenu: () => void;

@@ -1,10 +1,10 @@
 import React from 'react';
-import {StyleProp, View, ViewStyle} from 'react-native';
+import {type StyleProp, View, type ViewStyle} from 'react-native';
 
 import {LinkIconButton} from '#src/Components/Buttons/IconButtons/LinkIconButton';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {AppIcons} from '#src/Enums/Icons';
-import {PerformerData} from '#src/Structs/ControllerStructs';
+import type {PerformerData} from '#src/Structs/ControllerStructs';
 
 interface Props {
   style: StyleProp<ViewStyle>;

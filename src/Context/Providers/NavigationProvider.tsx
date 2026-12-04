@@ -1,6 +1,6 @@
 import {useBackHandler} from '@react-native-community/hooks';
-import {getStateFromPath, LinkingOptions, NavigationContainer} from '@react-navigation/native';
-import React, {PropsWithChildren, ReactElement, useCallback, useMemo} from 'react';
+import {getStateFromPath, type LinkingOptions, NavigationContainer} from '@react-navigation/native';
+import React, {type PropsWithChildren, type ReactElement, useCallback, useMemo} from 'react';
 import {PaperProvider} from 'react-native-paper';
 import {HeaderButtonsProvider} from 'react-navigation-header-buttons/HeaderButtonsProvider';
 
@@ -15,7 +15,7 @@ import {createLogger} from '#src/Libraries/Logger';
 import {navigationRef} from '#src/Libraries/NavigationRef';
 import {isOtherAccountLink, stripLinkAccount} from '#src/Libraries/Notifications/AccountLink';
 import {shouldRouteIncomingLink} from '#src/Libraries/UrlParser';
-import {RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
+import type {RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
 
 const logger = createLogger('NavigationProvider.tsx');
 

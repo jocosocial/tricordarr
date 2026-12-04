@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -6,7 +6,7 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {ReportData} from '#src/Structs/ControllerStructs';
+import type {ReportData} from '#src/Structs/ControllerStructs';
 
 interface ReportContentFormProps {
   onSubmit: (values: ReportData, formikBag: FormikHelpers<ReportData>) => void;

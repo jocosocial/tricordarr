@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 
 import {ShadowPerformerForm} from '#src/Components/Forms/Performer/ShadowPerformerForm';
@@ -6,11 +6,11 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {usePerformerCacheReducer} from '#src/Hooks/Performer/usePerformerCacheReducer';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {usePerformerUpsertMutation} from '#src/Queries/Performer/PerformerMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import {PerformerUploadData} from '#src/Structs/ControllerStructs';
+import type {PerformerUploadData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<MainStackParamList, CommonStackComponents.performerCreateScreen>;
 

@@ -13,7 +13,7 @@ import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezMembershipMutation} from '#src/Queries/Fez/FezMembershipQueries';
-import {FezData} from '#src/Structs/ControllerStructs';
+import type {FezData} from '#src/Structs/ControllerStructs';
 
 interface LFGMembershipViewProps {
   lfg: FezData;

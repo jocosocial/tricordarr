@@ -1,4 +1,4 @@
-import {getInitialState, SessionAction, sessionReducer, SessionState} from '#src/Context/State/SessionState';
+import {getInitialState, type SessionAction, sessionReducer, type SessionState} from '#src/Context/State/SessionState';
 import {createLogger} from '#src/Libraries/Logger';
 import {persistSessionState} from '#src/Libraries/Storage/SessionPersistence';
 

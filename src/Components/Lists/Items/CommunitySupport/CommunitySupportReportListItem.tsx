@@ -12,7 +12,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {AppIcons} from '#src/Enums/Icons';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {CommunitySupportReportListData} from '#src/Structs/ControllerStructs';
+import type {CommunitySupportReportListData} from '#src/Structs/ControllerStructs';
 
 interface CommunitySupportReportListItemProps {
   report: CommunitySupportReportListData;

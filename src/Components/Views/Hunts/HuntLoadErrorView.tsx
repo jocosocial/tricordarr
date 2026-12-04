@@ -1,6 +1,6 @@
 import {HttpStatusCode} from 'axios';
 import React from 'react';
-import {RefreshControlProps} from 'react-native';
+import type {RefreshControlProps} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {AppView} from '#src/Components/Views/AppView';

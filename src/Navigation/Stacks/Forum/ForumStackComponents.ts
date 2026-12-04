@@ -1,8 +1,8 @@
-import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
+import {type RouteProp, useNavigation, useRoute} from '@react-navigation/native';
+import type {StackNavigationProp} from '@react-navigation/stack';
 
-import {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {Optional, WithElevation, WithScrollToTopIntent} from '#src/Types/RouteParams';
+import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {Optional, WithElevation, WithScrollToTopIntent} from '#src/Types/RouteParams';
 
 export type ForumStackParamList = CommonStackParamList & {
   ForumCategoriesScreen: undefined;

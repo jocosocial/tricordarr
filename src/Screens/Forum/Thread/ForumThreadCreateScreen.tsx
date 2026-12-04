@@ -1,5 +1,5 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {FormikHelpers, FormikProps} from 'formik';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {FormikHelpers, FormikProps} from 'formik';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {View} from 'react-native';
 import {replaceTriggerValues} from 'react-native-controlled-mentions';
@@ -23,12 +23,12 @@ import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumCreateMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {ForumCreateData, ForumData, PostContentData} from '#src/Structs/ControllerStructs';
-import {ForumThreadValues} from '#src/Types/FormValues';
+import type {ForumCreateData, ForumData, PostContentData} from '#src/Structs/ControllerStructs';
+import type {ForumThreadValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadCreateScreen>;
 

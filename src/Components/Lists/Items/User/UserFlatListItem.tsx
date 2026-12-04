@@ -1,9 +1,9 @@
-import React, {Dispatch, memo, SetStateAction, useCallback} from 'react';
+import React, {type Dispatch, memo, type SetStateAction, useCallback} from 'react';
 
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
 import {UserListItemSwipeable} from '#src/Components/Swipeables/UserListItemSwipeable';
-import {type UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface UserFlatListItemProps {
   userHeader: UserHeader;

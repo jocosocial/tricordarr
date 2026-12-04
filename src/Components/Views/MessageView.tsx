@@ -1,4 +1,4 @@
-import React, {ReactNode, useMemo} from 'react';
+import React, {type ReactNode, useMemo} from 'react';
 import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
@@ -12,7 +12,7 @@ import {useUserHeader} from '#src/Context/Contexts/UserHeaderContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface MessageViewActionsMenuProps {
   visible: boolean;

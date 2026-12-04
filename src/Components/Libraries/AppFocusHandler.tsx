@@ -1,6 +1,6 @@
 import {focusManager} from '@tanstack/react-query';
 import {useEffect} from 'react';
-import {AppState, AppStateStatus} from 'react-native';
+import {AppState, type AppStateStatus} from 'react-native';
 
 import {createLogger} from '#src/Libraries/Logger';
 import {isNative} from '#src/Libraries/Platform/Detection';

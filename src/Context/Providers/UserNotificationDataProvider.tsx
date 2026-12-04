@@ -1,11 +1,11 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 
 import {
   UserNotificationDataContext,
-  UserNotificationDataContextType,
+  type UserNotificationDataContextType,
 } from '#src/Context/Contexts/UserNotificationDataContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {FezData, UserNotificationData} from '#src/Structs/ControllerStructs';
+import type {FezData, UserNotificationData} from '#src/Structs/ControllerStructs';
 
 /**
  * Coerce a count to a number for summing.

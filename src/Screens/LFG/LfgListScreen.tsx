@@ -1,7 +1,7 @@
 import {useIsFocused} from '@react-navigation/native';
-import {StackScreenProps} from '@react-navigation/stack';
-import {type FlashListRef} from '@shopify/flash-list';
-import React, {ReactElement, useCallback, useEffect, useRef, useState} from 'react';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {FlashListRef} from '@shopify/flash-list';
+import React, {type ReactElement, useCallback, useEffect, useRef, useState} from 'react';
 import {View} from 'react-native';
 import {ActivityIndicator} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
@@ -33,16 +33,16 @@ import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   LfgStackComponents,
-  LfgStackParamList,
+  type LfgStackParamList,
   useLFGStackNavigation,
 } from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useLfgSourceQuery} from '#src/Queries/Fez/LfgListQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {FezData} from '#src/Structs/ControllerStructs';
-import {NotificationTypeData, SocketNotificationData} from '#src/Structs/SocketStructs';
-import {LfgListEndpoint, ScheduleFlatListSeparator} from '#src/Types';
+import type {FezData} from '#src/Structs/ControllerStructs';
+import {NotificationTypeData, SocketNotificationDataSchema} from '#src/Structs/SocketStructs';
+import type {LfgListEndpoint, ScheduleFlatListSeparator} from '#src/Types';
 
 interface LfgListScreenInnerProps {
   endpoint: LfgListEndpoint;
@@ -151,7 +151,7 @@ const LfgListScreenInner = ({
 
   const notificationHandler = useCallback(
     (event: WebSocketMessageEvent) => {
-      const socketMessage = parseSocketMessage<SocketNotificationData>(event.data);
+      const socketMessage = parseSocketMessage(event.data, SocketNotificationDataSchema);
       if (!socketMessage) {
         return;
       }

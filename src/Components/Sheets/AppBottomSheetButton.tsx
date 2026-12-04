@@ -1,6 +1,6 @@
 import React from 'react';
 import {StyleSheet} from 'react-native';
-import {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
+import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {bottomSheetItemWidth} from '#src/Components/Sheets/AppBottomSheet';

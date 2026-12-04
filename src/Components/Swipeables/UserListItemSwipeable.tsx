@@ -1,7 +1,7 @@
-import React, {PropsWithChildren, useCallback, useMemo} from 'react';
+import React, {type PropsWithChildren, useCallback, useMemo} from 'react';
 import {StyleSheet} from 'react-native';
-import {SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
-import {SharedValue} from 'react-native-reanimated';
+import type {SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
+import type {SharedValue} from 'react-native-reanimated';
 
 import {SwipeableButton} from '#src/Components/Buttons/SwipeableButton';
 import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
@@ -14,7 +14,7 @@ import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
 import {useUserMuteMutation} from '#src/Queries/Users/UserMuteMutations';
 import {USER_RELATION_ACTIONS, type UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface UserListItemSwipeableProps extends PropsWithChildren {
   userHeader: UserHeader;

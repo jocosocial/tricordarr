@@ -1,4 +1,4 @@
-import {NotificationTypeData} from '#src/Structs/SocketStructs';
+import type {NotificationTypeData} from '#src/Structs/SocketStructs';
 
 /**
  * The origin socket/process that recorded a NotificationLogEntry. Useful for debugging

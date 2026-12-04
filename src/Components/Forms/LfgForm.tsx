@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -18,7 +18,7 @@ import {
   IntegerValidation,
   LFGTypeValidation,
 } from '#src/Libraries/ValidationSchema';
-import {FezFormValues} from '#src/Types/FormValues';
+import type {FezFormValues} from '#src/Types/FormValues';
 
 interface LfgFormProps {
   onSubmit: (values: FezFormValues, helpers: FormikHelpers<FezFormValues>) => void;

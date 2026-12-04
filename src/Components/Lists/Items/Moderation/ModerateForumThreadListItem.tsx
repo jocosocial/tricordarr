@@ -10,7 +10,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {AppIcons} from '#src/Enums/Icons';
-import {ForumModerationData} from '#src/Structs/ControllerStructs';
+import type {ForumModerationData} from '#src/Structs/ControllerStructs';
 
 interface ModerateForumThreadListItemProps {
   data: ForumModerationData;

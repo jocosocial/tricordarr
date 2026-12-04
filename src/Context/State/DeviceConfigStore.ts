@@ -1,4 +1,4 @@
-import {AppConfig, AppConfigPatch, applyAppConfigPatch, saveAppConfig} from '#src/Libraries/AppConfig';
+import {type AppConfig, type AppConfigPatch, applyAppConfigPatch, saveAppConfig} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
 
 const logger = createLogger('DeviceConfigStore.ts');

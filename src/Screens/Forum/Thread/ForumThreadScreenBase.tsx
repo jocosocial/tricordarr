@@ -1,8 +1,8 @@
-import {InfiniteData, QueryObserverResult} from '@tanstack/react-query';
-import {FormikHelpers, FormikProps} from 'formik';
+import type {InfiniteData, QueryObserverResult} from '@tanstack/react-query';
+import type {FormikHelpers, FormikProps} from 'formik';
 import pluralize from 'pluralize';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {StyleSheet, TextInputInstance, View} from 'react-native';
+import {StyleSheet, type TextInputInstance, View} from 'react-native';
 import {replaceTriggerValues} from 'react-native-controlled-mentions';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import {ActivityIndicator} from 'react-native-paper';
@@ -12,7 +12,7 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {ContentPostForm} from '#src/Components/Forms/ContentPostForm';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
-import {type TChatListRef} from '#src/Components/Lists/ChatList';
+import type {TChatListRef} from '#src/Components/Lists/ChatList';
 import {ForumConversationListV2} from '#src/Components/Lists/Forums/ForumConversationListV2';
 import {ForumThreadScreenActionsMenu} from '#src/Components/Menus/Forum/ForumThreadScreenActionsMenu';
 import {ForumThreadPinnedPostsItem} from '#src/Components/Menus/Forum/Items/ForumThreadPinnedPostsItem';
@@ -32,7 +32,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
 import {ForumComposerProvider} from '#src/Context/Providers/ForumComposerProvider';
 import {AppIcons} from '#src/Enums/Icons';
-import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
+import type {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useForumData} from '#src/Hooks/Forum/useForumData';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
@@ -50,7 +50,7 @@ import {useForumPostCreateMutation} from '#src/Queries/Forum/ForumPostMutations'
 import {useForumMarkReadMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
 import {useForumThreadPinnedPostsQuery} from '#src/Queries/Forum/ForumThreadQueries';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
-import {ForumData, PostContentData, PostData} from '#src/Structs/ControllerStructs';
+import type {ForumData, PostContentData, PostData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('ForumThreadScreenBase.tsx');
 

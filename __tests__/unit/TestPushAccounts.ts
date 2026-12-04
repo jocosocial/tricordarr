@@ -31,8 +31,8 @@ import {
   stashServerLink,
   stripLinkAccount,
 } from '#src/Libraries/Notifications/AccountLink';
-import {cruiseEndMs, PushAccountInputs, selectPushAccounts} from '#src/Libraries/Notifications/Push/PushAccounts';
-import {Account, ServerProfile} from '#src/Structs/SessionStructs';
+import {cruiseEndMs, type PushAccountInputs, selectPushAccounts} from '#src/Libraries/Notifications/Push/PushAccounts';
+import type {Account, ServerProfile} from '#src/Structs/SessionStructs';
 
 const SERVER = 'https://twitarr.com';
 const PREREG = 'https://prereg.twitarr.com';

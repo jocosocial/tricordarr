@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DeviceInfo from 'react-native-device-info';
 
-import {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
+import type {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 import {ScheduleOverlapViewMode} from '#src/Enums/ScheduleOverlapViewMode';
 import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
 import {LogLevel} from '#src/Libraries/Logger/types';

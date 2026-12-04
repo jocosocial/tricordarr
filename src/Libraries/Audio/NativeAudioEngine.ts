@@ -2,8 +2,7 @@ import {NativeEventEmitter, Platform} from 'react-native';
 
 import {createLogger} from '#src/Libraries/Logger';
 
-import type {Spec} from '#specs/NativeAudioEngine';
-import NativeAudioEngineModule from '#specs/NativeAudioEngine';
+import NativeAudioEngineModule, {type Spec} from '#specs/NativeAudioEngine';
 
 const logger = createLogger('NativeAudioEngine');
 

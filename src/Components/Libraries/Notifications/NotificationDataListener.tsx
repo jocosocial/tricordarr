@@ -18,7 +18,7 @@ import {ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackCo
 import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useAnnouncementsQuery} from '#src/Queries/Alert/AnnouncementQueries';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
-import {NotificationTypeData, SocketNotificationData} from '#src/Structs/SocketStructs';
+import {NotificationTypeData, SocketNotificationDataSchema} from '#src/Structs/SocketStructs';
 
 const logger = createLogger('NotificationDataListener.tsx');
 
@@ -46,7 +46,7 @@ export const NotificationDataListener = () => {
     (event: WebSocketMessageEvent) => {
       logger.debug('wsMessageHandler received data from server:', event.data);
       void recordNotificationEvent(event.data, 'app', currentAccountID);
-      const notificationData = parseSocketMessage<SocketNotificationData>(event.data);
+      const notificationData = parseSocketMessage(event.data, SocketNotificationDataSchema);
       if (!notificationData) {
         return;
       }

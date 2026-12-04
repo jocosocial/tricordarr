@@ -2,7 +2,7 @@ import {useCallback, useMemo} from 'react';
 
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {createLogger} from '#src/Libraries/Logger';
-import {ResolvedServerProfile, resolveServerProfile, ServerProfilePatch} from '#src/Libraries/ServerProfile';
+import {type ResolvedServerProfile, resolveServerProfile, type ServerProfilePatch} from '#src/Libraries/ServerProfile';
 
 const logger = createLogger('useServerProfile.ts');
 

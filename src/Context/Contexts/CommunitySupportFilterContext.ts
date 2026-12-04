@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 
 interface CommunitySupportFilterContextType {
   /** The statuses the report list shows. Empty, the default, means every status. */

@@ -1,7 +1,7 @@
-import React, {PropsWithChildren, useCallback, useMemo} from 'react';
+import React, {type PropsWithChildren, useCallback, useMemo} from 'react';
 import {StyleSheet} from 'react-native';
-import {SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
-import {SharedValue} from 'react-native-reanimated';
+import type {SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
+import type {SharedValue} from 'react-native-reanimated';
 
 import {SwipeableButton} from '#src/Components/Buttons/SwipeableButton';
 import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
@@ -9,7 +9,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePerformerCacheReducer} from '#src/Hooks/Performer/usePerformerCacheReducer';
 import {usePerformerEventUnlinkMutation} from '#src/Queries/Performer/PerformerMutations';
-import {PerformerHeaderData} from '#src/Structs/ControllerStructs';
+import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 interface EventPerformerListItemSwipeableProps extends PropsWithChildren {
   performer: PerformerHeaderData;

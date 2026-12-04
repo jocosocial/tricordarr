@@ -1,4 +1,4 @@
-import {HuntPuzzleCreateData} from '#src/Structs/AdminControllerStructs';
+import type {HuntPuzzleCreateData} from '#src/Structs/AdminControllerStructs';
 
 /**
  * Parse the hunt-create puzzles JSON field into API payloads.

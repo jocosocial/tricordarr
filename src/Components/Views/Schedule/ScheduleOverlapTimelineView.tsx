@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {RefreshControlProps, View} from 'react-native';
+import {type RefreshControlProps, View} from 'react-native';
 
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
@@ -7,8 +7,8 @@ import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import {EventData, FezData} from '#src/Structs/ControllerStructs';
-import {DayPlannerItem} from '#src/Types/DayPlanner';
+import type {EventData, FezData} from '#src/Structs/ControllerStructs';
+import type {DayPlannerItem} from '#src/Types/DayPlanner';
 
 interface ScheduleOverlapTimelineViewProps {
   /** The already-filtered overlapping events and fezzes to place on the timeline. */

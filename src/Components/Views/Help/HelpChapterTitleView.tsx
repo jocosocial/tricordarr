@@ -1,4 +1,4 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 import {StyleSheet, View} from 'react-native';
 
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';

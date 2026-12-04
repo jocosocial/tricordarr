@@ -3,7 +3,10 @@ import {useQueryClient} from '@tanstack/react-query';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {BulkUserUpdateVerificationDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {BulkUserUpdateVerificationData} from '#src/Structs/AdminControllerStructs';
+import {
+  type BulkUserUpdateVerificationData,
+  BulkUserUpdateVerificationDataSchema,
+} from '#src/Structs/AdminControllerStructs';
 
 /**
  * Downloads the bulk user archive as a zip ArrayBuffer. Response is not JSON.
@@ -51,7 +54,11 @@ export const useBulkUserApplyMutation = () => {
   const queryClient = useQueryClient();
 
   const mutationFn = async () => {
-    const response = await apiGet<BulkUserUpdateVerificationData, undefined>('/admin/bulkuserfile/update/apply');
+    const response = await apiGet<BulkUserUpdateVerificationData, undefined>(
+      '/admin/bulkuserfile/update/apply',
+      undefined,
+      {schema: BulkUserUpdateVerificationDataSchema},
+    );
     return response.data;
   };
 

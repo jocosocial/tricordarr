@@ -1,5 +1,5 @@
-import React, {ReactNode, useCallback, useMemo, useState} from 'react';
-import {StyleSheet, TextStyle, ViewStyle} from 'react-native';
+import React, {type ReactNode, useCallback, useMemo, useState} from 'react';
+import {StyleSheet, type TextStyle, type ViewStyle} from 'react-native';
 import {List} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';

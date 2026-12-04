@@ -1,7 +1,7 @@
 import {useFormikContext} from 'formik';
 import React from 'react';
 
-import {SliderRow, SliderRowProps} from '#src/Components/Forms/Fields/SliderRow';
+import {SliderRow, type SliderRowProps} from '#src/Components/Forms/Fields/SliderRow';
 
 interface SliderFieldProps extends SliderRowProps {
   name: string;

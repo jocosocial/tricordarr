@@ -5,9 +5,9 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
 import {createLogger} from '#src/Libraries/Logger';
 import {startPushProvider} from '#src/Libraries/Notifications/Push';
-import {TokenStringData} from '#src/Structs/ControllerStructs';
-import {Account} from '#src/Structs/SessionStructs';
-import {OnboardingMode} from '#src/Types/RouteParams';
+import type {TokenStringData} from '#src/Structs/ControllerStructs';
+import type {Account} from '#src/Structs/SessionStructs';
+import type {OnboardingMode} from '#src/Types/RouteParams';
 
 const logger = createLogger('useOnboardingCommit.ts');
 

@@ -1,10 +1,10 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {AppImage} from '#src/Components/Images/AppImage';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {AppImageMetaData} from '#src/Types/AppImageMetaData';
+import type {AppImageMetaData} from '#src/Types/AppImageMetaData';
 
 interface ContributorViewProps {
   image: AppImageMetaData;

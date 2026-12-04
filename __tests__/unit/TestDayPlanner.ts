@@ -7,8 +7,8 @@ import {
   getMinutesFromDayStartForNow,
   getShutternautCalendarColor,
 } from '#src/Context/Providers/DayPlannerProvider';
-import {EventData} from '#src/Structs/ControllerStructs';
-import {DayPlannerItem} from '#src/Types/DayPlanner';
+import type {EventData} from '#src/Structs/ControllerStructs';
+import type {DayPlannerItem} from '#src/Types/DayPlanner';
 
 describe('getMinutesFromDayStartForNow', () => {
   const boatTz = 'America/Lower_Princes';

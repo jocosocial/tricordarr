@@ -1,8 +1,8 @@
 import {useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
 
-import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
-import {UserRoleType} from '#src/Enums/UserRoleType';
+import type {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import type {UserRoleType} from '#src/Enums/UserRoleType';
 import {
   AdminAccessLevelListDataHelpers,
   AdminUserRoleListDataHelpers,
@@ -17,7 +17,7 @@ import {
 } from '#src/Libraries/Users/UserAccessCacheReduction';
 import {USER_WHOAMI_ENDPOINT} from '#src/Queries/User/UserQueries';
 import {getRelationListQueryKey, type UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
-import {CurrentUserData, UserHeader, UserModerationData} from '#src/Structs/ControllerStructs';
+import type {CurrentUserData, UserHeader, UserModerationData} from '#src/Structs/ControllerStructs';
 
 /**
  * Hook that exposes discrete actions for updating React Query caches for user

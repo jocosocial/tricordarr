@@ -1,6 +1,6 @@
-import {createContext, Dispatch, SetStateAction, useContext} from 'react';
+import {createContext, type Dispatch, type SetStateAction, useContext} from 'react';
 
-import {FezChatCategory, FezType} from '#src/Enums/FezType';
+import type {FezChatCategory, FezType} from '#src/Enums/FezType';
 
 interface SeamailFilterContextType {
   seamailChatCategories: FezChatCategory[];

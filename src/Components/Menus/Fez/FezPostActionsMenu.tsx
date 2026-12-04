@@ -1,4 +1,4 @@
-import React, {ReactNode} from 'react';
+import React, {type ReactNode} from 'react';
 import {Menu} from 'react-native-paper';
 
 import {MenuContextBridge, useMenuContextBridge} from '#src/Components/Menus/MenuContextBridge';
@@ -11,7 +11,7 @@ import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {FezData, FezPostData} from '#src/Structs/ControllerStructs';
+import type {FezData, FezPostData} from '#src/Structs/ControllerStructs';
 
 interface FezPostActionsMenuProps {
   visible: boolean;

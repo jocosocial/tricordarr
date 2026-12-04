@@ -1,5 +1,5 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {FormikHelpers, FormikProps} from 'formik';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {FormikHelpers, FormikProps} from 'formik';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {View} from 'react-native';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
@@ -24,12 +24,12 @@ import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVertical
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {createLogger} from '#src/Libraries/Logger';
 import {ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezCreateMutation} from '#src/Queries/Fez/FezMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {FezContentData, PostContentData} from '#src/Structs/ControllerStructs';
-import {SeamailFormValues} from '#src/Types/FormValues';
+import type {FezContentData, PostContentData} from '#src/Structs/ControllerStructs';
+import type {SeamailFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.seamailCreateScreen>;
 

@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import {DownloadSheetContent} from '#src/Libraries/Download';
+import type {DownloadSheetContent} from '#src/Libraries/Download';
 
 export interface DownloadSheetContextType {
   /**

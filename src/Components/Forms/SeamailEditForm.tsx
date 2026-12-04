@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -7,8 +7,8 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {InfoStringValidation} from '#src/Libraries/ValidationSchema';
-import {FezData} from '#src/Structs/ControllerStructs';
-import {ForumThreadValues} from '#src/Types/FormValues';
+import type {FezData} from '#src/Structs/ControllerStructs';
+import type {ForumThreadValues} from '#src/Types/FormValues';
 
 interface SeamailEditFormProps {
   fez: FezData;

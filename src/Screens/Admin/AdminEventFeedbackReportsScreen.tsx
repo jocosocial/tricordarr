@@ -1,5 +1,5 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {type FlashListRef} from '@shopify/flash-list';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
@@ -22,11 +22,11 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {calcCruiseDayTime} from '#src/Libraries/DateTime';
 import {getRoomName, getUniqueRoomNames} from '#src/Libraries/Ship';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackReportsQuery} from '#src/Queries/Admin/EventFeedbackQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
-import {EventFeedbackReport} from '#src/Structs/ControllerStructs';
+import type {EventFeedbackReport} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminEventFeedbackReportsScreen>;
 

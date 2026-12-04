@@ -1,6 +1,6 @@
 import {createLogger} from '#src/Libraries/Logger';
 import {getRoomName, guessDeckNumber} from '#src/Libraries/Ship';
-import {ShipDeck, ShipIndex, ShipLabel, ShipRegion} from '#src/Structs/ShipStructs';
+import type {ShipDeck, ShipIndex, ShipLabel, ShipRegion} from '#src/Structs/ShipStructs';
 
 const logger = createLogger('ShipIndex');
 

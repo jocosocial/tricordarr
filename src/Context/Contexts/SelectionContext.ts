@@ -1,7 +1,7 @@
-import {createContext, Dispatch, SetStateAction, useContext} from 'react';
+import {createContext, type Dispatch, type SetStateAction, useContext} from 'react';
 
-import {SelectionActionsType} from '#src/Context/Reducers/SelectionReducer';
-import {Selectable} from '#src/Types/Selectable';
+import type {SelectionActionsType} from '#src/Context/Reducers/SelectionReducer';
+import type {Selectable} from '#src/Types/Selectable';
 
 export interface SelectionContextType {
   selectedItems: Selectable[];

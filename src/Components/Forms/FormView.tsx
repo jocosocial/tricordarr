@@ -1,4 +1,4 @@
-import React, {PropsWithChildren, useContext, useEffect, useMemo} from 'react';
+import React, {type PropsWithChildren, useContext, useEffect, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 
 import {FormLayoutContext} from '#src/Context/Contexts/FormLayoutContext';

@@ -1,5 +1,5 @@
-import React, {ReactElement, useCallback, useEffect, useRef, useState} from 'react';
-import {Keyboard, ScrollViewInstance, StyleSheet, View} from 'react-native';
+import React, {type ReactElement, useCallback, useEffect, useRef, useState} from 'react';
+import {Keyboard, type ScrollViewInstance, StyleSheet, View} from 'react-native';
 import {Button, Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 

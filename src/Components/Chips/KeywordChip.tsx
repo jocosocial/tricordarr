@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleProp, ViewStyle} from 'react-native';
+import type {StyleProp, ViewStyle} from 'react-native';
 import {Chip} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';

@@ -1,4 +1,4 @@
-import {Moment} from 'moment-timezone';
+import type {Moment} from 'moment-timezone';
 import {createContext, useContext} from 'react';
 
 export interface TimeContextType {

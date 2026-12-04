@@ -1,7 +1,7 @@
 import {forwardRef} from 'react';
-import {StyleSheet, View, type ViewStyle} from 'react-native';
+import {StyleSheet, type View, type ViewStyle} from 'react-native';
 import {List} from 'react-native-paper';
-import {type Props as RNPListItemProps} from 'react-native-paper/lib/typescript/components/List/ListItem';
+import type {Props as RNPListItemProps} from 'react-native-paper/lib/typescript/components/List/ListItem';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 

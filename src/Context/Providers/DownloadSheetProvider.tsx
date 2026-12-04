@@ -1,8 +1,8 @@
-import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react';
+import React, {type PropsWithChildren, useCallback, useMemo, useState} from 'react';
 
 import {DownloadBottomSheet} from '#src/Components/Sheets/DownloadBottomSheet';
 import {DownloadSheetContext} from '#src/Context/Contexts/DownloadSheetContext';
-import {DownloadSheetContent} from '#src/Libraries/Download';
+import type {DownloadSheetContent} from '#src/Libraries/Download';
 
 /**
  * Owns a single download bottom sheet so it stays mounted when Paper menus unmount their children.

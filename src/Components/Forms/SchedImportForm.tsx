@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -6,7 +6,7 @@ import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {UrlTextField} from '#src/Components/Forms/Fields/UrlTextField';
 import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField';
 import {FormView} from '#src/Components/Forms/FormView';
-import {SchedImportFormValues} from '#src/Types/FormValues';
+import type {SchedImportFormValues} from '#src/Types/FormValues';
 
 interface SchedImportFormProps {
   initialValues: SchedImportFormValues;

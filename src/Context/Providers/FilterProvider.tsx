@@ -1,4 +1,4 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 
 import {CommunitySupportFilterProvider} from '#src/Context/Providers/CommunitySupportFilterProvider';
 import {ForumFilterProvider} from '#src/Context/Providers/ForumFilterProvider';

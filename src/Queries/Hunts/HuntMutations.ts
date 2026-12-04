@@ -3,7 +3,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {getHuntCacheKeys, getHuntPuzzleCacheKeys} from '#src/Queries/Hunts/HuntCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {HuntPuzzleCallInResultData} from '#src/Structs/ControllerStructs';
+import {type HuntPuzzleCallInResultData, HuntPuzzleCallInResultDataSchema} from '#src/Structs/ControllerStructs';
 
 interface HuntPuzzleCallInMutationProps {
   puzzleID: string;
@@ -28,11 +28,10 @@ export const useHuntPuzzleCallInMutation = () => {
   const queryClient = useQueryClient();
 
   const mutationFn = async ({puzzleID, answer}: HuntPuzzleCallInMutationProps) => {
-    return await apiPost<HuntPuzzleCallInResultData, string>(
-      `/hunts/puzzles/${puzzleID}/callin`,
-      answer,
-      plaintextPostConfig,
-    );
+    return await apiPost<HuntPuzzleCallInResultData, string>(`/hunts/puzzles/${puzzleID}/callin`, answer, {
+      ...plaintextPostConfig,
+      schema: HuntPuzzleCallInResultDataSchema,
+    });
   };
 
   return useTokenAuthMutation(mutationFn, {

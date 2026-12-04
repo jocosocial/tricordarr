@@ -1,11 +1,11 @@
-import {type FlashListRef} from '@shopify/flash-list';
+import type {FlashListRef} from '@shopify/flash-list';
 import React, {forwardRef, useCallback, useMemo} from 'react';
-import {RefreshControlProps, StyleSheet, View} from 'react-native';
+import {type RefreshControlProps, StyleSheet, View} from 'react-native';
 
 import {PerformerHeaderCard} from '#src/Components/Cards/Performer/PerformerHeaderCard';
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {PerformerHeaderData} from '#src/Structs/ControllerStructs';
+import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 interface PerformerFlashListProps {
   items: PerformerHeaderData[];

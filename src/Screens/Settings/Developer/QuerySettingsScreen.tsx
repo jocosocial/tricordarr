@@ -1,5 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import {useQueryClient} from '@tanstack/react-query';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 
@@ -20,11 +20,11 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {createLogger} from '#src/Libraries/Logger';
 import {
-  SettingsStackParamList,
+  type SettingsStackParamList,
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import {useHealthQuery} from '#src/Queries/Client/ClientQueries';
-import {QuerySettingsFormValues} from '#src/Types/FormValues';
+import type {QuerySettingsFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('QuerySettingsScreen.tsx');
 

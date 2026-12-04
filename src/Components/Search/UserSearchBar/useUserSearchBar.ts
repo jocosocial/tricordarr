@@ -1,7 +1,7 @@
 import React from 'react';
 
-import {UserSearchBarProps} from '#src/Components/Search/UserSearchBar/UserSearchBarTypes';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserSearchBarProps} from '#src/Components/Search/UserSearchBar/UserSearchBarTypes';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 // Hey cool Cursor showed me something neat.
 type Props = Pick<UserSearchBarProps, 'onPress' | 'clearOnPress'>;

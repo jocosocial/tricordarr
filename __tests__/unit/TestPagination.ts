@@ -1,5 +1,5 @@
 import {getNextPageParam, getPreviousPageParam} from '#src/Queries/Pagination';
-import {FezData, Paginator} from '#src/Structs/ControllerStructs';
+import type {FezData, Paginator} from '#src/Structs/ControllerStructs';
 
 const paginatorPage = (start: number, limit: number, total: number) => ({
   paginator: {start, limit, total} as Paginator,

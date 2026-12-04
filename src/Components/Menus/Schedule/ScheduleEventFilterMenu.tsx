@@ -14,8 +14,8 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {EventType} from '#src/Enums/EventType';
-import {ScheduleSource, ScheduleSourceKey} from '#src/Enums/ScheduleSource';
-import {ShutternautFilter, ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
+import {ScheduleSource, type ScheduleSourceKey} from '#src/Enums/ScheduleSource';
+import {ShutternautFilter, type ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 
 // Paper's Menu pads the top and bottom of its surface by this much (Menu.tsx shadowMenuContainer).

@@ -10,7 +10,7 @@ import {
   FEATURE_DISABLE_FEATURES,
   isFeaturePairDisabled,
 } from '#src/Libraries/Admin/FeatureDisable';
-import {SettingsAppFeaturePair} from '#src/Structs/AdminControllerStructs';
+import type {SettingsAppFeaturePair} from '#src/Structs/AdminControllerStructs';
 
 interface AdminFeatureMatrixProps {
   disabledFeatures: SettingsAppFeaturePair[];

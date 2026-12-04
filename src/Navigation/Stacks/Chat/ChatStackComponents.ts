@@ -1,8 +1,8 @@
 import {useNavigation} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
+import type {StackNavigationProp} from '@react-navigation/stack';
 
-import {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {NoDrawerParams, WithElevation, WithScrollToTopIntent} from '#src/Types/RouteParams';
+import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {NoDrawerParams, WithElevation, WithScrollToTopIntent} from '#src/Types/RouteParams';
 
 export type ChatStackParamList = CommonStackParamList & {
   SeamailListScreen: WithElevation<

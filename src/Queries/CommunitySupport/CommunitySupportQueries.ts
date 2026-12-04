@@ -1,4 +1,4 @@
-import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {
   COMMUNITY_SUPPORT_ACTION_LOG_KEY,
@@ -7,9 +7,12 @@ import {
 } from '#src/Queries/CommunitySupport/CommunitySupportCacheKeys';
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
-  CommunitySupportActionListData,
-  CommunitySupportReportData,
-  CommunitySupportReportListPageData,
+  type CommunitySupportActionListData,
+  CommunitySupportActionListDataSchema,
+  type CommunitySupportReportData,
+  CommunitySupportReportDataSchema,
+  type CommunitySupportReportListPageData,
+  CommunitySupportReportListPageDataSchema,
 } from '#src/Structs/ControllerStructs';
 
 interface CommunitySupportReportsQueryOptions {
@@ -34,7 +37,7 @@ export const useCommunitySupportReportsQuery = ({
   };
   return useTokenAuthPaginationQuery<CommunitySupportReportListPageData>(
     COMMUNITY_SUPPORT_REPORTS_KEY,
-    {enabled: enabled && canAccess},
+    {schema: CommunitySupportReportListPageDataSchema, enabled: enabled && canAccess},
     queryParams,
   );
 };
@@ -45,6 +48,7 @@ export const useCommunitySupportReportsQuery = ({
 export const useCommunitySupportReportQuery = (reportID?: string) => {
   const canAccess = useCommunitySupportAccess();
   return useTokenAuthQuery<CommunitySupportReportData>(getCommunitySupportReportEndpoint(reportID ?? ''), {
+    schema: CommunitySupportReportDataSchema,
     enabled: !!reportID && canAccess,
   });
 };
@@ -55,6 +59,7 @@ export const useCommunitySupportReportQuery = (reportID?: string) => {
 export const useCommunitySupportActionLogQuery = () => {
   const canAccess = useCommunitySupportAccess();
   return useTokenAuthPaginationQuery<CommunitySupportActionListData>(COMMUNITY_SUPPORT_ACTION_LOG_KEY, {
+    schema: CommunitySupportActionListDataSchema,
     enabled: canAccess,
   });
 };

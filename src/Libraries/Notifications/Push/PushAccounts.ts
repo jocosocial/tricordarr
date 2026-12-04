@@ -1,11 +1,11 @@
 import moment from 'moment-timezone';
 
 import {isAccountPreRegistration} from '#src/Libraries/Account';
-import {AppConfig, getAppConfig} from '#src/Libraries/AppConfig';
+import {type AppConfig, getAppConfig} from '#src/Libraries/AppConfig';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {resolveServerProfile} from '#src/Libraries/ServerProfile';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
-import {Account, ServerProfile} from '#src/Structs/SessionStructs';
+import type {Account, ServerProfile} from '#src/Structs/SessionStructs';
 
 /**
  * An account the native background service connects for, as accepted by

@@ -4,7 +4,7 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useQuartermasterCacheReducer} from '#src/Hooks/Quartermaster/useQuartermasterCacheReducer';
 import {alertDeleteQuartermasterItem} from '#src/Libraries/Alerts/QuartermasterAlerts';
 import {useQuartermasterDeleteMutation} from '#src/Queries/Quartermaster/QuartermasterMutations';
-import {QuartermasterData} from '#src/Structs/ControllerStructs';
+import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
 interface QuartermasterDeleteOptions {
   /** Runs once the server has deleted the item and the caches have been patched. */

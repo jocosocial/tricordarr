@@ -9,7 +9,7 @@ import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Comm
 import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezMembershipMutation} from '#src/Queries/Fez/FezMembershipQueries';
 import {useFezCancelMutation, useFezDeleteMutation} from '#src/Queries/Fez/FezMutations';
-import {FezData} from '#src/Structs/ControllerStructs';
+import type {FezData} from '#src/Structs/ControllerStructs';
 
 export const useFezAlert = (fezData?: FezData) => {
   const {setSnackbarPayload} = useSnackbar();

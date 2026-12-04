@@ -1,6 +1,6 @@
-import FastImage, {ImageStyle as FastImageStyle} from '@d11/react-native-fast-image';
+import FastImage, {type ImageStyle as FastImageStyle} from '@d11/react-native-fast-image';
 import React from 'react';
-import {Image, ImageStyle as RNImageStyle, StyleProp, StyleSheet, TouchableOpacity, View} from 'react-native';
+import {Image, type ImageStyle as RNImageStyle, type StyleProp, StyleSheet, TouchableOpacity, View} from 'react-native';
 import {Card} from 'react-native-paper';
 import {useAnimatedRef} from 'react-native-reanimated';
 
@@ -8,7 +8,7 @@ import {AppScaledImage} from '#src/Components/Images/AppScaledImage';
 import {useLightboxControls} from '#src/Components/Lightbox/state';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {AppImageMetaData} from '#src/Types/AppImageMetaData';
+import type {AppImageMetaData} from '#src/Types/AppImageMetaData';
 
 interface AppImageProps {
   style?: StyleProp<FastImageStyle | RNImageStyle>;

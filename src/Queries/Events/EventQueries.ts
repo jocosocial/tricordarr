@@ -1,7 +1,9 @@
-import {useOpenQuery} from '#src/Queries/OpenQuery';
-import {EventData} from '#src/Structs/ControllerStructs';
+import {z} from 'zod';
 
-type EventsQueryOpenOptions = Parameters<typeof useOpenQuery<EventData[]>>[1];
+import {useOpenQuery} from '#src/Queries/OpenQuery';
+import {type EventData, EventDataSchema} from '#src/Structs/ControllerStructs';
+
+type EventsQueryOpenOptions = Omit<Parameters<typeof useOpenQuery<EventData[]>>[1], 'schema'>;
 
 interface EventsQueryOptions {
   cruiseDay?: number;
@@ -39,22 +41,26 @@ export const useEventsQuery = ({
   hasPhotographer,
   options,
 }: EventsQueryOptions) => {
-  return useOpenQuery<EventData[]>('/events', options, {
-    ...(cruiseDay !== undefined && {cruiseday: cruiseDay}),
-    ...(day && {day: day}),
-    ...(date && {date: date.toISOString()}),
-    ...(time && {time: time.toISOString()}),
-    ...(eventType && {type: eventType}),
-    ...(search && {search: search}),
-    ...(location && {location: location}),
-    ...(dayplanner && {dayplanner: true}),
-    ...(hasPhotographer !== undefined && {hasPhotographer: hasPhotographer}),
-  });
+  return useOpenQuery<EventData[]>(
+    '/events',
+    {...options, schema: z.array(EventDataSchema)},
+    {
+      ...(cruiseDay !== undefined && {cruiseday: cruiseDay}),
+      ...(day && {day: day}),
+      ...(date && {date: date.toISOString()}),
+      ...(time && {time: time.toISOString()}),
+      ...(eventType && {type: eventType}),
+      ...(search && {search: search}),
+      ...(location && {location: location}),
+      ...(dayplanner && {dayplanner: true}),
+      ...(hasPhotographer !== undefined && {hasPhotographer: hasPhotographer}),
+    },
+  );
 };
 
 /**
  * Single event. Flex auth, same as useEventsQuery.
  */
 export const useEventQuery = ({eventID}: {eventID: string}) => {
-  return useOpenQuery<EventData>(`/events/${eventID}`);
+  return useOpenQuery<EventData>(`/events/${eventID}`, {schema: EventDataSchema});
 };

@@ -1,8 +1,8 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 
-import {PostDetailDataContext, PostDetailDataContextType} from '#src/Context/Contexts/PostDetailDataContext';
+import {PostDetailDataContext, type PostDetailDataContextType} from '#src/Context/Contexts/PostDetailDataContext';
 import {LikeType} from '#src/Enums/LikeType';
-import {PostDetailData} from '#src/Structs/ControllerStructs';
+import type {PostDetailData} from '#src/Structs/ControllerStructs';
 
 const hasUserReacted = (postData: PostDetailData, userID: string, likeType?: LikeType) => {
   if (!likeType) {

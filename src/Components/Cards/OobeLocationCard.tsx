@@ -7,7 +7,7 @@ import {AppImage} from '#src/Components/Images/AppImage';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {AppImageMetaData} from '#src/Types/AppImageMetaData';
+import type {AppImageMetaData} from '#src/Types/AppImageMetaData';
 
 // Shrinks the cover image's height (the main driver of the card's vertical size) so the card
 // is wider than it is tall. The card itself stays full width - only the cover gets shorter.

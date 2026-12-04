@@ -1,5 +1,5 @@
 import {NavigationContext, NavigationRouteContext} from '@react-navigation/native';
-import React, {PropsWithChildren, useContext, useMemo} from 'react';
+import React, {type PropsWithChildren, useContext, useMemo} from 'react';
 
 import {ElevationContext} from '#src/Context/Contexts/ElevationContext';
 import {ForumComposerContext} from '#src/Context/Contexts/ForumComposerContext';

@@ -1,4 +1,4 @@
-import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect} from 'react';
 import {View} from 'react-native';
 import {Divider} from 'react-native-paper';
@@ -13,7 +13,7 @@ import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {
   CommonStackComponents,
-  CommonStackParamList,
+  type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';

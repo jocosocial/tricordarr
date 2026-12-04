@@ -1,6 +1,6 @@
-import React, {PropsWithChildren, useCallback, useEffect, useReducer, useRef} from 'react';
+import React, {type PropsWithChildren, useCallback, useEffect, useReducer, useRef} from 'react';
 import {Platform} from 'react-native';
-import ReconnectingWebSocket from 'reconnecting-websocket';
+import type ReconnectingWebSocket from 'reconnecting-websocket';
 import {v4 as uuidv4} from 'uuid';
 
 import {CallContext, CallState} from '#src/Context/Contexts/CallContext';
@@ -20,7 +20,7 @@ import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackCo
 import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {usePhoneCallAnswerMutation, usePhoneCallDeclineMutation} from '#src/Queries/PhoneCall/PhoneCallMutations';
 import {CallActions, callReducer, initialCallState} from '#src/Reducers/Call/CallReducer';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('CallProvider.tsx');
 

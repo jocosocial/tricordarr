@@ -4,7 +4,7 @@ import type {SharedValue} from 'react-native-reanimated';
 
 import {ScheduleHeaderButton} from '#src/Components/Buttons/ScheduleHeaderButton';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
-import {CruiseDayData} from '#src/Types';
+import type {CruiseDayData} from '#src/Types';
 
 interface ScheduleHeaderDayViewProps {
   cruiseDay: CruiseDayData;

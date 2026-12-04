@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {StyleProp, StyleSheet, TextStyle, ViewStyle} from 'react-native';
+import {type StyleProp, StyleSheet, type TextStyle, type ViewStyle} from 'react-native';
 import {RectButton} from 'react-native-gesture-handler';
 import {ActivityIndicator, Text} from 'react-native-paper';
 

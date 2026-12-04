@@ -1,6 +1,6 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {ForumCreateData, ForumData} from '#src/Structs/ControllerStructs';
+import {type ForumCreateData, type ForumData, ForumDataSchema} from '#src/Structs/ControllerStructs';
 
 interface ForumCreateMutationProps {
   categoryId: string;
@@ -11,7 +11,9 @@ export const useForumCreateMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
 
   const forumCreateQueryHandler = async ({categoryId, forumCreateData}: ForumCreateMutationProps) => {
-    return await apiPost<ForumData, ForumCreateData>(`/forum/categories/${categoryId}/create`, forumCreateData);
+    return await apiPost<ForumData, ForumCreateData>(`/forum/categories/${categoryId}/create`, forumCreateData, {
+      schema: ForumDataSchema,
+    });
   };
 
   return useTokenAuthMutation(forumCreateQueryHandler);

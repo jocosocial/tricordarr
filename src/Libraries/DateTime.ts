@@ -17,8 +17,8 @@ import {useEffect, useRef, useState} from 'react';
 import {AppState} from 'react-native';
 
 import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
-import {CruiseDayData, CruiseDayTime, StartEndTime} from '#src/Types';
-import {StartTime} from '#src/Types/FormValues';
+import type {CruiseDayData, CruiseDayTime, StartEndTime} from '#src/Types';
+import type {StartTime} from '#src/Types/FormValues';
 
 // https://github.com/catamphetamine/javascript-time-ago/issues/9
 // Used to be in App.tsx then I moved here so that tests would work.

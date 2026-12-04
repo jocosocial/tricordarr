@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React, {useMemo} from 'react';
 import * as Yup from 'yup';
 
@@ -7,10 +7,10 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
-import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {COMMUNITY_SUPPORT_NOTE_MAX} from '#src/Libraries/CommunitySupport/CommunitySupportForm';
-import {CommunitySupportStatusFormValues} from '#src/Types/FormValues';
+import type {CommunitySupportStatusFormValues} from '#src/Types/FormValues';
 
 interface CommunitySupportStatusFormProps {
   initialValues: CommunitySupportStatusFormValues;

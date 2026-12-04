@@ -8,7 +8,7 @@ import {DinnerTeamHelpers} from '#src/Helpers/Enums/DinnerTeamHelpers';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {parseRoomNumber} from '#src/Libraries/ShipIndex';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ProfilePublicData} from '#src/Structs/ControllerStructs';
+import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserProfileCardProps {
   user: ProfilePublicData;

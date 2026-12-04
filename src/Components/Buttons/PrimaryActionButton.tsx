@@ -1,7 +1,7 @@
 import React from 'react';
-import {StyleProp, View, ViewStyle} from 'react-native';
+import {type StyleProp, View, type ViewStyle} from 'react-native';
 import {ActivityIndicator, Button} from 'react-native-paper';
-import {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
+import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 

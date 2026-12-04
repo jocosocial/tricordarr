@@ -1,8 +1,8 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 
 import {PreRegistrationView} from '#src/Components/Views/Static/PreRegistrationView';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
-import {HelpScreenComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {HelpScreenComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 interface PreRegistrationScreenProps extends PropsWithChildren {
   helpScreen?: HelpScreenComponents;

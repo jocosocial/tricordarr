@@ -4,7 +4,7 @@ import {SegmentedButtons} from 'react-native-paper';
 import {AppIcons} from '#src/Enums/Icons';
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
-import {SegmentedButtonType} from '#src/Types';
+import type {SegmentedButtonType} from '#src/Types';
 
 interface QuartermasterCategoryButtonsProps {
   category: QuartermasterCategory;

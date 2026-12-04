@@ -6,10 +6,10 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
-import {SetRefreshing} from '#src/Hooks/List/useRefresh';
+import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
 import {useFezMuteMutation} from '#src/Queries/Fez/FezMuteMutations';
-import {FezData} from '#src/Structs/ControllerStructs';
-import {Selectable} from '#src/Types/Selectable';
+import type {FezData} from '#src/Structs/ControllerStructs';
+import type {Selectable} from '#src/Types/Selectable';
 
 interface SeamailSelectionHeaderButtonsProps {
   setRefreshing: SetRefreshing;

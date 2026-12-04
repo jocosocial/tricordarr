@@ -1,6 +1,6 @@
-import {createContext, Dispatch, SetStateAction, useContext} from 'react';
+import {createContext, type Dispatch, type SetStateAction, useContext} from 'react';
 
-import {ForumFilter, ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
+import type {ForumFilter, ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 
 interface ForumFilterContextType {
   forumSortOrder?: ForumSort;

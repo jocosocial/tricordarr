@@ -10,7 +10,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
-import {SegmentedButtonType} from '#src/Types';
+import type {SegmentedButtonType} from '#src/Types';
 
 interface PrivilegedAccountButtonsProps {
   selfNotificationCount?: number;

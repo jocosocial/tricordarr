@@ -1,4 +1,4 @@
-import {PropsWithChildren} from 'react';
+import type {PropsWithChildren} from 'react';
 
 import {AppImageProvider} from '#src/Context/Providers/AppImageProvider';
 import {BoardgameDataProvider} from '#src/Context/Providers/BoardgameDataProvider';

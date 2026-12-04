@@ -1,7 +1,7 @@
-import React, {Dispatch, memo, SetStateAction, useCallback, useMemo} from 'react';
+import React, {type Dispatch, memo, type SetStateAction, useCallback, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Checkbox, IconButton, List} from 'react-native-paper';
-import {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
+import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {AvatarImage} from '#src/Components/Images/AvatarImage';
@@ -12,7 +12,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SelectionActions} from '#src/Context/Reducers/SelectionReducer';
 import {AppIcons} from '#src/Enums/Icons';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface UserListItemProps {
   onPress?: () => void;

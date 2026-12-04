@@ -1,7 +1,7 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 
-import {UserHeaderContext, UserHeaderContextType} from '#src/Context/Contexts/UserHeaderContext';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import {UserHeaderContext, type UserHeaderContextType} from '#src/Context/Contexts/UserHeaderContext';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 const contains = (headers: UserHeader[] = [], header: UserHeader) => {
   return headers.map(h => h.userID).includes(header.userID);

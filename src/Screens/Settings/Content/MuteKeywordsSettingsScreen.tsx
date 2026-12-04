@@ -1,4 +1,4 @@
-import {FormikHelpers} from 'formik';
+import type {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
 import {Text} from 'react-native-paper';
@@ -17,7 +17,7 @@ import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Comm
 import {useUserKeywordMutation} from '#src/Queries/User/UserMutations';
 import {useUserKeywordQuery} from '#src/Queries/User/UserQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
-import {KeywordFormValues} from '#src/Types/FormValues';
+import type {KeywordFormValues} from '#src/Types/FormValues';
 
 export const MuteKeywordsScreen = () => {
   return (

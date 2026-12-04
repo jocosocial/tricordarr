@@ -1,5 +1,5 @@
-import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 /**
  * Generic type for route params that support intent-based navigation.

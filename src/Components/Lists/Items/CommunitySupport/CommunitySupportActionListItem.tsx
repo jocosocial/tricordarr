@@ -7,7 +7,7 @@ import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {CommunitySupportActionData} from '#src/Structs/ControllerStructs';
+import type {CommunitySupportActionData} from '#src/Structs/ControllerStructs';
 
 interface CommunitySupportActionListItemProps {
   action: CommunitySupportActionData;

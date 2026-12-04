@@ -8,7 +8,7 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {accountName} from '#src/Libraries/Account';
-import {NotificationLogEntry} from '#src/Libraries/NotificationLog/types';
+import type {NotificationLogEntry} from '#src/Libraries/NotificationLog/types';
 import {appUrl} from '#src/Libraries/UrlParser';
 import {NotificationTypeData} from '#src/Structs/SocketStructs';
 

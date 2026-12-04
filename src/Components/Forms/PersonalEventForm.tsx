@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -17,7 +17,7 @@ import {FezVisibility} from '#src/Enums/FezVisibility';
 import {getUserSuggestedLocations} from '#src/Libraries/Ship';
 import {DateValidation, InfoStringValidation} from '#src/Libraries/ValidationSchema';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
-import {FezFormValues} from '#src/Types/FormValues';
+import type {FezFormValues} from '#src/Types/FormValues';
 
 interface PersonalEventFormProps {
   onSubmit: (values: FezFormValues, helpers: FormikHelpers<FezFormValues>) => void;

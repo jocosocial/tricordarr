@@ -1,5 +1,5 @@
 import {useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
-import {ForumSearchData} from '#src/Structs/ControllerStructs';
+import {type ForumSearchData, ForumSearchDataSchema} from '#src/Structs/ControllerStructs';
 
 export interface ForumSearchQueryParams {
   search?: string;
@@ -18,5 +18,9 @@ export interface ForumSearchQueryParams {
 }
 
 export const useForumSearchQuery = (queryParams?: ForumSearchQueryParams, options = {}) => {
-  return useTokenAuthPaginationQuery<ForumSearchData, ForumSearchQueryParams>('/forum/search', options, queryParams);
+  return useTokenAuthPaginationQuery<ForumSearchData, ForumSearchQueryParams>(
+    '/forum/search',
+    {...options, schema: ForumSearchDataSchema},
+    queryParams,
+  );
 };

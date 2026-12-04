@@ -14,7 +14,7 @@ import {useQuartermasterViewer} from '#src/Hooks/Quartermaster/useQuartermasterV
 import {canModifyQuartermasterItem, isOwnQuartermasterItem} from '#src/Libraries/Quartermaster/QuartermasterAccess';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {QuartermasterData} from '#src/Structs/ControllerStructs';
+import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
 interface QuartermasterItemActionsMenuProps {
   item: QuartermasterData;

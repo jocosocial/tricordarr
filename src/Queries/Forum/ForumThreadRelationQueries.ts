@@ -1,5 +1,5 @@
 import {useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
-import {ForumSearchData} from '#src/Structs/ControllerStructs';
+import {type ForumSearchData, ForumSearchDataSchema} from '#src/Structs/ControllerStructs';
 
 export interface ForumRelationQueryParams {
   start?: number;
@@ -20,7 +20,7 @@ export enum ForumRelationQueryType {
 export const useForumRelationQuery = (relation: ForumRelationQueryType, queryParams?: ForumRelationQueryParams) => {
   return useTokenAuthPaginationQuery<ForumSearchData, ForumRelationQueryParams>(
     `/forum/${relation}`,
-    undefined,
+    {schema: ForumSearchDataSchema},
     queryParams,
   );
 };

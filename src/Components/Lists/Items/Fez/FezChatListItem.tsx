@@ -1,4 +1,4 @@
-import React, {Dispatch, memo, SetStateAction, useMemo} from 'react';
+import React, {type Dispatch, memo, type SetStateAction, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Checkbox, Text} from 'react-native-paper';
 
@@ -23,7 +23,7 @@ import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
 import {useChatStack} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {FezData} from '#src/Structs/ControllerStructs';
+import type {FezData} from '#src/Structs/ControllerStructs';
 
 interface FezChatListItemProps {
   fez: FezData;

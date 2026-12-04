@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import {CruiseDayData} from '#src/Types';
+import type {CruiseDayData} from '#src/Types';
 
 export interface CruiseContextType {
   startDate: Date;

@@ -1,11 +1,11 @@
-import React, {PropsWithChildren, useMemo} from 'react';
+import React, {type PropsWithChildren, useMemo} from 'react';
 import {Platform, StyleSheet} from 'react-native';
 
 import {DefaultHeaderBackButton} from '#src/Components/Buttons/HeaderButtons/DefaultHeaderBackButton';
 import {StyleContext} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {isAndroid, isIOS} from '#src/Libraries/Platform/Detection';
-import {type AppTheme} from '#src/Styles/Theme';
+import type {AppTheme} from '#src/Styles/Theme';
 
 export const styleDefaults = {
   marginSize: 20,

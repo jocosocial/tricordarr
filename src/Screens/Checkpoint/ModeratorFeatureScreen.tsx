@@ -1,4 +1,4 @@
-import {PropsWithChildren} from 'react';
+import type {PropsWithChildren} from 'react';
 
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';

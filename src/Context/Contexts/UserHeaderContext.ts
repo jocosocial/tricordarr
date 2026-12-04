@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 export interface UserHeaderContextType {
   contains: (headers: UserHeader[] | undefined, header: UserHeader) => boolean;

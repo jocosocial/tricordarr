@@ -1,6 +1,6 @@
 import {BottomSheetBackdrop, type BottomSheetBackdropProps, BottomSheetModal} from '@gorhom/bottom-sheet';
 import {useBackHandler} from '@react-native-community/hooks';
-import React, {PropsWithChildren, useCallback, useEffect, useMemo, useRef} from 'react';
+import React, {type PropsWithChildren, useCallback, useEffect, useMemo, useRef} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';

@@ -1,8 +1,8 @@
-import {NavigatorScreenParams, useNavigation} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
+import {type NavigatorScreenParams, useNavigation} from '@react-navigation/native';
+import type {StackNavigationProp} from '@react-navigation/stack';
 
-import {OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
-import {BottomTabParamList} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
+import type {OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import type {BottomTabParamList} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 
 export type RootStackParamList = {
   OobeStackNavigator: NavigatorScreenParams<OobeStackParamList>;

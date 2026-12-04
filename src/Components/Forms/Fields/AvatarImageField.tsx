@@ -1,7 +1,7 @@
 import {useField} from 'formik';
 import React from 'react';
 import {Image as NativeImage, StyleSheet, View} from 'react-native';
-import ImagePicker, {Image} from 'react-native-image-crop-picker';
+import ImagePicker, {type Image} from 'react-native-image-crop-picker';
 import {PERMISSIONS, request as requestPermission} from 'react-native-permissions';
 
 import {ImageButtons} from '#src/Components/Buttons/ImageButtons';
@@ -13,7 +13,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {assertImageWithinSizeLimit, getImageCompressPickerOptions} from '#src/Libraries/ImageSize';
 import {createLogger} from '#src/Libraries/Logger';
 import {isIOS} from '#src/Libraries/Platform/Detection';
-import {ImageUploadData} from '#src/Structs/ControllerStructs';
+import type {ImageUploadData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('AvatarImageField.tsx');
 

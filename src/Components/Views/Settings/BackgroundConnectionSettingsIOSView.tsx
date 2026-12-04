@@ -1,4 +1,4 @@
-import {FormikHelpers, FormikProps} from 'formik';
+import type {FormikHelpers, FormikProps} from 'formik';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Text} from 'react-native-paper';
 
@@ -30,8 +30,8 @@ import {startPushProvider} from '#src/Libraries/Notifications/Push';
 import {getBackgroundStatuses} from '#src/Libraries/Notifications/Push/BackgroundStatus';
 import {getCurrentPushAccountID} from '#src/Libraries/Notifications/Push/PushAccounts';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
-import {PerAccountStatus} from '#src/Structs/SocketStructs';
-import {BackgroundConnectionSettingsFormValues} from '#src/Types/FormValues';
+import type {PerAccountStatus} from '#src/Types/BackgroundConnection';
+import type {BackgroundConnectionSettingsFormValues} from '#src/Types/FormValues';
 
 import NativeTricordarrModule from '#specs/NativeTricordarrModule';
 

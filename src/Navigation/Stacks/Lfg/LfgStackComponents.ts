@@ -1,9 +1,9 @@
-import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
+import {type RouteProp, useNavigation, useRoute} from '@react-navigation/native';
+import type {StackNavigationProp} from '@react-navigation/stack';
 
-import {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {LfgListEndpoint} from '#src/Types';
-import {WithIntent, WithScrollToTopIntent} from '#src/Types/RouteParams';
+import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {LfgListEndpoint} from '#src/Types';
+import type {WithIntent, WithScrollToTopIntent} from '#src/Types/RouteParams';
 
 export type LfgStackParamList = CommonStackParamList & {
   LfgListScreen: WithScrollToTopIntent<

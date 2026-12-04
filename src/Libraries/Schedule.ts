@@ -1,12 +1,12 @@
-import {InfiniteData} from '@tanstack/react-query';
+import type {InfiniteData} from '@tanstack/react-query';
 import {parseISO} from 'date-fns';
-import ical, {VEvent} from 'node-ical';
+import ical, {type VEvent} from 'node-ical';
 
 import {EventType} from '#src/Enums/EventType';
-import {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
+import type {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
 import {calcCruiseDayTime, getTimeZoneOffset} from '#src/Libraries/DateTime';
-import {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
-import {CruiseDayTime, ScheduleCardMarkerType, ScheduleFilterSettings} from '#src/Types';
+import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
+import type {CruiseDayTime, ScheduleCardMarkerType, ScheduleFilterSettings} from '#src/Types';
 
 /**
  * Resolves which schedule sources should be included, falling back to the config-driven

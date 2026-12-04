@@ -1,11 +1,11 @@
 import React, {useMemo} from 'react';
-import {LayoutChangeEvent, StyleSheet, View} from 'react-native';
+import {type LayoutChangeEvent, StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {ImageMetadataView} from '#src/Components/Views/Image/ImageMetadataView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {AppImageMetaData} from '#src/Types/AppImageMetaData';
+import type {AppImageMetaData} from '#src/Types/AppImageMetaData';
 
 interface FooterProps {
   fileName: string;

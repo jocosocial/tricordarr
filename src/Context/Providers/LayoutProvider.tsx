@@ -1,4 +1,4 @@
-import {PropsWithChildren, useMemo, useState} from 'react';
+import {type PropsWithChildren, useMemo, useState} from 'react';
 import {runOnJS, useAnimatedReaction, useSharedValue} from 'react-native-reanimated';
 
 import {LayoutContext} from '#src/Context/Contexts/LayoutContext';

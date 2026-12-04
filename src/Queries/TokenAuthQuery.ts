@@ -1,29 +1,31 @@
 import {
-  InfiniteData,
-  QueryKey,
+  type InfiniteData,
+  type QueryKey,
   useInfiniteQuery,
-  UseInfiniteQueryOptions,
-  UseInfiniteQueryResult,
+  type UseInfiniteQueryOptions,
+  type UseInfiniteQueryResult,
   useQuery,
-  UseQueryOptions,
-  UseQueryResult,
+  type UseQueryOptions,
+  type UseQueryResult,
 } from '@tanstack/react-query';
-import {AxiosError} from 'axios';
+import type {AxiosError} from 'axios';
+import type {z} from 'zod';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useMaintenanceGate} from '#src/Hooks/Server/useMaintenanceBlocked';
 import {shouldQueryEnable} from '#src/Libraries/Network/APIClient';
+import {validateResponse} from '#src/Libraries/Network/Validation';
 import {
   getNextPageParam,
   getPreviousPageParam,
   // PageParam,
-  PaginationQueryOptionsType,
-  PaginationQueryParams,
-  WithPaginator,
+  type PaginationQueryOptionsType,
+  type PaginationQueryParams,
+  type WithPaginator,
 } from '#src/Queries/Pagination';
-import {ErrorResponse, FezData} from '#src/Structs/ControllerStructs';
+import type {ErrorResponse, FezData} from '#src/Structs/ControllerStructs';
 
 export type TokenAuthQueryOptionsType<TData, TError extends Error = AxiosError<ErrorResponse>> = Omit<
   UseQueryOptions<TData, TError, TData>,
@@ -37,28 +39,32 @@ export type TokenAuthQueryOptionsType<TData, TError extends Error = AxiosError<E
 /**
  * Clone of useQuery but coded to require the user be logged in.
  * Some endpoints can be used without authentication such as the schedule.
+ * The response, from the default fetch or a custom `queryFn`, must match `schema`; one that doesn't
+ * fails the query with a `ResponseValidationError`.
  */
 export function useTokenAuthQuery<TData, TQueryParams = Object, TError extends Error = AxiosError<ErrorResponse>>(
   endpoint: string,
   // Reminder: onError is deprecated. It's in SwiftarrQueryClientProvider.tsx instead.
-  options?: TokenAuthQueryOptionsType<TData, TError>,
+  options: TokenAuthQueryOptionsType<TData, TError> & {schema: z.ZodType<TData>},
   queryParams?: TQueryParams,
 ): UseQueryResult<TData, TError> {
+  const {schema, queryFn, ...queryOptions} = options;
   const {isLoggedIn} = useSession();
   const {disruptionDetected, apiGet, queryKeyExtraData} = useSwiftarrQueryClient();
   const maintenanceGated = useMaintenanceGate(endpoint);
-  const enabled = shouldQueryEnable(isLoggedIn, disruptionDetected || maintenanceGated, options?.enabled);
+  const enabled = shouldQueryEnable(isLoggedIn, disruptionDetected || maintenanceGated, options.enabled);
   const queryKey = [endpoint, queryParams, ...queryKeyExtraData];
 
   const result = useQuery<TData, TError, TData>({
     queryKey,
-    ...options,
-    queryFn: options?.queryFn
-      ? options.queryFn
-      : async () => {
-          const response = await apiGet<TData, TQueryParams>(endpoint, queryParams);
-          return response.data;
-        },
+    ...queryOptions,
+    queryFn: async context => {
+      const data =
+        typeof queryFn === 'function'
+          ? await queryFn(context)
+          : (await apiGet<TData, TQueryParams>(endpoint, queryParams)).data;
+      return validateResponse(endpoint, data, schema);
+    },
     enabled,
   });
   return result;
@@ -170,7 +176,8 @@ export type TokenAuthPaginationQueryOptionsTypeV2<
 > = PaginationQueryOptionsType<TQueryFnData, TError, TData, TQueryKey>;
 
 /**
- * Wrapper around useInfiniteQuery with a default query function signature.
+ * Wrapper around useInfiniteQuery with a default query function signature. Every page must match
+ * `schema`; one that doesn't fails the query with a `ResponseValidationError`.
  */
 export function useTokenAuthPaginationQuery<
   // The raw API data.
@@ -183,9 +190,10 @@ export function useTokenAuthPaginationQuery<
   TError extends Error = AxiosError<ErrorResponse>,
 >(
   endpoint: string,
-  options?: TokenAuthPaginationQueryOptionsTypeV2<TQueryFnData, TError, TData>,
+  options: TokenAuthPaginationQueryOptionsTypeV2<TQueryFnData, TError, TData> & {schema: z.ZodType<TQueryFnData>},
   queryParams?: TQueryParams,
 ): UseInfiniteQueryResult<TData, TError> {
+  const {schema, queryFn, ...queryOptions} = options;
   const {isLoggedIn} = useSession();
   const {disruptionDetected, apiGet, queryKeyExtraData} = useSwiftarrQueryClient();
   const {appConfig} = useConfig();
@@ -201,12 +209,15 @@ export function useTokenAuthPaginationQuery<
   };
 
   return useInfiniteQuery({
-    ...options,
+    ...queryOptions,
     queryKey: [endpoint, queryParams, ...queryKeyExtraData],
-    queryFn: options?.queryFn || defaultQueryFn,
+    queryFn: async context => {
+      const data = typeof queryFn === 'function' ? await queryFn(context) : await defaultQueryFn(context);
+      return validateResponse(endpoint, data, schema);
+    },
     initialPageParam: {start: undefined, limit: appConfig.apiClientConfig.defaultPageSize},
     getNextPageParam: (lastPage: TQueryFnData) => getNextPageParam(lastPage),
     getPreviousPageParam: (firstPage: TQueryFnData) => getPreviousPageParam(firstPage),
-    enabled: shouldQueryEnable(isLoggedIn, disruptionDetected || maintenanceGated, options?.enabled),
+    enabled: shouldQueryEnable(isLoggedIn, disruptionDetected || maintenanceGated, options.enabled),
   });
 }

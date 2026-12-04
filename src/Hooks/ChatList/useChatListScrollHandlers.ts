@@ -1,5 +1,5 @@
 import {useCallback} from 'react';
-import {NativeScrollEvent, NativeSyntheticEvent} from 'react-native';
+import type {NativeScrollEvent, NativeSyntheticEvent} from 'react-native';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import type {ChatListScrollArbiter} from '#src/Hooks/ChatList/useChatListScrollArbiter';

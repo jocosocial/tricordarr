@@ -8,7 +8,7 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {shareLinkToApps} from '#src/Libraries/ShareToApps';
-import {getShareLink, ShareContentType} from '#src/Libraries/Sharing';
+import {getShareLink, type ShareContentType} from '#src/Libraries/Sharing';
 
 interface ShareMenuItemProps {
   contentType: ShareContentType;

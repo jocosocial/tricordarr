@@ -1,9 +1,9 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {RegistrationCodeUserDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {RegistrationCodeUserDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {RegistrationCodeUserData} from '#src/Structs/ControllerStructs';
+import {type RegistrationCodeUserData, RegistrationCodeUserDataSchema} from '#src/Structs/AdminControllerStructs';
 
 interface UnlockRegCodeMutationProps {
   userID: string;
@@ -14,7 +14,9 @@ export const useUnlockRegCodeMutation = () => {
   const queryClient = useQueryClient();
 
   const mutationFn = async ({userID}: UnlockRegCodeMutationProps) => {
-    return await apiPost<RegistrationCodeUserData>(`/admin/regcodes/unlock/${userID}`);
+    return await apiPost<RegistrationCodeUserData>(`/admin/regcodes/unlock/${userID}`, undefined, {
+      schema: RegistrationCodeUserDataSchema,
+    });
   };
 
   return useTokenAuthMutation(mutationFn, {

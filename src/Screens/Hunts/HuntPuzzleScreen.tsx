@@ -1,6 +1,6 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {AxiosError} from 'axios';
-import {FormikHelpers} from 'formik';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {AxiosError} from 'axios';
+import type {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect} from 'react';
 import {Divider, Text} from 'react-native-paper';
 
@@ -25,13 +25,13 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {appUrl} from '#src/Libraries/UrlParser';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useHuntPuzzleCallInMutation} from '#src/Queries/Hunts/HuntMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {ErrorResponse} from '#src/Structs/ControllerStructs';
-import {HuntPuzzleCallInFormValues} from '#src/Types/FormValues';
+import type {ErrorResponse} from '#src/Structs/ControllerStructs';
+import type {HuntPuzzleCallInFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.huntPuzzleScreen>;
 

@@ -1,8 +1,8 @@
-import {InfiniteData} from '@tanstack/react-query';
+import type {InfiniteData} from '@tanstack/react-query';
 import {useMemo} from 'react';
 
 import {getForumThreadReadState} from '#src/Libraries/ChatList/InitialScroll';
-import {ForumData} from '#src/Structs/ControllerStructs';
+import type {ForumData} from '#src/Structs/ControllerStructs';
 
 /**
  * Derives a unified ForumData from an InfiniteData<ForumData> returned by

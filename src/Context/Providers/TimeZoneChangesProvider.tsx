@@ -1,4 +1,4 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useTimeZoneChangesQuery} from '#src/Queries/Admin/TimeZoneQueries';

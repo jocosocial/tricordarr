@@ -1,10 +1,10 @@
 import React, {useCallback} from 'react';
-import {RefreshControlProps} from 'react-native';
+import type {RefreshControlProps} from 'react-native';
 
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {ModerationLogListItem} from '#src/Components/Lists/Items/Moderation/ModerationLogListItem';
 import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
-import {ModeratorActionLogData} from '#src/Structs/ControllerStructs';
+import type {ModeratorActionLogData} from '#src/Structs/ControllerStructs';
 
 interface ModerationLogListProps {
   actions: ModeratorActionLogData[];

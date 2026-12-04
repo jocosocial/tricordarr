@@ -2,21 +2,27 @@ import axios from 'axios';
 
 import {getAuthHeaders} from '#src/Libraries/Network/APIClient';
 import {getApiClientHeaders} from '#src/Libraries/Network/ClientHeaders';
+import {withValidatedData} from '#src/Libraries/Network/Validation';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import {
-  CreatedUserData,
-  CurrentUserData,
-  TokenStringData,
-  UserCreateData,
-  UserHeader,
-  UserRecoveryData,
-  UserUsernameLookupData,
+  type CreatedUserData,
+  CreatedUserDataSchema,
+  type CurrentUserData,
+  CurrentUserDataSchema,
+  type TokenStringData,
+  TokenStringDataSchema,
+  type UserCreateData,
+  type UserHeader,
+  UserHeaderSchema,
+  type UserRecoveryData,
+  type UserUsernameLookupData,
 } from '#src/Structs/ControllerStructs';
 
 /**
  * Calls against an explicit server, independent of the active session's API client. Logging in
  * to a server (add account, OOBE) and reading whoami for a token that is not yet stored both have
- * to work before any session points at that server.
+ * to work before any session points at that server. Each response is validated against its
+ * schema; a mismatch throws `ResponseValidationError`.
  */
 
 /**
@@ -29,10 +35,11 @@ export const loginToServer = async (
   password: string,
   timeout: number,
 ) => {
-  return await axios.post<TokenStringData>(joinUrl(joinUrl(serverUrl, urlPrefix), '/auth/login'), undefined, {
+  const response = await axios.post<TokenStringData>(joinUrl(joinUrl(serverUrl, urlPrefix), '/auth/login'), undefined, {
     headers: {...getApiClientHeaders(), ...getAuthHeaders(username, password)},
     timeout,
   });
+  return withValidatedData('/auth/login', response, TokenStringDataSchema);
 };
 
 /**
@@ -43,7 +50,7 @@ export const fetchWhoami = async (serverUrl: string, urlPrefix: string, token: s
     headers: {...getApiClientHeaders(), ...getAuthHeaders(undefined, undefined, token)},
     timeout,
   });
-  return response.data;
+  return withValidatedData('/user/whoami', response, CurrentUserDataSchema).data;
 };
 
 /**
@@ -56,10 +63,11 @@ export const createUserOnServer = async (
   data: UserCreateData,
   timeout: number,
 ) => {
-  return await axios.post<CreatedUserData>(joinUrl(joinUrl(serverUrl, urlPrefix), '/user/create'), data, {
+  const response = await axios.post<CreatedUserData>(joinUrl(joinUrl(serverUrl, urlPrefix), '/user/create'), data, {
     headers: getApiClientHeaders(),
     timeout,
   });
+  return withValidatedData('/user/create', response, CreatedUserDataSchema);
 };
 
 /**
@@ -72,10 +80,11 @@ export const recoverAccountOnServer = async (
   data: UserRecoveryData,
   timeout: number,
 ) => {
-  return await axios.post<TokenStringData>(joinUrl(joinUrl(serverUrl, urlPrefix), '/auth/recovery'), data, {
+  const response = await axios.post<TokenStringData>(joinUrl(joinUrl(serverUrl, urlPrefix), '/auth/recovery'), data, {
     headers: getApiClientHeaders(),
     timeout,
   });
+  return withValidatedData('/auth/recovery', response, TokenStringDataSchema);
 };
 
 /**
@@ -88,8 +97,9 @@ export const lookupUsernameOnServer = async (
   data: UserUsernameLookupData,
   timeout: number,
 ) => {
-  return await axios.post<UserHeader>(joinUrl(joinUrl(serverUrl, urlPrefix), '/auth/username'), data, {
+  const response = await axios.post<UserHeader>(joinUrl(joinUrl(serverUrl, urlPrefix), '/auth/username'), data, {
     headers: getApiClientHeaders(),
     timeout,
   });
+  return withValidatedData('/auth/username', response, UserHeaderSchema);
 };

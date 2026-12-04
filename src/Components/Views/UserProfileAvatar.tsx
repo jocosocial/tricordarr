@@ -1,7 +1,7 @@
 import {useQueryClient} from '@tanstack/react-query';
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
-import ImagePicker, {Image} from 'react-native-image-crop-picker';
+import ImagePicker, {type Image} from 'react-native-image-crop-picker';
 import {PERMISSIONS, request as requestPermission} from 'react-native-permissions';
 
 import {ImageButtons} from '#src/Components/Buttons/ImageButtons';
@@ -14,12 +14,12 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
-import {SetRefreshing} from '#src/Hooks/List/useRefresh';
+import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
 import {assertImageWithinSizeLimit, getImageCompressPickerOptions} from '#src/Libraries/ImageSize';
 import {createLogger} from '#src/Libraries/Logger';
 import {isIOS} from '#src/Libraries/Platform/Detection';
 import {useUserAvatarMutation, useUserImageDeleteMutation} from '#src/Queries/User/UserAvatarMutations';
-import {ProfilePublicData} from '#src/Structs/ControllerStructs';
+import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('UserProfileAvatar.tsx');
 

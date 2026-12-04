@@ -1,7 +1,7 @@
 import React from 'react';
-import {StyleProp, TextStyle} from 'react-native';
+import type {StyleProp, TextStyle} from 'react-native';
 import {Text} from 'react-native-paper';
-import {MD3TypescaleKey} from 'react-native-paper/lib/typescript/types';
+import type {MD3TypescaleKey} from 'react-native-paper/lib/typescript/types';
 import {useTimeAgo} from 'react-time-ago';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';

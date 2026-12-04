@@ -28,7 +28,7 @@ import {
   useUserSetAccessLevelMutation,
   useUserTempQuarantineMutation,
 } from '#src/Queries/Moderation/ModerationMutations';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface ModerationUserAccessSectionViewProps {
   user: UserHeader;

@@ -1,8 +1,8 @@
-import {createContext, Dispatch, SetStateAction, useContext} from 'react';
-import ReconnectingWebSocket from 'reconnecting-websocket';
+import {createContext, type Dispatch, type SetStateAction, useContext} from 'react';
+import type ReconnectingWebSocket from 'reconnecting-websocket';
 
-import {WebSocketStorage, WebSocketStorageType} from '#src/Context/Reducers/Fez/FezSocketReducer';
-import {OpenFezSocket} from '#src/Libraries/Network/Websockets';
+import type {WebSocketStorage, WebSocketStorageType} from '#src/Context/Reducers/Fez/FezSocketReducer';
+import type {OpenFezSocket} from '#src/Libraries/Network/Websockets';
 
 interface SocketContextType {
   fezSockets: WebSocketStorage;

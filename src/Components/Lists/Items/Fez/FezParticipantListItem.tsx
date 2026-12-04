@@ -3,7 +3,7 @@ import React from 'react';
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface FezParticipantListItemProps {
   user: UserHeader;

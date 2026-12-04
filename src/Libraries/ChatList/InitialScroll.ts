@@ -7,7 +7,7 @@
 import type {InfiniteData} from '@tanstack/react-query';
 
 import type {PaginationQueryParams} from '#src/Queries/Pagination';
-import {FezData, ForumData, ForumListData} from '#src/Structs/ControllerStructs';
+import type {FezData, ForumData, ForumListData} from '#src/Structs/ControllerStructs';
 
 /**
  * How far the user has read in a forum thread: what the "New" divider and the initial position are

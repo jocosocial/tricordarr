@@ -1,27 +1,35 @@
-import React, {PropsWithChildren, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore} from 'react';
+import React, {
+  type PropsWithChildren,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {v4 as uuidv4} from 'uuid';
 
 import {
   SessionContext,
-  SessionContextType,
-  SignInOptions,
-  SwitchOptions,
-  SwitchResult,
+  type SessionContextType,
+  type SignInOptions,
+  type SwitchOptions,
+  type SwitchResult,
 } from '#src/Context/Contexts/SessionContext';
-import {selectCurrentSession, SessionAction, SessionState} from '#src/Context/State/SessionState';
+import {selectCurrentSession, type SessionAction, type SessionState} from '#src/Context/State/SessionState';
 import {SessionStore} from '#src/Context/State/SessionStore';
 import {MAX_ACCOUNTS, MAX_ACCOUNTS_MESSAGE} from '#src/Libraries/Account';
-import {AccountNotificationsPatch, defaultAccountNotifications} from '#src/Libraries/AppConfig';
+import {type AccountNotificationsPatch, defaultAccountNotifications} from '#src/Libraries/AppConfig';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {stashNavigationState} from '#src/Libraries/NavigationRef';
-import {ServerProfilePatch} from '#src/Libraries/ServerProfile';
+import type {ServerProfilePatch} from '#src/Libraries/ServerProfile';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
 import {loadSessionData} from '#src/Libraries/Storage/SessionLoader';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
 import {fetchWhoami} from '#src/Queries/ServerAuth';
-import {TokenStringData} from '#src/Structs/ControllerStructs';
-import {Account} from '#src/Structs/SessionStructs';
+import type {TokenStringData} from '#src/Structs/ControllerStructs';
+import type {Account} from '#src/Structs/SessionStructs';
 
 const logger = createLogger('SessionProvider.tsx');
 

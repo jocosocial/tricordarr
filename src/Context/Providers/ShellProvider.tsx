@@ -1,4 +1,4 @@
-import {PropsWithChildren} from 'react';
+import type {PropsWithChildren} from 'react';
 import {Portal} from 'react-native-paper';
 
 import {Lightbox} from '#src/Components/Lightbox';

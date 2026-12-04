@@ -1,6 +1,6 @@
 import {useQueryClient} from '@tanstack/react-query';
-import {FormikHelpers} from 'formik';
-import {VEvent} from 'node-ical';
+import type {FormikHelpers} from 'formik';
+import type {VEvent} from 'node-ical';
 import pluralize from 'pluralize';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {View} from 'react-native';
@@ -23,7 +23,7 @@ import {getCalFeedFromUrl, getEventUid} from '#src/Libraries/Schedule';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFavoriteMutation} from '#src/Queries/Events/EventFavoriteMutations';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
-import {SchedImportFormValues} from '#src/Types/FormValues';
+import type {SchedImportFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('ScheduleImportScreen.tsx');
 

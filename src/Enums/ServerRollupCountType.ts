@@ -1,0 +1,35 @@
+/**
+ * An int-valued enum that defines what each value in the ServerRollupData counts array means.
+ * Matches Swiftarr `ServerRollupData.CountType`.
+ */
+export enum ServerRollupCountType {
+  user = 0,
+  profileEdit = 1,
+  userNote = 2,
+  alertword = 3,
+  muteword = 4,
+  photoStream = 5,
+  lfg = 6,
+  lfgParticipant = 7,
+  lfgPost = 8,
+  seamail = 9,
+  seamailPost = 10,
+  privateEvent = 11,
+  personalEvent = 12,
+  forum = 13,
+  forumPost = 14,
+  forumPostEdit = 15,
+  forumPostLike = 16,
+  karaokePlayedSong = 17,
+  microKaraokeSnippet = 18,
+  userFavorite = 19,
+  eventFavorite = 20,
+  forumFavorite = 21,
+  forumPostFavorite = 22,
+  boardgameFavorite = 23,
+  karaokeFavorite = 24,
+  report = 25,
+  moderationAction = 26,
+  quartermasterItem = 27,
+  quartermasterItemEdit = 28,
+}

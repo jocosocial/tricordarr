@@ -1,5 +1,5 @@
-import {CallData, CallState} from '#src/Context/Contexts/CallContext';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import {type CallData, CallState} from '#src/Context/Contexts/CallContext';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 export enum CallActions {
   INITIATE = 'INITIATE',

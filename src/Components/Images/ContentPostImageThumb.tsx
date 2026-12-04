@@ -1,5 +1,5 @@
 import React, {useCallback, useMemo} from 'react';
-import {StyleSheet, View, ViewStyle} from 'react-native';
+import {StyleSheet, View, type ViewStyle} from 'react-native';
 import {Text} from 'react-native-paper';
 import {useAnimatedRef} from 'react-native-reanimated';
 
@@ -8,8 +8,8 @@ import {useLightboxControls} from '#src/Components/Lightbox/state';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {type ImageSize} from '#src/Libraries/ImageLayout';
-import {AppImageMetaData} from '#src/Types/AppImageMetaData';
+import type {ImageSize} from '#src/Libraries/ImageLayout';
+import type {AppImageMetaData} from '#src/Types/AppImageMetaData';
 
 interface ContentPostImageThumbProps {
   index: number;

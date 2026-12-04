@@ -1,9 +1,10 @@
+import {getTimeZoneOffset} from '#src/Libraries/DateTime';
 import {getScheduleItemMarker} from '#src/Libraries/Schedule';
-import {EventData} from '#src/Structs/ControllerStructs';
+import type {EventData} from '#src/Structs/ControllerStructs';
 
 describe('getScheduleItemMarker', () => {
   const portTimeZoneID = 'America/New_York';
-  it('BLAH', () => {
+  it('is soon when the event starts within 30 minutes in the boat time zone', () => {
     const testEvent: EventData = {
       description: '',
       endTime: '2025-03-06T21:30:00.000Z',
@@ -28,7 +29,10 @@ describe('getScheduleItemMarker', () => {
     //   dayMinutes: 1320, // 22 hours * 60 minutes
     //   cruiseDay: 7,
     // });
-    const result = getScheduleItemMarker(testEvent, portTimeZoneID, nowDate, startDate, endDate);
+    // As ScheduleFlatList does: the offset from the boat's zone to the event's (+60 minutes here,
+    // New York in EST vs Lower Prince's Quarter in AST), so 16:29Z reads as 29 minutes before the start.
+    const tzOffset = getTimeZoneOffset(portTimeZoneID, testEvent.timeZoneID, testEvent.startTime);
+    const result = getScheduleItemMarker(testEvent, tzOffset, nowDate, startDate, endDate, false);
     expect(result).toEqual('soon');
   });
 });

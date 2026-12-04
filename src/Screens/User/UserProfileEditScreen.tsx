@@ -1,6 +1,6 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import {useQueryClient} from '@tanstack/react-query';
-import {FormikHelpers} from 'formik';
+import type {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
@@ -11,14 +11,14 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {DinnerTeam} from '#src/Enums/DinnerTeam';
+import type {DinnerTeam} from '#src/Enums/DinnerTeam';
 import {AppIcons} from '#src/Enums/Icons';
 import {ProfileModerationDataHelpers, UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserProfileMutation} from '#src/Queries/User/UserProfileMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import {UserProfileUploadData} from '#src/Structs/ControllerStructs';
-import {UserProfileFormValues} from '#src/Types/FormValues';
+import type {UserProfileUploadData} from '#src/Structs/ControllerStructs';
+import type {UserProfileFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.userProfileEditScreen>;
 

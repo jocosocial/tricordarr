@@ -1,5 +1,5 @@
 import moment from 'moment-timezone';
-import React, {PropsWithChildren, useCallback, useEffect, useMemo, useRef} from 'react';
+import React, {type PropsWithChildren, useCallback, useEffect, useMemo, useRef} from 'react';
 import URLParse from 'url-parse';
 
 import {
@@ -15,7 +15,7 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {createLogger} from '#src/Libraries/Logger';
 import {useClientSettingsQuery} from '#src/Queries/Client/ClientQueries';
-import {ClientSettingsData} from '#src/Structs/ControllerStructs';
+import type {ClientSettingsData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('ClientSettingsProvider.tsx');
 

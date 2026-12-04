@@ -1,5 +1,5 @@
 import pluralize from 'pluralize';
-import React, {Dispatch, memo, SetStateAction} from 'react';
+import React, {type Dispatch, memo, type SetStateAction} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Checkbox, Text} from 'react-native-paper';
 
@@ -20,7 +20,7 @@ import {getEventTimeString} from '#src/Libraries/DateTime';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
-import {ForumListData} from '#src/Structs/ControllerStructs';
+import type {ForumListData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadListItemProps {
   forumListData: ForumListData;

@@ -14,8 +14,8 @@ import {AppIcons} from '#src/Enums/Icons';
 import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useEventFavoriteMutation} from '#src/Queries/Events/EventFavoriteMutations';
-import {EventData} from '#src/Structs/ControllerStructs';
-import {ScheduleCardMarkerType} from '#src/Types';
+import type {EventData} from '#src/Structs/ControllerStructs';
+import type {ScheduleCardMarkerType} from '#src/Types';
 
 interface EventCardProps {
   eventData: EventData;

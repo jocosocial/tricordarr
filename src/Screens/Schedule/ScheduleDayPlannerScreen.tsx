@@ -1,9 +1,8 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 
 import {DayPlannerPagerView} from '#src/Components/Views/Schedule/DayPlannerPagerView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 

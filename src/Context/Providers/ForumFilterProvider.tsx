@@ -1,8 +1,8 @@
-import React, {PropsWithChildren, useState} from 'react';
+import React, {type PropsWithChildren, useState} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {ForumFilterContext} from '#src/Context/Contexts/ForumFilterContext';
-import {ForumFilter, ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
+import type {ForumFilter, ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 
 export const ForumFilterProvider = ({children}: PropsWithChildren) => {
   const {appConfig} = useConfig();

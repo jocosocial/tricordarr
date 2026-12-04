@@ -1,15 +1,15 @@
-import React, {FC, useEffect, useMemo, useRef, useState} from 'react';
+import React, {type FC, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Dimensions,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   Pressable,
   ScrollView,
-  ScrollViewInstance,
+  type ScrollViewInstance,
   StyleSheet,
   View,
 } from 'react-native';
-import {SuggestionsProvidedProps} from 'react-native-controlled-mentions';
+import type {SuggestionsProvidedProps} from 'react-native-controlled-mentions';
 import {ActivityIndicator} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';

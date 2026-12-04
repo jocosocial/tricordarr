@@ -1,9 +1,9 @@
 import {createContext, useContext} from 'react';
-import {type ImageRequireSource, type View} from 'react-native';
-import {type AnimatedRef} from 'react-native-reanimated';
+import type {ImageRequireSource, View} from 'react-native';
+import type {AnimatedRef} from 'react-native-reanimated';
 
-import {type ImageSource, type LightboxImage} from '#src/Components/Lightbox/types';
-import {AppImageMetaData} from '#src/Types/AppImageMetaData';
+import type {ImageSource, LightboxImage} from '#src/Components/Lightbox/types';
+import type {AppImageMetaData} from '#src/Types/AppImageMetaData';
 
 export interface ToLightboxImageOptions {
   thumbRef?: AnimatedRef<View> | null;

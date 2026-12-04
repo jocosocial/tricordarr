@@ -1,6 +1,6 @@
-import {type FlashListRef} from '@shopify/flash-list';
-import React, {ReactElement, useCallback} from 'react';
-import {RefreshControlProps, View} from 'react-native';
+import type {FlashListRef} from '@shopify/flash-list';
+import React, {type ReactElement, useCallback} from 'react';
+import {type RefreshControlProps, View} from 'react-native';
 
 import {FezCard} from '#src/Components/Cards/Schedule/FezCard';
 import {EventCardListItem} from '#src/Components/Lists/Items/Event/EventCardListItem';
@@ -14,8 +14,8 @@ import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import useDateTime, {getTimeZoneOffset} from '#src/Libraries/DateTime';
 import {getScheduleItemMarker} from '#src/Libraries/Schedule';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {EventData, FezData} from '#src/Structs/ControllerStructs';
-import {ScheduleFlatListSeparator} from '#src/Types';
+import type {EventData, FezData} from '#src/Structs/ControllerStructs';
+import type {ScheduleFlatListSeparator} from '#src/Types';
 
 interface ScheduleFlatListProps<TItem> {
   items: TItem[];

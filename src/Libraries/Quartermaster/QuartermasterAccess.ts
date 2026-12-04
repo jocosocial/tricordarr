@@ -1,5 +1,5 @@
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
-import {QuartermasterData} from '#src/Structs/ControllerStructs';
+import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
 /**
  * Who is looking at a Quartermastarr item.

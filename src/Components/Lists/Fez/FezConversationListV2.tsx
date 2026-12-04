@@ -1,5 +1,5 @@
 import React, {useCallback, useState} from 'react';
-import {RefreshControlProps, View} from 'react-native';
+import {type RefreshControlProps, View} from 'react-native';
 
 import {ChatList, type TChatListRefObject} from '#src/Components/Lists/ChatList';
 import {LabelDivider} from '#src/Components/Lists/Dividers/LabelDivider';
@@ -13,7 +13,7 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTime} from '#src/Context/Contexts/TimeContext';
 import {useStickyTrue} from '#src/Hooks/Util/useStickyTrue';
-import {FezData, FezPostData} from '#src/Structs/ControllerStructs';
+import type {FezData, FezPostData} from '#src/Structs/ControllerStructs';
 
 interface FezConversationListV2Props {
   fez: FezData;

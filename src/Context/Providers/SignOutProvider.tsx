@@ -1,8 +1,8 @@
-import React, {PropsWithChildren, useCallback} from 'react';
+import React, {type PropsWithChildren, useCallback} from 'react';
 
 import {useEnableUserNotification} from '#src/Context/Contexts/EnableUserNotificationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
-import {ConfirmLogoutOptions, SignOutContext, SignOutContextType} from '#src/Context/Contexts/SignOutContext';
+import {type ConfirmLogoutOptions, SignOutContext, type SignOutContextType} from '#src/Context/Contexts/SignOutContext';
 import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {WebSocketStorageActions} from '#src/Context/Reducers/Fez/FezSocketReducer';
 import {alertLogout} from '#src/Libraries/Alerts/AuthAlerts';

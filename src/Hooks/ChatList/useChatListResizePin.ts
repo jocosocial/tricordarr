@@ -1,5 +1,5 @@
 import {useCallback} from 'react';
-import {LayoutChangeEvent} from 'react-native';
+import type {LayoutChangeEvent} from 'react-native';
 
 import type {ChatListScrollArbiter} from '#src/Hooks/ChatList/useChatListScrollArbiter';
 

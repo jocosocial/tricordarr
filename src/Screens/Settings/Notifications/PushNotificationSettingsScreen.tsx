@@ -1,6 +1,6 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {ScrollViewInstance, View, ViewInstance} from 'react-native';
+import {type ScrollViewInstance, View, type ViewInstance} from 'react-native';
 import {DataTable, SegmentedButtons, Text} from 'react-native-paper';
 import {requestNotifications, RESULTS} from 'react-native-permissions';
 import Animated from 'react-native-reanimated';
@@ -19,15 +19,15 @@ import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useAccountNotifications} from '#src/Hooks/Account/useAccountNotifications';
 import {useHighlightAnimation} from '#src/Hooks/UI/useHighlightAnimation';
-import {PushNotificationConfig} from '#src/Libraries/AppConfig';
+import type {PushNotificationConfig} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
 import {contentNotificationCategories, contentNotificationSections} from '#src/Libraries/Notifications/Content';
 import {startPushProvider} from '#src/Libraries/Notifications/Push';
-import {
+import type {
   SettingsStackParamList,
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
-import {SegmentedButtonType} from '#src/Types';
+import type {SegmentedButtonType} from '#src/Types';
 
 const logger = createLogger('PushNotificationSettingsScreen.tsx');
 

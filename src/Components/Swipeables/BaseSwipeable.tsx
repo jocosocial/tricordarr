@@ -1,6 +1,6 @@
-import React, {PropsWithChildren} from 'react';
-import Swipeable, {SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
-import {ReduceMotion, SharedValue, useReducedMotion} from 'react-native-reanimated';
+import React, {type PropsWithChildren} from 'react';
+import Swipeable, {type SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
+import {ReduceMotion, type SharedValue, useReducedMotion} from 'react-native-reanimated';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 

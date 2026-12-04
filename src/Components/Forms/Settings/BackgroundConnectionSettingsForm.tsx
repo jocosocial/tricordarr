@@ -4,7 +4,7 @@ import * as Yup from 'yup';
 import {StringChipsField} from '#src/Components/Forms/Fields/StringChipsField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {SSIDValidation} from '#src/Libraries/ValidationSchema';
-import {BackgroundConnectionSettingsFormValues} from '#src/Types/FormValues';
+import type {BackgroundConnectionSettingsFormValues} from '#src/Types/FormValues';
 
 const validationSchema = Yup.object().shape({
   wifiNetworkNames: Yup.array().of(SSIDValidation).min(0),

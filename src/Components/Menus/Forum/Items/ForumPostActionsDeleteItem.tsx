@@ -5,7 +5,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {alertDeletePost} from '#src/Libraries/Alerts/ForumAlerts';
 import {useForumPostDeleteMutation} from '#src/Queries/Forum/ForumPostMutations';
-import {ForumData, PostData} from '#src/Structs/ControllerStructs';
+import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostActionsDeleteItemProps {
   forumPost: PostData;

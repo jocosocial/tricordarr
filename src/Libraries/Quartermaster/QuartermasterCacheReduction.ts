@@ -1,15 +1,15 @@
-import {InfiniteData} from '@tanstack/react-query';
+import type {InfiniteData} from '@tanstack/react-query';
 
-import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import {
   filterItemsFromPages,
   findInPages,
   insertAtEdge,
   moveItemToEdge,
-  PageItemAccessor,
+  type PageItemAccessor,
   updateItemsInPages,
 } from '#src/Libraries/CacheReduction';
-import {QuartermasterData, QuartermasterListData} from '#src/Structs/ControllerStructs';
+import type {QuartermasterData, QuartermasterListData} from '#src/Structs/ControllerStructs';
 
 /**
  * Accessor for QuartermasterListData pages.

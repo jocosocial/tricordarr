@@ -1,4 +1,4 @@
-import {Formik, FormikHelpers} from 'formik';
+import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
 
@@ -7,7 +7,7 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {SecureTextField} from '#src/Components/Forms/Fields/SecureTextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {PasswordValidation} from '#src/Libraries/ValidationSchema';
-import {ChangePasswordFormValues} from '#src/Types/FormValues';
+import type {ChangePasswordFormValues} from '#src/Types/FormValues';
 
 interface ChangePasswordFormProps {
   onSubmit: (values: ChangePasswordFormValues, helpers: FormikHelpers<ChangePasswordFormValues>) => void;

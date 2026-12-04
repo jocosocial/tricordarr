@@ -1,8 +1,8 @@
-import {InfiniteData} from '@tanstack/react-query';
+import type {InfiniteData} from '@tanstack/react-query';
 
 import {buildScheduleList, resolveScheduleSources} from '#src/Libraries/Schedule';
-import {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
-import {ScheduleFilterSettings} from '#src/Types';
+import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
+import type {ScheduleFilterSettings} from '#src/Types';
 
 const baseFilterSettings: ScheduleFilterSettings = {
   eventSources: [],

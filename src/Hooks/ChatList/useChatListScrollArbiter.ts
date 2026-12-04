@@ -3,11 +3,11 @@ import {useCallback, useEffect, useMemo, useRef} from 'react';
 import type {TChatListRefObject} from '#src/Components/Lists/ChatList';
 import {computeEndOffset} from '#src/Libraries/ChatList/Anchor';
 import {
-  ArbiterEvent,
+  type ArbiterEvent,
   initialScrollArbiterState,
   reduceScrollArbiter,
-  ScrollArbiterState,
-  ScrollCommand,
+  type ScrollArbiterState,
+  type ScrollCommand,
 } from '#src/Libraries/ChatList/ScrollArbiter';
 import type {ScrollMetrics} from '#src/Libraries/ChatList/ScrollButtons';
 import {createLogger} from '#src/Libraries/Logger';

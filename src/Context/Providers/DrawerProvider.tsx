@@ -1,5 +1,5 @@
 import {useNavigation} from '@react-navigation/native';
-import React, {PropsWithChildren, useCallback} from 'react';
+import React, {type PropsWithChildren, useCallback} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
 

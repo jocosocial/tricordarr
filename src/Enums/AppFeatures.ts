@@ -36,6 +36,7 @@ export enum SwiftarrFeature {
   hunts = 'hunts',
   eventFeedback = 'eventFeedback',
   quartermaster = 'quartermaster',
+  notificationLog = 'notificationLog',
   communitySupport = 'communitySupport',
   all = 'all',
   /// For clients use. Clients need to be prepared for additional values to be added serverside. Those new values get decoded as 'unknown'.

@@ -6,11 +6,11 @@
  *
  */
 
-import {type Source as FastImageSource} from '@d11/react-native-fast-image';
-import {type ImageRequireSource, type TransformsStyle, type View} from 'react-native';
-import {type AnimatedRef, type MeasuredDimensions} from 'react-native-reanimated';
+import type {Source as FastImageSource} from '@d11/react-native-fast-image';
+import type {ImageRequireSource, TransformsStyle, View} from 'react-native';
+import type {AnimatedRef, MeasuredDimensions} from 'react-native-reanimated';
 
-import {AppImageMetaData} from '#src/Types/AppImageMetaData';
+import type {AppImageMetaData} from '#src/Types/AppImageMetaData';
 
 export type Dimensions = {
   width: number;

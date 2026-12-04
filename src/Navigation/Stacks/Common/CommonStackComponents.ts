@@ -1,15 +1,15 @@
-import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
+import {type RouteProp, useNavigation, useRoute} from '@react-navigation/native';
+import type {StackNavigationProp} from '@react-navigation/stack';
 
 import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import type {FezType} from '#src/Enums/FezType';
 import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import type {ReportContentType} from '#src/Enums/ReportContentType';
-import {UserRoleType} from '#src/Enums/UserRoleType';
+import type {UserRoleType} from '#src/Enums/UserRoleType';
 import type {ReportContent} from '#src/Libraries/Moderation/ReportContent';
-import {PerformerType} from '#src/Queries/Performer/PerformerQueries';
-import {type UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
-import {
+import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
+import type {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
+import type {
   AnnouncementData,
   CategoryData,
   DailyThemeData,
@@ -24,7 +24,7 @@ import {
   TokenStringData,
   UserHeader,
 } from '#src/Structs/ControllerStructs';
-import {
+import type {
   NoDrawerParams,
   OnboardingMode,
   Optional,

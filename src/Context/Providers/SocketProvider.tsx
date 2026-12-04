@@ -1,5 +1,5 @@
-import React, {PropsWithChildren, useCallback, useEffect, useRef, useState} from 'react';
-import ReconnectingWebSocket from 'reconnecting-websocket';
+import React, {type PropsWithChildren, useCallback, useEffect, useRef, useState} from 'react';
+import type ReconnectingWebSocket from 'reconnecting-websocket';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
@@ -9,7 +9,7 @@ import {SocketContext} from '#src/Context/Contexts/SocketContext';
 import {useWebSocketStorageReducer, WebSocketStorageActions} from '#src/Context/Reducers/Fez/FezSocketReducer';
 import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
 import {createLogger} from '#src/Libraries/Logger';
-import {buildWebSocket, getToken, OpenFezSocket} from '#src/Libraries/Network/Websockets';
+import {buildWebSocket, getToken, type OpenFezSocket} from '#src/Libraries/Network/Websockets';
 
 const logger = createLogger('SocketProvider.tsx');
 

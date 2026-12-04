@@ -23,7 +23,7 @@ import {useAdminSettingsUpdateMutation} from '#src/Queries/Admin/SettingsMutatio
 import {useAdminSettingsQuery} from '#src/Queries/Admin/SettingsQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
-import {SettingsAppFeaturePair} from '#src/Structs/AdminControllerStructs';
+import type {SettingsAppFeaturePair} from '#src/Structs/AdminControllerStructs';
 
 export const AdminFeaturesScreen = () => {
   const {hasTwitarrTeam} = usePrivilege();

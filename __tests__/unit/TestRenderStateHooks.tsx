@@ -1,5 +1,5 @@
 import React from 'react';
-import {act, create, ReactTestRenderer} from 'react-test-renderer';
+import {act, create, type ReactTestRenderer} from 'react-test-renderer';
 
 import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
 import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
@@ -7,9 +7,10 @@ import {useStickyTrue} from '#src/Hooks/Util/useStickyTrue';
 
 /**
  * Renders `useHook(props)` in a host component and records every value it returns, so a test can
- * re-render with new props and inspect the latest and all committed results.
+ * re-render with new props and inspect the latest and all committed results. `P` is inferred from
+ * the hook alone (`NoInfer` on the initial props), so a literal like `false` doesn't narrow it.
  */
-const renderHook = <P, R>(useHook: (props: P) => R, initialProps: P) => {
+const renderHook = <P, R>(useHook: (props: P) => R, initialProps: NoInfer<P>) => {
   const results: R[] = [];
   const Host = ({hookProps}: {hookProps: P}) => {
     results.push(useHook(hookProps));

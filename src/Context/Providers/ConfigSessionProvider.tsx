@@ -1,4 +1,4 @@
-import React, {PropsWithChildren} from 'react';
+import React, {type PropsWithChildren} from 'react';
 
 import {ConfigProvider} from '#src/Context/Providers/ConfigProvider';
 import {SessionProvider} from '#src/Context/Providers/SessionProvider';

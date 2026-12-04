@@ -23,8 +23,8 @@ import {useScheduleApplyMutation} from '#src/Queries/Admin/ScheduleMutations';
 import {useScheduleVerifyQuery} from '#src/Queries/Admin/ScheduleQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
-import {EventData} from '#src/Structs/ControllerStructs';
-import {AdminScheduleApplyFormValues} from '#src/Types/FormValues';
+import type {EventData} from '#src/Structs/ControllerStructs';
+import type {AdminScheduleApplyFormValues} from '#src/Types/FormValues';
 
 const EventChangeList = ({title, events}: {title: string; events: EventData[]}) => {
   if (!events.length) {

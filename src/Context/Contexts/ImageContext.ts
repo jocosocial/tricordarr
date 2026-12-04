@@ -1,7 +1,7 @@
 import {createContext, useContext} from 'react';
-import {ImageSourcePropType, ImageURISource} from 'react-native';
+import type {ImageSourcePropType, ImageURISource} from 'react-native';
 
-import {ImageQueryData} from '#src/Types';
+import type {ImageQueryData} from '#src/Types';
 
 export interface ImageContextType {
   fromData: (data: string) => ImageQueryData;

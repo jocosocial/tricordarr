@@ -1,5 +1,5 @@
 import {createLogger} from '#src/Libraries/Logger';
-import {ProfilePublicData} from '#src/Structs/ControllerStructs';
+import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('Ship');
 

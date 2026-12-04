@@ -1,7 +1,7 @@
 import {BottomTabBarHeightContext} from '@react-navigation/bottom-tabs';
 import {HeaderHeightContext} from '@react-navigation/elements';
 import {useFocusEffect} from '@react-navigation/native';
-import React, {PropsWithChildren, useCallback} from 'react';
+import React, {type PropsWithChildren, useCallback} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 

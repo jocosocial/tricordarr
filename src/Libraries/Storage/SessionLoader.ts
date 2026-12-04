@@ -1,4 +1,4 @@
-import {LoadedSessionData} from '#src/Context/State/SessionState';
+import type {LoadedSessionData} from '#src/Context/State/SessionState';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
 
 const EMPTY: LoadedSessionData = {

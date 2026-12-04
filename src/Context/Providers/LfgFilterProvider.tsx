@@ -1,10 +1,10 @@
-import React, {PropsWithChildren, useCallback, useEffect, useMemo, useState} from 'react';
+import React, {type PropsWithChildren, useCallback, useEffect, useMemo, useState} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {LfgFilterContext} from '#src/Context/Contexts/LfgFilterContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
-import {FezType} from '#src/Enums/FezType';
-import {LfgListSource} from '#src/Types';
+import type {FezType} from '#src/Enums/FezType';
+import type {LfgListSource} from '#src/Types';
 
 export const LfgFilterProvider = ({children}: PropsWithChildren) => {
   const {appConfig} = useConfig();

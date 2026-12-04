@@ -34,7 +34,7 @@ import {
 import {isClosedReportsParam} from '#src/Libraries/Moderation/ModerationStateContext';
 import {parseDeepLinkUrl} from '#src/Libraries/RouteDefinitions';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ForumModerationData, ReportModerationData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {ForumModerationData, ReportModerationData, UserHeader} from '#src/Structs/ControllerStructs';
 
 const author: UserHeader = {
   userID: 'author-1',

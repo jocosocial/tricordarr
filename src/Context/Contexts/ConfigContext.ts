@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import {AppConfig, AppConfigPatch} from '#src/Libraries/AppConfig';
+import type {AppConfig, AppConfigPatch} from '#src/Libraries/AppConfig';
 
 interface ConfigContextType {
   /** The device-wide settings. */

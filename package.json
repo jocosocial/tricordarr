@@ -8,6 +8,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "codegen:notifications": "node scripts/generate-notification-events.js",
+    "codegen:structs": "node scripts/generate-swiftarr-structs.js",
     "typecheck": "scripts/tsc-errors-by-src-dir.sh",
     "start": "expo start",
     "test": "jest",
@@ -99,7 +100,8 @@
     "url-join": "^5.0.0",
     "url-parse": "^1.5.10",
     "uuid": "^14.0.1",
-    "yup": "^1.7.1"
+    "yup": "^1.7.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",

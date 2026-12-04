@@ -1,4 +1,4 @@
-import {UseQueryResult} from '@tanstack/react-query';
+import type {UseQueryResult} from '@tanstack/react-query';
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
@@ -9,7 +9,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useServerHealthStatus} from '#src/Hooks/Server/useServerHealthStatus';
-import {HealthResponse} from '#src/Structs/ControllerStructs';
+import type {HealthResponse} from '#src/Structs/ControllerStructs';
 
 const RESULT_ICON_SIZE = 100;
 

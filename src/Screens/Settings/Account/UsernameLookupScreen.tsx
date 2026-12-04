@@ -1,5 +1,5 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {FormikHelpers} from 'formik';
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {FormikHelpers} from 'formik';
 import React, {useMemo, useState} from 'react';
 import {StyleSheet} from 'react-native';
 import {Text} from 'react-native-paper';
@@ -13,10 +13,10 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {normalized} from '#src/Libraries/RegistrationCode';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUsernameLookupMutation} from '#src/Queries/Auth/RecoveryMutations';
-import {UserHeader} from '#src/Structs/ControllerStructs';
-import {UsernameLookupFormValues} from '#src/Types/FormValues';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UsernameLookupFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.usernameLookupScreen>;
 

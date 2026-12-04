@@ -1,16 +1,16 @@
 import type {PathConfig, PathConfigMap} from '@react-navigation/core';
-import {LinkingOptions} from '@react-navigation/native';
+import type {LinkingOptions} from '@react-navigation/native';
 
 import {getPath} from '#src/Libraries/RouteDefinitions';
 import {appLinkPrefix, universalLinkHosts} from '#src/Libraries/UrlParser';
-import {ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
+import {type ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ForumStackComponents, ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
-import {LfgStackComponents, LfgStackParamList} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
-import {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {ForumStackComponents, type ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
+import {LfgStackComponents, type LfgStackParamList} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
+import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {OobeStackComponents} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
-import {RootStackComponents, RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
-import {ScheduleStackParamList} from '#src/Navigation/Stacks/Schedule/ScheduleStackComponents';
+import {RootStackComponents, type RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
+import type {ScheduleStackParamList} from '#src/Navigation/Stacks/Schedule/ScheduleStackComponents';
 import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 
 type DeepLinksConfig<ParamList extends {}> = {

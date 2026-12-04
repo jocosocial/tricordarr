@@ -9,8 +9,8 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SelectionActions} from '#src/Context/Reducers/SelectionReducer';
 import {AppIcons} from '#src/Enums/Icons';
 import {createLogger} from '#src/Libraries/Logger';
-import {SegmentedButtonType} from '#src/Types';
-import {Selectable} from '#src/Types/Selectable';
+import type {SegmentedButtonType} from '#src/Types';
+import type {Selectable} from '#src/Types/Selectable';
 
 const logger = createLogger('SelectionButtons.tsx');
 

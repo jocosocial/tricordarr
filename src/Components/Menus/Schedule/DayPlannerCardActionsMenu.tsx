@@ -6,7 +6,7 @@ import {FezCardActionsMenuItems} from '#src/Components/Menus/Fez/FezCardActionsM
 import {MenuContextBridge, useMenuContextBridge} from '#src/Components/Menus/MenuContextBridge';
 import {PersonalEventCardActionsMenuItems} from '#src/Components/Menus/PersonalEvents/PersonalEventCardActionsMenu';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
-import {DayPlannerItem} from '#src/Types/DayPlanner';
+import type {DayPlannerItem} from '#src/Types/DayPlanner';
 
 /** The planner item being acted on and the window coordinates of the long press that opened the menu. */
 export interface DayPlannerMenuTarget {

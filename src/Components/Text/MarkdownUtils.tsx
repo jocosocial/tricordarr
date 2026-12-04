@@ -1,14 +1,14 @@
 import {
-  ASTNode,
+  type ASTNode,
   type MarkdownStyleMap,
-  OnLinkPress,
+  type OnLinkPress,
   openUrl,
-  RenderRules,
+  type RenderRules,
 } from '@ronradtke/react-native-markdown-display';
 import {useCallback, useMemo} from 'react';
-import {Text as RNText, StyleProp, StyleSheet, TextStyle} from 'react-native';
+import {Text as RNText, type StyleProp, StyleSheet, type TextStyle} from 'react-native';
 import {Text} from 'react-native-paper';
-import {VariantProp} from 'react-native-paper/lib/typescript/components/Typography/types';
+import type {VariantProp} from 'react-native-paper/lib/typescript/components/Typography/types';
 
 import {useLinking} from '#src/Context/Contexts/LinkingContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';

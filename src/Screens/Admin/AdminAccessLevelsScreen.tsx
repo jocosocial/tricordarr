@@ -1,4 +1,4 @@
-import {StackScreenProps} from '@react-navigation/stack';
+import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useEffect} from 'react';
 import {Text} from 'react-native-paper';
 
@@ -18,16 +18,16 @@ import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers'
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {alertDemoteUser, alertPromoteUser} from '#src/Libraries/Alerts/AdminAlerts';
-import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useDemoteUserAccessMutation,
   usePromoteUserAccessMutation,
-  UserAccessPromoteTarget,
+  type UserAccessPromoteTarget,
 } from '#src/Queries/Admin/UserAccessMutations';
 import {useModeratorsQuery, useTHOQuery, useTwitarrTeamQuery} from '#src/Queries/Admin/UserAccessQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminAccessLevelsScreen>;
 

@@ -1,7 +1,7 @@
 import React, {useEffect, useId, useRef} from 'react';
-import {LayoutChangeEvent, StyleSheet} from 'react-native';
+import {type LayoutChangeEvent, StyleSheet} from 'react-native';
 import {Menu} from 'react-native-paper';
-import {IconSource} from 'react-native-paper/src/components/Icon';
+import type {IconSource} from 'react-native-paper/src/components/Icon';
 
 import {useAppMenuScroll} from '#src/Components/Menus/AppMenu';
 import {useStyles} from '#src/Context/Contexts/StyleContext';

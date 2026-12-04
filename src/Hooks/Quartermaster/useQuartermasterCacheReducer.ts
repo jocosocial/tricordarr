@@ -1,4 +1,4 @@
-import {InfiniteData, useQueryClient} from '@tanstack/react-query';
+import {type InfiniteData, useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
 
 import {useSession} from '#src/Context/Contexts/SessionContext';
@@ -7,10 +7,10 @@ import {
   applyCreatedItems,
   applyDeletedItem,
   applyUpdatedItem,
-  QuartermasterListParams,
+  type QuartermasterListParams,
 } from '#src/Libraries/Quartermaster/QuartermasterCacheReduction';
 import {getQuartermasterItemEndpoint, QUARTERMASTER_LIST_KEY} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
-import {QuartermasterData, QuartermasterListData} from '#src/Structs/ControllerStructs';
+import type {QuartermasterData, QuartermasterListData} from '#src/Structs/ControllerStructs';
 
 /**
  * Hook that exposes discrete actions for updating React Query caches after Quartermastarr

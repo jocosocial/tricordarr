@@ -1,7 +1,7 @@
-import React, {PropsWithChildren, useCallback, useMemo, useState} from 'react';
+import React, {type PropsWithChildren, useCallback, useMemo, useState} from 'react';
 
 import {CommunitySupportFilterContext} from '#src/Context/Contexts/CommunitySupportFilterContext';
-import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 
 /**
  * In-memory filter state for the Community Support report list. Starts with no statuses selected, which

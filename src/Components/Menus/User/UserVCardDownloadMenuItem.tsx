@@ -6,7 +6,7 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useUserVCardDownloadMutation} from '#src/Queries/Users/UserVCardMutations';
-import {UserHeader} from '#src/Structs/ControllerStructs';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface UserVCardDownloadMenuItemProps {
   closeMenu: () => void;
