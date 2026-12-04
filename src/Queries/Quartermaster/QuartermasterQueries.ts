@@ -1,7 +1,12 @@
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import {getQuartermasterItemEndpoint} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {QuartermasterData, QuartermasterListData} from '#src/Structs/ControllerStructs';
+import {
+  QuartermasterData,
+  QuartermasterDataSchema,
+  QuartermasterListData,
+  QuartermasterListDataSchema,
+} from '#src/Structs/ControllerStructs';
 
 interface QuartermasterListQueryOptions {
   category: QuartermasterCategory;
@@ -23,12 +28,19 @@ export const useQuartermasterListQuery = ({category, mine, search, enabled = tru
     ...(mine && {mine: true}),
     ...(search && {search}),
   };
-  return useTokenAuthPaginationQuery<QuartermasterListData>('/quartermaster', {enabled}, queryParams);
+  return useTokenAuthPaginationQuery<QuartermasterListData>(
+    '/quartermaster',
+    {schema: QuartermasterListDataSchema, enabled},
+    queryParams,
+  );
 };
 
 /**
  * A single Quartermastarr item.
  */
 export const useQuartermasterItemQuery = (itemID?: string) => {
-  return useTokenAuthQuery<QuartermasterData>(getQuartermasterItemEndpoint(itemID ?? ''), {enabled: !!itemID});
+  return useTokenAuthQuery<QuartermasterData>(getQuartermasterItemEndpoint(itemID ?? ''), {
+    schema: QuartermasterDataSchema,
+    enabled: !!itemID,
+  });
 };

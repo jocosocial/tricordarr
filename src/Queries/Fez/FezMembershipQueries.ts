@@ -1,6 +1,6 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {FezData} from '#src/Structs/ControllerStructs';
+import {FezData, FezDataSchema} from '#src/Structs/ControllerStructs';
 
 interface FezMembershipMutationProps {
   fezID: string;
@@ -11,7 +11,7 @@ export const useFezMembershipMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
 
   const queryHandler = async ({fezID, action}: FezMembershipMutationProps) => {
-    return await apiPost<FezData>(`/fez/${fezID}/${action}`);
+    return await apiPost<FezData>(`/fez/${fezID}/${action}`, undefined, {schema: FezDataSchema});
   };
 
   return useTokenAuthMutation(queryHandler);

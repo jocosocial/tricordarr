@@ -1,9 +1,10 @@
 import {useQueryClient} from '@tanstack/react-query';
+import {z} from 'zod';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {EventFeedbackReportHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {EventFeedbackReport} from '#src/Structs/ControllerStructs';
+import {EventFeedbackReport, EventFeedbackReportSchema} from '#src/Structs/ControllerStructs';
 
 interface EventFeedbackMarkProps {
   feedbackID: string;
@@ -41,7 +42,9 @@ export const useEventFeedbackDownloadMutation = () => {
   const {apiGet} = useSwiftarrQueryClient();
 
   const mutationFn = async () => {
-    const response = await apiGet<EventFeedbackReport[], undefined>('/admin/feedback/reports');
+    const response = await apiGet<EventFeedbackReport[], undefined>('/admin/feedback/reports', undefined, {
+      schema: z.array(EventFeedbackReportSchema),
+    });
     return response.data;
   };
 

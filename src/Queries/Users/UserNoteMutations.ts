@@ -1,6 +1,6 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {NoteCreateData, NoteData} from '#src/Structs/ControllerStructs';
+import {NoteCreateData, NoteData, NoteDataSchema} from '#src/Structs/ControllerStructs';
 
 interface UserNoteCreateMutationProps {
   userID: string;
@@ -11,7 +11,7 @@ export const useUserNoteCreateMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
 
   const createQueryHandler = async ({userID, noteData}: UserNoteCreateMutationProps) => {
-    return await apiPost<NoteData, NoteCreateData>(`/users/${userID}/note`, noteData);
+    return await apiPost<NoteData, NoteCreateData>(`/users/${userID}/note`, noteData, {schema: NoteDataSchema});
   };
 
   return useTokenAuthMutation(createQueryHandler);

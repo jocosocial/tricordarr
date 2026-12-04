@@ -1,5 +1,10 @@
 import {TokenAuthQueryOptionsType, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {EventFeedbackReport, EventFeedbackSelectionData} from '#src/Structs/ControllerStructs';
+import {
+  EventFeedbackReport,
+  EventFeedbackReportSchema,
+  EventFeedbackSelectionData,
+  EventFeedbackSelectionDataSchema,
+} from '#src/Structs/ControllerStructs';
 
 interface EventListQueryParams {
   room?: string;
@@ -14,7 +19,11 @@ export const useEventFeedbackEventListQuery = (
   options: TokenAuthQueryOptionsType<EventFeedbackSelectionData> = {},
 ) => {
   const queryParams: EventListQueryParams | undefined = room ? {room} : undefined;
-  return useTokenAuthQuery<EventFeedbackSelectionData>('/feedback/eventlist', options, queryParams);
+  return useTokenAuthQuery<EventFeedbackSelectionData>(
+    '/feedback/eventlist',
+    {...options, schema: EventFeedbackSelectionDataSchema},
+    queryParams,
+  );
 };
 
 /**
@@ -24,7 +33,10 @@ export const useEventFeedbackByUidQuery = (
   {eventUID}: {eventUID: string},
   options: TokenAuthQueryOptionsType<EventFeedbackReport> = {},
 ) => {
-  return useTokenAuthQuery<EventFeedbackReport>(`/feedback/uid/${encodeURIComponent(eventUID)}`, options);
+  return useTokenAuthQuery<EventFeedbackReport>(`/feedback/uid/${encodeURIComponent(eventUID)}`, {
+    ...options,
+    schema: EventFeedbackReportSchema,
+  });
 };
 
 /**
@@ -34,5 +46,8 @@ export const useEventFeedbackByIdQuery = (
   {eventID}: {eventID: string},
   options: TokenAuthQueryOptionsType<EventFeedbackReport> = {},
 ) => {
-  return useTokenAuthQuery<EventFeedbackReport>(`/feedback/id/${eventID}`, options);
+  return useTokenAuthQuery<EventFeedbackReport>(`/feedback/id/${eventID}`, {
+    ...options,
+    schema: EventFeedbackReportSchema,
+  });
 };

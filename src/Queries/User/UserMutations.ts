@@ -3,7 +3,13 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {createUserOnServer} from '#src/Queries/ServerAuth';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {KeywordData, UserCreateData, UserPasswordData, UserUsernameData} from '#src/Structs/ControllerStructs';
+import {
+  KeywordData,
+  KeywordDataSchema,
+  UserCreateData,
+  UserPasswordData,
+  UserUsernameData,
+} from '#src/Structs/ControllerStructs';
 import {KeywordAction, KeywordType} from '#src/Types';
 
 interface KeywordMutationProps {
@@ -16,7 +22,9 @@ export const useUserKeywordMutation = (options = {}) => {
   const {apiPost} = useSwiftarrQueryClient();
 
   const keywordQueryHandler = async ({action, keywordType, keyword}: KeywordMutationProps) => {
-    return await apiPost<KeywordData>(`/user/${keywordType}/${action}/${keyword}`);
+    return await apiPost<KeywordData>(`/user/${keywordType}/${action}/${keyword}`, undefined, {
+      schema: KeywordDataSchema,
+    });
   };
 
   return useTokenAuthMutation(keywordQueryHandler, options);

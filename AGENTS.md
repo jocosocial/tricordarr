@@ -114,6 +114,9 @@ LoggedInScreen
 
 - Invalidate via `getCacheKeys()`
 - NEVER hardcode query keys
+- Every query wrapper (`useTokenAuthQuery`, `useOpenQuery`, the pagination and public variants) takes a required
+  `schema` (`FooSchema`, `z.array(FooSchema)`, `z.string()`). A typed `apiPost`/`apiGet`/`apiDelete` whose response
+  the app reads passes `{schema}` in its config. A response that doesn't match throws `ResponseValidationError`
 - Every control that triggers a mutation must be disabled while it is in flight. This is a
   reliability requirement, not polish: the app runs on a high-latency, lossy ship network,
   and a re-tappable button during a write produces duplicate posts/messages (see #533,

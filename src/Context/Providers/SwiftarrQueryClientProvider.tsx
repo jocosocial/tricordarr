@@ -1,20 +1,21 @@
 import {Query, QueryKey} from '@tanstack/react-query';
 import {PersistQueryClientProvider} from '@tanstack/react-query-persist-client';
-import axios, {AxiosRequestConfig, AxiosResponse, isAxiosError} from 'axios';
+import axios, {AxiosResponse, isAxiosError} from 'axios';
 import React, {PropsWithChildren, useCallback, useEffect, useMemo, useState} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {SwiftarrQueryClientContext} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {ApiRequestConfig, SwiftarrQueryClientContext} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useServerUrl} from '#src/Hooks/Server/useServerUrl';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {navigateToLogin} from '#src/Libraries/Navigation';
 import {BadResponseFormatError, createQueryClient, createSessionPersister} from '#src/Libraries/Network/APIClient';
 import {getApiClientHeaders, getClientIdentityHeaders} from '#src/Libraries/Network/ClientHeaders';
-import {isHttpClientError, shouldRetryQuery} from '#src/Libraries/Network/Retry';
+import {isHttpClientError, isResponseValidationError, shouldRetryQuery} from '#src/Libraries/Network/Retry';
+import {withValidatedData} from '#src/Libraries/Network/Validation';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import {ErrorResponse} from '#src/Structs/ControllerStructs';
 
@@ -127,10 +128,11 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
   }, [currentSession, serverUrl, tokenData?.userID]);
 
   const apiGet = useCallback(
-    async <TData, TQueryParams>(url: string, queryParams: TQueryParams, config?: AxiosRequestConfig) => {
+    async <TData, TQueryParams>(url: string, queryParams: TQueryParams, config?: ApiRequestConfig<TData>) => {
+      const {schema, ...axiosConfig} = config ?? {};
       const response = await ServerQueryClient.get<TData, AxiosResponse<TData, TData>>(url, {
         params: queryParams,
-        ...config,
+        ...axiosConfig,
       });
 
       // https://stackoverflow.com/questions/75784817/enforce-that-json-response-is-returned-with-axios
@@ -139,7 +141,7 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
         throw new BadResponseFormatError(response);
       }
 
-      return response;
+      return withValidatedData(url, response, schema);
     },
     [ServerQueryClient],
   );
@@ -150,32 +152,42 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
     async <TResponseData = void, TRequestData = void>(
       url: string,
       body?: TRequestData,
-      config?: AxiosRequestConfig,
+      config?: ApiRequestConfig<TResponseData>,
     ) => {
-      return await ServerQueryClient.post<TResponseData, AxiosResponse<TResponseData, TResponseData>>(url, body, {
-        timeout: appConfig.apiClientConfig.mutationTimeout,
-        ...config,
-      });
+      const {schema, ...axiosConfig} = config ?? {};
+      const response = await ServerQueryClient.post<TResponseData, AxiosResponse<TResponseData, TResponseData>>(
+        url,
+        body,
+        {
+          timeout: appConfig.apiClientConfig.mutationTimeout,
+          ...axiosConfig,
+        },
+      );
+      return withValidatedData(url, response, schema);
     },
     [ServerQueryClient, appConfig.apiClientConfig.mutationTimeout],
   );
 
   const apiDelete = useCallback(
-    async <TResponseData = void,>(url: string, config?: AxiosRequestConfig) => {
-      return await ServerQueryClient.delete<TResponseData, AxiosResponse<TResponseData, TResponseData>>(url, {
+    async <TResponseData = void,>(url: string, config?: ApiRequestConfig<TResponseData>) => {
+      const {schema, ...axiosConfig} = config ?? {};
+      const response = await ServerQueryClient.delete<TResponseData, AxiosResponse<TResponseData, TResponseData>>(url, {
         timeout: appConfig.apiClientConfig.mutationTimeout,
-        ...config,
+        ...axiosConfig,
       });
+      return withValidatedData(url, response, schema);
     },
     [ServerQueryClient, appConfig.apiClientConfig.mutationTimeout],
   );
 
   const publicGet = useCallback(
-    async <TData, TQueryParams>(url: string, queryParams: TQueryParams, config?: AxiosRequestConfig) => {
-      return await PublicQueryClient.get<TData, AxiosResponse<TData, TData>>(url, {
+    async <TData, TQueryParams>(url: string, queryParams: TQueryParams, config?: ApiRequestConfig<TData>) => {
+      const {schema, ...axiosConfig} = config ?? {};
+      const response = await PublicQueryClient.get<TData, AxiosResponse<TData, TData>>(url, {
         params: queryParams,
-        ...config,
+        ...axiosConfig,
       });
+      return withValidatedData(url, response, schema);
     },
     [PublicQueryClient],
   );
@@ -184,12 +196,18 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
     async <TResponseData = void, TRequestData = void>(
       url: string,
       body?: TRequestData,
-      config?: AxiosRequestConfig,
+      config?: ApiRequestConfig<TResponseData>,
     ) => {
-      return await PublicQueryClient.post<TResponseData, AxiosResponse<TResponseData, TResponseData>>(url, body, {
-        timeout: appConfig.apiClientConfig.mutationTimeout,
-        ...config,
-      });
+      const {schema, ...axiosConfig} = config ?? {};
+      const response = await PublicQueryClient.post<TResponseData, AxiosResponse<TResponseData, TResponseData>>(
+        url,
+        body,
+        {
+          timeout: appConfig.apiClientConfig.mutationTimeout,
+          ...axiosConfig,
+        },
+      );
+      return withValidatedData(url, response, schema);
     },
     [PublicQueryClient, appConfig.apiClientConfig.mutationTimeout],
   );
@@ -239,8 +257,9 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
         logger.debug('Query error encountered via', query.queryKey);
         logger.debug('Error details:', error);
         // An explicit-server query (setup flow) reads some other server, so it says nothing about
-        // whether this session's server is disrupted.
-        if (!isHttpClientError(error) && !query.meta?.explicitServer) {
+        // whether this session's server is disrupted. Nor does a response that arrived but failed
+        // schema validation.
+        if (!isHttpClientError(error) && !isResponseValidationError(error) && !query.meta?.explicitServer) {
           setErrorCount(prev => prev + 1);
         }
         // A request that was already in flight when client settings revealed maintenance mode lands

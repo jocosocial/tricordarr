@@ -4,10 +4,6 @@ import {useMemo} from 'react';
 import {useClientConfigQuery} from '#src/Queries/Client/ClientQueries';
 import {SwiftarrClientConfig} from '#src/Structs/ControllerStructs';
 
-const isObject = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === 'object' && value !== null;
-};
-
 const isComparableVersion = (value: unknown): value is string => {
   if (typeof value !== 'string' || !value.trim()) {
     return false;
@@ -21,37 +17,17 @@ const isComparableVersion = (value: unknown): value is string => {
   }
 };
 
-const parseClientConfig = (value: unknown): SwiftarrClientConfig | undefined => {
-  if (!isObject(value) || !isObject(value.metadata) || !isObject(value.spec)) {
-    return undefined;
-  }
-
-  const {apiVersion, kind, metadata, spec} = value;
-
-  if (
-    typeof apiVersion !== 'string' ||
-    typeof kind !== 'string' ||
-    typeof metadata.name !== 'string' ||
-    !isComparableVersion(spec.latestVersion)
-  ) {
-    return undefined;
-  }
-
-  return {
-    apiVersion,
-    kind,
-    metadata: {
-      name: metadata.name,
-    },
-    spec: {
-      latestVersion: spec.latestVersion,
-    },
-  };
+/**
+ * The client config, or undefined when its latest version can't be compared against ours. The
+ * query's schema has already checked the document's shape.
+ */
+const usableClientConfig = (config?: SwiftarrClientConfig): SwiftarrClientConfig | undefined => {
+  return config && isComparableVersion(config.spec.latestVersion) ? config : undefined;
 };
 
 export const useClientConfig = (options = {}) => {
   const query = useClientConfigQuery(options);
-  const data = useMemo(() => parseClientConfig(query.data), [query.data]);
+  const data = useMemo(() => usableClientConfig(query.data), [query.data]);
 
   return {
     ...query,

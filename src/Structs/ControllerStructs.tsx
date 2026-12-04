@@ -48,15 +48,16 @@ export const CommunitySupportActionListDataSchema = PaginatedSchema(CommunitySup
 
 /**
  * Tricordarr's client config document (latest app version), served alongside Swiftarr. Not a
- * Swiftarr struct, so it is defined here schema-first.
+ * Swiftarr struct, so it is defined here schema-first. `z.object` (unknown keys dropped, not kept)
+ * keeps the inferred type free of an index signature.
  */
-export const SwiftarrClientConfigSchema = z.looseObject({
+export const SwiftarrClientConfigSchema = z.object({
   apiVersion: z.string(),
   kind: z.string(),
-  metadata: z.looseObject({
+  metadata: z.object({
     name: z.string(),
   }),
-  spec: z.looseObject({
+  spec: z.object({
     latestVersion: z.string(),
   }),
 });

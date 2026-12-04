@@ -1,6 +1,13 @@
+import {z} from 'zod';
+
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {QuartermasterContentData, QuartermasterCreateData, QuartermasterData} from '#src/Structs/ControllerStructs';
+import {
+  QuartermasterContentData,
+  QuartermasterCreateData,
+  QuartermasterData,
+  QuartermasterDataSchema,
+} from '#src/Structs/ControllerStructs';
 
 /**
  * Creates one or more Quartermastarr items. Returns the created items.
@@ -10,7 +17,9 @@ export const useQuartermasterCreateMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
 
   const queryHandler = async ({createData}: {createData: QuartermasterCreateData}) => {
-    return await apiPost<QuartermasterData[], QuartermasterCreateData>('/quartermaster/create', createData);
+    return await apiPost<QuartermasterData[], QuartermasterCreateData>('/quartermaster/create', createData, {
+      schema: z.array(QuartermasterDataSchema),
+    });
   };
 
   return useTokenAuthMutation(queryHandler);
@@ -24,7 +33,9 @@ export const useQuartermasterUpdateMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
 
   const queryHandler = async ({itemID, contentData}: {itemID: string; contentData: QuartermasterContentData}) => {
-    return await apiPost<QuartermasterData, QuartermasterContentData>(`/quartermaster/${itemID}/update`, contentData);
+    return await apiPost<QuartermasterData, QuartermasterContentData>(`/quartermaster/${itemID}/update`, contentData, {
+      schema: QuartermasterDataSchema,
+    });
   };
 
   return useTokenAuthMutation(queryHandler);

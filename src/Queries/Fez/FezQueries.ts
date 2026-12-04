@@ -2,7 +2,7 @@ import {FezType} from '#src/Enums/FezType';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {TokenAuthPaginationQueryOptionsTypeV2, useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
-import {FezData, FezListData} from '#src/Structs/ControllerStructs';
+import {FezData, FezDataSchema, FezListData, FezListDataSchema} from '#src/Structs/ControllerStructs';
 import {FezListEndpoints} from '#src/Types';
 
 // https://medium.com/@deshan.m/reusable-react-query-hooks-with-typescript-simplifying-api-calls-f2583b24c82a
@@ -19,7 +19,7 @@ interface FezQueryProps {
 export const defaultFezQueryOptions = {refetchOnWindowFocus: 'always', refetchOnMount: 'always'} as const;
 
 export const useFezQuery = ({fezID, options = defaultFezQueryOptions}: FezQueryProps) => {
-  return useTokenAuthPaginationQuery<FezData>(`/fez/${fezID}`, options);
+  return useTokenAuthPaginationQuery<FezData>(`/fez/${fezID}`, {...options, schema: FezDataSchema});
 };
 
 // Mostly mirrors https://github.com/jocosocial/swiftarr/blob/master/Sources/swiftarr/Controllers/FezController.swift
@@ -69,7 +69,11 @@ export const useFezListQuery = ({
     ...(matchID && {matchID: matchID}),
     ...(forUser !== undefined && {foruser: forUser.toLowerCase()}),
   };
-  return useTokenAuthPaginationQuery<FezListData>(`/fez/${endpoint}`, options, queryParams);
+  return useTokenAuthPaginationQuery<FezListData>(
+    `/fez/${endpoint}`,
+    {...options, schema: FezListDataSchema},
+    queryParams,
+  );
 };
 
 export const useLfgListQuery = ({

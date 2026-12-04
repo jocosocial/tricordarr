@@ -1,7 +1,7 @@
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {STALE} from '#src/Libraries/Time/Time';
 import {TokenAuthQueryOptionsType, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {UserNotificationData} from '#src/Structs/ControllerStructs';
+import {UserNotificationData, UserNotificationDataSchema} from '#src/Structs/ControllerStructs';
 
 /**
  * Retrieve info on the number of each type of notification supported by Swiftarr.
@@ -10,6 +10,7 @@ import {UserNotificationData} from '#src/Structs/ControllerStructs';
 export const useUserNotificationDataQuery = (options: TokenAuthQueryOptionsType<UserNotificationData> = {}) => {
   const {preRegistrationMode} = usePreRegistration();
   return useTokenAuthQuery<UserNotificationData>('/notification/global', {
+    schema: UserNotificationDataSchema,
     staleTime: STALE.SECONDS.THIRTY,
     enabled: !preRegistrationMode,
     ...options,

@@ -8,8 +8,11 @@ import {
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
   CommunitySupportActionListData,
+  CommunitySupportActionListDataSchema,
   CommunitySupportReportData,
+  CommunitySupportReportDataSchema,
   CommunitySupportReportListPageData,
+  CommunitySupportReportListPageDataSchema,
 } from '#src/Structs/ControllerStructs';
 
 interface CommunitySupportReportsQueryOptions {
@@ -34,7 +37,7 @@ export const useCommunitySupportReportsQuery = ({
   };
   return useTokenAuthPaginationQuery<CommunitySupportReportListPageData>(
     COMMUNITY_SUPPORT_REPORTS_KEY,
-    {enabled: enabled && canAccess},
+    {schema: CommunitySupportReportListPageDataSchema, enabled: enabled && canAccess},
     queryParams,
   );
 };
@@ -45,6 +48,7 @@ export const useCommunitySupportReportsQuery = ({
 export const useCommunitySupportReportQuery = (reportID?: string) => {
   const canAccess = useCommunitySupportAccess();
   return useTokenAuthQuery<CommunitySupportReportData>(getCommunitySupportReportEndpoint(reportID ?? ''), {
+    schema: CommunitySupportReportDataSchema,
     enabled: !!reportID && canAccess,
   });
 };
@@ -55,6 +59,7 @@ export const useCommunitySupportReportQuery = (reportID?: string) => {
 export const useCommunitySupportActionLogQuery = () => {
   const canAccess = useCommunitySupportAccess();
   return useTokenAuthPaginationQuery<CommunitySupportActionListData>(COMMUNITY_SUPPORT_ACTION_LOG_KEY, {
+    schema: CommunitySupportActionListDataSchema,
     enabled: canAccess,
   });
 };

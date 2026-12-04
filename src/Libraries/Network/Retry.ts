@@ -1,5 +1,7 @@
 import {HttpStatusCode, isAxiosError} from 'axios';
 
+import {ResponseValidationError} from '#src/Libraries/Network/ResponseValidationError';
+
 /**
  * True when the error is an Axios HTTP response in the 4XX client-error range.
  * Network failures and 5XX responses are not client errors.
@@ -17,14 +19,22 @@ export const isHttpNotFoundError = (error: Error | null): boolean => {
 };
 
 /**
- * React Query retry predicate that never retries HTTP 4XX responses.
+ * True when the server answered but the body didn't match the endpoint's schema.
+ */
+export const isResponseValidationError = (error: Error | null): boolean => {
+  return error instanceof ResponseValidationError;
+};
+
+/**
+ * React Query retry predicate that never retries HTTP 4XX responses or responses that failed
+ * schema validation; both would fail the same way again.
  * Other failures (5XX, timeouts, network errors) retry until `failureCount`
  * reaches `maxRetries`, matching React Query's numeric `retry` semantics.
  */
 export const shouldRetryQuery =
   (maxRetries: number) =>
   (failureCount: number, error: Error): boolean => {
-    if (isHttpClientError(error)) {
+    if (isHttpClientError(error) || isResponseValidationError(error)) {
       return false;
     }
     return failureCount < maxRetries;

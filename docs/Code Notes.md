@@ -158,6 +158,15 @@ How lenient the schemas are, and why:
 
 zod runs with its eval-based JIT off (`configureValidation()`, called from `index.js`), because Hermes doesn't support it the way V8 does.
 
+Where validation runs:
+
+- Sockets: `parseSocketMessage(event.data, schema)` logs and returns `undefined` for a frame that fails.
+- Queries: every query wrapper requires `schema` and validates the result of its `queryFn`, the default fetch or a custom one, so a custom `queryFn` that reshapes data is checked against the reshaped type. Paginated wrappers validate each page.
+- Direct calls: `apiGet`/`apiPost`/`apiDelete`/`publicGet`/`publicPost` take `{schema}` in their config (`ApiRequestConfig`). `ServerAuth.ts` (login, whoami, account creation and recovery) validates its raw axios calls with `withValidatedData`. File downloads (ICS, vCard, CSV) have no struct and aren't validated.
+- A failure throws `ResponseValidationError` (`src/Libraries/Network/ResponseValidationError.ts`, thrown by `validateResponse` in `Validation.ts`), which logs the endpoint and each failing field. A query goes to its error state. `shouldRetryQuery` doesn't retry it, and it doesn't count toward the disruption threshold, because the server answered.
+- In a mutation the write has already happened, so the mutation wrappers' snackbar says the server accepted the request but its reply wasn't understood, rather than inviting a retry (#533).
+- Tricordarr-only documents (the client config, the deck-map `ShipIndex`) are schema-first, with `z.object`. Unknown keys are dropped rather than kept, which keeps their inferred types free of an index signature.
+
 ## ScrollingContentView `isStack`
 
 `isStack` says whether a navigation header sits above the screen. `false` (the current default) adds a top margin so content clears the top of a headerless screen; `true` adds none, so the first child controls its own spacing (`PaddedContentView padTop={true}`, or a full-width banner that should sit flush under the header).

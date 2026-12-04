@@ -7,6 +7,7 @@ import {
   UseQueryResult,
 } from '@tanstack/react-query';
 import axios, {AxiosError} from 'axios';
+import {z} from 'zod';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
@@ -14,6 +15,7 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {useMaintenanceGate} from '#src/Hooks/Server/useMaintenanceBlocked';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {getClientIdentityHeaders} from '#src/Libraries/Network/ClientHeaders';
+import {validateResponse} from '#src/Libraries/Network/Validation';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import {
   getNextPageParam,
@@ -39,18 +41,20 @@ type ExplicitServerQueryOptions<TData, TError extends Error> = Omit<
 /**
  * Shared body of the explicit-server queries. A bare request with no token, so nothing of the
  * session (its server, token or gating) is involved; disabled only until there is a server.
- * `recover` turns a thrown error into data for endpoints that answer with a body on failure.
+ * The response must match `schema`. `recover` turns a thrown error (a validation failure included)
+ * into data for endpoints that answer with a body on failure.
  */
 const useExplicitServerQuery = <TData, TError extends Error>(
   serverUrl: string | undefined,
   endpoint: string,
   apiPrefixed: boolean,
-  options?: ExplicitServerQueryOptions<TData, TError>,
+  options: ExplicitServerQueryOptions<TData, TError> & {schema: z.ZodType<TData>},
   recover?: (error: unknown) => TData,
 ): UseQueryResult<TData, TError> => {
+  const {schema, ...queryOptions} = options;
   return useQuery<TData, TError, TData>({
     gcTime: 0,
-    ...options,
+    ...queryOptions,
     queryKey: [endpoint, {serverUrl}],
     queryFn: async () => {
       const url = joinUrl(serverUrl, apiPrefixed ? AppConstants.urlPrefix : undefined, endpoint);
@@ -60,7 +64,7 @@ const useExplicitServerQuery = <TData, TError extends Error>(
           timeout: AppConstants.requestTimeout,
           timeoutErrorMessage: 'Tricordarr/Axios request timeout.',
         });
-        return response.data;
+        return validateResponse(endpoint, response.data, schema);
       } catch (error) {
         if (recover) {
           return recover(error);
@@ -68,8 +72,8 @@ const useExplicitServerQuery = <TData, TError extends Error>(
         throw error;
       }
     },
-    meta: {...options?.meta, ...EXPLICIT_SERVER_QUERY_META},
-    enabled: !!serverUrl && (options?.enabled ?? true),
+    meta: {...options.meta, ...EXPLICIT_SERVER_QUERY_META},
+    enabled: !!serverUrl && (options.enabled ?? true),
   });
 };
 
@@ -80,7 +84,7 @@ const useExplicitServerQuery = <TData, TError extends Error>(
 export function useExplicitOpenQuery<TData, TError extends Error = AxiosError<ErrorResponse>>(
   serverUrl: string | undefined,
   endpoint: string,
-  options?: ExplicitServerQueryOptions<TData, TError>,
+  options: ExplicitServerQueryOptions<TData, TError> & {schema: z.ZodType<TData>},
   recover?: (error: unknown) => TData,
 ): UseQueryResult<TData, TError> {
   return useExplicitServerQuery<TData, TError>(serverUrl, endpoint, true, options, recover);
@@ -93,24 +97,27 @@ export function useExplicitOpenQuery<TData, TError extends Error = AxiosError<Er
 export function useExplicitPublicQuery<TData, TError extends Error = AxiosError<ErrorResponse>>(
   serverUrl: string | undefined,
   endpoint: string,
-  options?: ExplicitServerQueryOptions<TData, TError>,
+  options: ExplicitServerQueryOptions<TData, TError> & {schema: z.ZodType<TData>},
 ): UseQueryResult<TData, TError> {
   return useExplicitServerQuery<TData, TError>(serverUrl, endpoint, false, options);
 }
 
 /**
- * Clone of useQuery for endpoints that do not require a logged-in user.
+ * Clone of useQuery for endpoints that do not require a logged-in user. The response must match
+ * `schema` (see useTokenAuthQuery).
  * Disabled while Session is hydrating and while there is no session at all (first-run setup
  * before a server has been chosen), so a request only ever goes to the session's server.
  */
 export function useOpenQuery<TData, TQueryParams = Object, TError extends Error = AxiosError<ErrorResponse>>(
   endpoint: string,
   // Reminder: onError is deprecated. It's in SwiftarrQueryClientProvider.tsx instead.
-  options?: Omit<UseQueryOptions<TData, TError, TData>, 'initialData' | 'queryKey'> & {
+  options: Omit<UseQueryOptions<TData, TError, TData>, 'initialData' | 'queryKey'> & {
     initialData?: () => undefined;
+    schema: z.ZodType<TData>;
   },
   queryParams?: TQueryParams,
 ): UseQueryResult<TData, TError> {
+  const {schema, queryFn, ...queryOptions} = options;
   const {isLoading, currentSession} = useSession();
   const {disruptionDetected, apiGet, queryKeyExtraData} = useSwiftarrQueryClient();
   const maintenanceGated = useMaintenanceGate(endpoint);
@@ -118,49 +125,54 @@ export function useOpenQuery<TData, TQueryParams = Object, TError extends Error 
   // through one. Otherwise a re-keyed health query (e.g. after a server switch) never fetches.
   const disruptionGated = disruptionDetected && endpoint !== '/client/health';
   const queryKey = [endpoint, queryParams, ...queryKeyExtraData];
-  const enabled = !isLoading && !!currentSession && !disruptionGated && !maintenanceGated && (options?.enabled ?? true);
+  const enabled = !isLoading && !!currentSession && !disruptionGated && !maintenanceGated && (options.enabled ?? true);
 
   const result = useQuery<TData, TError, TData>({
     queryKey,
-    ...options,
-    queryFn: options?.queryFn
-      ? options.queryFn
-      : async () => {
-          const response = await apiGet<TData, TQueryParams>(endpoint, queryParams);
-          return response.data;
-        },
+    ...queryOptions,
+    queryFn: async context => {
+      const data =
+        typeof queryFn === 'function'
+          ? await queryFn(context)
+          : (await apiGet<TData, TQueryParams>(endpoint, queryParams)).data;
+      return validateResponse(endpoint, data, schema);
+    },
     enabled,
   });
   return result;
 }
 
 /**
- * Clone of useQuery for unauthenticated public (non-API-prefix) endpoints.
+ * Clone of useQuery for unauthenticated public (non-API-prefix) endpoints. The response must match
+ * `schema` (see useTokenAuthQuery).
  * Disabled while Session is hydrating and while there is no session at all (first-run setup
  * before a server has been chosen), so a request only ever goes to the session's server.
  */
 export function usePublicQuery<TData, TQueryParams = Object, TError extends Error = AxiosError<ErrorResponse>>(
   endpoint: string,
   // Reminder: onError is deprecated. It's in SwiftarrQueryClientProvider.tsx instead.
-  options?: Omit<UseQueryOptions<TData, TError, TData>, 'initialData' | 'queryKey'> & {
+  options: Omit<UseQueryOptions<TData, TError, TData>, 'initialData' | 'queryKey'> & {
     initialData?: () => undefined;
+    schema: z.ZodType<TData>;
   },
   queryParams?: TQueryParams,
 ): UseQueryResult<TData, TError> {
+  const {schema, queryFn, ...queryOptions} = options;
   const {isLoading, currentSession} = useSession();
   const {disruptionDetected, publicGet, queryKeyExtraData} = useSwiftarrQueryClient();
   const queryKey = [endpoint, queryParams, ...queryKeyExtraData];
-  const enabled = !isLoading && !!currentSession && !disruptionDetected && (options?.enabled ?? true);
+  const enabled = !isLoading && !!currentSession && !disruptionDetected && (options.enabled ?? true);
 
   const result = useQuery<TData, TError, TData>({
     queryKey,
-    ...options,
-    queryFn: options?.queryFn
-      ? options.queryFn
-      : async () => {
-          const response = await publicGet<TData, TQueryParams>(endpoint, queryParams);
-          return response.data;
-        },
+    ...queryOptions,
+    queryFn: async context => {
+      const data =
+        typeof queryFn === 'function'
+          ? await queryFn(context)
+          : (await publicGet<TData, TQueryParams>(endpoint, queryParams)).data;
+      return validateResponse(endpoint, data, schema);
+    },
     enabled,
   });
   return result;
@@ -177,7 +189,8 @@ export function usePublicQuery<TData, TQueryParams = Object, TError extends Erro
  * Like `useOpenQuery`, this stays disabled while Session is hydrating so the request uses the
  * session server URL rather than a stale fallback.
  *
- * Use `useTokenAuthPaginationQuery` for anything under `tokenRoutes`.
+ * Every page must match `schema` (see useTokenAuthPaginationQuery). Use `useTokenAuthPaginationQuery`
+ * for anything under `tokenRoutes`.
  */
 export function useOpenPaginationQuery<
   // The raw API data.
@@ -190,9 +203,10 @@ export function useOpenPaginationQuery<
   TError extends Error = AxiosError<ErrorResponse>,
 >(
   endpoint: string,
-  options?: PaginationQueryOptionsType<TQueryFnData, TError, TData>,
+  options: PaginationQueryOptionsType<TQueryFnData, TError, TData> & {schema: z.ZodType<TQueryFnData>},
   queryParams?: TQueryParams,
 ): UseInfiniteQueryResult<TData, TError> {
+  const {schema, queryFn, ...queryOptions} = options;
   const {isLoading, currentSession} = useSession();
   const {disruptionDetected, apiGet, queryKeyExtraData} = useSwiftarrQueryClient();
   const {appConfig} = useConfig();
@@ -208,12 +222,15 @@ export function useOpenPaginationQuery<
   };
 
   return useInfiniteQuery({
-    ...options,
+    ...queryOptions,
     queryKey: [endpoint, queryParams, ...queryKeyExtraData],
-    queryFn: options?.queryFn || defaultQueryFn,
+    queryFn: async context => {
+      const data = typeof queryFn === 'function' ? await queryFn(context) : await defaultQueryFn(context);
+      return validateResponse(endpoint, data, schema);
+    },
     initialPageParam: {start: undefined, limit: appConfig.apiClientConfig.defaultPageSize},
     getNextPageParam: (lastPage: TQueryFnData) => getNextPageParam(lastPage),
     getPreviousPageParam: (firstPage: TQueryFnData) => getPreviousPageParam(firstPage),
-    enabled: !isLoading && !!currentSession && !disruptionDetected && !maintenanceGated && (options?.enabled ?? true),
+    enabled: !isLoading && !!currentSession && !disruptionDetected && !maintenanceGated && (options.enabled ?? true),
   });
 }

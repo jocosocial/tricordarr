@@ -1,6 +1,10 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {BoardgameRecommendationData, BoardgameResponseData} from '#src/Structs/ControllerStructs';
+import {
+  BoardgameRecommendationData,
+  BoardgameResponseData,
+  BoardgameResponseDataSchema,
+} from '#src/Structs/ControllerStructs';
 
 interface BoardgameFavoriteMutationProps {
   boardgameID: string;
@@ -26,6 +30,7 @@ export const useBoardgameRecommendMutation = () => {
     return await apiPost<BoardgameResponseData, BoardgameRecommendationData>(
       '/boardgames/recommend',
       recommendationData,
+      {schema: BoardgameResponseDataSchema},
     );
   };
 

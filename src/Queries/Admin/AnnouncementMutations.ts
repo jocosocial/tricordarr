@@ -4,7 +4,7 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {AnnouncementDataHelpers, UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {AnnouncementCreateData} from '#src/Structs/AdminControllerStructs';
-import {AnnouncementData} from '#src/Structs/ControllerStructs';
+import {AnnouncementData, AnnouncementDataSchema} from '#src/Structs/ControllerStructs';
 
 export const useCreateAnnouncementMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
@@ -36,6 +36,7 @@ export const useEditAnnouncementMutation = () => {
     return await apiPost<AnnouncementData, AnnouncementCreateData>(
       `/notification/announcement/${announcementID}/edit`,
       data,
+      {schema: AnnouncementDataSchema},
     );
   };
 

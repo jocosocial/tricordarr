@@ -1,5 +1,8 @@
 import {TokenAuthPaginationQueryOptionsTypeV2, useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
-import {ShutternautScheduleReportResponseData} from '#src/Structs/ControllerStructs';
+import {
+  ShutternautScheduleReportResponseData,
+  ShutternautScheduleReportResponseDataSchema,
+} from '#src/Structs/ControllerStructs';
 
 export interface EventPhotographerReportQueryParams {
   /// Embarkation day is day 1 (Event indexing, not Fez/LFG indexing). Omit for the whole cruise.
@@ -22,7 +25,7 @@ export const useEventPhotographerReportQuery = (
 ) => {
   return useTokenAuthPaginationQuery<ShutternautScheduleReportResponseData, EventPhotographerReportQueryParams>(
     '/events/photographerreport',
-    options,
+    {...options, schema: ShutternautScheduleReportResponseDataSchema},
     queryParams,
   );
 };

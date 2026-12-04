@@ -1,6 +1,9 @@
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {ResponseValidationError} from '#src/Libraries/Network/ResponseValidationError';
+import {shouldRetryQuery} from '#src/Libraries/Network/Retry';
+import {validateResponse, withValidatedData} from '#src/Libraries/Network/Validation';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
-import {DisabledFeatureSchema, PostContentDataSchema} from '#src/Structs/ControllerStructs';
+import {DisabledFeatureSchema, PostContentDataSchema, UserHeaderSchema} from '#src/Structs/ControllerStructs';
 import {
   SocketFezMemberChangeDataSchema,
   SocketFezPostDataSchema,
@@ -71,6 +74,34 @@ describe('parseSocketMessage', () => {
     expect(matches(post)).toEqual([true, false, false]);
     expect(matches(member)).toEqual([false, true, false]);
     expect(matches(reaction)).toEqual([false, false, true]);
+  });
+});
+
+describe('API response validation', () => {
+  const response = (data: unknown) => ({data, status: 200, statusText: 'OK', headers: {}, config: {}}) as never;
+
+  it('returns the parsed body when it matches', () => {
+    expect(validateResponse('/user/profile', user, UserHeaderSchema)).toEqual(user);
+  });
+
+  it('throws ResponseValidationError naming the endpoint and field', () => {
+    const run = () => validateResponse('/user/profile', {userID: 1}, UserHeaderSchema);
+    expect(run).toThrow(ResponseValidationError);
+    expect(run).toThrow(
+      expect.objectContaining({endpoint: '/user/profile', issues: expect.stringContaining('username')}),
+    );
+  });
+
+  it('only validates an axios response when given a schema', () => {
+    const bad = response({userID: 1});
+    expect(withValidatedData('/x', bad)).toBe(bad);
+    expect(() => withValidatedData('/x', bad, UserHeaderSchema)).toThrow(ResponseValidationError);
+  });
+
+  it('does not retry a response that failed validation', () => {
+    const retry = shouldRetryQuery(3);
+    expect(retry(0, new ResponseValidationError('/x', 'bad'))).toBe(false);
+    expect(retry(0, new Error('network'))).toBe(true);
   });
 });
 

@@ -1,7 +1,7 @@
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {STALE} from '#src/Libraries/Time/Time';
 import {usePublicQuery} from '#src/Queries/OpenQuery';
-import {ShipIndex} from '#src/Structs/ShipStructs';
+import {ShipIndex, ShipIndexSchema} from '#src/Structs/ShipStructs';
 
 /**
  * The deck-map index (deck names, stateroom ranges, and every venue/cabin/facility
@@ -16,6 +16,7 @@ import {ShipIndex} from '#src/Structs/ShipStructs';
 export const useShipIndexQuery = (options = {}) => {
   const serverProfile = useServerProfile();
   return usePublicQuery<ShipIndex>(`/public/ship/${serverProfile.shipCode}/ship.json`, {
+    schema: ShipIndexSchema,
     staleTime: STALE.HOURS.TWENTY_FOUR,
     ...options,
   });

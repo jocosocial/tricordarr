@@ -1,9 +1,14 @@
+import {z} from 'zod';
+
 import {UserMatchSort} from '#src/Enums/UserMatchSort';
 import {TokenAuthQueryOptionsType, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {ProfilePublicData, UserHeader} from '#src/Structs/ControllerStructs';
+import {ProfilePublicData, ProfilePublicDataSchema, UserHeader, UserHeaderSchema} from '#src/Structs/ControllerStructs';
 
 export const useUsersProfileQuery = (userID: string, options?: TokenAuthQueryOptionsType<ProfilePublicData>) => {
-  return useTokenAuthQuery<ProfilePublicData>(`/users/${userID}/profile`, options);
+  return useTokenAuthQuery<ProfilePublicData>(`/users/${userID}/profile`, {
+    ...options,
+    schema: ProfilePublicDataSchema,
+  });
 };
 
 interface UserMatchQueryProps {
@@ -29,6 +34,7 @@ export const useUserMatchQuery = ({
   return useTokenAuthQuery<UserHeader[]>(
     `/users/match/allnames/${searchQuery}`,
     {
+      schema: z.array(UserHeaderSchema),
       ...(autoSearchLength !== undefined ? {enabled: searchQuery.length >= autoSearchLength} : {}),
       ...options,
     },
@@ -43,5 +49,5 @@ export const useUserMatchQuery = ({
  * Lookup a user by exact username. A miss is an HTTP 404 and is not retried.
  */
 export const useUserFindQuery = (username: string, options?: TokenAuthQueryOptionsType<UserHeader>) => {
-  return useTokenAuthQuery<UserHeader>(`/users/find/${username}`, options);
+  return useTokenAuthQuery<UserHeader>(`/users/find/${username}`, {...options, schema: UserHeaderSchema});
 };

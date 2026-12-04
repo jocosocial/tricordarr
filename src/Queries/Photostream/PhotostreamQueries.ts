@@ -1,5 +1,10 @@
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {PhotostreamListData, PhotostreamLocationData} from '#src/Structs/ControllerStructs';
+import {
+  PhotostreamListData,
+  PhotostreamListDataSchema,
+  PhotostreamLocationData,
+  PhotostreamLocationDataSchema,
+} from '#src/Structs/ControllerStructs';
 
 interface PhotostreamQueryOptions {
   eventID?: string;
@@ -13,7 +18,11 @@ export const usePhotostreamQuery = ({eventID, locationName, byUser}: Photostream
     ...(locationName && {locationName: locationName}),
     ...(byUser && {byUser: byUser}),
   };
-  return useTokenAuthPaginationQuery<PhotostreamListData>('/photostream', undefined, queryParams);
+  return useTokenAuthPaginationQuery<PhotostreamListData>(
+    '/photostream',
+    {schema: PhotostreamListDataSchema},
+    queryParams,
+  );
 };
 
 export const usePhotostreamEventQuery = (eventID: string) => {
@@ -25,5 +34,5 @@ export const usePhotostreamUserQuery = (userID: string) => {
 };
 
 export const usePhotostreamLocationDataQuery = () => {
-  return useTokenAuthQuery<PhotostreamLocationData>('/photostream/placenames');
+  return useTokenAuthQuery<PhotostreamLocationData>('/photostream/placenames', {schema: PhotostreamLocationDataSchema});
 };

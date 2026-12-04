@@ -1,9 +1,11 @@
+import {z} from 'zod';
+
 import {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {CategoryData} from '#src/Structs/ControllerStructs';
+import {CategoryData, CategoryDataSchema} from '#src/Structs/ControllerStructs';
 
 export const useForumCategoriesQuery = () => {
-  return useTokenAuthQuery<CategoryData[]>('/forum/categories');
+  return useTokenAuthQuery<CategoryData[]>('/forum/categories', {schema: z.array(CategoryDataSchema)});
 };
 
 export interface ForumCategoryQueryParams {
@@ -18,7 +20,7 @@ export interface ForumCategoryQueryParams {
 export const useForumCategoryQuery = (categoryId: string, queryParams: ForumCategoryQueryParams = {}) => {
   return useTokenAuthPaginationQuery<CategoryData, ForumCategoryQueryParams>(
     `/forum/categories/${categoryId}`,
-    undefined,
+    {schema: CategoryDataSchema},
     queryParams,
   );
 };

@@ -1,7 +1,12 @@
 import {useOpenPaginationQuery, useOpenQuery} from '#src/Queries/OpenQuery';
 import {PaginationQueryOptionsType} from '#src/Queries/Pagination';
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {PerformerData, PerformerResponseData} from '#src/Structs/ControllerStructs';
+import {
+  PerformerData,
+  PerformerDataSchema,
+  PerformerResponseData,
+  PerformerResponseDataSchema,
+} from '#src/Structs/ControllerStructs';
 
 export type PerformerType = 'official' | 'shadow';
 
@@ -20,16 +25,20 @@ interface PerformersQueryOptions {
  * screens have to work for a logged-out user browsing during pre-registration.
  */
 export const usePerformersQuery = ({performerType, search, options}: PerformersQueryOptions) => {
-  return useOpenPaginationQuery<PerformerResponseData>(`/performer/${performerType}`, options, {
-    ...(search && search.trim() && {search: search.trim()}),
-  });
+  return useOpenPaginationQuery<PerformerResponseData>(
+    `/performer/${performerType}`,
+    {...options, schema: PerformerResponseDataSchema},
+    {
+      ...(search && search.trim() && {search: search.trim()}),
+    },
+  );
 };
 
 /** Optional-auth, like the lists above. */
 export const usePerformerQuery = (performer: string) => {
-  return useOpenQuery<PerformerData>(`/performer/${performer}`);
+  return useOpenQuery<PerformerData>(`/performer/${performer}`, {schema: PerformerDataSchema});
 };
 
 export const usePerformerSelfQuery = () => {
-  return useTokenAuthQuery<PerformerData>('/performer/self');
+  return useTokenAuthQuery<PerformerData>('/performer/self', {schema: PerformerDataSchema});
 };

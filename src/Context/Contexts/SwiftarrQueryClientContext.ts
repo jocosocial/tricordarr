@@ -1,6 +1,13 @@
 import {QueryKey} from '@tanstack/react-query';
 import {AxiosInstance, AxiosRequestConfig, AxiosResponse} from 'axios';
 import {createContext, Dispatch, SetStateAction, useContext} from 'react';
+import {z} from 'zod';
+
+/**
+ * Axios request config plus an optional schema the response body must match. A body that doesn't
+ * match throws `ResponseValidationError`.
+ */
+export type ApiRequestConfig<TResponseData> = AxiosRequestConfig & {schema?: z.ZodType<TResponseData>};
 
 interface SwiftarrQueryClientContextType {
   errorCount: number;
@@ -14,27 +21,27 @@ interface SwiftarrQueryClientContextType {
   apiGet: <TData, TQueryParams>(
     url: string,
     queryParams?: TQueryParams,
-    config?: AxiosRequestConfig,
+    config?: ApiRequestConfig<TData>,
   ) => Promise<AxiosResponse<TData>>;
   apiPost: <TResponseData = void, TRequestData = void>(
     url: string,
     body?: TRequestData | undefined,
-    config?: AxiosRequestConfig,
+    config?: ApiRequestConfig<TResponseData>,
   ) => Promise<AxiosResponse<TResponseData, TResponseData>>;
   apiDelete: <TResponseData = void>(
     url: string,
-    config?: AxiosRequestConfig,
+    config?: ApiRequestConfig<TResponseData>,
   ) => Promise<AxiosResponse<TResponseData, TResponseData>>;
   queryKeyExtraData: QueryKey;
   publicGet: <TData, TQueryParams>(
     url: string,
     queryParams?: TQueryParams,
-    config?: AxiosRequestConfig,
+    config?: ApiRequestConfig<TData>,
   ) => Promise<AxiosResponse<TData>>;
   publicPost: <TResponseData = void, TRequestData = void>(
     url: string,
     body?: TRequestData | undefined,
-    config?: AxiosRequestConfig,
+    config?: ApiRequestConfig<TResponseData>,
   ) => Promise<AxiosResponse<TResponseData, TResponseData>>;
   serverUrl: string;
 }

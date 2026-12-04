@@ -1,8 +1,19 @@
+import {z} from 'zod';
+
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useOpenPaginationQuery, useOpenQuery} from '#src/Queries/OpenQuery';
 import {PaginationQueryParams} from '#src/Queries/Pagination';
 import {type TokenAuthPaginationQueryOptionsTypeV2} from '#src/Queries/TokenAuthQuery';
-import {KaraokePerformedSongsResult, KaraokeSongData, KaraokeSongResponseData} from '#src/Structs/ControllerStructs';
+import {
+  KaraokePerformedSongsResult,
+  KaraokePerformedSongsResultSchema,
+  KaraokeSongData,
+  KaraokeSongDataSchema,
+  KaraokeSongResponseData,
+  KaraokeSongResponseDataSchema,
+  Paginator,
+  PaginatorSchema,
+} from '#src/Structs/ControllerStructs';
 
 /** Params for GET /api/v3/karaoke/latest. */
 interface KaraokeLatestQueryParams extends PaginationQueryParams {
@@ -17,8 +28,14 @@ interface KaraokeSongsQueryParams extends PaginationQueryParams {
 
 /** Response shape with paginator for infinite query (search returns totalSongs/start/limit). */
 interface KaraokeSongResponseWithPaginator extends KaraokeSongResponseData {
-  paginator: {total: number; start: number; limit: number};
+  paginator: Paginator;
 }
+
+/** Schema for `KaraokeSongResponseWithPaginator`, the page `fetchKaraokeSongsPage` builds. */
+const KaraokeSongResponseWithPaginatorSchema: z.ZodType<KaraokeSongResponseWithPaginator> = z.intersection(
+  KaraokeSongResponseDataSchema,
+  z.looseObject({paginator: PaginatorSchema}),
+);
 
 /**
  * GET /api/v3/karaoke/latest – recent performances. Swiftarr GETs are flex routes (optional
@@ -29,9 +46,13 @@ export const useKaraokeLatestQuery = (
   params: {search?: string; options?: TokenAuthPaginationQueryOptionsTypeV2<KaraokePerformedSongsResult>} = {},
 ) => {
   const {search, options} = params;
-  return useOpenPaginationQuery<KaraokePerformedSongsResult, KaraokeLatestQueryParams>('/karaoke/latest', options, {
-    ...(search && search.trim() && {search: search.trim()}),
-  });
+  return useOpenPaginationQuery<KaraokePerformedSongsResult, KaraokeLatestQueryParams>(
+    '/karaoke/latest',
+    {...options, schema: KaraokePerformedSongsResultSchema},
+    {
+      ...(search && search.trim() && {search: search.trim()}),
+    },
+  );
 };
 
 async function fetchKaraokeSongsPage(
@@ -39,11 +60,15 @@ async function fetchKaraokeSongsPage(
   queryParams: KaraokeSongsQueryParams,
   pageParam: PaginationQueryParams,
 ): Promise<KaraokeSongResponseWithPaginator> {
-  const {data} = await apiGet<KaraokeSongResponseData, KaraokeSongsQueryParams>('/karaoke', {
-    ...queryParams,
-    ...(pageParam?.start !== undefined && {start: pageParam.start}),
-    ...(pageParam?.limit !== undefined && {limit: pageParam.limit}),
-  });
+  const {data} = await apiGet<KaraokeSongResponseData, KaraokeSongsQueryParams>(
+    '/karaoke',
+    {
+      ...queryParams,
+      ...(pageParam?.start !== undefined && {start: pageParam.start}),
+      ...(pageParam?.limit !== undefined && {limit: pageParam.limit}),
+    },
+    {schema: KaraokeSongResponseDataSchema},
+  );
   return {
     ...data,
     paginator: {total: data.totalSongs, start: data.start, limit: data.limit},
@@ -76,6 +101,7 @@ export const useKaraokeSongsQuery = (params: {
   return useOpenPaginationQuery<KaraokeSongResponseWithPaginator, KaraokeSongsQueryParams>(
     '/karaoke',
     {
+      schema: KaraokeSongResponseWithPaginatorSchema,
       ...options,
       enabled: options?.enabled !== false && (searchAllowed || favorite === true),
       queryFn: ctx => fetchKaraokeSongsPage(apiGet, queryParams, ctx.pageParam),
@@ -89,6 +115,7 @@ export const useKaraokeSongsQuery = (params: {
  */
 export const useKaraokeSongQuery = (songID: string, options?: {enabled?: boolean}) => {
   return useOpenQuery<KaraokeSongData>(`/karaoke/${songID}`, {
+    schema: KaraokeSongDataSchema,
     ...options,
     enabled: options?.enabled !== false && !!songID,
   });
