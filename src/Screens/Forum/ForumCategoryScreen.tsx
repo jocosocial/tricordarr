@@ -26,7 +26,7 @@ import {useForumListData} from '#src/Hooks/Forum/useForumListData';
 import {useRefresh} from '#src/Hooks/useRefresh';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ForumStackComponents, ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
-import {useForumCategoriesQuery, useForumCategoryQuery} from '#src/Queries/Forum/ForumCategoryQueries';
+import {useForumCategoryQuery} from '#src/Queries/Forum/ForumCategoryQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -57,10 +57,6 @@ export const ForumCategoryScreen = (props: Props) => {
 const ForumCategoryScreenInner = ({route, navigation}: Props) => {
   const {forumFilter, forumSortOrder, forumSortDirection} = useForumFilter();
   const isFocused = useIsFocused();
-  const {data: categories} = useForumCategoriesQuery();
-  const categoryMetadata = categories?.find(category => category.categoryID === route.params.categoryID);
-  const categoryDefaultSort = categoryMetadata?.defaultSort;
-  const effectiveSort = forumSortOrder ?? categoryDefaultSort;
   const {
     data,
     refetch,
@@ -73,7 +69,7 @@ const ForumCategoryScreenInner = ({route, navigation}: Props) => {
     isLoading,
     isFetching,
   } = useForumCategoryQuery(route.params.categoryID, {
-    ...(effectiveSort ? {sort: effectiveSort} : undefined),
+    ...(forumSortOrder ? {sort: forumSortOrder} : undefined),
     ...(forumSortDirection ? {order: forumSortDirection} : undefined),
   });
   const {forumListData, isUserRestricted} = useForumListData(data);
@@ -101,7 +97,7 @@ const ForumCategoryScreenInner = ({route, navigation}: Props) => {
       <View>
         <MaterialHeaderButtons>
           {category && <ForumCategoryScreenSearchMenu category={category} />}
-          <ForumThreadScreenSortMenu category={category} defaultSort={categoryDefaultSort ?? category?.defaultSort} />
+          <ForumThreadScreenSortMenu category={category} />
           <ForumThreadScreenFilterMenu />
           <ForumCategoryScreenActionsMenu />
         </MaterialHeaderButtons>
@@ -111,7 +107,6 @@ const ForumCategoryScreenInner = ({route, navigation}: Props) => {
     enableSelection,
     route.params.categoryID,
     category,
-    categoryDefaultSort,
     forumListData,
     selectedItems,
     setRefreshing,

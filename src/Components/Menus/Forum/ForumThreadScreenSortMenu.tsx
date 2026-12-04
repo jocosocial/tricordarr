@@ -12,14 +12,11 @@ import {CategoryData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadScreenSortMenuProps {
   category?: CategoryData;
-  defaultSort?: ForumSort;
 }
 
 /** Renders the category thread sort options and highlights an API-provided default when applicable. */
-export const ForumThreadScreenSortMenu = ({
-  category,
-  defaultSort = category?.defaultSort,
-}: ForumThreadScreenSortMenuProps) => {
+export const ForumThreadScreenSortMenu = ({category}: ForumThreadScreenSortMenuProps) => {
+  const defaultSort = category?.defaultSort;
   const {visible, openMenu, closeMenu} = useMenu();
   const {forumSortOrder, setForumSortOrder, forumSortDirection, setForumSortDirection} = useForumFilter();
 
