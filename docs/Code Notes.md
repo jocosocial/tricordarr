@@ -134,9 +134,29 @@ Errors that no React render boundary sees (a throw in a `setTimeout`, a socket l
 - Two error boundaries log with `logBoundaryError` (in `ErrorHandlers.ts`; error plus `componentStack`): `CriticalErrorProvider` (themed `CriticalErrorView`) and the outermost `AppErrorBoundary` (`src/Components/Libraries/AppErrorBoundary.tsx`, wrapping everything in `App.tsx`) with the dependency-free `RootErrorFallback` (plain RN components, no Paper/theme/session) for failures in the providers above it.
 - Exercise all of these from Settings > Developers > Errors (`TestErrorScreen`, needs developer options enabled): render fault, `setTimeout` throw, socket-style handler throw, unhandled rejection.
 
-Do not `JSON.parse(event.data)` in a socket listener; use `parseSocketMessage<T>(event.data)` (`src/Libraries/Network/Websockets.ts`), which logs and returns `undefined` on a malformed frame, and return early on `undefined`.
+Do not `JSON.parse(event.data)` in a socket listener; use `parseSocketMessage(event.data, <Name>Schema)` (`src/Libraries/Network/Websockets.ts`), which logs and returns `undefined` on a malformed frame or one that fails schema validation, and return early on `undefined`. See "Swiftarr structs and validation".
 
 Do not call `Linking.openURL` directly (lint-enforced by `no-restricted-properties`, exempt only in the hook itself, `LinkingProvider.tsx` and tests). It rejects when the OS can't open the URL, and from an `onPress` that is an unhandled rejection. Use `useOpenExternalUrl(errorMessage?)` (`src/Hooks/UI/useOpenExternalUrl.ts`), which logs the failure and shows an error snackbar.
+
+## Swiftarr structs and validation
+
+The Swiftarr API structs are not written by hand. `scripts/generate-swiftarr-structs.js` reads Swiftarr's Swift DTO files (the struct files under `Sources/swiftarr/Controllers/Structs`, plus `ClientAppLink`) and writes `src/Structs/<File>.generated.ts`. Each Swift struct becomes a TS interface, with the Swift `///` docs as JSDoc, and a zod schema typed against it: `export const UserHeaderSchema: z.ZodType<UserHeader> = z.looseObject({...})`. Both come from the same parse, and the type annotation makes the compiler check that they agree.
+
+- Source: `specs/SwiftarrStructs.json` names the repo and ref (a SHA, branch or tag). Override them per run with `--repo=cohoe/swiftarr --ref=my-branch`, or read a local checkout with `--swiftarr-dir=../swiftarr`. The generated header records the resolved commit SHA. `--check` regenerates from that recorded SHA and fails if the committed files differ.
+- The ref must match the server the app talks to. A field Swiftarr adds on master is required in the schema, so a server running an older Swiftarr fails validation on that struct.
+- Mapping: `String`/`UUID`/`Date`/`URL`/`Data` are strings, the number types are numbers, `T?` is optional (Swift omits nil keys rather than sending null), `[T]` an array, `[String: T]` a record. `ExplicitNull<T>` is `T | null` on an optional key. References to other structs go through getters, so declaration order and cycles don't matter. A generic struct (`Paginated<T>`) becomes a schema factory, `PaginatedSchema(itemSchema)`.
+- `enums` maps each Swift enum to its hand-written TS enum (`z.enum(FezType)`). The generator warns when an upstream case is missing from the TS enum. `fallback` mirrors a Swift decoder that maps unrecognized values to a catch-all case (`SwiftarrFeature.unknown`).
+- `overrides` replaces a field's TS and zod text when the mapping can't express it, e.g. `SocketNotificationData.type`, a Swift enum encoded as `{"caseName": {}}`. `localFields` adds Tricordarr-only fields (`ImageUploadData._shouldSaveToRoll`). Check the field isn't already upstream at the configured ref before adding one. `exclude` skips server-only structs.
+- `ControllerStructs.tsx`, `AdminControllerStructs.tsx` and `SocketStructs.ts` re-export the generated files and hold the few Tricordarr-only types. A Tricordarr-only type that is validated is written schema-first (`SwiftarrClientConfigSchema` plus `z.infer`), so its shape still lives in one place.
+
+How lenient the schemas are, and why:
+
+- Objects are `z.looseObject`: fields the schema doesn't know pass through untouched, so a new upstream field never breaks parsing.
+- Strings are not format-checked (no `z.uuid()`, no `z.iso.datetime()`). The goal is catching a wrong shape, not re-validating the server.
+- Enums are strict. An unknown enum value means the client is out of date, and logging it is the point. Keep the TS enums complete.
+- No transforms or defaults. A transform makes a schema's input and output types differ, and cache reducers write parsed data back into the query cache, so the two must stay the same.
+
+zod runs with its eval-based JIT off (`configureValidation()`, called from `index.js`), because Hermes doesn't support it the way V8 does.
 
 ## ScrollingContentView `isStack`
 

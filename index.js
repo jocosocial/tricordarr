@@ -8,6 +8,7 @@ import 'react-native-get-random-values';
 import {AppRegistry} from 'react-native';
 
 import {installErrorLogging} from '#src/Libraries/Logger/ErrorHandlers';
+import {configureValidation} from '#src/Libraries/Network/Validation';
 
 // eslint-disable-next-line no-restricted-imports
 import App from './App';
@@ -16,5 +17,8 @@ import {name as appName} from './app.json';
 
 // Log uncaught JS errors and unhandled promise rejections (logging only; RN's handling is unchanged).
 installErrorLogging();
+
+// Schema validation of socket messages and API responses (zod) runs without its eval-based JIT.
+configureValidation();
 
 AppRegistry.registerComponent(appName, () => App);

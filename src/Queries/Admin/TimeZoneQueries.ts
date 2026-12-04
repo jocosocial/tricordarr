@@ -3,7 +3,8 @@ import {AxiosError} from 'axios';
 
 import {STALE} from '#src/Libraries/Time/Time';
 import {useOpenQuery} from '#src/Queries/OpenQuery';
-import {ErrorResponse, TimeZoneChangeData} from '#src/Structs/ControllerStructs';
+import {TimeZoneChangeData} from '#src/Structs/AdminControllerStructs';
+import {ErrorResponse} from '#src/Structs/ControllerStructs';
 
 type TimeZoneChangesQueryOptions = Omit<
   UseQueryOptions<TimeZoneChangeData, AxiosError<ErrorResponse>, TimeZoneChangeData>,

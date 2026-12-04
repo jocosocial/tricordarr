@@ -3,7 +3,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {RegistrationCodeStatsDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {RegistrationCodeUserData} from '#src/Structs/ControllerStructs';
+import {RegistrationCodeUserData} from '#src/Structs/AdminControllerStructs';
 
 export const useAllocateDiscordRegCodeMutation = () => {
   const {apiGet} = useSwiftarrQueryClient();

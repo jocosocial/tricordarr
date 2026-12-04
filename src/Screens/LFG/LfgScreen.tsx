@@ -25,7 +25,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {ScheduleItemScreenBase} from '#src/Screens/Schedule/ScheduleItemScreenBase';
 import {FezData} from '#src/Structs/ControllerStructs';
-import {NotificationTypeData, SocketNotificationData} from '#src/Structs/SocketStructs';
+import {NotificationTypeData, SocketNotificationDataSchema} from '#src/Structs/SocketStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.lfgScreen>;
 
@@ -119,7 +119,7 @@ const LfgScreenInner = ({navigation, route}: Props) => {
 
   const notificationHandler = useCallback(
     (event: WebSocketMessageEvent) => {
-      const socketMessage = parseSocketMessage<SocketNotificationData>(event.data);
+      const socketMessage = parseSocketMessage(event.data, SocketNotificationDataSchema);
       if (!socketMessage) {
         return;
       }

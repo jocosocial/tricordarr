@@ -34,8 +34,6 @@ jest.mock('#src/Context/Contexts/PreRegistrationContext', () => ({
 }));
 jest.mock('#src/Context/Contexts/PrivilegeContext', () => ({usePrivilege: () => ({hasModerator: false})}));
 jest.mock('#src/Context/Contexts/SocketContext', () => ({useSocket: () => ({})}));
-jest.mock('#src/Enums/AppFeatures', () => ({SwiftarrFeature: {}}));
-jest.mock('#src/Enums/FezType', () => ({FezType: {privateEvent: 'privateEvent'}}));
 jest.mock('#src/Enums/Icons', () => ({AppIcons: {}}));
 jest.mock('#src/Hooks/Fez/useFezData', () => ({
   useFezData: () => ({

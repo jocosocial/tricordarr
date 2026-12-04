@@ -76,6 +76,8 @@ export const SwiftarrFeatureHelpers = {
         return 'Event Feedback';
       case SwiftarrFeature.quartermaster:
         return 'Quartermaster';
+      case SwiftarrFeature.notificationLog:
+        return 'Notification Log';
       case SwiftarrFeature.communitySupport:
         return 'Community Support';
       case SwiftarrFeature.all:
@@ -130,6 +132,8 @@ export const SwiftarrFeatureHelpers = {
         return 'Shadow event host feedback form.';
       case SwiftarrFeature.quartermaster:
         return 'Have / need item board.';
+      case SwiftarrFeature.notificationLog:
+        return "Web UI page showing a user's notification history.";
       case SwiftarrFeature.communitySupport:
         return 'Community Support reports, private forum, and shared mailbox.';
       default:

@@ -15,13 +15,27 @@ const path = require('path');
 
 const ts = require('typescript');
 
+const {
+  DEFAULT_REPO,
+  SWIFT_TO_TS_TYPE_ALIASES,
+  fetchCommitSha,
+  fetchText,
+  mergeTypes,
+  parseSwiftSource,
+  rawUrl,
+  swiftToTs,
+  unwrapOptionals,
+} = require('./lib/swiftarr-source');
+
 const ROOT = path.resolve(__dirname, '..');
-const REPO = 'jocosocial/swiftarr';
+const USER_AGENT = 'tricordarr-compare-swiftarr-structs';
 
 const STRUCT_PATHS = [
   'Sources/swiftarr/Controllers/Structs/ControllerStructs.swift',
   'Sources/swiftarr/Controllers/Structs/AdminControllerStructs.swift',
   'Sources/swiftarr/Controllers/Structs/SocketStructs.swift',
+  'Sources/swiftarr/Controllers/Structs/ModeratorControllerStructs.swift',
+  'Sources/swiftarr/Controllers/Structs/CommunitySupportStructs.swift',
 ];
 
 const ENUM_PATHS = [
@@ -35,9 +49,15 @@ const ENUM_PATHS = [
   'Sources/swiftarr/Enumerations/EventNotificationSetting.swift',
 ];
 
+// The Swiftarr structs are generated (scripts/generate-swiftarr-structs.js), so compare the generated
+// files: drift there means the generated output is stale, not that a port is missing.
 const LOCAL_STRUCT_FILES = [
+  path.join(ROOT, 'src/Structs/ControllerStructs.generated.ts'),
+  path.join(ROOT, 'src/Structs/AdminControllerStructs.generated.ts'),
+  path.join(ROOT, 'src/Structs/ModeratorControllerStructs.generated.ts'),
+  path.join(ROOT, 'src/Structs/CommunitySupportStructs.generated.ts'),
+  path.join(ROOT, 'src/Structs/SocketStructs.generated.ts'),
   path.join(ROOT, 'src/Structs/ControllerStructs.tsx'),
-  path.join(ROOT, 'src/Structs/AdminControllerStructs.tsx'),
   path.join(ROOT, 'src/Structs/SocketStructs.ts'),
 ];
 
@@ -66,39 +86,6 @@ const IOS_KIT_TYPES = new Set([
 ]);
 
 const LOCAL_ONLY_TYPES = new Set(['SocketHealthcheckData', 'AdminAccessLevelListData', 'AdminUserRoleListData']);
-
-/**
- * Upstream type names we deliberately spell differently in TypeScript, mapped to our name so the
- * diff doesn't report them as drift.
- *   - `Record`: swiftarr nests the TimeZoneChangeData row type as `Record`, which is a TypeScript
- *     builtin utility type. Declaring `interface Record` in ControllerStructs.tsx would shadow it
- *     and break every `Record<K, V>` in that file, so we keep the name `TimeZoneChangeRecord`.
- */
-const SWIFT_TO_TS_TYPE_ALIASES = {
-  Record: 'TimeZoneChangeRecord',
-};
-
-const SWIFT_TO_TS_PRIMITIVES = {
-  UUID: 'string',
-  Date: 'string',
-  Data: 'string',
-  URL: 'string',
-  String: 'string',
-  Bool: 'boolean',
-  Int: 'number',
-  UInt: 'number',
-  Int8: 'number',
-  Int16: 'number',
-  Int32: 'number',
-  Int64: 'number',
-  UInt8: 'number',
-  UInt16: 'number',
-  UInt32: 'number',
-  UInt64: 'number',
-  Double: 'number',
-  Float: 'number',
-  HTTPResponseStatus: 'number',
-};
 
 const ENUM_TYPE_NAMES = new Set([
   'FezType',
@@ -131,371 +118,6 @@ function parseArgs(argv) {
   return {ref};
 }
 
-function rawUrl(ref, filePath) {
-  return `https://raw.githubusercontent.com/${REPO}/${ref}/${filePath}`;
-}
-
-async function fetchText(url) {
-  const res = await fetch(url, {
-    headers: {'User-Agent': 'tricordarr-compare-swiftarr-structs'},
-  });
-  if (!res.ok) {
-    throw new Error(`GET ${url} → ${res.status} ${res.statusText}`);
-  }
-  return res.text();
-}
-
-async function fetchCommitSha(ref) {
-  const url = `https://api.github.com/repos/${REPO}/commits/${encodeURIComponent(ref)}`;
-  try {
-    const res = await fetch(url, {
-      headers: {
-        'User-Agent': 'tricordarr-compare-swiftarr-structs',
-        Accept: 'application/vnd.github+json',
-      },
-    });
-    if (!res.ok) {
-      return null;
-    }
-    const body = await res.json();
-    return body.sha || null;
-  } catch {
-    return null;
-  }
-}
-
-function stripSwiftComments(src) {
-  let out = '';
-  let i = 0;
-  while (i < src.length) {
-    const c = src[i];
-    const n = src[i + 1];
-    if (c === '"') {
-      const start = i;
-      i += 1;
-      while (i < src.length) {
-        if (src[i] === '\\') {
-          i += 2;
-          continue;
-        }
-        if (src[i] === '"') {
-          i += 1;
-          break;
-        }
-        i += 1;
-      }
-      out += src.slice(start, i);
-      continue;
-    }
-    if (c === '/' && n === '/') {
-      while (i < src.length && src[i] !== '\n') {
-        i += 1;
-      }
-      continue;
-    }
-    if (c === '/' && n === '*') {
-      i += 2;
-      while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) {
-        if (src[i] === '\n') {
-          out += '\n';
-        }
-        i += 1;
-      }
-      i += 2;
-      continue;
-    }
-    out += c;
-    i += 1;
-  }
-  return out;
-}
-
-function matchBrace(src, openIndex) {
-  let depth = 0;
-  for (let i = openIndex; i < src.length; i++) {
-    const c = src[i];
-    if (c === '"') {
-      i += 1;
-      while (i < src.length) {
-        if (src[i] === '\\') {
-          i += 2;
-          continue;
-        }
-        if (src[i] === '"') {
-          break;
-        }
-        i += 1;
-      }
-      continue;
-    }
-    if (c === '{') {
-      depth += 1;
-    } else if (c === '}') {
-      depth -= 1;
-      if (depth === 0) {
-        return i;
-      }
-    }
-  }
-  return -1;
-}
-
-function countChar(line, ch) {
-  let n = 0;
-  let inString = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
-    if (inString) {
-      if (c === '\\') {
-        i += 1;
-        continue;
-      }
-      if (c === '"') {
-        inString = false;
-      }
-      continue;
-    }
-    if (c === '"') {
-      inString = true;
-      continue;
-    }
-    if (c === ch) {
-      n += 1;
-    }
-  }
-  return n;
-}
-
-function splitAtDepth(src, sep) {
-  let depth = 0;
-  for (let i = 0; i < src.length; i++) {
-    const c = src[i];
-    if (c === '[' || c === '(' || c === '<') {
-      depth += 1;
-    } else if (c === ']' || c === ')' || c === '>') {
-      depth -= 1;
-    } else if (c === sep && depth === 0) {
-      return [src.slice(0, i), src.slice(i + 1)];
-    }
-  }
-  return null;
-}
-
-function stripDefaultValue(typeSrc) {
-  const split = splitAtDepth(typeSrc, '=');
-  return split ? split[0].trim() : typeSrc.trim();
-}
-
-function parsePropertyLine(trimmed) {
-  if (/\bstatic\b/.test(trimmed) || /\blazy\b/.test(trimmed)) {
-    return null;
-  }
-  const m = trimmed.match(
-    /^(?:(?:public|private|internal|fileprivate|open|weak|unowned|override)\s+)*(?:var|let)\s+(\w+)\s*:\s*(.+)$/,
-  );
-  if (!m) {
-    return null;
-  }
-  let typeSrc = stripDefaultValue(m[2]);
-  if (typeSrc.includes('{')) {
-    return null;
-  }
-  return {name: m[1], swiftType: typeSrc};
-}
-
-function parseEnumCases(trimmed) {
-  if (!trimmed.startsWith('case ')) {
-    return [];
-  }
-  let rest = trimmed.slice(5).trim();
-  rest = rest.replace(/\/\/.*$/, '').trim();
-  const cases = [];
-  let depth = 0;
-  let current = '';
-  for (let i = 0; i < rest.length; i++) {
-    const c = rest[i];
-    if (c === '(' || c === '[' || c === '<') {
-      depth += 1;
-      current += c;
-    } else if (c === ')' || c === ']' || c === '>') {
-      depth -= 1;
-      current += c;
-    } else if (c === ',' && depth === 0) {
-      cases.push(current.trim());
-      current = '';
-    } else {
-      current += c;
-    }
-  }
-  if (current.trim()) {
-    cases.push(current.trim());
-  }
-  return cases
-    .map(part => {
-      // Swift escapes reserved words as `private` / `public`; the case name is the identifier inside.
-      const nameMatch = part.match(/^`?(\w+)`?/);
-      if (!nameMatch) {
-        return null;
-      }
-      const rawMatch = part.match(/[=]\s*"([^"]*)"/);
-      return {name: nameMatch[1], raw: rawMatch ? rawMatch[1] : nameMatch[1]};
-    })
-    .filter(Boolean);
-}
-
-function parseConformances(header) {
-  const colon = header.indexOf(':');
-  if (colon < 0) {
-    return [];
-  }
-  let rest = header.slice(colon + 1);
-  const whereAt = rest.search(/\bwhere\b/);
-  if (whereAt >= 0) {
-    rest = rest.slice(0, whereAt);
-  }
-  return rest
-    .split(',')
-    .map(s => s.trim())
-    .filter(Boolean);
-}
-
-function isDtoConformance(conformances) {
-  return conformances.some(c => c === 'Content' || c === 'Codable');
-}
-
-function parseSwiftBody(body, kind) {
-  const fields = [];
-  const cases = [];
-  let depth = 0;
-  for (const line of body.split('\n')) {
-    const opens = countChar(line, '{');
-    const closes = countChar(line, '}');
-    const trimmed = line.trim();
-    if (depth === 0 && trimmed) {
-      if (kind === 'enum') {
-        cases.push(...parseEnumCases(trimmed));
-      }
-      if (kind === 'struct' || kind === 'enum') {
-        const prop = parsePropertyLine(trimmed);
-        if (prop) {
-          fields.push(prop);
-        }
-      }
-    }
-    depth += opens - closes;
-    if (depth < 0) {
-      depth = 0;
-    }
-  }
-  return {fields, cases};
-}
-
-function parseSwiftSource(source) {
-  const stripped = stripSwiftComments(source);
-  const types = {};
-  const declRe = /(?:^|\n)[ \t]*(?:(?:public|private|internal|fileprivate|open)\s+)*(struct|enum|extension)\s+(\w+)/g;
-  let match;
-  while ((match = declRe.exec(stripped))) {
-    const kind = match[1];
-    const name = match[2];
-    const after = match.index + match[0].length;
-    const brace = stripped.indexOf('{', after);
-    if (brace < 0) {
-      continue;
-    }
-    const between = stripped.slice(after, brace);
-    if (between.includes('}')) {
-      continue;
-    }
-    const end = matchBrace(stripped, brace);
-    if (end < 0) {
-      continue;
-    }
-    if (kind === 'extension') {
-      continue;
-    }
-    const body = stripped.slice(brace + 1, end);
-    const parsed = parseSwiftBody(body, kind);
-    const header = stripped.slice(after, brace);
-    const conformances = parseConformances(header);
-    if (kind === 'struct' && !isDtoConformance(conformances)) {
-      continue;
-    }
-    types[name] = {
-      kind,
-      name,
-      fields: parsed.fields,
-      cases: parsed.cases,
-      conformances,
-    };
-  }
-  return types;
-}
-
-function mergeTypes(target, extra) {
-  for (const [name, type] of Object.entries(extra)) {
-    target[name] = type;
-  }
-  return target;
-}
-
-function unwrapOptionals(swiftType) {
-  let s = swiftType.trim();
-  let optional = false;
-  while (s.endsWith('?')) {
-    optional = true;
-    s = s.slice(0, -1).trim();
-  }
-  const optMatch = s.match(/^Optional<(.+)>$/);
-  if (optMatch) {
-    optional = true;
-    s = optMatch[1].trim();
-  }
-  return {core: s, optional};
-}
-
-function swiftToTs(swiftType) {
-  const {core, optional} = unwrapOptionals(swiftType);
-  const dict = (() => {
-    if (!core.startsWith('[') || !core.endsWith(']')) {
-      return null;
-    }
-    const inner = core.slice(1, -1);
-    const split = splitAtDepth(inner, ':');
-    if (!split) {
-      return null;
-    }
-    return {key: split[0].trim(), value: split[1].trim()};
-  })();
-  if (dict) {
-    const keyTs = swiftToTs(dict.key);
-    const valTs = swiftToTs(dict.value);
-    return {
-      type: `Record<${keyTs.type}, ${valTs.type}>`,
-      optional,
-      original: swiftType,
-    };
-  }
-  if (core.startsWith('[') && core.endsWith(']')) {
-    const inner = swiftToTs(core.slice(1, -1));
-    return {type: `${inner.type}[]`, optional, original: swiftType};
-  }
-  // `ExplicitNull<T>` is a Swift-side wrapper, not a wire type: absent key means "leave unchanged",
-  // an explicit null means "unset", and a value means "set". That is exactly a TS `T | null` on an
-  // optional key, so compare it as an optional T. See ExplicitNull in AdminControllerStructs.swift.
-  const explicitNull = core.match(/^ExplicitNull\s*<(.+)>$/);
-  if (explicitNull) {
-    return {type: swiftToTs(explicitNull[1].trim()).type, optional: true, original: swiftType};
-  }
-  const generic = core.match(/^(\w+)\s*<(.+)>$/);
-  if (generic) {
-    const inner = generic[2].split(',').map(part => swiftToTs(part.trim()).type);
-    return {type: `${generic[1]}<${inner.join(', ')}>`, optional, original: swiftType};
-  }
-  const mapped = SWIFT_TO_TS_PRIMITIVES[core] || SWIFT_TO_TS_TYPE_ALIASES[core];
-  return {type: mapped || core, optional, original: swiftType};
-}
-
 function normalizeTsType(typeText, optional) {
   let t = typeText.replace(/\s+/g, ' ').trim();
   t = t.replace(/\bHttpStatusCode\b/g, 'number');
@@ -521,11 +143,11 @@ function isSocketEnumObject(tsType) {
 }
 
 function typesEquivalent(translated, localNorm, typeName, fieldName) {
-  if (translated.type === 'NotificationTypeData' && isSocketEnumObject(localNorm.type)) {
+  if (translated.type.endsWith('NotificationTypeData') && isSocketEnumObject(localNorm.type)) {
     return translated.optional === localNorm.optional;
   }
   if (typeName === 'SocketNotificationData' && fieldName === 'type') {
-    if (translated.type === 'NotificationTypeData' && isSocketEnumObject(localNorm.type)) {
+    if (translated.type.endsWith('NotificationTypeData') && isSocketEnumObject(localNorm.type)) {
       return true;
     }
   }
@@ -818,7 +440,7 @@ function bullets(items) {
 
 function renderReport({ref, sha, fetchedAt, tsDiff, iosLines}) {
   const shaLabel = sha ? sha.slice(0, 40) : 'unknown';
-  const urls = STRUCT_PATHS.map(p => rawUrl(ref, p)).join(', ');
+  const urls = STRUCT_PATHS.map(p => rawUrl(DEFAULT_REPO, ref, p)).join(', ');
   const needsPort = [
     ...tsDiff.mustPort.map(line => `**must port** ${line}`),
     ...tsDiff.consider.map(line => `**consider** ${line}`),
@@ -854,13 +476,13 @@ async function main() {
   const {ref} = parseArgs(process.argv.slice(2));
   const fetchedAt = new Date().toISOString();
 
-  const sha = await fetchCommitSha(ref);
+  const sha = await fetchCommitSha(DEFAULT_REPO, ref, USER_AGENT);
 
   const remotePaths = [...STRUCT_PATHS, ...ENUM_PATHS];
   const sources = await Promise.all(
     remotePaths.map(async filePath => ({
       filePath,
-      text: await fetchText(rawUrl(ref, filePath)),
+      text: await fetchText(rawUrl(DEFAULT_REPO, sha || ref, filePath), USER_AGENT),
     })),
   );
 

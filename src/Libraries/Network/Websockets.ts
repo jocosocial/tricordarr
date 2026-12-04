@@ -1,8 +1,10 @@
 import ReconnectingWebSocket from 'reconnecting-websocket';
+import {z} from 'zod';
 
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {getAuthHeaders} from '#src/Libraries/Network/APIClient';
+import {validateWithSchema} from '#src/Libraries/Network/Validation';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
 import {WebSocketOptions} from '#src/Types';
 
@@ -182,15 +184,23 @@ export const buildPhoneCallWebSocket = async (callID: string, userID?: string) =
 };
 
 /**
- * Parse the JSON payload of a websocket message. A malformed or truncated frame (lossy ship network)
- * is logged and returns undefined instead of throwing out of the socket listener, so callers must
- * handle undefined by ignoring the message.
+ * Parse the JSON payload of a websocket message and validate it against `schema`. A malformed or
+ * truncated frame (lossy ship network), or one whose shape doesn't match the schema, is logged and
+ * returns undefined instead of throwing out of the socket listener, so callers must handle undefined
+ * by ignoring the message. The log names each field that failed validation.
  */
-export const parseSocketMessage = <T = unknown>(data: unknown): T | undefined => {
+export const parseSocketMessage = <T>(data: unknown, schema: z.ZodType<T>): T | undefined => {
+  let decoded: unknown;
   try {
-    return JSON.parse(data as string) as T;
+    decoded = JSON.parse(data as string);
   } catch (error) {
     logger.error('Failed to parse socket message', error);
     return undefined;
   }
+  const result = validateWithSchema(decoded, schema);
+  if (!result.success) {
+    logger.error(`Dropping socket message that failed validation:\n${result.error}`);
+    return undefined;
+  }
+  return result.data;
 };

@@ -180,8 +180,14 @@ module.exports = {
       rules: {'@typescript-eslint/no-namespace': 'error'},
     },
     {
-      // The re-exporting modules for generated code.
-      files: ['src/Structs/SocketStructs.ts'],
+      // The re-exporting modules for generated code, and the generated struct files, which import
+      // each other's types and schemas.
+      files: [
+        'src/Structs/ControllerStructs.tsx',
+        'src/Structs/AdminControllerStructs.tsx',
+        'src/Structs/SocketStructs.ts',
+        'src/Structs/*.generated.ts',
+      ],
       rules: {
         'no-restricted-imports': ['error', {patterns: ['./*', '../*']}],
       },

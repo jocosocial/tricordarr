@@ -41,7 +41,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {FezData} from '#src/Structs/ControllerStructs';
-import {NotificationTypeData, SocketNotificationData} from '#src/Structs/SocketStructs';
+import {NotificationTypeData, SocketNotificationDataSchema} from '#src/Structs/SocketStructs';
 import {LfgListEndpoint, ScheduleFlatListSeparator} from '#src/Types';
 
 interface LfgListScreenInnerProps {
@@ -151,7 +151,7 @@ const LfgListScreenInner = ({
 
   const notificationHandler = useCallback(
     (event: WebSocketMessageEvent) => {
-      const socketMessage = parseSocketMessage<SocketNotificationData>(event.data);
+      const socketMessage = parseSocketMessage(event.data, SocketNotificationDataSchema);
       if (!socketMessage) {
         return;
       }

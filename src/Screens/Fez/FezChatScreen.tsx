@@ -8,6 +8,7 @@ import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import {ActivityIndicator} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 import ReconnectingWebSocket from 'reconnecting-websocket';
+import {z} from 'zod';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
@@ -59,9 +60,20 @@ import {useFezPostMutation} from '#src/Queries/Fez/FezPostMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {type FezPostData, type PostContentData} from '#src/Structs/ControllerStructs';
-import {SocketFezMemberChangeData, SocketFezPostData} from '#src/Structs/SocketStructs';
+import {
+  SocketFezMemberChangeDataSchema,
+  SocketFezPostDataSchema,
+  SocketFezReactionDataSchema,
+} from '#src/Structs/SocketStructs';
 
 const logger = createLogger('FezChatScreen.tsx');
+
+/** Everything the fez socket sends: a new post, a membership change, or a reaction update. */
+const fezSocketMessageSchema = z.union([
+  SocketFezPostDataSchema,
+  SocketFezMemberChangeDataSchema,
+  SocketFezReactionDataSchema,
+]);
 
 type Props = StackScreenProps<
   CommonStackParamList,
@@ -219,8 +231,13 @@ const FezChatScreenInner = ({route}: Props) => {
   const fezSocketMessageHandler = useCallback(
     (event: WebSocketMessageEvent) => {
       logger.info('fezSocketMessageHandler responding event', event);
-      const socketMessage = parseSocketMessage<SocketFezMemberChangeData | SocketFezPostData>(event.data);
+      const socketMessage = parseSocketMessage(event.data, fezSocketMessageSchema);
       if (!socketMessage) {
+        return;
+      }
+      // A reaction update also carries a postID, so rule it out before the new-post branch. This
+      // screen doesn't render reactions from the socket yet.
+      if ('reactionUpdate' in socketMessage) {
         return;
       }
       if ('joined' in socketMessage) {

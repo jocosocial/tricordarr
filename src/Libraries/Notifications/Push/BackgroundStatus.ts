@@ -1,5 +1,5 @@
 import {getCurrentPushAccountID} from '#src/Libraries/Notifications/Push/PushAccounts';
-import {PerAccountStatus} from '#src/Structs/SocketStructs';
+import {PerAccountStatus} from '#src/Types/BackgroundConnection';
 
 import NativeTricordarrModule from '#specs/NativeTricordarrModule';
 

@@ -1,0 +1,79 @@
+{
+  "source": {
+    "repo": "jocosocial/swiftarr",
+    "ref": "master"
+  },
+  "outputs": [
+    {
+      "ts": "src/Structs/ControllerStructs.generated.ts",
+      "swift": [
+        {"path": "Sources/swiftarr/Controllers/Structs/ControllerStructs.swift"},
+        {"path": "Sources/swiftarr/Models/ClientApp.swift", "include": ["ClientAppLink"]}
+      ]
+    },
+    {
+      "ts": "src/Structs/AdminControllerStructs.generated.ts",
+      "swift": [{"path": "Sources/swiftarr/Controllers/Structs/AdminControllerStructs.swift"}]
+    },
+    {
+      "ts": "src/Structs/ModeratorControllerStructs.generated.ts",
+      "swift": [{"path": "Sources/swiftarr/Controllers/Structs/ModeratorControllerStructs.swift"}]
+    },
+    {
+      "ts": "src/Structs/CommunitySupportStructs.generated.ts",
+      "swift": [{"path": "Sources/swiftarr/Controllers/Structs/CommunitySupportStructs.swift"}]
+    },
+    {
+      "ts": "src/Structs/SocketStructs.generated.ts",
+      "swift": [{"path": "Sources/swiftarr/Controllers/Structs/SocketStructs.swift"}]
+    }
+  ],
+  "rename": {
+    "Record": "TimeZoneChangeRecord"
+  },
+  "enums": {
+    "AgeRating": {"import": "#src/Enums/AgeRating", "swift": "Sources/swiftarr/Enumerations/AgeRating.swift"},
+    "AuditEventType": {"import": "#src/Enums/AuditEventType", "swift": "Sources/swiftarr/Enumerations/AuditEventType.swift"},
+    "ClientAppPlatform": {"import": "#src/Enums/ClientAppPlatform", "swift": "Sources/swiftarr/Enumerations/ClientAppPlatform.swift"},
+    "CommunitySupportActionType": {"import": "#src/Enums/CommunitySupport", "swift": "Sources/swiftarr/Enumerations/CommunitySupportEnums.swift"},
+    "CommunitySupportReportIntent": {"import": "#src/Enums/CommunitySupport", "swift": "Sources/swiftarr/Enumerations/CommunitySupportEnums.swift"},
+    "CommunitySupportReportStatus": {"import": "#src/Enums/CommunitySupport", "swift": "Sources/swiftarr/Enumerations/CommunitySupportEnums.swift"},
+    "ContentModerationStatus": {"import": "#src/Enums/ContentModerationStatus", "swift": "Sources/swiftarr/Enumerations/ReportType.swift"},
+    "DinnerTeam": {"import": "#src/Enums/DinnerTeam", "swift": "Sources/swiftarr/Enumerations/DinnerTeam.swift"},
+    "EventNotificationSetting": {"import": "#src/Enums/EventNotificationSetting", "swift": "Sources/swiftarr/Enumerations/EventNotificationSetting.swift"},
+    "FezType": {"import": "#src/Enums/FezType", "swift": "Sources/swiftarr/Enumerations/FezType.swift"},
+    "FezVisibility": {"import": "#src/Enums/FezVisibility", "swift": "Sources/swiftarr/Enumerations/FezVisibility.swift"},
+    "ForumSort": {"import": "#src/Enums/ForumSortFilter", "swift": "Sources/swiftarr/Enumerations/ForumSort.swift"},
+    "LikeType": {"import": "#src/Enums/LikeType", "swift": "Sources/swiftarr/Enumerations/LikeType.swift"},
+    "ModeratorActionType": {"import": "#src/Enums/ModeratorActionType", "swift": "Sources/swiftarr/Enumerations/ModeratorActionType.swift"},
+    "QuartermasterCategory": {"import": "#src/Enums/QuartermasterCategory", "swift": "Sources/swiftarr/Enumerations/QuartermasterCategory.swift"},
+    "ReportType": {"import": "#src/Enums/ReportType", "swift": "Sources/swiftarr/Enumerations/ReportType.swift"},
+    "SwiftarrClientApp": {"import": "#src/Enums/AppFeatures", "swift": "Sources/swiftarr/Enumerations/AppFeatures.swift", "fallback": "unknown"},
+    "SwiftarrFeature": {"import": "#src/Enums/AppFeatures", "swift": "Sources/swiftarr/Enumerations/AppFeatures.swift", "fallback": "unknown"},
+    "UserAccessLevel": {"import": "#src/Enums/UserAccessLevel", "swift": "Sources/swiftarr/Enumerations/UserAccessLevel.swift"},
+    "UserRoleType": {"import": "#src/Enums/UserRoleType", "swift": "Sources/swiftarr/Enumerations/UserRoleType.swift"}
+  },
+  "overrides": {
+    "SocketNotificationData.type": {
+      "ts": "{[key: string]: {}}",
+      "zod": "z.record(z.string(), z.looseObject({}))",
+      "doc": "Swift encodes this associated-value-less enum as `{\"caseName\": {}}`. Read the case with `SocketNotificationDataHelpers.getType`."
+    },
+    "NotificationLogData.type": {
+      "ts": "{[key: string]: {}}",
+      "zod": "z.record(z.string(), z.looseObject({}))",
+      "doc": "Swift encodes this associated-value-less enum as `{\"caseName\": {}}`, as in `SocketNotificationData.type`."
+    }
+  },
+  "localFields": {
+    "ImageUploadData": {
+      "_shouldSaveToRoll": {
+        "ts": "boolean",
+        "zod": "z.boolean()",
+        "optional": true,
+        "doc": "Client-side only flag to track if this image should be saved to camera roll. Set to true for images taken with the camera (not picked from gallery). Swiftarr ignores it."
+      }
+    }
+  },
+  "exclude": ["AlertmanagerAlert", "AlertmanagerWebhookPayload"]
+}

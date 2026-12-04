@@ -5,7 +5,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useEnableUserNotification} from '#src/Context/Contexts/EnableUserNotificationContext';
 import {createLogger} from '#src/Libraries/Logger';
 import {getCurrentBackgroundStatus} from '#src/Libraries/Notifications/Push/BackgroundStatus';
-import {PerAccountStatus} from '#src/Structs/SocketStructs';
+import {PerAccountStatus} from '#src/Types/BackgroundConnection';
 
 import NativeTricordarrModule from '#specs/NativeTricordarrModule';
 

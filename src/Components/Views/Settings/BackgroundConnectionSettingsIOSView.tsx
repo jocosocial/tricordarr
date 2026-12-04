@@ -30,7 +30,7 @@ import {startPushProvider} from '#src/Libraries/Notifications/Push';
 import {getBackgroundStatuses} from '#src/Libraries/Notifications/Push/BackgroundStatus';
 import {getCurrentPushAccountID} from '#src/Libraries/Notifications/Push/PushAccounts';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
-import {PerAccountStatus} from '#src/Structs/SocketStructs';
+import {PerAccountStatus} from '#src/Types/BackgroundConnection';
 import {BackgroundConnectionSettingsFormValues} from '#src/Types/FormValues';
 
 import NativeTricordarrModule from '#specs/NativeTricordarrModule';

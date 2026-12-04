@@ -1,7 +1,7 @@
 import {isWellFormed, normalized} from '#src/Libraries/RegistrationCode';
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {RegistrationCodeStatsData} from '#src/Structs/AdminControllerStructs';
-import {RegistrationCodeUserData, UserHeader} from '#src/Structs/ControllerStructs';
+import {RegistrationCodeStatsData, RegistrationCodeUserData} from '#src/Structs/AdminControllerStructs';
+import {UserHeader} from '#src/Structs/ControllerStructs';
 
 export const useRegCodeForUserQuery = ({userID}: {userID: string}) => {
   return useTokenAuthQuery<RegistrationCodeUserData>(`/admin/regcodes/findbyuser/${userID}`);

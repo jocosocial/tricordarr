@@ -56,7 +56,6 @@ interface SettingsFormValues {
   userAutoQuarantineThreshold: string;
   allowAnimatedImages: boolean;
   shipWifiSSID: string;
-  scheduleUpdateURL: string;
   upcomingEventNotificationSeconds: string;
   upcomingEventNotificationSetting: EventNotificationSetting;
   upcomingLFGNotificationSetting: EventNotificationSetting;
@@ -92,7 +91,6 @@ const toFormValues = (data: SettingsAdminData): SettingsFormValues => ({
   userAutoQuarantineThreshold: String(data.userAutoQuarantineThreshold),
   allowAnimatedImages: data.allowAnimatedImages,
   shipWifiSSID: data.shipWifiSSID ?? '',
-  scheduleUpdateURL: data.scheduleUpdateURL,
   upcomingEventNotificationSeconds: String(data.upcomingEventNotificationSeconds),
   upcomingEventNotificationSetting: data.upcomingEventNotificationSetting,
   upcomingLFGNotificationSetting: data.upcomingLFGNotificationSetting,
@@ -144,7 +142,6 @@ const AdminServerSettingsScreenInner = () => {
       enableFeatures: [],
       disableFeatures: [],
       shipWifiSSID: values.shipWifiSSID,
-      scheduleUpdateURL: values.scheduleUpdateURL,
       upcomingEventNotificationSeconds: Number(values.upcomingEventNotificationSeconds),
       upcomingEventNotificationSetting: values.upcomingEventNotificationSetting,
       upcomingLFGNotificationSetting: values.upcomingLFGNotificationSetting,
@@ -292,12 +289,6 @@ const AdminServerSettingsScreenInner = () => {
                 name={'shipWifiSSID'}
                 testID={'ssid-field'}
                 label={'Ship Wi-Fi SSID'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'scheduleUpdateURL'}
-                testID={'scheduleUrl-field'}
-                label={'Schedule Update URL'}
                 disabled={!canEditSettings}
               />
               <TextField

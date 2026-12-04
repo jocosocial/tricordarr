@@ -154,7 +154,7 @@ LoggedInScreen
 
 ## Uncaught Errors
 
-- Never `JSON.parse(event.data)` in a socket listener: use `parseSocketMessage` (`src/Libraries/Network/Websockets.ts`) and handle `undefined`
+- Never `JSON.parse(event.data)` in a socket listener: use `parseSocketMessage(event.data, <Name>Schema)` (`src/Libraries/Network/Websockets.ts`) and handle `undefined`
 - Never call `Linking.openURL` directly (lint-enforced): use `useOpenExternalUrl()` (`src/Hooks/UI/useOpenExternalUrl.ts`)
 - Global exception and unhandled-rejection logging is installed in `index.js` (`src/Libraries/Logger/ErrorHandlers.ts`); error boundaries log via `logBoundaryError`. See `docs/Code Notes.md`, "Uncaught errors and safety nets"
 
@@ -198,6 +198,21 @@ Use `createLogger` rather than `console.log`
   as one `<Name>Helpers` object per type: `FezTypeHelpers.isLFGType(x)`, `UserHeaderHelpers.getCacheKeys(h)`
 - Helpers are plain functions, not hooks, because non-React code calls them. Use a `useX` hook (see Hooks) only for
   logic that needs React state
+
+## Swiftarr Structs
+
+- Swiftarr structs are generated from Swiftarr's Swift DTOs into `src/Structs/*.generated.ts`: an interface plus a zod
+  `<Name>Schema` each. Never edit a generated file and never hand-write a Swiftarr struct
+- Configure in `specs/SwiftarrStructs.json` (source repo/ref, enum mapping, overrides, Tricordarr-only `localFields`),
+  then run `npm run codegen:structs` (`--ref=<sha|branch|tag>`, `--repo=owner/name`, `--swiftarr-dir=<path>`,
+  `--check`)
+- Import structs and schemas from the hand-written modules (`ControllerStructs`, `AdminControllerStructs`,
+  `SocketStructs`), never from `*.generated` (lint-enforced). Those modules hold only re-exports and Tricordarr-only
+  types; a Tricordarr-only type that gets validated is written schema-first with `z.infer`
+- Enums stay hand-written in `src/Enums`. The generator warns when an upstream case is missing; add it, since an
+  unknown enum value fails validation
+- Schemas validate the wire shape only: no transforms, defaults or preprocessing. Dates stay ISO8601 strings
+- See `docs/Code Notes.md`, "Swiftarr structs and validation"
 
 ## Hooks
 

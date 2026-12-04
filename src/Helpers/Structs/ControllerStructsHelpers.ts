@@ -142,33 +142,6 @@ export const KaraokeSongDataHelpers = {
 } as const;
 
 /**
- * Query keys for `RegistrationCodeUserData`.
- */
-export const RegistrationCodeUserDataHelpers = {
-  /**
-   * Query keys to invalidate when this data changes.
-   */
-  getCacheKeys: (userID?: string): QueryKey[] => {
-    if (userID) {
-      return [[`/admin/regcodes/findbyuser/${userID}`]];
-    }
-    return [['/admin/regcodes/findbyuser']];
-  },
-} as const;
-
-/**
- * Query keys for `TimeZoneChangeData`.
- */
-export const TimeZoneChangeDataHelpers = {
-  /**
-   * Query keys to invalidate when this data changes.
-   */
-  getCacheKeys: (): QueryKey[] => {
-    return [['/admin/timezonechanges']];
-  },
-} as const;
-
-/**
  * Query keys for `BoardgameData`.
  */
 export const BoardgameDataHelpers = {

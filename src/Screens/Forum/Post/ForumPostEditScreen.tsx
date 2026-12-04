@@ -86,6 +86,7 @@ const ForumPostEditScreenInner = ({route, navigation}: Props) => {
       }) || [],
     postAsModerator: false,
     postAsTwitarrTeam: false,
+    postAsCommunitySupport: false,
   };
 
   // AppView leaves the snackbar to this screen: drawn at the bottom of the content area, it sits

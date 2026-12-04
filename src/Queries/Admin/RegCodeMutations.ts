@@ -1,9 +1,9 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {RegistrationCodeUserDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {RegistrationCodeUserDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {RegistrationCodeUserData} from '#src/Structs/ControllerStructs';
+import {RegistrationCodeUserData} from '#src/Structs/AdminControllerStructs';
 
 interface UnlockRegCodeMutationProps {
   userID: string;

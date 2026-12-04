@@ -1,7 +1,7 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {TimeZoneChangeDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {TimeZoneChangeDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 
 export const useReloadTimeZoneDataMutation = () => {
