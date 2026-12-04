@@ -60,8 +60,8 @@ export const ChangeUsernameScreenBase = ({
 
   return (
     <AppView>
-      <ScrollingContentView>
-        <PaddedContentView>
+      <ScrollingContentView isStack={true}>
+        <PaddedContentView padTop={true}>
           <Text>
             Changing username for user {currentUsername} on server {serverUrl}.
           </Text>

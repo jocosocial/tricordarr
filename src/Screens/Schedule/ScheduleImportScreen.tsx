@@ -15,6 +15,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {createLogger} from '#src/Libraries/Logger';
 import {getCalFeedFromUrl, getEventUid} from '#src/Libraries/Schedule';
@@ -34,6 +35,7 @@ export const ScheduleImportScreen = () => {
   const {updateFavorite} = useEventCacheReducer();
   const [log, setLog] = useState<string[]>([]);
   const {setSnackbarPayload} = useSnackbar();
+  const {commonStyles} = useStyles();
   const queryClient = useQueryClient();
 
   const writeLog = (line: string) => setLog(prevLogs => [...prevLogs, line]);
@@ -127,8 +129,8 @@ export const ScheduleImportScreen = () => {
 
   return (
     <AppView>
-      <ScrollingContentView overScroll={true}>
-        <HelpTopicView>
+      <ScrollingContentView isStack={true} overScroll={true}>
+        <HelpTopicView style={commonStyles.paddingTopSmall}>
           Import your Sched.com schedule favorites to Twitarr. See the Help screen for prerequisites and more details.
         </HelpTopicView>
         <SchedImportForm initialValues={initialValues} onSubmit={onSubmit} />

@@ -32,6 +32,8 @@ interface SearchBarBaseProps {
   loading?: boolean;
   /** Makes the search bar read-only and faded, and ignores icon presses. */
   disabled?: boolean;
+  /** Drops the search bar's own outer margin, for use inside a form field that sits in a FormView. */
+  flush?: boolean;
   testID: string;
 }
 
@@ -49,6 +51,7 @@ export const SearchBarBase = ({
   spellCheck,
   loading = false,
   disabled = false,
+  flush = false,
   testID,
 }: SearchBarBaseProps) => {
   const {commonStyles} = useStyles();
@@ -58,8 +61,8 @@ export const SearchBarBase = ({
 
   const styles = StyleSheet.create({
     searchBar: {
-      ...commonStyles.marginTopSmall,
-      ...commonStyles.marginHorizontalSmall,
+      ...(flush ? null : commonStyles.marginTopSmall),
+      ...(flush ? null : commonStyles.marginHorizontalSmall),
       ...style,
     },
     disabledInput: {
