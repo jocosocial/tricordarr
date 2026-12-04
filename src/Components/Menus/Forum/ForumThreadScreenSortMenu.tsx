@@ -7,7 +7,8 @@ import {MenuAnchor} from '#src/Components/Menus/MenuAnchor';
 import {useForumFilter} from '#src/Context/Contexts/ForumFilterContext';
 import {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 import {AppIcons} from '#src/Enums/Icons';
-import {useMenu} from '#src/Hooks/useMenu';
+import {ForumSortHelpers} from '#src/Helpers/Enums/ForumSortFilterHelpers';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {CategoryData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadScreenSortMenuProps {
@@ -55,26 +56,26 @@ export const ForumThreadScreenSortMenu = ({category}: ForumThreadScreenSortMenuP
     <AppMenu visible={visible} onDismiss={closeMenu} anchor={menuAnchor}>
       {category && (category.isEventCategory || defaultSort === ForumSort.event) && (
         <SelectableMenuItem
-          title={ForumSort.getLabel(ForumSort.event)}
+          title={ForumSortHelpers.getLabel(ForumSort.event)}
           leadingIcon={AppIcons.events}
           selected={forumSortOrder === ForumSort.event || (!forumSortOrder && defaultSort === ForumSort.event)}
           onPress={() => handleFilterSelection(ForumSort.event)}
         />
       )}
       <SelectableMenuItem
-        title={ForumSort.getLabel(ForumSort.update)}
+        title={ForumSortHelpers.getLabel(ForumSort.update)}
         leadingIcon={AppIcons.recent}
         selected={forumSortOrder === ForumSort.update || (!forumSortOrder && defaultSort === ForumSort.update)}
         onPress={() => handleFilterSelection(ForumSort.update)}
       />
       <SelectableMenuItem
-        title={ForumSort.getLabel(ForumSort.create)}
+        title={ForumSortHelpers.getLabel(ForumSort.create)}
         leadingIcon={AppIcons.new}
         selected={forumSortOrder === ForumSort.create || (!forumSortOrder && defaultSort === ForumSort.create)}
         onPress={() => handleFilterSelection(ForumSort.create)}
       />
       <SelectableMenuItem
-        title={ForumSort.getLabel(ForumSort.title)}
+        title={ForumSortHelpers.getLabel(ForumSort.title)}
         leadingIcon={AppIcons.text}
         selected={forumSortOrder === ForumSort.title || (!forumSortOrder && defaultSort === ForumSort.title)}
         onPress={() => handleFilterSelection(ForumSort.title)}

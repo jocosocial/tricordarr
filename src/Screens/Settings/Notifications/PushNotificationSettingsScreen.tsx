@@ -1,13 +1,13 @@
 import {StackScreenProps} from '@react-navigation/stack';
-import {Formik} from 'formik';
-import React, {useEffect, useRef, useState} from 'react';
-import {ScrollView, View} from 'react-native';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {ScrollViewInstance, View, ViewInstance} from 'react-native';
 import {DataTable, SegmentedButtons, Text} from 'react-native-paper';
 import {requestNotifications, RESULTS} from 'react-native-permissions';
 import Animated from 'react-native-reanimated';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
-import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
@@ -16,12 +16,12 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {useHighlightAnimation} from '#src/Hooks/useHighlightAnimation';
+import {useAccountNotifications} from '#src/Hooks/Account/useAccountNotifications';
+import {useHighlightAnimation} from '#src/Hooks/UI/useHighlightAnimation';
 import {PushNotificationConfig} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
-import {contentNotificationCategories} from '#src/Libraries/Notifications/Content';
+import {contentNotificationCategories, contentNotificationSections} from '#src/Libraries/Notifications/Content';
 import {startPushProvider} from '#src/Libraries/Notifications/Push';
 import {
   SettingsStackParamList,
@@ -35,6 +35,7 @@ export type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreen
 
 export const PushNotificationSettingsScreen = ({route}: Props) => {
   const {appConfig, updateAppConfig} = useConfig();
+  const {notifications, canEdit, isPushEnabled, togglePush, updateAccountNotifications} = useAccountNotifications();
   const {
     hasNotificationPermission,
     setNotificationPermissionStatus,
@@ -43,15 +44,18 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
   } = usePermissions();
   const {theme} = useAppTheme();
   const [muteDuration] = useState(0);
-  const [muteNotifications, setMuteNotifications] = useState(appConfig.muteNotifications);
+  const muteNotificationsUntil = notifications?.muteNotificationsUntil;
+  const muteNotifications = useMemo(
+    () => (muteNotificationsUntil ? new Date(muteNotificationsUntil) : undefined),
+    [muteNotificationsUntil],
+  );
   const [markReadCancelPush, setMarkReadCancelPush] = useState(appConfig.markReadCancelPush);
-  const scrollViewRef = useRef<ScrollView>(null);
-  const scrollContentRef = useRef<View | null>(null);
-  const categoryRefs = useRef<Record<string, View | null>>({});
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const scrollContentRef = useRef<ViewInstance | null>(null);
+  const categoryRefs = useRef<Record<string, ViewInstance | null>>({});
   const [highlightedCategory, setHighlightedCategory] = useState<string | null>(null);
   const notificationType = route.params?.notificationType;
   const hasScrolledToCategory = useRef(false);
-  const {commonStyles} = useStyles();
 
   const {triggerPulseAnimation, pulseAnimatedStyle} = useHighlightAnimation({
     onComplete: () => {
@@ -68,74 +72,49 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
   ];
 
   const toggleMuteDuration = (value: string) => {
-    const muteUntilDate = new Date(new Date().getTime() + Number(value) * 60 * 1000);
-    setMuteNotifications(muteUntilDate);
-    updateAppConfig({
-      ...appConfig,
-      muteNotifications: muteUntilDate,
-    });
+    updateAccountNotifications({muteNotificationsUntil: new Date().getTime() + Number(value) * 60 * 1000});
   };
 
   const resumeNotifications = () => {
-    setMuteNotifications(undefined);
-    updateAppConfig({
-      ...appConfig,
-      muteNotifications: undefined,
-    });
-  };
-
-  const toggleValue = (configKey: keyof PushNotificationConfig) => {
-    let pushConfig = appConfig.pushNotifications;
-    // https://bobbyhadz.com/blog/typescript-cannot-assign-to-because-it-is-read-only-property
-    (pushConfig[configKey] as boolean) = !appConfig.pushNotifications[configKey];
-    updateAppConfig({
-      ...appConfig,
-      pushNotifications: pushConfig,
-    });
+    updateAccountNotifications({muteNotificationsUntil: undefined});
   };
 
   const setAllValue = (value: boolean) => {
-    let pushConfig = appConfig.pushNotifications;
-    Object.values(contentNotificationCategories).flatMap(c => {
+    const pushNotifications: Partial<PushNotificationConfig> = {};
+    Object.values(contentNotificationCategories).forEach(c => {
       if (!c.disabled) {
-        (pushConfig[c.configKey] as boolean) = value;
+        pushNotifications[c.configKey] = value;
       }
     });
-    updateAppConfig({
-      ...appConfig,
-      pushNotifications: pushConfig,
-    });
+    updateAccountNotifications({pushNotifications});
   };
 
   const handleEnable = () => {
-    requestNotifications([]).then(({status}) => {
-      setNotificationPermissionStatus(status);
-      setHasNotificationPermission(status === RESULTS.GRANTED);
-      if (status === RESULTS.GRANTED) {
-        startPushProvider();
-      }
-    });
+    requestNotifications([])
+      .then(({status}) => {
+        setNotificationPermissionStatus(status);
+        setHasNotificationPermission(status === RESULTS.GRANTED);
+        if (status === RESULTS.GRANTED) {
+          return startPushProvider();
+        }
+      })
+      .catch(error => logger.error('Failed to enable push notifications', error));
   };
 
   const toggleMarkReadCancelPush = () => {
     const newValue = !markReadCancelPush;
     updateAppConfig({
-      ...appConfig,
       markReadCancelPush: newValue,
     });
     setMarkReadCancelPush(newValue);
   };
 
   useEffect(() => {
-    if (appConfig.muteNotifications && new Date() >= appConfig.muteNotifications) {
+    if (muteNotificationsUntil && Date.now() >= muteNotificationsUntil) {
       logger.debug('muteNotifications expired, clearing');
-      setMuteNotifications(undefined);
-      updateAppConfig({
-        ...appConfig,
-        muteNotifications: undefined,
-      });
+      updateAccountNotifications({muteNotificationsUntil: undefined});
     }
-  }, [appConfig, updateAppConfig]);
+  }, [muteNotificationsUntil, updateAccountNotifications]);
 
   // Auto-scroll to and highlight notification type when opened from notification
   const handleContentLayout = () => {
@@ -178,47 +157,6 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
     hasScrolledToCategory.current = false;
   }, [notificationType]);
 
-  // Group notifications by feature area, sorted alphabetically
-  const notificationGroups = [
-    {
-      title: 'Announcements',
-      categories: ['announcement'] as const,
-    },
-    {
-      title: 'Events',
-      categories: ['followedEventStarting'] as const,
-    },
-    {
-      title: 'Forum',
-      categories: ['alertwordPost', 'forumMention', 'moderatorForumMention', 'twitarrTeamForumMention'] as const,
-    },
-    {
-      title: 'KrakenTalk',
-      categories: ['incomingPhoneCall', 'phoneCallAnswered', 'phoneCallEnded'] as const,
-    },
-    {
-      title: 'LFG',
-      categories: ['fezUnreadMsg', 'addedToLFG', 'joinedLFGStarting', 'lfgCanceled'] as const,
-    },
-    {
-      title: 'MicroKaraoke',
-      categories: ['microKaraokeSongReady'] as const,
-    },
-    {
-      title: 'Private Events',
-      categories: [
-        'personalEventStarting',
-        'addedToPrivateEvent',
-        'privateEventUnreadMsg',
-        'privateEventCanceled',
-      ] as const,
-    },
-    {
-      title: 'Seamail',
-      categories: ['seamailUnreadMsg', 'addedToSeamail'] as const,
-    },
-  ];
-
   return (
     <AppView>
       <ScrollingContentView isStack={true} ref={scrollViewRef} onLayout={handleContentLayout}>
@@ -256,7 +194,7 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
               buttonColor={theme.colors.twitarrPositiveButton}
               buttonText={'Enable All Categories'}
               onPress={() => setAllValue(true)}
-              disabled={notificationPermissionStatus !== RESULTS.GRANTED}
+              disabled={!canEdit || notificationPermissionStatus !== RESULTS.GRANTED}
             />
           </PaddedContentView>
           <PaddedContentView>
@@ -265,58 +203,40 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
               buttonColor={theme.colors.twitarrNegativeButton}
               buttonText={'Disable All Categories'}
               onPress={() => setAllValue(false)}
-              disabled={notificationPermissionStatus !== RESULTS.GRANTED}
+              disabled={!canEdit || notificationPermissionStatus !== RESULTS.GRANTED}
             />
           </PaddedContentView>
-          <Formik initialValues={{}} onSubmit={() => {}}>
-            <View
-              ref={ref => {
-                scrollContentRef.current = ref;
-              }}>
-              {notificationGroups.map(group => {
-                const groupCategories = group.categories
-                  .map(key => contentNotificationCategories[key])
-                  .filter(category => category && !category.disabled)
-                  .sort((a, b) => a.title.localeCompare(b.title));
-
-                if (groupCategories.length === 0) {
-                  return null;
-                }
-
-                return (
-                  <View key={group.title}>
-                    <ListSubheader>{group.title}</ListSubheader>
-                    <View>
-                      {groupCategories.map(category => {
-                        const isHighlighted = highlightedCategory === category.configKey;
-                        return (
-                          <Animated.View
-                            key={category.configKey}
-                            ref={(ref: React.ComponentRef<typeof Animated.View> | null) => {
-                              categoryRefs.current[category.configKey] = ref as View | null;
-                            }}
-                            style={[
-                              isHighlighted ? pulseAnimatedStyle : undefined,
-                              commonStyles.paddingHorizontalSmall,
-                            ]}>
-                            <BooleanField
-                              name={category.configKey}
-                              testID={`${category.configKey}-switch`}
-                              label={category.title}
-                              value={appConfig.pushNotifications[category.configKey]}
-                              onPress={() => toggleValue(category.configKey)}
-                              disabled={!hasNotificationPermission || category.disabled}
-                              helperText={category.description}
-                            />
-                          </Animated.View>
-                        );
-                      })}
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
-          </Formik>
+          <View
+            ref={ref => {
+              scrollContentRef.current = ref;
+            }}>
+            {contentNotificationSections.map(group => {
+              return (
+                <FormSection key={group.title} title={group.title}>
+                  {group.categories.map(category => {
+                    const isHighlighted = highlightedCategory === category.configKey;
+                    return (
+                      <Animated.View
+                        key={category.configKey}
+                        ref={(ref: React.ComponentRef<typeof Animated.View> | null) => {
+                          categoryRefs.current[category.configKey] = ref as ViewInstance | null;
+                        }}
+                        style={isHighlighted ? pulseAnimatedStyle : undefined}>
+                        <SwitchRow
+                          testID={`${category.configKey}-switch`}
+                          label={category.title}
+                          value={isPushEnabled(category.configKey)}
+                          onValueChange={() => togglePush(category.configKey)}
+                          disabled={!canEdit || !hasNotificationPermission || category.disabled}
+                          helperText={category.description}
+                        />
+                      </Animated.View>
+                    );
+                  })}
+                </FormSection>
+              );
+            })}
+          </View>
         </ListSection>
         <ListSection>
           <ListSubheader>Temporary Mute</ListSubheader>
@@ -345,32 +265,24 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
               testID={'resume-button'}
               buttonText={'Resume'}
               onPress={resumeNotifications}
-              disabled={!muteNotifications}
+              disabled={!canEdit || !muteNotifications}
             />
           </PaddedContentView>
         </ListSection>
-        <ListSection>
-          <ListSubheader>Auto Cancel</ListSubheader>
-          <PaddedContentView padTop={true}>
-            <Text variant={'bodyMedium'}>
-              Automatically dismiss push notifications for unread content when you have read the content. This can be
-              useful if you tend to navigate to content (such as a Seamail conversation) without tapping on the
-              notification and want the notification to go away.
-            </Text>
-            <Formik initialValues={{}} onSubmit={() => {}}>
-              <View>
-                <BooleanField
-                  name={'markReadCancelPush'}
-                  testID={'markReadCancelPush-switch'}
-                  label={'Dismiss Notifications on Read'}
-                  value={markReadCancelPush}
-                  onPress={toggleMarkReadCancelPush}
-                  helperText={'Applies to Seamails, LFGs, and Private Events.'}
-                />
-              </View>
-            </Formik>
-          </PaddedContentView>
-        </ListSection>
+        <FormSection title={'Auto Cancel'}>
+          <Text variant={'bodyMedium'}>
+            Automatically dismiss push notifications for unread content when you have read the content. This can be
+            useful if you tend to navigate to content (such as a Seamail conversation) without tapping on the
+            notification and want the notification to go away.
+          </Text>
+          <SwitchRow
+            testID={'markReadCancelPush-switch'}
+            label={'Dismiss Notifications on Read'}
+            value={markReadCancelPush}
+            onValueChange={toggleMarkReadCancelPush}
+            helperText={'Applies to Seamails, LFGs, and Private Events.'}
+          />
+        </FormSection>
       </ScrollingContentView>
     </AppView>
   );

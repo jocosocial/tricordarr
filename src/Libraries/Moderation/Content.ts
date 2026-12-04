@@ -1,5 +1,7 @@
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {FezType} from '#src/Enums/FezType';
+import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {
   ForumData,
   ForumModerationData,
@@ -35,7 +37,7 @@ export const FORUM_QUARANTINED_TITLE = 'Forum Title is under moderator review';
  * use {@link FORUM_QUARANTINED_TITLE}; other states keep `realTitle`.
  */
 export const publicForumTitle = (realTitle: string, status: ContentModerationStatus): string => {
-  return ContentModerationStatus.showsContent(status) ? realTitle : FORUM_QUARANTINED_TITLE;
+  return ContentModerationStatusHelpers.showsContent(status) ? realTitle : FORUM_QUARANTINED_TITLE;
 };
 
 /**
@@ -47,10 +49,10 @@ export const publicFezField = (
   status: ContentModerationStatus,
   fezType: FezType,
 ): string | undefined => {
-  if (ContentModerationStatus.showsContent(status)) {
+  if (ContentModerationStatusHelpers.showsContent(status)) {
     return realValue;
   }
-  return `${FezType.getChatTypeString(fezType)} is under moderator review`;
+  return `${FezTypeHelpers.getChatTypeString(fezType)} is under moderator review`;
 };
 
 /**
@@ -69,6 +71,7 @@ export const forumDataFromModeration = (data: ForumModerationData): ForumData =>
     isMuted: false,
     paginator: {total: 0, start: 0, limit: 50},
     posts: [],
+    readCount: 0,
   };
 };
 

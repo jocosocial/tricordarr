@@ -1,8 +1,13 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {
+  EventFeedbackDataHelpers,
+  EventFeedbackReportHelpers,
+  EventFeedbackStatsHelpers,
+} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {EventFeedbackData, EventFeedbackReport, EventFeedbackStats} from '#src/Structs/ControllerStructs';
+import {EventFeedbackData} from '#src/Structs/ControllerStructs';
 
 /**
  * Creates or updates the current user's host feedback for an event.
@@ -18,9 +23,9 @@ export const useEventFeedbackCreateMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: (_data, variables) => {
-      EventFeedbackData.getCacheKeys(variables.eventUID)
-        .concat(EventFeedbackReport.getCacheKeys())
-        .concat(EventFeedbackStats.getCacheKeys())
+      EventFeedbackDataHelpers.getCacheKeys(variables.eventUID)
+        .concat(EventFeedbackReportHelpers.getCacheKeys())
+        .concat(EventFeedbackStatsHelpers.getCacheKeys())
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });

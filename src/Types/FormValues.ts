@@ -1,5 +1,7 @@
+import {CommunitySupportReportIntent, CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {FezType} from '#src/Enums/FezType';
 import {FezVisibility} from '#src/Enums/FezVisibility';
+import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import {ShipCode} from '#src/Enums/ShipCode';
 import {ServerUrlChoice} from '#src/Libraries/Network/ServerChoices';
 import {EventData, ImageUploadData, UserHeader} from '#src/Structs/ControllerStructs';
@@ -23,6 +25,11 @@ export interface UserRegistrationFormValues {
   password: string;
   passwordVerify: string;
   verification: string;
+}
+
+export interface UserCreateFormValues extends UserRegistrationFormValues {
+  /** Consent record checkbox, sent to the server as `agreeToTerms`. */
+  agreedToConduct: boolean;
 }
 
 export interface UserProfileFormValues {
@@ -85,12 +92,14 @@ export interface SeamailFormValues {
   title: string;
   createdByTwitarrTeam: boolean;
   createdByModerator: boolean;
+  createdByCommunitySupport: boolean;
 }
 
 export interface ForumThreadValues {
   title: string;
   postAsModerator?: boolean;
   postAsTwitarrTeam?: boolean;
+  postAsCommunitySupport?: boolean;
 }
 
 export interface CruiseSettingsFormValues {
@@ -128,6 +137,8 @@ export interface PhotostreamCreateFormValues {
   eventData?: EventData;
   locationName?: string;
   image?: string;
+  /** ISO8601 time the image was taken. */
+  capturedAt?: string;
   savePhoto?: boolean;
 }
 
@@ -187,4 +198,41 @@ export interface AdminScheduleApplyFormValues {
 
 export interface HuntPuzzleCallInFormValues {
   puzzleAnswer: string;
+}
+
+export interface QuartermasterFormValues {
+  category: QuartermasterCategory;
+  itemName: string;
+  itemDescription: string;
+  /** Empty string means no location. */
+  location: string;
+  hideOwnerName: boolean;
+  /** `{filename}` keeps an existing photo, `{image}` is a new one, `{}` is none. */
+  image: ImageUploadData;
+}
+
+export interface CommunitySupportReportFormValues {
+  memberName: string;
+  /**
+   * The reporter, as the mention input's markup: one picked account, or free text for someone without one.
+   * See `parsePersonValue`.
+   */
+  reporter: string;
+  reporterCabin: string;
+  /** The person the report is about, in the same form as `reporter`. */
+  subject: string;
+  reporterExperienced: boolean;
+  reporterWitnessed: boolean;
+  intent: CommunitySupportReportIntent;
+  mayContact: boolean;
+  experienceTime: string;
+  experienceLocation: string;
+  experienceDescription: string;
+  preferredOutcome: string;
+  livedExperiences: string;
+}
+
+export interface CommunitySupportStatusFormValues {
+  status: CommunitySupportReportStatus;
+  note: string;
 }

@@ -5,14 +5,16 @@ import {Item} from 'react-navigation-header-buttons';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {FavoriteMenuItem} from '#src/Components/Menus/Items/FavoriteMenuItem';
 import {MuteMenuItem} from '#src/Components/Menus/Items/MuteMenuItem';
+import {PostAsCommunitySupportMenuItem} from '#src/Components/Menus/Items/PostAsCommunitySupportMenuItem';
 import {PostAsModeratorMenuItem} from '#src/Components/Menus/Items/PostAsModeratorMenuItem';
 import {PostAsTwitarrTeamMenuItem} from '#src/Components/Menus/Items/PostAsTwitarrTeamMenuItem';
 import {ReloadMenuItem} from '#src/Components/Menus/Items/ReloadMenuItem';
+import {PrivilegedMenuGroup} from '#src/Components/Menus/PrivilegedMenuGroup';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
+import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezFavoriteMutation} from '#src/Queries/Fez/FezFavoriteMutations';
@@ -21,28 +23,17 @@ import {useFezMuteMutation} from '#src/Queries/Fez/FezMuteMutations';
 interface FezChatActionsMenuProps {
   fezID: string;
   onRefresh: () => void;
-  asModerator: boolean;
-  asTwitarrTeam: boolean;
-  toggleModerator: () => void;
-  toggleTwitarrTeam: () => void;
 }
 
-export const FezChatScreenActionsMenu = ({
-  fezID,
-  onRefresh,
-  asModerator,
-  asTwitarrTeam,
-  toggleModerator,
-  toggleTwitarrTeam,
-}: FezChatActionsMenuProps) => {
+export const FezChatScreenActionsMenu = ({fezID, onRefresh}: FezChatActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const {isChatEditable, isParticipant, isMuted, isFavorite} = useFezData({fezID: fezID});
   const navigation = useCommonStack();
   const {hasModerator, hasTwitarrTeam} = usePrivilege();
+  const canAccessCommunitySupport = useCommunitySupportAccess();
   const muteMutation = useFezMuteMutation();
   const favoriteMutation = useFezFavoriteMutation();
   const commonNavigation = useCommonStack();
-  const {updateMute, updateFavorite, invalidateFez} = useFezCacheReducer();
   const [muteRefreshing, setMuteRefreshing] = React.useState(false);
   const [favoriteRefreshing, setFavoriteRefreshing] = React.useState(false);
 
@@ -59,20 +50,13 @@ export const FezChatScreenActionsMenu = ({
   const handleMute = () => {
     setMuteRefreshing(true);
     const newMuted = !isMuted;
-    // Optimistic: flip the cache immediately so the icon is already correct by the time the
-    // spinner clears, instead of waiting on a (possibly slow) network round trip to do it.
-    // This brings the menu path in line with FezChatListItemSwipeable's swipe-to-mute.
-    updateMute(fezID, newMuted);
+    // The mutation hook flips the cache optimistically and rolls back on error.
     muteMutation.mutate(
       {
         action: newMuted ? 'mute' : 'unmute',
         fezID: fezID,
       },
       {
-        onError: () => {
-          updateMute(fezID, !newMuted);
-          invalidateFez(fezID);
-        },
         onSettled: () => {
           setMuteRefreshing(false);
           closeMenu();
@@ -82,24 +66,19 @@ export const FezChatScreenActionsMenu = ({
   };
 
   /**
-   * Toggle the favorite flag on this chat. Optimistic: flip the cache before the request, roll
-   * back and invalidate on failure. Swiftarr rejects favoriting a muted chat, hence the disabled
+   * Toggle the favorite flag on this chat. The mutation hook flips the cache before the request and
+   * rolls back on failure. Swiftarr rejects favoriting a muted chat, hence the disabled
    * state below.
    */
   const handleFavorite = () => {
     setFavoriteRefreshing(true);
     const newFavorite = !isFavorite;
-    updateFavorite(fezID, newFavorite);
     favoriteMutation.mutate(
       {
         action: newFavorite ? 'favorite' : 'unfavorite',
         fezID: fezID,
       },
       {
-        onError: () => {
-          updateFavorite(fezID, !newFavorite);
-          invalidateFez(fezID);
-        },
         onSettled: () => {
           setFavoriteRefreshing(false);
           closeMenu();
@@ -133,24 +112,21 @@ export const FezChatScreenActionsMenu = ({
           />
         </>
       )}
-      {(hasModerator || hasTwitarrTeam) && (
-        <>
-          <Divider bold={true} />
-          <PostAsModeratorMenuItem closeMenu={closeMenu} active={asModerator} onPress={toggleModerator} />
-          <PostAsTwitarrTeamMenuItem closeMenu={closeMenu} active={asTwitarrTeam} onPress={toggleTwitarrTeam} />
-          {hasModerator && (
-            <Menu.Item
-              leadingIcon={AppIcons.moderator}
-              title={'Moderate'}
-              onPress={() => {
-                closeMenu();
-                pushModerateResource(navigation, 'lfg', fezID);
-              }}
-            />
-          )}
-          <Divider bold={true} />
-        </>
-      )}
+      <PrivilegedMenuGroup>
+        {(hasModerator || hasTwitarrTeam) && <PostAsModeratorMenuItem closeMenu={closeMenu} />}
+        {(hasModerator || hasTwitarrTeam) && <PostAsTwitarrTeamMenuItem closeMenu={closeMenu} />}
+        {canAccessCommunitySupport && <PostAsCommunitySupportMenuItem closeMenu={closeMenu} />}
+        {hasModerator && (
+          <Menu.Item
+            leadingIcon={AppIcons.moderator}
+            title={'Moderate'}
+            onPress={() => {
+              closeMenu();
+              pushModerateResource(navigation, 'lfg', fezID);
+            }}
+          />
+        )}
+      </PrivilegedMenuGroup>
       <Menu.Item
         title={'Help'}
         leadingIcon={AppIcons.help}

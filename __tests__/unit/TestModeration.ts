@@ -21,6 +21,10 @@ import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {FezType} from '#src/Enums/FezType';
 import {ModeratorActionType} from '#src/Enums/ModeratorActionType';
 import {ReportType} from '#src/Enums/ReportType';
+import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
+import {ModeratorActionTypeHelpers} from '#src/Helpers/Enums/ModeratorActionTypeHelpers';
+import {ReportTypeHelpers} from '#src/Helpers/Enums/ReportTypeHelpers';
+import {FezModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {
   FORUM_QUARANTINED_TITLE,
   forumDataFromModeration,
@@ -30,7 +34,7 @@ import {
 import {isClosedReportsParam} from '#src/Libraries/Moderation/ModerationStateContext';
 import {parseDeepLinkUrl} from '#src/Libraries/RouteDefinitions';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {FezModerationData, ForumModerationData, ReportModerationData, UserHeader} from '#src/Structs/ControllerStructs';
+import {ForumModerationData, ReportModerationData, UserHeader} from '#src/Structs/ControllerStructs';
 
 const author: UserHeader = {
   userID: 'author-1',
@@ -133,22 +137,22 @@ describe('isClosedReportsParam', () => {
   });
 });
 
-describe('ContentModerationStatus.getApiParameter', () => {
+describe('ContentModerationStatusHelpers.getApiParameter', () => {
   it('maps reviewed to the setstate path segment', () => {
-    expect(ContentModerationStatus.getApiParameter(ContentModerationStatus.modReviewed)).toBe('reviewed');
-    expect(ContentModerationStatus.getApiParameter(ContentModerationStatus.normal)).toBe('normal');
-    expect(ContentModerationStatus.getApiParameter(ContentModerationStatus.quarantined)).toBe('quarantined');
-    expect(ContentModerationStatus.getApiParameter(ContentModerationStatus.locked)).toBe('locked');
+    expect(ContentModerationStatusHelpers.getApiParameter(ContentModerationStatus.modReviewed)).toBe('reviewed');
+    expect(ContentModerationStatusHelpers.getApiParameter(ContentModerationStatus.normal)).toBe('normal');
+    expect(ContentModerationStatusHelpers.getApiParameter(ContentModerationStatus.quarantined)).toBe('quarantined');
+    expect(ContentModerationStatusHelpers.getApiParameter(ContentModerationStatus.locked)).toBe('locked');
   });
 });
 
-describe('ReportType.getLabel', () => {
+describe('ReportTypeHelpers.getLabel', () => {
   it('returns short labels used in lists', () => {
-    expect(ReportType.getLabel(ReportType.forumPost)).toBe('Forum Post');
-    expect(ReportType.getLabel(ReportType.fez)).toBe('LFG');
-    expect(ReportType.getLabel(ReportType.fezPost)).toBe('Chat Post');
-    expect(ReportType.getLabel(ReportType.privateEvent)).toBe('Private Event');
-    expect(ReportType.getLabel(ReportType.streamPhoto)).toBe('Photostream Photo');
+    expect(ReportTypeHelpers.getLabel(ReportType.forumPost)).toBe('Forum Post');
+    expect(ReportTypeHelpers.getLabel(ReportType.fez)).toBe('LFG');
+    expect(ReportTypeHelpers.getLabel(ReportType.fezPost)).toBe('Chat Post');
+    expect(ReportTypeHelpers.getLabel(ReportType.privateEvent)).toBe('Private Event');
+    expect(ReportTypeHelpers.getLabel(ReportType.streamPhoto)).toBe('Photostream Photo');
   });
 });
 
@@ -182,9 +186,9 @@ describe('publicForumTitle', () => {
   });
 });
 
-describe('FezModerationData.getCacheKeys', () => {
+describe('FezModerationDataHelpers.getCacheKeys', () => {
   it('includes list prefixes plus mod and public fez detail keys', () => {
-    expect(FezModerationData.getCacheKeys('fez-1')).toEqual(
+    expect(FezModerationDataHelpers.getCacheKeys('fez-1')).toEqual(
       expect.arrayContaining([
         ['/fez/joined'],
         ['/fez/owner'],
@@ -217,19 +221,19 @@ describe('publicFezField', () => {
   });
 });
 
-describe('ModeratorActionType.isAccountAction', () => {
+describe('ModeratorActionTypeHelpers.isAccountAction', () => {
   it('is true for access-level and temp-quarantine actions', () => {
-    expect(ModeratorActionType.isAccountAction(ModeratorActionType.accessLevelBanned)).toBe(true);
-    expect(ModeratorActionType.isAccountAction(ModeratorActionType.accessLevelVerified)).toBe(true);
-    expect(ModeratorActionType.isAccountAction(ModeratorActionType.tempQuarantine)).toBe(true);
-    expect(ModeratorActionType.isAccountAction(ModeratorActionType.tempQuarantineCleared)).toBe(true);
+    expect(ModeratorActionTypeHelpers.isAccountAction(ModeratorActionType.accessLevelBanned)).toBe(true);
+    expect(ModeratorActionTypeHelpers.isAccountAction(ModeratorActionType.accessLevelVerified)).toBe(true);
+    expect(ModeratorActionTypeHelpers.isAccountAction(ModeratorActionType.tempQuarantine)).toBe(true);
+    expect(ModeratorActionTypeHelpers.isAccountAction(ModeratorActionType.tempQuarantineCleared)).toBe(true);
   });
 
   it('is false for profile-content actions', () => {
-    expect(ModeratorActionType.isAccountAction(ModeratorActionType.quarantine)).toBe(false);
-    expect(ModeratorActionType.isAccountAction(ModeratorActionType.lock)).toBe(false);
-    expect(ModeratorActionType.isAccountAction(ModeratorActionType.edit)).toBe(false);
-    expect(ModeratorActionType.isAccountAction(undefined)).toBe(false);
+    expect(ModeratorActionTypeHelpers.isAccountAction(ModeratorActionType.quarantine)).toBe(false);
+    expect(ModeratorActionTypeHelpers.isAccountAction(ModeratorActionType.lock)).toBe(false);
+    expect(ModeratorActionTypeHelpers.isAccountAction(ModeratorActionType.edit)).toBe(false);
+    expect(ModeratorActionTypeHelpers.isAccountAction(undefined)).toBe(false);
   });
 });
 

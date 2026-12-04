@@ -4,17 +4,20 @@ import {Item} from 'react-navigation-header-buttons';
 
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {EventDownloadMenuItem} from '#src/Components/Menus/Events/Items/EventDownloadMenuItem';
+import {ManagePerformersMenuItem} from '#src/Components/Menus/Events/Items/ManagePerformersMenuItem';
 import {NeedsPhotographerMenuItem} from '#src/Components/Menus/Events/Items/NeedsPhotographerMenuItem';
 import {OpenInSchedMenuItem} from '#src/Components/Menus/Events/Items/OpenInSchedMenuItem';
 import {PhotographingMenuItem} from '#src/Components/Menus/Events/Items/PhotographingMenuItem';
 import {SetOrganizerMenuItem} from '#src/Components/Menus/Events/Items/SetOrganizerMenuItem';
 import {ShareMenuItem} from '#src/Components/Menus/Items/ShareMenuItem';
+import {PrivilegedMenuGroup} from '#src/Components/Menus/PrivilegedMenuGroup';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
+import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {EventType} from '#src/Enums/EventType';
 import {AppIcons} from '#src/Enums/Icons';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {EventData} from '#src/Structs/ControllerStructs';
@@ -29,6 +32,7 @@ export const EventScreenActionsMenu = (props: EventScreenActionsMenuProps) => {
   const {preRegistrationMode} = usePreRegistration();
   const {isLoggedIn} = useSession();
   const {hasPerformerSelfEditor, hasShutternaut, hasShutternautManager} = useRoles();
+  const {hasTwitarrTeam} = usePrivilege();
 
   const handleHelp = () => {
     if (props.event.eventType === EventType.shadow) {
@@ -79,36 +83,21 @@ export const EventScreenActionsMenu = (props: EventScreenActionsMenuProps) => {
         />
       )}
       <Divider bold={true} />
-      <ShareMenuItem contentType={ShareContentType.event} contentID={props.event.eventID} closeMenu={closeMenu} />
       <EventDownloadMenuItem closeMenu={closeMenu} event={props.event} />
       <OpenInSchedMenuItem closeMenu={closeMenu} eventUid={props.event.uid} />
       {props.event.eventType === EventType.shadow && (
         <SetOrganizerMenuItem
-          onPress={() => {
-            commonNavigation.push(CommonStackComponents.eventAddPerformerScreen, {
-              eventID: String(props.event.eventID),
-            });
-          }}
+          eventID={props.event.eventID}
           closeMenu={closeMenu}
           disabled={!(preRegistrationMode || hasPerformerSelfEditor)}
         />
       )}
-      {(hasShutternaut || hasShutternautManager) && <Divider bold={true} />}
-      {hasShutternaut && (
-        <PhotographingMenuItem
-          eventID={props.event.eventID}
-          shutternautData={props.event.shutternautData}
-          closeMenu={closeMenu}
-        />
-      )}
-      {hasShutternautManager && (
-        <NeedsPhotographerMenuItem
-          eventID={props.event.eventID}
-          shutternautData={props.event.shutternautData}
-          closeMenu={closeMenu}
-        />
-      )}
-      {(hasShutternaut || hasShutternautManager) && <Divider bold={true} />}
+      <PrivilegedMenuGroup>
+        {hasTwitarrTeam && <ManagePerformersMenuItem eventID={props.event.eventID} />}
+        {hasShutternaut && <PhotographingMenuItem event={props.event} closeMenu={closeMenu} />}
+        {hasShutternautManager && <NeedsPhotographerMenuItem event={props.event} closeMenu={closeMenu} />}
+      </PrivilegedMenuGroup>
+      <ShareMenuItem contentType={ShareContentType.event} contentID={props.event.eventID} closeMenu={closeMenu} />
       <Menu.Item title={'Help'} leadingIcon={AppIcons.help} onPress={handleHelp} />
     </AppMenu>
   );

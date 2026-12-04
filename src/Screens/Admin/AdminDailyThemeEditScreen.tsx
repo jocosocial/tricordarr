@@ -89,14 +89,8 @@ const AdminDailyThemeEditScreenInner = ({route, navigation}: Props) => {
 
   return (
     <AppView>
-      <ScrollingContentView>
-        <PaddedContentView>
-          <AdminDailyThemeForm
-            initialValues={initialValues}
-            onSubmit={onSubmit}
-            buttonText={theme ? 'Save' : 'Create'}
-          />
-        </PaddedContentView>
+      <ScrollingContentView isStack={true}>
+        <AdminDailyThemeForm initialValues={initialValues} onSubmit={onSubmit} buttonText={theme ? 'Save' : 'Create'} />
         {theme && (
           <PaddedContentView>
             <PrimaryActionButton

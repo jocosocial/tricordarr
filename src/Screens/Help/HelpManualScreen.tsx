@@ -39,6 +39,12 @@ export const HelpManualScreen = () => {
             onPress={() => commonNavigation.push(CommonStackComponents.networkHelpScreen)}
           />
           <DataFieldListItem
+            title={'Accounts'}
+            description={'Logging in to more than one account, switching between them, and signing out.'}
+            icon={AppIcons.altAccount}
+            onPress={() => commonNavigation.push(CommonStackComponents.accountsHelpScreen)}
+          />
+          <DataFieldListItem
             title={'Notification Log'}
             description={
               'A record of every notification event this device received, even ones that did not produce a push notification.'
@@ -97,6 +103,12 @@ export const HelpManualScreen = () => {
             description={'Official and Shadow performers.'}
             icon={AppIcons.performer}
             onPress={() => commonNavigation.push(CommonStackComponents.performerHelpScreen)}
+          />
+          <DataFieldListItem
+            title={'Quartermastarr'}
+            description={'Find and offer items with other attendees.'}
+            icon={AppIcons.quartermaster}
+            onPress={() => commonNavigation.push(CommonStackComponents.quartermasterHelpScreen)}
           />
           <DataFieldListItem
             title={'KrakenTalk'}
@@ -169,6 +181,12 @@ export const HelpManualScreen = () => {
             description={'App-specific guidance for moderators.'}
             icon={AppIcons.moderator}
             onPress={() => commonNavigation.push(CommonStackComponents.moderatorHelpScreen)}
+          />
+          <DataFieldListItem
+            title={'Community Support'}
+            description={'Reports, discussion, and the shared mailbox for the Community Support team.'}
+            icon={AppIcons.communitySupport}
+            onPress={() => commonNavigation.push(CommonStackComponents.communitySupportHelpScreen)}
           />
           <DataFieldListItem
             title={'Server Admin'}

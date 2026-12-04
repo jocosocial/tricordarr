@@ -1,12 +1,12 @@
-import {Formik} from 'formik';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {SegmentedButtons, Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
-import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
-import {SliderField} from '#src/Components/Forms/Fields/SliderField';
+import {SliderRow} from '#src/Components/Forms/Fields/SliderRow';
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
@@ -16,8 +16,11 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {ScheduleOverlapViewMode} from '#src/Enums/ScheduleOverlapViewMode';
 import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
-import {PushNotificationConfig} from '#src/Libraries/AppConfig';
+import {ScheduleOverlapViewModeHelpers} from '#src/Helpers/Enums/ScheduleOverlapViewModeHelpers';
+import {TimeZoneLabelModeHelpers} from '#src/Helpers/Enums/TimeZoneLabelModeHelpers';
+import {useAccountNotifications} from '#src/Hooks/Account/useAccountNotifications';
 import {contentNotificationCategories} from '#src/Libraries/Notifications/Content';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
@@ -26,33 +29,49 @@ import {SegmentedButtonType} from '#src/Types';
 const timeZoneLabelButtons: SegmentedButtonType[] = [
   {
     value: TimeZoneLabelMode.offset,
-    label: TimeZoneLabelMode.getLabel(TimeZoneLabelMode.offset),
+    label: TimeZoneLabelModeHelpers.getLabel(TimeZoneLabelMode.offset),
     testID: 'timeZoneLabelOffset-button',
   },
   {
     value: TimeZoneLabelMode.abbreviation,
-    label: TimeZoneLabelMode.getLabel(TimeZoneLabelMode.abbreviation),
+    label: TimeZoneLabelModeHelpers.getLabel(TimeZoneLabelMode.abbreviation),
     testID: 'timeZoneLabelAbbreviation-button',
   },
   {
     value: TimeZoneLabelMode.hidden,
-    label: TimeZoneLabelMode.getLabel(TimeZoneLabelMode.hidden),
+    label: TimeZoneLabelModeHelpers.getLabel(TimeZoneLabelMode.hidden),
     testID: 'timeZoneLabelHidden-button',
+  },
+];
+
+const overlapViewModeButtons: SegmentedButtonType[] = [
+  {
+    value: ScheduleOverlapViewMode.list,
+    label: ScheduleOverlapViewModeHelpers.getLabel(ScheduleOverlapViewMode.list),
+    testID: 'overlapViewModeList-button',
+  },
+  {
+    value: ScheduleOverlapViewMode.timeline,
+    label: ScheduleOverlapViewModeHelpers.getLabel(ScheduleOverlapViewMode.timeline),
+    testID: 'overlapViewModeTimeline-button',
   },
 ];
 
 export const EventSettingsScreen = () => {
   const {appConfig, updateAppConfig} = useConfig();
+  const {canEdit, isPushEnabled, togglePush} = useAccountNotifications();
   const {hasNotificationPermission} = usePermissions();
   const navigation = useSettingsStack();
   const [enableLateDayFlip, setEnableLateDayFlip] = useState(appConfig.schedule.enableLateDayFlip);
   const [compactThemeEvents, setCompactThemeEvents] = useState(appConfig.schedule.compactThemeEvents);
+  const [expandTimelinesByDefault, setExpandTimelinesByDefault] = useState(appConfig.schedule.expandTimelinesByDefault);
   const [showMarkersOutsideCruiseWeek, setShowMarkersOutsideCruiseWeek] = useState(
     appConfig.schedule.showMarkersOutsideCruiseWeek,
   );
   const {commonStyles} = useStyles();
   const [joined, setJoined] = useState(appConfig.schedule.eventsShowJoinedLfgs);
   const [open, setOpen] = useState(appConfig.schedule.eventsShowOpenLfgs);
+  const [overlapOnlyYourEvents, setOverlapOnlyYourEvents] = useState(appConfig.schedule.overlapOnlyYourEvents);
   const [overlapExcludeDurationHours, setOverlapExcludeDurationHours] = useState(
     appConfig.schedule.overlapExcludeDurationHours,
   );
@@ -69,9 +88,7 @@ export const EventSettingsScreen = () => {
 
   const handleOpenLfgs = () => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         eventsShowOpenLfgs: !appConfig.schedule.eventsShowOpenLfgs,
       },
     });
@@ -80,9 +97,7 @@ export const EventSettingsScreen = () => {
 
   const handleJoinedLfgs = () => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         eventsShowJoinedLfgs: !appConfig.schedule.eventsShowJoinedLfgs,
       },
     });
@@ -91,9 +106,7 @@ export const EventSettingsScreen = () => {
 
   const handleEnableLateDayFlip = () => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         enableLateDayFlip: !appConfig.schedule.enableLateDayFlip,
       },
     });
@@ -102,20 +115,40 @@ export const EventSettingsScreen = () => {
 
   const handleCompactThemeEvents = () => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         compactThemeEvents: !appConfig.schedule.compactThemeEvents,
       },
     });
     setCompactThemeEvents(!appConfig.schedule.compactThemeEvents);
   };
 
+  /**
+   * Toggle and persist whether Day Planner style timelines open with Expand on.
+   */
+  const handleExpandTimelinesByDefault = () => {
+    updateAppConfig({
+      schedule: {
+        expandTimelinesByDefault: !appConfig.schedule.expandTimelinesByDefault,
+      },
+    });
+    setExpandTimelinesByDefault(!appConfig.schedule.expandTimelinesByDefault);
+  };
+
+  /**
+   * Toggle and persist whether the Overlapping Events screen opens showing only the user's events.
+   */
+  const handleOverlapOnlyYourEvents = () => {
+    updateAppConfig({
+      schedule: {
+        overlapOnlyYourEvents: !appConfig.schedule.overlapOnlyYourEvents,
+      },
+    });
+    setOverlapOnlyYourEvents(!appConfig.schedule.overlapOnlyYourEvents);
+  };
+
   const handleShowMarkersOutsideCruiseWeek = () => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         showMarkersOutsideCruiseWeek: !appConfig.schedule.showMarkersOutsideCruiseWeek,
       },
     });
@@ -127,21 +160,20 @@ export const EventSettingsScreen = () => {
    */
   const handleTimeZoneLabelMode = (value: string) => {
     updateAppConfig({
-      ...appConfig,
       schedule: {
-        ...appConfig.schedule,
         timeZoneLabelMode: value as TimeZoneLabelMode,
       },
     });
   };
 
-  const toggleValue = (configKey: keyof PushNotificationConfig) => {
-    let pushConfig = appConfig.pushNotifications;
-    // https://bobbyhadz.com/blog/typescript-cannot-assign-to-because-it-is-read-only-property
-    (pushConfig[configKey] as boolean) = !appConfig.pushNotifications[configKey];
+  /**
+   * Persist the view (list or Planner) the Overlapping Events screen uses.
+   */
+  const handleOverlapViewMode = (value: string) => {
     updateAppConfig({
-      ...appConfig,
-      pushNotifications: pushConfig,
+      schedule: {
+        overlapViewMode: value as ScheduleOverlapViewMode,
+      },
     });
   };
 
@@ -168,55 +200,51 @@ export const EventSettingsScreen = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <PaddedContentView padSides={false}>
-          <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
-              <ListSection>
-                <ListSubheader>General</ListSubheader>
-                <BooleanField
-                  name={'enableLateDayFlip'}
-                  testID={'enableLateDayFlip-switch'}
-                  label={'Enable Late-Night Day Flip'}
-                  helperText={
-                    'Start and end your days at 3:00AM rather than 12:00AM midnight. Affects schedule viewing, the day planner, and daily themes.'
-                  }
-                  onPress={handleEnableLateDayFlip}
-                  value={enableLateDayFlip}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  name={'compactThemeEvents'}
-                  testID={'compactThemeEvents-switch'}
-                  label={'Compact Theme Events'}
-                  helperText={
-                    'Show daily theme events as compact cards in the Day Planner instead of spanning their full duration (typically all day). The event itself is unchanged — only the card size is affected.'
-                  }
-                  onPress={handleCompactThemeEvents}
-                  value={compactThemeEvents}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  name={'showMarkersOutsideCruiseWeek'}
-                  testID={'showMarkersOutsideCruiseWeek-switch'}
-                  label={'Time Markers Outside Cruise Week'}
-                  helperText={
-                    'Show "Now" and "Soon" markers on schedule cards even when the current date is outside the cruise week (e.g. during Preregistration). When off, these markers only appear during the actual cruise.' +
-                    (appConfig.enableDeveloperOptions
-                      ? ' Developer Mode is enabled, so this setting is always treated as on.'
-                      : '')
-                  }
-                  onPress={handleShowMarkersOutsideCruiseWeek}
-                  value={showMarkersOutsideCruiseWeek}
-                  disabled={appConfig.enableDeveloperOptions}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-              </ListSection>
-              <ListSection>
-                <ListSubheader>Timezone Labels</ListSubheader>
-              </ListSection>
-            </View>
-          </Formik>
-        </PaddedContentView>
+        <FormSection title={'General'}>
+          <SwitchRow
+            testID={'enableLateDayFlip-switch'}
+            label={'Enable Late-Night Day Flip'}
+            helperText={
+              'Start and end your days at 3:00AM rather than 12:00AM midnight. Affects schedule viewing, the day planner, and daily themes.'
+            }
+            onValueChange={handleEnableLateDayFlip}
+            value={enableLateDayFlip}
+          />
+          <SwitchRow
+            testID={'compactThemeEvents-switch'}
+            label={'Compact Theme Events'}
+            helperText={
+              'Show daily theme events as compact cards in the Day Planner instead of spanning their full duration (typically all day). The event itself is unchanged — only the card size is affected.'
+            }
+            onValueChange={handleCompactThemeEvents}
+            value={compactThemeEvents}
+          />
+          <SwitchRow
+            testID={'expandTimelinesByDefault-switch'}
+            label={'Expand Timelines by Default'}
+            helperText={
+              'Open the Day Planner, Shutternaut Calendar, and Overlapping Events timeline with Expand on, giving each event a fixed width and scrolling sideways. The Expand button still switches it for that visit.'
+            }
+            onValueChange={handleExpandTimelinesByDefault}
+            value={expandTimelinesByDefault}
+          />
+          <SwitchRow
+            testID={'showMarkersOutsideCruiseWeek-switch'}
+            label={'Time Markers Outside Cruise Week'}
+            helperText={
+              'Show "Now" and "Soon" markers on schedule cards even when the current date is outside the cruise week (e.g. during Preregistration). When off, these markers only appear during the actual cruise.' +
+              (appConfig.enableDeveloperOptions
+                ? ' Developer Mode is enabled, so this setting is always treated as on.'
+                : '')
+            }
+            onValueChange={handleShowMarkersOutsideCruiseWeek}
+            value={showMarkersOutsideCruiseWeek}
+            disabled={appConfig.enableDeveloperOptions}
+          />
+        </FormSection>
+        <ListSection>
+          <ListSubheader>Timezone Labels</ListSubheader>
+        </ListSection>
         <PaddedContentView>
           <SegmentedButtons
             buttons={timeZoneLabelButtons}
@@ -228,124 +256,117 @@ export const EventSettingsScreen = () => {
             timezone from event times.
           </Text>
         </PaddedContentView>
-        <PaddedContentView padSides={false}>
-          <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
-              <ListSection>
-                <ListSubheader>LFG Integration</ListSubheader>
-                <BooleanField
-                  name={'eventsShowJoinedLfgs'}
-                  testID={'eventsShowJoinedLfgs-switch'}
-                  label={'Show Joined LFGs'}
-                  helperText={
-                    'Display community-created Looking For Group events that you have joined in the Schedule screen along with Official and Shadow Cruise events. These can always be viewed under the LFG tab of this app.'
-                  }
-                  onPress={handleJoinedLfgs}
-                  value={joined}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  name={'eventsShowOpenLfgs'}
-                  testID={'eventsShowOpenLfgs-switch'}
-                  label={'Show Open LFGs'}
-                  helperText={
-                    'Display community-created Looking For Group events that are open to you in the Schedule screen along with Official and Shadow Cruise events. These can always be viewed under the LFG tab of this app.'
-                  }
-                  onPress={handleOpenLfgs}
-                  value={open}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-              </ListSection>
-              <ListSection>
-                <ListSubheader>Overlapping Events</ListSubheader>
-                <SliderField
-                  name={'overlapExcludeDurationHours'}
-                  testID={'overlapExcludeDurationHours-slider'}
-                  label={'Exclude Long Events from Overlap'}
-                  value={overlapExcludeDurationHours}
-                  minimumValue={0}
-                  maximumValue={24}
-                  step={1}
-                  unit={'hour'}
-                  helperText={
-                    'Events with a duration equal to or longer than this value (in hours) will be excluded from the overlap list. Set to 0 to show all overlapping events regardless of duration.'
-                  }
-                  onValueChange={(value: number) => {
-                    setOverlapExcludeDurationHours(value);
-                  }}
-                  onSlidingComplete={(value: number) => {
-                    updateAppConfig({
-                      ...appConfig,
-                      schedule: {
-                        ...appConfig.schedule,
-                        overlapExcludeDurationHours: value,
-                      },
-                    });
-                  }}
-                  style={[commonStyles.paddingHorizontalSmall, commonStyles.paddingTopSmall]}
-                />
-              </ListSection>
-              <ListSection>
-                <ListSubheader>Push Notifications</ListSubheader>
-                <BooleanField
-                  key={contentNotificationCategories.followedEventStarting.configKey}
-                  name={contentNotificationCategories.followedEventStarting.configKey}
-                  testID={`${contentNotificationCategories.followedEventStarting.configKey}-switch`}
-                  label={contentNotificationCategories.followedEventStarting.title}
-                  value={appConfig.pushNotifications.followedEventStarting}
-                  onPress={() => toggleValue(contentNotificationCategories.followedEventStarting.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.followedEventStarting.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  key={contentNotificationCategories.personalEventStarting.configKey}
-                  name={contentNotificationCategories.personalEventStarting.configKey}
-                  testID={`${contentNotificationCategories.personalEventStarting.configKey}-switch`}
-                  label={contentNotificationCategories.personalEventStarting.title}
-                  value={appConfig.pushNotifications.personalEventStarting}
-                  onPress={() => toggleValue(contentNotificationCategories.personalEventStarting.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.personalEventStarting.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  key={contentNotificationCategories.addedToPrivateEvent.configKey}
-                  name={contentNotificationCategories.addedToPrivateEvent.configKey}
-                  testID={`${contentNotificationCategories.addedToPrivateEvent.configKey}-switch`}
-                  label={contentNotificationCategories.addedToPrivateEvent.title}
-                  value={appConfig.pushNotifications.addedToPrivateEvent}
-                  onPress={() => toggleValue(contentNotificationCategories.addedToPrivateEvent.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.addedToPrivateEvent.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  key={contentNotificationCategories.privateEventCanceled.configKey}
-                  name={contentNotificationCategories.privateEventCanceled.configKey}
-                  testID={`${contentNotificationCategories.privateEventCanceled.configKey}-switch`}
-                  label={contentNotificationCategories.privateEventCanceled.title}
-                  value={appConfig.pushNotifications.privateEventCanceled}
-                  onPress={() => toggleValue(contentNotificationCategories.privateEventCanceled.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.privateEventCanceled.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-                <BooleanField
-                  key={contentNotificationCategories.privateEventUnreadMsg.configKey}
-                  name={contentNotificationCategories.privateEventUnreadMsg.configKey}
-                  testID={`${contentNotificationCategories.privateEventUnreadMsg.configKey}-switch`}
-                  label={contentNotificationCategories.privateEventUnreadMsg.title}
-                  value={appConfig.pushNotifications.privateEventUnreadMsg}
-                  onPress={() => toggleValue(contentNotificationCategories.privateEventUnreadMsg.configKey)}
-                  disabled={!hasNotificationPermission}
-                  helperText={contentNotificationCategories.privateEventUnreadMsg.description}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-              </ListSection>
-            </View>
-          </Formik>
+        <FormSection title={'LFG Integration'}>
+          <SwitchRow
+            testID={'eventsShowJoinedLfgs-switch'}
+            label={'Show Joined LFGs'}
+            helperText={
+              'Display community-created Looking For Group events that you have joined in the Schedule screen along with Official and Shadow Cruise events. These can always be viewed under the LFG tab of this app.'
+            }
+            onValueChange={handleJoinedLfgs}
+            value={joined}
+          />
+          <SwitchRow
+            testID={'eventsShowOpenLfgs-switch'}
+            label={'Show Open LFGs'}
+            helperText={
+              'Display community-created Looking For Group events that are open to you in the Schedule screen along with Official and Shadow Cruise events. These can always be viewed under the LFG tab of this app.'
+            }
+            onValueChange={handleOpenLfgs}
+            value={open}
+          />
+        </FormSection>
+        <FormSection title={'Overlapping Events'}>
+          <SliderRow
+            testID={'overlapExcludeDurationHours-slider'}
+            label={'Exclude Long Events from Overlap'}
+            value={overlapExcludeDurationHours}
+            minimumValue={0}
+            maximumValue={24}
+            step={1}
+            unit={'hour'}
+            helperText={
+              'Events with a duration equal to or longer than this value (in hours) will be excluded from the overlap list. Set to 0 to show all overlapping events regardless of duration.'
+            }
+            onValueChange={(value: number) => {
+              setOverlapExcludeDurationHours(value);
+            }}
+            onSlidingComplete={(value: number) => {
+              updateAppConfig({
+                schedule: {
+                  overlapExcludeDurationHours: value,
+                },
+              });
+            }}
+          />
+          <SwitchRow
+            testID={'overlapOnlyYourEvents-switch'}
+            label={'Show Only Your Events by Default'}
+            helperText={
+              'Start the Overlapping Events screen showing only events you have joined, own, or favorited. A temporary toggle is available in the header.'
+            }
+            onValueChange={handleOverlapOnlyYourEvents}
+            value={overlapOnlyYourEvents}
+          />
+        </FormSection>
+        <PaddedContentView>
+          <Text style={commonStyles.marginBottomSmall}>Overlapping View</Text>
+          <SegmentedButtons
+            buttons={overlapViewModeButtons}
+            value={appConfig.schedule.overlapViewMode}
+            onValueChange={handleOverlapViewMode}
+          />
+          <Text variant={'bodySmall'} style={styles.helperText}>
+            List shows events in time order. Planner places them side by side by time.
+          </Text>
         </PaddedContentView>
+        <FormSection title={'Push Notifications'}>
+          <SwitchRow
+            key={contentNotificationCategories.followedEventStarting.configKey}
+            testID={`${contentNotificationCategories.followedEventStarting.configKey}-switch`}
+            label={contentNotificationCategories.followedEventStarting.title}
+            value={isPushEnabled('followedEventStarting')}
+            onValueChange={() => togglePush(contentNotificationCategories.followedEventStarting.configKey)}
+            disabled={!canEdit || !hasNotificationPermission}
+            helperText={contentNotificationCategories.followedEventStarting.description}
+          />
+          <SwitchRow
+            key={contentNotificationCategories.personalEventStarting.configKey}
+            testID={`${contentNotificationCategories.personalEventStarting.configKey}-switch`}
+            label={contentNotificationCategories.personalEventStarting.title}
+            value={isPushEnabled('personalEventStarting')}
+            onValueChange={() => togglePush(contentNotificationCategories.personalEventStarting.configKey)}
+            disabled={!canEdit || !hasNotificationPermission}
+            helperText={contentNotificationCategories.personalEventStarting.description}
+          />
+          <SwitchRow
+            key={contentNotificationCategories.addedToPrivateEvent.configKey}
+            testID={`${contentNotificationCategories.addedToPrivateEvent.configKey}-switch`}
+            label={contentNotificationCategories.addedToPrivateEvent.title}
+            value={isPushEnabled('addedToPrivateEvent')}
+            onValueChange={() => togglePush(contentNotificationCategories.addedToPrivateEvent.configKey)}
+            disabled={!canEdit || !hasNotificationPermission}
+            helperText={contentNotificationCategories.addedToPrivateEvent.description}
+          />
+          <SwitchRow
+            key={contentNotificationCategories.privateEventCanceled.configKey}
+            testID={`${contentNotificationCategories.privateEventCanceled.configKey}-switch`}
+            label={contentNotificationCategories.privateEventCanceled.title}
+            value={isPushEnabled('privateEventCanceled')}
+            onValueChange={() => togglePush(contentNotificationCategories.privateEventCanceled.configKey)}
+            disabled={!canEdit || !hasNotificationPermission}
+            helperText={contentNotificationCategories.privateEventCanceled.description}
+          />
+          <SwitchRow
+            key={contentNotificationCategories.privateEventUnreadMsg.configKey}
+            testID={`${contentNotificationCategories.privateEventUnreadMsg.configKey}-switch`}
+            label={contentNotificationCategories.privateEventUnreadMsg.title}
+            value={isPushEnabled('privateEventUnreadMsg')}
+            onValueChange={() => togglePush(contentNotificationCategories.privateEventUnreadMsg.configKey)}
+            disabled={!canEdit || !hasNotificationPermission}
+            helperText={contentNotificationCategories.privateEventUnreadMsg.description}
+          />
+        </FormSection>
       </ScrollingContentView>
     </AppView>
   );

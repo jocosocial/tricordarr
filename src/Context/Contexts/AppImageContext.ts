@@ -3,7 +3,6 @@ import {type ImageRequireSource, type View} from 'react-native';
 import {type AnimatedRef} from 'react-native-reanimated';
 
 import {type ImageSource, type LightboxImage} from '#src/Components/Lightbox/types';
-import {AppConfig} from '#src/Libraries/AppConfig';
 import {AppImageMetaData} from '#src/Types/AppImageMetaData';
 
 export interface ToLightboxImageOptions {
@@ -13,9 +12,9 @@ export interface ToLightboxImageOptions {
 }
 
 export interface AppImageContextType {
-  fromFileName: (fileName: string, appConfig: AppConfig, serverUrl?: string) => AppImageMetaData;
-  fromPublicPath: (path: string, appConfig: AppConfig, serverUrl?: string) => AppImageMetaData;
-  fromIdenticon: (userID: string, appConfig: AppConfig, serverUrl?: string) => AppImageMetaData;
+  fromFileName: (fileName: string, serverUrl?: string) => AppImageMetaData;
+  fromPublicPath: (path: string, serverUrl?: string) => AppImageMetaData;
+  fromIdenticon: (userID: string, serverUrl?: string) => AppImageMetaData;
   fromData: (base64Data: string, mimeType?: string) => AppImageMetaData;
   fromAsset: (imageAsset: ImageRequireSource, fileName: string) => AppImageMetaData;
   getSourceURI: (imageMetaData: AppImageMetaData) => string;

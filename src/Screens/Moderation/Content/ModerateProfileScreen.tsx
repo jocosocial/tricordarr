@@ -19,8 +19,9 @@ import {ModeratorEditUsernameButtonView} from '#src/Components/Views/Moderation/
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {UserProfileView} from '#src/Components/Views/UserProfileView';
 import {AppIcons} from '#src/Enums/Icons';
+import {ProfileModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
-import {useRefresh} from '#src/Hooks/useRefresh';
 import {profilePublicDataFromUpload} from '#src/Libraries/Moderation/Content';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
@@ -30,7 +31,7 @@ import {
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useProfileModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
-import {ProfileEditLogData, ProfileModerationData} from '#src/Structs/ControllerStructs';
+import {ProfileEditLogData} from '#src/Structs/ControllerStructs';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateProfileScreen>;
 
@@ -39,7 +40,7 @@ const ModerateProfileScreenInner = ({route}: Props) => {
   const navigation = useCommonStack();
   const {data, refetch, isLoading} = useProfileModerationQuery(id);
   const {refreshing, setRefreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(ProfileModerationData.getCacheKeys(id));
+  const actions = useModerationContentActions(ProfileModerationDataHelpers.getCacheKeys(id));
   const getNavButtons = useModerationHeaderButtons({
     contentType: ShareContentType.user,
     contentID: id,

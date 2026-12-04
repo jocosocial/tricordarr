@@ -2,7 +2,14 @@ import {StackActions} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
 import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {navigationRef} from '#src/Libraries/NavigationRef';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {OobeStackComponents} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {RootStackComponents} from '#src/Navigation/Stacks/Root/RootStackComponents';
+import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
+import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {FezData} from '#src/Structs/ControllerStructs';
 
 /**
@@ -47,7 +54,7 @@ export const popToOrPush = <Name extends keyof CommonStackParamList>(
  * @param fez The fez whose parent screen should be shown.
  */
 export const openFezParentScreen = (navigation: StackNavigationProp<CommonStackParamList>, fez: FezData): void => {
-  if (FezType.isLFGType(fez.fezType)) {
+  if (FezTypeHelpers.isLFGType(fez.fezType)) {
     popToOrPush(navigation, CommonStackComponents.lfgScreen, {fezID: fez.fezID}, 'fezID');
   } else if (fez.fezType === FezType.privateEvent) {
     popToOrPush(navigation, CommonStackComponents.personalEventScreen, {eventID: fez.fezID}, 'eventID');
@@ -71,7 +78,59 @@ export const openFezChatScreen = (
 ): void => {
   if (fezType === FezType.privateEvent) {
     popToOrPush(navigation, CommonStackComponents.privateEventChatScreen, {fezID, initialReadCount}, 'fezID');
-  } else if (FezType.isLFGType(fezType)) {
+  } else if (FezTypeHelpers.isLFGType(fezType)) {
     popToOrPush(navigation, CommonStackComponents.lfgChatScreen, {fezID, initialReadCount}, 'fezID');
   }
+};
+
+/**
+ * Open the login form from code outside any stack (a snackbar action, an account switcher). Pass the
+ * server and username to pre-fill them, e.g. to sign a revoked account back in.
+ */
+export const navigateToLogin = (params?: {serverUrl?: string; username?: string}): void => {
+  if (!navigationRef.isReady()) {
+    return;
+  }
+  navigationRef.navigate(RootStackComponents.rootContentScreen, {
+    screen: BottomTabComponents.homeTab,
+    params: {
+      screen: MainStackComponents.mainSettingsScreen,
+      params: {
+        screen: SettingsStackScreenComponents.login,
+        params,
+      },
+    },
+  });
+};
+
+/**
+ * Open the setup flow to add an account (pick a server, conduct, then log in / create / proceed),
+ * starting on `serverUrl` if given. It is a root-level stack, so this works from anywhere: the
+ * switcher sheet and the Accounts screen.
+ */
+export const navigateToAddAccount = (serverUrl?: string): void => {
+  if (!navigationRef.isReady()) {
+    return;
+  }
+  navigationRef.dispatch(
+    StackActions.push(RootStackComponents.oobeNavigator, {
+      screen: OobeStackComponents.oobeServerScreen,
+      params: {mode: 'addAccount', serverUrl},
+    }),
+  );
+};
+
+/**
+ * Open the setup flow to leave pre-registration for the ship, starting at its "Welcome Aboard"
+ * screen. Pushed on top of the app, so backing out returns to where the user was.
+ */
+export const navigateToBoarding = (): void => {
+  if (!navigationRef.isReady()) {
+    return;
+  }
+  navigationRef.dispatch(
+    StackActions.push(RootStackComponents.oobeNavigator, {
+      screen: OobeStackComponents.oobePreregistrationScreen,
+    }),
+  );
 };

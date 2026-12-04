@@ -3,6 +3,7 @@ import React from 'react';
 import {HelpFABView} from '#src/Components/Buttons/FloatingActionButtons/HelpFABView';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {ExpandButtonHelpTopicView} from '#src/Components/Views/Help/Common/ExpandButtonHelpTopicView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
 import {ReloadButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReloadButtonHelpTopicView';
 import {ScheduleDayButtonHelpTopicView} from '#src/Components/Views/Help/Common/ScheduleDayButtonHelpTopicView';
@@ -29,8 +30,8 @@ export const ScheduleDayPlannerHelpScreen = () => {
         <HelpChapterTitleView title={'Floating Action Button'}>
           <HelpFABView icon={AppIcons.new} label={'New'} />
           <HelpTopicView>
-            Press the "New" button in the lower right to choose what to create for the currently selected day. This
-            button only appears when not in pre-registration mode.
+            Press the "New" button in the lower right to choose what to create for the currently selected day. In
+            pre-registration mode, the Day Planner shows only the LFGs and private events you created.
           </HelpTopicView>
           <HelpTopicView title={'Private Event'} icon={AppIcons.eventCreate}>
             Create a new private event on the selected day.
@@ -40,6 +41,7 @@ export const ScheduleDayPlannerHelpScreen = () => {
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
+          <ExpandButtonHelpTopicView />
           <ReloadButtonHelpTopicView />
           <ScheduleImportHelpTopicView />
           <ScheduleSettingsHelpTopicView />

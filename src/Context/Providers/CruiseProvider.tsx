@@ -4,10 +4,12 @@ import React, {PropsWithChildren} from 'react';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {CruiseContext} from '#src/Context/Contexts/CruiseContext';
 import {useTime} from '#src/Context/Contexts/TimeContext';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {getCruiseDay, getCruiseDays} from '#src/Libraries/DateTime';
 
 export const CruiseProvider = ({children}: PropsWithChildren) => {
   const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
   const {hourlyUpdatingDate} = useTime();
   // We use 3AM as the day rollover point because many people stay up late. This is done in Swiftarr and elsewhere here.
   let lateNightOffset = 0;
@@ -15,13 +17,13 @@ export const CruiseProvider = ({children}: PropsWithChildren) => {
     lateNightOffset = 3 * 60 * 60 * 1000;
   }
   let adjustedDate = new Date(hourlyUpdatingDate.getTime() - lateNightOffset);
-  // Day of the cruise. Starts at 1 and goes up to the appConfig.cruiseLength (usually 8 for a week-long Sat->Sat cruise).
-  const cruiseDayToday = getCruiseDay(hourlyUpdatingDate, appConfig.cruiseStartDate.getDay());
-  const adjustedCruiseDayToday = getCruiseDay(adjustedDate, appConfig.cruiseStartDate.getDay());
+  // Day of the cruise. Starts at 1 and goes up to the serverProfile.cruiseLength (usually 8 for a week-long Sat->Sat cruise).
+  const cruiseDayToday = getCruiseDay(hourlyUpdatingDate, serverProfile.cruiseStartDate.getDay());
+  const adjustedCruiseDayToday = getCruiseDay(adjustedDate, serverProfile.cruiseStartDate.getDay());
   // Start date of the cruise.
-  const startDate = appConfig.cruiseStartDate;
+  const startDate = serverProfile.cruiseStartDate;
   // Number of days in the cruise (including Embarkation/Debarkation days).
-  const cruiseLength = appConfig.cruiseLength;
+  const cruiseLength = serverProfile.cruiseLength;
   // End Date. New object to prevent copying/reference.
   let endDate = new Date(startDate.getTime());
   endDate.setDate(startDate.getDate() + cruiseLength - 1);

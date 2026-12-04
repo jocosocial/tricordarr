@@ -9,9 +9,9 @@ export class ServerChoices {
   static otherChoice: ServerUrlChoice = {name: 'Other', serverUrl: ''};
 
   static serverChoices: ServerUrlChoice[] = [
-    {name: 'Production', serverUrl: 'https://twitarr.com'},
+    {name: 'Production', serverUrl: 'https://app.twitarr.com'},
     {name: 'Beta', serverUrl: 'https://beta.twitarr.com'},
-    {name: 'Alpha', serverUrl: 'https://twitarr.apps.grantcohoe.com'},
+    {name: 'Alpha', serverUrl: 'https://alpha.twitarr.com'},
     {name: 'Emulator', serverUrl: isIOS ? 'http://127.0.0.1:3050' : 'http://10.0.2.2:3050'},
     {name: 'Start', serverUrl: 'https://start.twitarr.com'},
     this.otherChoice,

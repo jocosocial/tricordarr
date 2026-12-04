@@ -1,6 +1,5 @@
 import {InfiniteData, InvalidateQueryFilters, useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
-import notifee from 'react-native-notify-kit';
 import {v4 as uuidv4} from 'uuid';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
@@ -8,7 +7,8 @@ import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {FezType} from '#src/Enums/FezType';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {
   filterItemsFromPages,
   findInPages,
@@ -21,6 +21,7 @@ import {
 } from '#src/Libraries/CacheReduction';
 import {calcCruiseDayTime, swiftTimestampToISO} from '#src/Libraries/DateTime';
 import {publicFezField} from '#src/Libraries/Moderation/Content';
+import {cancelContentNotification} from '#src/Libraries/Notifications/Content';
 import {applyAppendedPostCounts, applyMarkReadCounts, postReadCountsUnchanged} from '#src/Libraries/UnreadCounts';
 import {
   FezData,
@@ -74,7 +75,7 @@ function listParamsIncludeFezType(params: Record<string, unknown> | undefined, f
   }
   const lfgOnly = params.lfgtypes;
   if (lfgOnly) {
-    if (!FezType.isLFGType(fezType)) {
+    if (!FezTypeHelpers.isLFGType(fezType)) {
       return false;
     }
   }
@@ -225,8 +226,8 @@ export const useFezCacheReducer = () => {
   const updateMembershipInListCaches = useCallback(
     (fezID: string, updatedFez: FezData, action?: 'join' | 'unjoin'): {removeDetail: boolean} => {
       const isMember = !!updatedFez.members;
-      const isLfg = FezType.isLFGType(updatedFez.fezType);
-      const isPrivateEvent = FezType.isPrivateEventType(updatedFez.fezType);
+      const isLfg = FezTypeHelpers.isLFGType(updatedFez.fezType);
+      const isPrivateEvent = FezTypeHelpers.isPrivateEventType(updatedFez.fezType);
       const fezCruiseDay = computeCruiseDay(updatedFez.startTime);
       const isJoinAction = action === 'join';
       const isUnjoinAction = action === 'unjoin';
@@ -387,7 +388,7 @@ export const useFezCacheReducer = () => {
        */
       if (
         updatedFez.startTime &&
-        (FezType.isLFGType(updatedFez.fezType) || FezType.isPrivateEventType(updatedFez.fezType))
+        (FezTypeHelpers.isLFGType(updatedFez.fezType) || FezTypeHelpers.isPrivateEventType(updatedFez.fezType))
       ) {
         const fezCruiseDay = computeCruiseDay(updatedFez.startTime);
 
@@ -470,7 +471,7 @@ export const useFezCacheReducer = () => {
   const createFez = useCallback(
     (fezData: FezData, forUser?: string) => {
       const normalizedForUser = forUser?.toLowerCase();
-      const isSeamail = FezType.isSeamailType(fezData.fezType);
+      const isSeamail = FezTypeHelpers.isSeamailType(fezData.fezType);
 
       const fezCruiseDay = computeCruiseDay(fezData.startTime);
 
@@ -749,9 +750,9 @@ export const useFezCacheReducer = () => {
   const updateFavorite = useCallback(
     (fezID: string, isFavorite: boolean) => {
       for (const keyPrefix of fezListKeyPrefixes) {
-        queryClient.cancelQueries({queryKey: [keyPrefix]});
+        void queryClient.cancelQueries({queryKey: [keyPrefix]});
       }
-      queryClient.cancelQueries({queryKey: [`/fez/${fezID}`]});
+      void queryClient.cancelQueries({queryKey: [`/fez/${fezID}`]});
 
       const favoriteUpdater = (fez: FezData): FezData => ({
         ...fez,
@@ -809,9 +810,9 @@ export const useFezCacheReducer = () => {
   const updateMute = useCallback(
     (fezID: string, isMuted: boolean) => {
       for (const keyPrefix of fezListKeyPrefixes) {
-        queryClient.cancelQueries({queryKey: [keyPrefix]});
+        void queryClient.cancelQueries({queryKey: [keyPrefix]});
       }
-      queryClient.cancelQueries({queryKey: [`/fez/${fezID}`]});
+      void queryClient.cancelQueries({queryKey: [`/fez/${fezID}`]});
       const muteUpdater = (fez: FezData): FezData => ({
         ...fez,
         members: fez.members ? {...fez.members, isMuted} : fez.members,
@@ -865,7 +866,7 @@ export const useFezCacheReducer = () => {
       updateFezInAllListCaches(fezID, readUpdater);
       updateFezDetailCache(fezID, readUpdater);
       if (appConfig.markReadCancelPush) {
-        notifee.cancelDisplayedNotification(fezID);
+        void cancelContentNotification(fezID);
       }
     },
     [appConfig.markReadCancelPush, updateFezInAllListCaches, updateFezDetailCache],
@@ -889,8 +890,11 @@ export const useFezCacheReducer = () => {
         queryClient.invalidateQueries({queryKey: [key], predicate: hasQueryFn, refetchType: 'all'}),
       );
       if (fezID) {
+        // Only an active (focused, see useFezData) detail query refetches. Swiftarr marks the fez
+        // read on every detail GET, so refetching a cached or out-of-view chat when a new post
+        // arrives would mark it read unseen; it is marked stale and refetches when next viewed.
         invalidations.push(
-          queryClient.invalidateQueries({queryKey: [`/fez/${fezID}`], predicate: hasQueryFn, refetchType: 'all'}),
+          queryClient.invalidateQueries({queryKey: [`/fez/${fezID}`], predicate: hasQueryFn, refetchType: 'active'}),
         );
       }
       return Promise.all(invalidations);

@@ -1,6 +1,7 @@
 import React, {PropsWithChildren, useMemo} from 'react';
 import {Platform, StyleSheet} from 'react-native';
 
+import {DefaultHeaderBackButton} from '#src/Components/Buttons/HeaderButtons/DefaultHeaderBackButton';
 import {StyleContext} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {isAndroid, isIOS} from '#src/Libraries/Platform/Detection';
@@ -23,6 +24,11 @@ export const styleDefaults = {
   // Used for square crops in User Avatar and Photostream
   imageSquareCropDimension: 2048,
   overScrollHeight: 100, // marginSize * 5
+  // Floor for a swipe action button's width. Roughly the height of a two-line list row (a typical
+  // Seamail), so a short icon+word button is about square there and stays that width on taller rows.
+  swipeableButtonMinWidth: 68,
+  // Border marking the current thing, such as a ship map location or the event being compared in Overlapping Events.
+  highlightBorderWidth: 2,
 };
 
 export type StyleDefaults = typeof styleDefaults;
@@ -233,10 +239,6 @@ export const createCommonStyles = (theme: AppTheme) =>
     },
     justifySpaceEvenly: {
       justifyContent: 'space-evenly',
-    },
-    // https://github.com/facebook/react-native/issues/30034
-    verticallyInverted: {
-      scaleY: -1,
     },
     fullWidth: {
       width: '100%',
@@ -475,6 +477,12 @@ export const createCommonStyles = (theme: AppTheme) =>
 
 export type CommonStyles = ReturnType<typeof createCommonStyles>;
 
+/**
+ * Android default headerLeft: our back button when there is somewhere to go back to.
+ */
+const renderAndroidBackButton = ({canGoBack}: {canGoBack?: boolean}) =>
+  canGoBack ? <DefaultHeaderBackButton /> : null;
+
 export const StyleProvider = ({children}: PropsWithChildren) => {
   const {theme} = useAppTheme();
 
@@ -500,6 +508,10 @@ export const StyleProvider = ({children}: PropsWithChildren) => {
       // Got the idea from https://github.com/react-navigation/react-navigation/issues/11337
       // https://reactnavigation.org/docs/header-buttons/
       headerBackTitle: 'Back',
+      // The stock Android back button has hardcoded margins that leave the icon off-center in its press
+      // area (react-navigation #7161, #11116). Use the drawer's back button so the title stays aligned with
+      // drawer screens. Screens that set headerLeft still override this.
+      ...(isAndroid ? {headerLeft: renderAndroidBackButton} : {}),
     }),
     [commonStyles, theme.colors.onBackground],
   );

@@ -1,11 +1,13 @@
 import {useField, useFormikContext} from 'formik';
 import React from 'react';
-import {StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
-import {Button, Divider, HelperText, Menu} from 'react-native-paper';
+import {StyleSheet, View} from 'react-native';
+import {Button, HelperText} from 'react-native-paper';
 
+import {AppMenu} from '#src/Components/Menus/AppMenu';
+import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {createLogger} from '#src/Libraries/Logger';
 
 const logger = createLogger('PickerField.tsx');
@@ -17,7 +19,6 @@ interface PickerFieldProps<TData> {
   value: TData | undefined;
   choices: TData[];
   getTitle: (value: TData | undefined) => string;
-  viewStyle?: StyleProp<ViewStyle>;
   addUndefinedOption?: boolean;
   onSelect?: (value: TData | undefined) => void;
   anchorButtonMode?: 'text' | 'outlined' | 'contained' | 'elevated' | 'contained-tonal';
@@ -33,7 +34,6 @@ export const PickerField = <TData,>({
   value,
   choices,
   getTitle,
-  viewStyle,
   addUndefinedOption = false,
   onSelect,
   anchorButtonMode = 'outlined',
@@ -54,7 +54,7 @@ export const PickerField = <TData,>({
 
   const handleSelect = (newValue: TData | undefined) => {
     logger.debug('Selecting value', newValue);
-    setFieldValue(name, newValue);
+    void setFieldValue(name, newValue);
     closeMenu();
     if (onSelect) {
       onSelect(newValue);
@@ -89,12 +89,14 @@ export const PickerField = <TData,>({
     },
   });
 
+  // AppMenu caps the height and scrolls (a raw Paper Menu clips long lists), opens with the
+  // current value in view, and bridges portal contexts itself.
   return (
-    <Menu
+    <AppMenu
       visible={visible}
       onDismiss={closeMenu}
       anchor={
-        <View style={viewStyle}>
+        <View>
           <Button
             testID={testID}
             buttonColor={theme.colors.background}
@@ -117,19 +119,17 @@ export const PickerField = <TData,>({
           {meta.error && <HelperText type={'error'}>{meta.error}</HelperText>}
         </View>
       }>
-      {choices.map((item, index) => {
-        return (
-          <React.Fragment key={index}>
-            {index !== 0 && <Divider />}
-            <Menu.Item onPress={() => handleSelect(item)} title={getTitle(item)} />
-          </React.Fragment>
-        );
-      })}
+      {choices.map((item, index) => (
+        <SelectableMenuItem
+          key={index}
+          title={getTitle(item)}
+          selected={item === value}
+          onPress={() => handleSelect(item)}
+        />
+      ))}
       {addUndefinedOption && (
-        <React.Fragment>
-          <Menu.Item title={'None'} onPress={() => handleSelect(undefined)} />
-        </React.Fragment>
+        <SelectableMenuItem title={'None'} selected={value === undefined} onPress={() => handleSelect(undefined)} />
       )}
-    </Menu>
+    </AppMenu>
   );
 };

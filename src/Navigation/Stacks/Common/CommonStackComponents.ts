@@ -1,9 +1,12 @@
 import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
+import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import type {FezType} from '#src/Enums/FezType';
+import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import type {ReportContentType} from '#src/Enums/ReportContentType';
 import {UserRoleType} from '#src/Enums/UserRoleType';
+import type {ReportContent} from '#src/Libraries/Moderation/ReportContent';
 import {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import {type UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
 import {
@@ -17,10 +20,13 @@ import {
   PerformerData,
   PostData,
   ProfilePublicData,
+  QuartermasterData,
+  TokenStringData,
   UserHeader,
 } from '#src/Structs/ControllerStructs';
 import {
   NoDrawerParams,
+  OnboardingMode,
   Optional,
   ScheduleDayParams,
   WithElevation,
@@ -65,18 +71,38 @@ export type CommonStackParamList = {
     // against the ship index by MapScreen itself.
     location?: string;
   };
-  AccountRecoveryScreen: undefined;
-  UsernameLookupScreen: undefined;
+  // serverUrl is the server the login form was for; defaults to the active session's. mode is set
+  // inside the setup flow.
+  AccountRecoveryScreen: {serverUrl?: string; mode?: OnboardingMode} | undefined;
+  UsernameLookupScreen: {serverUrl?: string; mode?: OnboardingMode} | undefined;
   RecoveryKeyScreen: {
     recoveryKey: string;
     username: string;
+    // The server the account was created on; defaults to the active session's.
+    serverUrl?: string;
+    // A fresh registration that has not been signed in yet. Acknowledging the key signs it in.
+    pendingSignIn?: {token: TokenStringData; siteCookie: string | null; mode?: OnboardingMode};
   };
   ReportScreen: {
     contentType: ReportContentType;
     contentID: string | number;
+    // Previewed on the report screen so the reporter can confirm what they are reporting.
+    content?: ReportContent;
   };
   ReportHelpScreen: undefined;
   ModeratorHomeScreen: undefined;
+  CommunitySupportHomeScreen: undefined;
+  CommunitySupportReportsScreen: undefined;
+  CommunitySupportReportScreen: {
+    reportID: string;
+  };
+  CommunitySupportReportCreateScreen: undefined;
+  CommunitySupportReportStatusScreen: {
+    reportID: string;
+    /** Status to pre-select in the form. Defaults to the first status other than the current one. */
+    status?: CommunitySupportReportStatus;
+  };
+  CommunitySupportActionLogScreen: undefined;
   ModeratorReportsScreen: {
     closed?: boolean;
   };
@@ -110,6 +136,18 @@ export type CommonStackParamList = {
   ModeratePrivateEventScreen: {
     id: string;
   };
+  ModerateQuartermasterScreen: {
+    id: string;
+  };
+  QuartermasterItemScreen: {
+    itemID: string;
+  };
+  QuartermasterCreateScreen: Optional<{
+    category?: QuartermasterCategory;
+  }>;
+  QuartermasterEditScreen: {
+    item: QuartermasterData;
+  };
   ModerateMicroKaraokeSongsScreen: undefined;
   ModerateMicroKaraokeSongScreen: {
     id: string;
@@ -125,6 +163,9 @@ export type CommonStackParamList = {
     eventID: string;
   };
   ShutternautReportScreen: undefined;
+  ShutternautCalendarScreen: undefined;
+  ShutternautHomeScreen: undefined;
+  ShutternautManageScreen: undefined;
   PhotostreamEventScreen: WithScrollToTopIntent<{
     eventID: string;
   }>;
@@ -133,6 +174,15 @@ export type CommonStackParamList = {
   }>;
   PersonalEventScreen: {
     eventID: string;
+  };
+  ForumCategoryScreen: WithScrollToTopIntent<{
+    categoryID: string;
+  }>;
+  ForumThreadSearchScreen: {
+    category?: CategoryData;
+  };
+  ForumThreadCreateScreen: {
+    categoryId: string;
   };
   ForumThreadScreen: WithElevation<{
     forumID: string;
@@ -166,13 +216,19 @@ export type CommonStackParamList = {
   SeamailSearchScreen: {
     forUser?: string;
   };
-  SeamailCreateScreen?: WithElevation<WithInitialUserHeaders<{}>>;
+  SeamailCreateScreen?: WithElevation<
+    WithInitialUserHeaders<{
+      /** Prefills the seamail subject. */
+      initialTitle?: string;
+    }>
+  >;
   ForumPostMentionScreen: Optional<WithElevation>;
   ForumPostPinnedScreen: {
     forumID: string;
   };
   ConfigServerUrlScreen: undefined;
   NetworkHelpScreen: undefined;
+  AccountsHelpScreen: undefined;
   ForumPostHashtagScreen: {
     hashtag: string;
   };
@@ -219,7 +275,7 @@ export type CommonStackParamList = {
     },
     'moderate'
   >;
-  AccessibilitySettingsScreen: undefined;
+  AppearanceSettingsScreen: undefined;
   ImageSettingsScreen: undefined;
   ShareSettingsScreen: undefined;
   PersonalEventEditScreen: WithIntent<
@@ -309,14 +365,18 @@ export type CommonStackParamList = {
   EventAddPerformerScreen: {
     eventID: string;
   };
+  EventPerformersManageScreen: {
+    eventID: string;
+  };
   PerformerCreateScreen: {
     performerType: PerformerType;
-    eventID: string;
+    eventID?: string;
   };
   PerformerEditScreen: {
     performerData: PerformerData;
-    eventID: string;
+    eventID?: string;
   };
+  PerformerSelfScreen: undefined;
   EventSettingsScreen: undefined;
   ScheduleDayScreen: ScheduleDayParams & Optional<NoDrawerParams>;
   ScheduleDayPlannerScreen: {
@@ -335,6 +395,8 @@ export type CommonStackParamList = {
   ModeratorHelpScreen: undefined;
   BoardgameHelpScreen: undefined;
   PhotostreamHelpScreen: undefined;
+  QuartermasterHelpScreen: undefined;
+  CommunitySupportHelpScreen: undefined;
   KaraokeHelpScreen: undefined;
   MicroKaraokeHelpScreen: undefined;
   MapHelpScreen: undefined;
@@ -443,9 +505,18 @@ export enum CommonStackComponents {
   reportScreen = 'ReportScreen',
   reportHelpScreen = 'ReportHelpScreen',
   moderatorHomeScreen = 'ModeratorHomeScreen',
+  communitySupportHomeScreen = 'CommunitySupportHomeScreen',
+  communitySupportReportsScreen = 'CommunitySupportReportsScreen',
+  communitySupportReportScreen = 'CommunitySupportReportScreen',
+  communitySupportReportCreateScreen = 'CommunitySupportReportCreateScreen',
+  communitySupportReportStatusScreen = 'CommunitySupportReportStatusScreen',
+  communitySupportActionLogScreen = 'CommunitySupportActionLogScreen',
   moderatorReportsScreen = 'ModeratorReportsScreen',
   moderatorLogScreen = 'ModeratorLogScreen',
   shutternautReportScreen = 'ShutternautReportScreen',
+  shutternautCalendarScreen = 'ShutternautCalendarScreen',
+  shutternautHomeScreen = 'ShutternautHomeScreen',
+  shutternautManageScreen = 'ShutternautManageScreen',
   moderatorGuideScreen = 'ModeratorGuideScreen',
   moderateForumPostScreen = 'ModerateForumPostScreen',
   moderateForumThreadScreen = 'ModerateForumThreadScreen',
@@ -456,6 +527,10 @@ export enum CommonStackComponents {
   moderateUserScreen = 'ModerateUserScreen',
   moderatePhotostreamScreen = 'ModeratePhotostreamScreen',
   moderatePrivateEventScreen = 'ModeratePrivateEventScreen',
+  moderateQuartermasterScreen = 'ModerateQuartermasterScreen',
+  quartermasterItemScreen = 'QuartermasterItemScreen',
+  quartermasterCreateScreen = 'QuartermasterCreateScreen',
+  quartermasterEditScreen = 'QuartermasterEditScreen',
   moderateMicroKaraokeSongsScreen = 'ModerateMicroKaraokeSongsScreen',
   moderateMicroKaraokeSongScreen = 'ModerateMicroKaraokeSongScreen',
   easterEggScreen = 'EasterEggScreen',
@@ -464,6 +539,9 @@ export enum CommonStackComponents {
   eventScreen = 'EventScreen',
   photostreamEventScreen = 'PhotostreamEventScreen',
   photostreamUserScreen = 'PhotostreamUserScreen',
+  forumCategoryScreen = 'ForumCategoryScreen',
+  forumThreadSearchScreen = 'ForumThreadSearchScreen',
+  forumThreadCreateScreen = 'ForumThreadCreateScreen',
   forumThreadScreen = 'ForumThreadScreen',
   alertKeywords = 'AlertKeywordsScreen',
   muteKeywords = 'MuteKeywordsScreen',
@@ -476,6 +554,7 @@ export enum CommonStackComponents {
   forumPostPinnedScreen = 'ForumPostPinnedScreen',
   configServerUrl = 'ConfigServerUrlScreen',
   networkHelpScreen = 'NetworkHelpScreen',
+  accountsHelpScreen = 'AccountsHelpScreen',
   forumPostHashtagScreen = 'ForumPostHashtagScreen',
   seamailChatScreen = 'SeamailChatScreen',
   fezChatDetailsScreen = 'FezChatDetailsScreen',
@@ -489,7 +568,7 @@ export enum CommonStackComponents {
   lfgEditScreen = 'LfgEditScreen',
   lfgSettingsScreen = 'LfgSettingsScreen',
   forumThreadEditScreen = 'ForumThreadEditScreen',
-  accessibilitySettingsScreen = 'AccessibilitySettingsScreen',
+  appearanceSettingsScreen = 'AppearanceSettingsScreen',
   imageSettingsScreen = 'ImageSettingsScreen',
   shareSettingsScreen = 'ShareSettingsScreen',
   personalEventScreen = 'PersonalEventScreen',
@@ -546,6 +625,8 @@ export enum CommonStackComponents {
   eventAddPerformerScreen = 'EventAddPerformerScreen',
   performerCreateScreen = 'PerformerCreateScreen',
   performerEditScreen = 'PerformerEditScreen',
+  performerSelfScreen = 'PerformerSelfScreen',
+  eventPerformersManageScreen = 'EventPerformersManageScreen',
   eventSettingsScreen = 'EventSettingsScreen',
   scheduleDayScreen = 'ScheduleDayScreen',
   scheduleDayPlannerScreen = 'ScheduleDayPlannerScreen',
@@ -560,6 +641,8 @@ export enum CommonStackComponents {
   moderatorHelpScreen = 'ModeratorHelpScreen',
   boardgameHelpScreen = 'BoardgameHelpScreen',
   photostreamHelpScreen = 'PhotostreamHelpScreen',
+  quartermasterHelpScreen = 'QuartermasterHelpScreen',
+  communitySupportHelpScreen = 'CommunitySupportHelpScreen',
   karaokeHelpScreen = 'KaraokeHelpScreen',
   microKaraokeHelpScreen = 'MicroKaraokeHelpScreen',
   mapHelpScreen = 'MapHelpScreen',
@@ -659,6 +742,8 @@ export type HelpScreenComponents =
   | CommonStackComponents.shutternautHelpScreen
   | CommonStackComponents.boardgameHelpScreen
   | CommonStackComponents.photostreamHelpScreen
+  | CommonStackComponents.quartermasterHelpScreen
+  | CommonStackComponents.communitySupportHelpScreen
   | CommonStackComponents.karaokeHelpScreen
   | CommonStackComponents.microKaraokeHelpScreen
   | CommonStackComponents.userProfileHelpScreen

@@ -3,13 +3,11 @@ import React from 'react';
 import {EasterEggHeaderCard} from '#src/Components/Cards/MainScreen/EasterEggHeaderCard';
 import {HeaderCard} from '#src/Components/Cards/MainScreen/HeaderCard';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
+import {useEasterEgg} from '#src/Hooks/Account/useEasterEgg';
 
 export const TodayHeaderView = () => {
-  const {appConfig} = useConfig();
+  const {enableEasterEgg} = useEasterEgg();
   return (
-    <PaddedContentView padTop={true}>
-      {appConfig.enableEasterEgg ? <EasterEggHeaderCard /> : <HeaderCard />}
-    </PaddedContentView>
+    <PaddedContentView padTop={true}>{enableEasterEgg ? <EasterEggHeaderCard /> : <HeaderCard />}</PaddedContentView>
   );
 };

@@ -1,13 +1,12 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AvatarImageField} from '#src/Components/Forms/Fields/AvatarImageField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {
   InfoStringValidation,
   OptionalBioStringValidation,
@@ -32,17 +31,10 @@ const validationSchema = Yup.object().shape({
 });
 
 export const ShadowPerformerForm = ({initialValues, onSubmit, buttonText = 'Create'}: ShadowPerformerFormProps) => {
-  const {commonStyles} = useStyles();
-
-  const styles = StyleSheet.create({
-    buttonContainer: commonStyles.marginTopSmall,
-    fieldContainer: commonStyles.paddingBottom,
-  });
-
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, isSubmitting, isValid, dirty}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
           <AvatarImageField<PerformerUploadData>
             name={'photo'}
@@ -76,12 +68,11 @@ export const ShadowPerformerForm = ({initialValues, onSubmit, buttonText = 'Crea
           <PrimaryActionButton
             disabled={isSubmitting || !isValid || !dirty}
             isLoading={isSubmitting}
-            viewStyle={styles.buttonContainer}
             onPress={handleSubmit}
             buttonText={buttonText}
             testID={'performerSubmit-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

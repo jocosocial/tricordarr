@@ -9,7 +9,7 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 
 interface SuggestedTextFieldProps extends TextFieldProps {
   suggestions?: string[];
@@ -31,7 +31,6 @@ export const SuggestedTextField = ({
   secureTextEntry,
   label,
   left,
-  viewStyle,
   inputMode,
   autoCapitalize,
   autoCorrect,
@@ -39,6 +38,7 @@ export const SuggestedTextField = ({
   maxLength,
   suggestions = [],
   disabled,
+  showErrorWithoutTouch = true,
 }: SuggestedTextFieldProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const {isSubmitting} = useFormikContext();
@@ -46,9 +46,13 @@ export const SuggestedTextField = ({
   const {theme} = useAppTheme();
   const {commonStyles} = useStyles();
 
+  // Same rule as TextField. The suggestion menu and typing never mark this field touched, so
+  // requiring `touched` hid errors that other fields show.
+  const shouldShowError = showErrorWithoutTouch ? !!meta.error : !!meta.error && meta.touched;
+
   const styles = StyleSheet.create({
     outline: {
-      borderColor: meta.error ? theme.colors.error : theme.colors.onBackground,
+      borderColor: shouldShowError ? theme.colors.error : theme.colors.onBackground,
     },
     headerContainer: {
       ...commonStyles.paddingVerticalSmall,
@@ -89,7 +93,7 @@ export const SuggestedTextField = ({
       onScroll={() => Keyboard.dismiss()}
       header={headerComponent}
       anchor={
-        <View style={viewStyle}>
+        <View>
           <TextInput
             testID={testID}
             mode={mode}
@@ -97,7 +101,7 @@ export const SuggestedTextField = ({
             numberOfLines={numberOfLines}
             secureTextEntry={secureTextEntry}
             label={label}
-            error={!!meta.error}
+            error={shouldShowError}
             left={left}
             right={suggestionsIcon}
             inputMode={inputMode}
@@ -110,9 +114,7 @@ export const SuggestedTextField = ({
             disabled={disabled || isSubmitting}
             outlineStyle={styles.outline}
           />
-          <HelperText type={'error'} visible={!!meta.error && meta.touched}>
-            {meta.error}
-          </HelperText>
+          {shouldShowError && <HelperText type={'error'}>{meta.error}</HelperText>}
         </View>
       }>
       {suggestions.map((suggestion, index) => {

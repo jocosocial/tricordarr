@@ -1,13 +1,12 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AvatarImageField} from '#src/Components/Forms/Fields/AvatarImageField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {IntegerValidation} from '#src/Libraries/ValidationSchema';
 import {AdminDailyThemeFormValues} from '#src/Types/FormValues';
 
@@ -24,13 +23,6 @@ const validationSchema = Yup.object().shape({
 });
 
 export const AdminDailyThemeForm = ({initialValues, onSubmit, buttonText}: AdminDailyThemeFormProps) => {
-  const {commonStyles} = useStyles();
-  const styles = StyleSheet.create({
-    image: {
-      ...commonStyles.paddingBottomSmall,
-    },
-  });
-
   return (
     <Formik
       initialValues={initialValues}
@@ -38,11 +30,9 @@ export const AdminDailyThemeForm = ({initialValues, onSubmit, buttonText}: Admin
       validationSchema={validationSchema}
       enableReinitialize={true}>
       {({handleSubmit, isSubmitting, isValid, values}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
-          <View style={styles.image}>
-            <AvatarImageField name={'image'} testIDPrefix={'dailyTheme'} imageData={values.image} />
-          </View>
+          <AvatarImageField name={'image'} testIDPrefix={'dailyTheme'} imageData={values.image} />
           <TextField name={'title'} testID={'themeTitle-field'} label={'Title'} />
           <TextField name={'info'} testID={'themeInfo-field'} label={'Info'} multiline={true} numberOfLines={4} />
           <TextField
@@ -59,7 +49,7 @@ export const AdminDailyThemeForm = ({initialValues, onSubmit, buttonText}: Admin
             disabled={!isValid || isSubmitting}
             isLoading={isSubmitting}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

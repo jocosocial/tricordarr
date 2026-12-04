@@ -5,9 +5,11 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {FilterMenuAnchor} from '#src/Components/Menus/FilterMenuAnchor';
 import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
 import {useLfgFilter} from '#src/Context/Contexts/LfgFilterContext';
+import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
-import {useMenu} from '#src/Hooks/useMenu';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {getBadgeDisplayValue} from '#src/Libraries/StringUtils';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {LfgListSource} from '#src/Types';
@@ -17,10 +19,13 @@ interface LfgFilterMenuProps {
 }
 
 /**
- * Filter menu for the unified LFG list. The Find/Joined/Owned source is a single-select group at
- * the top; everything below it refines whichever source is selected (AND, not OR). Favorites and
- * Unread require a FezParticipant pivot, which only exists once you've joined, so both are
- * disabled on Find.
+ * Filter menu for the unified LFG list. The list shows all LFGs by default; Joined and Owned at the
+ * top are toggles that narrow it to one source, and selecting the active one returns to all.
+ * Everything below refines whichever source is selected (AND, not OR). Favorites and Unread only
+ * ever match joined LFGs, so selecting either lists joined LFGs only.
+ *
+ * In pre-registration mode users can only list the LFGs they own (LfgFilterProvider holds them
+ * on Owned), and can't favorite or read chats, so Joined and the member filters are disabled.
  */
 export const LfgFilterMenu = ({showTypes = true}: LfgFilterMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
@@ -31,6 +36,8 @@ export const LfgFilterMenu = ({showTypes = true}: LfgFilterMenuProps) => {
     setLfgTypeFilter,
     lfgHidePastFilter,
     setLfgHidePastFilter,
+    lfgCancelledFilter,
+    setLfgCancelledFilter,
     lfgOnlyNew,
     setLfgOnlyNew,
     lfgFavoriteFilter,
@@ -39,15 +46,15 @@ export const LfgFilterMenu = ({showTypes = true}: LfgFilterMenuProps) => {
     anyLfgFilterActive,
   } = useLfgFilter();
   const {data: userNotificationData} = useUserNotificationDataQuery({enabled: false});
+  const {preRegistrationMode} = usePreRegistration();
 
-  const supportsMemberFilters = lfgSourceFilter !== 'open';
+  const supportsMemberFilters = !preRegistrationMode;
   const joinedBadge = getBadgeDisplayValue(userNotificationData?.newFezMessageCount);
   const joinedLabel = joinedBadge ? `Joined (${joinedBadge})` : 'Joined';
 
-  const handleSourceSelection = (newSource: LfgListSource) => {
-    if (newSource !== lfgSourceFilter) {
-      setLfgSourceFilter(newSource);
-    }
+  /** Selecting a source narrows to it; selecting the active one again returns to all LFGs. */
+  const handleSourceSelection = (newSource: Exclude<LfgListSource, 'all'>) => {
+    setLfgSourceFilter(newSource === lfgSourceFilter ? 'all' : newSource);
     closeMenu();
   };
 
@@ -66,6 +73,11 @@ export const LfgFilterMenu = ({showTypes = true}: LfgFilterMenuProps) => {
     closeMenu();
   };
 
+  const handleCancelledOnly = () => {
+    setLfgCancelledFilter(!lfgCancelledFilter);
+    closeMenu();
+  };
+
   const handleFilterSelection = (newValue: FezType) => {
     if (newValue === lfgTypeFilter) {
       setLfgTypeFilter(undefined);
@@ -80,16 +92,11 @@ export const LfgFilterMenu = ({showTypes = true}: LfgFilterMenuProps) => {
   return (
     <AppMenu visible={visible} onDismiss={closeMenu} anchor={menuAnchor}>
       <SelectableMenuItem
-        leadingIcon={AppIcons.lfgFind}
-        title={'Find'}
-        selected={lfgSourceFilter === 'open'}
-        onPress={() => handleSourceSelection('open')}
-      />
-      <SelectableMenuItem
         leadingIcon={AppIcons.lfgJoined}
         title={joinedLabel}
         selected={lfgSourceFilter === 'joined'}
         onPress={() => handleSourceSelection('joined')}
+        disabled={preRegistrationMode}
       />
       <SelectableMenuItem
         leadingIcon={AppIcons.lfgOwned}
@@ -110,16 +117,17 @@ export const LfgFilterMenu = ({showTypes = true}: LfgFilterMenuProps) => {
         selected={lfgOnlyNew}
         disabled={!supportsMemberFilters}
       />
+      <SelectableMenuItem title={'Cancelled'} onPress={handleCancelledOnly} selected={lfgCancelledFilter} />
       <SelectableMenuItem title={'Hide Past'} onPress={handleHidePast} selected={lfgHidePastFilter} />
       {showTypes && (
         <>
           <Divider bold={true} />
-          {FezType.lfgTypes.map(fezType => {
+          {FezTypeHelpers.lfgTypes.map(fezType => {
             return (
               <SelectableMenuItem
                 key={fezType}
                 selected={lfgTypeFilter === fezType}
-                title={FezType.getLabel(fezType)}
+                title={FezTypeHelpers.getLabel(fezType)}
                 onPress={() => handleFilterSelection(fezType)}
               />
             );

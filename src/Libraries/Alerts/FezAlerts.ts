@@ -1,12 +1,13 @@
 import {Alert} from 'react-native';
 
 import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 
 /**
  * Confirms cancelling an LFG or event without deleting it, notifying participants.
  */
 export const alertCancel = (fezType: FezType, onConfirm: () => void, onCancel?: () => void): void => {
-  const noun = FezType.isLFGType(fezType) ? 'LFG' : 'event';
+  const noun = FezTypeHelpers.isLFGType(fezType) ? 'LFG' : 'event';
   Alert.alert(
     'Cancel',
     `Cancelling the ${noun} will mark it as not happening and notify all participants. The ${noun} won't be deleted; participants can still create and read posts.\n\nIf you haven't, you may want to make a post letting participants know why the event was cancelled.`,
@@ -31,7 +32,7 @@ export const alertDelete = (onConfirm: () => void, onCancel?: () => void): void 
  * Confirms leaving an LFG or event, including waitlist consequences for LFGs.
  */
 export const alertLeave = (title: string, fezType: FezType, onConfirm: () => void, onCancel?: () => void): void => {
-  const waitlistWarning = FezType.isLFGType(fezType)
+  const waitlistWarning = FezTypeHelpers.isLFGType(fezType)
     ? " If this group has limited capacity you may not be able to re-join. If you were on the wait list you'll lose your place in the queue."
     : '';
   Alert.alert('Leave', `Leave ${title}?${waitlistWarning}`, [

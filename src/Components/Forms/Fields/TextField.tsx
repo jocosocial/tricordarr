@@ -8,7 +8,6 @@ import {
   TextInputSelectionChangeEvent,
   TextStyle,
   View,
-  ViewStyle,
 } from 'react-native';
 import {HelperText, TextInput} from 'react-native-paper';
 
@@ -26,7 +25,6 @@ export interface TextFieldProps {
   left?: ReactNode;
   right?: ReactNode;
   secureTextEntry?: boolean;
-  viewStyle?: StyleProp<ViewStyle>;
   inputMode?: RNInputModeOptions;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   autoCorrect?: boolean;
@@ -122,7 +120,6 @@ export const TextField = ({
   label,
   left,
   right,
-  viewStyle,
   inputMode,
   autoCapitalize,
   autoCorrect,
@@ -173,7 +170,7 @@ export const TextField = ({
   });
 
   const handleValueChange = (value: string) => {
-    helpers.setValue(value);
+    void helpers.setValue(value);
   };
 
   const handleBlurEvent = (event: FocusEvent) => {
@@ -191,11 +188,11 @@ export const TextField = ({
       const trimmedValue = field.value.trim();
       if (trimmedValue !== field.value) {
         // Set the trimmed value first
-        helpers.setValue(trimmedValue, false);
+        void helpers.setValue(trimmedValue, false);
         // Use requestAnimationFrame to ensure state update propagates before validation
         requestAnimationFrame(() => {
           // Mark as touched and trigger validation on the trimmed value
-          helpers.setTouched(true, true);
+          void helpers.setTouched(true, true);
         });
         // Call user's onBlur callback
         if (onBlur) {
@@ -208,11 +205,11 @@ export const TextField = ({
     if (onBlur) {
       onBlur(event);
     }
-    helpers.setTouched(true, true);
+    void helpers.setTouched(true, true);
   };
 
   return (
-    <View style={viewStyle}>
+    <View>
       <TextInput
         testID={testID}
         keyboardType={keyboardType}
@@ -246,9 +243,7 @@ export const TextField = ({
           {infoText}
         </HelperText>
       )}
-      <HelperText type={'error'} visible={shouldShowError}>
-        {shouldShowError ? meta.error : undefined}
-      </HelperText>
+      {shouldShowError && <HelperText type={'error'}>{meta.error}</HelperText>}
     </View>
   );
 };

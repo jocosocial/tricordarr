@@ -8,6 +8,7 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {ContentPostForm} from '#src/Components/Forms/ContentPostForm';
 import {SeamailCreateForm} from '#src/Components/Forms/SeamailCreateForm';
+import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {PostAsUserWarningView} from '#src/Components/Views/Warnings/PostAsUserWarningView';
@@ -20,7 +21,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
-import {useScrollToTopIntent} from '#src/Hooks/useScrollToTopIntent';
+import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {createLogger} from '#src/Libraries/Logger';
 import {ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -64,9 +65,10 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
     initialUsers: route.params?.initialUserHeaders || [],
     maxCapacity: 0,
     minCapacity: 0,
-    title: '',
+    title: route.params?.initialTitle ?? '',
     createdByTwitarrTeam: asPrivilegedUser === PrivilegedUserAccounts.TwitarrTeam,
     createdByModerator: asPrivilegedUser === PrivilegedUserAccounts.moderator,
+    createdByCommunitySupport: asPrivilegedUser === PrivilegedUserAccounts.CommunitySupport,
   };
 
   /**
@@ -89,6 +91,7 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
           // Whatever we picked in the SeamailCreate is what should be set in the Post.
           postAsModerator: values.createdByModerator,
           postAsTwitarrTeam: values.createdByTwitarrTeam,
+          postAsCommunitySupport: values.createdByCommunitySupport,
         },
       };
       try {
@@ -97,7 +100,9 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
           ? 'TwitarrTeam'
           : values.createdByModerator
             ? 'moderator'
-            : undefined;
+            : values.createdByCommunitySupport
+              ? 'CommunitySupport'
+              : undefined;
         // The create response already carries the opening post in members.posts, so priming
         // the detail cache here is enough -- no appendPost, which would double the counts.
         createFez(response.data, forUser);
@@ -124,7 +129,7 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
 
   // Handler to trigger the chain of events needed to complete this screen.
   const onSubmit = useCallback(() => {
-    seamailCreateFormRef.current?.submitForm();
+    seamailCreateFormRef.current?.submitForm().catch(error => logger.error('Failed to submit seamail', error));
   }, []);
 
   const getNavButtons = useCallback(() => {
@@ -147,22 +152,27 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
     });
   }, [getNavButtons, navigation]);
 
+  // AppView leaves the snackbar to this screen: drawn at the bottom of the content area, it sits
+  // just above the composer and rides up with it when the keyboard opens instead of covering it.
   return (
-    <AppView>
+    <AppView disableSnackbar={true}>
       <PostAsUserWarningView />
       <KeyboardAvoidingView
         style={commonStyles.flex}
         behavior={'padding'}
         keyboardVerticalOffset={keyboardVerticalOffset}>
-        <ScrollingContentView>
-          <SeamailCreateForm
-            formRef={seamailCreateFormRef}
-            onSubmit={onFezSubmit}
-            initialValues={initialFormValues}
-            onValidationChange={setSeamailFormValid}
-            showPostAsOptions={false}
-          />
-        </ScrollingContentView>
+        <View style={commonStyles.flex}>
+          <ScrollingContentView isStack={true}>
+            <SeamailCreateForm
+              formRef={seamailCreateFormRef}
+              onSubmit={onFezSubmit}
+              initialValues={initialFormValues}
+              onValidationChange={setSeamailFormValid}
+              showPostAsOptions={false}
+            />
+          </ScrollingContentView>
+          <AppSnackbar ignoreBottomInset={true} />
+        </View>
         <ContentPostForm
           formRef={seamailPostFormRef}
           overrideSubmitting={fezMutation.isPending}

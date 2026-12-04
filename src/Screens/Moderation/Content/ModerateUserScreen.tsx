@@ -5,7 +5,7 @@ import {ModeratorReportFAB} from '#src/Components/Buttons/FloatingActionButtons/
 import {useModerationHeaderButtons} from '#src/Components/Buttons/HeaderButtons/ModerationHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
-import {UserListItem} from '#src/Components/Lists/Items/UserListItem';
+import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
@@ -16,8 +16,9 @@ import {ModerationUserAlternateAccountsSectionView} from '#src/Components/Views/
 import {ModerationReportsSection} from '#src/Components/Views/Moderation/ModerationReportsSection';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {AppIcons} from '#src/Enums/Icons';
+import {UserModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
-import {useRefresh} from '#src/Hooks/useRefresh';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
   CommonStackComponents,
@@ -26,7 +27,6 @@ import {
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
-import {UserModerationData} from '#src/Structs/ControllerStructs';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateUserScreen>;
 
@@ -35,7 +35,7 @@ const ModerateUserScreenInner = ({route}: Props) => {
   const navigation = useCommonStack();
   const {data, refetch, isLoading} = useUserModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(UserModerationData.getCacheKeys(id));
+  const actions = useModerationContentActions(UserModerationDataHelpers.getCacheKeys(id));
   const getNavButtons = useModerationHeaderButtons({
     contentType: ShareContentType.user,
     contentID: id,
@@ -72,7 +72,7 @@ const ModerateUserScreenInner = ({route}: Props) => {
           onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: data.header.userID})}
         />
         <ModerationUserAccessSectionView
-          userID={id}
+          user={data.header}
           accessLevel={data.accessLevel}
           tempQuarantineEndTime={data.tempQuarantineEndTime}
           testIDPrefix={'userModerate'}

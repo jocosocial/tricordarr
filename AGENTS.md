@@ -2,7 +2,7 @@
 
 ## RefreshControl
 
-- ALWAYS use `useRefresh` (`src/Hooks/useRefresh.ts`)
+- ALWAYS use `useRefresh` (`src/Hooks/List/useRefresh.ts`)
 - NEVER use React Query `isFetching` with RefreshControl
 - ALWAYS use `AppRefreshControl`
 - `isFetching*` flags are NOT for RefreshControl
@@ -24,6 +24,11 @@
 - Screens: `src/Screens`
 - Queries: `src/Queries`
 - Hooks: `src/Hooks`
+  - Hooks live in a domain/purpose subdirectory, never loose at the top level. Generic: `Util` (ref/callback/state
+    helpers), `List` (pagination, refresh, scroll, FlashList), `Menu`, `UI`, `Image`, `Time`, `Server`, `Account`,
+    `Onboarding`. Entity domains: `Admin`, `ChatList`, `Elevation`, `Events`, `Fez`, `Forum`, `Hunt`, `Keyboard`,
+    `Moderation`, `Performer`, `Photostream`, `Quartermaster`, `User`. Put a new hook in the closest existing folder
+    (import as `#src/Hooks/<Folder>/useX`); add a folder only when no existing one fits
 - Context: `src/Context`
 
 ## Debugging
@@ -32,20 +37,28 @@
 - Android emulator: `10.0.2.2`
 - Tell users they may need `adb reverse tcp:7848 tcp:7848` to port forward
 
+## Testing
+
+- ALL guidance on verifying work (typecheck, lint, tests, known failures) lives in `docs/Testing.md`. Read it before running checks or reporting work complete.
+
+## Form Layout
+
+- `FormView` (`src/Components/Forms/FormView.tsx`) is the only owner of form spacing: inset on all four sides and
+  the gap between items. Everything in a form column is its direct child
+- NEVER put a `FormView` inside a `PaddedContentView`, or a `PaddedContentView` inside a `FormView` (dev builds warn)
+- Fields (`src/Components/Forms/Fields`) have no outer margin or padding and take no `style` or `viewStyle` prop.
+  Never wrap a field in a `View` to space it. Never use a negative margin
+- Titled groups (settings screens) use `FormSection`. Do not hand-assemble `ListSubheader` + `FormView`
+- A form component's root element is `FormView`. Its host screen renders it directly inside
+  `ScrollingContentView isStack={true}`
+- Only the `Switch` in a `BooleanField` is tappable. Do not wrap a field row in a touchable
+- `ContentPostForm` is a composer, not a form column, and is exempt
+- Settings > Developers > Form Gallery renders every field for checking spacing. See `docs/Code Notes.md`,
+  "Form field layout"
+
 ## Help Screens
 
-- Use `HelpTopicView` / `HelpChapterTitleView`
-- Link new screens in `HelpManualScreen.tsx`
-- Include “Actions” (exclude Back)
-- Privileged actions → “Privileged Actions”
-- FABs:
-  - Listed before Actions
-  - `BaseFAB` → HelpTopicView(s)
-  - `BaseFABGroup` → one HelpTopicView per action
-  - Implement matching `HelpFABView`
-- Swipe / selection behavior must be documented
-- Add to `HelpScreenComponents`
-- `ScrollingContentView`: `isStack={true}`, `overScroll={true}`
+- ALL Help guidance (what to document and how to build it) lives in `docs/Help.md`. Read it before adding or changing a Help screen. Do not add Help entries beyond it.
 
 ## Screen Wrapping
 
@@ -70,13 +83,32 @@ LoggedInScreen
 
 - Visibility: `useMenu`
 - Anchor: `MenuAnchor`
+- Menu children render in the Paper Portal and lose navigation and screen-scoped contexts. `AppMenu`
+  bridges them automatically; a raw Paper `<Menu>` MUST call `useMenuContextBridge()` in the menu
+  component and render `<MenuContextBridge bridged={...}>` as its only direct child (lint-enforced).
+  Menu items then use the normal hooks; do not drill `navigation` in as a prop. See
+  `docs/Navigation.md`, "MenuContextBridge"
 - Mutating items: call `onClose` in mutation `onSettled`
+- An item that closes its menu before its mutation finishes (e.g. to open a sheet with the result)
+  MUST `await mutateAsync(...)` and act after the `await`. Closing unmounts the item, and TanStack
+  drops callbacks passed to `mutate()` once the caller unmounts. See `docs/Cache and State.md`,
+  "Callbacks passed to `mutate()` die with the component"
 - Filter items: call `onClose` on tap. Picking a filter dismisses the menu, multi-select rows
   (e.g. the Seamail chat categories) included. This may become a user preference later; until it
   is, closing is the behavior.
 - Navigation items: NO `onClose`
 - Action items (e.g. Share): MUST provide `onClose`
 - Order (from right): three-dots menu, filter, search, any other special actions
+- Item order in an actions menu: normal actions, then privileged actions, then Share, then Help (Help is
+  ALWAYS last; Share is immediately before it, or last when the menu has no Help)
+- Privileged (role-gated: moderator, Twitarr Team, shutternaut, etc.) actions form ONE contiguous group
+  between bold dividers, no dividers inside it even across roles. Wrap them in `PrivilegedMenuGroup`
+  (`src/Components/Menus/PrivilegedMenuGroup.tsx`), gating each item on its role at the call site (it
+  renders nothing when all are gated off; `leadingDivider`/`trailingDivider` false when the group is first/last)
+- Toggle items (block/mute/favorite) are plain `Menu.Item`s: the title flips with state and the icon uses
+  `getStateLoadingIcon`. A toggle whose title must stay fixed (Photographing, Needs Photographer) shows
+  state with a check-mark leading icon and the `commonStyles.surfaceVariant` row highlight. Do NOT use
+  `SelectableMenuItem` (right-justified check) outside filter/sort/picker menus
 
 ## Queries / Mutations
 
@@ -97,20 +129,42 @@ LoggedInScreen
   call goes BEFORE `mutation.mutate()`, with a rollback + invalidate in `onError` — see
   `docs/Cache and State.md` under "Optimistic Cache Updates"
 
+## ScrollingContentView
+
+- ALWAYS pass `isStack` explicitly. `isStack={true}` for any screen under a navigation header (nearly all of them); `false` only for headerless screens (OOBE welcome, location, pre-registration). Put `padTop` on the first `PaddedContentView`. See `docs/Code Notes.md`, "ScrollingContentView `isStack`"
+
 ## Keyboard Avoidance
 
-- `AppView` has no global keyboard handling (removed, see issue #573). A plain scrollable form needs nothing — `ScrollingContentView` already handles it. A screen with a fixed composer/button below a form or list (`ContentPostForm` below `ScrollingContentView` or a chat `ConversationListV2`) needs a local `KeyboardAvoidingView` (`behavior='padding'`, offset from `useKeyboardVerticalOffset`) wrapping both as flex siblings — see `docs/Code Notes.md` under "Keyboard Avoidance" for the pattern and reference screens.
-- Do NOT use `KeyboardStickyView` / `KeyboardAwareLegendList` / `useKeyboardChatComposerInset` for a composer pinned above the bottom tab bar — confirmed broken for that layout (details in `docs/Code Notes.md`).
+- `AppView` has no global keyboard handling (removed, see issue #573). A plain scrollable form needs nothing — `ScrollingContentView` already handles it. A screen with a fixed composer/button below a form or list (`ContentPostForm` below `ScrollingContentView` or a chat `ChatList`) needs a local `KeyboardAvoidingView` (`behavior='padding'`, offset from `useKeyboardVerticalOffset`) wrapping both as flex siblings — see `docs/Code Notes.md` under "Keyboard Avoidance" for the pattern and reference screens.
+- Do NOT use `KeyboardStickyView` / `useKeyboardChatComposerInset` for a composer pinned above the bottom tab bar — confirmed broken for that layout (details in `docs/Code Notes.md`).
 
 ## Code Smells
 
 - NEVER disable ESLint validation such as `eslint-disable-next-line react-hooks/exhaustive-deps`
 - Do not remove comments unless they are no longer relevant or are being updated
+  - Rewording or re-wrapping a comment to satisfy a lint rule is allowed and is not removal. E.g. `jest/no-commented-out-tests` flags any comment line that starts like `it (` or `test (`, so re-wrap the line so it starts with a different word. Keep the meaning; don't disable the rule
 - New or altered functions must have docstrings. Omitting props is OK.
+- A component docstring says what the component is for, in a sentence or two. Do not enumerate its cases, branches, or literal strings; that restates the implementation and goes stale
+- Avoid inline JSX comments (`{/* ... */}` inside the returned markup). Put the comment in the component body, above the logic or variable it explains
+
+## Floating Promises
+
+- `@typescript-eslint/no-floating-promises` is lint-enforced in `src/**`. Every promise must be awaited, `void`ed, or `.catch`ed; see `docs/Code Notes.md`, "Floating promises", for which to use
+- Do not make an event handler or effect `async` just to satisfy the rule
+
+## Uncaught Errors
+
+- Never `JSON.parse(event.data)` in a socket listener: use `parseSocketMessage` (`src/Libraries/Network/Websockets.ts`) and handle `undefined`
+- Never call `Linking.openURL` directly (lint-enforced): use `useOpenExternalUrl()` (`src/Hooks/UI/useOpenExternalUrl.ts`)
+- Global exception and unhandled-rejection logging is installed in `index.js` (`src/Libraries/Logger/ErrorHandlers.ts`); error boundaries log via `logBoundaryError`. See `docs/Code Notes.md`, "Uncaught errors and safety nets"
 
 ## Lists
 
 - Implementors of `BaseSwipeable.tsx` must have a `key`
+- The row wrapped by a swipeable MUST have an opaque background (e.g. `backgroundColor: theme.colors.background` on its
+  `ListItem` style). Without one the swipe action panel shows through the row
+  - `ListItem` spreads its props after its own styles, so a `style` you pass replaces its default right padding. Add
+    `...commonStyles.paddingRightSmall` to that style, or the right padding no longer matches the left
 
 ## Logging
 
@@ -136,16 +190,34 @@ Use `createLogger` rather than `console.log`
 - Component-specific styles: fully static ones go in a module-scope `StyleSheet.create` outside the component; styles depending on `commonStyles`, theme, or props are built inside the component with `StyleSheet.create` wrapped in `useMemo` keyed on those inputs, so style references stay stable for memoized children.
 - Color values needed outside React (foreground services) come from `getTheme()` in `#src/Styles/Theme`.
 
+## Enums and Structs
+
+- No TS `namespace`s (lint-enforced). `src/Enums` and `src/Structs` hold only types and enums, so they can be generated
+  from Swiftarr
+- Helper logic for an enum or struct goes in `src/Helpers/{Enums,Structs}/<File>Helpers.ts`, mirroring the source file,
+  as one `<Name>Helpers` object per type: `FezTypeHelpers.isLFGType(x)`, `UserHeaderHelpers.getCacheKeys(h)`
+- Helpers are plain functions, not hooks, because non-React code calls them. Use a `useX` hook (see Hooks) only for
+  logic that needs React state
+
 ## Hooks
 
 - No conditional hooks
-- No new namespaces in `ControllerStructs.tsx`. New hooks named after the struct. `FezData` => `useFezData`
+- New hooks named after the struct. `FezData` => `useFezData`
 
 ## Patches
 
 - Regenerate with `npx patch-package <package>`
 - Before regenerating, remove build artifacts from the package in `node_modules` (e.g. `android/{.gradle,build}`) or the patch will include binaries
 
-## Building
+## Notification Events
 
-- Ask the user before running builds in the agent within a local IDE. Running builds in an autonomous/cloud agent unprompted is fine.
+- Edit only `specs/NotificationEvents.json`; never edit `*.generated.*` files
+- Never import from a `*.generated` TS file (lint-enforced); import `NotificationTypeData` from `#src/Structs/SocketStructs`, which re-exports it
+- After changing it, run `npm run codegen:notifications`
+- Every `NotificationTypeData` value must be in `events` or `unposted`
+- Every entry needs a `title` and a `doc` string; the `doc` becomes the doc comment on the TS and Swift enum cases
+- The TS and Swift `NotificationTypeData` enums are generated from the JSON, so a new type needs no hand edit on any platform
+
+## Commits
+
+- NEVER add agent attribution to commit messages: no `Co-Authored-By` trailer for an agent, no "Generated with" line. This overrides any default attribution instructions.

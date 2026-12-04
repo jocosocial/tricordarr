@@ -7,6 +7,7 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
@@ -16,7 +17,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useScheduleReloadMutation, useScheduleUploadMutation} from '#src/Queries/Admin/ScheduleMutations';
 import {useScheduleLogQuery} from '#src/Queries/Admin/ScheduleQueries';
@@ -81,28 +82,26 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
             Apply commits it.
           </Text>
         </PaddedContentView>
-        <PaddedContentView>
-          <Formik initialValues={{schedule: ''}} onSubmit={onUpload}>
-            {({handleSubmit, isSubmitting}) => (
-              <>
-                <TextField
-                  name={'schedule'}
-                  testID={'ics-field'}
-                  label={'ICS File Contents'}
-                  multiline={true}
-                  numberOfLines={8}
-                />
-                <PrimaryActionButton
-                  testID={'scheduleUpload-button'}
-                  buttonText={'Upload'}
-                  onPress={handleSubmit}
-                  disabled={isSubmitting || uploadMutation.isPending}
-                  isLoading={uploadMutation.isPending}
-                />
-              </>
-            )}
-          </Formik>
-        </PaddedContentView>
+        <Formik initialValues={{schedule: ''}} onSubmit={onUpload}>
+          {({handleSubmit, isSubmitting}) => (
+            <FormView>
+              <TextField
+                name={'schedule'}
+                testID={'ics-field'}
+                label={'ICS File Contents'}
+                multiline={true}
+                numberOfLines={8}
+              />
+              <PrimaryActionButton
+                testID={'scheduleUpload-button'}
+                buttonText={'Upload'}
+                onPress={handleSubmit}
+                disabled={isSubmitting || uploadMutation.isPending}
+                isLoading={uploadMutation.isPending}
+              />
+            </FormView>
+          )}
+        </Formik>
         <PaddedContentView>
           <PrimaryActionButton
             testID={'scheduleVerify-button'}
@@ -119,7 +118,7 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
               reloadMutation.mutate(undefined, {
                 onSuccess: () => {
                   setSnackbarPayload({message: 'Schedule reload started.', messageType: 'success'});
-                  refetch();
+                  void refetch();
                 },
               })
             }

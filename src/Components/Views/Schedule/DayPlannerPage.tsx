@@ -1,16 +1,23 @@
-import React, {useCallback, useEffect, useMemo, useRef} from 'react';
-import {NativeScrollEvent, NativeSyntheticEvent, ScrollView, View} from 'react-native';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {GestureResponderEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance, View} from 'react-native';
 import {ActivityIndicator} from 'react-native-paper';
 
+import {
+  DayPlannerCardActionsMenu,
+  DayPlannerMenuTarget,
+} from '#src/Components/Menus/Schedule/DayPlannerCardActionsMenu';
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
+import {DayPlannerItem, DayPlannerVariant} from '#src/Types/DayPlanner';
 
 export interface DayPlannerPageControls {
   scrollToNow: () => void;
@@ -24,6 +31,13 @@ export interface DayPlannerScrollController {
 
 interface DayPlannerPageProps {
   cruiseDay: number;
+  /**
+   * Which planner this page shows. The Shutternaut Calendar only loads events that have a photographer, so its
+   * LFG and private event queries stay disabled.
+   */
+  variant: DayPlannerVariant;
+  /** Fixed-width lanes that scroll sideways (see DayPlannerTimelineView's `expanded`). */
+  expanded: boolean;
   isActive: boolean;
   /**
    * Whether this day is allowed to fetch yet. False keeps every query disabled (page shows the
@@ -44,7 +58,7 @@ interface DayPlannerPageProps {
   onLoaded: (cruiseDay: number) => void;
   onActiveControlsChange: (controls: DayPlannerPageControls | null) => void;
   /** Registered regardless of active state, so the parent can sync this page's scroll position from outside. */
-  onRegisterScrollController: (controller: DayPlannerScrollController | null) => void;
+  onRegisterScrollController: (cruiseDay: number, controller: DayPlannerScrollController | null) => void;
   /**
    * Called when a user scroll gesture on the active page comes to rest, so the parent can record
    * the shared offset. Deliberately not a per-frame onScroll: mirroring every frame onto every
@@ -59,6 +73,11 @@ interface DayPlannerPageProps {
    * any page has ever been scrolled, in which case we fall back to scrollToFirstItem.
    */
   getSharedOffset: () => number | null;
+  /**
+   * Fires when this page's card actions menu opens or closes, so the parent can lock the pager:
+   * the menu's overlay does not stop a horizontal swipe from reaching the PagerView underneath.
+   */
+  onMenuVisibleChange: (visible: boolean) => void;
 }
 
 /**
@@ -69,6 +88,8 @@ interface DayPlannerPageProps {
  */
 const DayPlannerPageComponent = ({
   cruiseDay,
+  variant,
+  expanded,
   isActive,
   enabled,
   renderTimeline,
@@ -77,15 +98,43 @@ const DayPlannerPageComponent = ({
   onRegisterScrollController,
   onScrollSettled,
   getSharedOffset,
+  onMenuVisibleChange,
 }: DayPlannerPageProps) => {
   const {startDate} = useCruise();
   const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
   const {commonStyles} = useStyles();
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const hasPositioned = useRef(false);
   const {preRegistrationMode} = usePreRegistration();
-  const {buildDayPlannerItems, getDayBoundaries, getScrollOffsetForFirstItem, getScrollOffsetForTimeOfDay} =
-    useDayPlanner();
+  // Pre-registration users can't list what they've joined, only what they own.
+  const fezEndpoint = preRegistrationMode ? 'owner' : 'joined';
+  const isShutternaut = variant === 'shutternaut';
+  const {
+    buildDayPlannerItems,
+    buildShutternautCalendarItems,
+    getDayBoundaries,
+    getScrollOffsetForFirstItem,
+    getScrollOffsetForTimeOfDay,
+  } = useDayPlanner();
+  const {visible: menuVisible, openMenu, closeMenu} = useMenu();
+  const [menuTarget, setMenuTarget] = useState<DayPlannerMenuTarget | null>(null);
+
+  /**
+   * One menu per page, anchored at the finger rather than on the card. pageX/pageY are window
+   * coordinates, which is what Paper's coordinate anchor expects.
+   */
+  const handleItemLongPress = useCallback(
+    (item: DayPlannerItem, event: GestureResponderEvent) => {
+      setMenuTarget({item, x: event.nativeEvent.pageX, y: event.nativeEvent.pageY});
+      openMenu();
+    },
+    [openMenu],
+  );
+
+  useEffect(() => {
+    onMenuVisibleChange(menuVisible);
+  }, [menuVisible, onMenuVisibleChange]);
 
   const {
     data: eventData,
@@ -93,7 +142,8 @@ const DayPlannerPageComponent = ({
     refetch: refetchEvents,
   } = useEventsQuery({
     cruiseDay: cruiseDay,
-    dayplanner: true,
+    dayplanner: !isShutternaut,
+    hasPhotographer: isShutternaut ? true : undefined,
     options: {
       enabled,
     },
@@ -108,10 +158,10 @@ const DayPlannerPageComponent = ({
     refetch: refetchLfgJoined,
   } = useLfgListQuery({
     cruiseDay: cruiseDay - 1,
-    endpoint: 'joined',
+    endpoint: fezEndpoint,
     hidePast: false,
     options: {
-      enabled: enabled && !preRegistrationMode,
+      enabled: enabled && !isShutternaut,
     },
   });
 
@@ -124,18 +174,19 @@ const DayPlannerPageComponent = ({
     refetch: refetchPersonalEvents,
   } = usePersonalEventsQuery({
     cruiseDay: cruiseDay - 1,
+    endpoint: fezEndpoint,
     hidePast: false,
     options: {
-      enabled: enabled && !preRegistrationMode,
+      enabled: enabled && !isShutternaut,
     },
   });
 
   useEffect(() => {
     if (joinedHasNextPage && !isLfgJoinedFetchingNextPage) {
-      joinedFetchNextPage();
+      void joinedFetchNextPage();
     }
     if (personalHasNextPage && !isPersonalEventFetchingNextPage) {
-      personalFetchNextPage();
+      void personalFetchNextPage();
     }
   }, [
     joinedFetchNextPage,
@@ -147,14 +198,17 @@ const DayPlannerPageComponent = ({
   ]);
 
   const dayPlannerItems = useMemo(() => {
+    if (isShutternaut) {
+      return buildShutternautCalendarItems(eventData);
+    }
     return buildDayPlannerItems(eventData, lfgJoinedData, personalEventData);
-  }, [eventData, lfgJoinedData, personalEventData, buildDayPlannerItems]);
+  }, [isShutternaut, eventData, lfgJoinedData, personalEventData, buildDayPlannerItems, buildShutternautCalendarItems]);
 
   const {tzAtTime} = useTimeZone();
 
   const preliminaryBoundaries = useMemo(() => {
-    return getDayBoundaries(startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, appConfig.portTimeZoneID);
-  }, [startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, appConfig.portTimeZoneID, getDayBoundaries]);
+    return getDayBoundaries(startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, serverProfile.portTimeZoneID);
+  }, [startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, serverProfile.portTimeZoneID, getDayBoundaries]);
 
   const boatTimeZoneID = useMemo(() => {
     return tzAtTime(preliminaryBoundaries.dayStart);
@@ -187,13 +241,14 @@ const DayPlannerPageComponent = ({
     scrollTo(getScrollOffsetForFirstItem(dayPlannerItems, dayStart), true);
   }, [dayPlannerItems, dayStart, getScrollOffsetForFirstItem, scrollTo]);
 
+  // The Shutternaut Calendar's fez queries are disabled, so only its events are refetched.
   const refresh = useCallback(async () => {
-    const refreshes: Promise<any>[] = [refetchEvents()];
-    if (!preRegistrationMode) {
-      refreshes.push(refetchLfgJoined(), refetchPersonalEvents());
+    if (isShutternaut) {
+      await refetchEvents();
+      return;
     }
-    await Promise.all(refreshes);
-  }, [refetchEvents, refetchLfgJoined, refetchPersonalEvents, preRegistrationMode]);
+    await Promise.all([refetchEvents(), refetchLfgJoined(), refetchPersonalEvents()]);
+  }, [isShutternaut, refetchEvents, refetchLfgJoined, refetchPersonalEvents]);
 
   /**
    * Position this page once, the first time it actually has a timeline to position: carry over
@@ -247,11 +302,11 @@ const DayPlannerPageComponent = ({
    * brings it into view.
    */
   useEffect(() => {
-    onRegisterScrollController({
+    onRegisterScrollController(cruiseDay, {
       scrollTo: offsetY => scrollTo(offsetY, false),
     });
-    return () => onRegisterScrollController(null);
-  }, [onRegisterScrollController, scrollTo]);
+    return () => onRegisterScrollController(cruiseDay, null);
+  }, [cruiseDay, onRegisterScrollController, scrollTo]);
 
   /**
    * Record the resting offset after a user scroll. Wired to the drag/momentum end events rather
@@ -289,7 +344,12 @@ const DayPlannerPageComponent = ({
         timeZoneID={boatTimeZoneID}
         selectedCruiseDay={cruiseDay}
         onScrollSettled={handleScrollSettled}
+        onItemLongPress={handleItemLongPress}
+        scrollEnabled={!menuVisible}
+        expanded={expanded}
+        emptyMessage={isShutternaut ? 'No events with photographers on this day.' : undefined}
       />
+      <DayPlannerCardActionsMenu target={menuTarget} visible={menuVisible} closeMenu={closeMenu} />
     </View>
   );
 };

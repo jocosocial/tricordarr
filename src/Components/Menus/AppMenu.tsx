@@ -4,14 +4,18 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
+  ScrollViewInstance,
   ScrollViewProps,
   StyleSheet,
   View,
+  ViewInstance,
 } from 'react-native';
 import {Menu, MenuProps} from 'react-native-paper';
 
+import {MenuContextBridge, useMenuContextBridge} from '#src/Components/Menus/MenuContextBridge';
 import {MenuScrollIndicator} from '#src/Components/Views/MenuScrollIndicator';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 
 /**
  * Extended MenuProps that includes onScroll (added via patch to react-native-paper)
@@ -53,15 +57,20 @@ export const useAppMenuScroll = () => useContext(AppMenuScrollContext);
  * A generic wrapper around react-native-paper Menu that handles screen clipping issues
  * by calculating appropriate max heights and providing scroll indicators.
  * This is a drop-in replacement for Menu.
+ *
+ * Children are wrapped in MenuContextBridge so menu items can use navigation and screen-scoped
+ * context hooks directly despite rendering in the Paper Portal.
  */
 export const AppMenu = ({visible, children, onScroll, style, header, bounces = false, ...menuProps}: AppMenuProps) => {
   const {commonStyles} = useStyles();
+  const bridged = useMenuContextBridge();
+  const bottomInset = useMenuBottomInset();
   const screenHeight = Dimensions.get('window').height;
   const [contentHeight, setContentHeight] = useState(0);
   const [scrollY, setScrollY] = useState(0);
   const [isAtBottom, setIsAtBottom] = useState(false);
-  const scrollViewRef = useRef<ScrollView>(null);
-  const containerRef = useRef<View>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const containerRef = useRef<ViewInstance>(null);
   const itemLayoutsRef = useRef(new Map<string, AppMenuItemLayout>());
   const pendingAutoScrollRef = useRef(false);
 
@@ -144,7 +153,8 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
       // otherwise cover the anchor entirely. Yoga adds margin on top of that computed offset,
       // so a small marginTop nudges the menu down far enough to leave the anchor visible.
       // Keep this a fixed value: using a safe area inset here is what pushed menus far below
-      // their anchors, and the maxHeight below is what keeps the menu clear of the system bars.
+      // their anchors. The bottomInset passed to Menu is what keeps the menu clear of the tab bar
+      // and system navigation bar; the maxHeight below only caps how tall it gets.
       ...commonStyles.marginTop,
       ...(style as object),
     },
@@ -156,6 +166,11 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
       // Calculate max height: screen height minus top safe area, bottom safe area, and some padding
       // This ensures the menu doesn't extend beyond the screen bounds
       maxHeight: maxMenuHeight,
+      // ScrollView defaults to flexGrow: 1. Paper measures the menu once, as it opens, to decide
+      // whether it fits below the anchor; a ScrollView that grows to its maxHeight there reads as an
+      // oversized menu, so Paper wraps it in a fixed-height scroller that stretches to the screen
+      // bottom with empty space under the last item.
+      flexGrow: 0,
     },
   });
 
@@ -193,35 +208,40 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
       // statusBarHeight became necessary after upgrade to Expo+RN86 due to menus
       // showing up way too low.
       statusBarHeight={0}
+      // Keeps the menu above the bottom tab bar / system navigation bar; Paper flips it above
+      // its anchor when it would not fit below.
+      bottomInset={bottomInset}
       keyboardShouldPersistTaps={menuProps.keyboardShouldPersistTaps || 'handled'}
       {...menuProps}>
-      <AppMenuScrollContext.Provider value={scrollContextValue}>
-        <View ref={containerRef} style={styles.scrollViewContainer}>
-          {renderHeader()}
-          <ScrollView
-            ref={scrollViewRef}
-            style={styles.scrollView}
-            keyboardShouldPersistTaps={menuProps.keyboardShouldPersistTaps || 'handled'}
-            scrollEnabled={isScrollable}
-            // Overscroll is off by default. Bouncing past either end exposes the plain Paper menu
-            // surface behind the content (Paper pads the menu by 8dp top and bottom). That shows
-            // as a seam next to rows or headers with their own background, e.g. the surfaceVariant
-            // headers in ScheduleEventFilterMenu, and made the padding flicker in and out.
-            bounces={bounces}
-            overScrollMode={bounces ? 'auto' : 'never'}
-            onContentSizeChange={(_, height) => {
-              setContentHeight(height);
-              requestAnimationFrame(() => applyAutoScroll(height));
-            }}
-            onScroll={handleScroll}
-            scrollEventThrottle={16}
-            scrollsToTop={false}>
-            {children}
-          </ScrollView>
-          <MenuScrollIndicator visible={showTopIndicator} onPress={scrollToTop} direction={'up'} />
-          <MenuScrollIndicator visible={showBottomIndicator} onPress={scrollToBottom} direction={'down'} />
-        </View>
-      </AppMenuScrollContext.Provider>
+      <MenuContextBridge bridged={bridged}>
+        <AppMenuScrollContext.Provider value={scrollContextValue}>
+          <View ref={containerRef} style={styles.scrollViewContainer}>
+            {renderHeader()}
+            <ScrollView
+              ref={scrollViewRef}
+              style={styles.scrollView}
+              keyboardShouldPersistTaps={menuProps.keyboardShouldPersistTaps || 'handled'}
+              scrollEnabled={isScrollable}
+              // Overscroll is off by default. Bouncing past either end exposes the plain Paper menu
+              // surface behind the content (Paper pads the menu by 8dp top and bottom). That shows
+              // as a seam next to rows or headers with their own background, e.g. the surfaceVariant
+              // headers in ScheduleEventFilterMenu, and made the padding flicker in and out.
+              bounces={bounces}
+              overScrollMode={bounces ? 'auto' : 'never'}
+              onContentSizeChange={(_, height) => {
+                setContentHeight(height);
+                requestAnimationFrame(() => applyAutoScroll(height));
+              }}
+              onScroll={handleScroll}
+              scrollEventThrottle={16}
+              scrollsToTop={false}>
+              {children}
+            </ScrollView>
+            <MenuScrollIndicator visible={showTopIndicator} onPress={scrollToTop} direction={'up'} />
+            <MenuScrollIndicator visible={showBottomIndicator} onPress={scrollToBottom} direction={'down'} />
+          </View>
+        </AppMenuScrollContext.Provider>
+      </MenuContextBridge>
     </Menu>
   );
 };

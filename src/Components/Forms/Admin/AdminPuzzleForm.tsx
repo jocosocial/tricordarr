@@ -1,6 +1,5 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -9,7 +8,7 @@ import {DatePickerField} from '#src/Components/Forms/Fields/DatePickerField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {TimePickerField} from '#src/Components/Forms/Fields/TimePickerField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {AdminHuntPuzzleFormValues} from '#src/Types/FormValues';
 
 interface AdminPuzzleFormProps {
@@ -24,13 +23,6 @@ const validationSchema = Yup.object().shape({
 });
 
 export const AdminPuzzleForm = ({initialValues, onSubmit}: AdminPuzzleFormProps) => {
-  const {commonStyles} = useStyles();
-  const styles = StyleSheet.create({
-    field: {
-      ...commonStyles.paddingBottomSmall,
-    },
-  });
-
   return (
     <Formik
       initialValues={initialValues}
@@ -38,7 +30,7 @@ export const AdminPuzzleForm = ({initialValues, onSubmit}: AdminPuzzleFormProps)
       validationSchema={validationSchema}
       enableReinitialize={true}>
       {({handleSubmit, isSubmitting, isValid, values}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
           <TextField name={'title'} testID={'puzzleTitle-field'} label={'Title'} />
           <TextField name={'body'} testID={'puzzleBody-field'} label={'Body'} multiline={true} numberOfLines={6} />
@@ -51,12 +43,8 @@ export const AdminPuzzleForm = ({initialValues, onSubmit}: AdminPuzzleFormProps)
           />
           {!values.clearUnlockTime && (
             <>
-              <View style={styles.field}>
-                <DatePickerField name={'unlockTimeDate'} testID={'puzzleUnlockDate-button'} label={'Unlock Date'} />
-              </View>
-              <View style={styles.field}>
-                <TimePickerField name={'unlockTimeTime'} testID={'puzzleUnlockTime-button'} />
-              </View>
+              <DatePickerField name={'unlockTimeDate'} testID={'puzzleUnlockDate-button'} label={'Unlock Date'} />
+              <TimePickerField name={'unlockTimeTime'} testID={'puzzleUnlockTime-button'} />
             </>
           )}
           <TextField
@@ -74,7 +62,7 @@ export const AdminPuzzleForm = ({initialValues, onSubmit}: AdminPuzzleFormProps)
             disabled={!isValid || isSubmitting}
             isLoading={isSubmitting}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

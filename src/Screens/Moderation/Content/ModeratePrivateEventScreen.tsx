@@ -18,8 +18,9 @@ import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/Moder
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
+import {PersonalEventModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
-import {useRefresh} from '#src/Hooks/useRefresh';
 import {alertRemovePrivateEventMember} from '#src/Libraries/Alerts/ModerationAlerts';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
@@ -30,7 +31,7 @@ import {
 import {usePrivateEventMemberRemoveMutation} from '#src/Queries/Moderation/ModerationMutations';
 import {usePrivateEventModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
-import {FezData, PersonalEventModerationData, UserHeader} from '#src/Structs/ControllerStructs';
+import {FezData, UserHeader} from '#src/Structs/ControllerStructs';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderatePrivateEventScreen>;
 
@@ -40,7 +41,7 @@ const ModeratePrivateEventScreenInner = ({route}: Props) => {
   const {setSnackbarPayload} = useSnackbar();
   const {data, refetch, isLoading} = usePrivateEventModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(PersonalEventModerationData.getCacheKeys(id));
+  const actions = useModerationContentActions(PersonalEventModerationDataHelpers.getCacheKeys(id));
   const removeMutation = usePrivateEventMemberRemoveMutation();
   const getNavButtons = useModerationHeaderButtons({
     contentType: ShareContentType.privateEvent,
@@ -122,7 +123,7 @@ const ModeratePrivateEventScreenInner = ({route}: Props) => {
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <ModerationContentSectionView testIDPrefix={'privateEventModerate'} onViewInContext={onViewInContext}>
           <PaddedContentView padTop={true}>
-            <FezCard fez={fez} showDay={true} showIcon={true} disabled={true} showDescription={true} />
+            <FezCard fez={fez} showDay={true} disabled={true} showDescription={true} />
           </PaddedContentView>
         </ModerationContentSectionView>
         <ModerationContentVisibilitySectionView

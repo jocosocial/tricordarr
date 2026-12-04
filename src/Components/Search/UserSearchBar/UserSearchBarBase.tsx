@@ -49,6 +49,10 @@ interface UserSearchBarBaseProps {
   excludeSelf?: boolean;
   /** True while the search request is in flight. */
   loading?: boolean;
+  /** Makes the search bar read-only. */
+  disabled?: boolean;
+  /** Drops the search bar's own outer margin, for use inside a form field that sits in a FormView. */
+  flush?: boolean;
   testID: string;
 }
 
@@ -68,6 +72,8 @@ export const UserSearchBarBaseComponent = ({
   autoSearch = true,
   excludeSelf = false,
   loading = false,
+  disabled = false,
+  flush = false,
   testID,
 }: UserSearchBarBaseProps) => {
   return (
@@ -85,6 +91,8 @@ export const UserSearchBarBaseComponent = ({
         spellCheck={false}
         onSearch={autoSearch ? undefined : refetch}
         loading={loading}
+        disabled={disabled}
+        flush={flush}
       />
       <UserSearchBarResults
         data={data}

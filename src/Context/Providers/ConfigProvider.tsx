@@ -1,71 +1,67 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, {PropsWithChildren, useEffect, useState} from 'react';
+import React, {PropsWithChildren, useCallback, useEffect, useMemo, useState, useSyncExternalStore} from 'react';
 
 import {ConfigContext} from '#src/Context/Contexts/ConfigContext';
-import {AppConfig, defaultAppConfig, getAppConfig} from '#src/Libraries/AppConfig';
+import {DeviceConfigStore} from '#src/Context/State/DeviceConfigStore';
+import {AppConfig, AppConfigPatch, defaultAppConfig, getAppConfig} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
-import {StorageKeys} from '#src/Libraries/Storage';
 
 import NativeTricordarrModule from '#specs/NativeTricordarrModule';
 
 const logger = createLogger('ConfigProvider.tsx');
 
+/**
+ * Loads the device-wide settings (APP_CONFIG_V4) into a DeviceConfigStore and provides them as
+ * `useConfig()`. Also tells the native modules the two values they read. Notification settings
+ * are per account (useAccountNotifications) and server facts are per server (useServerProfile).
+ */
 export const ConfigProvider = ({children}: PropsWithChildren) => {
-  const [appConfig, setAppConfig] = useState<AppConfig>();
-  const [isReady, setIsReady] = useState<boolean>(false);
-
-  const loadAppConfig = async () => {
-    logger.debug('loadAppConfig start');
-    const config = await getAppConfig();
-    setAppConfig(config);
-    NativeTricordarrModule.setAppConfig(JSON.stringify(config));
-    logger.debug('loadAppConfig finished');
-  };
+  const [store, setStore] = useState<DeviceConfigStore>();
 
   useEffect(() => {
-    logger.debug('useEffect calling loadAppConfig...');
-    loadAppConfig()
-      .then(() => {
-        logger.debug('useEffect finished!');
-        setIsReady(true);
-      })
+    logger.debug('Loading device config...');
+    void getAppConfig()
       .catch(error => {
         logger.error('Failed to load config, using defaults:', error);
-        setAppConfig(defaultAppConfig);
-        setIsReady(true);
-      });
+        return defaultAppConfig;
+      })
+      .then(config => setStore(new DeviceConfigStore(config)));
   }, []);
-
-  const updateAppConfig = (newConfig: AppConfig) => {
-    logger.info('Updating app config to', newConfig);
-    // Update state immediately to avoid race conditions where consumers navigate
-    // before the state is updated.
-    setAppConfig(newConfig);
-    NativeTricordarrModule.setAppConfig(JSON.stringify(newConfig));
-    // Persist to storage in the background.
-    AsyncStorage.setItem(StorageKeys.APP_CONFIG, JSON.stringify(newConfig));
-    logger.debug('updateAppConfig finished');
-  };
 
   // This should eventually show the splash screen.
   // https://github.com/jocosocial/tricordarr/issues/390
-  if (!isReady) {
+  if (!store) {
     logger.debug('Config is not ready.');
     return null;
   }
 
-  if (!appConfig) {
-    logger.error('App config is empty?');
-    return null;
-  }
+  return <LoadedConfigProvider store={store}>{children}</LoadedConfigProvider>;
+};
 
-  return (
-    <ConfigContext.Provider
-      value={{
-        appConfig,
-        updateAppConfig,
-      }}>
-      {children}
-    </ConfigContext.Provider>
+/**
+ * Subscribes to a loaded store. Split from ConfigProvider so the store hook is not conditional.
+ */
+const LoadedConfigProvider = ({store, children}: PropsWithChildren<{store: DeviceConfigStore}>) => {
+  const appConfig: AppConfig = useSyncExternalStore(store.subscribe.bind(store), store.getState.bind(store));
+
+  const updateAppConfig = useCallback(
+    (patch: AppConfigPatch) => {
+      logger.info('Updating app config with', patch);
+      store.update(patch);
+    },
+    [store],
   );
+
+  const {enableDeveloperOptions, fgsWorkerHealthTimer} = appConfig;
+  useEffect(() => {
+    // A native bridge failure must not crash the provider tree; the native side just keeps its previous values.
+    try {
+      NativeTricordarrModule.setAppConfig(JSON.stringify({enableDeveloperOptions, fgsWorkerHealthTimer}));
+    } catch (error) {
+      logger.error('Failed to push app config to native module', error);
+    }
+  }, [enableDeveloperOptions, fgsWorkerHealthTimer]);
+
+  const value = useMemo(() => ({appConfig, updateAppConfig}), [appConfig, updateAppConfig]);
+
+  return <ConfigContext.Provider value={value}>{children}</ConfigContext.Provider>;
 };

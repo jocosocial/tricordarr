@@ -3,19 +3,19 @@ import {StyleSheet} from 'react-native';
 
 import {BaseWarningView} from '#src/Components/Views/Warnings/BaseWarningView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
+import {useDismissMinAccessWarning} from '#src/Hooks/Account/useDismissMinAccessWarning';
 import {alertDismissMinAccessWarning} from '#src/Libraries/Alerts/SettingsAlerts';
 
 /**
  * Banner shown app-wide when the server currently requires a minimum access level to log in.
  * Mirrors the Site UI's maintenance-mode warning (trunk.html / TrunkContext.minAccessLevel).
- * Dismissal is persisted in AppConfig; re-enable it from Settings > Developer > Cruise Settings.
+ * Dismissal is stored with the account; re-enable it from Settings > Developer > Cruise Settings.
  */
 export const MinAccessLevelWarningView = () => {
   const {isAccessRestricted, minAccessLevel} = useClientSettings();
-  const {appConfig, updateAppConfig} = useConfig();
+  const {dismissMinAccessWarning, setDismissMinAccessWarning} = useDismissMinAccessWarning();
   const {theme} = useAppTheme();
 
   const styles = useMemo(
@@ -31,7 +31,7 @@ export const MinAccessLevelWarningView = () => {
     [theme.colors.warningBannerBackground, theme.colors.onWarningBannerBackground],
   );
 
-  if (!isAccessRestricted || appConfig.dismissMinAccessWarning) {
+  if (!isAccessRestricted || dismissMinAccessWarning) {
     return null;
   }
 
@@ -39,14 +39,11 @@ export const MinAccessLevelWarningView = () => {
     <BaseWarningView
       variant={'neutral'}
       title={'Maintenance Mode'}
-      message={`Only ${UserAccessLevel.getLabel(minAccessLevel)} users and above may log in.`}
-      messageVariant={'labelMedium'}
+      message={`Only ${UserAccessLevelHelpers.getLabel(minAccessLevel)} users and above may log in.`}
       containerStyle={styles.container}
       titleStyle={styles.text}
       messageStyle={styles.text}
-      onDismiss={() =>
-        alertDismissMinAccessWarning(() => updateAppConfig({...appConfig, dismissMinAccessWarning: true}))
-      }
+      onDismiss={() => alertDismissMinAccessWarning(() => setDismissMinAccessWarning(true))}
       dismissIconColor={theme.colors.onWarningBannerBackground}
     />
   );

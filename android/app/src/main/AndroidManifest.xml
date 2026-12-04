@@ -2,6 +2,14 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!--
+    Android 17 (API 37) blocks traffic to the local network unless the user grants this runtime
+    permission, and apps targeting 37+ no longer get it implicitly with INTERNET. The ship server and
+    the emulator host (10.0.2.2) are local network addresses. Requested on the OOBE server step
+    (LocalNetworkPermissionView), before the first connection. It is in the NEARBY_DEVICES group.
+    https://developer.android.com/privacy-and-security/local-network-permission
+    -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!--
     The default notification permission behavior changed in Android 13.
     https://developer.android.com/develop/ui/views/notifications/notification-permission
      -->
@@ -17,6 +25,13 @@
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    <!-- Haptic feedback when entering list selection mode (Vibration.vibrate in SelectionProvider). -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- Restart the push service after a reboot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Reconnect the push socket as soon as the network comes back. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!--
     Camera permission for taking pictures to upload to the service. Is non-essential.
     -->
@@ -42,8 +57,7 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
 
     <!--
-    I don't do anything with fullscreen yet. But this permission showed up anyway when targeting Android 15.
-    https://github.com/invertase/notifee/issues/1027
+    I don't do anything with fullscreen yet, so strip this permission if a dependency's manifest declares it.
     -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" tools:node="remove" />
 
@@ -55,6 +69,12 @@
       android:allowBackup="false"
       android:networkSecurityConfig="@xml/network_security_config"
       android:theme="@style/AppTheme">
+      <!--
+      Shares saved logins with the website. The string is per build type, in the debug and release
+      source sets, and must list the same hosts as src/Libraries/UrlParser.ts.
+      https://developers.google.com/identity/credential-sharing/set-up
+      -->
+      <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
       <activity
         android:name=".MainActivity"
         android:label="@string/app_name"
@@ -80,8 +100,28 @@
       for each foreground service.
       This also needs a corresponding permission above!
       https://developer.android.com/develop/background-work/services/fg-service-types
-      https://notifee.app/react-native/docs/android/foreground-service
+
+      Native notification socket service. Uses remoteMessaging, which the app already declares to Play,
+      rather than specialUse, which would need a new declaration. CallService below adds the microphone type.
       -->
-      <service android:name="app.notifee.core.ForegroundService" android:foregroundServiceType="remoteMessaging" tools:replace="android:foregroundServiceType" />
+      <service
+        android:name=".push.TwitarrPushService"
+        android:exported="false"
+        android:foregroundServiceType="remoteMessaging" />
+      <!--
+      Keeps a KrakenTalk call alive, with its notification, while the app is backgrounded. The
+      microphone type is what lets AudioRecord keep capturing once the app leaves the foreground.
+      -->
+      <service
+        android:name=".push.CallService"
+        android:exported="false"
+        android:foregroundServiceType="microphone|remoteMessaging" />
+      <receiver android:name=".push.PushBootReceiver" android:exported="true">
+        <intent-filter>
+          <action android:name="android.intent.action.BOOT_COMPLETED" />
+          <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        </intent-filter>
+      </receiver>
+      <receiver android:name=".push.MarkAsReadReceiver" android:exported="false" />
     </application>
 </manifest>

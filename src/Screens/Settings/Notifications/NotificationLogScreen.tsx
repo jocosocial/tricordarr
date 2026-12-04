@@ -6,7 +6,7 @@ import {Divider, Searchbar} from 'react-native-paper';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
-import {NotificationLogListItem} from '#src/Components/Lists/Items/NotificationLogListItem';
+import {NotificationLogListItem} from '#src/Components/Lists/Items/Settings/NotificationLogListItem';
 import {NotificationLogActionsMenu} from '#src/Components/Menus/Settings/NotificationLogActionsMenu';
 import {
   NotificationLogFilterMenu,
@@ -16,7 +16,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {alertClearNotificationLog} from '#src/Libraries/Alerts/SettingsAlerts';
 import {
   clearNotificationLog,
@@ -24,8 +24,8 @@ import {
   subscribeToNotificationLog,
 } from '#src/Libraries/NotificationLog';
 import {NotificationLogEntry} from '#src/Libraries/NotificationLog/types';
-import {getNotificationTypeTitle} from '#src/Libraries/Notifications/NotificationEventTitles';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {NotificationTypeData} from '#src/Structs/SocketStructs';
 
 const TIME_FILTER_MS: Record<Exclude<NotificationLogTimeFilter, 'all'>, number> = {
   '1h': 60 * 60 * 1000,
@@ -91,19 +91,19 @@ export const NotificationLogScreen = () => {
   const {refreshing, onRefresh} = useRefresh({refresh});
 
   useEffect(() => {
-    refresh();
+    void refresh();
   }, [refresh]);
 
   useEffect(() => {
     return subscribeToNotificationLog(() => {
-      refresh();
+      void refresh();
     });
   }, [refresh]);
 
   const typeOptions = useMemo(() => {
     const types = new Set(entries.map(entry => entry.type));
     return Array.from(types)
-      .map(type => ({value: type, label: getNotificationTypeTitle(type)}))
+      .map(type => ({value: type, label: NotificationTypeData.getTitle(type)}))
       .sort((a, b) => a.label.localeCompare(b.label));
   }, [entries]);
 

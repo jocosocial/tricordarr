@@ -23,7 +23,7 @@ export interface AdminAccess {
  * Per-capability privilege flags for the Server Admin UI, matching Swiftarr's AdminController and
  * SiteAdminController. Screen-level checkpoints read `usePrivilege` directly; this hook is for the
  * finer-grained "can this user do X" questions within a screen.
- * TwitarrTeam includes THO and Admin via UserAccessLevel.hasAccess.
+ * TwitarrTeam includes THO and Admin via UserAccessLevelHelpers.hasAccess.
  */
 export const useAdminAccess = (): AdminAccess => {
   const {hasTwitarrTeam, hasTHO, hasAdmin} = usePrivilege();

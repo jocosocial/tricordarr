@@ -7,9 +7,12 @@ import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {ReportContentForm} from '#src/Components/Forms/ReportContentForm';
+import {ListSection} from '#src/Components/Lists/ListSection';
+import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {ReportContentPreview} from '#src/Components/Views/Report/ReportContentPreview';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -77,6 +80,9 @@ const ReportScreenInner = ({route, navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
+        <ListSection>
+          <ListSubheader>Form</ListSubheader>
+        </ListSection>
         <PaddedContentView padTop={true}>
           <Text>
             Use this form to report content or users to the Twitarr Moderation Team. We'll review it within 24 hours,
@@ -84,11 +90,17 @@ const ReportScreenInner = ({route, navigation}: Props) => {
           </Text>
         </PaddedContentView>
         <PaddedContentView>
-          <Text>The content you are reporting is already attached. You can add additional information below.</Text>
+          <Text>
+            The content you are reporting is attached and shown below. You can add additional information here.
+          </Text>
         </PaddedContentView>
-        <PaddedContentView>
-          <ReportContentForm onSubmit={onSubmit} />
-        </PaddedContentView>
+        <ReportContentForm onSubmit={onSubmit} />
+        {route.params.content && (
+          <ListSection>
+            <ListSubheader>Content</ListSubheader>
+            <ReportContentPreview content={route.params.content} />
+          </ListSection>
+        )}
       </ScrollingContentView>
     </AppView>
   );

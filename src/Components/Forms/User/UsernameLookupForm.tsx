@@ -1,12 +1,11 @@
 import {Formik, FormikHelpers} from 'formik';
-import React, {useMemo} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React from 'react';
 import {TextInput} from 'react-native-paper';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {AppIcons} from '#src/Enums/Icons';
 import {AccountRecoveryValidation, RegistrationCodeValidation} from '#src/Libraries/ValidationSchema';
 import {UsernameLookupFormValues} from '#src/Types/FormValues';
@@ -30,22 +29,10 @@ const initialValues: UsernameLookupFormValues = {
  * username. Presentational only; the caller owns the mutation.
  */
 export const UsernameLookupForm = ({onSubmit}: UsernameLookupFormProps) => {
-  const {commonStyles} = useStyles();
-
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        buttonContainer: {
-          ...commonStyles.marginTopSmall,
-        },
-      }),
-    [commonStyles],
-  );
-
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting, isValid}) => (
-        <View>
+        <FormView>
           <TextField
             name={'registrationCode'}
             testID={'usernameLookupCode-input'}
@@ -68,12 +55,11 @@ export const UsernameLookupForm = ({onSubmit}: UsernameLookupFormProps) => {
           <PrimaryActionButton
             disabled={!values.registrationCode || !values.recoveryKey || !isValid || isSubmitting}
             isLoading={isSubmitting}
-            viewStyle={styles.buttonContainer}
             onPress={handleSubmit}
             buttonText={'Find Username'}
             testID={'usernameLookupSubmit-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

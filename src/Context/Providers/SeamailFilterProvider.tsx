@@ -2,7 +2,8 @@ import React, {PropsWithChildren, useEffect, useMemo, useState} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {SeamailFilterContext} from '#src/Context/Contexts/SeamailFilterContext';
-import {FezChatCategory, FezType} from '#src/Enums/FezType';
+import {FezChatCategory} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 
 export const SeamailFilterProvider = ({children}: PropsWithChildren) => {
   const {appConfig} = useConfig();
@@ -13,7 +14,7 @@ export const SeamailFilterProvider = ({children}: PropsWithChildren) => {
   const includePrivateEvents = appConfig.userPreferences.seamailIncludePrivateEvents ?? true;
 
   const allowedCategories = useMemo(
-    () => FezType.allowedChatCategories(includeLfgs, includePrivateEvents),
+    () => FezTypeHelpers.allowedChatCategories(includeLfgs, includePrivateEvents),
     [includeLfgs, includePrivateEvents],
   );
 
@@ -45,7 +46,7 @@ export const SeamailFilterProvider = ({children}: PropsWithChildren) => {
   );
 
   const fezType = useMemo(
-    () => FezType.fezTypesForChatCategories(activeChatCategories, allowedCategories),
+    () => FezTypeHelpers.fezTypesForChatCategories(activeChatCategories, allowedCategories),
     [activeChatCategories, allowedCategories],
   );
 

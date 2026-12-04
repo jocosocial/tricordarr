@@ -1,58 +1,45 @@
-import {Formik} from 'formik';
 import React from 'react';
-import {View} from 'react-native';
 
-import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
+import {FormView} from '#src/Components/Forms/FormView';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 /**
- * Content settings for how share actions encode a link (app deep link vs public web URL).
+ * Content settings for how the Share action behaves.
  */
 export const ShareSettingsScreen = () => {
   const {appConfig, updateAppConfig} = useConfig();
-  const {commonStyles} = useStyles();
-  const [shareWebURLs, setShareWebURLs] = React.useState(!appConfig.userPreferences.shareAppURI);
+  const [shareOpensSheet, setShareOpensSheet] = React.useState(appConfig.userPreferences.shareOpensSheet);
 
   /**
-   * Persists shareAppURI as the inverse of this switch (on = web URLs) and
-   * keeps local switch state in sync.
+   * Persists shareOpensSheet and keeps local switch state in sync.
    */
-  const handleShareWebURLs = () => {
-    const newShareWebURLs = !shareWebURLs;
+  const handleShareOpensSheet = () => {
+    const newShareOpensSheet = !shareOpensSheet;
     updateAppConfig({
-      ...appConfig,
       userPreferences: {
-        ...appConfig.userPreferences,
-        shareAppURI: !newShareWebURLs,
+        shareOpensSheet: newShareOpensSheet,
       },
     });
-    setShareWebURLs(newShareWebURLs);
+    setShareOpensSheet(newShareOpensSheet);
   };
 
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <PaddedContentView padSides={false}>
-          <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
-              <BooleanField
-                name={'shareWebURLs'}
-                testID={'shareWebURLs-switch'}
-                label={'Share Web URLs by Default'}
-                onPress={handleShareWebURLs}
-                style={commonStyles.paddingHorizontalSmall}
-                helperText={
-                  'By default, share content using web URLs which can be opened in any browser. When disabled (the default), by default the sharing action uses a URI that opens to this app. A switch in the share sheet allows you to override this default on a case-by-case basis.'
-                }
-                value={shareWebURLs}
-              />
-            </View>
-          </Formik>
-        </PaddedContentView>
+        <FormView>
+          <SwitchRow
+            testID={'shareOpensSheet-switch'}
+            label={'Use Advanced Sharing by Default'}
+            onValueChange={handleShareOpensSheet}
+            helperText={
+              'Tapping any Share button opens the advanced share sheet instead of sharing the link to other apps.'
+            }
+            value={shareOpensSheet}
+          />
+        </FormView>
       </ScrollingContentView>
     </AppView>
   );

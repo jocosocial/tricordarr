@@ -1,10 +1,10 @@
 import React, {PropsWithChildren, useCallback} from 'react';
 import {Linking} from 'react-native';
 
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {useErrorHandler} from '#src/Context/Contexts/ErrorHandlerContext';
 import {LinkingContext} from '#src/Context/Contexts/LinkingContext';
+import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {createLogger} from '#src/Libraries/Logger';
 import {isNavigationReady, push} from '#src/Libraries/NavigationRef';
 import {isEmulator, isIOS} from '#src/Libraries/Platform/Detection';
@@ -14,9 +14,9 @@ import {appUrl, extractPathFromTricordarrUrl, extractPathFromWebUrl, isTwitarrUr
 const logger = createLogger('LinkingProvider.tsx');
 
 export const LinkingProvider = ({children}: PropsWithChildren) => {
-  const {appConfig} = useConfig();
+  const serverProfile = useServerProfile();
   const {serverUrl} = useSwiftarrQueryClient();
-  const {setErrorBanner} = useErrorHandler();
+  const {setSnackbarPayload} = useSnackbar();
 
   /**
    * Transform a URL path for the app's deep linking scheme.
@@ -64,7 +64,7 @@ export const LinkingProvider = ({children}: PropsWithChildren) => {
             logger.debug('Stack-specific screen, using Linking.openURL for', finalUrl);
             Linking.openURL(finalUrl).catch(err => {
               logger.error('Failed to open URL:', finalUrl, err);
-              setErrorBanner('Failed to open URL: ' + finalUrl);
+              setSnackbarPayload({message: 'Failed to open URL: ' + finalUrl, messageType: 'error'});
             });
             return;
           }
@@ -75,10 +75,10 @@ export const LinkingProvider = ({children}: PropsWithChildren) => {
       logger.debug('Falling back to Linking.openURL for', finalUrl);
       Linking.openURL(finalUrl).catch(err => {
         logger.error('Failed to open URL:', finalUrl, err);
-        setErrorBanner('Failed to open URL: ' + finalUrl);
+        setSnackbarPayload({message: 'Failed to open URL: ' + finalUrl, messageType: 'error'});
       });
     },
-    [setErrorBanner],
+    [setSnackbarPayload],
   );
 
   /**
@@ -88,10 +88,10 @@ export const LinkingProvider = ({children}: PropsWithChildren) => {
    * - URLs matching the current server or canonical hostnames
    * - External URLs (opened directly)
    *
-   * This would normally get covered by Android App Links
-   * https://developer.android.com/training/app-links but verifying a non-public
-   * server is a problem, and it's a lot of work. Plus I want to translate certain URLs
-   * until we fix the upstream. So this exists.
+   * This only covers links tapped inside the app. Links from outside it arrive through iOS
+   * Universal Links and Android App Links, which can't cover non-public servers and only claim
+   * the hosts in `universalLinkHosts`. I also want to translate certain URLs until we fix the
+   * upstream. So this exists.
    *
    * https://github.com/jocosocial/tricordarr/issues/252
    */
@@ -103,31 +103,33 @@ export const LinkingProvider = ({children}: PropsWithChildren) => {
         return;
       }
 
-      if (isTwitarrUrl(url, serverUrl, appConfig.apiClientConfig.canonicalHostnames)) {
+      if (isTwitarrUrl(url, serverUrl, serverProfile.canonicalHostnames)) {
         openAppUrl(appUrl(extractPathFromWebUrl(url)));
         return;
       }
 
       // External URL - open directly
       if (url.startsWith('mailto:') && isIOS) {
-        isEmulator().then(emulator => {
-          if (emulator) {
-            setErrorBanner('mail links on iPhone simulator are not supported');
-            return;
-          }
-          Linking.openURL(url).catch(err => {
-            logger.error('Failed to open external URL:', url, err);
-            setErrorBanner('Failed to open URL: ' + url);
-          });
-        });
+        isEmulator()
+          .then(emulator => {
+            if (emulator) {
+              setSnackbarPayload({message: 'mail links on iPhone simulator are not supported', messageType: 'error'});
+              return;
+            }
+            Linking.openURL(url).catch(err => {
+              logger.error('Failed to open external URL:', url, err);
+              setSnackbarPayload({message: 'Failed to open URL: ' + url, messageType: 'error'});
+            });
+          })
+          .catch(err => logger.error('Failed to check for an emulator before opening URL:', url, err));
         return;
       }
       Linking.openURL(url).catch(err => {
         logger.error('Failed to open external URL:', url, err);
-        setErrorBanner('Failed to open URL: ' + url);
+        setSnackbarPayload({message: 'Failed to open URL: ' + url, messageType: 'error'});
       });
     },
-    [serverUrl, appConfig.apiClientConfig.canonicalHostnames, openAppUrl, setErrorBanner],
+    [serverUrl, serverProfile.canonicalHostnames, openAppUrl, setSnackbarPayload],
   );
 
   return (

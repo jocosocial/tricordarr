@@ -9,6 +9,7 @@ import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
@@ -16,16 +17,21 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
-import {useMenu} from '#src/Hooks/useMenu';
+import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
+import {
+  ModeratorActionLogResponseDataHelpers,
+  UserModerationDataHelpers,
+} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {
   useUserSetAccessLevelMutation,
   useUserTempQuarantineMutation,
 } from '#src/Queries/Moderation/ModerationMutations';
-import {ModeratorActionLogResponseData, UserModerationData} from '#src/Structs/ControllerStructs';
+import {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface ModerationUserAccessSectionViewProps {
-  userID: string;
+  user: UserHeader;
   accessLevel: UserAccessLevel;
   tempQuarantineEndTime?: string;
   testIDPrefix: string;
@@ -43,7 +49,7 @@ const thoAccessLevels = [
  * Access section on the user moderate screen: current level, Set Access Level, temp quarantine, then hours slider.
  */
 export const ModerationUserAccessSectionView = ({
-  userID,
+  user,
   accessLevel,
   tempQuarantineEndTime,
   testIDPrefix,
@@ -86,27 +92,35 @@ export const ModerationUserAccessSectionView = ({
   );
 
   /**
+   * Refetch the moderator action log, whose new entries are written by the server.
+   */
+  const invalidateActionLog = async () => {
+    await invalidateQueryKeys(queryClient, ModeratorActionLogResponseDataHelpers.getCacheKeys());
+  };
+
+  /**
    * Refetch user moderation data and the moderator action log after an account change.
    */
   const invalidate = async () => {
     await invalidateQueryKeys(
       queryClient,
-      UserModerationData.getCacheKeys(userID).concat(ModeratorActionLogResponseData.getCacheKeys()),
+      UserModerationDataHelpers.getCacheKeys(user.userID).concat(ModeratorActionLogResponseDataHelpers.getCacheKeys()),
     );
   };
 
   /**
-   * Apply a selected access level, then refresh cached moderation data.
+   * Apply a selected access level. The mutation writes the new level into the cache; only the
+   * action log is refetched.
    */
   const onSetAccessLevel = (level: UserAccessLevel) => {
     closeMenu();
     accessMutation.mutate(
-      {userID, accessLevel: level},
+      {user, accessLevel: level},
       {
         onSuccess: async () => {
-          await invalidate();
+          await invalidateActionLog();
           setSnackbarPayload({
-            message: `Access level set to ${UserAccessLevel.getLabel(level)}.`,
+            message: `Access level set to ${UserAccessLevelHelpers.getLabel(level)}.`,
             messageType: 'info',
           });
         },
@@ -119,7 +133,7 @@ export const ModerationUserAccessSectionView = ({
    */
   const applyTempQuarantine = (value: number) => {
     quarantineMutation.mutate(
-      {userID, hours: value},
+      {userID: user.userID, hours: value},
       {
         onSuccess: async () => {
           await invalidate();
@@ -138,9 +152,9 @@ export const ModerationUserAccessSectionView = ({
       <ListSection>
         <ListSubheader>Access</ListSubheader>
       </ListSection>
-      <DataFieldListItem title={'Current Access Level'} description={UserAccessLevel.getLabel(accessLevel)} />
+      <DataFieldListItem title={'Current Access Level'} description={UserAccessLevelHelpers.getLabel(accessLevel)} />
       <PaddedContentView>
-        <Menu
+        <AppMenu
           visible={visible}
           onDismiss={closeMenu}
           anchor={
@@ -157,12 +171,12 @@ export const ModerationUserAccessSectionView = ({
             <Menu.Item
               key={level}
               dense={false}
-              title={UserAccessLevel.getLabel(level)}
+              title={UserAccessLevelHelpers.getLabel(level)}
               disabled={level === accessLevel}
               onPress={() => onSetAccessLevel(level)}
             />
           ))}
-        </Menu>
+        </AppMenu>
       </PaddedContentView>
       <DataFieldListItem
         title={'Temporary Quarantine'}

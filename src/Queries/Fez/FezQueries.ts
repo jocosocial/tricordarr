@@ -1,5 +1,6 @@
 import {FezType} from '#src/Enums/FezType';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {TokenAuthPaginationQueryOptionsTypeV2, useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
 import {FezData, FezListData} from '#src/Structs/ControllerStructs';
 import {FezListEndpoints} from '#src/Types';
@@ -14,10 +15,10 @@ interface FezQueryProps {
  * Gets a single Fez Chat.
  * @param fezID String of the Fez Chat ID.
  */
-export const useFezQuery = ({
-  fezID,
-  options = {refetchOnWindowFocus: 'always', refetchOnMount: 'always'},
-}: FezQueryProps) => {
+/** The fez detail query's options when a caller passes none: always refetch on focus and mount. */
+export const defaultFezQueryOptions = {refetchOnWindowFocus: 'always', refetchOnMount: 'always'} as const;
+
+export const useFezQuery = ({fezID, options = defaultFezQueryOptions}: FezQueryProps) => {
   return useTokenAuthPaginationQuery<FezData>(`/fez/${fezID}`, options);
 };
 
@@ -87,7 +88,7 @@ export const useLfgListQuery = ({
     fezType,
     hidePast,
     endpoint,
-    excludeFezType: [FezType.privateEventTypes, FezType.seamailTypes].flat(),
+    excludeFezType: [FezTypeHelpers.privateEventTypes, FezTypeHelpers.seamailTypes].flat(),
     options,
     // Only use lfgTypesOnly when no specific type is selected, since they're mutually exclusive
     lfgTypesOnly: fezType ? undefined : true,
@@ -98,8 +99,14 @@ export const useLfgListQuery = ({
   });
 };
 
+/**
+ * Lists Personal and Private Events. Defaults to the ones the user has joined; pass
+ * `endpoint: 'owner'` for only the ones they created (the only list available during
+ * pre-registration).
+ */
 export const usePersonalEventsQuery = ({
   cruiseDay,
+  endpoint = 'joined',
   excludeFezType,
   onlyNew,
   search,
@@ -113,7 +120,7 @@ export const usePersonalEventsQuery = ({
     excludeFezType,
     fezType,
     hidePast,
-    endpoint: 'joined',
+    endpoint,
     options,
     onlyNew,
     search,

@@ -1,21 +1,23 @@
-import {Formik, FormikHelpers} from 'formik';
+import {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
+import {Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
-import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {TimeSettingsForm} from '#src/Components/Forms/Settings/TimeSettingsForm';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {TimeSettingsFormValues} from '#src/Types/FormValues';
 
@@ -27,38 +29,52 @@ import {TimeSettingsFormValues} from '#src/Types/FormValues';
 export const TimeSettingsScreen = () => {
   const navigation = useCommonStack();
   const {appConfig, updateAppConfig} = useConfig();
-  const {commonStyles} = useStyles();
   const [forceShowTimezoneWarning, setForceShowTimezoneWarning] = useState(appConfig.forceShowTimezoneWarning);
   const [silenceTimezoneWarnings, setSilenceTimezoneWarnings] = useState(appConfig.silenceTimezoneWarnings);
+  // Only show the snooze while it is still in the future.
+  const snoozeUntil =
+    appConfig.timezoneWarningSnoozeUntil && appConfig.timezoneWarningSnoozeUntil > Date.now()
+      ? new Date(appConfig.timezoneWarningSnoozeUntil)
+      : undefined;
   const {cruiseDayToday, adjustedCruiseDayToday, cruiseDayIndex, adjustedCruiseDayIndex} = useCruise();
 
   const onSubmit = (values: TimeSettingsFormValues, helpers: FormikHelpers<TimeSettingsFormValues>) => {
     updateAppConfig({
-      ...appConfig,
       manualTimeOffset: Number(values.manualTimeOffset),
     });
     helpers.setSubmitting(false);
   };
 
-  const toggleSilenceTimezoneWarnings = () => {
-    const newValue = !silenceTimezoneWarnings;
-    updateAppConfig({
-      ...appConfig,
-      silenceTimezoneWarnings: newValue,
-      forceShowTimezoneWarning: newValue ? false : appConfig.forceShowTimezoneWarning,
-    });
-    setSilenceTimezoneWarnings(newValue);
-    if (newValue) {
+  const promptDismissTimezoneWarning = useDismissTimezoneWarning({
+    onToday: () => setForceShowTimezoneWarning(false),
+    onPermanent: () => {
+      setSilenceTimezoneWarnings(true);
       setForceShowTimezoneWarning(false);
+    },
+  });
+
+  /**
+   * Turning silence on asks whether to hide the warnings for today or permanently; turning it off
+   * re-enables them immediately and clears any snooze.
+   */
+  const toggleSilenceTimezoneWarnings = () => {
+    if (!silenceTimezoneWarnings) {
+      promptDismissTimezoneWarning();
+      return;
     }
+    updateAppConfig({
+      silenceTimezoneWarnings: false,
+      timezoneWarningSnoozeUntil: undefined,
+    });
+    setSilenceTimezoneWarnings(false);
   };
 
   const toggleForceShowTimezoneWarning = () => {
     const newValue = !forceShowTimezoneWarning;
     updateAppConfig({
-      ...appConfig,
       forceShowTimezoneWarning: newValue,
-      silenceTimezoneWarnings: newValue ? false : appConfig.silenceTimezoneWarnings,
+      // Forcing the warning on also lifts any snooze or silence, which would hide it.
+      ...(newValue ? {timezoneWarningSnoozeUntil: undefined, silenceTimezoneWarnings: false} : {}),
     });
     setForceShowTimezoneWarning(newValue);
     if (newValue) {
@@ -95,25 +111,21 @@ export const TimeSettingsScreen = () => {
         <ListSection>
           <ListSubheader>Offset</ListSubheader>
         </ListSection>
-        <PaddedContentView padTop={true}>
-          <TimeSettingsForm onSubmit={onSubmit} initialValues={initialValues} />
-        </PaddedContentView>
-        <ListSection>
-          <ListSubheader>Warnings</ListSubheader>
-        </ListSection>
-        <Formik initialValues={{}} onSubmit={() => {}}>
-          <View>
-            <BooleanField
-              name={'silenceTimezoneWarnings'}
-              testID={'silenceTimezoneWarnings-switch'}
-              label={'Silence Timezone Warnings'}
-              onPress={toggleSilenceTimezoneWarnings}
-              value={silenceTimezoneWarnings}
-              helperText={'Hide timezone warnings throughout the app.'}
-              style={commonStyles.paddingHorizontalSmall}
-            />
-          </View>
-        </Formik>
+        <TimeSettingsForm onSubmit={onSubmit} initialValues={initialValues} />
+        <FormSection title={'Warnings'}>
+          <SwitchRow
+            testID={'silenceTimezoneWarnings-switch'}
+            label={'Silence Timezone Warnings'}
+            onValueChange={toggleSilenceTimezoneWarnings}
+            value={silenceTimezoneWarnings}
+            helperText={'Hide timezone warnings throughout the app.'}
+          />
+          {snoozeUntil && (
+            <Text>
+              Dismissed for today. Warnings resume <RelativeTimeTag date={snoozeUntil} />.
+            </Text>
+          )}
+        </FormSection>
         {appConfig.enableDeveloperOptions && (
           <>
             <ListSubheader>Date Internals</ListSubheader>
@@ -121,25 +133,18 @@ export const TimeSettingsScreen = () => {
             <DataFieldListItem title={'Adjusted Cruise Day Today'} description={adjustedCruiseDayToday.toString()} />
             <DataFieldListItem title={'Cruise Day Index'} description={cruiseDayIndex.toString()} />
             <DataFieldListItem title={'Adjusted Cruise Day Index'} description={adjustedCruiseDayIndex.toString()} />
-            <ListSection>
-              <ListSubheader>Developer Options</ListSubheader>
-            </ListSection>
-            <Formik initialValues={{}} onSubmit={() => {}}>
-              <View>
-                <BooleanField
-                  name={'forceShowTimezoneWarning'}
-                  testID={'forceShowTimezoneWarning-switch'}
-                  label={'Force Show Timezone Warning'}
-                  onPress={toggleForceShowTimezoneWarning}
-                  value={forceShowTimezoneWarning}
-                  helperText={
-                    'Always show the timezone warning throughout schedule, event, LFG, and private event screens.'
-                  }
-                  disabled={appConfig.silenceTimezoneWarnings}
-                  style={commonStyles.paddingHorizontalSmall}
-                />
-              </View>
-            </Formik>
+            <FormSection title={'Developer Options'}>
+              <SwitchRow
+                testID={'forceShowTimezoneWarning-switch'}
+                label={'Force Show Timezone Warning'}
+                onValueChange={toggleForceShowTimezoneWarning}
+                value={forceShowTimezoneWarning}
+                helperText={
+                  'Always show the timezone warning throughout schedule, event, LFG, and private event screens.'
+                }
+                disabled={appConfig.silenceTimezoneWarnings}
+              />
+            </FormSection>
           </>
         )}
       </ScrollingContentView>

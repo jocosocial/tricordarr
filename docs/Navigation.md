@@ -14,25 +14,61 @@ It does not search for a “common” navigator. It returns whatever `Navigation
 
 ## Paper portals remount outside those stacks
 
-`AppView` renders snackbars and banners inside react-native-paper `<Portal>`. Portal content is remounted at `Portal.Host` in `ShellProvider`, which wraps `RootStackNavigator` but is **not** inside a tab or stack navigator:
+react-native-paper `Menu` (and anything else wrapped in Paper's `<Portal>`) is remounted at `Portal.Host` in `ShellProvider`, which wraps `RootStackNavigator` but is **not** inside a tab or stack navigator:
 
 ```
 NavigationContainer          ← root NavigationContext
   PaperProvider
     ShellProvider
-      Portal.Host            ← menus, snackbars remount here
+      Portal.Host            ← menus remount here
         RootStackNavigator
           Bottom tabs
             Schedule / LFG / … stacks
               PersonalEventScreen, LfgScreen, …
 ```
 
-Hooks in a component that **mounts in the portal** (some menu items) see the root container, not the nested stack. TypeScript still types `useCommonStack()` as the common stack, so this compiles and then does the wrong thing:
+Paper's `PortalManager` re-renders portal children from its own state at the host, so the only React contexts that survive are Paper's theme and settings. Hooks in a component that **mounts in the portal** (menu items) see the root container, not the nested stack. TypeScript still types `useCommonStack()` as the common stack, so this compiles and then does the wrong thing:
 
+- `push()` is `undefined` on the root container: tapping the item hard-crashes (`undefined is not a function`)
 - `getState().routes` is OOBE / main tabs / lighter — not `PersonalEventScreen`
 - `goBack()` / `pop()` run on the **root** stack
 
-React Native Paper menus have the same Host. Closures created in a parent that is still in the navigator tree are fine; calling `useNavigation()` inside a component that itself mounts in the portal is not. See `SetOrganizerMenuItem`.
+The same applies to every provider mounted below the host. Screen-scoped providers (`ElevationProvider`, `ForumComposerProvider`, `SelectionProvider`, `MentionTextFieldProvider`) are invisible to a portaled item, which silently reads the context's default value.
+
+### `MenuContextBridge`
+
+The children elements still come from the menu, which is in the navigator tree, so a provider placed **inside** the Menu travels into the portal with them. `src/Components/Menus/MenuContextBridge.tsx` has two halves:
+
+- `useMenuContextBridge()` runs in the **menu component** (in the tree) and captures `NavigationContext`, `NavigationRouteContext`, `ElevationContext` and `ForumComposerContext`.
+- `<MenuContextBridge bridged={...}>` is rendered **inside** the Menu and re-provides those values around the children.
+
+The split matters: the bridge component is itself portaled, so it cannot read the contexts on its own. The values have to arrive as a prop from the hook. (The first version read them inside the bridge and crashed exactly like the un-bridged code.) With both halves in place, menu items use the normal hooks (`useCommonStack()`, `useFezAlert()`, `useElevation()`, `useForumComposer()`) and nothing needs to be drilled in as a prop.
+
+```tsx
+const bridged = useMenuContextBridge();
+return (
+  <Menu visible={visible} onDismiss={closeMenu} anchor={anchor}>
+    <MenuContextBridge bridged={bridged}>{/* items */}</MenuContextBridge>
+  </Menu>
+);
+```
+
+- `AppMenu` does both halves automatically.
+- A raw Paper `<Menu>` must render `<MenuContextBridge>` as its **only** direct child (see `EventCardActionsMenu`, `ForumPostActionsMenu`, `DayPlannerCardActionsMenu`). A `no-restricted-syntax` rule in `.eslintrc.js` flags any other element, fragment or `{expression}` child of a raw `Menu`, so a missing bridge fails lint rather than crashing on tap.
+- Only the contexts listed in the bridge are carried. A new screen-scoped provider whose value a menu item reads must be added there, or the item reads the default.
+- Moving `Portal.Host` is not the fix: it has to sit above the navigators so menus can paint over the header and tab bar.
+- The app snackbar is **not** portaled. `AppView` renders `AppSnackbar` inline as its last child, so it pins to the bottom of the screen content (just above the tab bar) and keeps every context. Keep it that way; a portaled snackbar would lose them again.
+
+Closures created in the menu itself were always fine, and still are; the bridge is what makes hooks inside the items safe too.
+
+### Keeping menus above the tab bar
+
+Paper's `Menu` decides whether to open below or above its anchor by measuring against `Dimensions.get('window')`. With Android edge-to-edge that height includes the system navigation bar, and Paper has no idea there is a bottom tab bar, so a menu opened low on the screen used to draw over the tab bar or underneath the 3-button navigation bar. Our `react-native-paper` patch adds a `bottomInset` prop to `Menu` that is subtracted from the usable window height (the keyboard height wins when it is larger), so Paper flips or shifts the menu upward instead.
+
+- `useMenuBottomInset()` (`src/Hooks/Menu/useMenuBottomInset.ts`) returns the tab bar height inside a tab navigator, else the bottom safe area inset. Call it in the menu component, next to `useMenuContextBridge()`, because the portaled children cannot read the tab bar context.
+- `AppMenu` passes it automatically. A raw Paper `<Menu>` must pass `bottomInset={useMenuBottomInset()}` itself; without it the patch falls back to the bottom safe area inset, which clears the navigation bar but not the tab bar.
+
+The top edge works the same way in reverse. Paper only keeps a menu off the top of the window when it opens below its anchor, so a menu flipped above a low anchor, or anchored by long-press coordinates near the top (the Day Planner), could draw under the status bar or camera cutout. The patch also adds a `topInset` prop, defaulting to the top safe area inset, and clamps the menu below it (shrinking it into a scrollable menu if it no longer fits). Because the default comes from `useSafeAreaInsets()` inside `Menu` itself, no call site needs to pass anything.
 
 `Alert.alert` is not a portal. Destructive confirms that run from a screen or header-menu parent should use stack hooks (`useNavigation()`, `useCommonStack()`, …), not NavigationRef.
 
@@ -64,12 +100,22 @@ popToOrPush(navigation, CommonStackComponents.lfgScreen, {fezID}, 'fezID');
 
 [`src/Libraries/NavigationRef.ts`](../src/Libraries/NavigationRef.ts) holds `navigationRef` on `NavigationContainer`. Use it from code that is **not** inside a nested stack: LinkingProvider, CallProvider, NotificationDataListener, and cross-tab `setParams`.
 
-Do not call `useCommonStack()` / `useNavigation()` from components that themselves mount in the portal.
+Inside a menu, rely on `MenuContextBridge` (above) rather than NavigationRef. Outside a menu, do not call `useCommonStack()` / `useNavigation()` from a component that itself mounts in a portal unless something re-provides the context there.
 
 Screens, headers, and `Alert.alert` callbacks in those parents should keep using the stack hooks.
-
-Passing a `navigation` object **into** a portaled menu item as a prop also works: the hook runs on the screen, and the object stays valid after the element remounts in the portal.
 
 ## Scroll-to-top
 
 `useScrollToTopIntent` dispatches `setParams` via `navigationRef` so it can find `lfgListScreen` (and similar) in another tab. The target route may not be in the caller's navigator, so stack hooks are not enough.
+
+## Session switches remount the root navigator
+
+`SessionBoundaryProvider` (`src/Context/Providers/SessionBoundaryProvider.tsx`) keys everything beneath it on `sessionID`, `RootStackNavigator` included. Switching accounts or servers therefore unmounts the navigator and mounts a fresh one under the same `NavigationContainer`: navigation state resets to the root's initial route (home, or OOBE if it has not been completed). `NavigationProvider`, `navigationRef` and `linking` sit above the key and survive, so `navigationRef` calls made after the remount work; screens and stack hooks from before it are gone, so do not use them after an `await switchTo...()`.
+
+A flow that switches mid-stack and wants to keep its place (Settings > Server URL) passes `{preserveNavigation: true}`. That calls `stashNavigationState()` before the switch and `RootStackNavigator` `resetRoot`s the stashed state once it has mounted. Push the screen you want to land on *before* switching so it is in the stashed state.
+
+Anything that must outlive a switch belongs above `SessionBoundaryProvider`. The setup flow is the example: its commit step creates the session, which remounts the navigators, so `OobeProvider.resumeMode` tells the fresh `OobeStackNavigator` to start at the session step, and in which mode. Prefer that (flow position as state above the scope) over stashing navigation state for anything new.
+
+## The setup flow
+
+One root-level stack, `OobeStackNavigator`, serves first-run setup, boarding from pre-registration and Add Account. Which one is running is the `mode` route param (`OnboardingMode`). The banner and the account switcher push it over the app with `navigateToBoarding()` / `navigateToAddAccount()`, so backing out returns to where the user was. See [Accounts and Sessions](Accounts%20and%20Sessions.md), "The setup flow".

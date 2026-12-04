@@ -3,7 +3,7 @@ import React from 'react';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {FilterMenuAnchor} from '#src/Components/Menus/FilterMenuAnchor';
 import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 
 interface EventFeedbackLocationFilterMenuProps {
   locations: string[];
@@ -12,7 +12,7 @@ interface EventFeedbackLocationFilterMenuProps {
 }
 
 /**
- * Header filter for the admin feedback reports list. Rooms come from the loaded reports.
+ * Header location filter for the admin feedback reports list and the host event picker.
  */
 export const EventFeedbackLocationFilterMenu = ({
   locations,

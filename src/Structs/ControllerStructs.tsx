@@ -1,7 +1,11 @@
-import {QueryKey} from '@tanstack/react-query';
 import {HttpStatusCode} from 'axios';
 
 import {SwiftarrClientApp, SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {
+  CommunitySupportActionType,
+  CommunitySupportReportIntent,
+  CommunitySupportReportStatus,
+} from '#src/Enums/CommunitySupport';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {DinnerTeam} from '#src/Enums/DinnerTeam';
 import {FezType} from '#src/Enums/FezType';
@@ -9,6 +13,7 @@ import {FezVisibility} from '#src/Enums/FezVisibility';
 import type {ForumSort} from '#src/Enums/ForumSortFilter';
 import {LikeType} from '#src/Enums/LikeType';
 import {ModeratorActionType} from '#src/Enums/ModeratorActionType';
+import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import {ReportType} from '#src/Enums/ReportType';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {UserRoleType} from '#src/Enums/UserRoleType';
@@ -37,25 +42,6 @@ export interface UserHeader {
   userImage?: string;
   /// An optional preferred form of address.
   preferredPronoun?: string;
-}
-
-export namespace UserHeader {
-  export const getCacheKeys = (header?: UserHeader): QueryKey[] => {
-    let cacheKeys: QueryKey[] = [['/user/profile']];
-    if (header) {
-      cacheKeys.push([`/users/${header.userID}/profile`]);
-      cacheKeys.push([`/users/find/${header.username}`]);
-    }
-    return cacheKeys;
-  };
-
-  export const getRelationKeys = (header?: UserHeader): QueryKey[] => {
-    const keys = [['/users/favorites'], ['/users/blocks'], ['/users/mutes']];
-    if (header) {
-      return getCacheKeys(header).concat(keys);
-    }
-    return keys;
-  };
 }
 
 export interface ProfilePublicData {
@@ -129,6 +115,20 @@ interface ModeratorNotificationData {
   newTTForumMentionCount: number;
 }
 
+/// Notification counts for the Community Support team: its role holders, and TwitarrTeam and above.
+/// Used inside UserNotificationData.
+export interface CommunitySupportNotificationData {
+  /// The number of Community Support reports that are new or in progress.
+  openReportCount: number;
+
+  /// The number of Seamails to @CommunitySupport (more precisely, ones where @CommunitySupport is a participant) that have new messages.
+  /// Like `ModeratorNotificationData.newModeratorSeamailMessageCount`, this counts the shared mailbox's threads, not the user's own.
+  newSeamailMessageCount: number;
+
+  /// Number of forum post @mentions the user has not read for @CommunitySupport.
+  newForumMentionCount: number;
+}
+
 export interface UserNotificationData {
   /// Always an ISO 8601 date in UTC, like "2020-03-07T12:00:00Z"
   serverTime: string;
@@ -200,13 +200,9 @@ export interface UserNotificationData {
 
   /// Will be nil for non-moderator accounts.
   moderatorData?: ModeratorNotificationData;
+  /// Will be nil for accounts that aren't on the Community Support team or TwitarrTeam and above.
+  communitySupportData?: CommunitySupportNotificationData;
   /// Notification counts that are only relevant for Moderators (and TwitarrTeam).
-}
-
-export namespace UserNotificationData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/notification/global']];
-  };
 }
 
 export interface Paginator {
@@ -323,6 +319,9 @@ export interface PostContentData {
   /// If the poster has moderator privileges and this field is TRUE, this post will be authored by 'TwitarrTeam' instead of the author.
   /// Set this to FALSE unless the user is a moderator who specifically chooses this option.
   postAsTwitarrTeam: boolean;
+  /// If the poster holds the Community Support role (or is TwitarrTeam or above) and this field is TRUE, this post will be authored by 'CommunitySupport'
+  /// instead of the author. Set this to FALSE unless the user specifically chooses this option.
+  postAsCommunitySupport?: boolean;
 }
 
 export interface FezContentData {
@@ -353,6 +352,9 @@ export interface FezContentData {
   createdByModerator?: boolean;
   /// If TRUE, the Fez will be created by user @TwitarrTeam instead of the current user. Current user must be a TT member.
   createdByTwitarrTeam?: boolean;
+  /// If TRUE, the Fez will be created by user @CommunitySupport instead of the current user. Current user must be on the Community Support team
+  /// (hold the Community Support role) or be TwitarrTeam or above.
+  createdByCommunitySupport?: boolean;
   /// If set, creates the fez's opening post at creation time instead of requiring a separate call.
   /// Not valid for personal events, which don't have posts. Seamail types must have zero images.
   firstPost?: PostContentData;
@@ -385,12 +387,6 @@ export interface AnnouncementData {
   isDeleted: boolean;
 }
 
-export namespace AnnouncementData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/notification/announcements']];
-  };
-}
-
 export interface DailyThemeData {
   /// The theme's ID Probably only useful for admins in order to edit or delete themes.
   themeID: string;
@@ -402,12 +398,6 @@ export interface DailyThemeData {
   image?: string;
   /// Day of cruise, counted from `Settings.shared.cruiseStartDate`. 0 is embarkation day. Values could be negative (e.g. Day -1 is "Anticipation Day")
   cruiseDay: number;
-}
-
-export namespace DailyThemeData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/notification/dailythemes']];
-  };
 }
 
 export interface UserPasswordData {
@@ -445,6 +435,8 @@ export interface UserCreateData {
   /// Verification code, emailed to all cruisegoers by THO before embarkation. On success, user will be created with .verified access level, consuming this code.
   /// Required for creating 'parent' accounts; must be nil when used to create a sub-account with `POST /api/v3/user/add`.
   verification?: string;
+  /// Confirmation that the user has read and agreed to the terms of use. `POST /api/v3/user/create` requires this to be `true` (400 otherwise); `POST /api/v3/user/add` does not use it.
+  agreeToTerms?: boolean;
 }
 
 /// Optional sub-struct that only gets filled out for users with the Shutternaut role.
@@ -543,19 +535,6 @@ export interface EventFeedbackData {
   issuesString: string;
 }
 
-export namespace EventFeedbackData {
-  export const getCacheKeys = (eventUID?: string, eventID?: string): QueryKey[] => {
-    const keys: QueryKey[] = [['/feedback/eventlist']];
-    if (eventUID) {
-      keys.push([`/feedback/uid/${encodeURIComponent(eventUID)}`]);
-    }
-    if (eventID) {
-      keys.push([`/feedback/id/${eventID}`]);
-    }
-    return keys;
-  };
-}
-
 /**
  * Event lists for the host feedback picker.
  * Returned by `GET /api/v3/feedback/eventlist`.
@@ -569,12 +548,6 @@ export interface EventFeedbackSelectionData {
   matchingRoom: EventData[];
   /// All events eligible for feedback (shadow/workshop that have started).
   events: EventData[];
-}
-
-export namespace EventFeedbackSelectionData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/feedback/eventlist']];
-  };
 }
 
 /**
@@ -621,16 +594,6 @@ export interface EventFeedbackReport {
   adminFields?: AdminFields;
 }
 
-export namespace EventFeedbackReport {
-  export const getCacheKeys = (feedbackID?: string): QueryKey[] => {
-    const keys: QueryKey[] = [['/admin/feedback/reports']];
-    if (feedbackID) {
-      keys.push([`/admin/feedback/report/${feedbackID}`]);
-    }
-    return keys;
-  };
-}
-
 /**
  * Statistics on shadow events and feedback reports.
  * Returned by `GET /api/v3/admin/feedback/stats`.
@@ -644,12 +607,6 @@ export interface EventFeedbackStats {
   totalFeedbackReports: number;
   /// How many shadow events have at least one report.
   uniqueEventsWithFeedback: number;
-}
-
-export namespace EventFeedbackStats {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/admin/feedback/stats']];
-  };
 }
 
 export interface UserProfileUploadData {
@@ -713,16 +670,6 @@ export interface KaraokePerformedSongsResult {
   paginator: Paginator;
 }
 
-export namespace KaraokeSongData {
-  export const getCacheKeys = (songID?: string): QueryKey[] => {
-    const keys: QueryKey[] = [['/karaoke'], ['/karaoke/latest']];
-    if (songID) {
-      keys.push([`/karaoke/${songID}`]);
-    }
-    return keys;
-  };
-}
-
 export interface NoteCreateData {
   /// The text of the note.
   note: string;
@@ -752,15 +699,6 @@ export interface RegistrationCodeUserData {
   hasUsedRegCodeForPasswordRecovery: boolean;
   /// Account creation time of the primary user. Nil if the code has not been used to create an account.
   accountCreatedAt?: string;
-}
-
-export namespace RegistrationCodeUserData {
-  export const getCacheKeys = (userID?: string): QueryKey[] => {
-    if (userID) {
-      return [[`/admin/regcodes/findbyuser/${userID}`]];
-    }
-    return [['/admin/regcodes/findbyuser']];
-  };
 }
 
 export interface ImageUploadData {
@@ -854,6 +792,12 @@ export interface ForumData {
   eventID?: string;
   /// If this forum is pinned or not.
   isPinned?: boolean;
+  /// The number of posts the user had read in this forum before this request, with the same
+  /// definition as `ForumListData.readCount`, so `readCount - paginator.start` is the index of the
+  /// first unread post within `posts`. Only the response to a request without an explicit `start`
+  /// reflects where the user was when they opened the thread; every fetch moves the read marker.
+  /// Absent from servers without jocosocial/swiftarr#688.
+  readCount?: number;
 }
 
 export interface PostData {
@@ -1151,12 +1095,6 @@ export interface TimeZoneChangeData {
   currentOffsetSeconds: number;
 }
 
-export namespace TimeZoneChangeData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/admin/timezonechanges']];
-  };
-}
-
 /// Parameters for the game recommender engine. Pass these values in, get back a `BoardgameResponseData` with a
 /// list of games filtered to match the criteria, and sorted based on how well they match the criteria. The sort takes into account each games'
 /// overall rating from BGG, the recommended number of players (not just min and max allowed players), the average playtime,
@@ -1258,29 +1196,12 @@ export interface BoardgameData {
   isFavorite: boolean;
 }
 
-export namespace BoardgameData {
-  export const getCacheKeys = (boardgameID?: string): QueryKey[] => {
-    let queryKeys: QueryKey[] = [['/boardgames']];
-    if (boardgameID) {
-      queryKeys.push([`/boardgames/${boardgameID}`]);
-      queryKeys.push([`/boardgames/expansions/${boardgameID}`]);
-    }
-    return queryKeys;
-  };
-}
-
 /// Used to return a list of hunts.
 /// We probably don't have enough of them to require a paginator for now.
 /// Returned by:
 /// * `GET /api/v3/hunts`
 export interface HuntListData {
   hunts: HuntListItemData[];
-}
-
-export namespace HuntListData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/hunts']];
-  };
 }
 
 export interface HuntListItemData {
@@ -1303,17 +1224,6 @@ export interface HuntData {
   puzzles: HuntPuzzleData[];
   /// If any puzzles are locked, the time of the next one to unlock.
   nextUnlockTime?: string;
-}
-
-export namespace HuntData {
-  export const getCacheKeys = (huntID?: string): QueryKey[] => {
-    const keys = HuntListData.getCacheKeys();
-    if (huntID) {
-      keys.push([`/hunts/${huntID}`]);
-      keys.push([`/hunts/${huntID}/admin`]);
-    }
-    return keys;
-  };
 }
 
 export interface HuntPuzzleData {
@@ -1464,13 +1374,6 @@ export interface ReportModerationData {
   updateTime: string;
 }
 
-export namespace ReportModerationData {
-  export const getCacheKeys = (): QueryKey[] => {
-    const keys: QueryKey[] = [['/mod/reports']];
-    return keys.concat(UserNotificationData.getCacheKeys());
-  };
-}
-
 /**
  * Previous edit of a twarrt or forum post. The saved edit is the state BEFORE the editor changed it.
  */
@@ -1550,21 +1453,6 @@ export interface ForumPostModerationData {
   reports: ReportModerationData[];
 }
 
-export namespace ForumPostModerationData {
-  export const getCacheKeys = (postID?: string, forumID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys();
-    if (postID) {
-      keys.push([`/mod/forumpost/${postID}`]);
-      keys.push([`/forum/post/${postID}`]);
-      keys.push([`/forum/post/${postID}/forum`]);
-    }
-    if (forumID) {
-      keys.push([`/forum/${forumID}`]);
-    }
-    return keys;
-  };
-}
-
 /**
  * Data a moderator needs to review a forum thread.
  * Returned by `GET /api/v3/mod/forum/:id`
@@ -1581,25 +1469,6 @@ export interface ForumModerationData {
   reports: ReportModerationData[];
 }
 
-export namespace ForumModerationData {
-  /**
-   * Query keys to invalidate after a forum-thread moderation mutation.
-   * Includes the category index and, when `categoryID` is set, the
-   * per-category thread list used by ForumCategoryScreen.
-   */
-  export const getCacheKeys = (forumID?: string, categoryID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys().concat([['/forum/categories']]);
-    if (forumID) {
-      keys.push([`/mod/forum/${forumID}`]);
-      keys.push([`/forum/${forumID}`]);
-    }
-    if (categoryID) {
-      keys.push([`/forum/categories/${categoryID}`]);
-    }
-    return keys;
-  };
-}
-
 /**
  * Data a moderator needs to review a fez (LFG or seamail).
  * Returned by `GET /api/v3/mod/fez/:id`
@@ -1611,27 +1480,6 @@ export interface FezModerationData {
   moderationStatus: ContentModerationStatus;
   edits: FezEditLogData[];
   reports: ReportModerationData[];
-}
-
-export namespace FezModerationData {
-  /**
-   * Query keys to invalidate after a fez moderation mutation.
-   * Includes the four fez list endpoints used by LFG, seamail, and
-   * private-event screens, matching `useFezCacheReducer` prefixes.
-   */
-  export const getCacheKeys = (fezID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys().concat([
-      ['/fez/joined'],
-      ['/fez/owner'],
-      ['/fez/open'],
-      ['/fez/former'],
-    ]);
-    if (fezID) {
-      keys.push([`/mod/fez/${fezID}`]);
-      keys.push([`/fez/${fezID}`]);
-    }
-    return keys;
-  };
 }
 
 /**
@@ -1647,19 +1495,6 @@ export interface FezPostModerationData {
   reports: ReportModerationData[];
 }
 
-export namespace FezPostModerationData {
-  export const getCacheKeys = (postID?: string, fezID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys();
-    if (postID) {
-      keys.push([`/mod/fezpost/${postID}`]);
-    }
-    if (fezID) {
-      keys.push([`/fez/${fezID}`]);
-    }
-    return keys;
-  };
-}
-
 /**
  * Data a moderator needs to review a user profile.
  * Returned by `GET /api/v3/mod/profile/:id`
@@ -1669,17 +1504,6 @@ export interface ProfileModerationData {
   moderationStatus: ContentModerationStatus;
   edits: ProfileEditLogData[];
   reports: ReportModerationData[];
-}
-
-export namespace ProfileModerationData {
-  export const getCacheKeys = (userID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys();
-    if (userID) {
-      keys.push([`/mod/profile/${userID}`]);
-      keys.push([`/users/${userID}/profile`]);
-    }
-    return keys.concat(UserHeader.getCacheKeys());
-  };
 }
 
 /**
@@ -1694,16 +1518,6 @@ export interface UserModerationData {
   reports: ReportModerationData[];
 }
 
-export namespace UserModerationData {
-  export const getCacheKeys = (userID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys();
-    if (userID) {
-      keys.push([`/mod/user/${userID}`]);
-    }
-    return keys.concat(UserHeader.getCacheKeys());
-  };
-}
-
 /**
  * Data a moderator needs to review a photostream photo.
  * Returned by `GET /api/v3/mod/photostream/:id`
@@ -1713,21 +1527,6 @@ export interface PhotostreamModerationData {
   isDeleted: boolean;
   moderationStatus: ContentModerationStatus;
   reports: ReportModerationData[];
-}
-
-export namespace PhotostreamModerationData {
-  /**
-   * The `/photostream` list caches are deliberately absent: they are patched in place by
-   * `usePhotostreamCacheReducer` rather than invalidated (#622). Only the moderation-side
-   * caches belong here.
-   */
-  export const getCacheKeys = (photoID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys();
-    if (photoID) {
-      keys.push([`/mod/photostream/${photoID}`]);
-    }
-    return keys;
-  };
 }
 
 /**
@@ -1785,17 +1584,6 @@ export interface PersonalEventModerationData {
   reports: ReportModerationData[];
 }
 
-export namespace PersonalEventModerationData {
-  export const getCacheKeys = (eventID?: string): QueryKey[] => {
-    const keys = ReportModerationData.getCacheKeys();
-    if (eventID) {
-      keys.push([`/mod/privateevent/${eventID}`]);
-      keys.push([`/fez/${eventID}`]);
-    }
-    return keys;
-  };
-}
-
 /**
  * A Micro Karaoke clip as returned to moderators.
  * Returned by `GET /api/v3/mod/microkaraoke/snippets/:song_id`
@@ -1806,17 +1594,6 @@ export interface MicroKaraokeSnippetModeration {
   snippetIndex: number;
   user: UserHeader;
   videoURL?: string;
-}
-
-export namespace MicroKaraokeCompletedSong {
-  export const getModerationCacheKeys = (songID?: number): QueryKey[] => {
-    const keys: QueryKey[] = [['/mod/microkaraoke/songlist']];
-    if (songID !== undefined) {
-      keys.push([`/mod/microkaraoke/song/${songID}`]);
-      keys.push([`/mod/microkaraoke/snippets/${songID}`]);
-    }
-    return keys.concat(ReportModerationData.getCacheKeys());
-  };
 }
 
 /**
@@ -1842,8 +1619,294 @@ export interface ModeratorActionLogResponseData {
   paginator: Paginator;
 }
 
-export namespace ModeratorActionLogResponseData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/mod/moderationlog']];
-  };
+/**
+ * A single item in a Quartermastarr create request.
+ * Category, location and hideOwnerName are shared via the enclosing `QuartermasterCreateData`.
+ */
+export interface QuartermasterItemEntry {
+  /// A short name or title for the item. Required; 2-100 characters.
+  itemName: string;
+  /// An optional longer description of the item. At most 2048 characters.
+  itemDescription?: string;
+  /// An optional photo of the item. At most one image per item.
+  image?: ImageUploadData;
+}
+
+/**
+ * Used to batch-create one or more Quartermastarr items.
+ * Required by: `POST /api/v3/quartermaster/create`
+ */
+export interface QuartermasterCreateData {
+  /// Whether the items are on offer (`have`) or wanted (`need`). Applies to all items in the batch.
+  category: QuartermasterCategory;
+  /// Optional free-text location for pickup/exchange. 3-100 characters when present.
+  /// Required when `hideOwnerName` is true.
+  location?: string;
+  /// When true, the owner's identity is hidden from other users. Requires `location`.
+  hideOwnerName: boolean;
+  /// One or more items to create. 1-10 items per call.
+  items: QuartermasterItemEntry[];
+}
+
+/**
+ * Used to update a single Quartermastarr item. Every field is replaced on each call.
+ * Required by: `POST /api/v3/quartermaster/ID/update`
+ */
+export interface QuartermasterContentData {
+  /// The updated category.
+  category: QuartermasterCategory;
+  /// The updated item name. 2-100 characters.
+  itemName: string;
+  /// The updated description. At most 2048 characters. Omitting it clears it.
+  itemDescription?: string;
+  /// The updated location. 3-100 characters when present. Omitting it clears it.
+  location?: string;
+  /// When true, the owner's identity is hidden from other users. Requires `location`.
+  hideOwnerName: boolean;
+  /// The item's photo. Omitting it removes the photo; `{filename}` keeps the existing photo;
+  /// `{image}` replaces it.
+  image?: ImageUploadData;
+}
+
+/**
+ * A Quartermastarr item.
+ * Returned by `GET /api/v3/quartermaster`, `GET /api/v3/quartermaster/ID`,
+ * `POST /api/v3/quartermaster/create` and `POST /api/v3/quartermaster/ID/update`.
+ */
+export interface QuartermasterData {
+  /// The item's ID.
+  itemID: string;
+  /// Whether the owner has or needs the item.
+  category: QuartermasterCategory;
+  /// A short name/title for the item. Masked to a review notice when the item is quarantined.
+  itemName: string;
+  /// An optional longer description. Masked when quarantined.
+  itemDescription?: string;
+  /// An optional free-text pickup/exchange location. Masked when quarantined.
+  location?: string;
+  /// Filename of the item's photo. Absent when there is no photo, or when quarantined.
+  image?: string;
+  /// The item's creator. Absent when `hideOwnerName` is true and the viewer is not the owner.
+  /// Note that the public endpoints hide it from moderators too; only the mod endpoint reveals it.
+  owner?: UserHeader;
+  /// Whether the owner has chosen to hide their identity from other users.
+  hideOwnerName: boolean;
+  /// The item's current moderation status.
+  moderationStatus: ContentModerationStatus;
+  /// The time of the item's most recent modification.
+  lastModificationTime: string;
+}
+
+/**
+ * A paginated list of Quartermastarr items.
+ * Returned by `GET /api/v3/quartermaster`.
+ */
+export interface QuartermasterListData {
+  /// Pagination into the result set.
+  paginator: Paginator;
+  /// The items in the result set.
+  items: QuartermasterData[];
+}
+
+/**
+ * A prior state of a Quartermastarr item, for moderators.
+ * Note that the saved edit shows the state BEFORE the edit, so `author` changed the contents
+ * to those of the NEXT edit (or to the current state).
+ */
+export interface QuartermasterEditLogData {
+  /// The ID of the item.
+  itemID: string;
+  /// The ID of the edit.
+  editID: string;
+  /// The timestamp of the edit.
+  createdAt: string;
+  /// Who initiated the edit. Usually the item's owner, but could be a moderator.
+  author: UserHeader;
+  /// The item name just before `author` edited it.
+  itemName: string;
+  /// The item description just before `author` edited it. Empty string if there was none.
+  itemDescription: string;
+  /// The location just before `author` edited it. Empty string if there was none.
+  location: string;
+  /// The image filename just before `author` edited it. Empty string if there was none.
+  image: string;
+  /// Whether the owner's name was hidden just before `author` edited it.
+  hideOwnerName: boolean;
+}
+
+/**
+ * Data a moderator needs to moderate a Quartermastarr item.
+ * Returned by `GET /api/v3/mod/quartermaster/ID`.
+ */
+export interface QuartermasterModerationData {
+  /// The item, with quarantine masking overridden and the owner always shown.
+  item: QuartermasterData;
+  /// True if the item has been soft-deleted.
+  isDeleted: boolean;
+  /// The moderation status of this item.
+  moderationStatus: ContentModerationStatus;
+  /// Previous edits to the item.
+  edits: QuartermasterEditLogData[];
+  /// User reports against this item.
+  reports: ReportModerationData[];
+}
+
+/**
+ * Used to file a Community Support report. Community Support role holders, and TwitarrTeam and above, may submit one.
+ * Required: `memberName`, `experienceTime`, `experienceLocation`, `experienceDescription`.
+ * Required by: `POST /api/v3/communitysupport/report`
+ */
+export interface CommunitySupportReportCreateData {
+  /// The name of the team member filing the report. 100 characters max.
+  memberName: string;
+  /// Name of the reporter. Optional. 100 characters max.
+  reporterName?: string;
+  /// The reporter's account, if they have one and the team member picked it.
+  reporterUserID?: string;
+  /// Free-text handle for the reporter, if not picked from the user list. 100 characters max.
+  reporterHandleText?: string;
+  /// 50 characters max.
+  reporterCabin?: string;
+  /// The person the report is about, if picked from the user list.
+  subjectUserID?: string;
+  /// Free-text name of the person the report is about. 100 characters max.
+  subjectName?: string;
+  /// The reporter experienced this themselves.
+  reporterExperienced: boolean;
+  /// The reporter witnessed this happen to someone else.
+  reporterWitnessed: boolean;
+  /// Whether the reporter wants follow-up.
+  intent: CommunitySupportReportIntent;
+  /// May JoCo Cruise contact the reporter?
+  mayContact: boolean;
+  /// When it happened, in the reporter's words. 200 characters max.
+  experienceTime: string;
+  /// 200 characters max.
+  experienceLocation: string;
+  /// 10000 characters max.
+  experienceDescription: string;
+  /// 5000 characters max.
+  preferredOutcome?: string;
+  /// 5000 characters max.
+  livedExperiences?: string;
+}
+
+/**
+ * Used to change a report's status, optionally with a note explaining why.
+ * Required by: `POST /api/v3/communitysupport/report/:report_id/status`
+ */
+export interface CommunitySupportStatusChangeData {
+  /// The new status. The server rejects the report's current status.
+  status: CommunitySupportReportStatus;
+  /// 5000 characters max.
+  note?: string;
+}
+
+/**
+ * One entry in the Community Support log.
+ * Returned by: `GET /api/v3/communitysupport/actionlog`, and inside `CommunitySupportReportData`.
+ */
+export interface CommunitySupportActionData {
+  id: string;
+  actionType: CommunitySupportActionType;
+  /// A readable name for `actionType`, suitable for showing directly.
+  actionLabel: string;
+  /// The team member who did it.
+  actor: UserHeader;
+  /// The report it was done to. Nil for team-wide entries.
+  reportID?: string;
+  oldStatus?: CommunitySupportReportStatus;
+  newStatus?: CommunitySupportReportStatus;
+  /// The text of a note, or empty.
+  note: string;
+  createdAt: string;
+}
+
+/**
+ * A row in the report queue.
+ * Returned by: `GET /api/v3/communitysupport/reports`
+ */
+export interface CommunitySupportReportListData {
+  id: string;
+  createdAt: string;
+  status: CommunitySupportReportStatus;
+  statusLabel: string;
+  intent: CommunitySupportReportIntent;
+  /// Where it happened, in the reporter's words.
+  experienceLocation: string;
+  /// "Name - Location - When", where the name is that of the person the report is about. For showing as the report's heading.
+  title: string;
+  /// The team member who filed it.
+  author: UserHeader;
+  /// True if a discussion thread has been started in the private forum.
+  hasDiscussion: boolean;
+}
+
+/**
+ * A page of the report queue.
+ * Returned by: `GET /api/v3/communitysupport/reports`
+ */
+export interface CommunitySupportReportListPageData {
+  /// Pagination into the result set.
+  paginator: Paginator;
+  /// The reports in the result set, newest first.
+  items: CommunitySupportReportListData[];
+}
+
+/**
+ * A page of the Community Support log.
+ * Returned by: `GET /api/v3/communitysupport/actionlog`
+ */
+export interface CommunitySupportActionListData {
+  /// Pagination into the result set.
+  paginator: Paginator;
+  /// The log entries in the result set, newest first.
+  items: CommunitySupportActionData[];
+}
+
+/**
+ * A whole report with its timeline.
+ * Returned by: `POST /api/v3/communitysupport/report`, `GET /api/v3/communitysupport/report/:report_id`
+ */
+export interface CommunitySupportReportData {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  status: CommunitySupportReportStatus;
+  statusLabel: string;
+  /// "Name - Location - When", where the name is that of the person the report is about. For showing as the report's heading.
+  title: string;
+  /// The team member who filed it.
+  author: UserHeader;
+  memberName: string;
+  reporterName: string;
+  reporter?: UserHeader;
+  reporterHandleText: string;
+  reporterCabin: string;
+  subject?: UserHeader;
+  subjectName: string;
+  reporterExperienced: boolean;
+  reporterWitnessed: boolean;
+  intent: CommunitySupportReportIntent;
+  mayContact: boolean;
+  experienceTime: string;
+  experienceLocation: string;
+  experienceDescription: string;
+  preferredOutcome: string;
+  livedExperiences: string;
+  /// The discussion thread in the private Community Support forum, if one has been started.
+  forumID?: string;
+  /// Everything done to this report, oldest first.
+  actions: CommunitySupportActionData[];
+}
+
+/**
+ * The result of asking for a report's discussion thread.
+ * Returned by: `POST /api/v3/communitysupport/report/:report_id/discussion`
+ */
+export interface CommunitySupportDiscussionData {
+  /// The thread in the private Community Support forum.
+  forumID: string;
+  /// True if this request started the thread; false if the report already had one.
+  created: boolean;
 }

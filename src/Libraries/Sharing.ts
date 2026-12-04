@@ -1,4 +1,4 @@
-import {appUrl, extractPathFromWebUrl, joinUrl} from '#src/Libraries/UrlParser';
+import {joinUrl} from '#src/Libraries/UrlParser';
 
 /**
  * The type of content to share. The enum values are the URL paths.
@@ -14,6 +14,7 @@ export enum ShareContentType {
   privateEvent = 'privateevent',
   performer = 'performer',
   hunt = 'hunt',
+  quartermaster = 'quartermaster',
   puzzle = 'puzzle',
   siteUI = 'siteui',
   forumPostModerate = 'moderate/forumpost',
@@ -25,6 +26,7 @@ export enum ShareContentType {
   photostreamModerate = 'moderate/photostream',
   privateEventModerate = 'moderate/personalevent',
   microKaraokeSongModerate = 'moderate/microkaraoke/song',
+  quartermasterModerate = 'moderate/quartermaster',
 }
 
 /**
@@ -40,6 +42,7 @@ export const shareContentTypeLabels: Record<ShareContentType, string> = {
   [ShareContentType.privateEvent]: 'Private Event',
   [ShareContentType.performer]: 'Performer',
   [ShareContentType.hunt]: 'Puzzle Hunt',
+  [ShareContentType.quartermaster]: 'Quartermastarr Item',
   [ShareContentType.puzzle]: 'Puzzle',
   [ShareContentType.siteUI]: 'Link',
   [ShareContentType.forumPostModerate]: 'Moderator View',
@@ -51,6 +54,7 @@ export const shareContentTypeLabels: Record<ShareContentType, string> = {
   [ShareContentType.photostreamModerate]: 'Moderator View',
   [ShareContentType.privateEventModerate]: 'Moderator View',
   [ShareContentType.microKaraokeSongModerate]: 'Moderator View',
+  [ShareContentType.quartermasterModerate]: 'Moderator View',
 };
 
 /**
@@ -64,40 +68,20 @@ export const getShareSheetTitle = (contentType?: ShareContentType): string => {
   return `Share ${shareContentTypeLabels[contentType]}`;
 };
 
-/**
- * Whether a share link is a public HTTPS URL or a tricordarr:// deep link.
- */
-export enum ShareLinkMode {
-  web = 'web',
-  app = 'app',
-}
-
 interface GetShareLinkProps {
-  mode: ShareLinkMode;
   serverUrl: string;
   contentType: ShareContentType;
   contentID: string | number;
 }
 
 /**
- * Builds a shareable link for a content item.
- * Web mode returns a public Twitarr URL (`siteUI` IDs are already full URLs).
- * App mode returns a tricordarr:// deep link.
+ * Builds a shareable public Twitarr web URL for a content item (`siteUI` IDs are already full URLs).
  */
-export const getShareLink = ({mode, serverUrl, contentType, contentID}: GetShareLinkProps): string => {
-  const relativePath =
-    contentType === ShareContentType.siteUI
-      ? extractPathFromWebUrl(String(contentID))
-      : joinUrl(contentType, contentID);
-
-  if (mode === ShareLinkMode.app) {
-    return appUrl(relativePath);
-  }
-
+export const getShareLink = ({serverUrl, contentType, contentID}: GetShareLinkProps): string => {
   if (contentType === ShareContentType.siteUI) {
     return String(contentID);
   }
-  return joinUrl(serverUrl, relativePath);
+  return joinUrl(serverUrl, joinUrl(contentType, contentID));
 };
 
 /**

@@ -1,41 +1,44 @@
-import {Formik, FormikHelpers} from 'formik';
+import {FormikHelpers} from 'formik';
 import React, {useState} from 'react';
-import {View} from 'react-native';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
-import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {CruiseSettingsForm} from '#src/Components/Forms/Settings/CruiseSettingsForm';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
+import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {alertDisablePreRegistration} from '#src/Libraries/Alerts/SettingsAlerts';
+import {useDismissMinAccessWarning} from '#src/Hooks/Account/useDismissMinAccessWarning';
+import {useDisablePreRegistration} from '#src/Hooks/Onboarding/useDisablePreRegistration';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {createLogger} from '#src/Libraries/Logger';
 import {CruiseSettingsFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('CruiseSettingsScreen.tsx');
 
 export const CruiseSettingsScreen = () => {
-  const {appConfig, updateAppConfig} = useConfig();
-  const {currentSession, updateSession} = useSession();
+  const serverProfile = useServerProfile();
+  const {updateServerProfile} = serverProfile;
+  const {currentSession, setPreRegistrationOverride} = useSession();
+  const {preRegistrationMode} = usePreRegistration();
+  const {promptDisablePreRegistration} = useDisablePreRegistration();
   const {theme} = useAppTheme();
-  const {commonStyles} = useStyles();
   const [refreshing, setRefreshing] = useState(false);
   const {updateClientSettings} = useClientSettings();
-  const [dismissMinAccessWarning, setDismissMinAccessWarning] = useState(appConfig.dismissMinAccessWarning);
+  const {dismissMinAccessWarning, setDismissMinAccessWarning} = useDismissMinAccessWarning();
 
   const initialValues: CruiseSettingsFormValues = {
-    portTimeZoneID: appConfig.portTimeZoneID,
-    cruiseLength: appConfig.cruiseLength.toString(),
-    startDate: appConfig.cruiseStartDate,
-    schedBaseUrl: appConfig.schedBaseUrl,
-    shipCode: appConfig.shipCode,
+    portTimeZoneID: serverProfile.portTimeZoneID,
+    cruiseLength: serverProfile.cruiseLength.toString(),
+    startDate: serverProfile.cruiseStartDate,
+    schedBaseUrl: serverProfile.schedBaseUrl,
+    shipCode: serverProfile.shipCode,
   };
 
   const onSubmit = (values: CruiseSettingsFormValues, helpers: FormikHelpers<CruiseSettingsFormValues>) => {
@@ -47,12 +50,10 @@ export const CruiseSettingsScreen = () => {
     const y = startDate.getFullYear();
     const m = String(startDate.getMonth() + 1).padStart(2, '0');
     const d = String(startDate.getDate()).padStart(2, '0');
-    updateAppConfig({
-      ...appConfig,
+    updateServerProfile({
       portTimeZoneID: values.portTimeZoneID,
       cruiseLength: Number(values.cruiseLength),
       cruiseStartDateStr: `${y}-${m}-${d}`,
-      cruiseStartDate: startDate,
       schedBaseUrl: values.schedBaseUrl,
       shipCode: values.shipCode,
     });
@@ -74,26 +75,24 @@ export const CruiseSettingsScreen = () => {
     setRefreshing(false);
   };
 
+  /**
+   * Enables pre-registration mode, or prompts to disable it via the shared disable flow.
+   */
   const togglePreRegistrationMode = async () => {
     if (!currentSession) {
       logger.error('Cannot toggle pre-registration mode: no current session');
       return;
     }
-    if (currentSession.preRegistrationMode) {
-      alertDisablePreRegistration(async () => {
-        logger.debug('toggling pre-registration mode to', false);
-        await updateSession(currentSession.sessionID, {preRegistrationMode: false});
-      });
+    if (preRegistrationMode) {
+      promptDisablePreRegistration();
       return;
     }
     logger.debug('toggling pre-registration mode to', true);
-    await updateSession(currentSession.sessionID, {preRegistrationMode: true});
+    await setPreRegistrationOverride(currentSession.serverUrl, true);
   };
 
   const handleDismissMinAccessWarning = () => {
-    const newValue = !dismissMinAccessWarning;
-    updateAppConfig({...appConfig, dismissMinAccessWarning: newValue});
-    setDismissMinAccessWarning(newValue);
+    setDismissMinAccessWarning(!dismissMinAccessWarning);
   };
 
   return (
@@ -110,32 +109,25 @@ export const CruiseSettingsScreen = () => {
             buttonColor={theme.colors.twitarrNeutralButton}
           />
         </PaddedContentView>
-        <PaddedContentView>
-          <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} />
-        </PaddedContentView>
+        <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} />
         <ListSubheader>Pre-Registration</ListSubheader>
         <PaddedContentView padTop={true}>
           <PrimaryActionButton
             testID={'cruisePreRegistration-button'}
-            buttonText={currentSession?.preRegistrationMode ? 'Disable' : 'Enable'}
+            buttonText={preRegistrationMode ? 'Disable' : 'Enable'}
             onPress={togglePreRegistrationMode}
             buttonColor={theme.colors.twitarrNeutralButton}
           />
         </PaddedContentView>
-        <ListSubheader>Client</ListSubheader>
-        <Formik initialValues={{}} onSubmit={() => {}}>
-          <View>
-            <BooleanField
-              name={'dismissMinAccessWarning'}
-              testID={'dismissMinAccessWarning-switch'}
-              label={'Hide Maintenance Mode Warning'}
-              onPress={handleDismissMinAccessWarning}
-              value={dismissMinAccessWarning}
-              helperText={'Hide the banner shown when the server has a minimum access level restriction.'}
-              style={commonStyles.paddingHorizontalSmall}
-            />
-          </View>
-        </Formik>
+        <FormSection title={'Client'}>
+          <SwitchRow
+            testID={'dismissMinAccessWarning-switch'}
+            label={'Hide Maintenance Mode Warning'}
+            onValueChange={handleDismissMinAccessWarning}
+            value={dismissMinAccessWarning}
+            helperText={'Hide the banner shown when the server has a minimum access level restriction.'}
+          />
+        </FormSection>
       </ScrollingContentView>
     </AppView>
   );

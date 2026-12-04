@@ -6,8 +6,8 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {FezParticipantAddItem} from '#src/Components/Lists/Items/FezParticipantAddItem';
-import {FezParticipantListItem} from '#src/Components/Lists/Items/FezParticipantListItem';
+import {FezParticipantAddItem} from '#src/Components/Lists/Items/Fez/FezParticipantAddItem';
+import {FezParticipantListItem} from '#src/Components/Lists/Items/Fez/FezParticipantListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -15,15 +15,15 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
-import {useRefresh} from '#src/Hooks/useRefresh';
-import {useScrollToTopIntent} from '#src/Hooks/useScrollToTopIntent';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
+import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezMembershipMutation} from '#src/Queries/Fez/FezMembershipQueries';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -82,7 +82,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
       {
         onSuccess: response => {
           updateMembership(fezData.fezID, response.data);
-          dispatchScrollToTop(LfgStackComponents.lfgListScreen, {key: 'endpoint', value: 'joined'});
+          dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
         },
         onSettled: () => setRefreshing(false),
       },
@@ -120,7 +120,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
         {
           onSuccess: response => {
             updateMembership(lfg.fezID, response.data, 'join');
-            dispatchScrollToTop(LfgStackComponents.lfgListScreen, {key: 'endpoint', value: 'joined'});
+            dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
           },
           onSettled: () => setRefreshing(false),
         },
@@ -170,7 +170,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
           user={lfg.owner}
           owner={lfg.owner}
         />
-        {FezType.isLFGType(lfg.fezType) && (
+        {FezTypeHelpers.isLFGType(lfg.fezType) && (
           <>
             <DataFieldListItem title={'Minimum Needed'} description={lfg.minParticipants} />
             <DataFieldListItem
@@ -192,7 +192,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
                 }
               />
             )}
-            {!isMember && !isFull && FezType.isLFGType(lfg.fezType) && (
+            {!isMember && !isFull && FezTypeHelpers.isLFGType(lfg.fezType) && (
               <FezParticipantAddItem onPress={handleJoin} title={'Join this LFG'} />
             )}
             {lfg.members.participants.map(u => (
@@ -221,7 +221,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
                     }
                   />
                 )}
-                {!isMember && !isWaitlist && isFull && FezType.isLFGType(lfg.fezType) && (
+                {!isMember && !isWaitlist && isFull && FezTypeHelpers.isLFGType(lfg.fezType) && (
                   <FezParticipantAddItem onPress={handleJoin} title={'Join this LFG'} />
                 )}
                 {lfg.members.waitingList.map(u => (

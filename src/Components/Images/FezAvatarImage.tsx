@@ -8,6 +8,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {FezData} from '#src/Structs/ControllerStructs';
 
@@ -21,7 +22,7 @@ export const FezAvatarImage = ({fez}: FezAvatarImageProps) => {
   const commonNavigation = useCommonStack();
   const {theme} = useAppTheme();
 
-  if (FezType.isLFGType(fez.fezType)) {
+  if (FezTypeHelpers.isLFGType(fez.fezType)) {
     return <Avatar.Icon size={styleDefaults.avatarSize} icon={AppIcons.lfg} color={theme.colors.background} />;
   }
   if (fez.fezType === FezType.privateEvent) {

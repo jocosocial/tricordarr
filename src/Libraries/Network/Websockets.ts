@@ -1,6 +1,6 @@
 import ReconnectingWebSocket from 'reconnecting-websocket';
 
-import {getAppConfig} from '#src/Libraries/AppConfig';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {getAuthHeaders} from '#src/Libraries/Network/APIClient';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
@@ -28,8 +28,7 @@ const buildNormalizedWebSocketUrl = async (pathSuffix: string, errorContext?: st
     const suffix = errorContext ? ` ${errorContext}` : '';
     throw new Error(`[Websockets.ts] No current session found or session missing serverUrl${suffix}`);
   }
-  const {urlPrefix} = await getAppConfig();
-  const httpUrl = `${session.serverUrl}${urlPrefix}${pathSuffix}`;
+  const httpUrl = `${session.serverUrl}${AppConstants.urlPrefix}${pathSuffix}`;
   return normalizeToWebSocketUrl(httpUrl);
 };
 
@@ -68,10 +67,11 @@ const WebSocketConstructor = (options?: WebSocketOptions) => {
  */
 export const getToken = async () => {
   const session = await SessionStorage.getCurrentSession();
-  if (session?.tokenData?.token) {
-    return session.tokenData.token;
+  if (!session?.accountID) {
+    return undefined;
   }
-  return undefined;
+  const tokenData = await SessionStorage.getTokenForAccount(session.accountID);
+  return tokenData?.token;
 };
 
 const DEFAULT_RECONNECT_OPTIONS = {
@@ -179,4 +179,18 @@ export const buildPhoneCallWebSocket = async (callID: string, userID?: string) =
       }
     },
   );
+};
+
+/**
+ * Parse the JSON payload of a websocket message. A malformed or truncated frame (lossy ship network)
+ * is logged and returns undefined instead of throwing out of the socket listener, so callers must
+ * handle undefined by ignoring the message.
+ */
+export const parseSocketMessage = <T = unknown>(data: unknown): T | undefined => {
+  try {
+    return JSON.parse(data as string) as T;
+  } catch (error) {
+    logger.error('Failed to parse socket message', error);
+    return undefined;
+  }
 };

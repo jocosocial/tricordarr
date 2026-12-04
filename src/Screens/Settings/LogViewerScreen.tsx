@@ -7,7 +7,7 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
-import {LogEntryListItem} from '#src/Components/Lists/Items/LogEntryListItem';
+import {LogEntryListItem} from '#src/Components/Lists/Items/Settings/LogEntryListItem';
 import {
   LogViewerFilterMenu,
   LogViewerLevelFilter,
@@ -18,11 +18,13 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useRefresh} from '#src/Hooks/useRefresh';
-import {getLogEntries} from '#src/Libraries/Logger';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {createLogger, getLogEntries} from '#src/Libraries/Logger';
 import {LogEntry} from '#src/Libraries/Logger/types';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
+
+const logger = createLogger('LogViewerScreen.tsx');
 
 const TIME_FILTER_MS: Record<Exclude<LogViewerTimeFilter, 'all'>, number> = {
   '1h': 60 * 60 * 1000,
@@ -82,7 +84,7 @@ export const LogViewerScreen = () => {
   const {refreshing, onRefresh} = useRefresh({refresh});
 
   useEffect(() => {
-    refresh();
+    refresh().catch(error => logger.error('Failed to load log entries', error));
   }, [refresh]);
 
   const filteredEntries = useMemo(() => {

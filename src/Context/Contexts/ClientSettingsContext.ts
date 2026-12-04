@@ -10,9 +10,10 @@ export const DEFAULT_PHOTOSTREAM_UPLOAD_RATE_LIMIT = 300;
 
 interface ClientSettingsContextType {
   /**
-   * Refetches /client/settings and mirrors cruise fields into AppConfig. If `data` is
+   * Refetches /client/settings and mirrors cruise fields into the server profile. If `data` is
    * provided (e.g. from a caller that already prefetched the query), that data is used
-   * directly instead of firing a redundant refetch.
+   * directly instead of firing a redundant refetch. The provider also does this on its own
+   * whenever the query's data changes, so callers only need it to force a fresh fetch.
    */
   updateClientSettings: (data?: ClientSettingsData) => Promise<void>;
   /** Maximum number of images allowed on a forum post. Shutternauts get 8; everyone else uses server settings (default 4). */

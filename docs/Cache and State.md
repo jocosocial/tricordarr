@@ -23,7 +23,8 @@ Reducers live at `src/Hooks/<Domain>/use<Domain>CacheReducer.ts`, one per entity
 action reads and writes the query cache directly through `setQueryData` / `setQueriesData` and
 returns new objects so React Query re-renders. Wrap each action in `useCallback` so memoized
 children aren't invalidated on every render. Actions stay **synchronous** — callers treat them as
-cache writes, so anything async (`cancelQueries`) is fired without awaiting.
+cache writes, so anything async (`cancelQueries`) is fired without awaiting, marked `void` (see
+`docs/Code Notes.md`, "Floating promises").
 
 Name actions for what the user did, not for the endpoint that did it. Several actions are shared by
 a menu item, a swipeable and a detail screen; the name has to make sense at all three.
@@ -102,7 +103,7 @@ it. The reducers therefore cancel before writing — but a cancel must be scoped
 actually hold data:
 
 ```ts
-queryClient.cancelQueries({
+void queryClient.cancelQueries({
   queryKey: [LIST_KEY],
   predicate: query => query.state.data !== undefined,
 });
@@ -134,6 +135,33 @@ Two failure shapes, two different fixes:
 
 See also "Optimistic Cache Updates (local-first reducer pattern)" below: that pattern adds a step _before_ the mutation starts, but doesn't remove the requirement here to disable the control while it's in flight.
 
+### Callbacks passed to `mutate()` die with the component
+
+TanStack Query runs the callbacks passed to `mutate(variables, {onSuccess, onError, onSettled})` only while the component that called it is still mounted. If it unmounts first, the request still completes and the data is thrown away, with no error. Callbacks given to the hook itself (`useMutation({onSuccess})`, including `useTokenAuthMutation`'s error snackbar) aren't affected.
+
+This bites any control that unmounts before its request finishes. The common case is a `Menu.Item` that calls `closeMenu()` before the mutation, since a Paper menu unmounts its items once its close animation ends. The ICS Download and Save Contact items did this: they closed the menu, then opened the download sheet from `mutate()`'s `onSuccess`. The sheet only opened when the request beat the close animation, so on a fresh load it took several taps.
+
+It's a race, so it can look platform-specific or only show on a slow first request. Watch for anything that unmounts the caller: closing a menu or sheet, `navigation.goBack()`, or a list row that disappears.
+
+- **Keep the caller mounted until the mutation settles.** This is the Menus convention in `AGENTS.md`: call `closeMenu()` from `onSettled`, not before `mutate()`.
+- **If the control has to go away first,** for example to make room for a sheet, `await mutation.mutateAsync(...)` and do the follow-up after the `await`. The promise settles whether or not the caller is mounted. Catch the rejection, since the hook's `onError` already reports it:
+
+  ```tsx
+  const handlePress = async () => {
+    closeMenu();
+    let ics: string;
+    try {
+      ics = await mutateAsync(event.eventID);
+    } catch {
+      // useTokenAuthMutation already shows the error.
+      return;
+    }
+    openDownloadSheet({...});
+  };
+  ```
+
+- **Work that must always happen,** like a cache reducer, belongs in the hook's own callbacks rather than `mutate()`'s.
+
 ## Optimistic Cache Updates (local-first reducer pattern)
 
 If you only update the cache after the server responds, any control whose _appearance_ depends on that cache (a star, a checkmark, a mute icon) sits in the wrong state for the entire round trip — and on the ship's slow network (see "Mutation In-Flight State" above), that's long enough for the user to notice. The fix: for a toggle where you already know the new value the instant the user taps (a boolean flip, a field the user picked), call the reducer _before_ calling `mutation.mutate(...)`, not inside `onSuccess`.
@@ -149,17 +177,18 @@ Order of operations:
 
 **When NOT to do this:**
 
-- **The new state can't be computed locally.** `PhotographingMenuItem`'s `photographers` header list needs the server's `UserHeader` (name/photo), which the client doesn't have — that part stays a post-success refetch even though the boolean flip itself is optimistic. LFG join (`LFGMembershipView` → `updateMembership`) needs the server's full returned `FezData`, because only the server knows whether you landed in the group or on the waitlist.
+- **The new state can't be computed locally.** (`PhotographingMenuItem` used to be listed here, but the user's own `UserHeader` comes from the cached `/user/profile`, so `updatePhotographer` now edits the `photographers` list too. Don't let that list go stale: the event screen, the schedule's photographer filters, and the Shutternaut Calendar all read it, and a stale list cached on one screen gets primed into the next one. `src/Libraries/Events/PhotographerCacheReduction.ts` has the membership rules.) LFG join (`LFGMembershipView` → `updateMembership`) needs the server's full returned `FezData`, because only the server knows whether you landed in the group or on the waitlist.
+- **The affected screen is rarely used and always refetches.** The Shutternaut coverage report (`/events/photographerreport`) is not updated by photographer changes. A Shutternaut Manager runs it so infrequently that a reducer for its pages (row update, removal, sorted insert, paginator totals) is not worth the code. `useEventPhotographerReportQuery` refetches on every mount instead, so the report is never stale when opened. Don't add report handling to `updatePhotographer` / `updateNeedsPhotographer`.
 - **The action is destructive and confirmed.** Delete, cancel, leave-a-group: the user already confirmed through an alert; rolling back an optimistic delete on failure is a worse surprise than a half-second wait. Apply these in `onSuccess`.
 - **The result depends on the server and isn't a simple flip.** Bulk imports, admin diff apply, thread/message create-then-navigate flows: there's no single "new value" to show optimistically, or the screen navigates away before it would matter anyway.
 
-**Why this isn't `onMutate`.** A reader who knows TanStack Query will expect the canonical `onMutate` recipe, and will otherwise "fix" this later. The per-call options accepted by `mutation.mutate(vars, {...})` are only `onSuccess`/`onError`/`onSettled` — `onMutate` is not among them — and our mutation hooks are shared across many call sites, so a hook-level `onMutate` has no way to know which entity the user just tapped. Calling the reducer in the tap handler is the equivalent step, moved to the only place that has the context.
+**Where the apply/rollback lives.** For the Fez favorite/mute and Forum favorite/mute/pin mutations the apply and rollback are in the _hook_ (`onMutate` / `onError` in `useFezFavoriteMutation`, `useFezMuteMutation`, `useForumRelationMutation`, `useForumPinMutation`), derived from the mutation variables (which carry the entity id, plus `categoryID` for forums). Per-call `mutate(vars, {onError})` callbacks only fire while the calling component is still mounted, and only for the latest `mutate()` call, so on a `?favorite=true` list (where the optimistic update removes the row and unmounts the cell) a rollback in the call site could never run. Callers just call `mutate()`; the other toggles in this doc still use the call-site pattern above.
 
 **One-way actions with no rollback.** Some reducer actions have no inverse — `markRead` collapses `readCount` toward `postCount` and can't be un-applied without having captured the prior counts. For these, apply eagerly and say so: there is no `onError` rollback, and a failed request self-heals on the next refetch. Don't let the rule above imply otherwise.
 
 **Rollback is a tiebreak, not a truth.** Inverting the boolean restores the value we _captured at tap time_. If anything else changed the entity during the round trip (a websocket push, a concurrent refetch, the same entity toggled from another screen), the rollback writes stale data back. `updateFavorite` is the sharpest case: it also re-runs `primeEventDetail` with a whole stale `EventData`. Hence the invalidate in step 4.
 
-**The error snackbar still fires.** `useTokenAuthMutation` registers its own `onError` at the hook level (`src/Queries/TokenAuthMutation.ts`), and a per-call `onError` passed to `mutate()` runs _in addition to_ it, not instead. So a rollback handler neither suppresses the snackbar nor needs to raise one itself — don't add a duplicate.
+**The error snackbar still fires.** `useTokenAuthMutation` registers its own `onError` at the hook level (`src/Queries/TokenAuthMutation.ts`), and a per-call `onError` passed to `mutate()`, or an `onError` in the hook's `options`, runs _in addition to_ it, not instead. So a rollback handler neither suppresses the snackbar nor needs to raise one itself — don't add a duplicate.
 
 A small before/after, from the real fix in `src/Components/Cards/Schedule/EventCard.tsx`:
 
@@ -187,7 +216,7 @@ eventFavoriteMutation.mutate(
 
 A mutating toggle (favorite/mute/pin) counts as a **mutating item** under `AGENTS.md`'s Menus section, not a filter item — that ambiguity is what makes this worth stating. If we ever revisit, the follow-up order is: fix the in-flight `disabled` gaps first, then rewrite the Menus rules around "can you compute the new value locally", then convert — with verification aimed squarely at the forced-failure path.
 
-**`cancelQueries` before the optimistic write.** TanStack's optimistic-update recipe starts with `queryClient.cancelQueries(...)` for a reason: a refetch that was already in flight when the user tapped will resolve _after_ our optimistic write and stomp it back to the stale value — the same flicker this pattern exists to remove, on the same slow network that makes the window wide. Rather than asking every call site to remember this, the cancel is folded into the reducer actions themselves (`updateFavorite`, `updateMute`, `updatePinned`, `updatePostPin`, `updatePostBookmark`), since they already know which query keys they touch. See "`cancelQueries` only where there is data" above for the one thing that cancel must not catch. `cancelQueries` returns a promise; the reducers stay synchronous and fire it without awaiting (fire-and-forget) rather than becoming `async`, since callers already treat these as synchronous cache writes.
+**`cancelQueries` before the optimistic write.** TanStack's optimistic-update recipe starts with `queryClient.cancelQueries(...)` for a reason: a refetch that was already in flight when the user tapped will resolve _after_ our optimistic write and stomp it back to the stale value — the same flicker this pattern exists to remove, on the same slow network that makes the window wide. Rather than asking every call site to remember this, the cancel is folded into the reducer actions themselves (`updateFavorite`, `updateMute`, `updatePinned`, `updatePostPin`, `updatePostBookmark`), since they already know which query keys they touch. See "`cancelQueries` only where there is data" above for the one thing that cancel must not catch. `cancelQueries` returns a promise; the reducers stay synchronous and fire it with `void` rather than becoming `async`, since callers already treat these as synchronous cache writes. Not awaiting is safe: `cancelQueries` cancels each matching fetch synchronously (the returned promise only reports when the cancelled fetches have settled) and it never rejects. Do not "fix" it with `await`, which would make the reducer async and let the caller's `mutate()` run before the optimistic write.
 
 ## Invalidation is an escape hatch
 
@@ -203,6 +232,13 @@ named action — `invalidateFez` and `invalidateForum` — and those are called 
 
 Both escape hatches skip queries with no `queryFn` (persisted-cache entries whose screen hasn't
 mounted this session), since React Query has nothing to refetch them with and throws otherwise.
+
+**Fetching a fez detail marks it read.** Swiftarr marks a fez read on every `GET /fez/:id`, so a
+detail refetch is never side-effect free. `invalidateFez` refetches the detail only when it is
+`active` (the lists still use `'all'`), and `useFezData` subscribes the detail query only while its
+screen is focused (`subscribed: isFocused`). Together these keep a chat that is cached, or mounted
+under another tab, from being refetched, and so marked read and its notifications cleared, when a
+new post arrives or the app returns to the foreground. It refetches when the user views it again.
 
 If you are reaching for `invalidateQueries` on a success path, the reducer is missing an action or a
 predicate — write that instead. Refetching a page of results over the ship's network is the cost

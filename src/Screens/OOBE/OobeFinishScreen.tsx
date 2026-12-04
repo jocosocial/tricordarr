@@ -6,10 +6,11 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {createLogger} from '#src/Libraries/Logger';
 import {startPushProvider} from '#src/Libraries/Notifications/Push';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
@@ -17,10 +18,12 @@ import {RootStackComponents, useRootStack} from '#src/Navigation/Stacks/Root/Roo
 import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 
+const logger = createLogger('OobeFinishScreen.tsx');
+
 type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobeFinishScreen>;
 
 export const OobeFinishScreen = ({navigation}: Props) => {
-  const {appConfig, updateAppConfig} = useConfig();
+  const {updateServerProfile} = useServerProfile();
   const {oobeFinish} = useOobe();
   const {preRegistrationMode} = usePreRegistration();
   const {isLoggedIn} = useSession();
@@ -37,13 +40,10 @@ export const OobeFinishScreen = ({navigation}: Props) => {
     // Hopefully this is set by the time we get here?
     // @TODO replace this with the new api endpoint that gowtam wrote the other night.
     if (userNotificationData?.shipWifiSSID) {
-      updateAppConfig({
-        ...appConfig,
-        wifiNetworkNames: [userNotificationData.shipWifiSSID],
-      });
+      updateServerProfile({wifiNetworkNames: [userNotificationData.shipWifiSSID]});
     }
     if (!preRegistrationMode && isLoggedIn) {
-      startPushProvider();
+      startPushProvider().catch(error => logger.error('Failed to start the push provider', error));
     }
     rootNavigation.replace(RootStackComponents.rootContentScreen, {
       screen: BottomTabComponents.homeTab,

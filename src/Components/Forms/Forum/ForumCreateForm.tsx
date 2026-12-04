@@ -5,7 +5,7 @@ import * as Yup from 'yup';
 import {PrivilegedAccountButtons} from '#src/Components/Buttons/SegmentedButtons/PrivilegedAccountButtons';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
+import {FormView} from '#src/Components/Forms/FormView';
 import {useElevationFieldSync} from '#src/Hooks/Elevation/useElevationFieldSync';
 import {InfoStringValidation} from '#src/Libraries/ValidationSchema';
 import {ForumThreadValues} from '#src/Types/FormValues';
@@ -27,7 +27,7 @@ interface InnerFormProps {
 const InnerForm = ({onValidationChange}: InnerFormProps) => {
   const {isValid, dirty} = useFormikContext<ForumThreadValues>();
 
-  useElevationFieldSync('postAsModerator', 'postAsTwitarrTeam');
+  useElevationFieldSync('postAsModerator', 'postAsTwitarrTeam', 'postAsCommunitySupport');
 
   useEffect(() => {
     // Only consider the form valid if it's both valid AND has been touched
@@ -35,11 +35,11 @@ const InnerForm = ({onValidationChange}: InnerFormProps) => {
   }, [isValid, dirty, onValidationChange]);
 
   return (
-    <PaddedContentView>
+    <FormView>
       <DirtyDetectionField />
       <TextField name={'title'} testID={'forumCreateTitle-input'} label={'Title'} />
       <PrivilegedAccountButtons testIDPrefix={'forumCreatePostAs'} label={'Post as User'} />
-    </PaddedContentView>
+    </FormView>
   );
 };
 
@@ -48,6 +48,7 @@ export const ForumCreateForm = ({onSubmit, formRef, onValidationChange}: ForumCr
     title: '',
     postAsModerator: false,
     postAsTwitarrTeam: false,
+    postAsCommunitySupport: false,
   };
   return (
     <Formik

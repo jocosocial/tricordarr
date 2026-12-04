@@ -1,11 +1,14 @@
 import React, {ReactNode} from 'react';
 import {Menu} from 'react-native-paper';
 
+import {MenuContextBridge, useMenuContextBridge} from '#src/Components/Menus/MenuContextBridge';
+import {PrivilegedMenuGroup} from '#src/Components/Menus/PrivilegedMenuGroup';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {FezData, FezPostData} from '#src/Structs/ControllerStructs';
@@ -23,6 +26,8 @@ interface FezPostActionsMenuProps {
  */
 export const FezPostActionsMenu = ({visible, closeMenu, anchor, fezPost, fez}: FezPostActionsMenuProps) => {
   const {setString} = useClipboard();
+  const bridged = useMenuContextBridge();
+  const bottomInset = useMenuBottomInset();
   const commonNavigation = useCommonStack();
   const {hasModerator} = usePrivilege();
 
@@ -31,34 +36,39 @@ export const FezPostActionsMenu = ({visible, closeMenu, anchor, fezPost, fez}: F
     commonNavigation.push(CommonStackComponents.reportScreen, {
       contentType: ReportContentType.fezPost,
       contentID: fezPost.postID,
+      content: {kind: 'fezPost', data: fezPost},
     });
   };
 
   return (
-    <Menu visible={visible} onDismiss={closeMenu} anchor={anchor}>
-      <Menu.Item
-        dense={false}
-        leadingIcon={AppIcons.copy}
-        title={'Copy'}
-        onPress={() => {
-          setString(fezPost.text);
-          closeMenu();
-        }}
-      />
-      {fez && fez.fezType !== FezType.closed && (
-        <Menu.Item dense={false} leadingIcon={AppIcons.report} title={'Report'} onPress={handleReport} />
-      )}
-      {hasModerator && (
+    <Menu bottomInset={bottomInset} visible={visible} onDismiss={closeMenu} anchor={anchor}>
+      <MenuContextBridge bridged={bridged}>
         <Menu.Item
           dense={false}
-          leadingIcon={AppIcons.moderator}
-          title={'Moderate'}
+          leadingIcon={AppIcons.copy}
+          title={'Copy'}
           onPress={() => {
+            setString(fezPost.text);
             closeMenu();
-            pushModerateResource(commonNavigation, 'fezpost', fezPost.postID.toString());
           }}
         />
-      )}
+        {fez && fez.fezType !== FezType.closed && (
+          <Menu.Item dense={false} leadingIcon={AppIcons.report} title={'Report'} onPress={handleReport} />
+        )}
+        <PrivilegedMenuGroup trailingDivider={false}>
+          {hasModerator && (
+            <Menu.Item
+              dense={false}
+              leadingIcon={AppIcons.moderator}
+              title={'Moderate'}
+              onPress={() => {
+                closeMenu();
+                pushModerateResource(commonNavigation, 'fezpost', fezPost.postID.toString());
+              }}
+            />
+          )}
+        </PrivilegedMenuGroup>
+      </MenuContextBridge>
     </Menu>
   );
 };

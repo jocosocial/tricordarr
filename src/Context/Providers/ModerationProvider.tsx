@@ -2,29 +2,41 @@ import React, {PropsWithChildren} from 'react';
 
 import {ModerationContext, ModerationContextType} from '#src/Context/Contexts/ModerationContext';
 import {
+  FezModerationDataHelpers,
+  FezPostModerationDataHelpers,
+  ForumModerationDataHelpers,
+  ForumPostModerationDataHelpers,
+  ProfileModerationDataHelpers,
+  ReportModerationDataHelpers,
+} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {
   ModeratedContentData,
   ModerationStateContext as ModerationStateData,
 } from '#src/Libraries/Moderation/ModerationStateContext';
 import {ReportContentGroup} from '#src/Libraries/Moderation/ReportContentGroup';
-import {
-  FezModerationData,
-  FezPostModerationData,
-  ForumModerationData,
-  ForumPostModerationData,
-  ProfileModerationData,
-  ReportModerationData,
-} from '#src/Structs/ControllerStructs';
+import {getQuartermasterCacheKeys} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
+import {ReportModerationData} from '#src/Structs/ControllerStructs';
 
 /**
  * Derives set-state path, content ID, and cache keys from moderate-screen data.
  */
 const fromData = (data: ModeratedContentData): ModerationStateData => {
+  if ('item' in data) {
+    return {
+      path: 'quartermaster',
+      contentID: data.item.itemID,
+      cacheKeys: getQuartermasterCacheKeys({itemID: data.item.itemID}).concat(
+        ReportModerationDataHelpers.getCacheKeys(),
+      ),
+      isDeleted: data.isDeleted,
+    };
+  }
   if ('forumPost' in data) {
     const contentID = String(data.forumPost.postID);
     return {
       path: 'forumpost',
       contentID,
-      cacheKeys: ForumPostModerationData.getCacheKeys(contentID, data.forumPost.forumID),
+      cacheKeys: ForumPostModerationDataHelpers.getCacheKeys(contentID, data.forumPost.forumID),
       isDeleted: data.isDeleted,
     };
   }
@@ -33,7 +45,7 @@ const fromData = (data: ModeratedContentData): ModerationStateData => {
     return {
       path: 'fezpost',
       contentID,
-      cacheKeys: FezPostModerationData.getCacheKeys(contentID, data.fezID),
+      cacheKeys: FezPostModerationDataHelpers.getCacheKeys(contentID, data.fezID),
       isDeleted: data.isDeleted,
     };
   }
@@ -41,7 +53,7 @@ const fromData = (data: ModeratedContentData): ModerationStateData => {
     return {
       path: 'fez',
       contentID: data.fez.fezID,
-      cacheKeys: FezModerationData.getCacheKeys(data.fez.fezID),
+      cacheKeys: FezModerationDataHelpers.getCacheKeys(data.fez.fezID),
       isDeleted: data.isDeleted,
     };
   }
@@ -50,14 +62,14 @@ const fromData = (data: ModeratedContentData): ModerationStateData => {
     return {
       path: 'profile',
       contentID: userID ?? '',
-      cacheKeys: ProfileModerationData.getCacheKeys(userID),
+      cacheKeys: ProfileModerationDataHelpers.getCacheKeys(userID),
       isDeleted: false,
     };
   }
   return {
     path: 'forum',
     contentID: data.forumID,
-    cacheKeys: ForumModerationData.getCacheKeys(data.forumID, data.categoryID),
+    cacheKeys: ForumModerationDataHelpers.getCacheKeys(data.forumID, data.categoryID),
     isDeleted: data.isDeleted,
   };
 };

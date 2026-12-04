@@ -1,9 +1,9 @@
 import {useCallback} from 'react';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
-import {useScrollToTopIntent} from '#src/Hooks/useScrollToTopIntent';
+import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {alertCancel, alertDelete, alertLeave} from '#src/Libraries/Alerts/FezAlerts';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
@@ -78,7 +78,7 @@ export const useFezAlert = (fezData?: FezData) => {
         {
           onSuccess: response => {
             updateMembership(fezData.fezID, response.data, 'unjoin');
-            if (FezType.isPrivateEventType(fezData.fezType)) {
+            if (FezTypeHelpers.isPrivateEventType(fezData.fezType)) {
               const state = navigation.getState();
               const routeIndex = state.routes.findIndex(
                 route =>

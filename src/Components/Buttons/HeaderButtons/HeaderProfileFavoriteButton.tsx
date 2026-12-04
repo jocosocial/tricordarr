@@ -2,8 +2,9 @@ import {useQueryClient} from '@tanstack/react-query';
 import React from 'react';
 
 import {HeaderFavoriteButton} from '#src/Components/Buttons/HeaderButtons/HeaderFavoriteButton';
+import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
-import {ProfilePublicData, UserHeader} from '#src/Structs/ControllerStructs';
+import {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface HeaderProfileFavoriteButtonProps {
   profile: ProfilePublicData;
@@ -21,7 +22,7 @@ export const HeaderProfileFavoriteButton = (props: HeaderProfileFavoriteButtonPr
       },
       {
         onSuccess: async () => {
-          const invalidations = UserHeader.getRelationKeys(props.profile.header).map(key => {
+          const invalidations = UserHeaderHelpers.getRelationKeys(props.profile.header).map(key => {
             return queryClient.invalidateQueries({queryKey: key});
           });
           await Promise.all(invalidations);

@@ -13,15 +13,14 @@ import {useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
 
 export const TodayWelcomeAboardCard = () => {
   const {commonStyles} = useStyles();
-  const {appConfig, updateAppConfig} = useConfig();
+  const {updateAppConfig} = useConfig();
   const mainNavigation = useMainStack();
 
   const handleDismiss = useCallback(() => {
     updateAppConfig({
-      ...appConfig,
       dismissWelcomeAboard: true,
     });
-  }, [appConfig, updateAppConfig]);
+  }, [updateAppConfig]);
 
   const styles = StyleSheet.create({
     card: {

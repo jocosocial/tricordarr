@@ -17,9 +17,10 @@ import {ModerationContentVisibilitySectionView} from '#src/Components/Views/Mode
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/ModerationDeletedWarningView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {FezModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
-import {useRefresh} from '#src/Hooks/useRefresh';
 import {alertDeleteModeratedContent, alertViewPrivateSeamail} from '#src/Libraries/Alerts/ModerationAlerts';
 import {getFezPublicShare} from '#src/Libraries/Moderation/Share';
 import {ShareContentType} from '#src/Libraries/Sharing';
@@ -31,7 +32,7 @@ import {
 import {useFezDeleteMutation} from '#src/Queries/Fez/FezMutations';
 import {useFezModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
-import {FezEditLogData, FezModerationData} from '#src/Structs/ControllerStructs';
+import {FezEditLogData} from '#src/Structs/ControllerStructs';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateLfgScreen>;
 
@@ -41,7 +42,7 @@ const ModerateLfgScreenInner = ({route}: Props) => {
   const {setSnackbarPayload} = useSnackbar();
   const {data, refetch, isLoading} = useFezModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(FezModerationData.getCacheKeys(id));
+  const actions = useModerationContentActions(FezModerationDataHelpers.getCacheKeys(id));
   const deleteMutation = useFezDeleteMutation();
   const fezShare = data ? getFezPublicShare(data.fez.fezType, data.fez.fezID) : undefined;
   const getNavButtons = useModerationHeaderButtons({
@@ -53,7 +54,7 @@ const ModerateLfgScreenInner = ({route}: Props) => {
   useEffect(() => {
     navigation.setOptions({
       headerRight: getNavButtons,
-      ...(data && {title: `Moderate ${FezType.getChatTypeString(data.fez.fezType)}`}),
+      ...(data && {title: `Moderate ${FezTypeHelpers.getChatTypeString(data.fez.fezType)}`}),
     });
   }, [data, getNavButtons, navigation]);
 
@@ -79,10 +80,10 @@ const ModerateLfgScreenInner = ({route}: Props) => {
   }
 
   const fez = data.fez;
-  const isLfg = FezType.isLFGType(fez.fezType);
-  const isPrivateEvent = FezType.isPrivateEventType(fez.fezType);
-  const isSeamail = FezType.isSeamailType(fez.fezType);
-  const contentLabel = FezType.getChatTypeString(fez.fezType);
+  const isLfg = FezTypeHelpers.isLFGType(fez.fezType);
+  const isPrivateEvent = FezTypeHelpers.isPrivateEventType(fez.fezType);
+  const isSeamail = FezTypeHelpers.isSeamailType(fez.fezType);
+  const contentLabel = FezTypeHelpers.getChatTypeString(fez.fezType);
 
   const onDelete = () => {
     alertDeleteModeratedContent(contentLabel, () => {
@@ -142,7 +143,7 @@ const ModerateLfgScreenInner = ({route}: Props) => {
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <ModerationContentSectionView testIDPrefix={'fezModerate'} onViewInContext={onViewInContext}>
           <PaddedContentView padTop={true}>
-            <FezCard fez={fez} showDay={true} showIcon={true} disabled={true} showDescription={true} />
+            <FezCard fez={fez} showDay={true} disabled={true} showDescription={true} />
           </PaddedContentView>
         </ModerationContentSectionView>
         <ModerationContentVisibilitySectionView

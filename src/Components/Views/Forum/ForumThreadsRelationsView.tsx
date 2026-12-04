@@ -6,7 +6,7 @@ import {ForumThreadListView} from '#src/Components/Views/Forum/ForumThreadListVi
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useForumFilter} from '#src/Context/Contexts/ForumFilterContext';
 import {ForumSort} from '#src/Enums/ForumSortFilter';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {ForumRelationQueryType, useForumRelationQuery} from '#src/Queries/Forum/ForumThreadRelationQueries';
 import {CategoryData, ForumListData} from '#src/Structs/ControllerStructs';
 

@@ -10,16 +10,20 @@ live in [Cache and State](<Cache and State.md>).
 On iPad, tapping the navigation header is treated as a status-bar tap. That fires `scrollToTop` on every `UIScrollView` still in the native hierarchy with the default `scrollsToTop={true}` — including off-screen overlays and inactive tabs. Set `scrollsToTop={false}` on:
 
 - Overlay / nested scrollers: `AppDrawer`, `AppMenu`, `ContentPostForm`
-- Custom-position lists: `DayPlannerTimelineView`, `ScheduleFlatListBase`, `ConversationList`, `ConversationListV2`
+- Custom-position lists: `DayPlannerTimelineView`, `ScheduleFlatListBase`, `ChatList`
 - Shared content wrapper: `ScrollingContentView` (covers Settings and the other screens that use it)
 
 Android ignores the prop. `AppFlashList` and a few raw settings `ScrollView`s still use the default.
+
+## ChatList
+
+How `ChatList` works, what is easy to break, and the investigation spec it was built from: [ChatList](<ChatList/README.md>).
 
 ## Checkpoints
 
 Checkpoints are feature gates that block screen content on certain conditions. Used to gate preregistration, not logged in, etc.
 
-A new checkpoint screen (`src/Screens/Checkpoint`) must also be added to `CheckpointPreview` (`src/Enums/CheckpointPreview.ts`). That drives Settings > Developers > Checkpoints, which previews the blocked view of every checkpoint without arranging the state that would normally trigger it.
+A new checkpoint screen (`src/Screens/Checkpoint`) must also be added to `CheckpointPreview` (`src/Enums/CheckpointPreview.ts`) and its helpers (`src/Helpers/Enums/CheckpointPreviewHelpers.ts`). That drives Settings > Developers > Checkpoints, which previews the blocked view of every checkpoint without arranging the state that would normally trigger it.
 
 ### Ordering
 
@@ -43,11 +47,11 @@ A screen that's viewable while logged out must still hide (not just query-gate) 
 
 ## Keyboard Avoidance
 
-`AppView` no longer owns a global `KeyboardAvoidingView` (see issue #573) — it caused double compensation on form screens and fought `LegendList`'s `maintainVisibleContentPosition` on chat screens. Keyboard handling is per-screen now. Pick based on what the screen actually contains:
+`AppView` no longer owns a global `KeyboardAvoidingView` (see issue #573) — it caused double compensation on form screens and fought the chat list's `maintainVisibleContentPosition` on chat screens. Keyboard handling is per-screen now. Pick based on what the screen actually contains:
 
 **Plain scrollable form (no fixed bottom composer).** Nothing to do — `ScrollingContentView` already wraps `KeyboardAwareScrollView` internally and handles it. This is the common case (most Settings/create/edit screens).
 
-**A form/list with a fixed-height control pinned below it** (a `ContentPostForm` composer below a `ScrollingContentView`, or below a chat `ConversationListV2`/`FezConversationListV2`/`ForumConversationListV2`). Wrap both as flex siblings in a local `KeyboardAvoidingView`:
+**A form/list with a fixed-height control pinned below it** (a `ContentPostForm` composer below a `ScrollingContentView`, or below a chat `ChatList`, via `FezConversationListV2`/`ForumConversationListV2`). Wrap both as flex siblings in a local `KeyboardAvoidingView`:
 
 ```tsx
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
@@ -68,9 +72,80 @@ return (
 
 Reference implementations: `FezChatScreen.tsx`, `ForumThreadScreenBase.tsx` (list + composer), `SeamailCreateScreen.tsx`, `ForumPostEditScreen.tsx`, `ForumThreadCreateScreen.tsx` (form + composer).
 
-**Do NOT use `react-native-keyboard-controller`'s `KeyboardStickyView` / `KeyboardAwareLegendList` / `useKeyboardChatComposerInset` for this.** They were tried for the chat composer and are broken for our layout: `KeyboardStickyView`'s `translateY` assumes the view's resting position is flush with the true screen bottom, but our composers sit above the bottom tab bar, so the computed shift falls short by roughly the tab bar's height and the composer ends up rendered behind the keyboard. Confirmed on-device (Android emulator, `uiautomator` bounds dump) before reverting to the plain `KeyboardAvoidingView` above. If you're tempted to reach for these components again, verify on a real device/emulator with the keyboard actually open — the bug does not show up in static review.
+**Do NOT use `react-native-keyboard-controller`'s `KeyboardStickyView` / `useKeyboardChatComposerInset` for this.** They were tried for the chat composer and are broken for our layout: `KeyboardStickyView`'s `translateY` assumes the view's resting position is flush with the true screen bottom, but our composers sit above the bottom tab bar, so the computed shift falls short by roughly the tab bar's height and the composer ends up rendered behind the keyboard. Confirmed on-device (Android emulator, `uiautomator` bounds dump) before reverting to the plain `KeyboardAvoidingView` above. If you're tempted to reach for these components again, verify on a real device/emulator with the keyboard actually open — the bug does not show up in static review.
 
 `KeyboardAvoidingView`'s `keyboardVerticalOffset` is a heuristic (`insets.top + insets.bottom`, `+40` on home-button iPhones), not a true measurement — it approximates the distance from the top of the KAV to the top of the screen. It only works correctly when the KAV is mounted near the top of the screen's own render tree (directly inside `AppView`, not buried under several wrapper views) — see `useKeyboardVerticalOffset` (`src/Hooks/Keyboard/useKeyboardVerticalOffset.ts`) for the exact formula and rationale.
+
+The bottom tab bar stays in the layout while the keyboard is open (`keyboardHidesNavigationBar={false}` in `AppBottomTabBar`). Paper's Android default hides the bar only after `keyboardDidShow` and restores it only after `keyboardDidHide`, so every composer screen resized a second time after each keyboard transition: a visible flicker on open, and on close the chat list drew at full height with the bar sliding over the composer. The keyboard covers the bar anyway, and the KAV padding is measured from its own frame, so the offset heuristic above is unaffected.
+
+## Form field layout
+
+`FormView` (`src/Components/Forms/FormView.tsx`) is the single owner of form spacing: a column with one flex `gap`
+and the same inset (`commonStyles.paddingSmall`) on all four sides. Form fields (`TextField`, `PickerField`,
+`BooleanField`, the date/time pickers, and so on) own **no outer spacing**, take no `style`/`viewStyle` prop, and none
+reserves space for an error line: an error `HelperText` is only rendered while there is an error. Because `FormView`
+owns the horizontal inset too, a form is never inside a `PaddedContentView`, and its host screen renders it directly
+inside `<ScrollingContentView isStack={true}>`. In development `FormView` and `PaddedContentView` log a warning
+(via `FormLayoutContext`) when one is nested in the other.
+
+Make `FormView` the root of a `<Formik>` render, or the settings-screen equivalent, and put the fields and the submit
+button straight inside:
+
+```tsx
+<Formik ...>
+  {({handleSubmit}) => (
+    <FormView>
+      <TextField name={'title'} ... />
+      <PickerField ... />
+      <PrimaryActionButton ... />
+    </FormView>
+  )}
+</Formik>
+```
+
+Anything that belongs in the column (a `SegmentedButtons`, intro text, the submit button) is a direct child and gets the
+same gap. A child that renders `null` takes no gap. Settings-style screens with titled groups use `FormSection`
+(`title` + children): a full-width `ListSubheader` followed by a `FormView`.
+
+Do not wrap a field in a `<View style={paddingBottom}>`, do not add a margin prop to a field, and do not use a negative
+margin to bleed a row to the screen edge. The tradeoff: a field's error line appearing shifts the fields below it down,
+since the space is not held.
+
+`BooleanField` only toggles from its `Switch` (which carries the `testID` and an `accessibilityLabel`); the label and
+helper text are not tappable. `ContentPostForm` is a composer, not a form column, and keeps its own layout.
+`MentionTextField` is an input primitive that keeps a `style` prop for the composer and `PersonField` that wrap it.
+Settings > Developers > Form Gallery renders each field in a `FormView` and a `FormSection` for checking spacing.
+
+## Floating promises
+
+`@typescript-eslint/no-floating-promises` is an error in `src/**` and `App.tsx`. A promise nobody awaits, returns or catches turns its rejection into an unhandled-rejection LogBox error whose stack shows only the rejection tracker, not the call site (the expo-file-system 58 `File.write` startup error was one). Every promise-returning call has to say which of these it is:
+
+- **`await`** when ordering or the result matters: a later line depends on it, or the caller should only finish once it has. Inside an `async` function this is usually the answer.
+- **`void`** for an intended fire-and-forget whose promise can't reject or whose failure is already handled: React Query `refetch`, `fetchNextPage`, `invalidateQueries` and `cancelQueries` (none reject unless `throwOnError` is set), Formik `setFieldValue`/`setValue`/`setTouched` in change handlers, `scrollToIndex`, and our own async helpers that catch internally. `no-void` allows `void` as a statement only.
+- **`.catch(error => logger.error(...))`** for a fire-and-forget that can genuinely fail and the failure should be visible: native or platform calls (`startPushProvider`, permission checks, `Linking.openURL`, sockets), Formik `submitForm()` from a header button.
+
+In an effect, keep the callback synchronous and `void` or `.catch` the inner async call. Never add an eslint-disable for this rule. `onPress={() => promise()}` is not flagged because the arrow returns the promise, but React Native drops it the same way, so prefer the forms above in new code.
+
+## Uncaught errors and safety nets
+
+Errors that no React render boundary sees (a throw in a `setTimeout`, a socket listener or any native-called callback, or a promise nobody handles) used to vanish into the console. Layers, outermost first:
+
+- `installErrorLogging()` (`src/Libraries/Logger/ErrorHandlers.ts`, called from `index.js`) wraps `ErrorUtils.setGlobalHandler` to log message and stack and flush the log file, then calls the previous handler. It is logging only: dev red box and release crash behavior are unchanged. It also enables Hermes' promise rejection tracker in every build (React Native only does in `__DEV__`) and logs unhandled rejections.
+- Two error boundaries log with `logBoundaryError` (in `ErrorHandlers.ts`; error plus `componentStack`): `CriticalErrorProvider` (themed `CriticalErrorView`) and the outermost `AppErrorBoundary` (`src/Components/Libraries/AppErrorBoundary.tsx`, wrapping everything in `App.tsx`) with the dependency-free `RootErrorFallback` (plain RN components, no Paper/theme/session) for failures in the providers above it.
+- Exercise all of these from Settings > Developers > Errors (`TestErrorScreen`, needs developer options enabled): render fault, `setTimeout` throw, socket-style handler throw, unhandled rejection.
+
+Do not `JSON.parse(event.data)` in a socket listener; use `parseSocketMessage<T>(event.data)` (`src/Libraries/Network/Websockets.ts`), which logs and returns `undefined` on a malformed frame, and return early on `undefined`.
+
+Do not call `Linking.openURL` directly (lint-enforced by `no-restricted-properties`, exempt only in the hook itself, `LinkingProvider.tsx` and tests). It rejects when the OS can't open the URL, and from an `onPress` that is an unhandled rejection. Use `useOpenExternalUrl(errorMessage?)` (`src/Hooks/UI/useOpenExternalUrl.ts`), which logs the failure and shows an error snackbar.
+
+## ScrollingContentView `isStack`
+
+`isStack` says whether a navigation header sits above the screen. `false` (the current default) adds a top margin so content clears the top of a headerless screen; `true` adds none, so the first child controls its own spacing (`PaddedContentView padTop={true}`, or a full-width banner that should sit flush under the header).
+
+- Any screen shown under a navigation header: pass `isStack={true}`. That is nearly every screen. A full-width banner as the first child is the case that visibly breaks without it: it floats one margin below the header (the OOBE server screen's permission banner did).
+- `isStack={false}`: only headerless screens. Today that is the OOBE welcome, location and pre-registration screens.
+- Wrapper views that render the `ScrollingContentView` for a screen (e.g. `ServerChoiceView`, `AccountChoiceView`) should default to `true` for the same reason.
+- Audit (Nov 2026): about 160 usages pass `true`. About 35 mostly older form screens rely on the default and a few others pass `false` while under a header (`KrakenView`, `KrakenTalkReceiveScreen`, `ForumPostEditScreen`); they depend on the margin because their first child has no `padTop`. Moving those to `isStack={true}` with `padTop` on the first child is what lets the default flip to `true`. Until then, always pass `isStack` explicitly in new code.
 
 ## Swipeables
 
@@ -88,6 +163,23 @@ the time the user navigates back either way.
 For a destructive/mutating action, `close()` before calling `mutate()`, not in `onSettled`: if
 `onSuccess` drops the row from the cache (e.g. via a cache reducer), `onSettled` fires against an
 already-unmounted swipeable.
+
+Derive a swipe button's pending state from the mutation, not per-row `useState`:
+`mutation.isPending && mutation.variables?.id === itemId`. FlashList recycles cells, so local state
+(and the mutation observer) outlives the item it was started for; matching on the variables keeps
+a spinner from showing up on whatever thread the cell is recycled into. Use a separate mutation
+instance per action (e.g. Forum favorite vs. mute) so one action's in-flight state can't overwrite
+the other's.
+
+## Day Planner Card Menus
+
+The list card menus (`EventCardActionsMenu` etc.) wrap the card as the Paper `Menu` anchor. Do not
+do that for `DayPlannerCard`: Paper renders an element anchor inside a plain `View`, which collapses
+an absolutely positioned card (its percentage `left`/`width` resolve against the zero-size wrapper)
+and measures the anchor as 0x0, so the menu opens in the wrong place. The planner instead has one
+`DayPlannerCardActionsMenu` per page, anchored at the long-press coordinates (`anchor={{x, y}}`,
+which Paper supports natively), and reuses the list menus' `*ActionsMenuItems` so both offer the
+same actions.
 
 ## Websocket Keepalive
 

@@ -3,9 +3,9 @@ import React, {useCallback, useEffect, useRef} from 'react';
 import {RefreshControlProps} from 'react-native';
 
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
-import {FezChatListItem} from '#src/Components/Lists/Items/FezChatListItem';
+import {FezChatListItem} from '#src/Components/Lists/Items/Fez/FezChatListItem';
 import {useSelection} from '#src/Context/Contexts/SelectionContext';
-import {useAppFlashList} from '#src/Hooks/useAppFlashList';
+import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
 import {FezData} from '#src/Structs/ControllerStructs';
 
 interface SeamailFlatListProps {
@@ -40,12 +40,6 @@ export const SeamailFlatList = (props: SeamailFlatListProps) => {
   const renderItem = useCallback(
     ({item}: {item: FezData}) => (
       <FezChatListItem
-        // I don't remember why we needed the mute state in the key.
-        // I have a suspicion it was with all the panel background crap
-        // that boiled down to having the wrong backgroundColor set.
-        // Also isn't this what keyExtractor is for?
-        // key={`${item.fezID}-${item.members?.isMuted ?? false}`}
-        // key={item.fezID}
         fez={item}
         enableSelection={enableSelection}
         setEnableSelection={setEnableSelection}

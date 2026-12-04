@@ -1,12 +1,11 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {SliderField} from '#src/Components/Forms/Fields/SliderField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {NotificationPollingSettingsFormValues} from '#src/Types/FormValues';
 
 interface NotificationPollingSettingsFormProps {
@@ -22,11 +21,10 @@ const validationSchema = Yup.object().shape({
 });
 
 export const NotificationPollingSettingsForm = (props: NotificationPollingSettingsFormProps) => {
-  const {commonStyles} = useStyles();
   return (
     <Formik initialValues={props.initialValues} onSubmit={props.onSubmit} validationSchema={validationSchema}>
       {({values, handleSubmit, isSubmitting, isValid, dirty}) => (
-        <View>
+        <FormView>
           <BooleanField
             name={'enableNotificationPolling'}
             testID={'notificationPollingEnable-switch'}
@@ -50,12 +48,11 @@ export const NotificationPollingSettingsForm = (props: NotificationPollingSettin
           <PrimaryActionButton
             disabled={!isValid || isSubmitting || !dirty}
             isLoading={isSubmitting}
-            viewStyle={commonStyles.marginTopSmall}
             onPress={handleSubmit}
             buttonText={'Save'}
             testID={'notificationPollingSave-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

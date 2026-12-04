@@ -18,7 +18,7 @@ import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {alertClearLogs} from '#src/Libraries/Alerts/SettingsAlerts';
 import {clearAllLogs, flushLogs, getCurrentLogFile, getLogFileInfo, setLogLevel} from '#src/Libraries/Logger';
 import {LogLevel} from '#src/Libraries/Logger/types';
@@ -49,7 +49,7 @@ export const LoggingSettingsScreen = ({navigation}: Props) => {
   const {refreshing, onRefresh} = useRefresh({refresh: refreshLogFileInfo});
 
   useEffect(() => {
-    refreshLogFileInfo();
+    void refreshLogFileInfo();
   }, [refreshLogFileInfo]);
 
   const getNavButtons = useCallback(() => {
@@ -76,7 +76,6 @@ export const LoggingSettingsScreen = ({navigation}: Props) => {
     const newLevel = value as LogLevel;
     setLogLevel(newLevel);
     updateAppConfig({
-      ...appConfig,
       logLevel: newLevel,
     });
   };

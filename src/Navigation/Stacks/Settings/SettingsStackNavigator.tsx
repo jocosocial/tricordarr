@@ -9,26 +9,27 @@ import {
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import {AboutSettingsScreen} from '#src/Screens/Settings/AboutSettingsScreen';
 import {AccountManagementScreen} from '#src/Screens/Settings/Account/AccountManagementScreen';
+import {AccountsSettingsScreen} from '#src/Screens/Settings/Account/AccountsSettingsScreen';
 import {ChangePasswordScreen} from '#src/Screens/Settings/Account/ChangePasswordScreen';
 import {ChangeUsernameScreen} from '#src/Screens/Settings/Account/ChangeUsernameScreen';
 import {LoginScreen} from '#src/Screens/Settings/Account/LoginScreen';
 import {RecoveryKeyScreen} from '#src/Screens/Settings/Account/RecoveryKeyScreen';
+import {RegisterConductScreen} from '#src/Screens/Settings/Account/RegisterConductScreen';
 import {RegisterScreen} from '#src/Screens/Settings/Account/RegisterScreen';
 import {SessionDetailsScreen} from '#src/Screens/Settings/Account/SessionDetailsScreen';
-import {SessionSettingsScreen} from '#src/Screens/Settings/Account/SessionSettingsScreen';
 import {TimeSettingsScreen} from '#src/Screens/Settings/Config/TimeSettingsScreen';
 import {AccountInfoSettingsScreen} from '#src/Screens/Settings/Developer/AccountInfoSettingsScreen';
 import {CheckpointPreviewSettingScreen} from '#src/Screens/Settings/Developer/CheckpointPreviewSettingScreen';
 import {CheckpointSettingScreen} from '#src/Screens/Settings/Developer/CheckpointSettingScreen';
 import {CruiseSettingsScreen} from '#src/Screens/Settings/Developer/CruiseSettingsScreen';
 import {FeatureSettingsScreen} from '#src/Screens/Settings/Developer/FeatureSettingsScreen';
+import {FormGalleryScreen} from '#src/Screens/Settings/Developer/FormGalleryScreen';
 import {LoadingSettingScreen} from '#src/Screens/Settings/Developer/LoadingSettingScreen';
 import {OobeSettingsScreen} from '#src/Screens/Settings/Developer/OobeSettingsScreen';
 import {QueryDataSettingsScreen} from '#src/Screens/Settings/Developer/QueryDataSettingsScreen';
 import {QueryKeysSettingsScreen} from '#src/Screens/Settings/Developer/QueryKeysSettingsScreen';
 import {QuerySettingsScreen} from '#src/Screens/Settings/Developer/QuerySettingsScreen';
 import {TestErrorScreen} from '#src/Screens/Settings/Developer/TestErrorScreen';
-import {TestNotificationScreen} from '#src/Screens/Settings/Developer/TestNotificationScreen';
 import {LoggingSettingsScreen} from '#src/Screens/Settings/LoggingSettingsScreen';
 import {LogViewerScreen} from '#src/Screens/Settings/LogViewerScreen';
 import {BackgroundConnectionSettingsScreen} from '#src/Screens/Settings/Notifications/BackgroundConnectionSettingsScreen';
@@ -57,9 +58,9 @@ export const SettingsStackNavigator = () => {
         options={{title: 'Background Connection'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.testNotification}
-        component={TestNotificationScreen}
-        options={{title: 'Test Notification'}}
+        name={SettingsStackScreenComponents.formGallery}
+        component={FormGalleryScreen}
+        options={{title: 'Form Gallery'}}
       />
       <Stack.Screen
         name={SettingsStackScreenComponents.testError}
@@ -93,6 +94,11 @@ export const SettingsStackNavigator = () => {
         options={{title: 'Change Password'}}
       />
       <Stack.Screen name={SettingsStackScreenComponents.login} component={LoginScreen} options={{title: 'Login'}} />
+      <Stack.Screen
+        name={SettingsStackScreenComponents.registerConductScreen}
+        component={RegisterConductScreen}
+        options={{title: 'Code of Conduct'}}
+      />
       <Stack.Screen
         name={SettingsStackScreenComponents.registerScreen}
         component={RegisterScreen}
@@ -169,9 +175,9 @@ export const SettingsStackNavigator = () => {
         options={{title: 'Time Settings'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.sessionSettings}
-        component={SessionSettingsScreen}
-        options={{title: 'Sessions'}}
+        name={SettingsStackScreenComponents.accountsSettings}
+        component={AccountsSettingsScreen}
+        options={{title: 'Accounts'}}
       />
       <Stack.Screen
         name={SettingsStackScreenComponents.sessionDetails}

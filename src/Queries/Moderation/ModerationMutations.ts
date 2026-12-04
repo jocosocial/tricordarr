@@ -2,8 +2,10 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
+import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {ReportData} from '#src/Structs/ControllerStructs';
+import {ReportData, UserHeader} from '#src/Structs/ControllerStructs';
 
 interface ModReportMutationProps {
   contentType: ReportContentType;
@@ -24,7 +26,7 @@ export const useReportMutation = () => {
 /**
  * URL path segment for content types that support `setstate`.
  */
-export type ModerationSetStatePath = 'twarrt' | 'forumpost' | 'forum' | 'fez' | 'fezpost' | 'profile';
+export type ModerationSetStatePath = 'twarrt' | 'forumpost' | 'forum' | 'fez' | 'fezpost' | 'profile' | 'quartermaster';
 
 interface SetModerationStateProps {
   path: ModerationSetStatePath;
@@ -40,7 +42,7 @@ export const useSetModerationStateMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
 
   const queryHandler = async ({path, contentID, state}: SetModerationStateProps) => {
-    const apiState = ContentModerationStatus.getApiParameter(state);
+    const apiState = ContentModerationStatusHelpers.getApiParameter(state);
     return await apiPost(`/mod/${path}/${contentID}/setstate/${apiState}`);
   };
 
@@ -91,17 +93,20 @@ export const useForumSetCategoryMutation = () => {
 
 /**
  * Sets a user's access level. Moderators may set quarantined or verified.
- * THO may also set banned or unverified.
+ * THO may also set banned or unverified. Applies the new level to cached lists and the moderation view.
  * POST /api/v3/mod/user/:id/setaccesslevel/:level
  */
 export const useUserSetAccessLevelMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
+  const {setAccessLevel} = useUserCacheReducer();
 
-  const queryHandler = async ({userID, accessLevel}: {userID: string; accessLevel: UserAccessLevel}) => {
-    return await apiPost(`/mod/user/${userID}/setaccesslevel/${accessLevel}`);
+  const queryHandler = async ({user, accessLevel}: {user: UserHeader; accessLevel: UserAccessLevel}) => {
+    return await apiPost(`/mod/user/${user.userID}/setaccesslevel/${accessLevel}`);
   };
 
-  return useTokenAuthMutation(queryHandler);
+  return useTokenAuthMutation(queryHandler, {
+    onSuccess: (_data, variables) => setAccessLevel(variables.user, variables.accessLevel),
+  });
 };
 
 /**

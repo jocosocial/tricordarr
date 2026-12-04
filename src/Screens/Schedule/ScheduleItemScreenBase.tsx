@@ -8,7 +8,7 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {EventPerformerListItem} from '#src/Components/Lists/Items/Event/EventPerformerListItem';
 import {EventPhotographerListItem} from '#src/Components/Lists/Items/Event/EventPhotographerListItem';
-import {UserChipsListItem} from '#src/Components/Lists/Items/UserChipsListItem';
+import {UserChipsListItem} from '#src/Components/Lists/Items/User/UserChipsListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {EventLocationActionsMenu} from '#src/Components/Menus/Events/EventLocationActionsMenu';
 import {ContentText} from '#src/Components/Text/ContentText';
@@ -22,12 +22,14 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
+import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {FezType} from '#src/Enums/FezType';
-import {FezVisibility} from '#src/Enums/FezVisibility';
 import {AppIcons} from '#src/Enums/Icons';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {FezVisibilityHelpers} from '#src/Helpers/Enums/FezVisibilityHelpers';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {calcCruiseDayTime, getDurationString} from '#src/Libraries/DateTime';
 import {openFezChatScreen} from '#src/Libraries/Navigation';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
@@ -58,6 +60,7 @@ export const ScheduleItemScreenBase = ({
   const {commonStyles} = useStyles();
   const {appConfig} = useConfig();
   const {startDate, endDate} = useCruise();
+  const {preRegistrationMode} = usePreRegistration();
   const {tzAtTime} = useTimeZone();
 
   const styles = StyleSheet.create({
@@ -177,7 +180,7 @@ export const ScheduleItemScreenBase = ({
               )}
               {'fezID' in eventData && (
                 <>
-                  {FezType.isLFGType(eventData.fezType) ||
+                  {FezTypeHelpers.isLFGType(eventData.fezType) ||
                     (eventData.fezType === FezType.privateEvent && (
                       <DataFieldListItem
                         icon={AppIcons.user}
@@ -203,14 +206,18 @@ export const ScheduleItemScreenBase = ({
                     <UserChipsListItem
                       users={eventData.members?.participants}
                       title={'Participants'}
-                      onPress={() =>
-                        navigation.push(CommonStackComponents.lfgParticipationScreen, {
-                          fezID: eventData.fezID,
-                        })
+                      // Participant management isn't available to pre-registration users.
+                      onPress={
+                        preRegistrationMode
+                          ? undefined
+                          : () =>
+                              navigation.push(CommonStackComponents.lfgParticipationScreen, {
+                                fezID: eventData.fezID,
+                              })
                       }
                     />
                   )}
-                  {FezType.isLFGType(eventData.fezType) && showLfgChat && (
+                  {FezTypeHelpers.isLFGType(eventData.fezType) && showLfgChat && (
                     <DataFieldListItem
                       icon={AppIcons.group}
                       description={getParticipantLabel(eventData)}
@@ -222,16 +229,17 @@ export const ScheduleItemScreenBase = ({
                   )}
                   <DataFieldListItem
                     icon={AppIcons.type}
-                    description={FezType.getLabel(eventData.fezType)}
+                    description={FezTypeHelpers.getLabel(eventData.fezType)}
                     title={'Type'}
                   />
-                  {FezVisibility.isMeaningful(eventData.fezType) && FezVisibility.getLabel(eventData.visibility) && (
-                    <DataFieldListItem
-                      icon={AppIcons.hide}
-                      description={FezVisibility.getLabel(eventData.visibility)}
-                      title={'Visibility'}
-                    />
-                  )}
+                  {FezVisibilityHelpers.isMeaningful(eventData.fezType) &&
+                    FezVisibilityHelpers.getLabel(eventData.visibility) && (
+                      <DataFieldListItem
+                        icon={AppIcons.hide}
+                        description={FezVisibilityHelpers.getLabel(eventData.visibility)}
+                        title={'Visibility'}
+                      />
+                    )}
                   {eventData.fezType !== FezType.personalEvent && (
                     <DataFieldListItem
                       title={'Hosted By'}

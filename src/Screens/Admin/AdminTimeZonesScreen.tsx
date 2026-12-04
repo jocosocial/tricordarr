@@ -13,7 +13,7 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {alertReloadTimeZones} from '#src/Libraries/Alerts/AdminAlerts';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useReloadTimeZoneDataMutation} from '#src/Queries/Admin/TimeZoneMutations';
@@ -86,7 +86,7 @@ const AdminTimeZonesScreenInner = () => {
                   reloadMutation.mutate(undefined, {
                     onSuccess: () => {
                       setSnackbarPayload({message: 'Time zone data reloaded.', messageType: 'success'});
-                      refetch();
+                      void refetch();
                     },
                   }),
                 )

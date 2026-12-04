@@ -1,8 +1,9 @@
 import {type BottomTabBarProps, createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import React, {useCallback} from 'react';
+import React, {useCallback, useRef} from 'react';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {AppBottomTabBar} from '#src/Components/Navigation/AppBottomTabBar';
+import {TabPressGuard, TabPressGuardContext} from '#src/Context/Contexts/TabPressGuardContext';
 import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDataContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {getBadgeDisplayValue} from '#src/Libraries/StringUtils';
@@ -17,6 +18,8 @@ import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueri
 export const BottomTabNavigator = () => {
   const {data: userNotificationData} = useUserNotificationDataQuery({enabled: false});
   const {totalNewSeamail, totalNewLFG, totalNewPrivateEvent} = useUserNotificationData();
+  // Set by a focused screen (useBlockTabPress) that needs to hold the user on it.
+  const tabPressGuardRef = useRef<TabPressGuard | null>(null);
   const Tab = createBottomTabNavigator<BottomTabParamList>();
 
   const getIcon = useCallback((icon: string) => {
@@ -33,6 +36,9 @@ export const BottomTabNavigator = () => {
     if (userNotificationData?.moderatorData?.newTTSeamailMessageCount) {
       count += userNotificationData.moderatorData.newTTSeamailMessageCount;
     }
+    if (userNotificationData?.communitySupportData?.newSeamailMessageCount) {
+      count += userNotificationData.communitySupportData.newSeamailMessageCount;
+    }
     return count;
   }, [userNotificationData, totalNewSeamail, totalNewLFG, totalNewPrivateEvent]);
 
@@ -47,6 +53,9 @@ export const BottomTabNavigator = () => {
     if (userNotificationData?.moderatorData?.newTTForumMentionCount) {
       count += userNotificationData.moderatorData.newTTForumMentionCount;
     }
+    if (userNotificationData?.communitySupportData?.newForumMentionCount) {
+      count += userNotificationData.communitySupportData.newForumMentionCount;
+    }
     return count;
   }, [userNotificationData]);
 
@@ -55,56 +64,67 @@ export const BottomTabNavigator = () => {
   }, []);
 
   return (
-    <Tab.Navigator
-      initialRouteName={BottomTabComponents.homeTab}
-      // firstRoute: Back from a non-Today tab root goes to Today instead of exiting.
-      backBehavior={'firstRoute'}
-      tabBar={tabBar}
-      screenOptions={{headerShown: false}}>
-      <Tab.Screen
-        name={BottomTabComponents.homeTab}
-        component={MainStackNavigator}
-        options={{
-          title: 'Today',
-          tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.homeActive : AppIcons.home),
-          tabBarBadge: getBadgeDisplayValue(userNotificationData?.newAnnouncementCount),
+    <TabPressGuardContext.Provider value={tabPressGuardRef}>
+      <Tab.Navigator
+        initialRouteName={BottomTabComponents.homeTab}
+        // firstRoute: Back from a non-Today tab root goes to Today instead of exiting.
+        backBehavior={'firstRoute'}
+        tabBar={tabBar}
+        screenListeners={{
+          tabPress: e => {
+            const guard = tabPressGuardRef.current;
+            if (guard) {
+              e.preventDefault();
+              guard();
+            }
+          },
         }}
-      />
-      <Tab.Screen
-        name={BottomTabComponents.forumsTab}
-        component={ForumStackNavigator}
-        options={{
-          title: 'Forums',
-          tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.forumActive : AppIcons.forum),
-          tabBarBadge: getBadgeDisplayValue(getForumBadgeCount()),
-        }}
-      />
-      <Tab.Screen
-        name={BottomTabComponents.seamailTab}
-        component={ChatStackNavigator}
-        options={{
-          title: 'Seamail',
-          tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.seamailActive : AppIcons.seamail),
-          tabBarBadge: getBadgeDisplayValue(getChatBadgeCount()),
-        }}
-      />
-      <Tab.Screen
-        name={BottomTabComponents.lfgTab}
-        component={LfgStackNavigator}
-        options={{
-          title: 'LFG',
-          tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.lfgActive : AppIcons.lfg),
-          tabBarBadge: getBadgeDisplayValue(userNotificationData?.newFezMessageCount),
-        }}
-      />
-      <Tab.Screen
-        name={BottomTabComponents.scheduleTab}
-        component={ScheduleStackNavigator}
-        options={{
-          title: 'Schedule',
-          tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.eventsActive : AppIcons.events),
-        }}
-      />
-    </Tab.Navigator>
+        screenOptions={{headerShown: false}}>
+        <Tab.Screen
+          name={BottomTabComponents.homeTab}
+          component={MainStackNavigator}
+          options={{
+            title: 'Today',
+            tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.homeActive : AppIcons.home),
+            tabBarBadge: getBadgeDisplayValue(userNotificationData?.newAnnouncementCount),
+          }}
+        />
+        <Tab.Screen
+          name={BottomTabComponents.forumsTab}
+          component={ForumStackNavigator}
+          options={{
+            title: 'Forums',
+            tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.forumActive : AppIcons.forum),
+            tabBarBadge: getBadgeDisplayValue(getForumBadgeCount()),
+          }}
+        />
+        <Tab.Screen
+          name={BottomTabComponents.seamailTab}
+          component={ChatStackNavigator}
+          options={{
+            title: 'Seamail',
+            tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.seamailActive : AppIcons.seamail),
+            tabBarBadge: getBadgeDisplayValue(getChatBadgeCount()),
+          }}
+        />
+        <Tab.Screen
+          name={BottomTabComponents.lfgTab}
+          component={LfgStackNavigator}
+          options={{
+            title: 'LFG',
+            tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.lfgActive : AppIcons.lfg),
+            tabBarBadge: getBadgeDisplayValue(userNotificationData?.newFezMessageCount),
+          }}
+        />
+        <Tab.Screen
+          name={BottomTabComponents.scheduleTab}
+          component={ScheduleStackNavigator}
+          options={{
+            title: 'Schedule',
+            tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.eventsActive : AppIcons.events),
+          }}
+        />
+      </Tab.Navigator>
+    </TabPressGuardContext.Provider>
   );
 };

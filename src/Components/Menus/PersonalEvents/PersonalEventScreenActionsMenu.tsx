@@ -4,13 +4,15 @@ import {Item} from 'react-navigation-header-buttons';
 
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {ShareMenuItem} from '#src/Components/Menus/Items/ShareMenuItem';
+import {PrivilegedMenuGroup} from '#src/Components/Menus/PrivilegedMenuGroup';
+import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
-import {useMenu} from '#src/Hooks/useMenu';
+import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -28,6 +30,7 @@ export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActions
   const commonNavigation = useCommonStack();
   const {hasModerator} = usePrivilege();
   const {confirmCancel, confirmDelete} = useFezAlert(props.event);
+  const {preRegistrationMode} = usePreRegistration();
 
   return (
     <AppMenu
@@ -67,28 +70,34 @@ export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActions
           )}
         </>
       )}
-      <ShareMenuItem contentType={ShareContentType.privateEvent} contentID={props.event.fezID} closeMenu={closeMenu} />
-      <Menu.Item
-        leadingIcon={AppIcons.report}
-        title={'Report'}
-        onPress={() => {
-          closeMenu();
-          navigation.push(CommonStackComponents.reportScreen, {
-            contentType: ReportContentType.fez,
-            contentID: props.event.fezID,
-          });
-        }}
-      />
-      {hasModerator && (
+      {/* Reporting isn't available to pre-registration users. */}
+      {!preRegistrationMode && (
         <Menu.Item
-          leadingIcon={AppIcons.moderator}
-          title={'Moderate'}
+          leadingIcon={AppIcons.report}
+          title={'Report'}
           onPress={() => {
             closeMenu();
-            pushModerateResource(commonNavigation, 'personalevent', props.event.fezID);
+            navigation.push(CommonStackComponents.reportScreen, {
+              contentType: ReportContentType.fez,
+              contentID: props.event.fezID,
+              content: {kind: 'fez', data: props.event},
+            });
           }}
         />
       )}
+      <PrivilegedMenuGroup>
+        {hasModerator && (
+          <Menu.Item
+            leadingIcon={AppIcons.moderator}
+            title={'Moderate'}
+            onPress={() => {
+              closeMenu();
+              pushModerateResource(commonNavigation, 'personalevent', props.event.fezID);
+            }}
+          />
+        )}
+      </PrivilegedMenuGroup>
+      <ShareMenuItem contentType={ShareContentType.privateEvent} contentID={props.event.fezID} closeMenu={closeMenu} />
       <Menu.Item
         leadingIcon={AppIcons.help}
         title={'Help'}

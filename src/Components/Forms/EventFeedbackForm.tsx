@@ -1,12 +1,11 @@
 import {Formik, FormikHelpers} from 'formik';
-import React, {useMemo} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React from 'react';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {EventFeedbackData} from '#src/Structs/ControllerStructs';
 
 interface EventFeedbackFormProps {
@@ -41,16 +40,6 @@ export const EventFeedbackForm = ({
   buttonText = 'Submit',
   isEdit = false,
 }: EventFeedbackFormProps) => {
-  const {commonStyles} = useStyles();
-
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        buttonContainer: commonStyles.marginTopSmall,
-      }),
-    [commonStyles.marginTopSmall],
-  );
-
   return (
     <Formik
       enableReinitialize={true}
@@ -58,7 +47,7 @@ export const EventFeedbackForm = ({
       onSubmit={onSubmit}
       validationSchema={validationSchema}>
       {({handleSubmit, isSubmitting, isValid, dirty}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
           <TextField name={'eventTitle'} testID={'eventFeedbackTitle-input'} label={'Event'} disabled={true} />
           <TextField
@@ -95,12 +84,11 @@ export const EventFeedbackForm = ({
           <PrimaryActionButton
             disabled={isSubmitting || !isValid || (isEdit && !dirty)}
             isLoading={isSubmitting}
-            viewStyle={styles.buttonContainer}
             onPress={handleSubmit}
             buttonText={buttonText}
             testID={'eventFeedbackSubmit-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

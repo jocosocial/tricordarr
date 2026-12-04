@@ -10,12 +10,25 @@ import {
   DayPlannerContextType,
 } from '#src/Context/Contexts/DayPlannerContext';
 import {EventType} from '#src/Enums/EventType';
-import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {getTimePartsInTz} from '#src/Libraries/DateTime';
 import {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
 import {DayPlannerColor, DayPlannerItem, DayPlannerItemWithLayout, DayPlannerThemeColors} from '#src/Types/DayPlanner';
 
 const dayMinutesMax = DAY_PLANNER_CONFIG.TOTAL_HOURS * 60;
+
+/**
+ * Color for a red/gold team event, matched by title (special case kept from web app), or undefined for any other.
+ */
+const getTeamColor = (title: string): DayPlannerColor | undefined => {
+  if (title.toLowerCase().includes('gold team')) {
+    return 'goldTeam';
+  }
+  if (title.toLowerCase().includes('red team')) {
+    return 'redTeam';
+  }
+  return undefined;
+};
 
 /**
  * Determine the color for a Day Planner item based on its type, title, and eventType.
@@ -31,19 +44,23 @@ const getDayPlannerColor = (item: {
     if (item.eventType === EventType.shadow) {
       return 'shadow';
     }
-    // Check for team events by title matching (special case kept from web app)
-    if (item.title.toLowerCase().includes('gold team')) {
-      return 'goldTeam';
-    }
-    if (item.title.toLowerCase().includes('red team')) {
-      return 'redTeam';
-    }
-    return 'schedule';
+    return getTeamColor(item.title) ?? 'schedule';
   }
   if (item.type === 'lfg') {
     return 'lfg';
   }
   return 'personalEvent';
+};
+
+/**
+ * Color for an event on the Shutternaut Calendar, matching the web shared schedule: grey when the current
+ * user is photographing it, then red/gold team, then the schedule blue. Shadow events are not set apart.
+ */
+export const getShutternautCalendarColor = (event: EventData): DayPlannerColor => {
+  if (event.shutternautData?.userIsPhotographer) {
+    return 'photographer';
+  }
+  return getTeamColor(event.title) ?? 'schedule';
 };
 
 /**
@@ -64,6 +81,8 @@ const getBackgroundColor = (color: DayPlannerColor, colors: DayPlannerThemeColor
       return colors.outline;
     case 'personalEvent':
       return colors.twitarrOrange;
+    case 'photographer':
+      return colors.outline;
   }
 };
 
@@ -104,7 +123,7 @@ const fromFez = (fez: FezData): DayPlannerItem | null => {
   if (!fez.startTime || !fez.endTime) {
     return null;
   }
-  const type = FezType.isLFGType(fez.fezType) ? 'lfg' : 'personalEvent';
+  const type = FezTypeHelpers.isLFGType(fez.fezType) ? 'lfg' : 'personalEvent';
   return {
     id: fez.fezID,
     title: fez.title,
@@ -175,6 +194,38 @@ const buildDayPlannerItems = (
 };
 
 /**
+ * Build the Shutternaut Calendar's items from its events, colored by photographer status rather than event type.
+ */
+const buildShutternautCalendarItems = (eventData?: EventData[]): DayPlannerItem[] => {
+  if (!eventData) {
+    return [];
+  }
+  return eventData
+    .map(event => ({...fromEvent(event), color: getShutternautCalendarColor(event)}))
+    .sort((a, b) => a.startTime.getTime() - b.startTime.getTime());
+};
+
+/**
+ * Order items for lane allocation: earliest start first, then longest first so long events claim the left
+ * lanes, then title and id so items with the same times keep the same lanes across refetches.
+ */
+const compareItemsForLayout = (a: DayPlannerItem, b: DayPlannerItem): number => {
+  const startDiff = a.startTime.getTime() - b.startTime.getTime();
+  if (startDiff !== 0) {
+    return startDiff;
+  }
+  const durationDiff = b.endTime.getTime() - b.startTime.getTime() - (a.endTime.getTime() - a.startTime.getTime());
+  if (durationDiff !== 0) {
+    return durationDiff;
+  }
+  const titleCompare = a.title.localeCompare(b.title);
+  if (titleCompare !== 0) {
+    return titleCompare;
+  }
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+};
+
+/**
  * Clip an item's display times to the day boundaries and calculate display properties.
  * Returns null if the item doesn't intersect the display window.
  */
@@ -223,26 +274,32 @@ const adjustItemForDisplay = (
 /**
  * Calculate layout information for overlapping items.
  * Groups overlapping items and assigns column positions.
- * Ported from SitePrivateEventController.swift lines 290-340.
+ * Ported from SitePrivateEventController.swift lines 290-340, with tie-breaks (see compareItemsForLayout) so
+ * items that start together keep the same lanes across refetches.
+ *
+ * @param pinnedItemId - Item to keep in the first column. Items overlapping it move to later columns; the rest are
+ * assigned as usual.
  */
-const calculateItemLayout = (
+export const calculateItemLayout = (
   items: DayPlannerItem[],
   dayStart: Date,
   dayEnd: Date,
   compactThemeEvents?: boolean,
+  pinnedItemId?: string,
 ): DayPlannerItemWithLayout[] => {
   // Adjust items for display and filter out non-intersecting ones
   const adjustedItems = items
     .map(item => adjustItemForDisplay(item, dayStart, dayEnd, compactThemeEvents))
     .filter((item): item is DayPlannerItem => item !== null);
 
-  // Sort by start time
-  const sorted = [...adjustedItems].sort((a, b) => a.startTime.getTime() - b.startTime.getTime());
+  // Sort by start time, with tie-breaks so lanes are stable
+  const sorted = [...adjustedItems].sort(compareItemsForLayout);
 
   // Track column assignments for overlapping items
   let columnEndTimes: Date[] = [];
   let groupEndTime = new Date(0);
   const itemColumnMap = new Map<string, number>();
+  const pinnedItem = sorted.find(item => item.id === pinnedItemId);
 
   for (const item of sorted) {
     // Check if this item starts after the current group ends - reset columns
@@ -251,8 +308,20 @@ const calculateItemLayout = (
       groupEndTime = new Date(0);
     }
 
+    // Items overlapping the pinned item must leave the first column free for it, even if they start before it.
+    const yieldsFirstColumn =
+      pinnedItem !== undefined &&
+      item.id !== pinnedItem.id &&
+      item.startTime < pinnedItem.endTime &&
+      item.endTime > pinnedItem.startTime;
+    if (yieldsFirstColumn && columnEndTimes.length === 0) {
+      columnEndTimes.push(new Date(0));
+    }
+
     // Find an available column or create a new one
-    let columnIndex = columnEndTimes.findIndex(endTime => endTime <= item.startTime);
+    let columnIndex = columnEndTimes.findIndex(
+      (endTime, index) => endTime <= item.startTime && !(yieldsFirstColumn && index === 0),
+    );
     if (columnIndex === -1) {
       // Need a new column
       columnIndex = columnEndTimes.length;
@@ -299,12 +368,15 @@ const calculateItemLayout = (
 /**
  * Generate time slot labels for the Day Planner timeline.
  * Returns an array of time slots with labels only on the hour marks.
- * Timeline always shows 24 hours starting from dayStart.
+ * By default the timeline is the full-day one (TOTAL_HOURS starting from dayStart); pass totalSlots for a shorter window.
  * When timeZoneID is provided, labels show the hour in that timezone (boat time); otherwise device local.
  */
-const generateTimeSlotLabels: DayPlannerContextType['generateTimeSlotLabels'] = (dayStart, timeZoneID) => {
+const generateTimeSlotLabels: DayPlannerContextType['generateTimeSlotLabels'] = (
+  dayStart,
+  timeZoneID,
+  totalSlots = DAY_PLANNER_CONFIG.TOTAL_HOURS * DAY_PLANNER_CONFIG.SLOTS_PER_HOUR,
+) => {
   const slots: ReturnType<DayPlannerContextType['generateTimeSlotLabels']> = [];
-  const totalSlots = DAY_PLANNER_CONFIG.TOTAL_HOURS * DAY_PLANNER_CONFIG.SLOTS_PER_HOUR;
 
   for (let i = 0; i < totalSlots; i++) {
     const slotTime = new Date(dayStart.getTime() + i * DAY_PLANNER_CONFIG.MINUTES_PER_ROW * 60 * 1000);
@@ -372,9 +444,55 @@ const getDayBoundaries = (
 
 /**
  * Get the total height of the timeline in pixels.
+ * @param totalSlots - Number of rows in the timeline. Defaults to the full-day timeline.
  */
-const getTimelineHeight = (): number => {
-  return DAY_PLANNER_CONFIG.TOTAL_HOURS * DAY_PLANNER_CONFIG.SLOTS_PER_HOUR * DAY_PLANNER_CONFIG.ROW_HEIGHT;
+const getTimelineHeight = (
+  totalSlots: number = DAY_PLANNER_CONFIG.TOTAL_HOURS * DAY_PLANNER_CONFIG.SLOTS_PER_HOUR,
+): number => {
+  return totalSlots * DAY_PLANNER_CONFIG.ROW_HEIGHT;
+};
+
+/**
+ * Compute a timeline window that fits just the given items, using their displayed times (so compact
+ * Theme events and the minimum-duration extension are respected). Returns null when there are no items.
+ * dayEnd is on a whole hour, and also leaves room for the minimum card height, since a short last card must not
+ * overflow the timeline.
+ *
+ * @param items - Items to fit.
+ * @param timeZoneID - IANA timezone used to floor the start to the hour.
+ * @param compactThemeEvents - Whether long Theme events are measured at their compact duration.
+ */
+export const getItemsTimelineWindow = (
+  items: DayPlannerItem[],
+  timeZoneID: string,
+  compactThemeEvents?: boolean,
+): {dayStart: Date; dayEnd: Date} | null => {
+  const unboundedStart = new Date(-8.64e15);
+  const unboundedEnd = new Date(8.64e15);
+  const displayed = items
+    .map(item => adjustItemForDisplay(item, unboundedStart, unboundedEnd, compactThemeEvents))
+    .filter((item): item is DayPlannerItem => item !== null);
+  if (displayed.length === 0) {
+    return null;
+  }
+
+  const earliestStartMs = Math.min(...displayed.map(item => item.startTime.getTime()));
+  // Must be on the hour: generateTimeSlotLabels derives hour labels from the slot index relative to
+  // dayStart, so this guarantees the top row has an hour label.
+  const dayStart = moment(earliestStartMs).tz(timeZoneID).startOf('hour').toDate();
+
+  const minCardMs =
+    (DAY_PLANNER_CONFIG.MIN_EVENT_HEIGHT / DAY_PLANNER_CONFIG.ROW_HEIGHT) *
+    DAY_PLANNER_CONFIG.MINUTES_PER_ROW *
+    60 *
+    1000;
+  const latestEndMs = Math.max(
+    ...displayed.map(item => Math.max(item.endTime.getTime(), item.startTime.getTime() + minCardMs)),
+  );
+  const hourMs = 60 * 60 * 1000;
+  const hours = Math.ceil((latestEndMs - dayStart.getTime()) / hourMs);
+
+  return {dayStart, dayEnd: new Date(dayStart.getTime() + hours * hourMs)};
 };
 
 /**
@@ -446,10 +564,12 @@ const dayPlannerContextValue: DayPlannerContextType = {
   fromEvent,
   fromFez,
   buildDayPlannerItems,
+  buildShutternautCalendarItems,
   calculateItemLayout,
   generateTimeSlotLabels,
   getDayBoundaries,
   getTimelineHeight,
+  getItemsTimelineWindow,
   getScrollOffsetForFirstItem,
   getMinutesFromDayStartForNow,
   getScrollOffsetForTimeOfDay,

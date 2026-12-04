@@ -3,8 +3,8 @@ import React, {PropsWithChildren, useCallback} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {TimeContext} from '#src/Context/Contexts/TimeContext';
-import {useTimeZone} from '#src/Hooks/useTimeZone';
-import {useTimeZoneWarning} from '#src/Hooks/useTimeZoneWarning';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {useTimeZoneWarning} from '#src/Hooks/Time/useTimeZoneWarning';
 import useDateTime from '#src/Libraries/DateTime';
 
 export const TimeProvider = ({children}: PropsWithChildren) => {

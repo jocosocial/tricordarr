@@ -21,7 +21,41 @@ module.exports = {
     'no-restricted-imports': [
       'error',
       {
-        patterns: ['./*', '../*'],
+        patterns: [
+          {group: ['./*', '../*']},
+          {
+            // Generated code is re-exported from a hand-written module (e.g. NotificationTypeData from
+            // SocketStructs); import it from there so the generated file stays an implementation detail.
+            group: ['**/*.generated'],
+            message: 'Import generated code through the module that re-exports it, not from the *.generated file.',
+          },
+        ],
+      },
+    ],
+    'no-restricted-syntax': [
+      'error',
+      {
+        // A raw react-native-paper <Menu> renders its children in the Paper Portal, where navigation
+        // and screen-scoped contexts are lost (hooks in menu items then crash or read defaults).
+        // MenuContextBridge re-provides them and must be the Menu's ONLY direct child: any other
+        // element, fragment or {expression} child is flagged. AppMenu does this for you; prefer it.
+        // `Menu.Item` is a JSXMemberExpression, so it is not treated as a Menu here.
+        selector:
+          "JSXElement[openingElement.name.type='JSXIdentifier'][openingElement.name.name='Menu'] > " +
+          ":matches(JSXElement[openingElement.name.name!='MenuContextBridge'], JSXExpressionContainer, JSXFragment)",
+        message:
+          'A raw Paper <Menu> must render <MenuContextBridge> as its only direct child (or use AppMenu). ' +
+          'See docs/Navigation.md, "MenuContextBridge".',
+      },
+    ],
+    // A raw Linking.openURL rejects when the OS can't open the URL, and in an onPress that is an
+    // unhandled rejection. Use useOpenExternalUrl instead.
+    'no-restricted-properties': [
+      'error',
+      {
+        object: 'Linking',
+        property: 'openURL',
+        message: 'Use useOpenExternalUrl() instead of Linking.openURL.',
       },
     ],
     // Maximum line length
@@ -54,6 +88,10 @@ module.exports = {
         argsIgnorePattern: '^_',
       },
     ],
+    // Components must be pure: no reading or writing ref.current during render. Use state (the
+    // "adjust state while rendering" pattern, e.g. useStickyTrue / useFirstDefined), or write the ref
+    // in an effect (useLatestRef / useNonReactiveCallback).
+    'react-hooks/refs': 'error',
     // React prop validation
     'react/jsx-no-undef': 'error',
     'react/no-typos': 'error',
@@ -77,6 +115,11 @@ module.exports = {
           },
           {
             pattern: '#specs/**',
+            group: 'internal',
+            position: 'after',
+          },
+          {
+            pattern: '#scripts/**',
             group: 'internal',
             position: 'after',
           },
@@ -106,4 +149,42 @@ module.exports = {
     'import/no-named-as-default': 'off',
     'import/no-named-as-default-member': 'off',
   },
+  overrides: [
+    {
+      // A promise that is neither awaited, returned, `void`ed nor `.catch`ed swallows its rejection
+      // into an unhandled-rejection LogBox error with no call site. Make every fire-and-forget explicit.
+      // See docs/Code Notes.md, "Floating promises".
+      files: ['src/**/*.ts', 'src/**/*.tsx', 'App.tsx'],
+      rules: {
+        '@typescript-eslint/no-floating-promises': 'error',
+        // `void promise();` as a statement is the explicit fire-and-forget form the rule above
+        // accepts. Still warn on `void` used as a value (`x = void y`).
+        'no-void': ['warn', {allowAsStatement: true}],
+      },
+    },
+    {
+      // These own the Linking.openURL call (the hook itself, the deep link router that catches, and tests that spy on it).
+      files: ['src/Hooks/UI/useOpenExternalUrl.ts', 'src/Context/Providers/LinkingProvider.tsx', '__tests__/**'],
+      rules: {'no-restricted-properties': 'off'},
+    },
+    {
+      // Enum and struct files hold only types so they can be generated. Their helper logic lives in
+      // src/Helpers/{Enums,Structs}/<File>Helpers.ts as one `<Name>Helpers` object per type.
+      files: ['src/**/*.ts', 'src/**/*.tsx'],
+      excludedFiles: [
+        // Written by scripts/generate-notification-events.js.
+        'src/Structs/NotificationEvents.generated.ts',
+        // Not a Swiftarr struct; left as-is.
+        'src/Libraries/Storage/SessionStorage.ts',
+      ],
+      rules: {'@typescript-eslint/no-namespace': 'error'},
+    },
+    {
+      // The re-exporting modules for generated code.
+      files: ['src/Structs/SocketStructs.ts'],
+      rules: {
+        'no-restricted-imports': ['error', {patterns: ['./*', '../*']}],
+      },
+    },
+  ],
 };

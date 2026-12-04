@@ -1,6 +1,7 @@
 import {StackScreenProps} from '@react-navigation/stack';
+import {notifyManager} from '@tanstack/react-query';
 import {FormikHelpers} from 'formik';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {replaceTriggerValues} from 'react-native-controlled-mentions';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
@@ -11,61 +12,56 @@ import ReconnectingWebSocket from 'reconnecting-websocket';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {ContentPostForm} from '#src/Components/Forms/ContentPostForm';
-import {type TConversationListV2Ref} from '#src/Components/Lists/ConversationListV2';
+import {type TChatListRef} from '#src/Components/Lists/ChatList';
 import {FezConversationListV2} from '#src/Components/Lists/Fez/FezConversationListV2';
 import {FezChatScreenActionsMenu} from '#src/Components/Menus/Fez/FezChatScreenActionsMenu';
+import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {NavHeaderTitle} from '#src/Components/Text/NavHeaderTitle';
 import {AppView} from '#src/Components/Views/AppView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
+import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {FezMutedView} from '#src/Components/Views/Static/FezMutedView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {PostAsUserWarningView} from '#src/Components/Views/Warnings/PostAsUserWarningView';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
+import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
-import {FezPostsActions, useFezPostsReducer} from '#src/Context/Reducers/Fez/FezPostsReducers';
 import {WebSocketStorageActions} from '#src/Context/Reducers/Fez/FezSocketReducer';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData, useMarkFezReadEffect} from '#src/Hooks/Fez/useFezData';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
-import {usePagination} from '#src/Hooks/usePagination';
-import {useRefresh} from '#src/Hooks/useRefresh';
-import {useScrollToTopIntent} from '#src/Hooks/useScrollToTopIntent';
+import {usePagination} from '#src/Hooks/List/usePagination';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
+import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
+import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
+import {getFezInitialScrollIndex} from '#src/Libraries/ChatList/InitialScroll';
 import {createLogger} from '#src/Libraries/Logger';
 import {openFezParentScreen} from '#src/Libraries/Navigation';
+import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {
   CommonStackComponents,
   CommonStackParamList,
   HelpScreenComponents,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
+import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {useFezPostMutation} from '#src/Queries/Fez/FezPostMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {type FezData, type FezPostData, type PostContentData} from '#src/Structs/ControllerStructs';
+import {type FezPostData, type PostContentData} from '#src/Structs/ControllerStructs';
 import {SocketFezMemberChangeData, SocketFezPostData} from '#src/Structs/SocketStructs';
 
 const logger = createLogger('FezChatScreen.tsx');
-
-const getInitialScrollIndex = (fez: FezData, fezPostsData: FezPostData[], initialReadCount?: number) => {
-  const readCount = initialReadCount ?? fez.members?.readCount;
-  if (!fez.members || readCount === undefined || readCount === fez.members.postCount) {
-    return fezPostsData.length > 0 ? fezPostsData.length - 1 : undefined;
-  }
-  const loadedStart = fez.members.paginator?.start ?? 0;
-  const idx = Math.max(readCount - loadedStart, 0);
-  // Clamp to the loaded data range. readCount can exceed the loaded page
-  // when only a subset of posts have been fetched.
-  return Math.min(idx, fezPostsData.length - 1);
-};
 
 type Props = StackScreenProps<
   CommonStackParamList,
@@ -120,7 +116,7 @@ export const FezChatScreen = (props: Props) => {
 };
 
 const FezChatScreenInner = ({route}: Props) => {
-  const {asModerator, asTwitarrTeam, toggleModerator, toggleTwitarrTeam} = useElevation();
+  const {asModerator, asTwitarrTeam, asCommunitySupport} = useElevation();
   const {
     fezData: fez,
     fezPages,
@@ -135,6 +131,8 @@ const FezChatScreenInner = ({route}: Props) => {
     isFetchingNextPage,
     isFetchingPreviousPage,
     isFetching,
+    isAwaitingFreshData,
+    error: fezError,
   } = useFezData({fezID: route.params.fezID, initialReadCountHint: route.params.initialReadCount});
   const {refetch: refetchUserNotificationData} = useUserNotificationDataQuery();
   useMarkFezReadEffect(fez, initialReadCount);
@@ -143,15 +141,29 @@ const FezChatScreenInner = ({route}: Props) => {
   const {openFezSocket, dispatchFezSockets, closeFezSocket} = useSocket();
   const navigation = useCommonStack();
   const {appendPost: appendPostToCache, markRead} = useFezCacheReducer();
+  const {currentUserID} = useSession();
   const dispatchScrollToTop = useScrollToTopIntent();
-  const flatListRef = useRef<TConversationListV2Ref>(null);
+  const flatListRef = useRef<TChatListRef<FezPostData>>(null);
   const fezSocketWithHandlerRef = useRef<{
     ws: ReconnectingWebSocket;
     handler: (e: WebSocketMessageEvent) => void;
   } | null>(null);
-  const fezSocketMessageHandlerRef = useRef<(event: WebSocketMessageEvent) => void>(() => {});
   const lastProcessedPostIDRef = useRef<number | null>(null);
-  const [fezPostsData, dispatchFezPostsData] = useFezPostsReducer([]);
+  // Flattened straight from the query pages. Derived rather than copied into state so the list never
+  // sees an empty first render. De-duped by postID (first occurrence wins) because the socket append
+  // and a page refetch can briefly both carry the same post.
+  const fezPostsData = useMemo(() => {
+    const seen = new Set<number>();
+    return fezPages
+      .flatMap(page => page.members?.posts || [])
+      .filter(post => {
+        if (seen.has(post.postID)) {
+          return false;
+        }
+        seen.add(post.postID);
+        return true;
+      });
+  }, [fezPages]);
   const {refreshing, setRefreshing, onRefresh} = useRefresh({
     refresh: useCallback(async () => {
       await Promise.all([refetchUserNotificationData(), refetch()]);
@@ -159,13 +171,22 @@ const FezChatScreenInner = ({route}: Props) => {
     isRefreshing: isFetching,
   });
 
+  /**
+   * Reload from the actions menu. Besides refetching, drops the frozen read count so a stale
+   * "New" divider clears. Pull-to-refresh deliberately leaves it alone.
+   */
+  const onMenuReload = useCallback(async () => {
+    await onRefresh();
+    resetInitialReadCount();
+  }, [onRefresh, resetInitialReadCount]);
+
   const getNavButtons = useCallback(() => {
     if (!fez) {
       return <></>;
     }
     const participants = fez.members?.participants;
-    const canCreateEvent = FezType.isSeamailType(fez.fezType) && participants && participants.length > 0;
-    const isLfg = FezType.isLFGType(fez.fezType);
+    const canCreateEvent = FezTypeHelpers.isSeamailType(fez.fezType) && participants && participants.length > 0;
+    const isLfg = FezTypeHelpers.isLFGType(fez.fezType);
     const isPrivateEvent = fez.fezType === FezType.privateEvent;
 
     return (
@@ -189,42 +210,48 @@ const FezChatScreenInner = ({route}: Props) => {
               }
             />
           )}
-          <FezChatScreenActionsMenu
-            fezID={route.params.fezID}
-            onRefresh={onRefresh}
-            asModerator={asModerator}
-            asTwitarrTeam={asTwitarrTeam}
-            toggleModerator={toggleModerator}
-            toggleTwitarrTeam={toggleTwitarrTeam}
-          />
+          <FezChatScreenActionsMenu fezID={route.params.fezID} onRefresh={onMenuReload} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [fez, onRefresh, navigation, route.params.fezID, asModerator, asTwitarrTeam, toggleModerator, toggleTwitarrTeam]);
+  }, [fez, onMenuReload, navigation, route.params.fezID]);
 
   const fezSocketMessageHandler = useCallback(
     (event: WebSocketMessageEvent) => {
       logger.info('fezSocketMessageHandler responding event', event);
-      const socketMessage = JSON.parse(event.data);
+      const socketMessage = parseSocketMessage<SocketFezMemberChangeData | SocketFezPostData>(event.data);
+      if (!socketMessage) {
+        return;
+      }
       if ('joined' in socketMessage) {
-        const memberChangeData = socketMessage as SocketFezMemberChangeData;
-        const changeActionString = memberChangeData.joined ? 'joined' : 'left';
-        const changeString = `User ${memberChangeData.user.username} has ${changeActionString} the chat.`;
+        const changeActionString = socketMessage.joined ? 'joined' : 'left';
+        const changeString = `User ${socketMessage.user.username} has ${changeActionString} the chat.`;
         setSnackbarPayload({message: changeString});
       } else if ('postID' in socketMessage) {
-        const socketFezPostData = socketMessage as SocketFezPostData;
+        const socketFezPostData = socketMessage;
         if (lastProcessedPostIDRef.current === socketFezPostData.postID) {
           return;
         }
         lastProcessedPostIDRef.current = socketFezPostData.postID;
         // Include self-authored posts so other devices of the same user stay in
         // sync. appendPost is idempotent, so the posting device does not double-apply.
-        appendPostToCache(route.params.fezID, socketFezPostData);
+        // A post this user wrote is never unread. The socket echo of a post sent from this device
+        // usually beats the HTTP response, and a post from another of this user's devices has no
+        // response here at all; without the reset the frozen read count fell one behind postCount,
+        // so the "New" divider showed above the user's own post (and alignAtEnd latched off).
+        // Batched so the cache write's notifications and the reset flush together: the
+        // re-captured read count renders with the appended post, never a render after it.
+        notifyManager.batch(() => {
+          appendPostToCache(route.params.fezID, socketFezPostData);
+          if (socketFezPostData.author.userID === currentUserID) {
+            notifyManager.schedule(resetInitialReadCount);
+          }
+        });
       }
     },
-    [appendPostToCache, route.params.fezID, setSnackbarPayload],
+    [appendPostToCache, currentUserID, resetInitialReadCount, route.params.fezID, setSnackbarPayload],
   );
-  fezSocketMessageHandlerRef.current = fezSocketMessageHandler;
+  const fezSocketMessageHandlerRef = useLatestRef(fezSocketMessageHandler);
 
   const {handleLoadNext, handleLoadPrevious} = usePagination({
     fetchNextPage,
@@ -241,7 +268,7 @@ const FezChatScreenInner = ({route}: Props) => {
   // the bottom so onEndReached won't fire — we need to fetch explicitly.
   useEffect(() => {
     if (hasNextPage) {
-      handleLoadNext();
+      void handleLoadNext();
     }
   }, [hasNextPage, handleLoadNext]);
 
@@ -269,11 +296,12 @@ const FezChatScreenInner = ({route}: Props) => {
             images: [],
             postAsModerator: asModerator,
             postAsTwitarrTeam: asTwitarrTeam,
+            postAsCommunitySupport: asCommunitySupport,
           },
         });
         appendPostToCache(route.params.fezID, response.data);
         resetInitialReadCount();
-        dispatchScrollToTop(LfgStackComponents.lfgListScreen, {key: 'endpoint', value: 'joined'});
+        dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
       } catch (error) {
         // The error snackbar is raised by useTokenAuthMutation's onError. Swallow here so the
         // rejection doesn't escape into Formik's submit handling.
@@ -290,16 +318,9 @@ const FezChatScreenInner = ({route}: Props) => {
       dispatchScrollToTop,
       asModerator,
       asTwitarrTeam,
+      asCommunitySupport,
     ],
   );
-
-  // Initial set useEffect
-  useEffect(() => {
-    dispatchFezPostsData({
-      type: FezPostsActions.set,
-      fezPosts: [...fezPages.flatMap(page => page.members?.posts || [])],
-    });
-  }, [fezPages, dispatchFezPostsData]);
 
   // Socket useEffect: open/attach once per fezID (route param). Cleanup removes listener and
   // closes only on unmount or fezID change. Handler is read from a ref so message updates
@@ -327,7 +348,7 @@ const FezChatScreenInner = ({route}: Props) => {
       }
       logger.debug(`Fez socket attached for fez ${fezID} (isNew: ${socketInfo.isNew})`);
     };
-    attachSocket();
+    attachSocket().catch(error => logger.error(`Failed to attach fez socket for fez ${fezID}`, error));
     return () => {
       const current = fezSocketWithHandlerRef.current;
       if (current) {
@@ -336,7 +357,7 @@ const FezChatScreenInner = ({route}: Props) => {
       }
       closeFezSocket(fezID);
     };
-  }, [fezID, closeFezSocket, dispatchFezSockets, openFezSocket]);
+  }, [fezID, closeFezSocket, dispatchFezSockets, fezSocketMessageHandlerRef, openFezSocket]);
 
   const getFezHeaderTitle = useCallback(() => {
     if (fez) {
@@ -344,7 +365,7 @@ const FezChatScreenInner = ({route}: Props) => {
         navigation.push(CommonStackComponents.fezChatDetailsScreen, {
           fezID: fez.fezID,
         });
-      return <NavHeaderTitle onPress={onPress} title={FezType.getChatTitle(fez.fezType)} />;
+      return <NavHeaderTitle onPress={onPress} title={FezTypeHelpers.getChatTitle(fez.fezType)} />;
     }
   }, [fez, navigation]);
 
@@ -356,36 +377,81 @@ const FezChatScreenInner = ({route}: Props) => {
     });
   }, [getFezHeaderTitle, getNavButtons, navigation]);
 
-  // Visible useEffect
-  // 20260308 The query now refetches on mount by default so this is no longer needed.
-  // Reload on so that when the user taps a Seamail notification while this screen is active in the background
-  // it will update with the latest data. This refetches a little aggressively when coming from the background
-  // so some day some debouncing should be implemented.
-  // useEffect(() => {
-  //   const checkInitial = async () => {
-  //     const initialNotification = await notifee.getInitialNotification();
-  //     if (initialNotification && appStateVisible === 'active') {
-  //       await refetch();
-  //     }
-  //   };
-  //   logger.debug('Triggering appStateVisible useEffect', appStateVisible);
-  //   checkInitial();
-  // }, [appStateVisible, refetch]);
+  // 20260308 The query now refetches on mount by default, so there is no effect here to reload when the
+  // user taps a Seamail notification while this screen is active in the background.
 
-  const [readyToShow, setReadyToShow] = useState(false);
+  // Key of the list instance that reported ready. A remount via `listKey` yields a new key, so the
+  // overlay comes back until the new instance is at its initial position.
+  const [readyListKey, setReadyListKey] = useState<string>();
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
-  const frozenScrollIndexRef = useRef<number | null>(null);
 
   const keyboardVerticalOffset = useKeyboardVerticalOffset();
 
+  // The list mounts once the chat is loaded and, when the cached copy is behind a fez list, once the
+  // fresh fetch is back: a copy saved before other people posted reads as fully read and would open
+  // the chat at its end instead of at the first unread post.
+  const isChatReady = !!fez && !isAwaitingFreshData;
+
+  // Frozen on the first render with the chat ready, which is also the list's first render, so later
+  // page loads and reads don't move the anchor; FlashList only honors its initial scroll position
+  // at mount anyway. "No index" is frozen too: a chat that opened empty follows the end from then
+  // on, and letting its first post define an index changed `listKey`, remounting the list behind
+  // the loading overlay right after that post was sent. Computed above the early return below so
+  // the hook runs on every render.
+  const computedScrollIndex = fez ? getFezInitialScrollIndex(fez, fezPostsData.length, initialReadCount) : undefined;
+  const frozenScrollIndex = useFirstDefined(
+    isChatReady
+      ? {index: computedScrollIndex !== undefined && computedScrollIndex >= 0 ? computedScrollIndex : undefined}
+      : undefined,
+  );
+  const initialScrollIndex = frozenScrollIndex ? frozenScrollIndex.index : computedScrollIndex;
+
+  const listKey = `${fez?.fezID ?? 'fez'}-${initialScrollIndex ?? 'bottom'}`;
+  const readyToShow = readyListKey === listKey;
+
+  /** Marks the currently mounted list instance as ready, hiding the overlay. */
   const onReadyToShow = useCallback(() => {
     logger.debug('Fez chat list ready to show');
-    setReadyToShow(true);
-  }, []);
+    setReadyListKey(listKey);
+  }, [listKey]);
+
+  const overlayStyles = useMemo(
+    () =>
+      StyleSheet.create({
+        overlay: {
+          ...commonStyles.positionAbsolute,
+          ...commonStyles.flex,
+          ...commonStyles.justifyCenter,
+          ...commonStyles.alignItemsCenter,
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: theme.colors.background,
+          zIndex: 1,
+        },
+        keyboardView: {
+          ...commonStyles.flex,
+        },
+      }),
+    [commonStyles, theme.colors.background],
+  );
+
+  // A first load that failed has no chat to show; without this the loading view below spins forever.
+  if (!fez && fezError) {
+    return (
+      <ErrorView
+        message={'Unable to load this chat.'}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        onRetry={onRefresh}
+      />
+    );
+  }
 
   // This is kinda hax for the fezPostData below
-  if (!fez) {
+  if (!fez || !isChatReady) {
     return (
       <AppView>
         <LoadingView />
@@ -393,33 +459,10 @@ const FezChatScreenInner = ({route}: Props) => {
     );
   }
 
-  const computedScrollIndex = getInitialScrollIndex(fez, fezPostsData, initialReadCount);
-  if (frozenScrollIndexRef.current === null && computedScrollIndex !== undefined && computedScrollIndex >= 0) {
-    frozenScrollIndexRef.current = computedScrollIndex;
-  }
-  const initialScrollIndex = frozenScrollIndexRef.current ?? computedScrollIndex;
-  const listKey = `${fez.fezID}-${initialScrollIndex ?? 'bottom'}`;
-
-  const overlayStyles = StyleSheet.create({
-    overlay: {
-      ...commonStyles.positionAbsolute,
-      ...commonStyles.flex,
-      ...commonStyles.justifyCenter,
-      ...commonStyles.alignItemsCenter,
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: theme.colors.background,
-      zIndex: 1,
-    },
-    keyboardView: {
-      ...commonStyles.flex,
-    },
-  });
-
+  // AppView leaves the snackbar to this screen: drawn at the bottom of the content area, it sits
+  // just above the composer and rides up with it when the keyboard opens instead of covering it.
   return (
-    <AppView>
+    <AppView disableSnackbar={true}>
       <ListTitleView title={fez.title} />
       <PostAsUserWarningView />
       {fez.members?.isMuted && <FezMutedView />}
@@ -448,8 +491,9 @@ const FezChatScreenInner = ({route}: Props) => {
               <ActivityIndicator size={'large'} />
             </View>
           )}
+          <AppSnackbar ignoreBottomInset={true} />
         </View>
-        <ContentPostForm onSubmit={onSubmit} enablePhotos={!FezType.isSeamailType(fez.fezType)} maxPhotos={1} />
+        <ContentPostForm onSubmit={onSubmit} enablePhotos={!FezTypeHelpers.isSeamailType(fez.fezType)} maxPhotos={1} />
       </KeyboardAvoidingView>
     </AppView>
   );

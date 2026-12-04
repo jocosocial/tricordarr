@@ -1,11 +1,17 @@
+import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {
   appLinkPrefix,
   appSiteUrl,
   appUrl,
   extractPathFromTricordarrUrl,
+  findLinkCandidates,
+  isForeignAppLink,
   isTwitarrUrl,
+  isUniversalLink,
   joinUrl,
+  shouldRouteIncomingLink,
 } from '#src/Libraries/UrlParser';
+import {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
 
 describe('appUrl', () => {
   it('joins a path onto the tricordarr scheme without a third slash', () => {
@@ -89,5 +95,134 @@ describe('isTwitarrUrl', () => {
 
   it('rejects unrelated https URLs', () => {
     expect(isTwitarrUrl('https://example.com/puzzle/abc', serverUrl, canonicalHostnames)).toBe(false);
+  });
+});
+
+describe('isUniversalLink', () => {
+  it('matches https links on a claimed host', () => {
+    expect(isUniversalLink('https://twitarr.com/forum/abc')).toBe(true);
+  });
+
+  it('ignores http, unclaimed hosts, and the app scheme', () => {
+    expect(isUniversalLink('http://twitarr.com/forum/abc')).toBe(false);
+    expect(isUniversalLink('https://www.twitarr.com/forum/abc')).toBe(false);
+    expect(isUniversalLink('https://example.com/forum/abc')).toBe(false);
+    expect(isUniversalLink(`${appLinkPrefix}forum/abc`)).toBe(false);
+  });
+});
+
+describe('isForeignAppLink', () => {
+  const canonicalHostnames = ['twitarr.com'];
+
+  it('is false for a link on the session server', () => {
+    expect(isForeignAppLink('https://beta.twitarr.com/forum/abc', 'https://beta.twitarr.com', canonicalHostnames)).toBe(
+      false,
+    );
+  });
+
+  it.each(['https://twitarr.com', 'https://start.twitarr.com', 'https://beta.twitarr.com', 'http://127.0.0.1:3050'])(
+    'treats the canonical host as local on %s',
+    serverUrl => {
+      expect(isForeignAppLink('https://twitarr.com/forum/abc', serverUrl, canonicalHostnames)).toBe(false);
+    },
+  );
+
+  it('is true for a claimed host that is not the session server', () => {
+    expect(
+      isForeignAppLink('https://beta.twitarr.com/forum/abc', 'https://start.twitarr.com', canonicalHostnames),
+    ).toBe(true);
+    expect(isForeignAppLink('https://start.twitarr.com/forum/abc', 'https://twitarr.com', canonicalHostnames)).toBe(
+      true,
+    );
+  });
+
+  it('is true on a custom or emulator server', () => {
+    expect(isForeignAppLink('https://beta.twitarr.com/forum/abc', 'http://10.0.2.2:3050', canonicalHostnames)).toBe(
+      true,
+    );
+  });
+
+  it('is false for unclaimed hosts and the app scheme', () => {
+    expect(isForeignAppLink('https://example.com/forum/abc', 'https://twitarr.com', canonicalHostnames)).toBe(false);
+    expect(isForeignAppLink(`${appLinkPrefix}forum/abc`, 'https://twitarr.com', canonicalHostnames)).toBe(false);
+  });
+});
+
+describe('shouldRouteIncomingLink', () => {
+  const canonicalHostnames = ['twitarr.com'];
+  const serverUrl = 'https://start.twitarr.com';
+
+  it('routes a matching link once OOBE is done', () => {
+    expect(shouldRouteIncomingLink('https://start.twitarr.com/forums', true, serverUrl, canonicalHostnames)).toBe(true);
+  });
+
+  it('drops a universal link before OOBE is done', () => {
+    expect(shouldRouteIncomingLink('https://start.twitarr.com/forums', false, serverUrl, canonicalHostnames)).toBe(
+      false,
+    );
+  });
+
+  it('drops a link for another server', () => {
+    expect(shouldRouteIncomingLink('https://beta.twitarr.com/forums', true, serverUrl, canonicalHostnames)).toBe(false);
+  });
+
+  it('always routes the app scheme, including during OOBE', () => {
+    expect(shouldRouteIncomingLink(`${appLinkPrefix}oobe`, false, serverUrl, canonicalHostnames)).toBe(true);
+  });
+});
+
+describe('findLinkCandidates', () => {
+  const START = 'https://start.twitarr.com';
+  const SHIP = 'https://twitarr.com';
+  const link = `${START}/forums`;
+  const account = (id: string, serverUrl: string, overrides: Partial<Account> = {}): Account => ({
+    accountID: id,
+    serverUrl,
+    userID: `user-${id}`,
+    username: id,
+    accessLevel: UserAccessLevel.verified,
+    status: 'signedIn',
+    createdAt: `2026-01-0${id.length}T00:00:00Z`,
+    lastUsedAt: '2026-01-01T00:00:00Z',
+    ...overrides,
+  });
+  const session = (id: string, serverUrl: string, accountID: string | null): Session => ({
+    sessionID: id,
+    serverUrl,
+    accountID,
+    createdAt: '2026-01-01T00:00:00Z',
+    lastUsedAt: '2026-01-01T00:00:00Z',
+  });
+  const keys = (entries: {key: string}[]) => entries.map(e => e.key);
+
+  it('finds nothing when no account is on the link server', () => {
+    expect(findLinkCandidates(link, [account('a', SHIP)], [], [])).toEqual([]);
+  });
+
+  it('finds the one signed-in account on the link server', () => {
+    const result = findLinkCandidates(link, [account('a', SHIP), account('b', START)], [], []);
+    expect(keys(result)).toEqual(['b']);
+  });
+
+  it('finds every account on the link server', () => {
+    const result = findLinkCandidates(link, [account('a', START), account('b', START)], [], []);
+    expect(keys(result).sort()).toEqual(['a', 'b']);
+  });
+
+  it('includes signed-out accounts', () => {
+    const result = findLinkCandidates(link, [account('a', START, {status: 'signedOut'})], [], []);
+    expect(keys(result)).toEqual(['a']);
+  });
+
+  it('includes anonymous sessions but not the sessions of accounts', () => {
+    const sessions = [session('s1', START, null), session('s2', START, 'a')];
+    const result = findLinkCandidates(link, [account('a', START)], sessions, []);
+    expect(keys(result).sort()).toEqual(['a', 's1']);
+  });
+
+  it('matches a server that lists the link host as canonical', () => {
+    const profiles = [{serverUrl: SHIP, canonicalHostnames: ['start.twitarr.com']}] as ServerProfile[];
+    const result = findLinkCandidates(link, [account('a', SHIP)], [], profiles);
+    expect(keys(result)).toEqual(['a']);
   });
 });

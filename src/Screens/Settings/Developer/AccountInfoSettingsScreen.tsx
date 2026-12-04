@@ -7,8 +7,8 @@ import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
-import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
-import {UserRoleType} from '#src/Enums/UserRoleType';
+import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
+import {UserRoleTypeHelpers} from '#src/Helpers/Enums/UserRoleTypeHelpers';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 
 /**
@@ -19,8 +19,8 @@ import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
  */
 export const AccountInfoSettingsScreen = () => {
   const {data: profilePublicData, refetch: refetchProfile} = useUserProfileQuery();
-  const {currentSession, currentUserID} = useSession();
-  const tokenData = currentSession?.tokenData || null;
+  const {currentAccount, currentToken, currentUserID} = useSession();
+  const tokenData = currentToken;
   const {roles, refetch: refetchRoles} = useRoles();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -30,7 +30,7 @@ export const AccountInfoSettingsScreen = () => {
     setRefreshing(false);
   };
 
-  const rolesDescription = roles.length > 0 ? roles.map(role => UserRoleType.getLabel(role)).join(', ') : 'None';
+  const rolesDescription = roles.length > 0 ? roles.map(role => UserRoleTypeHelpers.getLabel(role)).join(', ') : 'None';
 
   return (
     <AppView>
@@ -43,7 +43,11 @@ export const AccountInfoSettingsScreen = () => {
         <View>
           <ListSubheader>Token Auth Data</ListSubheader>
           <DataFieldListItem title={'UserID'} description={tokenData?.userID} />
-          <DataFieldListItem title={'Access Level'} description={UserAccessLevel.getLabel(tokenData?.accessLevel)} />
+          <DataFieldListItem title={'Account ID'} description={currentAccount?.accountID} />
+          <DataFieldListItem
+            title={'Access Level'}
+            description={UserAccessLevelHelpers.getLabel(currentAccount?.accessLevel)}
+          />
           <DataFieldListItem title={'Token'} description={tokenData?.token} sensitive={true} />
         </View>
         <View>

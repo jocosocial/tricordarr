@@ -1,6 +1,5 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -9,8 +8,9 @@ import {EmailTextField} from '#src/Components/Forms/Fields/EmailTextField';
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {DinnerTeam} from '#src/Enums/DinnerTeam';
+import {DinnerTeamHelpers} from '#src/Helpers/Enums/DinnerTeamHelpers';
 import {EmailValidation, RoomNumberValidation} from '#src/Libraries/ValidationSchema';
 import {UserProfileFormValues} from '#src/Types/FormValues';
 
@@ -33,33 +33,24 @@ const validationSchema = Yup.object().shape({
 
 // https://formik.org/docs/guides/react-native
 export const UserProfileForm = ({onSubmit, initialValues}: UserProfileFormProps) => {
-  const {commonStyles} = useStyles();
-  const styles = {
-    inputContainer: [],
-    buttonContainer: [commonStyles.marginTopSmall],
-    pickerContainer: [commonStyles.marginBottom],
-  };
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting, isValid}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
           <TextField
-            viewStyle={styles.inputContainer}
             name={'displayName'}
             testID={'userProfileDisplayName-input'}
             label={'Display Name'}
             autoCapitalize={'words'}
           />
           <TextField
-            viewStyle={styles.inputContainer}
             name={'realName'}
             testID={'userProfileRealName-input'}
             label={'Real Name'}
             autoCapitalize={'words'}
           />
           <TextField
-            viewStyle={styles.inputContainer}
             name={'preferredPronoun'}
             testID={'userProfilePronouns-input'}
             label={'Pronouns'}
@@ -68,14 +59,12 @@ export const UserProfileForm = ({onSubmit, initialValues}: UserProfileFormProps)
             spellCheck={false}
           />
           <TextField
-            viewStyle={styles.inputContainer}
             name={'homeLocation'}
             testID={'userProfileHomeLocation-input'}
             label={'Home Location'}
             autoCapitalize={'words'}
           />
           <TextField
-            viewStyle={styles.inputContainer}
             name={'roomNumber'}
             testID={'userProfileCabin-input'}
             label={'Cabin Number'}
@@ -83,35 +72,27 @@ export const UserProfileForm = ({onSubmit, initialValues}: UserProfileFormProps)
             keyboardType={'numeric'}
           />
           <UsernameTextField
-            viewStyle={styles.inputContainer}
             name={'discordUsername'}
             testID={'userProfileDiscord-input'}
             label={'Discord Username'}
+            hideIcon={true}
           />
           <PickerField
-            viewStyle={styles.pickerContainer}
             name={'dinnerTeam'}
             testID={'userProfileDinnerTeam-button'}
             label={'Dinner Team'}
             value={values.dinnerTeam}
             choices={['red', 'gold', 'sro', '']}
-            getTitle={value => DinnerTeam.getLabel(value as DinnerTeam)}
+            getTitle={value => DinnerTeamHelpers.getLabel(value as DinnerTeam)}
           />
-          <EmailTextField
-            viewStyle={styles.inputContainer}
-            name={'email'}
-            testID={'userProfileEmail-input'}
-            label={'Email'}
-          />
+          <EmailTextField name={'email'} testID={'userProfileEmail-input'} label={'Email'} />
           <TextField
-            viewStyle={styles.inputContainer}
             name={'message'}
             testID={'userProfileWelcome-input'}
             label={'Welcome Message'}
             autoCapitalize={'sentences'}
           />
           <TextField
-            viewStyle={styles.inputContainer}
             name={'about'}
             testID={'userProfileAbout-input'}
             label={'About'}
@@ -122,12 +103,11 @@ export const UserProfileForm = ({onSubmit, initialValues}: UserProfileFormProps)
           <PrimaryActionButton
             disabled={!isValid || isSubmitting}
             isLoading={isSubmitting}
-            viewStyle={styles.buttonContainer}
             onPress={handleSubmit}
             buttonText={'Save'}
             testID={'userProfileSave-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

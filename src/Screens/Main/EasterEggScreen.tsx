@@ -10,7 +10,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useSoundEffect} from '#src/Hooks/useSoundEffect';
+import {useSoundEffect} from '#src/Hooks/UI/useSoundEffect';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.easterEggScreen>;

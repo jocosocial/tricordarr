@@ -69,7 +69,7 @@ const MuteKeywordsScreenInner = () => {
   };
 
   const onRefresh = () => {
-    refetch().then(() => setIsRefreshing(false));
+    void refetch().then(() => setIsRefreshing(false));
   };
 
   const getNavButtons = useCallback(() => {
@@ -113,10 +113,10 @@ const MuteKeywordsScreenInner = () => {
             ))}
           </View>
         </PaddedContentView>
-        <PaddedContentView>
+        <PaddedContentView padBottom={false}>
           <Text variant={'labelMedium'}>Add New Word:</Text>
-          <KeywordForm onSave={handleNewWord} />
         </PaddedContentView>
+        <KeywordForm onSave={handleNewWord} />
       </ScrollingContentView>
     </AppView>
   );

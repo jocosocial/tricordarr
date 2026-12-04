@@ -1,34 +1,21 @@
-import React, {PropsWithChildren, useEffect, useMemo, useState} from 'react';
+import React, {PropsWithChildren, useMemo} from 'react';
 
 import {RoleContext} from '#src/Context/Contexts/RoleContext';
 import {UserRoleType} from '#src/Enums/UserRoleType';
 import {useUserWhoamiQuery} from '#src/Queries/User/UserQueries';
 
+const noRoles: UserRoleType[] = [];
+
 /**
  * This provider manages the current user's roles from the whoami query.
+ *
+ * The role flags are derived during render rather than copied into state by an effect. An effect
+ * would leave the first render after mount with every flag false, and a checkpoint reading them in
+ * that window would flash its no-access screen before the effect corrected it.
  */
 export const RoleProvider = ({children}: PropsWithChildren) => {
-  const {data: whoamiData, refetch: refetchWhoami} = useUserWhoamiQuery();
-  const [roles, setRoles] = useState<UserRoleType[]>([]);
-  const [hasKaraokeManager, setHasKaraokeManager] = useState(false);
-  const [hasShutternautManager, setHasShutternautManager] = useState(false);
-  const [hasShutternaut, setHasShutternaut] = useState(false);
-  const [hasKaraokeAmbassador, setHasKaraokeAmbassador] = useState(false);
-  const [hasPerformerSelfEditor, setHasPerformerSelfEditor] = useState(false);
-  const [hasAccountManager, setHasAccountManager] = useState(false);
-  const [hasHuntManager, setHasHuntManager] = useState(false);
-
-  useEffect(() => {
-    const userRoles = whoamiData?.roles || [];
-    setRoles(userRoles);
-    setHasKaraokeManager(userRoles.includes(UserRoleType.karaokemanager));
-    setHasShutternautManager(userRoles.includes(UserRoleType.shutternautmanager));
-    setHasShutternaut(userRoles.includes(UserRoleType.shutternaut));
-    setHasKaraokeAmbassador(userRoles.includes(UserRoleType.karaokeambassador));
-    setHasPerformerSelfEditor(userRoles.includes(UserRoleType.performerselfeditor));
-    setHasAccountManager(userRoles.includes(UserRoleType.accountmanager));
-    setHasHuntManager(userRoles.includes(UserRoleType.huntmanager));
-  }, [whoamiData]);
+  const {data: whoamiData, refetch: refetchWhoami, isLoading} = useUserWhoamiQuery();
+  const roles = whoamiData?.roles ?? noRoles;
 
   const hasRole = useMemo(() => (role: UserRoleType) => roles.includes(role), [roles]);
 
@@ -39,21 +26,23 @@ export const RoleProvider = ({children}: PropsWithChildren) => {
     [refetchWhoami],
   );
 
-  return (
-    <RoleContext.Provider
-      value={{
-        roles,
-        hasKaraokeManager,
-        hasShutternautManager,
-        hasShutternaut,
-        hasKaraokeAmbassador,
-        hasPerformerSelfEditor,
-        hasAccountManager,
-        hasHuntManager,
-        hasRole,
-        refetch,
-      }}>
-      {children}
-    </RoleContext.Provider>
+  const value = useMemo(
+    () => ({
+      roles,
+      hasKaraokeManager: roles.includes(UserRoleType.karaokemanager),
+      hasShutternautManager: roles.includes(UserRoleType.shutternautmanager),
+      hasShutternaut: roles.includes(UserRoleType.shutternaut),
+      hasKaraokeAmbassador: roles.includes(UserRoleType.karaokeambassador),
+      hasPerformerSelfEditor: roles.includes(UserRoleType.performerselfeditor),
+      hasAccountManager: roles.includes(UserRoleType.accountmanager),
+      hasHuntManager: roles.includes(UserRoleType.huntmanager),
+      hasCommunitySupport: roles.includes(UserRoleType.communitysupport),
+      hasRole,
+      refetch,
+      isLoading,
+    }),
+    [roles, hasRole, refetch, isLoading],
   );
+
+  return <RoleContext.Provider value={value}>{children}</RoleContext.Provider>;
 };

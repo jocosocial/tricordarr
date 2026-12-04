@@ -9,14 +9,13 @@ import {UserNoteForm} from '#src/Components/Forms/User/UserNoteForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNoteCreateMutation, useUserNoteDeleteMutation} from '#src/Queries/Users/UserNoteMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import {UserHeader} from '#src/Structs/ControllerStructs';
 import {UserNoteFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.userPrivateNoteScreen>;
@@ -39,7 +38,6 @@ const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
   };
   const queryClient = useQueryClient();
   const {theme} = useAppTheme();
-  const {commonStyles} = useStyles();
   const onSubmit = (values: UserNoteFormValues, helpers: FormikHelpers<UserNoteFormValues>) => {
     helpers.setSubmitting(true);
     createMutation.mutate(
@@ -49,10 +47,10 @@ const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
       },
       {
         onSuccess: () => {
-          const invalidations = UserHeader.getCacheKeys(route.params.user.header).map(key => {
+          const invalidations = UserHeaderHelpers.getCacheKeys(route.params.user.header).map(key => {
             return queryClient.invalidateQueries({queryKey: key});
           });
-          Promise.all(invalidations);
+          void Promise.all(invalidations);
           navigation.goBack();
         },
         onSettled: () => helpers.setSubmitting(false),
@@ -66,7 +64,7 @@ const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
       },
       {
         onSuccess: async () => {
-          const invalidations = UserHeader.getCacheKeys(route.params.user.header).map(key => {
+          const invalidations = UserHeaderHelpers.getCacheKeys(route.params.user.header).map(key => {
             return queryClient.invalidateQueries({queryKey: key});
           });
           await Promise.all(invalidations);
@@ -81,20 +79,19 @@ const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
         <PaddedContentView>
           <Text>Add a note about this user, visible only to you.</Text>
         </PaddedContentView>
-        <PaddedContentView>
-          <UserNoteForm initialValues={initialValues} onSubmit={onSubmit} />
-          {route.params.user.note && (
+        <UserNoteForm initialValues={initialValues} onSubmit={onSubmit} />
+        {route.params.user.note && (
+          <PaddedContentView>
             <PrimaryActionButton
               testID={'delete-button'}
               buttonColor={theme.colors.twitarrNegativeButton}
               disabled={deleteMutation.isPending}
               isLoading={deleteMutation.isPending}
-              viewStyle={[commonStyles.marginTop]}
               onPress={handleDelete}
               buttonText={'Delete'}
             />
-          )}
-        </PaddedContentView>
+          </PaddedContentView>
+        )}
       </ScrollingContentView>
     </AppView>
   );

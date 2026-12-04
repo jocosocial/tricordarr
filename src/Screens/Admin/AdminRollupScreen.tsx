@@ -9,12 +9,12 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
-import {useRefresh} from '#src/Hooks/useRefresh';
+import {ServerRollupCountTypeHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useAdminRollupQuery} from '#src/Queries/Admin/RollupQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
-import {ServerRollupCountType} from '#src/Structs/AdminControllerStructs';
 
 export const AdminRollupScreen = () => {
   const {hasTwitarrTeam} = usePrivilege();
@@ -55,10 +55,14 @@ const AdminRollupScreenInner = () => {
         <ListSection>
           <ListSubheader>Server Counts</ListSubheader>
         </ListSection>
-        {ServerRollupCountType.all.map(countType => {
+        {ServerRollupCountTypeHelpers.all.map(countType => {
           const value = data?.counts[countType] ?? 0;
           return (
-            <DataFieldListItem key={countType} title={ServerRollupCountType.getLabel(countType)} description={value} />
+            <DataFieldListItem
+              key={countType}
+              title={ServerRollupCountTypeHelpers.getLabel(countType)}
+              description={value}
+            />
           );
         })}
       </ScrollingContentView>

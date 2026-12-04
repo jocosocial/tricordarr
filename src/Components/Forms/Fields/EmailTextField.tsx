@@ -1,5 +1,4 @@
 import React from 'react';
-import {StyleProp, ViewStyle} from 'react-native';
 
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {isIOS} from '#src/Libraries/Platform/Detection';
@@ -8,7 +7,6 @@ interface EmailTextFieldProps {
   name: string;
   testID: string;
   label: string;
-  viewStyle?: StyleProp<ViewStyle>;
 }
 
 // keyboardType='email-address' on Android sets InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
@@ -21,7 +19,6 @@ export const EmailTextField = (props: EmailTextFieldProps) => {
       name={props.name}
       testID={props.testID}
       label={props.label}
-      viewStyle={props.viewStyle}
       autoCapitalize={'none'}
       autoCorrect={false}
       spellCheck={false}

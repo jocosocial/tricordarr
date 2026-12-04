@@ -1,15 +1,17 @@
 import React from 'react';
-import {Linking, View} from 'react-native';
+import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppView} from '#src/Components/Views/AppView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {appUrl} from '#src/Libraries/UrlParser';
 
 export const NotLoggedInView = () => {
+  const openUrl = useOpenExternalUrl();
   const {commonStyles} = useStyles();
-  const onPress = () => Linking.openURL(appUrl('login'));
+  const onPress = () => openUrl(appUrl('login'));
   const styles = {
     outerContainer: [commonStyles.flex, commonStyles.justifyCenter, commonStyles.alignItemsCenter],
     innerContainer: [commonStyles.justifyCenter, commonStyles.alignItemsCenter],

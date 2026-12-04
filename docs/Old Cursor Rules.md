@@ -6,7 +6,7 @@ This is a React Native app - a Twitarr client built with TypeScript.
 
 **Always use the `useRefresh` hook for managing refreshing state with RefreshControl.**
 
-The `useRefresh` hook (located at `src/Hooks/useRefresh.ts`) should be used for all pull-to-refresh functionality. Do NOT use `isFetching` from React Query queries directly with RefreshControl.
+The `useRefresh` hook (located at `src/Hooks/List/useRefresh.ts`) should be used for all pull-to-refresh functionality. Do NOT use `isFetching` from React Query queries directly with RefreshControl.
 
 ### Why?
 
@@ -42,7 +42,7 @@ React Native (as of 0.82+) `RefreshControl` does not support `enabled` on iOS. A
 
 ## Clipboard
 
-iOS doesn't provide clipboard feedback. Use the `useClipboard()` hook from `src/Hooks/useClipboard.ts` which provides feedback.
+iOS doesn't provide clipboard feedback. Use the `useClipboard()` hook from `src/Hooks/UI/useClipboard.ts` which provides feedback.
 
 ## Project Structure
 

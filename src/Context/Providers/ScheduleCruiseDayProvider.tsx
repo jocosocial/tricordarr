@@ -2,7 +2,7 @@ import React, {PropsWithChildren, useState} from 'react';
 
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {ScheduleCruiseDayContext} from '#src/Context/Contexts/ScheduleCruiseDayContext';
-import {useFollowCruiseDayToday} from '#src/Hooks/useFollowCruiseDayToday';
+import {useFollowCruiseDayToday} from '#src/Hooks/Time/useFollowCruiseDayToday';
 
 /**
  * Session state for the selected schedule cruise day.

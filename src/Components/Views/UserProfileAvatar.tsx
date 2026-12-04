@@ -13,12 +13,13 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {SetRefreshing} from '#src/Hooks/useRefresh';
+import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {SetRefreshing} from '#src/Hooks/List/useRefresh';
 import {assertImageWithinSizeLimit, getImageCompressPickerOptions} from '#src/Libraries/ImageSize';
 import {createLogger} from '#src/Libraries/Logger';
 import {isIOS} from '#src/Libraries/Platform/Detection';
 import {useUserAvatarMutation, useUserImageDeleteMutation} from '#src/Queries/User/UserAvatarMutations';
-import {ProfilePublicData, UserHeader} from '#src/Structs/ControllerStructs';
+import {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('UserProfileAvatar.tsx');
 
@@ -110,7 +111,7 @@ export const UserProfileAvatar = ({user, setRefreshing}: UserProfileAvatarProps)
   };
 
   const onSuccess = async () => {
-    const invalidations = UserHeader.getCacheKeys(user.header).map(key => {
+    const invalidations = UserHeaderHelpers.getCacheKeys(user.header).map(key => {
       return queryClient.invalidateQueries({queryKey: key});
     });
     await Promise.all(invalidations);

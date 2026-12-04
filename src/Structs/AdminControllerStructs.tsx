@@ -1,5 +1,3 @@
-import {QueryKey} from '@tanstack/react-query';
-
 import {DinnerTeam} from '#src/Enums/DinnerTeam';
 import {EventNotificationSetting} from '#src/Enums/EventNotificationSetting';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
@@ -73,12 +71,6 @@ export interface BulkUserUpdateVerificationData {
   otherErrors: string[];
 }
 
-export namespace BulkUserUpdateVerificationData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/admin/bulkuserfile/verify']];
-  };
-}
-
 /**
  * For admins to upload new daily themes, or edit existing ones.
  * Required by `POST /api/v3/admin/dailytheme/create` and `POST /api/v3/admin/dailytheme/:id/edit`.
@@ -116,12 +108,6 @@ export interface EventUpdateDifferenceData {
   timeChangeEvents: EventData[];
   locationChangeEvents: EventData[];
   minorChangeEvents: EventData[];
-}
-
-export namespace EventUpdateDifferenceData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/admin/schedule/verify']];
-  };
 }
 
 /**
@@ -172,12 +158,6 @@ export interface PerformerUpdateDifferenceData {
   notInSourcePerformers: PerformerHeaderData[];
 }
 
-export namespace PerformerUpdateDifferenceData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/admin/performer/bulk/verify']];
-  };
-}
-
 /**
  * A single schedule update log entry.
  * Returned by `GET /api/v3/admin/schedule/viewlog`.
@@ -193,15 +173,6 @@ export interface EventUpdateLogData {
   timestamp: string;
   /// If the update failed, the reason why.
   error?: string;
-}
-
-export namespace EventUpdateLogData {
-  export const getCacheKeys = (logID?: number): QueryKey[] => {
-    if (logID !== undefined) {
-      return [[`/admin/schedule/viewlog/${logID}`]];
-    }
-    return [['/admin/schedule/viewlog']];
-  };
 }
 
 /**
@@ -286,12 +257,6 @@ export interface RegistrationCodeStatsData {
   usedDiscordCodes: number;
   /// Admin-created replacement codes. Currently always 0.
   adminCodes: number;
-}
-
-export namespace RegistrationCodeStatsData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/admin/regcodes/stats']];
-  };
 }
 
 /**
@@ -415,78 +380,6 @@ export enum ServerRollupCountType {
   quartermasterItemEdit = 28,
 }
 
-export namespace ServerRollupCountType {
-  /**
-   * User-readable name for each rollup row, matching Swiftarr SiteAdminController.
-   */
-  export const getLabel = (countType: ServerRollupCountType): string => {
-    switch (countType) {
-      case ServerRollupCountType.user:
-        return 'Users';
-      case ServerRollupCountType.profileEdit:
-        return 'Profile Edits';
-      case ServerRollupCountType.userNote:
-        return 'User Notes';
-      case ServerRollupCountType.alertword:
-        return 'Alert Words';
-      case ServerRollupCountType.muteword:
-        return 'Mute Words';
-      case ServerRollupCountType.photoStream:
-        return 'Photo Stream Photos';
-      case ServerRollupCountType.lfg:
-        return 'LFGs';
-      case ServerRollupCountType.lfgParticipant:
-        return 'LFG Participants';
-      case ServerRollupCountType.lfgPost:
-        return 'LFG Posts';
-      case ServerRollupCountType.seamail:
-        return 'Seamails';
-      case ServerRollupCountType.seamailPost:
-        return 'Seamail Posts';
-      case ServerRollupCountType.privateEvent:
-        return 'Private Events';
-      case ServerRollupCountType.personalEvent:
-        return 'Personal Events';
-      case ServerRollupCountType.forum:
-        return 'Forum Threads';
-      case ServerRollupCountType.forumPost:
-        return 'Forum Posts';
-      case ServerRollupCountType.forumPostEdit:
-        return 'Forum Post Edits';
-      case ServerRollupCountType.forumPostLike:
-        return 'Forum Post Likes';
-      case ServerRollupCountType.karaokePlayedSong:
-        return 'Karaoke Played Songs';
-      case ServerRollupCountType.microKaraokeSnippet:
-        return 'Micro Karaoke Snippets';
-      case ServerRollupCountType.userFavorite:
-        return 'User Favorites';
-      case ServerRollupCountType.eventFavorite:
-        return 'Event Favorites';
-      case ServerRollupCountType.forumFavorite:
-        return 'Forum Favorites';
-      case ServerRollupCountType.forumPostFavorite:
-        return 'Forum Post Favorites';
-      case ServerRollupCountType.boardgameFavorite:
-        return 'Boardgame Favorites';
-      case ServerRollupCountType.karaokeFavorite:
-        return 'Karaoke Song Favorites';
-      case ServerRollupCountType.report:
-        return 'Moderation Reports';
-      case ServerRollupCountType.moderationAction:
-        return 'Moderation Actions';
-      case ServerRollupCountType.quartermasterItem:
-        return 'Quartermastarr Items';
-      case ServerRollupCountType.quartermasterItemEdit:
-        return 'Quartermastarr Item Edits';
-    }
-  };
-
-  export const all: ServerRollupCountType[] = Object.values(ServerRollupCountType).filter(
-    (value): value is ServerRollupCountType => typeof value === 'number',
-  );
-}
-
 /**
  * An array of totals for various database entities.
  * Returned by `GET /api/v3/admin/rollup`.
@@ -494,12 +387,6 @@ export namespace ServerRollupCountType {
 export interface ServerRollupData {
   /// An array with CountType.allCases.count values, indexed by ServerRollupCountType.
   counts: number[];
-}
-
-export namespace ServerRollupData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/admin/rollup']];
-  };
 }
 
 /**
@@ -542,31 +429,6 @@ export interface SettingsAdminData {
   upcomingEventNotificationSetting: EventNotificationSetting;
   upcomingLFGNotificationSetting: EventNotificationSetting;
   enableSiteNotificationDataCaching: boolean;
-}
-
-export namespace SettingsAdminData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/admin/serversettings']];
-  };
-}
-
-/**
- * Cache keys for admin access-level user lists (`UserHeader[]`).
- * These endpoints do not have a dedicated Swiftarr DTO.
- */
-export namespace AdminAccessLevelListData {
-  export const getCacheKeys = (): QueryKey[] => {
-    return [['/admin/moderators'], ['/admin/twitarrteam'], ['/admin/tho']];
-  };
-}
-
-/**
- * Cache keys for users-with-role lists (`GET /admin/userroles/:role`).
- */
-export namespace AdminUserRoleListData {
-  export const getCacheKeys = (role: string): QueryKey[] => {
-    return [[`/admin/userroles/${role}`]];
-  };
 }
 
 /**

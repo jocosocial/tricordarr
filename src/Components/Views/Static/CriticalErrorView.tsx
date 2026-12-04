@@ -15,7 +15,7 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {defaultAppConfig} from '#src/Libraries/AppConfig';
 import {flushLogs, getCurrentLogFile} from '#src/Libraries/Logger';
 import {saveTextToPickedDirectory} from '#src/Libraries/Storage/saveTextToPickedDirectory';
@@ -77,12 +77,19 @@ export const CriticalErrorView = (props: CriticalErrorViewProps) => {
     }
     setIsLoadingSessions(true);
     try {
-      const [sessions, lastSessionID] = await Promise.all([SessionStorage.getAll(), SessionStorage.getLastSessionID()]);
+      const [accounts, sessions, serverProfiles, lastSessionID] = await Promise.all([
+        SessionStorage.getAccounts(),
+        SessionStorage.getSessions(),
+        SessionStorage.getServerProfiles(),
+        SessionStorage.getLastSessionID(),
+      ]);
       setSessionsJson(
         JSON.stringify(
           {
             lastSessionID,
+            accounts,
             sessions,
+            serverProfiles,
           },
           null,
           2,

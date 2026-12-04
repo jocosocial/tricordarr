@@ -1,9 +1,13 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {
+  EventUpdateDifferenceDataHelpers,
+  EventUpdateLogDataHelpers,
+} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {EventsUpdateData, EventUpdateDifferenceData, EventUpdateLogData} from '#src/Structs/AdminControllerStructs';
+import {EventsUpdateData, EventUpdateDifferenceData} from '#src/Structs/AdminControllerStructs';
 
 export const useScheduleUploadMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
@@ -17,7 +21,7 @@ export const useScheduleUploadMutation = () => {
     onSuccess: () => {
       // The upload only stages the .ics data; the server computes the diff shown by
       // /admin/schedule/verify separately, so there's no local data to apply -- refetch it.
-      EventUpdateDifferenceData.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      EventUpdateDifferenceDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -64,16 +68,16 @@ export const useScheduleApplyMutation = () => {
         // cruiseday/location-filtered /events queries in ways we can't safely reconstruct
         // client-side -- fall back to invalidation for just those.
         if (diff.createdEvents.length || diff.timeChangeEvents.length || diff.locationChangeEvents.length) {
-          queryClient.invalidateQueries({queryKey: ['/events']});
+          void queryClient.invalidateQueries({queryKey: ['/events']});
         }
       } else {
-        queryClient.invalidateQueries({queryKey: ['/events']});
+        void queryClient.invalidateQueries({queryKey: ['/events']});
       }
 
       // The applied diff is now stale and a new log entry exists -- these aren't Event
       // caches, they're the diff/log views themselves, so they still need a refetch.
-      EventUpdateDifferenceData.getCacheKeys()
-        .concat(EventUpdateLogData.getCacheKeys())
+      EventUpdateDifferenceDataHelpers.getCacheKeys()
+        .concat(EventUpdateLogDataHelpers.getCacheKeys())
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
@@ -91,7 +95,7 @@ export const useScheduleReloadMutation = () => {
     onSuccess: () => {
       // Reload re-syncs the entire schedule from Sched with no diff returned, so there's
       // nothing for the reducer to apply locally -- a full refetch is the only option.
-      EventUpdateLogData.getCacheKeys()
+      EventUpdateLogDataHelpers.getCacheKeys()
         .concat([['/events']])
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },

@@ -1,12 +1,11 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {UrlTextField} from '#src/Components/Forms/Fields/UrlTextField';
 import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {SchedImportFormValues} from '#src/Types/FormValues';
 
 interface SchedImportFormProps {
@@ -19,22 +18,20 @@ const validationSchema = Yup.object().shape({
 });
 
 export const SchedImportForm = (props: SchedImportFormProps) => {
-  const {commonStyles} = useStyles();
   return (
     <Formik initialValues={props.initialValues} onSubmit={props.onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, isSubmitting, isValid, dirty}) => (
-        <View>
+        <FormView>
           <UrlTextField name={'schedUrl'} testID={'schedImportUrl-input'} label={'Sched URL'} />
           <UsernameTextField testID={'schedImportUsername-input'} label={'Sched.com Username'} />
           <PrimaryActionButton
             disabled={!isValid || isSubmitting || !dirty}
             isLoading={isSubmitting}
-            viewStyle={commonStyles.marginTopSmall}
             onPress={handleSubmit}
             buttonText={'Import'}
             testID={'schedImportSubmit-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

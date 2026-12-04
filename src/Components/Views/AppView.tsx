@@ -3,10 +3,8 @@ import {HeaderHeightContext} from '@react-navigation/elements';
 import {useFocusEffect} from '@react-navigation/native';
 import React, {PropsWithChildren, useCallback} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Portal} from 'react-native-paper';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
-import {ErrorBanner} from '#src/Components/Banners/ErrorBanner';
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {ConnectionDisruptedWarningView} from '#src/Components/Views/Warnings/ConnectionDisruptedWarningView';
 import {MinAccessLevelWarningView} from '#src/Components/Views/Warnings/MinAccessLevelWarningView';
@@ -24,6 +22,17 @@ const logger = createLogger('AppView.tsx');
 interface AppViewProps extends PropsWithChildren {
   disablePreRegistrationWarning?: boolean;
   disableMinAccessLevelWarning?: boolean;
+  /**
+   * Lift the snackbar this far above the bottom of the view. Pass the measured height of a fixed
+   * footer (e.g. an action button) so the toast sits above it instead of covering it.
+   */
+  snackbarBottomOffset?: number;
+  /**
+   * Leave the snackbar to the screen. A screen with a composer pinned above the keyboard renders
+   * its own `AppSnackbar` at the bottom of its content, just above the composer, so the toast
+   * moves with the composer instead of covering it.
+   */
+  disableSnackbar?: boolean;
 }
 
 /**
@@ -33,14 +42,17 @@ interface AppViewProps extends PropsWithChildren {
  * This used to also own a global KeyboardAvoidingView wrapping every screen —
  * see issue #573. That caused more problems than it solved (a one-size offset
  * heuristic, double keyboard compensation on form screens, and a scroll-correction
- * loop in ConversationListV2 fighting the KAV's relayout). Keyboard handling is
+ * loop in the chat list fighting the KAV's relayout). Keyboard handling is
  * now per-surface: ScrollingContentView uses KeyboardAwareScrollView for forms,
- * and chat screens use KeyboardAwareLegendList + KeyboardStickyView.
+ * and chat screens wrap ChatList and the composer in a local KeyboardAvoidingView
+ * (see "Keyboard Avoidance" in docs/Code Notes.md).
  */
 export const AppView = ({
   children,
   disablePreRegistrationWarning = false,
   disableMinAccessLevelWarning = false,
+  snackbarBottomOffset = 0,
+  disableSnackbar = false,
 }: AppViewProps) => {
   const {commonStyles} = useStyles();
   const {disruptionDetected} = useSwiftarrQueryClient();
@@ -78,20 +90,27 @@ export const AppView = ({
     }, [navHeaderHeight, headerHeight]),
   );
 
+  // The snackbar is rendered last and inline (not in a Paper Portal) so it paints over the
+  // screen content, keeps navigation and screen contexts, and pins to the bottom of this
+  // view, which is just above the tab bar. Absolute children ignore this view's padding,
+  // so on a tab screen the tab bar covers the bottom inset and Paper's own inset padding
+  // is dropped; without a tab bar Paper's padding is kept. It is still outside any
+  // per-screen KeyboardAvoidingView, so the keyboard does not shift it; keyboardClearance lifts it
+  // above the keyboard instead, or an error raised while typing would render behind it.
   return (
     <View style={styles.appView}>
-      {/* Paper's Portal teleports to the PortalHost mounted in NavigationProvider, which
-          sits above KeyboardProvider in App.tsx — this renders outside any keyboard
-          handling regardless of where it's placed here. */}
-      <Portal>
-        <ErrorBanner />
-        <AppSnackbar />
-      </Portal>
       {preRegistrationMode && !disablePreRegistrationWarning && <PreRegistrationWarningView />}
       {!disableMinAccessLevelWarning && <MinAccessLevelWarningView />}
       {disruptionDetected && <ConnectionDisruptedWarningView />}
       {children}
       <UnsavedChangesWarningView isVisible={hasUnsavedWork} />
+      {!disableSnackbar && (
+        <AppSnackbar
+          ignoreBottomInset={!!tabBarHeight}
+          bottomOffset={snackbarBottomOffset}
+          keyboardClearance={tabBarHeight ?? 0}
+        />
+      )}
     </View>
   );
 };

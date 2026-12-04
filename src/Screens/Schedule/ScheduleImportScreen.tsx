@@ -13,35 +13,34 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {createLogger} from '#src/Libraries/Logger';
 import {getCalFeedFromUrl, getEventUid} from '#src/Libraries/Schedule';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFavoriteMutation} from '#src/Queries/Events/EventFavoriteMutations';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
-import {UserNotificationData} from '#src/Structs/ControllerStructs';
 import {SchedImportFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('ScheduleImportScreen.tsx');
 
 export const ScheduleImportScreen = () => {
   const navigation = useCommonStack();
-  const {appConfig, updateAppConfig} = useConfig();
+  const {schedBaseUrl, updateServerProfile} = useServerProfile();
   const {data: twitarrEvents, refetch} = useEventsQuery({});
   const eventFavoriteMutation = useEventFavoriteMutation();
   const {updateFavorite} = useEventCacheReducer();
   const [log, setLog] = useState<string[]>([]);
   const {setSnackbarPayload} = useSnackbar();
+  const {commonStyles} = useStyles();
   const queryClient = useQueryClient();
 
   const writeLog = (line: string) => setLog(prevLogs => [...prevLogs, line]);
 
-  const initialValues = useMemo<SchedImportFormValues>(
-    () => ({username: '', schedUrl: appConfig.schedBaseUrl}),
-    [appConfig.schedBaseUrl],
-  );
+  const initialValues = useMemo<SchedImportFormValues>(() => ({username: '', schedUrl: schedBaseUrl}), [schedBaseUrl]);
 
   const getNavButtons = useCallback(() => {
     return (
@@ -61,10 +60,7 @@ export const ScheduleImportScreen = () => {
 
   const onSubmit = async (values: SchedImportFormValues, helpers: FormikHelpers<SchedImportFormValues>) => {
     setLog([]);
-    updateAppConfig({
-      ...appConfig,
-      schedBaseUrl: values.schedUrl,
-    });
+    updateServerProfile({schedBaseUrl: values.schedUrl});
     let successCount = 0,
       skipCount = 0;
     await refetch();
@@ -110,7 +106,7 @@ export const ScheduleImportScreen = () => {
     if (successCount > 0) {
       // Favoriting changes server-side notification/countdown state that can't be derived
       // locally, so this one still needs a refetch.
-      const invalidations = UserNotificationData.getCacheKeys().map(key =>
+      const invalidations = UserNotificationDataHelpers.getCacheKeys().map(key =>
         queryClient.invalidateQueries({queryKey: key}),
       );
       await Promise.all(invalidations);
@@ -127,13 +123,11 @@ export const ScheduleImportScreen = () => {
 
   return (
     <AppView>
-      <ScrollingContentView overScroll={true}>
-        <HelpTopicView>
+      <ScrollingContentView isStack={true} overScroll={true}>
+        <HelpTopicView style={commonStyles.paddingTopSmall}>
           Import your Sched.com schedule favorites to Twitarr. See the Help screen for prerequisites and more details.
         </HelpTopicView>
-        <PaddedContentView>
-          <SchedImportForm initialValues={initialValues} onSubmit={onSubmit} />
-        </PaddedContentView>
+        <SchedImportForm initialValues={initialValues} onSubmit={onSubmit} />
         <PaddedContentView>
           {log.map((line, index) => (
             <Text key={index} selectable={true} variant={'bodySmall'}>

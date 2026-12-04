@@ -26,6 +26,10 @@ export const ElevationProvider = ({children, initialElevation}: PropsWithChildre
 
   const asModerator = useMemo(() => asPrivilegedUser === PrivilegedUserAccounts.moderator, [asPrivilegedUser]);
   const asTwitarrTeam = useMemo(() => asPrivilegedUser === PrivilegedUserAccounts.TwitarrTeam, [asPrivilegedUser]);
+  const asCommunitySupport = useMemo(
+    () => asPrivilegedUser === PrivilegedUserAccounts.CommunitySupport,
+    [asPrivilegedUser],
+  );
 
   const toggleModerator = useCallback(() => {
     setAsPrivilegedUser(prev =>
@@ -39,17 +43,35 @@ export const ElevationProvider = ({children, initialElevation}: PropsWithChildre
     );
   }, []);
 
+  const toggleCommunitySupport = useCallback(() => {
+    setAsPrivilegedUser(prev =>
+      prev === PrivilegedUserAccounts.CommunitySupport ? undefined : PrivilegedUserAccounts.CommunitySupport,
+    );
+  }, []);
+
   const contextValue = useMemo(
     () => ({
       asPrivilegedUser,
       asModerator,
       asTwitarrTeam,
+      asCommunitySupport,
       becomeUser,
       clearElevation,
       toggleModerator,
       toggleTwitarrTeam,
+      toggleCommunitySupport,
     }),
-    [asPrivilegedUser, asModerator, asTwitarrTeam, becomeUser, clearElevation, toggleModerator, toggleTwitarrTeam],
+    [
+      asPrivilegedUser,
+      asModerator,
+      asTwitarrTeam,
+      asCommunitySupport,
+      becomeUser,
+      clearElevation,
+      toggleModerator,
+      toggleTwitarrTeam,
+      toggleCommunitySupport,
+    ],
   );
 
   return <ElevationContext.Provider value={contextValue}>{children}</ElevationContext.Provider>;

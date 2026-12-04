@@ -6,7 +6,7 @@ import {useTimeAgo} from 'react-time-ago';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useClipboard} from '#src/Hooks/useClipboard';
+import {useClipboard} from '#src/Hooks/UI/useClipboard';
 
 interface RelativeTimeTagProps {
   date?: Date;

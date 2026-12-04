@@ -2,9 +2,23 @@
 
 ## Map
 
-Sessions and tokens: `expo-secure-store` via `SessionStorage.ts`.
+Accounts, sessions, tokens: see [Accounts and Sessions](Accounts%20and%20Sessions.md). Tokens are `expo-secure-store` (one value per account); the metadata is AsyncStorage. Read and written via `SessionStorage.ts` and `SessionPersistence.ts`.
 
-Small scalar config: AsyncStorage via `StorageKeys` in `src/Libraries/Storage/index.ts` (`AppConfig`, FGS healthcheck, FGS start time).
+Small scalar config: AsyncStorage via `StorageKeys` in `src/Libraries/Storage/index.ts` (device config, OOBE completed version).
+
+| Store | Key | Scope |
+|---|---|---|
+| SecureStore | `ACCOUNT_TOKEN_V1_<accountID>` | account (secret) |
+| SecureStore | `ACCOUNT_COOKIE_V1_<accountID>` | account (secret): raw `swiftarr_session` webview cookie |
+| SecureStore | `LAST_SESSION_ID_V1` | device pointer; the one thing background code reads |
+| AsyncStorage | `ACCOUNTS_V2`, `SESSIONS_V3`, `SERVER_PROFILES_V1` | small metadata arrays; an account row carries its notification settings |
+| AsyncStorage | `APP_CONFIG_V4` | device-wide settings |
+| AsyncStorage | `APP_OOBE_COMPLETED_VERSION_V1` | device |
+| File | `query-cache-<sessionID>.json` | session; deleted with the session |
+
+Tokens are in the Keychain/Keystore rather than AsyncStorage, one small value per account, which also sidesteps the ~2 KB value caution on older iOS that a single blob of every session was creeping toward.
+
+The earlier keys (`SESSIONS_DATA_V1`, `APP_CONFIG_V2`, `APP_CONFIG_V3`, `ACCOUNTS_V1`, `SESSIONS_V2`, `ACCOUNT_PREFS_V1_<accountID>`) are never read; a device that only has them starts fresh. They are left in place (the `StorageKeys` versioning convention) rather than deleted.
 
 React Query cache: a file in the documents directory via `QueryCacheStorage.ts`. One file per session, named `query-cache-${sessionID}.json`.
 
@@ -18,13 +32,13 @@ Android AsyncStorage's default export is still the legacy v2 Room/SQLite backend
 
 ## Tradeoffs
 
-`File.write` is synchronous and blocks the JS thread. So does `superjson.stringify`, which dominates. If write jank ever shows up, `File.open()` / `writableStream()` are the escape hatch.
+`File.write` is asynchronous since expo-file-system 58 and runs off the JS thread, but `superjson.stringify` is synchronous and dominates. If write jank ever shows up, `File.open()` / `writableStream()` are the escape hatch.
 
-File writes are not atomic. The adapter writes a `.tmp` sibling then `moveSync`s over the target.
+File writes are not atomic. The adapter writes a `.tmp` sibling, awaits that write, then moves it over the target. The await is load-bearing: moving while the native write is still in flight leaves an empty cache file and can reject the write with "it already exists". Every `File.write` caller must await it, or a failure escapes `try/catch` as an unhandled rejection.
 
 Restore is all-or-nothing: one corrupt file discards the whole cache. TanStack already does that cleanup in `persistQueryClientRestore`.
 
-Deleting a session does not remove its persisted cache, so orphans accumulate (previously AsyncStorage rows, now files). `deleteSession` in `SessionProvider.tsx` is where that would be fixed.
+Removing a session (or an account, which removes its sessions) deletes its cache file, and signing an account out or revoking it clears the cache of its sessions. `persistSessionState` does this by diffing the previous and next state, so no caller has to remember to.
 
 ## Rule
 

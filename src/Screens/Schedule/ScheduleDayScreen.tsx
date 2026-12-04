@@ -22,9 +22,9 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useCruiseDayPicker} from '#src/Hooks/useCruiseDayPicker';
-import {useRefresh} from '#src/Hooks/useRefresh';
-import {useScrollToNow} from '#src/Hooks/useScrollToNow';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useScrollToNow} from '#src/Hooks/List/useScrollToNow';
+import {useCruiseDayPicker} from '#src/Hooks/Time/useCruiseDayPicker';
 import {createLogger} from '#src/Libraries/Logger';
 import {buildScheduleList, resolveScheduleSources} from '#src/Libraries/Schedule';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -123,7 +123,7 @@ const ScheduleDayScreenActual = ({
     endpoint: 'owner',
     hidePast: false,
     options: {
-      enabled: scheduleSources.has('lfgOwned') && !preRegistrationMode && isLoggedIn,
+      enabled: scheduleSources.has('lfgOwned') && isLoggedIn,
     },
   });
   const {
@@ -143,9 +143,11 @@ const ScheduleDayScreenActual = ({
     // and subject to correct refetching.
     // https://github.com/jocosocial/tricordarr/issues/253
     hidePast: false,
-    onlyNew: scheduleFilterSettings.eventPersonalUnreadFilter ? true : undefined,
+    // Pre-registration users can only list the events they own, and have nothing unread.
+    endpoint: preRegistrationMode ? 'owner' : 'joined',
+    onlyNew: scheduleFilterSettings.eventPersonalUnreadFilter && !preRegistrationMode ? true : undefined,
     options: {
-      enabled: scheduleSources.has('privateEvents') && !preRegistrationMode && isLoggedIn,
+      enabled: scheduleSources.has('privateEvents') && isLoggedIn,
     },
   });
 
@@ -156,19 +158,22 @@ const ScheduleDayScreenActual = ({
     refresh: useCallback(async () => {
       let refreshes: Promise<any>[] = [refetchEvents()];
       // LFGs and personal events require an account; skip refetching a source entirely while
-      // it isn't enabled, mirroring the query `enabled` gates above.
-      if (!preRegistrationMode && isLoggedIn) {
-        if (scheduleSources.has('lfgJoined')) {
-          refreshes.push(refetchLfgJoined());
-        }
+      // it isn't enabled, mirroring the query `enabled` gates above. Pre-registration users only
+      // have the sources they own.
+      if (isLoggedIn) {
         if (scheduleSources.has('lfgOwned')) {
           refreshes.push(refetchLfgOwned());
         }
         if (scheduleSources.has('privateEvents')) {
           refreshes.push(refetchPersonalEvents());
         }
-        if (scheduleSources.has('lfgOpen')) {
-          refreshes.push(refetchLfgOpen());
+        if (!preRegistrationMode) {
+          if (scheduleSources.has('lfgJoined')) {
+            refreshes.push(refetchLfgJoined());
+          }
+          if (scheduleSources.has('lfgOpen')) {
+            refreshes.push(refetchLfgOpen());
+          }
         }
       }
       await Promise.all(refreshes);
@@ -263,16 +268,16 @@ const ScheduleDayScreenActual = ({
   useEffect(() => {
     logger.debug('Firing pagination useEffect');
     if (scheduleSources.has('lfgOpen') && openHasNextPage) {
-      openFetchNextPage();
+      void openFetchNextPage();
     }
     if (joinedHasNextPage) {
-      joinedFetchNextPage();
+      void joinedFetchNextPage();
     }
     if (ownedHasNextPage) {
-      ownedFetchNextPage();
+      void ownedFetchNextPage();
     }
     if (personalHasNextPage) {
-      personalFetchNextPage();
+      void personalFetchNextPage();
     }
   }, [
     scheduleSources,

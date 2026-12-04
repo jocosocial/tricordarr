@@ -1,8 +1,8 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {RegistrationCodeStatsDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {RegistrationCodeStatsData} from '#src/Structs/AdminControllerStructs';
 import {RegistrationCodeUserData} from '#src/Structs/ControllerStructs';
 
 export const useAllocateDiscordRegCodeMutation = () => {
@@ -18,7 +18,7 @@ export const useAllocateDiscordRegCodeMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      RegistrationCodeStatsData.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      RegistrationCodeStatsDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };

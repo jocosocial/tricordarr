@@ -5,8 +5,9 @@ import {Text, TouchableRipple} from 'react-native-paper';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {ModeratorActionType} from '#src/Enums/ModeratorActionType';
 import {ReportType} from '#src/Enums/ReportType';
+import {ModeratorActionTypeHelpers} from '#src/Helpers/Enums/ModeratorActionTypeHelpers';
+import {ReportTypeHelpers} from '#src/Helpers/Enums/ReportTypeHelpers';
 import {pushModerateScreen} from '#src/Libraries/ModerationNavigation';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ModeratorActionLogData} from '#src/Structs/ControllerStructs';
@@ -68,7 +69,10 @@ export const ModerationLogListItem = ({action}: ModerationLogListItemProps) => {
   }, [action.targetUser.userID, navigation]);
 
   const onPress = useCallback(() => {
-    if (action.contentType === ReportType.userProfile && ModeratorActionType.isAccountAction(action.actionType)) {
+    if (
+      action.contentType === ReportType.userProfile &&
+      ModeratorActionTypeHelpers.isAccountAction(action.actionType)
+    ) {
       navigation.push(CommonStackComponents.moderateUserScreen, {id: action.contentID});
       return;
     }
@@ -91,7 +95,7 @@ export const ModerationLogListItem = ({action}: ModerationLogListItemProps) => {
           Action:
         </Text>
         <Text style={styles.action} selectable={false}>
-          {`${ModeratorActionType.getLabel(action.actionType)} ${ReportType.getLabel(action.contentType)}`}
+          {`${ModeratorActionTypeHelpers.getLabel(action.actionType)} ${ReportTypeHelpers.getLabel(action.contentType)}`}
         </Text>
         <Text style={styles.sectionLabel} selectable={false}>
           Target:

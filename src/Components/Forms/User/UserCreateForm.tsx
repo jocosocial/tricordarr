@@ -1,7 +1,7 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
 import {View} from 'react-native';
-import {TextInput} from 'react-native-paper';
+import {Checkbox, Text, TextInput} from 'react-native-paper';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -9,13 +9,16 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {SecureTextField} from '#src/Components/Forms/Fields/SecureTextField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {PasswordValidation, RecoveryKeyValidation, UsernameValidation} from '#src/Libraries/ValidationSchema';
-import {UserRegistrationFormValues} from '#src/Types/FormValues';
+import {UserCreateFormValues} from '#src/Types/FormValues';
 
 interface UserCreateFormProps {
-  onSubmit: (values: UserRegistrationFormValues, helpers: FormikHelpers<UserRegistrationFormValues>) => void;
+  onConductPress: () => void;
+  onSubmit: (values: UserCreateFormValues, helpers: FormikHelpers<UserCreateFormValues>) => void;
 }
 
 const validationSchema = Yup.object().shape({
@@ -24,29 +27,35 @@ const validationSchema = Yup.object().shape({
   username: UsernameValidation,
   password: PasswordValidation,
   passwordVerify: Yup.string().oneOf([Yup.ref('password')], 'Passwords must match.'),
+  agreedToConduct: Yup.boolean().oneOf([true]),
 });
 
-const initialValues: UserRegistrationFormValues = {
+const initialValues: UserCreateFormValues = {
   username: '',
   password: '',
   passwordVerify: '',
   verification: '',
+  agreedToConduct: false,
 };
 
 // https://formik.org/docs/guides/react-native
-export const UserCreateForm = ({onSubmit}: UserCreateFormProps) => {
+export const UserCreateForm = ({onSubmit, onConductPress}: UserCreateFormProps) => {
   const {commonStyles} = useStyles();
+  const {theme} = useAppTheme();
   const styles = {
-    inputContainer: [],
-    buttonContainer: [commonStyles.marginTopSmall],
+    consentRow: {
+      ...commonStyles.flexRow,
+      ...commonStyles.alignItemsCenter,
+    },
+    consentText: commonStyles.flex,
+    consentLink: {color: theme.colors.twitarrNeutralButton, textDecorationLine: 'underline' as const},
   };
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
-      {({handleSubmit, values, isSubmitting, isValid}) => (
-        <View>
+      {({handleSubmit, values, isSubmitting, isValid, setFieldValue}) => (
+        <FormView>
           <DirtyDetectionField />
           <TextField
-            viewStyle={styles.inputContainer}
             name={'verification'}
             testID={'registerVerification-input'}
             label={'Registration Code'}
@@ -59,11 +68,7 @@ export const UserCreateForm = ({onSubmit}: UserCreateFormProps) => {
             autoComplete={'off'}
             showErrorWithoutTouch={false}
           />
-          <UsernameTextField
-            viewStyle={styles.inputContainer}
-            testID={'registerUsername-input'}
-            showErrorWithoutTouch={false}
-          />
+          <UsernameTextField testID={'registerUsername-input'} showErrorWithoutTouch={false} />
           <SecureTextField
             name={'password'}
             testID={'registerPassword-input'}
@@ -80,8 +85,24 @@ export const UserCreateForm = ({onSubmit}: UserCreateFormProps) => {
             autoComplete={'password-new'}
             showErrorWithoutTouch={false}
           />
+          <View style={styles.consentRow}>
+            <Checkbox.Android
+              testID={'registerConduct-checkbox'}
+              accessibilityLabel={'Agree to the Twit-arr Code of Conduct'}
+              status={values.agreedToConduct ? 'checked' : 'unchecked'}
+              onPress={() => setFieldValue('agreedToConduct', !values.agreedToConduct)}
+            />
+            <Text style={styles.consentText}>
+              I have read and agree to the Twit-arr Guidelines, the JoCo Cruise Code of Conduct, and the{' '}
+              <Text style={styles.consentLink} onPress={onConductPress} testID={'registerConduct-link'}>
+                Twit-arr Code of Conduct
+              </Text>
+              .
+            </Text>
+          </View>
           <PrimaryActionButton
             disabled={
+              !values.agreedToConduct ||
               !values.username ||
               !values.password ||
               !values.passwordVerify ||
@@ -90,12 +111,11 @@ export const UserCreateForm = ({onSubmit}: UserCreateFormProps) => {
               isSubmitting
             }
             isLoading={isSubmitting}
-            viewStyle={styles.buttonContainer}
             onPress={handleSubmit}
             buttonText={'Create'}
             testID={'registerSubmit-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

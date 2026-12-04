@@ -48,9 +48,7 @@ export const QuerySettingsScreen = ({navigation}: Props) => {
   const bustQueryCache = () => {
     logger.debug('Busting query cache.');
     updateAppConfig({
-      ...appConfig,
       apiClientConfig: {
-        ...appConfig.apiClientConfig,
         cacheBuster: generateNewCacheBuster(),
       },
     });
@@ -89,9 +87,7 @@ export const QuerySettingsScreen = ({navigation}: Props) => {
   const onSubmit = (values: QuerySettingsFormValues) => {
     const bustCache = values.defaultPageSize !== appConfig.apiClientConfig.defaultPageSize;
     updateAppConfig({
-      ...appConfig,
       apiClientConfig: {
-        ...appConfig.apiClientConfig,
         defaultPageSize: values.defaultPageSize,
         cacheTime: values.cacheTimeDays * 24 * 60 * 60 * 1000,
         retry: values.retry,
@@ -193,9 +189,7 @@ export const QuerySettingsScreen = ({navigation}: Props) => {
             </ListSection>
             <ListSection>
               <ListSubheader>Tuning</ListSubheader>
-              <PaddedContentView padTop={true}>
-                <QuerySettingsForm initialValues={initialValues} onSubmit={onSubmit} />
-              </PaddedContentView>
+              <QuerySettingsForm initialValues={initialValues} onSubmit={onSubmit} />
             </ListSection>
           </>
         )}

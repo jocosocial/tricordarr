@@ -1,8 +1,8 @@
 import {Formik, type FormikHelpers, type FormikProps} from 'formik';
-import {View} from 'react-native';
 import * as Yup from 'yup';
 
 import {StringChipsField} from '#src/Components/Forms/Fields/StringChipsField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {SSIDValidation} from '#src/Libraries/ValidationSchema';
 import {BackgroundConnectionSettingsFormValues} from '#src/Types/FormValues';
 
@@ -29,7 +29,7 @@ export const BackgroundConnectionSettingsForm = ({
   return (
     <Formik innerRef={formikRef} initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit}) => (
-        <View>
+        <FormView>
           <StringChipsField
             name={'wifiNetworkNames'}
             testID={'backgroundWifiNetworks-input'}
@@ -42,7 +42,7 @@ export const BackgroundConnectionSettingsForm = ({
             inputLabel={'Add new network'}
             disabled={disabled}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );
