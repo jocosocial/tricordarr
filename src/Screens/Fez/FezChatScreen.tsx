@@ -58,7 +58,12 @@ import {useFezPostMutation} from '#src/Queries/Fez/FezPostMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {type FezPostData, type PostContentData} from '#src/Structs/ControllerStructs';
-import {SocketFezMemberChangeData, SocketFezPostData} from '#src/Structs/SocketStructs';
+import {
+  isSocketFezMemberChangeData,
+  isSocketFezPostData,
+  isSocketFezReactionData,
+  SocketFezMessage,
+} from '#src/Structs/SocketStructs';
 
 const logger = createLogger('FezChatScreen.tsx');
 
@@ -139,7 +144,7 @@ const FezChatScreenInner = ({route}: Props) => {
   const {setSnackbarPayload} = useSnackbar();
   const {openFezSocket, dispatchFezSockets, closeFezSocket} = useSocket();
   const navigation = useCommonStack();
-  const {appendPost: appendPostToCache, markRead} = useFezCacheReducer();
+  const {appendPost: appendPostToCache, markRead, updatePostReactions} = useFezCacheReducer();
   const {currentUserID} = useSession();
   const dispatchScrollToTop = useScrollToTopIntent();
   const flatListRef = useRef<TChatListRef<FezPostData>>(null);
@@ -218,15 +223,22 @@ const FezChatScreenInner = ({route}: Props) => {
   const fezSocketMessageHandler = useCallback(
     (event: WebSocketMessageEvent) => {
       logger.info('fezSocketMessageHandler responding event', event);
-      const socketMessage = parseSocketMessage<SocketFezMemberChangeData | SocketFezPostData>(event.data);
+      const socketMessage = parseSocketMessage<SocketFezMessage>(event.data);
       if (!socketMessage) {
         return;
       }
-      if ('joined' in socketMessage) {
+      if (isSocketFezReactionData(socketMessage)) {
+        updatePostReactions(
+          route.params.fezID,
+          socketMessage.postID,
+          socketMessage.reactions,
+          socketMessage.reactionRevision,
+        );
+      } else if (isSocketFezMemberChangeData(socketMessage)) {
         const changeActionString = socketMessage.joined ? 'joined' : 'left';
         const changeString = `User ${socketMessage.user.username} has ${changeActionString} the chat.`;
         setSnackbarPayload({message: changeString});
-      } else if ('postID' in socketMessage) {
+      } else if (isSocketFezPostData(socketMessage)) {
         const socketFezPostData = socketMessage;
         if (lastProcessedPostIDRef.current === socketFezPostData.postID) {
           return;
@@ -248,7 +260,14 @@ const FezChatScreenInner = ({route}: Props) => {
         });
       }
     },
-    [appendPostToCache, currentUserID, resetInitialReadCount, route.params.fezID, setSnackbarPayload],
+    [
+      appendPostToCache,
+      currentUserID,
+      resetInitialReadCount,
+      route.params.fezID,
+      setSnackbarPayload,
+      updatePostReactions,
+    ],
   );
   const fezSocketMessageHandlerRef = useLatestRef(fezSocketMessageHandler);
 
