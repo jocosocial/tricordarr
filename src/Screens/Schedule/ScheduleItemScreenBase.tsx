@@ -25,8 +25,9 @@ import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {FezType} from '#src/Enums/FezType';
-import {FezVisibility} from '#src/Enums/FezVisibility';
 import {AppIcons} from '#src/Enums/Icons';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {FezVisibilityHelpers} from '#src/Helpers/Enums/FezVisibilityHelpers';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {calcCruiseDayTime, getDurationString} from '#src/Libraries/DateTime';
@@ -179,7 +180,7 @@ export const ScheduleItemScreenBase = ({
               )}
               {'fezID' in eventData && (
                 <>
-                  {FezType.isLFGType(eventData.fezType) ||
+                  {FezTypeHelpers.isLFGType(eventData.fezType) ||
                     (eventData.fezType === FezType.privateEvent && (
                       <DataFieldListItem
                         icon={AppIcons.user}
@@ -216,7 +217,7 @@ export const ScheduleItemScreenBase = ({
                       }
                     />
                   )}
-                  {FezType.isLFGType(eventData.fezType) && showLfgChat && (
+                  {FezTypeHelpers.isLFGType(eventData.fezType) && showLfgChat && (
                     <DataFieldListItem
                       icon={AppIcons.group}
                       description={getParticipantLabel(eventData)}
@@ -228,16 +229,17 @@ export const ScheduleItemScreenBase = ({
                   )}
                   <DataFieldListItem
                     icon={AppIcons.type}
-                    description={FezType.getLabel(eventData.fezType)}
+                    description={FezTypeHelpers.getLabel(eventData.fezType)}
                     title={'Type'}
                   />
-                  {FezVisibility.isMeaningful(eventData.fezType) && FezVisibility.getLabel(eventData.visibility) && (
-                    <DataFieldListItem
-                      icon={AppIcons.hide}
-                      description={FezVisibility.getLabel(eventData.visibility)}
-                      title={'Visibility'}
-                    />
-                  )}
+                  {FezVisibilityHelpers.isMeaningful(eventData.fezType) &&
+                    FezVisibilityHelpers.getLabel(eventData.visibility) && (
+                      <DataFieldListItem
+                        icon={AppIcons.hide}
+                        description={FezVisibilityHelpers.getLabel(eventData.visibility)}
+                        title={'Visibility'}
+                      />
+                    )}
                   {eventData.fezType !== FezType.personalEvent && (
                     <DataFieldListItem
                       title={'Hosted By'}

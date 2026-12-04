@@ -8,6 +8,7 @@ import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {COMMUNITY_SUPPORT_NOTE_MAX} from '#src/Libraries/CommunitySupport/CommunitySupportForm';
 import {CommunitySupportStatusFormValues} from '#src/Types/FormValues';
 
@@ -38,7 +39,7 @@ export const CommunitySupportStatusForm = ({
   onSubmit,
 }: CommunitySupportStatusFormProps) => {
   const choices = useMemo(
-    () => CommunitySupportReportStatus.all.filter(status => status !== currentStatus),
+    () => CommunitySupportReportStatusHelpers.all.filter(status => status !== currentStatus),
     [currentStatus],
   );
 
@@ -53,7 +54,7 @@ export const CommunitySupportStatusForm = ({
             label={'New status'}
             value={values.status}
             choices={choices}
-            getTitle={status => (status ? CommunitySupportReportStatus.getLabel(status) : 'Select')}
+            getTitle={status => (status ? CommunitySupportReportStatusHelpers.getLabel(status) : 'Select')}
           />
           <TextField
             name={'note'}

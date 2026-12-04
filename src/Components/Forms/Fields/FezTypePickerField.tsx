@@ -2,6 +2,7 @@ import React from 'react';
 
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 
 interface FezTypePickerFieldProps {
   name: string;
@@ -11,14 +12,14 @@ interface FezTypePickerFieldProps {
   choices?: FezType[];
 }
 
-const getTitle = (choice: FezType | undefined) => FezType.getLabel(choice);
+const getTitle = (choice: FezType | undefined) => FezTypeHelpers.getLabel(choice);
 
 export const FezTypePickerField = ({
   name,
   testID,
   label,
   value,
-  choices = FezType.lfgTypes,
+  choices = FezTypeHelpers.lfgTypes,
 }: FezTypePickerFieldProps) => {
   return (
     <PickerField<FezType | undefined>

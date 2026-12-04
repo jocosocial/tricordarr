@@ -7,11 +7,14 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {
+  ForumModerationDataHelpers,
+  ModeratorActionLogResponseDataHelpers,
+} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {useForumCategoriesQuery} from '#src/Queries/Forum/ForumCategoryQueries';
 import {useForumSetCategoryMutation} from '#src/Queries/Moderation/ModerationMutations';
-import {ForumModerationData, ModeratorActionLogResponseData} from '#src/Structs/ControllerStructs';
 
 interface ModeratorForumThreadChangeCategoryButtonViewProps {
   forumID: string;
@@ -42,9 +45,9 @@ export const ModeratorForumThreadChangeCategoryButtonView = ({
         onSuccess: async () => {
           await invalidateQueryKeys(
             queryClient,
-            ForumModerationData.getCacheKeys(forumID, currentCategoryID)
+            ForumModerationDataHelpers.getCacheKeys(forumID, currentCategoryID)
               .concat([[`/forum/categories/${categoryID}`]])
-              .concat(ModeratorActionLogResponseData.getCacheKeys()),
+              .concat(ModeratorActionLogResponseDataHelpers.getCacheKeys()),
           );
           setSnackbarPayload({message: 'Forum category updated.', messageType: 'info'});
         },

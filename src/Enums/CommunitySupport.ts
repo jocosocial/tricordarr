@@ -13,45 +13,6 @@ export enum CommunitySupportReportStatus {
   infoOnly = 'infoOnly',
 }
 
-export namespace CommunitySupportReportStatus {
-  /**
-   * User-facing label for a status.
-   */
-  export const getLabel = (status: CommunitySupportReportStatus): string => {
-    switch (status) {
-      case CommunitySupportReportStatus.new:
-        return 'New';
-      case CommunitySupportReportStatus.inProgress:
-        return 'In Progress';
-      case CommunitySupportReportStatus.resolved:
-        return 'Resolved';
-      case CommunitySupportReportStatus.infoOnly:
-        return 'Info Only';
-    }
-  };
-
-  /**
-   * All statuses, in display order.
-   */
-  export const all: CommunitySupportReportStatus[] = [
-    CommunitySupportReportStatus.new,
-    CommunitySupportReportStatus.inProgress,
-    CommunitySupportReportStatus.resolved,
-    CommunitySupportReportStatus.infoOnly,
-  ];
-
-  /**
-   * Open reports are the ones that count toward the open report badge.
-   */
-  export const isOpen = (status: CommunitySupportReportStatus): boolean =>
-    status === CommunitySupportReportStatus.new || status === CommunitySupportReportStatus.inProgress;
-
-  /**
-   * The statuses that count as open, in display order.
-   */
-  export const openStatuses = (): CommunitySupportReportStatus[] => all.filter(isOpen);
-}
-
 /**
  * What the reporter wants done with their report.
  * Matches Swiftarr's `CommunitySupportReportIntent`.
@@ -61,20 +22,6 @@ export enum CommunitySupportReportIntent {
   infoOnly = 'infoOnly',
   /// "Please follow up."
   followUp = 'followUp',
-}
-
-export namespace CommunitySupportReportIntent {
-  /**
-   * User-facing label for an intent.
-   */
-  export const getLabel = (intent: CommunitySupportReportIntent): string => {
-    switch (intent) {
-      case CommunitySupportReportIntent.infoOnly:
-        return 'Information only';
-      case CommunitySupportReportIntent.followUp:
-        return 'Please follow up';
-    }
-  };
 }
 
 /**

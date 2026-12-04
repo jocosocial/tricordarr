@@ -34,6 +34,7 @@ import {WebSocketStorageActions} from '#src/Context/Reducers/Fez/FezSocketReduce
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData, useMarkFezReadEffect} from '#src/Hooks/Fez/useFezData';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
@@ -184,8 +185,8 @@ const FezChatScreenInner = ({route}: Props) => {
       return <></>;
     }
     const participants = fez.members?.participants;
-    const canCreateEvent = FezType.isSeamailType(fez.fezType) && participants && participants.length > 0;
-    const isLfg = FezType.isLFGType(fez.fezType);
+    const canCreateEvent = FezTypeHelpers.isSeamailType(fez.fezType) && participants && participants.length > 0;
+    const isLfg = FezTypeHelpers.isLFGType(fez.fezType);
     const isPrivateEvent = fez.fezType === FezType.privateEvent;
 
     return (
@@ -364,7 +365,7 @@ const FezChatScreenInner = ({route}: Props) => {
         navigation.push(CommonStackComponents.fezChatDetailsScreen, {
           fezID: fez.fezID,
         });
-      return <NavHeaderTitle onPress={onPress} title={FezType.getChatTitle(fez.fezType)} />;
+      return <NavHeaderTitle onPress={onPress} title={FezTypeHelpers.getChatTitle(fez.fezType)} />;
     }
   }, [fez, navigation]);
 
@@ -492,7 +493,7 @@ const FezChatScreenInner = ({route}: Props) => {
           )}
           <AppSnackbar ignoreBottomInset={true} />
         </View>
-        <ContentPostForm onSubmit={onSubmit} enablePhotos={!FezType.isSeamailType(fez.fezType)} maxPhotos={1} />
+        <ContentPostForm onSubmit={onSubmit} enablePhotos={!FezTypeHelpers.isSeamailType(fez.fezType)} maxPhotos={1} />
       </KeyboardAvoidingView>
     </AppView>
   );

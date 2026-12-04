@@ -8,6 +8,7 @@ import {useLfgFilter} from '#src/Context/Contexts/LfgFilterContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {getBadgeDisplayValue} from '#src/Libraries/StringUtils';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
@@ -121,12 +122,12 @@ export const LfgFilterMenu = ({showTypes = true}: LfgFilterMenuProps) => {
       {showTypes && (
         <>
           <Divider bold={true} />
-          {FezType.lfgTypes.map(fezType => {
+          {FezTypeHelpers.lfgTypes.map(fezType => {
             return (
               <SelectableMenuItem
                 key={fezType}
                 selected={lfgTypeFilter === fezType}
-                title={FezType.getLabel(fezType)}
+                title={FezTypeHelpers.getLabel(fezType)}
                 onPress={() => handleFilterSelection(fezType)}
               />
             );

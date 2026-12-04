@@ -18,6 +18,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SelectionActions} from '#src/Context/Reducers/SelectionReducer';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
 import {useChatStack} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
@@ -45,7 +46,7 @@ const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, sele
     badgeCount = unreadPostCount(fez.members.postCount, fez.members.readCount);
   }
 
-  const showParticipation = FezType.isLFGType(fez.fezType) || fez.fezType === FezType.privateEvent;
+  const showParticipation = FezTypeHelpers.isLFGType(fez.fezType) || fez.fezType === FezType.privateEvent;
   const isUnread = !!badgeCount && !fez.members?.isMuted;
   const styles = useMemo(
     () =>
@@ -112,7 +113,7 @@ const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, sele
         numberOfLines={1}
       />
       <Text variant={'bodyMedium'} style={styles.description}>
-        {FezType.getChatTypeString(fez.fezType)}
+        {FezTypeHelpers.getChatTypeString(fez.fezType)}
       </Text>
     </View>
   );
@@ -148,7 +149,7 @@ const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, sele
       fezID: fez.fezID,
       initialReadCount: fez.members?.readCount,
     };
-    const screen = FezType.getChatScreen(fez.fezType);
+    const screen = FezTypeHelpers.getChatScreen(fez.fezType);
     if (screen === CommonStackComponents.lfgChatScreen) {
       navigation.push(screen, chatParams);
     } else if (screen === CommonStackComponents.privateEventChatScreen) {

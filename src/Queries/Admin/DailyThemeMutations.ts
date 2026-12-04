@@ -1,9 +1,9 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {DailyThemeDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {DailyThemeUploadData} from '#src/Structs/AdminControllerStructs';
-import {DailyThemeData} from '#src/Structs/ControllerStructs';
 
 export const useCreateDailyThemeMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
@@ -15,7 +15,7 @@ export const useCreateDailyThemeMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      DailyThemeData.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      DailyThemeDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -35,7 +35,7 @@ export const useEditDailyThemeMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      DailyThemeData.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      DailyThemeDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -50,7 +50,7 @@ export const useDeleteDailyThemeMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      DailyThemeData.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      DailyThemeDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };

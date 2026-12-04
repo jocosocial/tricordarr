@@ -7,6 +7,7 @@ import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSocket} from '#src/Context/Contexts/SocketContext';
+import {SocketNotificationDataHelpers} from '#src/Helpers/Structs/SocketStructsHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {createLogger} from '#src/Libraries/Logger';
 import {navigate as navigationNavigate} from '#src/Libraries/NavigationRef';
@@ -49,7 +50,7 @@ export const NotificationDataListener = () => {
       if (!notificationData) {
         return;
       }
-      const notificationType = SocketNotificationData.getType(notificationData);
+      const notificationType = SocketNotificationDataHelpers.getType(notificationData);
       logger.debug(`Notification type: ${notificationType}`);
       // Always refetch the UserNotificationData when we got a socket event.
       void refetchUserNotificationData();

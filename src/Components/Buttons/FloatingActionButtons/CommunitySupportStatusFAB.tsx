@@ -5,6 +5,7 @@ import {BaseFABGroup} from '#src/Components/Buttons/FloatingActionButtons/BaseFA
 import {FabGroupAction} from '#src/Components/Buttons/FloatingActionButtons/FABGroupAction';
 import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {AppIcons} from '#src/Enums/Icons';
+import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {useCommunitySupportCacheReducer} from '#src/Hooks/CommunitySupport/useCommunitySupportCacheReducer';
 import {createLogger} from '#src/Libraries/Logger';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -55,7 +56,7 @@ export const CommunitySupportStatusFAB = ({report}: CommunitySupportStatusFABPro
       }
       Alert.alert(
         'Add a Note?',
-        `Do you want to add a note when changing the status to ${CommunitySupportReportStatus.getLabel(status)}?`,
+        `Do you want to add a note when changing the status to ${CommunitySupportReportStatusHelpers.getLabel(status)}?`,
         [
           {text: 'Cancel', style: 'cancel'},
           {
@@ -77,12 +78,12 @@ export const CommunitySupportStatusFAB = ({report}: CommunitySupportStatusFABPro
 
   // FabGroupAction calls hooks, so it must run in the render body, not inside useMemo. The count is
   // stable: every status but the current one.
-  const actions = CommunitySupportReportStatus.all
+  const actions = CommunitySupportReportStatusHelpers.all
     .filter(status => status !== report.status)
     .map(status =>
       FabGroupAction({
         icon: AppIcons.communitySupportReport,
-        label: CommunitySupportReportStatus.getLabel(status),
+        label: CommunitySupportReportStatusHelpers.getLabel(status),
         onPress: () => onSelectStatus(status),
         testID: `communitySupportStatus-${status}-fab`,
       }),

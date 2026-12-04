@@ -1,9 +1,9 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {HuntDataHelpers, HuntListDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {HuntCreateData, HuntPatchData, HuntPuzzlePatchData} from '#src/Structs/AdminControllerStructs';
-import {HuntData, HuntListData} from '#src/Structs/ControllerStructs';
 
 export const useCreateHuntMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
@@ -15,7 +15,7 @@ export const useCreateHuntMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      HuntListData.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      HuntListDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -35,7 +35,7 @@ export const usePatchHuntMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: (_data, variables) => {
-      HuntData.getCacheKeys(variables.huntID).forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      HuntDataHelpers.getCacheKeys(variables.huntID).forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -56,7 +56,7 @@ export const usePatchHuntPuzzleMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: (_data, variables) => {
-      HuntData.getCacheKeys(variables.huntID).forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      HuntDataHelpers.getCacheKeys(variables.huntID).forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -71,7 +71,7 @@ export const useDeleteHuntMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      HuntListData.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      HuntListDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };

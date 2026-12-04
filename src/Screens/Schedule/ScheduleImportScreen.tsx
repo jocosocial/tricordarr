@@ -16,13 +16,13 @@ import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {createLogger} from '#src/Libraries/Logger';
 import {getCalFeedFromUrl, getEventUid} from '#src/Libraries/Schedule';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFavoriteMutation} from '#src/Queries/Events/EventFavoriteMutations';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
-import {UserNotificationData} from '#src/Structs/ControllerStructs';
 import {SchedImportFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('ScheduleImportScreen.tsx');
@@ -112,7 +112,7 @@ export const ScheduleImportScreen = () => {
     if (successCount > 0) {
       // Favoriting changes server-side notification/countdown state that can't be derived
       // locally, so this one still needs a refetch.
-      const invalidations = UserNotificationData.getCacheKeys().map(key =>
+      const invalidations = UserNotificationDataHelpers.getCacheKeys().map(key =>
         queryClient.invalidateQueries({queryKey: key}),
       );
       await Promise.all(invalidations);

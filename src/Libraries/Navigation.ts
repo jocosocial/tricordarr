@@ -2,6 +2,7 @@ import {StackActions} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
 import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {navigationRef} from '#src/Libraries/NavigationRef';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
@@ -53,7 +54,7 @@ export const popToOrPush = <Name extends keyof CommonStackParamList>(
  * @param fez The fez whose parent screen should be shown.
  */
 export const openFezParentScreen = (navigation: StackNavigationProp<CommonStackParamList>, fez: FezData): void => {
-  if (FezType.isLFGType(fez.fezType)) {
+  if (FezTypeHelpers.isLFGType(fez.fezType)) {
     popToOrPush(navigation, CommonStackComponents.lfgScreen, {fezID: fez.fezID}, 'fezID');
   } else if (fez.fezType === FezType.privateEvent) {
     popToOrPush(navigation, CommonStackComponents.personalEventScreen, {eventID: fez.fezID}, 'eventID');
@@ -77,7 +78,7 @@ export const openFezChatScreen = (
 ): void => {
   if (fezType === FezType.privateEvent) {
     popToOrPush(navigation, CommonStackComponents.privateEventChatScreen, {fezID, initialReadCount}, 'fezID');
-  } else if (FezType.isLFGType(fezType)) {
+  } else if (FezTypeHelpers.isLFGType(fezType)) {
     popToOrPush(navigation, CommonStackComponents.lfgChatScreen, {fezID, initialReadCount}, 'fezID');
   }
 };

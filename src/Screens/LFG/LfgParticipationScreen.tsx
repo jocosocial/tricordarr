@@ -15,8 +15,8 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
@@ -170,7 +170,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
           user={lfg.owner}
           owner={lfg.owner}
         />
-        {FezType.isLFGType(lfg.fezType) && (
+        {FezTypeHelpers.isLFGType(lfg.fezType) && (
           <>
             <DataFieldListItem title={'Minimum Needed'} description={lfg.minParticipants} />
             <DataFieldListItem
@@ -192,7 +192,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
                 }
               />
             )}
-            {!isMember && !isFull && FezType.isLFGType(lfg.fezType) && (
+            {!isMember && !isFull && FezTypeHelpers.isLFGType(lfg.fezType) && (
               <FezParticipantAddItem onPress={handleJoin} title={'Join this LFG'} />
             )}
             {lfg.members.participants.map(u => (
@@ -221,7 +221,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
                     }
                   />
                 )}
-                {!isMember && !isWaitlist && isFull && FezType.isLFGType(lfg.fezType) && (
+                {!isMember && !isWaitlist && isFull && FezTypeHelpers.isLFGType(lfg.fezType) && (
                   <FezParticipantAddItem onPress={handleJoin} title={'Join this LFG'} />
                 )}
                 {lfg.members.waitingList.map(u => (

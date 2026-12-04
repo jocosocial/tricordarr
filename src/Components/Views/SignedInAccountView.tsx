@@ -3,7 +3,7 @@ import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
 import {Account} from '#src/Structs/SessionStructs';
 
 interface SignedInAccountViewProps {
@@ -26,8 +26,8 @@ export const SignedInAccountView = ({account, serverUrl}: SignedInAccountViewPro
         </Text>
       </View>
       <Text>
-        Access level: {UserAccessLevel.getLabel(account.accessLevel)} (
-        {UserAccessLevel.getDescription(account.accessLevel)})
+        Access level: {UserAccessLevelHelpers.getLabel(account.accessLevel)} (
+        {UserAccessLevelHelpers.getDescription(account.accessLevel)})
       </Text>
     </View>
   );

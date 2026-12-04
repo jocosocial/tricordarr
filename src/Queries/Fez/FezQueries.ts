@@ -1,5 +1,6 @@
 import {FezType} from '#src/Enums/FezType';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {TokenAuthPaginationQueryOptionsTypeV2, useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
 import {FezData, FezListData} from '#src/Structs/ControllerStructs';
 import {FezListEndpoints} from '#src/Types';
@@ -87,7 +88,7 @@ export const useLfgListQuery = ({
     fezType,
     hidePast,
     endpoint,
-    excludeFezType: [FezType.privateEventTypes, FezType.seamailTypes].flat(),
+    excludeFezType: [FezTypeHelpers.privateEventTypes, FezTypeHelpers.seamailTypes].flat(),
     options,
     // Only use lfgTypesOnly when no specific type is selected, since they're mutually exclusive
     lfgTypesOnly: fezType ? undefined : true,

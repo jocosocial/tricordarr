@@ -1,6 +1,7 @@
 import {replaceTriggerValues, triggerRegEx} from 'react-native-controlled-mentions';
 
 import {CommunitySupportReportIntent, CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
+import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {CommunitySupportReportCreateData, CommunitySupportStatusChangeData} from '#src/Structs/ControllerStructs';
 import {CommunitySupportReportFormValues, CommunitySupportStatusFormValues} from '#src/Types/FormValues';
 
@@ -44,7 +45,7 @@ export const getEmptyCommunitySupportReportFormValues = (memberName = ''): Commu
 export const getEmptyCommunitySupportStatusFormValues = (
   currentStatus: CommunitySupportReportStatus,
 ): CommunitySupportStatusFormValues => ({
-  status: CommunitySupportReportStatus.all.find(status => status !== currentStatus) ?? currentStatus,
+  status: CommunitySupportReportStatusHelpers.all.find(status => status !== currentStatus) ?? currentStatus,
   note: '',
 });
 

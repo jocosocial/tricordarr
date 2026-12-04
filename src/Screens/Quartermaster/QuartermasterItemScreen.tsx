@@ -19,7 +19,8 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {AppIcons} from '#src/Enums/Icons';
-import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
+import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useQuartermasterViewer} from '#src/Hooks/Quartermaster/useQuartermasterViewer';
 import {
@@ -139,15 +140,15 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <PaddedContentView padTop={true}>
           <View style={styles.header}>
-            <Chip compact={true}>{QuartermasterCategory.getLabel(item.category)}</Chip>
+            <Chip compact={true}>{QuartermasterCategoryHelpers.getLabel(item.category)}</Chip>
             {locked && (
               <Chip compact={true} icon={AppIcons.locked}>
-                {ContentModerationStatus.getLabel(ContentModerationStatus.locked)}
+                {ContentModerationStatusHelpers.getLabel(ContentModerationStatus.locked)}
               </Chip>
             )}
           </View>
           {restricted && !locked && (
-            <Text variant={'labelMedium'}>{ContentModerationStatus.getLabel(item.moderationStatus)}</Text>
+            <Text variant={'labelMedium'}>{ContentModerationStatusHelpers.getLabel(item.moderationStatus)}</Text>
           )}
         </PaddedContentView>
         {item.image && (

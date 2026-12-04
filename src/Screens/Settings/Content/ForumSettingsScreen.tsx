@@ -14,6 +14,7 @@ import {useForumFilter} from '#src/Context/Contexts/ForumFilterContext';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 import {AppIcons} from '#src/Enums/Icons';
+import {ForumSortDirectionHelpers, ForumSortHelpers} from '#src/Helpers/Enums/ForumSortFilterHelpers';
 import {PushNotificationConfig} from '#src/Libraries/AppConfig';
 import {contentNotificationCategories} from '#src/Libraries/Notifications/Content';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -104,7 +105,7 @@ export const ForumSettingsScreen = () => {
                 label={'Default Sort Order'}
                 value={defaultSortOrder}
                 choices={[ForumSort.create, ForumSort.title, ForumSort.update, ForumSort.event, undefined]}
-                getTitle={value => ForumSort.getLabel(value)}
+                getTitle={value => ForumSortHelpers.getLabel(value)}
                 anchorButtonMode={'contained'}
                 helperText={
                   'Optionally specify the ordering you would like to see forum threads appear in. You can always change or disable this in the screen but your default will reset when the app re-launches. By default (or if set to None) the server will return results in Most Recent Post order.'
@@ -117,7 +118,7 @@ export const ForumSettingsScreen = () => {
                 label={'Default Sort Direction'}
                 value={defaultSortDirection}
                 choices={[ForumSortDirection.ascending, ForumSortDirection.descending, undefined]}
-                getTitle={value => ForumSortDirection.getLabel(value)}
+                getTitle={value => ForumSortDirectionHelpers.getLabel(value)}
                 anchorButtonMode={'contained'}
                 helperText={
                   'Optionally specify the sort direction you would like to see forum threads appear in. You can always change or disable this in the screen but your default will reset when the app re-launches. By default (or if set to None) the server will return results in the Descending direction.'

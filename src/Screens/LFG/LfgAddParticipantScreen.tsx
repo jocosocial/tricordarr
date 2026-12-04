@@ -9,7 +9,7 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -64,8 +64,8 @@ const LfgAddParticipantScreenInner = ({route, navigation}: Props) => {
       <ScrollingContentView refreshControl={<AppRefreshControl refreshing={participantMutation.isPending} />}>
         <PaddedContentView>
           <Text>
-            Don't just add random people to your {FezType.getChatTypeString(route.params.fezType)}. It's not nice.
-            Anyone you add should already expect to be added or know you.
+            Don't just add random people to your {FezTypeHelpers.getChatTypeString(route.params.fezType)}. It's not
+            nice. Anyone you add should already expect to be added or know you.
           </Text>
         </PaddedContentView>
         <PaddedContentView>

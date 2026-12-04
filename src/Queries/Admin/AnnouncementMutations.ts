@@ -1,9 +1,10 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {AnnouncementDataHelpers, UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {AnnouncementCreateData} from '#src/Structs/AdminControllerStructs';
-import {AnnouncementData, UserNotificationData} from '#src/Structs/ControllerStructs';
+import {AnnouncementData} from '#src/Structs/ControllerStructs';
 
 export const useCreateAnnouncementMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
@@ -15,8 +16,8 @@ export const useCreateAnnouncementMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      AnnouncementData.getCacheKeys()
-        .concat(UserNotificationData.getCacheKeys())
+      AnnouncementDataHelpers.getCacheKeys()
+        .concat(UserNotificationDataHelpers.getCacheKeys())
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
@@ -40,8 +41,8 @@ export const useEditAnnouncementMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      AnnouncementData.getCacheKeys()
-        .concat(UserNotificationData.getCacheKeys())
+      AnnouncementDataHelpers.getCacheKeys()
+        .concat(UserNotificationDataHelpers.getCacheKeys())
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
@@ -61,8 +62,8 @@ export const useDeleteAnnouncementMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: () => {
-      AnnouncementData.getCacheKeys()
-        .concat(UserNotificationData.getCacheKeys())
+      AnnouncementDataHelpers.getCacheKeys()
+        .concat(UserNotificationDataHelpers.getCacheKeys())
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });

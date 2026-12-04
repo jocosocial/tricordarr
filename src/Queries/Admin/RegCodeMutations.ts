@@ -1,6 +1,7 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {RegistrationCodeUserDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {RegistrationCodeUserData} from '#src/Structs/ControllerStructs';
 
@@ -18,7 +19,7 @@ export const useUnlockRegCodeMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     onSuccess: (_data, variables) => {
-      const keys = RegistrationCodeUserData.getCacheKeys(variables.userID);
+      const keys = RegistrationCodeUserDataHelpers.getCacheKeys(variables.userID);
       keys.forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });

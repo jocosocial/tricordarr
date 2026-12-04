@@ -190,10 +190,19 @@ Use `createLogger` rather than `console.log`
 - Component-specific styles: fully static ones go in a module-scope `StyleSheet.create` outside the component; styles depending on `commonStyles`, theme, or props are built inside the component with `StyleSheet.create` wrapped in `useMemo` keyed on those inputs, so style references stay stable for memoized children.
 - Color values needed outside React (foreground services) come from `getTheme()` in `#src/Styles/Theme`.
 
+## Enums and Structs
+
+- No TS `namespace`s (lint-enforced). `src/Enums` and `src/Structs` hold only types and enums, so they can be generated
+  from Swiftarr
+- Helper logic for an enum or struct goes in `src/Helpers/{Enums,Structs}/<File>Helpers.ts`, mirroring the source file,
+  as one `<Name>Helpers` object per type: `FezTypeHelpers.isLFGType(x)`, `UserHeaderHelpers.getCacheKeys(h)`
+- Helpers are plain functions, not hooks, because non-React code calls them. Use a `useX` hook (see Hooks) only for
+  logic that needs React state
+
 ## Hooks
 
 - No conditional hooks
-- No new namespaces in `ControllerStructs.tsx`. New hooks named after the struct. `FezData` => `useFezData`
+- New hooks named after the struct. `FezData` => `useFezData`
 
 ## Patches
 

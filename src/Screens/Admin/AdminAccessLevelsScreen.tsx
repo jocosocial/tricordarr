@@ -14,6 +14,7 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {alertDemoteUser, alertPromoteUser} from '#src/Libraries/Alerts/AdminAlerts';
@@ -67,13 +68,13 @@ const AdminAccessLevelsScreenInner = ({navigation}: Props) => {
   };
 
   const promote = (user: UserHeader, target: UserAccessPromoteTarget) => {
-    alertPromoteUser(UserAccessLevel.getLabel(target), user.username, () =>
+    alertPromoteUser(UserAccessLevelHelpers.getLabel(target), user.username, () =>
       promoteMutation.mutate(
         {user, target},
         {
           onSuccess: () => {
             setSnackbarPayload({
-              message: `${user.username} promoted to ${UserAccessLevel.getLabel(target)}.`,
+              message: `${user.username} promoted to ${UserAccessLevelHelpers.getLabel(target)}.`,
               messageType: 'success',
             });
           },

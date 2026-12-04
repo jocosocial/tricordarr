@@ -10,6 +10,7 @@ import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {CommunitySupportReportIntent} from '#src/Enums/CommunitySupport';
+import {CommunitySupportReportIntentHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {
   COMMUNITY_SUPPORT_CABIN_MAX,
   COMMUNITY_SUPPORT_DESCRIPTION_MAX,
@@ -114,7 +115,7 @@ export const CommunitySupportReportForm = ({initialValues, onSubmit}: CommunityS
             label={'What does the reporter want?'}
             value={values.intent}
             choices={intentChoices}
-            getTitle={intent => (intent ? CommunitySupportReportIntent.getLabel(intent) : 'Select')}
+            getTitle={intent => (intent ? CommunitySupportReportIntentHelpers.getLabel(intent) : 'Select')}
           />
           <BooleanField
             name={'mayContact'}

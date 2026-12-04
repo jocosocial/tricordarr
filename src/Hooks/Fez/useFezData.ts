@@ -9,7 +9,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useTime} from '#src/Context/Contexts/TimeContext';
 import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDataContext';
-import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {findInPages, PageItemAccessor} from '#src/Libraries/CacheReduction';
 import {cancelContentNotification} from '#src/Libraries/Notifications/Content';
@@ -280,7 +280,7 @@ export const useFezData = ({fezID, initialReadCountHint, queryOptions}: UseFezDa
     if (!fezData) {
       return false;
     }
-    return isOwner && FezType.isSeamailType(fezData.fezType);
+    return isOwner && FezTypeHelpers.isSeamailType(fezData.fezType);
   }, [isOwner, fezData]);
 
   /**

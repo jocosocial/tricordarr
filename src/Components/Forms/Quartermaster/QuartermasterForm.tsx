@@ -11,6 +11,7 @@ import {SuggestedTextField} from '#src/Components/Forms/Fields/SuggestedTextFiel
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
 import {
   QUARTERMASTER_DESCRIPTION_MAX,
   QUARTERMASTER_LOCATION_MAX,
@@ -41,7 +42,7 @@ interface QuartermasterFormProps {
 }
 
 const validationSchema = Yup.object().shape({
-  category: Yup.mixed<QuartermasterCategory>().oneOf(QuartermasterCategory.all).required(),
+  category: Yup.mixed<QuartermasterCategory>().oneOf(QuartermasterCategoryHelpers.all).required(),
   itemName: Yup.string().trim().min(QUARTERMASTER_NAME_MIN).max(QUARTERMASTER_NAME_MAX).required('Cannot be empty.'),
   itemDescription: Yup.string().max(QUARTERMASTER_DESCRIPTION_MAX),
   location: Yup.string()
@@ -106,8 +107,8 @@ export const QuartermasterForm = ({
             testID={'quartermasterCategory-picker'}
             label={'Category'}
             value={values.category}
-            choices={QuartermasterCategory.all}
-            getTitle={category => (category ? QuartermasterCategory.getDescription(category) : 'Select')}
+            choices={QuartermasterCategoryHelpers.all}
+            getTitle={category => (category ? QuartermasterCategoryHelpers.getDescription(category) : 'Select')}
           />
           <TextField
             name={'itemName'}

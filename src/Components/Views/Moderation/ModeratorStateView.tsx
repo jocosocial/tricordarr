@@ -8,7 +8,7 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useModeration} from '#src/Context/Contexts/ModerationContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
+import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
@@ -35,7 +35,7 @@ export const ModeratorStateView = ({data}: ModeratorStateViewProps) => {
     <View>
       <DataFieldListItem
         title={'Current State'}
-        description={ContentModerationStatus.getLabel(data.moderationStatus)}
+        description={ContentModerationStatusHelpers.getLabel(data.moderationStatus)}
       />
       <PaddedContentView>
         <AppMenu
@@ -51,11 +51,11 @@ export const ModeratorStateView = ({data}: ModeratorStateViewProps) => {
               onPress={openMenu}
             />
           }>
-          {ContentModerationStatus.settableStates.map(state => (
+          {ContentModerationStatusHelpers.settableStates.map(state => (
             <Menu.Item
               key={state}
               dense={false}
-              title={ContentModerationStatus.getActionLabel(state)}
+              title={ContentModerationStatusHelpers.getActionLabel(state)}
               disabled={state === data.moderationStatus}
               onPress={() => {
                 closeMenu();

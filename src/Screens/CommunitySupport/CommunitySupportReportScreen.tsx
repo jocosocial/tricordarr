@@ -17,8 +17,8 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {CommunitySupportReportIntent} from '#src/Enums/CommunitySupport';
 import {AppIcons} from '#src/Enums/Icons';
+import {CommunitySupportReportIntentHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {useCommunitySupportDiscussion} from '#src/Hooks/CommunitySupport/useCommunitySupportDiscussion';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -157,7 +157,10 @@ const CommunitySupportReportScreenInner = ({navigation, route}: Props) => {
           ) : null}
           <DataFieldListItem title={'Experienced'} description={yesNo(report.reporterExperienced)} />
           <DataFieldListItem title={'Witnessed'} description={yesNo(report.reporterWitnessed)} />
-          <DataFieldListItem title={'Wants'} description={CommunitySupportReportIntent.getLabel(report.intent)} />
+          <DataFieldListItem
+            title={'Wants'}
+            description={CommunitySupportReportIntentHelpers.getLabel(report.intent)}
+          />
           <DataFieldListItem title={'May contact'} description={yesNo(report.mayContact)} />
           <DataFieldListItem title={'What happened'} description={report.experienceDescription} />
           {report.preferredOutcome ? (

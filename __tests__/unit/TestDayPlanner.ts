@@ -1,7 +1,3 @@
-jest.mock('#src/Enums/FezType', () => ({
-  FezType: {},
-}));
-
 import moment from 'moment-timezone';
 
 import {DAY_PLANNER_CONFIG} from '#src/Context/Contexts/DayPlannerContext';

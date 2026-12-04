@@ -4,7 +4,7 @@ import {Chip, Text} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {SwiftarrClientApp, SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {SwiftarrClientAppHelpers, SwiftarrFeatureHelpers} from '#src/Helpers/Enums/AppFeaturesHelpers';
 import {
   FEATURE_DISABLE_APPS,
   FEATURE_DISABLE_FEATURES,
@@ -75,9 +75,9 @@ export const AdminFeatureMatrix = ({disabledFeatures, onToggle, editable}: Admin
       </View>
       {FEATURE_DISABLE_FEATURES.map(feature => (
         <View key={feature} style={styles.featureBlock}>
-          <Text style={styles.featureTitle}>{SwiftarrFeature.getLabel(feature)}</Text>
+          <Text style={styles.featureTitle}>{SwiftarrFeatureHelpers.getLabel(feature)}</Text>
           <Text style={styles.featureDescription} variant={'bodySmall'}>
-            {SwiftarrFeature.getDescription(feature)}
+            {SwiftarrFeatureHelpers.getDescription(feature)}
           </Text>
           <View style={styles.chipRow}>
             {FEATURE_DISABLE_APPS.map(app => {
@@ -93,7 +93,7 @@ export const AdminFeatureMatrix = ({disabledFeatures, onToggle, editable}: Admin
                   disabled={!editable}
                   onPress={() => onToggle(app, feature)}
                   testID={`feature-chip-${app}-${feature}`}>
-                  {SwiftarrClientApp.getLabel(app)}
+                  {SwiftarrClientAppHelpers.getLabel(app)}
                 </Chip>
               );
             })}

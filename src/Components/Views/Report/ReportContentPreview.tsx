@@ -13,7 +13,7 @@ import {ListItem} from '#src/Components/Lists/ListItem';
 import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
 import {ReportContent} from '#src/Libraries/Moderation/ReportContent';
 import {ForumData} from '#src/Structs/ControllerStructs';
 
@@ -99,7 +99,10 @@ export const ReportContentPreview = ({content}: ReportContentPreviewProps) => {
       return (
         <View>
           <DataFieldListItem title={'Item'} description={content.data.itemName} />
-          <DataFieldListItem title={'Category'} description={QuartermasterCategory.getLabel(content.data.category)} />
+          <DataFieldListItem
+            title={'Category'}
+            description={QuartermasterCategoryHelpers.getLabel(content.data.category)}
+          />
           {content.data.itemDescription ? (
             <DataFieldListItem title={'Description'} description={content.data.itemDescription} />
           ) : null}

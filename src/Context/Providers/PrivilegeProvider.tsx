@@ -3,6 +3,7 @@ import React, {PropsWithChildren, useMemo} from 'react';
 import {PrivilegeContext, PrivilegeContextType} from '#src/Context/Contexts/PrivilegeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
 
 // Maybe these should come from SwiftarrClientConfig some day?
 const privilegedUsernames = ['admin', 'twitarrteam', 'tho', 'moderator', 'communitysupport'];
@@ -20,11 +21,11 @@ export const PrivilegeProvider = ({children}: PropsWithChildren) => {
   const accessLevel = (isLoggedIn && currentAccount?.accessLevel) || UserAccessLevel.unverified;
 
   const value = useMemo<PrivilegeContextType>(() => {
-    const hasTwitarrTeam = UserAccessLevel.hasAccess(accessLevel, UserAccessLevel.twitarrteam);
-    const hasModerator = UserAccessLevel.hasAccess(accessLevel, UserAccessLevel.moderator);
-    const hasTHO = UserAccessLevel.hasAccess(accessLevel, UserAccessLevel.tho);
-    const hasVerified = UserAccessLevel.hasAccess(accessLevel, UserAccessLevel.verified);
-    const hasAdmin = UserAccessLevel.hasAccess(accessLevel, UserAccessLevel.admin);
+    const hasTwitarrTeam = UserAccessLevelHelpers.hasAccess(accessLevel, UserAccessLevel.twitarrteam);
+    const hasModerator = UserAccessLevelHelpers.hasAccess(accessLevel, UserAccessLevel.moderator);
+    const hasTHO = UserAccessLevelHelpers.hasAccess(accessLevel, UserAccessLevel.tho);
+    const hasVerified = UserAccessLevelHelpers.hasAccess(accessLevel, UserAccessLevel.verified);
+    const hasAdmin = UserAccessLevelHelpers.hasAccess(accessLevel, UserAccessLevel.admin);
     return {
       hasModerator,
       hasTHO,

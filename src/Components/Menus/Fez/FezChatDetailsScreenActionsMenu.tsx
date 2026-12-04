@@ -7,11 +7,12 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {createLogger} from '#src/Libraries/Logger';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
-import {FezData, UserHeader} from '#src/Structs/ControllerStructs';
+import {FezData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('FezChatDetailsScreenActionsMenu.tsx');
 
@@ -61,7 +62,7 @@ export const FezChatDetailsScreenActionsMenu = ({fez}: FezChatDetailsScreenActio
       const failed = results.filter(result => result.status === 'rejected').length;
 
       // Invalidate relation keys after all mutations complete
-      const invalidations = UserHeader.getRelationKeys().map(key => {
+      const invalidations = UserHeaderHelpers.getRelationKeys().map(key => {
         return queryClient.invalidateQueries({queryKey: key});
       });
       await Promise.all(invalidations);

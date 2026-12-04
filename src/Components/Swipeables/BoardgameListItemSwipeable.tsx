@@ -9,6 +9,7 @@ import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {BoardgameDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useBoardgameFavoriteMutation} from '#src/Queries/Boardgames/BoardgameMutations';
 import {BoardgameData} from '#src/Structs/ControllerStructs';
@@ -52,7 +53,7 @@ export const BoardgameListItemSwipeable = (props: BoardgameListItemSwipeableProp
         },
         {
           onSuccess: async () => {
-            const invalidations = BoardgameData.getCacheKeys(gameID).map(key => {
+            const invalidations = BoardgameDataHelpers.getCacheKeys(gameID).map(key => {
               return queryClient.invalidateQueries({queryKey: key});
             });
             await Promise.all(invalidations);

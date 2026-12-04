@@ -7,6 +7,7 @@ import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {
   filterItemsFromPages,
@@ -74,7 +75,7 @@ function listParamsIncludeFezType(params: Record<string, unknown> | undefined, f
   }
   const lfgOnly = params.lfgtypes;
   if (lfgOnly) {
-    if (!FezType.isLFGType(fezType)) {
+    if (!FezTypeHelpers.isLFGType(fezType)) {
       return false;
     }
   }
@@ -225,8 +226,8 @@ export const useFezCacheReducer = () => {
   const updateMembershipInListCaches = useCallback(
     (fezID: string, updatedFez: FezData, action?: 'join' | 'unjoin'): {removeDetail: boolean} => {
       const isMember = !!updatedFez.members;
-      const isLfg = FezType.isLFGType(updatedFez.fezType);
-      const isPrivateEvent = FezType.isPrivateEventType(updatedFez.fezType);
+      const isLfg = FezTypeHelpers.isLFGType(updatedFez.fezType);
+      const isPrivateEvent = FezTypeHelpers.isPrivateEventType(updatedFez.fezType);
       const fezCruiseDay = computeCruiseDay(updatedFez.startTime);
       const isJoinAction = action === 'join';
       const isUnjoinAction = action === 'unjoin';
@@ -387,7 +388,7 @@ export const useFezCacheReducer = () => {
        */
       if (
         updatedFez.startTime &&
-        (FezType.isLFGType(updatedFez.fezType) || FezType.isPrivateEventType(updatedFez.fezType))
+        (FezTypeHelpers.isLFGType(updatedFez.fezType) || FezTypeHelpers.isPrivateEventType(updatedFez.fezType))
       ) {
         const fezCruiseDay = computeCruiseDay(updatedFez.startTime);
 
@@ -470,7 +471,7 @@ export const useFezCacheReducer = () => {
   const createFez = useCallback(
     (fezData: FezData, forUser?: string) => {
       const normalizedForUser = forUser?.toLowerCase();
-      const isSeamail = FezType.isSeamailType(fezData.fezType);
+      const isSeamail = FezTypeHelpers.isSeamailType(fezData.fezType);
 
       const fezCruiseDay = computeCruiseDay(fezData.startTime);
 

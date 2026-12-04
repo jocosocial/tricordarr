@@ -13,6 +13,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
@@ -70,7 +71,7 @@ const FezCardInternal = ({
       ...commonStyles.paddingHorizontalSmall,
     },
     card: {
-      backgroundColor: FezType.isLFGType(fez.fezType) ? theme.colors.outline : theme.colors.twitarrOrange,
+      backgroundColor: FezTypeHelpers.isLFGType(fez.fezType) ? theme.colors.outline : theme.colors.twitarrOrange,
     },
   });
 
@@ -95,7 +96,7 @@ const FezCardInternal = ({
     const joinedIcon = isMember ? (
       <AppIcon
         color={theme.colors.constantWhite}
-        icon={FezType.isLFGType(fez.fezType) ? AppIcons.lfgJoined : AppIcons.personalEvent}
+        icon={FezTypeHelpers.isLFGType(fez.fezType) ? AppIcons.lfgJoined : AppIcons.personalEvent}
       />
     ) : undefined;
 
@@ -157,7 +158,7 @@ const FezCardInternal = ({
    * - It's a Private Event (you're only seeing it because you're a participant).
    * PersonalEvents are personal to you and only have one participant: you.
    */
-  const showParticipation = FezType.isLFGType(fez.fezType) || fez.fezType === FezType.privateEvent;
+  const showParticipation = FezTypeHelpers.isLFGType(fez.fezType) || fez.fezType === FezType.privateEvent;
 
   const handleLongPress = useCallback(() => {
     if (onLongPress) {
