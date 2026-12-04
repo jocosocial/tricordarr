@@ -8,7 +8,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 
-export const AccessibilitySettingsScreen = () => {
+export const AppearanceSettingsScreen = () => {
   const {appConfig, updateAppConfig} = useConfig();
   const [useSystemTheme, setUseSystemTheme] = useState(appConfig.accessibility.useSystemTheme);
   const [darkMode, setDarkMode] = useState(appConfig.accessibility.darkMode);
@@ -102,10 +102,10 @@ export const AccessibilitySettingsScreen = () => {
           />
           <SwitchRow
             testID={'showScrollButton-switch'}
-            label={'Show scroll button'}
+            label={'Show Scroll Buttons'}
             onValueChange={handleShowScrollButton}
             value={showScrollButton}
-            helperText={'Show a button to scroll to top or bottom in long lists.'}
+            helperText={'Show buttons to scroll to the top or bottom of long lists.'}
           />
         </FormView>
       </ScrollingContentView>

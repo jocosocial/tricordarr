@@ -275,7 +275,7 @@ export type CommonStackParamList = {
     },
     'moderate'
   >;
-  AccessibilitySettingsScreen: undefined;
+  AppearanceSettingsScreen: undefined;
   ImageSettingsScreen: undefined;
   ShareSettingsScreen: undefined;
   PersonalEventEditScreen: WithIntent<
@@ -568,7 +568,7 @@ export enum CommonStackComponents {
   lfgEditScreen = 'LfgEditScreen',
   lfgSettingsScreen = 'LfgSettingsScreen',
   forumThreadEditScreen = 'ForumThreadEditScreen',
-  accessibilitySettingsScreen = 'AccessibilitySettingsScreen',
+  appearanceSettingsScreen = 'AppearanceSettingsScreen',
   imageSettingsScreen = 'ImageSettingsScreen',
   shareSettingsScreen = 'ShareSettingsScreen',
   personalEventScreen = 'PersonalEventScreen',

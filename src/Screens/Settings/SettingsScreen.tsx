@@ -47,7 +47,7 @@ export const SettingsScreen = ({navigation}: Props) => {
             <NavigationListItem
               title={'Appearance'}
               description={'Theme and styling options for this app.'}
-              navComponent={CommonStackComponents.accessibilitySettingsScreen}
+              navComponent={CommonStackComponents.appearanceSettingsScreen}
             />
           </ListSection>
           <Divider bold={true} />
