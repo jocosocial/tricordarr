@@ -213,14 +213,17 @@ class Generator {
     throw new Error(`unknown type ${core}`);
   }
 
-  /** Record an import of a struct and its schema when it lives in another output file. */
+  /**
+   * Record an import of a struct and its schema when it lives in another output file. The interface
+   * is only used as a type here, so it is a `type` import, matching the repo's lint rule.
+   */
   noteStructImport(swiftName, ctx) {
     const ownerFile = this.owner[swiftName];
     if (ownerFile === ctx.file) {
       return;
     }
     const mod = `#${ownerFile.replace(/\.ts$/, '')}`;
-    ctx.imports.add(`${mod}|${this.tsName(swiftName)}`);
+    ctx.imports.add(`${mod}|type ${this.tsName(swiftName)}`);
     ctx.imports.add(`${mod}|${this.tsName(swiftName)}Schema`);
   }
 
@@ -314,9 +317,14 @@ class Generator {
       const [mod, name] = entry.split('|');
       (byModule[mod] = byModule[mod] || new Set()).add(name);
     }
+    // Sorted by name ignoring the `type` marker, as lint:fix leaves them.
+    const bare = name => name.replace(/^type /, '');
     const importLines = Object.keys(byModule)
       .sort()
-      .map(mod => `import {${[...byModule[mod]].sort().join(', ')}} from '${mod}';`);
+      .map(mod => {
+        const names = [...byModule[mod]].sort((a, b) => (bare(a) < bare(b) ? -1 : bare(a) > bare(b) ? 1 : 0));
+        return `import {${names.join(', ')}} from '${mod}';`;
+      });
     const swiftPaths = output.swift.map(s => s.path).join(', ');
     return [header, `// Swift: ${swiftPaths}`, '', "import {z} from 'zod';", '', ...importLines, '', body].join('\n');
   }

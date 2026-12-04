@@ -1,4 +1,11 @@
+// AppConfig (for defaultAccountNotifications) imports AsyncStorage, which Jest can't load as-is.
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {getItem: jest.fn(async () => null), setItem: jest.fn(), removeItem: jest.fn()},
+}));
+
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {defaultAccountNotifications} from '#src/Libraries/AppConfig';
 import {
   appLinkPrefix,
   appSiteUrl,
@@ -184,6 +191,9 @@ describe('findLinkCandidates', () => {
     status: 'signedIn',
     createdAt: `2026-01-0${id.length}T00:00:00Z`,
     lastUsedAt: '2026-01-01T00:00:00Z',
+    notifications: defaultAccountNotifications(),
+    enableEasterEgg: false,
+    dismissMinAccessWarning: false,
     ...overrides,
   });
   const session = (id: string, serverUrl: string, accountID: string | null): Session => ({
