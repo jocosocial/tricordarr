@@ -71,7 +71,12 @@ export const UserProfileForm = ({onSubmit, initialValues}: UserProfileFormProps)
             autoCapitalize={'words'}
             keyboardType={'numeric'}
           />
-          <UsernameTextField name={'discordUsername'} testID={'userProfileDiscord-input'} label={'Discord Username'} />
+          <UsernameTextField
+            name={'discordUsername'}
+            testID={'userProfileDiscord-input'}
+            label={'Discord Username'}
+            hideIcon={true}
+          />
           <PickerField
             name={'dinnerTeam'}
             testID={'userProfileDinnerTeam-button'}

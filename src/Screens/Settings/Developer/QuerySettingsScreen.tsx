@@ -1,7 +1,7 @@
 import FastImage from '@d11/react-native-fast-image';
 import type {StackScreenProps} from '@react-navigation/stack';
 import {useQueryClient} from '@tanstack/react-query';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
@@ -107,6 +107,12 @@ export const QuerySettingsScreen = ({navigation}: Props) => {
     }
   };
 
+  // The default cache buster is "version+build", not a date. Only a manual bust writes a date string.
+  const lastBustDate = useMemo(() => {
+    const parsed = new Date(appConfig.apiClientConfig.cacheBuster);
+    return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+  }, [appConfig.apiClientConfig.cacheBuster]);
+
   const refreshCacheStats = useCallback(() => {
     const contents = queryClient.getQueryCache().getAll();
     logger.debug('refreshing stats, had count', contents.length);
@@ -138,7 +144,7 @@ export const QuerySettingsScreen = ({navigation}: Props) => {
         />
         <DataFieldListItem
           title={'Last Query Bust'}
-          description={<RelativeTimeTag date={new Date(appConfig.apiClientConfig.cacheBuster)} />}
+          description={lastBustDate ? <RelativeTimeTag date={lastBustDate} /> : 'Never'}
         />
         <PaddedContentView padTop={true}>
           <PrimaryActionButton
