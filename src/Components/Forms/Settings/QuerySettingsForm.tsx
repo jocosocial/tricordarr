@@ -1,9 +1,9 @@
 import {Formik} from 'formik';
 import React from 'react';
-import {View} from 'react-native';
 import * as Yup from 'yup';
 
 import {SliderField} from '#src/Components/Forms/Fields/SliderField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {QuerySettingsFormValues} from '#src/Types/FormValues';
 
 interface QuerySettingsFormProps {
@@ -25,7 +25,7 @@ export const QuerySettingsForm = (props: QuerySettingsFormProps) => {
   return (
     <Formik initialValues={props.initialValues} onSubmit={() => {}} validationSchema={validationSchema}>
       {({values}) => (
-        <View>
+        <FormView>
           <SliderField
             value={values.defaultPageSize}
             maximumValue={50}
@@ -109,7 +109,7 @@ export const QuerySettingsForm = (props: QuerySettingsFormProps) => {
             unit={'second'}
             onSlidingComplete={() => props.onSubmit(values)}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

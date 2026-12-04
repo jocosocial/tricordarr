@@ -3,7 +3,6 @@ import React from 'react';
 
 import {NotificationPollingSettingsForm} from '#src/Components/Forms/Settings/NotificationPollingSettingsForm';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {NotificationPollingSettingsFormValues} from '#src/Types/FormValues';
@@ -37,9 +36,7 @@ export const NotificationPollerSettingsScreen = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <PaddedContentView>
-          <NotificationPollingSettingsForm onSubmit={handleSubmit} initialValues={initialValues} />
-        </PaddedContentView>
+        <NotificationPollingSettingsForm onSubmit={handleSubmit} initialValues={initialValues} />
       </ScrollingContentView>
     </AppView>
   );

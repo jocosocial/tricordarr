@@ -1,12 +1,11 @@
 import {Formik, FormikHelpers} from 'formik';
-import React, {useMemo} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React from 'react';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {SecureTextField} from '#src/Components/Forms/Fields/SecureTextField';
 import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {PasswordValidation, UsernameValidation} from '#src/Libraries/ValidationSchema';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -40,20 +39,8 @@ const initialValues: LoginFormValues = {
  */
 // https://formik.org/docs/guides/react-native
 export const LoginForm = ({onSubmit, initialUsername = '', recoveryParams}: LoginFormProps) => {
-  const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
   const commonNavigation = useCommonStack();
-
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        buttonContainer: {
-          ...commonStyles.marginTopSmall,
-          ...commonStyles.marginBottom,
-        },
-      }),
-    [commonStyles],
-  );
 
   return (
     <Formik
@@ -61,7 +48,7 @@ export const LoginForm = ({onSubmit, initialUsername = '', recoveryParams}: Logi
       onSubmit={onSubmit}
       validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting}) => (
-        <View>
+        <FormView>
           <UsernameTextField testID={'loginUsername-input'} showErrorWithoutTouch={false} />
           <SecureTextField
             name={'password'}
@@ -74,7 +61,6 @@ export const LoginForm = ({onSubmit, initialUsername = '', recoveryParams}: Logi
           <PrimaryActionButton
             disabled={!validationSchema.isValidSync(values) || isSubmitting}
             isLoading={isSubmitting}
-            viewStyle={styles.buttonContainer}
             onPress={handleSubmit}
             buttonText={'Login'}
             testID={'loginSubmit-button'}
@@ -83,17 +69,15 @@ export const LoginForm = ({onSubmit, initialUsername = '', recoveryParams}: Logi
             testID={'loginForgotPassword-button'}
             buttonText={'Forgot Password'}
             onPress={() => commonNavigation.push(CommonStackComponents.accountRecoveryScreen, recoveryParams)}
-            viewStyle={styles.buttonContainer}
             buttonColor={theme.colors.twitarrNeutralButton}
           />
           <PrimaryActionButton
             testID={'loginForgotUsername-button'}
             buttonText={'Forgot Username'}
             onPress={() => commonNavigation.push(CommonStackComponents.usernameLookupScreen, recoveryParams)}
-            viewStyle={styles.buttonContainer}
             buttonColor={theme.colors.twitarrNeutralButton}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

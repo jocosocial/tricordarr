@@ -1,11 +1,11 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {AdminHuntFormValues} from '#src/Types/FormValues';
 
 interface AdminHuntFormProps {
@@ -28,7 +28,7 @@ export const AdminHuntForm = ({initialValues, onSubmit, buttonText, showPuzzlesF
       validationSchema={validationSchema}
       enableReinitialize={true}>
       {({handleSubmit, isSubmitting, isValid}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
           <TextField name={'title'} testID={'huntTitle-field'} label={'Title'} />
           <TextField
@@ -57,7 +57,7 @@ export const AdminHuntForm = ({initialValues, onSubmit, buttonText, showPuzzlesF
             disabled={!isValid || isSubmitting}
             isLoading={isSubmitting}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

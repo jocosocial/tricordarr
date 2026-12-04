@@ -133,9 +133,41 @@ describe('applyUpdatedReport', () => {
     expect(result.pages[0].paginator.total).toBe(1);
   });
 
-  it('leaves a list alone when the report is absent', () => {
+  it('leaves a list alone when the report is absent and its filter excludes it', () => {
     const data = makeData(['a']);
-    expect(applyUpdatedReport(data, undefined, makeReport('z'))).toBe(data);
+    expect(
+      applyUpdatedReport(
+        data,
+        {status: [CommunitySupportReportStatus.new]},
+        makeReport('z', CommunitySupportReportStatus.resolved),
+      ),
+    ).toBe(data);
+  });
+
+  it('inserts an absent report whose new status enters the filter, in newest-first order', () => {
+    const data = makeData(['a', 'b'], CommunitySupportReportStatus.resolved);
+    data.pages[0].items[0].createdAt = '2026-01-03T00:00:00Z';
+    data.pages[0].items[1].createdAt = '2025-12-01T00:00:00Z';
+    const result = applyUpdatedReport(
+      data,
+      {status: [CommunitySupportReportStatus.resolved]},
+      makeReport('x', CommunitySupportReportStatus.resolved),
+    );
+    expect(ids(result)).toEqual(['a', 'x', 'b']);
+    expect(result.pages[0].paginator.total).toBe(3);
+  });
+
+  it('appends an absent report older than every row when the whole list is loaded', () => {
+    const data = makeData(['a'], CommunitySupportReportStatus.resolved);
+    data.pages[0].items[0].createdAt = '2026-02-01T00:00:00Z';
+    const result = applyUpdatedReport(data, undefined, makeReport('x'));
+    expect(ids(result)).toEqual(['a', 'x']);
+  });
+
+  it('skips an absent report older than every row when more rows remain on the server', () => {
+    const data = makeData(['a'], CommunitySupportReportStatus.resolved, 5);
+    data.pages[0].items[0].createdAt = '2026-02-01T00:00:00Z';
+    expect(applyUpdatedReport(data, undefined, makeReport('x'))).toBe(data);
   });
 });
 

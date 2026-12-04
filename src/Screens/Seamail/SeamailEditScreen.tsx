@@ -7,7 +7,6 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {SeamailEditForm} from '#src/Components/Forms/SeamailEditForm';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
@@ -104,9 +103,7 @@ const SeamailEditScreenInner = ({route, navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <PaddedContentView padTop={true}>
-          <SeamailEditForm fez={fezData} onSubmit={onSubmit} />
-        </PaddedContentView>
+        <SeamailEditForm fez={fezData} onSubmit={onSubmit} />
       </ScrollingContentView>
     </AppView>
   );

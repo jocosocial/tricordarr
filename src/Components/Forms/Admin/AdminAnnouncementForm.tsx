@@ -1,6 +1,5 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -9,7 +8,7 @@ import {DatePickerField} from '#src/Components/Forms/Fields/DatePickerField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {TimePickerField} from '#src/Components/Forms/Fields/TimePickerField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {toLocalDateTime} from '#src/Libraries/Admin/AdminDateTime';
 import {DateValidation} from '#src/Libraries/ValidationSchema';
 import {AdminAnnouncementFormValues} from '#src/Types/FormValues';
@@ -50,13 +49,6 @@ export const AdminAnnouncementForm = ({
   buttonText,
   showPostAsOptions,
 }: AdminAnnouncementFormProps) => {
-  const {commonStyles} = useStyles();
-  const styles = StyleSheet.create({
-    field: {
-      ...commonStyles.paddingBottomSmall,
-    },
-  });
-
   return (
     <Formik
       initialValues={initialValues}
@@ -64,7 +56,7 @@ export const AdminAnnouncementForm = ({
       validationSchema={validationSchema}
       enableReinitialize={true}>
       {({handleSubmit, isSubmitting, isValid, dirty}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
           <TextField
             name={'text'}
@@ -73,17 +65,9 @@ export const AdminAnnouncementForm = ({
             multiline={true}
             numberOfLines={6}
           />
-          <View style={styles.field}>
-            <DatePickerField name={'displayUntilDate'} testID={'announcementDate-button'} label={'Display Until'} />
-          </View>
-          <View style={styles.field}>
-            <TimePickerField name={'displayUntilTime'} testID={'announcementTime-button'} />
-          </View>
-          {showPostAsOptions && (
-            <View style={styles.field}>
-              <AnnouncementPostAsButtons name={'postAsUser'} label={'Post as User'} />
-            </View>
-          )}
+          <DatePickerField name={'displayUntilDate'} testID={'announcementDate-button'} label={'Display Until'} />
+          <TimePickerField name={'displayUntilTime'} testID={'announcementTime-button'} />
+          {showPostAsOptions && <AnnouncementPostAsButtons name={'postAsUser'} label={'Post as User'} />}
           <PrimaryActionButton
             testID={'announcementSave-button'}
             buttonText={buttonText}
@@ -91,7 +75,7 @@ export const AdminAnnouncementForm = ({
             disabled={!isValid || isSubmitting || !dirty}
             isLoading={isSubmitting}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

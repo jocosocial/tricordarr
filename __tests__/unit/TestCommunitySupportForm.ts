@@ -2,6 +2,7 @@ import {CommunitySupportReportIntent, CommunitySupportReportStatus} from '#src/E
 import {
   getEmptyCommunitySupportReportFormValues,
   getEmptyCommunitySupportStatusFormValues,
+  parsePersonValue,
   toCommunitySupportReportCreateData,
   toCommunitySupportStatusChangeData,
 } from '#src/Libraries/CommunitySupport/CommunitySupportForm';
@@ -20,20 +21,17 @@ describe('toCommunitySupportReportCreateData', () => {
     expect(data.experienceTime).toBe('Tuesday night');
     expect(data.experienceLocation).toBe('Pool deck');
     expect(data.experienceDescription).toBe('Something happened');
-    expect(data.reporterName).toBeUndefined();
     expect(data.reporterCabin).toBeUndefined();
     expect(data.preferredOutcome).toBeUndefined();
     expect(data.livedExperiences).toBeUndefined();
     expect(data.intent).toBe(CommunitySupportReportIntent.followUp);
   });
 
-  it('sends a picked account as an ID and drops its free-text counterpart', () => {
+  it('sends a picked account as an ID and no free text', () => {
     const data = toCommunitySupportReportCreateData({
       ...filled(),
-      reporterUser: {userID: 'r1', username: 'reporter'},
-      reporterHandleText: 'typed handle',
-      subjectUser: {userID: 's1', username: 'subject'},
-      subjectName: 'Typed Name',
+      reporter: '{@}[reporter](r1)',
+      subject: ' {@}[subject](s1) ',
     });
     expect(data.reporterUserID).toBe('r1');
     expect(data.reporterHandleText).toBeUndefined();
@@ -44,13 +42,25 @@ describe('toCommunitySupportReportCreateData', () => {
   it('keeps free text when no account is picked', () => {
     const data = toCommunitySupportReportCreateData({
       ...filled(),
-      reporterHandleText: ' @someone ',
-      subjectName: ' Typed Name ',
+      reporter: ' someone ',
+      subject: ' Typed Name ',
     });
     expect(data.reporterUserID).toBeUndefined();
-    expect(data.reporterHandleText).toBe('@someone');
+    expect(data.reporterHandleText).toBe('someone');
     expect(data.subjectUserID).toBeUndefined();
     expect(data.subjectName).toBe('Typed Name');
+  });
+
+  it('treats a mention mixed with other text as free text', () => {
+    const data = toCommunitySupportReportCreateData({...filled(), reporter: 'with {@}[pat](p1) there'});
+    expect(data.reporterUserID).toBeUndefined();
+    expect(data.reporterHandleText).toBe('with @pat there');
+  });
+});
+
+describe('parsePersonValue', () => {
+  it('drops a blank value', () => {
+    expect(parsePersonValue('   ')).toEqual({text: undefined});
   });
 });
 

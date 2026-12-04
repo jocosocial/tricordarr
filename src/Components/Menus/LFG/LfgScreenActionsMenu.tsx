@@ -98,6 +98,7 @@ export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
             commonNavigation.push(CommonStackComponents.reportScreen, {
               contentType: ReportContentType.fez,
               contentID: fezData.fezID,
+              content: {kind: 'fez', data: fezData},
             });
           }}
         />

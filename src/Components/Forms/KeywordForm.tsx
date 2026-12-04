@@ -1,12 +1,11 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {KeywordValidation} from '#src/Libraries/ValidationSchema';
 import {KeywordFormValues} from '#src/Types/FormValues';
 
@@ -23,11 +22,10 @@ const initialFormValues: KeywordFormValues = {
 };
 
 export const KeywordForm = ({onSave}: KeywordFormProps) => {
-  const {commonStyles} = useStyles();
   return (
     <Formik enableReinitialize initialValues={initialFormValues} onSubmit={onSave} validationSchema={validationSchema}>
       {({handleSubmit, isSubmitting}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
           <TextField
             autoCapitalize={'none'}
@@ -39,12 +37,11 @@ export const KeywordForm = ({onSave}: KeywordFormProps) => {
           <PrimaryActionButton
             onPress={handleSubmit}
             buttonText={'Save'}
-            style={[commonStyles.marginTopSmall]}
             disabled={isSubmitting}
             isLoading={isSubmitting}
             testID={'keywordSave-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

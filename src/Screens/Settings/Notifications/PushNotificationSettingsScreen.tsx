@@ -1,5 +1,4 @@
 import {StackScreenProps} from '@react-navigation/stack';
-import {Formik} from 'formik';
 import React, {useEffect, useRef, useState} from 'react';
 import {ScrollViewInstance, View, ViewInstance} from 'react-native';
 import {DataTable, SegmentedButtons, Text} from 'react-native-paper';
@@ -7,7 +6,8 @@ import {requestNotifications, RESULTS} from 'react-native-permissions';
 import Animated from 'react-native-reanimated';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
-import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
@@ -16,7 +16,6 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useHighlightAnimation} from '#src/Hooks/UI/useHighlightAnimation';
 import {PushNotificationConfig} from '#src/Libraries/AppConfig';
@@ -51,7 +50,6 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
   const [highlightedCategory, setHighlightedCategory] = useState<string | null>(null);
   const notificationType = route.params?.notificationType;
   const hasScrolledToCategory = useRef(false);
-  const {commonStyles} = useStyles();
 
   const {triggerPulseAnimation, pulseAnimatedStyle} = useHighlightAnimation({
     onComplete: () => {
@@ -229,44 +227,37 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
               disabled={notificationPermissionStatus !== RESULTS.GRANTED}
             />
           </PaddedContentView>
-          <Formik initialValues={{}} onSubmit={() => {}}>
-            <View
-              ref={ref => {
-                scrollContentRef.current = ref;
-              }}>
-              {contentNotificationSections.map(group => {
-                return (
-                  <View key={group.title}>
-                    <ListSubheader>{group.title}</ListSubheader>
-                    <View>
-                      {group.categories.map(category => {
-                        const isHighlighted = highlightedCategory === category.configKey;
-                        return (
-                          <Animated.View
-                            key={category.configKey}
-                            ref={(ref: React.ComponentRef<typeof Animated.View> | null) => {
-                              categoryRefs.current[category.configKey] = ref as ViewInstance | null;
-                            }}
-                            style={isHighlighted ? pulseAnimatedStyle : undefined}>
-                            <BooleanField
-                              name={category.configKey}
-                              testID={`${category.configKey}-switch`}
-                              label={category.title}
-                              value={appConfig.pushNotifications[category.configKey]}
-                              onPress={() => toggleValue(category.configKey)}
-                              disabled={!hasNotificationPermission || category.disabled}
-                              helperText={category.description}
-                              style={commonStyles.paddingHorizontalSmall}
-                            />
-                          </Animated.View>
-                        );
-                      })}
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
-          </Formik>
+          <View
+            ref={ref => {
+              scrollContentRef.current = ref;
+            }}>
+            {contentNotificationSections.map(group => {
+              return (
+                <FormSection key={group.title} title={group.title}>
+                  {group.categories.map(category => {
+                    const isHighlighted = highlightedCategory === category.configKey;
+                    return (
+                      <Animated.View
+                        key={category.configKey}
+                        ref={(ref: React.ComponentRef<typeof Animated.View> | null) => {
+                          categoryRefs.current[category.configKey] = ref as ViewInstance | null;
+                        }}
+                        style={isHighlighted ? pulseAnimatedStyle : undefined}>
+                        <SwitchRow
+                          testID={`${category.configKey}-switch`}
+                          label={category.title}
+                          value={appConfig.pushNotifications[category.configKey]}
+                          onValueChange={() => toggleValue(category.configKey)}
+                          disabled={!hasNotificationPermission || category.disabled}
+                          helperText={category.description}
+                        />
+                      </Animated.View>
+                    );
+                  })}
+                </FormSection>
+              );
+            })}
+          </View>
         </ListSection>
         <ListSection>
           <ListSubheader>Temporary Mute</ListSubheader>
@@ -299,29 +290,20 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
             />
           </PaddedContentView>
         </ListSection>
-        <ListSection>
-          <ListSubheader>Auto Cancel</ListSubheader>
-          <PaddedContentView padTop={true}>
-            <Text variant={'bodyMedium'}>
-              Automatically dismiss push notifications for unread content when you have read the content. This can be
-              useful if you tend to navigate to content (such as a Seamail conversation) without tapping on the
-              notification and want the notification to go away.
-            </Text>
-          </PaddedContentView>
-          <Formik initialValues={{}} onSubmit={() => {}}>
-            <View>
-              <BooleanField
-                name={'markReadCancelPush'}
-                testID={'markReadCancelPush-switch'}
-                label={'Dismiss Notifications on Read'}
-                value={markReadCancelPush}
-                onPress={toggleMarkReadCancelPush}
-                helperText={'Applies to Seamails, LFGs, and Private Events.'}
-                style={commonStyles.paddingHorizontalSmall}
-              />
-            </View>
-          </Formik>
-        </ListSection>
+        <FormSection title={'Auto Cancel'}>
+          <Text variant={'bodyMedium'}>
+            Automatically dismiss push notifications for unread content when you have read the content. This can be
+            useful if you tend to navigate to content (such as a Seamail conversation) without tapping on the
+            notification and want the notification to go away.
+          </Text>
+          <SwitchRow
+            testID={'markReadCancelPush-switch'}
+            label={'Dismiss Notifications on Read'}
+            value={markReadCancelPush}
+            onValueChange={toggleMarkReadCancelPush}
+            helperText={'Applies to Seamails, LFGs, and Private Events.'}
+          />
+        </FormSection>
       </ScrollingContentView>
     </AppView>
   );

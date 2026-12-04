@@ -22,5 +22,7 @@ export interface UserSearchBarProps {
   autoSearch?: boolean;
   /** Makes the search bar read-only, so no users can be found or picked. */
   disabled?: boolean;
+  /** Drops the search bar's own outer margin, for use inside a form field that sits in a FormView. */
+  flush?: boolean;
   testID: string;
 }

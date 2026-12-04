@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import moment from 'moment-timezone';
+import DeviceInfo from 'react-native-device-info';
 
 import {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 import {ScheduleOverlapViewMode} from '#src/Enums/ScheduleOverlapViewMode';
@@ -169,6 +170,14 @@ export const defaultCacheTime = 1000 * 60 * 60 * 24 * 30; // 30 days
 export const defaultStaleTime = 1000 * 60; // 60 seconds
 export const defaultImageStaleTime = 1000 * 60 * 60 * 24 * 30; // 30 days
 
+/**
+ * The query cache buster a device starts with, until a developer busts the cache by hand (which stores a
+ * new one). It has to be the same on every launch of a build, because a persisted cache is only restored
+ * when its buster matches, and it changes with each release so a new version never reads a cache whose
+ * shapes it may not understand.
+ */
+export const getDefaultCacheBuster = (): string => `${DeviceInfo.getVersion()}+${DeviceInfo.getBuildNumber()}`;
+
 export const defaultAppConfig: AppConfig = {
   serverUrl: __DEV__ ? 'https://beta.twitarr.com' : 'https://twitarr.com',
   urlPrefix: '/api/v3',
@@ -205,7 +214,7 @@ export const defaultAppConfig: AppConfig = {
   canonicalHostnames: ['twitarr.com'],
   apiClientConfig: {
     defaultPageSize: 50,
-    cacheBuster: new Date().toString(),
+    cacheBuster: getDefaultCacheBuster(),
     cacheTime: defaultCacheTime,
     retry: 2, // 3 attempts total (initial, retry 1, retry 2)
     staleTime: defaultStaleTime,

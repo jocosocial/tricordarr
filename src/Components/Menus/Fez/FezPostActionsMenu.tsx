@@ -36,6 +36,7 @@ export const FezPostActionsMenu = ({visible, closeMenu, anchor, fezPost, fez}: F
     commonNavigation.push(CommonStackComponents.reportScreen, {
       contentType: ReportContentType.fezPost,
       contentID: fezPost.postID,
+      content: {kind: 'fezPost', data: fezPost},
     });
   };
 

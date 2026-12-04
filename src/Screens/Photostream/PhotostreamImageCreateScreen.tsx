@@ -8,7 +8,6 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {PhotostreamImageCreateForm} from '#src/Components/Forms/Photostream/PhotostreamImageCreateForm';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
@@ -138,15 +137,15 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
 
   return (
     <AppView>
-      <ScrollingContentView refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <PaddedContentView>
-          <PhotostreamImageCreateForm
-            locations={locationData.locations}
-            events={locationData.events}
-            onSubmit={onSubmit}
-            savePhoto={appConfig.userPreferences.autosavePhotos}
-          />
-        </PaddedContentView>
+      <ScrollingContentView
+        isStack={true}
+        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+        <PhotostreamImageCreateForm
+          locations={locationData.locations}
+          events={locationData.events}
+          onSubmit={onSubmit}
+          savePhoto={appConfig.userPreferences.autosavePhotos}
+        />
       </ScrollingContentView>
     </AppView>
   );

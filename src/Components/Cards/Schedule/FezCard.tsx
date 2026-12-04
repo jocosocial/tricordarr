@@ -84,6 +84,7 @@ const FezCardInternal = ({
             commonNavigation.push(CommonStackComponents.reportScreen, {
               contentType: ReportContentType.fez,
               contentID: fez.fezID,
+              content: {kind: 'fez', data: fez},
             })
           }
         />

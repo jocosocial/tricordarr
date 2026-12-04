@@ -8,7 +8,6 @@ import {
   TextInputSelectionChangeEvent,
   TextStyle,
   View,
-  ViewStyle,
 } from 'react-native';
 import {HelperText, TextInput} from 'react-native-paper';
 
@@ -26,7 +25,6 @@ export interface TextFieldProps {
   left?: ReactNode;
   right?: ReactNode;
   secureTextEntry?: boolean;
-  viewStyle?: StyleProp<ViewStyle>;
   inputMode?: RNInputModeOptions;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   autoCorrect?: boolean;
@@ -122,7 +120,6 @@ export const TextField = ({
   label,
   left,
   right,
-  viewStyle,
   inputMode,
   autoCapitalize,
   autoCorrect,
@@ -212,7 +209,7 @@ export const TextField = ({
   };
 
   return (
-    <View style={viewStyle}>
+    <View>
       <TextInput
         testID={testID}
         keyboardType={keyboardType}
@@ -246,9 +243,7 @@ export const TextField = ({
           {infoText}
         </HelperText>
       )}
-      <HelperText type={'error'} visible={shouldShowError}>
-        {shouldShowError ? meta.error : undefined}
-      </HelperText>
+      {shouldShowError && <HelperText type={'error'}>{meta.error}</HelperText>}
     </View>
   );
 };

@@ -6,6 +6,7 @@ import {
   findInPages,
   insertAtEdge,
   PageItemAccessor,
+  sortedInsertIntoPages,
   updateItemsInPages,
 } from '#src/Libraries/CacheReduction';
 import {
@@ -114,13 +115,39 @@ export const applyCreatedReport = (
 };
 
 /**
+ * Insert a report that just changed into a list whose filter now includes its status. The queue is
+ * newest first by filing time. Returns the list unchanged when the filter excludes the report, when no
+ * rows are loaded, or when the report is older than every loaded row while more rows remain unfetched.
+ */
+const insertEnteringReport = (
+  data: InfiniteData<CommunitySupportReportListPageData>,
+  params: CommunitySupportReportListParams | undefined,
+  report: CommunitySupportReportData,
+): InfiniteData<CommunitySupportReportListPageData> => {
+  if (data.pages.length === 0 || !reportMatchesParams(params, report.status)) {
+    return data;
+  }
+  const rows = data.pages.flatMap(page => page.items);
+  const hasOlderRow = rows.some(row => row.createdAt <= report.createdAt);
+  const isListComplete = rows.length >= data.pages[data.pages.length - 1].paginator.total;
+  if (!hasOlderRow && !isListComplete) {
+    return data;
+  }
+  const inserted = sortedInsertIntoPages(data, communitySupportReportAccessor, toReportListData(report), (a, b) =>
+    b.createdAt.localeCompare(a.createdAt),
+  );
+  return adjustPaginatorTotal(inserted, 1);
+};
+
+/**
  * Apply an updated report (a status change, or a started discussion) to a cached list.
  *
  * - Present and still belongs: replaced in place. The queue is sorted by filing time, which a status
  *   change does not alter.
  * - Present but no longer belongs (its status left the filter): removed.
- * - Absent but belongs: left alone. Its position among the rows already loaded can't be known, so the
- *   next fetch picks it up.
+ * - Absent but belongs (its status just entered the filter): inserted in filing-time order, newest first.
+ *   If it is older than every loaded row and more rows remain on the server, its place can't be known,
+ *   so it is left for the next fetch.
  */
 export const applyUpdatedReport = (
   data: InfiniteData<CommunitySupportReportListPageData>,
@@ -129,7 +156,7 @@ export const applyUpdatedReport = (
 ): InfiniteData<CommunitySupportReportListPageData> => {
   const isMatch = (existing: CommunitySupportReportListData) => existing.id === report.id;
   if (!findInPages(data, communitySupportReportAccessor, isMatch)) {
-    return data;
+    return insertEnteringReport(data, params, report);
   }
   if (!reportMatchesParams(params, report.status)) {
     return adjustPaginatorTotal(

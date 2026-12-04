@@ -5,8 +5,9 @@ import React, {useCallback, useEffect} from 'react';
 import {useCommunitySupportHelpHeaderButtons} from '#src/Components/Buttons/HeaderButtons/CommunitySupportHeaderButtons';
 import {CommunitySupportReportForm} from '#src/Components/Forms/CommunitySupport/CommunitySupportReportForm';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
+import {getMentionSuggestionsMaxHeight} from '#src/Components/Views/Content/ContentPostMentionSuggestionsView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useCommunitySupportCacheReducer} from '#src/Hooks/CommunitySupport/useCommunitySupportCacheReducer';
 import {
   getEmptyCommunitySupportReportFormValues,
@@ -31,6 +32,9 @@ const CommunitySupportReportCreateScreenInner = ({navigation}: Props) => {
   const {createReport} = useCommunitySupportCacheReducer();
   const {data: profilePublicData} = useUserProfileQuery();
   const getNavButtons = useCommunitySupportHelpHeaderButtons();
+  const {styleDefaults} = useStyles();
+  // The person fields list their suggestions below the input, so keep room for the whole list above the keyboard.
+  const keyboardClearance = getMentionSuggestionsMaxHeight() + styleDefaults.marginSize;
 
   const initialValues = getEmptyCommunitySupportReportFormValues(profilePublicData?.header.username);
 
@@ -61,10 +65,8 @@ const CommunitySupportReportCreateScreenInner = ({navigation}: Props) => {
 
   return (
     <AppView>
-      <ScrollingContentView isStack={true} overScroll={true}>
-        <PaddedContentView padTop={true}>
-          <CommunitySupportReportForm initialValues={initialValues} onSubmit={onSubmit} />
-        </PaddedContentView>
+      <ScrollingContentView isStack={true} overScroll={true} bottomOffset={keyboardClearance}>
+        <CommunitySupportReportForm initialValues={initialValues} onSubmit={onSubmit} />
       </ScrollingContentView>
     </AppView>
   );

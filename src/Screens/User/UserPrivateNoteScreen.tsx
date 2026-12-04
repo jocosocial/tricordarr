@@ -9,7 +9,6 @@ import {UserNoteForm} from '#src/Components/Forms/User/UserNoteForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -39,7 +38,6 @@ const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
   };
   const queryClient = useQueryClient();
   const {theme} = useAppTheme();
-  const {commonStyles} = useStyles();
   const onSubmit = (values: UserNoteFormValues, helpers: FormikHelpers<UserNoteFormValues>) => {
     helpers.setSubmitting(true);
     createMutation.mutate(
@@ -81,20 +79,19 @@ const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
         <PaddedContentView>
           <Text>Add a note about this user, visible only to you.</Text>
         </PaddedContentView>
-        <PaddedContentView>
-          <UserNoteForm initialValues={initialValues} onSubmit={onSubmit} />
-          {route.params.user.note && (
+        <UserNoteForm initialValues={initialValues} onSubmit={onSubmit} />
+        {route.params.user.note && (
+          <PaddedContentView>
             <PrimaryActionButton
               testID={'delete-button'}
               buttonColor={theme.colors.twitarrNegativeButton}
               disabled={deleteMutation.isPending}
               isLoading={deleteMutation.isPending}
-              viewStyle={[commonStyles.marginTop]}
               onPress={handleDelete}
               buttonText={'Delete'}
             />
-          )}
-        </PaddedContentView>
+          </PaddedContentView>
+        )}
       </ScrollingContentView>
     </AppView>
   );

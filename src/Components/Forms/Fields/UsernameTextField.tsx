@@ -1,5 +1,4 @@
 import React from 'react';
-import {StyleProp, ViewStyle} from 'react-native';
 import {TextInput} from 'react-native-paper';
 
 import {TextField} from '#src/Components/Forms/Fields/TextField';
@@ -9,7 +8,6 @@ interface UsernameTextFieldProps {
   testID: string;
   name?: string;
   label?: string;
-  viewStyle?: StyleProp<ViewStyle>;
   showErrorWithoutTouch?: boolean;
 }
 
@@ -22,7 +20,6 @@ export const UsernameTextField = ({
   testID,
   name = 'username',
   label = 'Username',
-  viewStyle,
   showErrorWithoutTouch,
 }: UsernameTextFieldProps) => {
   return (
@@ -30,7 +27,6 @@ export const UsernameTextField = ({
       name={name}
       testID={testID}
       label={label}
-      viewStyle={viewStyle}
       left={<TextInput.Icon icon={AppIcons.user} />}
       autoCapitalize={'none'}
       autoCorrect={false}

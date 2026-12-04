@@ -1,17 +1,14 @@
-import {Formik} from 'formik';
 import React, {useState} from 'react';
-import {View} from 'react-native';
 
-import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
+import {FormView} from '#src/Components/Forms/FormView';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 
-export const AccessibilitySettingsScreen = () => {
-  const {commonStyles} = useStyles();
+export const AppearanceSettingsScreen = () => {
   const {appConfig, updateAppConfig} = useConfig();
   const [useSystemTheme, setUseSystemTheme] = useState(appConfig.accessibility.useSystemTheme);
   const [darkMode, setDarkMode] = useState(appConfig.accessibility.darkMode);
@@ -73,56 +70,44 @@ export const AccessibilitySettingsScreen = () => {
         <ListSection>
           <ListSubheader>Theme</ListSubheader>
         </ListSection>
-        <Formik initialValues={{}} onSubmit={() => {}}>
-          <View>
-            <BooleanField
-              name={'useSystemTheme'}
-              testID={'useSystemTheme-switch'}
-              label={'Use System Theme'}
-              onPress={toggleSystemTheme}
-              value={useSystemTheme}
-              helperText={'Match your devices color scheme automatically.'}
-              style={commonStyles.paddingHorizontalSmall}
-            />
-            <BooleanField
-              name={'darkMode'}
-              testID={'darkMode-switch'}
-              label={'Dark Mode'}
-              onPress={toggleDarkMode}
-              value={darkMode}
-              helperText={'White or light text on black or dark background.'}
-              disabled={useSystemTheme}
-              style={commonStyles.paddingHorizontalSmall}
-            />
-          </View>
-        </Formik>
+        <FormView>
+          <SwitchRow
+            testID={'useSystemTheme-switch'}
+            label={'Use System Theme'}
+            onValueChange={toggleSystemTheme}
+            value={useSystemTheme}
+            helperText={'Match your devices color scheme automatically.'}
+          />
+          <SwitchRow
+            testID={'darkMode-switch'}
+            label={'Dark Mode'}
+            onValueChange={toggleDarkMode}
+            value={darkMode}
+            helperText={'White or light text on black or dark background.'}
+            disabled={useSystemTheme}
+          />
+        </FormView>
         <ListSection>
           <ListSubheader>Lists</ListSubheader>
         </ListSection>
-        <Formik initialValues={{}} onSubmit={() => {}}>
-          <View>
-            <BooleanField
-              name={'reverseSwipeOrientation'}
-              testID={'reverseSwipeOrientation-switch'}
-              label={'Reverse Swipe Orientation'}
-              onPress={handleOrientation}
-              style={commonStyles.paddingHorizontalSmall}
-              helperText={
-                'Switches the orientation of certain horizontal swipe gestures and UI components. Could be useful if you are left-handed.'
-              }
-              value={reverseSwipeOrientation}
-            />
-            <BooleanField
-              name={'showScrollButton'}
-              testID={'showScrollButton-switch'}
-              label={'Show scroll button'}
-              onPress={handleShowScrollButton}
-              value={showScrollButton}
-              helperText={'Show a button to scroll to top or bottom in long lists.'}
-              style={commonStyles.paddingHorizontalSmall}
-            />
-          </View>
-        </Formik>
+        <FormView>
+          <SwitchRow
+            testID={'reverseSwipeOrientation-switch'}
+            label={'Reverse Swipe Orientation'}
+            onValueChange={handleOrientation}
+            helperText={
+              'Switches the orientation of certain horizontal swipe gestures and UI components. Could be useful if you are left-handed.'
+            }
+            value={reverseSwipeOrientation}
+          />
+          <SwitchRow
+            testID={'showScrollButton-switch'}
+            label={'Show Scroll Buttons'}
+            onValueChange={handleShowScrollButton}
+            value={showScrollButton}
+            helperText={'Show buttons to scroll to the top or bottom of long lists.'}
+          />
+        </FormView>
       </ScrollingContentView>
     </AppView>
   );

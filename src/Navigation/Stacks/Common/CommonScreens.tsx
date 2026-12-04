@@ -175,11 +175,11 @@ import {SeamailListHelpScreen} from '#src/Screens/Seamail/SeamailListHelpScreen'
 import {SeamailListScreen} from '#src/Screens/Seamail/SeamailListScreen';
 import {SeamailSearchHelpScreen} from '#src/Screens/Seamail/SeamailSearchHelpScreen';
 import {SeamailSearchScreen} from '#src/Screens/Seamail/SeamailSearchScreen';
-import {AccessibilitySettingsScreen} from '#src/Screens/Settings/AccessibilitySettingsScreen';
 import {AccountRecoveryScreen} from '#src/Screens/Settings/Account/AccountRecoveryScreen';
 import {AccountsHelpScreen} from '#src/Screens/Settings/Account/AccountsHelpScreen';
 import {RecoveryKeyScreen} from '#src/Screens/Settings/Account/RecoveryKeyScreen';
 import {UsernameLookupScreen} from '#src/Screens/Settings/Account/UsernameLookupScreen';
+import {AppearanceSettingsScreen} from '#src/Screens/Settings/AppearanceSettingsScreen';
 import {ChatSettingsScreen} from '#src/Screens/Settings/ChatSettingsScreen';
 import {ConfigServerUrlScreen} from '#src/Screens/Settings/Config/ConfigServerUrlScreen';
 import {TimeSettingsScreen} from '#src/Screens/Settings/Config/TimeSettingsScreen';
@@ -645,8 +645,8 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         options={{title: 'Edit Forum'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.accessibilitySettingsScreen}
-        component={AccessibilitySettingsScreen}
+        name={CommonStackComponents.appearanceSettingsScreen}
+        component={AppearanceSettingsScreen}
         options={{title: 'Appearance'}}
       />
       <Stack.Screen

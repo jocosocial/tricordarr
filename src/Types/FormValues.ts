@@ -213,16 +213,14 @@ export interface QuartermasterFormValues {
 
 export interface CommunitySupportReportFormValues {
   memberName: string;
-  reporterName: string;
-  /** The reporter's account, when picked from the user search. Wins over `reporterHandleText`. */
-  reporterUser?: UserHeader;
-  /** Free-text handle for a reporter whose account wasn't picked. */
-  reporterHandleText: string;
+  /**
+   * The reporter, as the mention input's markup: one picked account, or free text for someone without one.
+   * See `parsePersonValue`.
+   */
+  reporter: string;
   reporterCabin: string;
-  /** The person the report is about, when picked from the user search. Wins over `subjectName`. */
-  subjectUser?: UserHeader;
-  /** Free-text name for a subject whose account wasn't picked. */
-  subjectName: string;
+  /** The person the report is about, in the same form as `reporter`. */
+  subject: string;
   reporterExperienced: boolean;
   reporterWitnessed: boolean;
   intent: CommunitySupportReportIntent;

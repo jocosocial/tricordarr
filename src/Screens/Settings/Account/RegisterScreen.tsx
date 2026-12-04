@@ -97,9 +97,7 @@ export const RegisterScreen = () => {
             Desk.
           </Text>
         </PaddedContentView>
-        <PaddedContentView>
-          <UserCreateForm onSubmit={onSubmit} onConductPress={onConductPress} />
-        </PaddedContentView>
+        <UserCreateForm onSubmit={onSubmit} onConductPress={onConductPress} />
       </ScrollingContentView>
       {mode && <OobeButtonsView leftOnPress={() => navigation.goBack()} leftDisabled={refreshing} />}
     </AppView>

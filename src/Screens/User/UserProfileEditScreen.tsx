@@ -8,7 +8,6 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {UserProfileForm} from '#src/Components/Forms/User/UserProfileForm';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
@@ -106,10 +105,8 @@ const UserProfileEditScreenInner = ({route, navigation}: Props) => {
 
   return (
     <AppView>
-      <ScrollingContentView>
-        <PaddedContentView>
-          <UserProfileForm initialValues={initialValues} onSubmit={onSubmit} />
-        </PaddedContentView>
+      <ScrollingContentView isStack={true}>
+        <UserProfileForm initialValues={initialValues} onSubmit={onSubmit} />
       </ScrollingContentView>
     </AppView>
   );

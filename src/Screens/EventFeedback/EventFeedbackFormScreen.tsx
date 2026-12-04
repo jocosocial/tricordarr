@@ -8,7 +8,6 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {EventFeedbackForm} from '#src/Components/Forms/EventFeedbackForm';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {EventFeedbackHostWarningView} from '#src/Components/Views/Warnings/EventFeedbackHostWarningView';
@@ -116,14 +115,12 @@ const EventFeedbackFormScreenInner = ({navigation, route}: Props) => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <PaddedContentView padTop={true}>
-          <EventFeedbackForm
-            onSubmit={onSubmit}
-            initialValues={initialValues}
-            buttonText={isEdit ? 'Update' : 'Submit'}
-            isEdit={isEdit}
-          />
-        </PaddedContentView>
+        <EventFeedbackForm
+          onSubmit={onSubmit}
+          initialValues={initialValues}
+          buttonText={isEdit ? 'Update' : 'Submit'}
+          isEdit={isEdit}
+        />
       </ScrollingContentView>
     </AppView>
   );

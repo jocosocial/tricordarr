@@ -157,6 +157,7 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
               commonNavigation.push(CommonStackComponents.reportScreen, {
                 contentType: ReportContentType.forum,
                 contentID: forumData.forumID,
+                content: {kind: 'forum', data: forumData},
               });
             }}
           />

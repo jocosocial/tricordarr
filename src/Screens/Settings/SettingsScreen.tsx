@@ -47,7 +47,7 @@ export const SettingsScreen = ({navigation}: Props) => {
             <NavigationListItem
               title={'Appearance'}
               description={'Theme and styling options for this app.'}
-              navComponent={CommonStackComponents.accessibilitySettingsScreen}
+              navComponent={CommonStackComponents.appearanceSettingsScreen}
             />
           </ListSection>
           <Divider bold={true} />
@@ -151,6 +151,11 @@ export const SettingsScreen = ({navigation}: Props) => {
                   title={'Errors'}
                   description={'Generate test error messages.'}
                   navComponent={SettingsStackScreenComponents.testError}
+                />
+                <NavigationListItem
+                  title={'Form Gallery'}
+                  description={'Preview every form field to check layout and spacing.'}
+                  navComponent={SettingsStackScreenComponents.formGallery}
                 />
                 <NavigationListItem
                   title={'Sockets'}

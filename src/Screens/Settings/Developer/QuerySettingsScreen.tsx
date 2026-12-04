@@ -193,9 +193,7 @@ export const QuerySettingsScreen = ({navigation}: Props) => {
             </ListSection>
             <ListSection>
               <ListSubheader>Tuning</ListSubheader>
-              <PaddedContentView padTop={true}>
-                <QuerySettingsForm initialValues={initialValues} onSubmit={onSubmit} />
-              </PaddedContentView>
+              <QuerySettingsForm initialValues={initialValues} onSubmit={onSubmit} />
             </ListSection>
           </>
         )}

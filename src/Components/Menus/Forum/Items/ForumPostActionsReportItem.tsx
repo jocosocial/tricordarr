@@ -19,6 +19,7 @@ export const ForumPostActionsReportItem = ({closeMenu, forumPost}: ForumPostActi
     navigation.push(CommonStackComponents.reportScreen, {
       contentType: ReportContentType.forumPost,
       contentID: forumPost.postID,
+      content: {kind: 'forumPost', data: forumPost},
     });
   };
 

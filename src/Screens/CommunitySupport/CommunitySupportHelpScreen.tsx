@@ -5,7 +5,6 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
 import {PostAsCommunitySupportHelpTopicView} from '#src/Components/Views/Help/Common/PostAsCommunitySupportHelpTopicView';
-import {ReloadButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReloadButtonHelpTopicView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {AppIcons} from '#src/Enums/Icons';
@@ -21,18 +20,14 @@ export const CommunitySupportHelpScreen = () => {
         <HelpChapterTitleView title={'General'}>
           <HelpTopicView>
             Community Support is where the Community Support team writes up what attendees tell them, tracks each
-            report, and talks it over in private. Only Community Support team members and TwitarrTeam can see it. Plain
-            moderators cannot.
+            report, and talks it over in private.
           </HelpTopicView>
           <HelpTopicView title={'Reports'} icon={AppIcons.communitySupportReport}>
-            Each report records who it is about, where and when it happened, and what the reporter wants done. A report
-            is New until someone starts on it, then In Progress, then Resolved. Info Only is for reports filed just so
-            the team knows.
+            Each report records who it is about, where and when it happened, and what the reporter wants done.
           </HelpTopicView>
           <HelpTopicView title={'Discussion'} icon={AppIcons.forum}>
-            The Start Discussion button on a report opens a thread about it in the private Community Support forum
-            category, with the full report as the first post. If a thread already exists the button reads Go to
-            Discussion instead.
+            Starts or navigates to a Forum Thread about the report in the private Community Support forum category. On
+            the Reports list, swipe a report that has a discussion to open it quickly.
           </HelpTopicView>
           <HelpTopicView title={'Timeline and Log'}>
             Everything done to a report is recorded in its timeline, and the Log shows the same for every report.
@@ -43,21 +38,34 @@ export const CommunitySupportHelpScreen = () => {
             CommunitySupport button at the top of the Seamail and Forum Mentions screens to switch to them.
           </HelpTopicView>
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Floating Action Button'}>
+        <HelpChapterTitleView title={'Floating Action Buttons'}>
           <HelpFABView icon={AppIcons.new} label={'New Report'} />
           <HelpTopicView>
             Press the "New Report" button in the lower right of the Reports list to file a report.
           </HelpTopicView>
+          <HelpFABView icon={AppIcons.communitySupportReport} label={'Status'} />
+          <HelpTopicView>
+            Press the "Status" button in the lower right of a report to change its status. Choose a status, then choose
+            whether to add a note. With a note, the status form opens with that status selected. Without one, the status
+            changes right away. The change and any note are recorded in the timeline.
+          </HelpTopicView>
+          <HelpTopicView title={'New'} icon={AppIcons.communitySupportReport}>
+            Filed, and nobody has looked at it yet.
+          </HelpTopicView>
+          <HelpTopicView title={'In Progress'} icon={AppIcons.communitySupportReport}>
+            Someone on the team is working on it.
+          </HelpTopicView>
+          <HelpTopicView title={'Resolved'} icon={AppIcons.communitySupportReport}>
+            Dealt with.
+          </HelpTopicView>
+          <HelpTopicView title={'Info Only'} icon={AppIcons.communitySupportReport}>
+            Filed for the team's information only. The reporter did not ask for follow-up.
+          </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
           <HelpTopicView title={'Filter'} icon={AppIcons.filter}>
-            On the Reports list, choose which statuses to show. New and In Progress are shown to start with, and with
-            none chosen every report is shown. A filter is active if the menu icon is blue. Long press the filter menu
-            button to go back to open reports.
-          </HelpTopicView>
-          <ReloadButtonHelpTopicView />
-          <HelpTopicView title={'Change Status'} icon={AppIcons.communitySupportReport}>
-            In a report's menu, sets the report's status, with an optional note that is recorded in the timeline.
+            On the Reports list, choose which statuses to show. A filter is active if the menu icon is blue. Long press
+            the filter menu button to clear all filters.
           </HelpTopicView>
           <PostAsCommunitySupportHelpTopicView />
           <HelpButtonHelpTopicView />

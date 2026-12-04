@@ -21,6 +21,7 @@ export const UserMatchSearchBar = ({
   autoSearch = true,
   excludeSelf = true,
   disabled = false,
+  flush = false,
   testID,
 }: UserSearchBarProps) => {
   const {searchQuery, onChangeSearch, handlePress, onClear} = useUserSearchBar({
@@ -54,6 +55,7 @@ export const UserMatchSearchBar = ({
       excludeSelf={excludeSelf}
       loading={isFetching}
       disabled={disabled}
+      flush={flush}
       testID={testID}
     />
   );

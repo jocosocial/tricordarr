@@ -7,7 +7,6 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {QuartermasterForm} from '#src/Components/Forms/Quartermaster/QuartermasterForm';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
@@ -119,15 +118,13 @@ const QuartermasterCreateScreenInner = ({navigation, route}: Props) => {
 
   return (
     <AppView>
-      <ScrollingContentView>
-        <PaddedContentView>
-          <QuartermasterForm
-            initialValues={initialValues}
-            onSubmit={onSave}
-            onSubmitAndAddAnother={onSaveAndAddAnother}
-            buttonText={'Save'}
-          />
-        </PaddedContentView>
+      <ScrollingContentView isStack={true}>
+        <QuartermasterForm
+          initialValues={initialValues}
+          onSubmit={onSave}
+          onSubmitAndAddAnother={onSaveAndAddAnother}
+          buttonText={'Save'}
+        />
       </ScrollingContentView>
     </AppView>
   );

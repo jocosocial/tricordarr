@@ -4,7 +4,6 @@ import React from 'react';
 
 import {ForumThreadEditForm} from '#src/Components/Forms/Forum/ForumThreadEditForm';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
@@ -65,10 +64,8 @@ const ForumThreadEditScreenInner = ({route, navigation}: Props) => {
   };
   return (
     <AppView>
-      <ScrollingContentView>
-        <PaddedContentView>
-          <ForumThreadEditForm forumData={route.params.forumData} onSubmit={onSubmit} />
-        </PaddedContentView>
+      <ScrollingContentView isStack={true}>
+        <ForumThreadEditForm forumData={route.params.forumData} onSubmit={onSubmit} />
       </ScrollingContentView>
     </AppView>
   );

@@ -7,7 +7,7 @@ import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {UserChipsField} from '#src/Components/Forms/Fields/UserChipsField';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
+import {FormView} from '#src/Components/Forms/FormView';
 import {FezType} from '#src/Enums/FezType';
 import {useElevationFieldSync} from '#src/Hooks/Elevation/useElevationFieldSync';
 import {SeamailFormValues} from '#src/Types/FormValues';
@@ -41,7 +41,7 @@ const InnerSeamailCreateForm = ({onValidationChange, showPostAsOptions = true}: 
   }, [isValid, dirty, onValidationChange]);
 
   return (
-    <PaddedContentView>
+    <FormView>
       <DirtyDetectionField />
       <UserChipsField
         name={'initialUsers'}
@@ -59,7 +59,7 @@ const InnerSeamailCreateForm = ({onValidationChange, showPostAsOptions = true}: 
         value={values.fezType === FezType.open}
       />
       {showPostAsOptions && <PrivilegedAccountButtons testIDPrefix={'seamailCreatePostAs'} label={'Post as User'} />}
-    </PaddedContentView>
+    </FormView>
   );
 };
 

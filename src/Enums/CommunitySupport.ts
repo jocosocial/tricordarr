@@ -47,7 +47,7 @@ export namespace CommunitySupportReportStatus {
     status === CommunitySupportReportStatus.new || status === CommunitySupportReportStatus.inProgress;
 
   /**
-   * The statuses that count as open, in display order. This is the default for the report list filter.
+   * The statuses that count as open, in display order.
    */
   export const openStatuses = (): CommunitySupportReportStatus[] => all.filter(isOpen);
 }

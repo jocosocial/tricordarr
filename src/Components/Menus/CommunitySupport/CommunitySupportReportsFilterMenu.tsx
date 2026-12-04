@@ -10,7 +10,7 @@ import {useMenu} from '#src/Hooks/Menu/useMenu';
 /**
  * Filter menu for the Community Support report list. Each status is a row that can be toggled on or
  * off; with none selected every report is shown. Picking a filter dismisses the menu; long-pressing the
- * anchor goes back to showing open reports.
+ * anchor clears the filter.
  */
 export const CommunitySupportReportsFilterMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();

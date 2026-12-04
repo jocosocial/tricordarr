@@ -42,6 +42,7 @@ export const QuartermasterItemActionsMenu = ({item}: QuartermasterItemActionsMen
     navigation.push(CommonStackComponents.reportScreen, {
       contentType: ReportContentType.quartermasterItem,
       contentID: item.itemID,
+      content: {kind: 'quartermaster', data: item},
     });
   };
 

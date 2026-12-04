@@ -7,6 +7,7 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
@@ -81,28 +82,26 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
             Apply commits it.
           </Text>
         </PaddedContentView>
-        <PaddedContentView>
-          <Formik initialValues={{schedule: ''}} onSubmit={onUpload}>
-            {({handleSubmit, isSubmitting}) => (
-              <>
-                <TextField
-                  name={'schedule'}
-                  testID={'ics-field'}
-                  label={'ICS File Contents'}
-                  multiline={true}
-                  numberOfLines={8}
-                />
-                <PrimaryActionButton
-                  testID={'scheduleUpload-button'}
-                  buttonText={'Upload'}
-                  onPress={handleSubmit}
-                  disabled={isSubmitting || uploadMutation.isPending}
-                  isLoading={uploadMutation.isPending}
-                />
-              </>
-            )}
-          </Formik>
-        </PaddedContentView>
+        <Formik initialValues={{schedule: ''}} onSubmit={onUpload}>
+          {({handleSubmit, isSubmitting}) => (
+            <FormView>
+              <TextField
+                name={'schedule'}
+                testID={'ics-field'}
+                label={'ICS File Contents'}
+                multiline={true}
+                numberOfLines={8}
+              />
+              <PrimaryActionButton
+                testID={'scheduleUpload-button'}
+                buttonText={'Upload'}
+                onPress={handleSubmit}
+                disabled={isSubmitting || uploadMutation.isPending}
+                isLoading={uploadMutation.isPending}
+              />
+            </FormView>
+          )}
+        </Formik>
         <PaddedContentView>
           <PrimaryActionButton
             testID={'scheduleVerify-button'}

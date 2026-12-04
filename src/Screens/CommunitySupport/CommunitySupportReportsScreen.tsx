@@ -2,17 +2,18 @@ import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {type FlashListRef} from '@shopify/flash-list';
 import React, {useCallback, useEffect, useMemo, useRef} from 'react';
 import {View} from 'react-native';
+import {Item} from 'react-navigation-header-buttons';
 
 import {CommunitySupportFAB} from '#src/Components/Buttons/FloatingActionButtons/CommunitySupportFAB';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {CommunitySupportReportFlashList} from '#src/Components/Lists/CommunitySupport/CommunitySupportReportFlashList';
-import {CommunitySupportReportsActionsMenu} from '#src/Components/Menus/CommunitySupport/CommunitySupportReportsActionsMenu';
 import {CommunitySupportReportsFilterMenu} from '#src/Components/Menus/CommunitySupport/CommunitySupportReportsFilterMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useCommunitySupportFilter} from '#src/Context/Contexts/CommunitySupportFilterContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -39,20 +40,21 @@ const CommunitySupportReportsScreenInner = ({navigation}: Props) => {
 
   const reports = useMemo(() => data?.pages.flatMap(page => page.items) ?? [], [data]);
 
-  const onReload = useCallback(() => {
-    void refetch();
-  }, [refetch]);
-
   const getNavButtons = useCallback(
     () => (
       <View>
         <MaterialHeaderButtons>
           <CommunitySupportReportsFilterMenu />
-          <CommunitySupportReportsActionsMenu onReload={onReload} />
+          <Item
+            title={'Help'}
+            iconName={AppIcons.help}
+            onPress={() => navigation.push(CommonStackComponents.communitySupportHelpScreen)}
+            testID={'headerHelp-headerButton'}
+          />
         </MaterialHeaderButtons>
       </View>
     ),
-    [onReload],
+    [navigation],
   );
 
   useEffect(() => {

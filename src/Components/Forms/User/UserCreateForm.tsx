@@ -1,7 +1,7 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
 import {View} from 'react-native';
-import {Checkbox, Text, TextInput, TouchableRipple} from 'react-native-paper';
+import {Checkbox, Text, TextInput} from 'react-native-paper';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -9,6 +9,7 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {SecureTextField} from '#src/Components/Forms/Fields/SecureTextField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -39,18 +40,12 @@ const initialValues: UserCreateFormValues = {
 
 // https://formik.org/docs/guides/react-native
 export const UserCreateForm = ({onSubmit, onConductPress}: UserCreateFormProps) => {
-  const {commonStyles, styleDefaults} = useStyles();
+  const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
   const styles = {
-    inputContainer: [],
-    buttonContainer: [commonStyles.marginTopSmall],
-    // Bleeds out to the screen edges (undoing RegisterScreen's PaddedContentView) so the tap target is full width.
     consentRow: {
       ...commonStyles.flexRow,
       ...commonStyles.alignItemsCenter,
-      ...commonStyles.marginTopSmall,
-      ...commonStyles.paddingHorizontalSmall,
-      marginHorizontal: -styleDefaults.marginSize / 2,
     },
     consentText: commonStyles.flex,
     consentLink: {color: theme.colors.twitarrNeutralButton, textDecorationLine: 'underline' as const},
@@ -58,10 +53,9 @@ export const UserCreateForm = ({onSubmit, onConductPress}: UserCreateFormProps) 
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting, isValid, setFieldValue}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
           <TextField
-            viewStyle={styles.inputContainer}
             name={'verification'}
             testID={'registerVerification-input'}
             label={'Registration Code'}
@@ -74,11 +68,7 @@ export const UserCreateForm = ({onSubmit, onConductPress}: UserCreateFormProps) 
             autoComplete={'off'}
             showErrorWithoutTouch={false}
           />
-          <UsernameTextField
-            viewStyle={styles.inputContainer}
-            testID={'registerUsername-input'}
-            showErrorWithoutTouch={false}
-          />
+          <UsernameTextField testID={'registerUsername-input'} showErrorWithoutTouch={false} />
           <SecureTextField
             name={'password'}
             testID={'registerPassword-input'}
@@ -95,23 +85,21 @@ export const UserCreateForm = ({onSubmit, onConductPress}: UserCreateFormProps) 
             autoComplete={'password-new'}
             showErrorWithoutTouch={false}
           />
-          <TouchableRipple
-            testID={'registerConduct-checkbox'}
-            style={styles.consentRow}
-            accessibilityRole={'checkbox'}
-            accessibilityState={{checked: values.agreedToConduct}}
-            onPress={() => setFieldValue('agreedToConduct', !values.agreedToConduct)}>
-            <>
-              <Checkbox.Android status={values.agreedToConduct ? 'checked' : 'unchecked'} />
-              <Text style={styles.consentText}>
-                I have read and agree to the Twit-arr Guidelines, the JoCo Cruise Code of Conduct, and the{' '}
-                <Text style={styles.consentLink} onPress={onConductPress} testID={'registerConduct-link'}>
-                  Twit-arr Code of Conduct
-                </Text>
-                .
+          <View style={styles.consentRow}>
+            <Checkbox.Android
+              testID={'registerConduct-checkbox'}
+              accessibilityLabel={'Agree to the Twit-arr Code of Conduct'}
+              status={values.agreedToConduct ? 'checked' : 'unchecked'}
+              onPress={() => setFieldValue('agreedToConduct', !values.agreedToConduct)}
+            />
+            <Text style={styles.consentText}>
+              I have read and agree to the Twit-arr Guidelines, the JoCo Cruise Code of Conduct, and the{' '}
+              <Text style={styles.consentLink} onPress={onConductPress} testID={'registerConduct-link'}>
+                Twit-arr Code of Conduct
               </Text>
-            </>
-          </TouchableRipple>
+              .
+            </Text>
+          </View>
           <PrimaryActionButton
             disabled={
               !values.agreedToConduct ||
@@ -123,12 +111,11 @@ export const UserCreateForm = ({onSubmit, onConductPress}: UserCreateFormProps) 
               isSubmitting
             }
             isLoading={isSubmitting}
-            viewStyle={styles.buttonContainer}
             onPress={handleSubmit}
             buttonText={'Create'}
             testID={'registerSubmit-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

@@ -1,10 +1,11 @@
+import {replaceTriggerValues, triggerRegEx} from 'react-native-controlled-mentions';
+
 import {CommunitySupportReportIntent, CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {CommunitySupportReportCreateData, CommunitySupportStatusChangeData} from '#src/Structs/ControllerStructs';
 import {CommunitySupportReportFormValues, CommunitySupportStatusFormValues} from '#src/Types/FormValues';
 
 /** Swiftarr's limits on Community Support text fields. */
 export const COMMUNITY_SUPPORT_MEMBER_NAME_MAX = 100;
-export const COMMUNITY_SUPPORT_REPORTER_NAME_MAX = 100;
 export const COMMUNITY_SUPPORT_REPORTER_HANDLE_MAX = 100;
 export const COMMUNITY_SUPPORT_CABIN_MAX = 50;
 export const COMMUNITY_SUPPORT_SUBJECT_NAME_MAX = 100;
@@ -21,12 +22,9 @@ export const COMMUNITY_SUPPORT_NOTE_MAX = 5_000;
  */
 export const getEmptyCommunitySupportReportFormValues = (memberName = ''): CommunitySupportReportFormValues => ({
   memberName,
-  reporterName: '',
-  reporterUser: undefined,
-  reporterHandleText: '',
+  reporter: '',
   reporterCabin: '',
-  subjectUser: undefined,
-  subjectName: '',
+  subject: '',
   reporterExperienced: false,
   reporterWitnessed: false,
   intent: CommunitySupportReportIntent.followUp,
@@ -59,29 +57,52 @@ const optionalText = (value: string): string | undefined => {
 };
 
 /**
+ * Flattens a person field's mention markup to what the user sees, `@username` for a picked account.
+ */
+export const getPersonPlainText = (value: string): string => replaceTriggerValues(value, ({name}) => `@${name}`).trim();
+
+const wholeMentionRegEx = new RegExp(`^${triggerRegEx.source}$`, 'i');
+
+/**
+ * Reads a person field. A value that is exactly one picked account links to it by ID; anything else,
+ * including a mention mixed in with other text, is free text.
+ * @param value The field's mention markup.
+ */
+export const parsePersonValue = (value: string): {userID?: string; text?: string} => {
+  const match = wholeMentionRegEx.exec(value.trim());
+  if (match) {
+    return {userID: match[4]};
+  }
+  return {text: optionalText(getPersonPlainText(value))};
+};
+
+/**
  * Builds the create request from the form. A picked account is sent as an ID and its free-text
  * counterpart is left out, so the report is linked to the account rather than a typed name.
  */
 export const toCommunitySupportReportCreateData = (
   values: CommunitySupportReportFormValues,
-): CommunitySupportReportCreateData => ({
-  memberName: values.memberName.trim(),
-  reporterName: optionalText(values.reporterName),
-  reporterUserID: values.reporterUser?.userID,
-  reporterHandleText: values.reporterUser ? undefined : optionalText(values.reporterHandleText),
-  reporterCabin: optionalText(values.reporterCabin),
-  subjectUserID: values.subjectUser?.userID,
-  subjectName: values.subjectUser ? undefined : optionalText(values.subjectName),
-  reporterExperienced: values.reporterExperienced,
-  reporterWitnessed: values.reporterWitnessed,
-  intent: values.intent,
-  mayContact: values.mayContact,
-  experienceTime: values.experienceTime.trim(),
-  experienceLocation: values.experienceLocation.trim(),
-  experienceDescription: values.experienceDescription.trim(),
-  preferredOutcome: optionalText(values.preferredOutcome),
-  livedExperiences: optionalText(values.livedExperiences),
-});
+): CommunitySupportReportCreateData => {
+  const reporter = parsePersonValue(values.reporter);
+  const subject = parsePersonValue(values.subject);
+  return {
+    memberName: values.memberName.trim(),
+    reporterUserID: reporter.userID,
+    reporterHandleText: reporter.text,
+    reporterCabin: optionalText(values.reporterCabin),
+    subjectUserID: subject.userID,
+    subjectName: subject.text,
+    reporterExperienced: values.reporterExperienced,
+    reporterWitnessed: values.reporterWitnessed,
+    intent: values.intent,
+    mayContact: values.mayContact,
+    experienceTime: values.experienceTime.trim(),
+    experienceLocation: values.experienceLocation.trim(),
+    experienceDescription: values.experienceDescription.trim(),
+    preferredOutcome: optionalText(values.preferredOutcome),
+    livedExperiences: optionalText(values.livedExperiences),
+  };
+};
 
 /**
  * Builds the status change request from the form.

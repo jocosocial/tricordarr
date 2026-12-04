@@ -4,7 +4,6 @@ import React from 'react';
 
 import {QuartermasterForm} from '#src/Components/Forms/Quartermaster/QuartermasterForm';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
@@ -78,10 +77,8 @@ const QuartermasterEditScreenInner = ({navigation, route}: Props) => {
 
   return (
     <AppView>
-      <ScrollingContentView>
-        <PaddedContentView>
-          <QuartermasterForm initialValues={toQuartermasterFormValues(item)} onSubmit={onSubmit} buttonText={'Save'} />
-        </PaddedContentView>
+      <ScrollingContentView isStack={true}>
+        <QuartermasterForm initialValues={toQuartermasterFormValues(item)} onSubmit={onSubmit} buttonText={'Save'} />
       </ScrollingContentView>
     </AppView>
   );

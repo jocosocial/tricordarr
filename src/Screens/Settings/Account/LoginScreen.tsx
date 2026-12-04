@@ -83,11 +83,11 @@ export const LoginScreen = () => {
   return (
     <AppView disablePreRegistrationWarning={!!mode}>
       <ScrollingContentView isStack={true}>
-        <PaddedContentView padTop={true}>
+        <PaddedContentView padTop={true} padBottom={false}>
           <Text style={commonStyles.marginBottom}>Logging in to {serverUrl}.</Text>
-          <Text style={commonStyles.marginBottom}>Usernames are case-insensitive.</Text>
-          <LoginForm onSubmit={onSubmit} initialUsername={route.params?.username} recoveryParams={recoveryParams} />
+          <Text>Usernames are case-insensitive.</Text>
         </PaddedContentView>
+        <LoginForm onSubmit={onSubmit} initialUsername={route.params?.username} recoveryParams={recoveryParams} />
       </ScrollingContentView>
       {mode && <OobeButtonsView leftOnPress={() => navigation.goBack()} />}
     </AppView>

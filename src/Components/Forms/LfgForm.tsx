@@ -1,6 +1,5 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -11,7 +10,7 @@ import {FezTypePickerField} from '#src/Components/Forms/Fields/FezTypePickerFiel
 import {SuggestedTextField} from '#src/Components/Forms/Fields/SuggestedTextField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {TimePickerField} from '#src/Components/Forms/Fields/TimePickerField';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormView} from '#src/Components/Forms/FormView';
 import {publicLocationSuggestions} from '#src/Libraries/Ship';
 import {
   DateValidation,
@@ -38,80 +37,49 @@ const validationSchema = Yup.object().shape({
 });
 
 export const LfgForm = ({onSubmit, initialValues, buttonText = 'Create'}: LfgFormProps) => {
-  const {commonStyles} = useStyles();
-  const styles = {
-    inputContainer: [],
-    buttonContainer: [commonStyles.marginTopSmall],
-  };
-
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting, isValid, dirty}) => (
-        <View>
+        <FormView>
           <DirtyDetectionField />
-          <TextField
-            viewStyle={styles.inputContainer}
-            name={'title'}
-            testID={'lfgTitle-input'}
-            label={'Title'}
-            autoCapitalize={'words'}
-          />
+          <TextField name={'title'} testID={'lfgTitle-input'} label={'Title'} autoCapitalize={'words'} />
           <SuggestedTextField
-            viewStyle={styles.inputContainer}
             name={'location'}
             testID={'lfgLocation-input'}
             label={'Location'}
             autoCapitalize={'words'}
             suggestions={publicLocationSuggestions}
           />
-          <View style={[commonStyles.paddingBottom]}>
-            <FezTypePickerField name={'fezType'} testID={'lfgType-button'} label={'Type'} value={values.fezType} />
-          </View>
-          <View style={[commonStyles.paddingBottom]}>
-            <DatePickerField name={'startDate'} testID={'lfgStartDate-button'} limitRange={true} />
-          </View>
-          <View style={[commonStyles.paddingBottom]}>
-            <TimePickerField name={'startTime'} testID={'lfgStartTime-button'} />
-          </View>
-          <View style={[commonStyles.paddingBottom]}>
-            <DurationPickerField
-              name={'duration'}
-              testID={'lfgDuration-button'}
-              label={'Duration'}
-              value={values.duration}
-            />
-          </View>
+          <FezTypePickerField name={'fezType'} testID={'lfgType-button'} label={'Type'} value={values.fezType} />
+          <DatePickerField name={'startDate'} testID={'lfgStartDate-button'} limitRange={true} />
+          <TimePickerField name={'startTime'} testID={'lfgStartTime-button'} />
+          <DurationPickerField
+            name={'duration'}
+            testID={'lfgDuration-button'}
+            label={'Duration'}
+            value={values.duration}
+          />
           <TextField
-            viewStyle={styles.inputContainer}
             name={'minCapacity'}
             testID={'lfgMinCapacity-input'}
             label={'Minimum Attendees Needed'}
             keyboardType={'numeric'}
           />
           <TextField
-            viewStyle={styles.inputContainer}
             name={'maxCapacity'}
             testID={'lfgMaxCapacity-input'}
             label={'Maximum Attendees Desired'}
             keyboardType={'numeric'}
           />
-          <TextField
-            viewStyle={styles.inputContainer}
-            name={'info'}
-            testID={'lfgInfo-input'}
-            label={'Event Info'}
-            multiline={true}
-            numberOfLines={3}
-          />
+          <TextField name={'info'} testID={'lfgInfo-input'} label={'Event Info'} multiline={true} numberOfLines={3} />
           <PrimaryActionButton
             disabled={!values.title || isSubmitting || !isValid || !dirty}
             isLoading={isSubmitting}
-            viewStyle={styles.buttonContainer}
             onPress={handleSubmit}
             buttonText={buttonText}
             testID={'lfgSubmit-button'}
           />
-        </View>
+        </FormView>
       )}
     </Formik>
   );

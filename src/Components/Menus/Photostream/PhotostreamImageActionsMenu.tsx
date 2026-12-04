@@ -32,6 +32,7 @@ export const PhotostreamImageActionsMenu = ({visible, closeMenu, anchor, image}:
     commonNavigation.push(CommonStackComponents.reportScreen, {
       contentType: ReportContentType.photostreamImage,
       contentID: image.postID,
+      content: {kind: 'photostream', data: image},
     });
   };
 

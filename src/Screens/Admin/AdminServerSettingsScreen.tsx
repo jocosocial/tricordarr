@@ -10,6 +10,7 @@ import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormView} from '#src/Components/Forms/FormView';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -179,164 +180,161 @@ const AdminServerSettingsScreenInner = () => {
     <AppView>
       <ServerSettingsReadOnlyWarningView />
       <ScrollingContentView refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <PaddedContentView padTop={true}>
-          <Formik
-            initialValues={toFormValues(data)}
-            onSubmit={onSubmit}
-            validationSchema={validationSchema}
-            enableReinitialize={true}>
-            {({handleSubmit, isSubmitting, isValid, values}) => (
-              <>
-                <DirtyDetectionField />
-                <PickerField
-                  name={'minUserAccessLevel'}
-                  testID={'minAccess-picker'}
-                  label={'Minimum Access Level'}
-                  value={values.minUserAccessLevel}
-                  choices={MIN_ACCESS_CHOICES}
-                  getTitle={value => UserAccessLevel.getLabel(value as UserAccessLevel)}
-                  disabled={!canEditSettings}
+        <Formik
+          initialValues={toFormValues(data)}
+          onSubmit={onSubmit}
+          validationSchema={validationSchema}
+          enableReinitialize={true}>
+          {({handleSubmit, isSubmitting, isValid, values}) => (
+            <FormView>
+              <DirtyDetectionField />
+              <PickerField
+                name={'minUserAccessLevel'}
+                testID={'minAccess-picker'}
+                label={'Minimum Access Level'}
+                value={values.minUserAccessLevel}
+                choices={MIN_ACCESS_CHOICES}
+                getTitle={value => UserAccessLevel.getLabel(value as UserAccessLevel)}
+                disabled={!canEditSettings}
+              />
+              <BooleanField
+                name={'enablePreregistration'}
+                testID={'prereg-switch'}
+                label={'Enable Pre-Registration'}
+                disabled={!canEditSettings}
+              />
+              <BooleanField
+                name={'allowAnimatedImages'}
+                testID={'animated-switch'}
+                label={'Allow Animated Images'}
+                disabled={!canEditSettings}
+              />
+              <BooleanField
+                name={'enableSiteNotificationDataCaching'}
+                testID={'siteCache-switch'}
+                label={'Site Notification Data Caching'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'maxAlternateAccounts'}
+                testID={'maxAlts-field'}
+                label={'Max Alternate Accounts'}
+                keyboardType={'number-pad'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'maximumTwarrts'}
+                testID={'maxTwarrts-field'}
+                label={'Maximum Twarrts'}
+                keyboardType={'number-pad'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'maximumForums'}
+                testID={'maxForums-field'}
+                label={'Maximum Forums'}
+                keyboardType={'number-pad'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'maximumForumPosts'}
+                testID={'maxForumPosts-field'}
+                label={'Maximum Forum Posts'}
+                keyboardType={'number-pad'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'maxImageSize'}
+                testID={'maxImageSize-field'}
+                label={'Max Image Size (bytes)'}
+                keyboardType={'number-pad'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'maxForumPostImages'}
+                testID={'maxForumPostImages-field'}
+                label={'Max Images Per Forum Post'}
+                keyboardType={'number-pad'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'photostreamUploadRateLimit'}
+                testID={'photostreamRate-field'}
+                label={'Photostream Upload Rate Limit (seconds)'}
+                keyboardType={'number-pad'}
+                infoText={'0 disables the limit.'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'forumAutoQuarantineThreshold'}
+                testID={'forumQuarantine-field'}
+                label={'Forum Auto-Quarantine Threshold'}
+                keyboardType={'number-pad'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'postAutoQuarantineThreshold'}
+                testID={'postQuarantine-field'}
+                label={'Post Auto-Quarantine Threshold'}
+                keyboardType={'number-pad'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'userAutoQuarantineThreshold'}
+                testID={'userQuarantine-field'}
+                label={'User Auto-Quarantine Threshold'}
+                keyboardType={'number-pad'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'shipWifiSSID'}
+                testID={'ssid-field'}
+                label={'Ship Wi-Fi SSID'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'scheduleUpdateURL'}
+                testID={'scheduleUrl-field'}
+                label={'Schedule Update URL'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'upcomingEventNotificationSeconds'}
+                testID={'eventNotifySeconds-field'}
+                label={'Upcoming Event Notification (seconds)'}
+                keyboardType={'number-pad'}
+                disabled={!canEditSettings}
+              />
+              <PickerField
+                name={'upcomingEventNotificationSetting'}
+                testID={'eventNotify-picker'}
+                label={'Upcoming Event Notifications'}
+                value={values.upcomingEventNotificationSetting}
+                choices={EventNotificationSetting.all}
+                getTitle={value => EventNotificationSetting.getLabel(value as EventNotificationSetting)}
+                disabled={!canEditSettings}
+              />
+              <PickerField
+                name={'upcomingLFGNotificationSetting'}
+                testID={'lfgNotify-picker'}
+                label={'Upcoming LFG Notifications'}
+                value={values.upcomingLFGNotificationSetting}
+                choices={EventNotificationSetting.all}
+                getTitle={value => EventNotificationSetting.getLabel(value as EventNotificationSetting)}
+                disabled={!canEditSettings}
+              />
+              {canEditSettings && (
+                <PrimaryActionButton
+                  testID={'settingsSave-button'}
+                  buttonText={'Save'}
+                  onPress={handleSubmit}
+                  disabled={!isValid || isSubmitting}
+                  isLoading={isSubmitting}
                 />
-                <BooleanField
-                  name={'enablePreregistration'}
-                  testID={'prereg-switch'}
-                  label={'Enable Pre-Registration'}
-                  disabled={!canEditSettings}
-                />
-                <BooleanField
-                  name={'allowAnimatedImages'}
-                  testID={'animated-switch'}
-                  label={'Allow Animated Images'}
-                  disabled={!canEditSettings}
-                />
-                <BooleanField
-                  name={'enableSiteNotificationDataCaching'}
-                  testID={'siteCache-switch'}
-                  label={'Site Notification Data Caching'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'maxAlternateAccounts'}
-                  testID={'maxAlts-field'}
-                  label={'Max Alternate Accounts'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'maximumTwarrts'}
-                  testID={'maxTwarrts-field'}
-                  label={'Maximum Twarrts'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'maximumForums'}
-                  testID={'maxForums-field'}
-                  label={'Maximum Forums'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'maximumForumPosts'}
-                  testID={'maxForumPosts-field'}
-                  label={'Maximum Forum Posts'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'maxImageSize'}
-                  testID={'maxImageSize-field'}
-                  label={'Max Image Size (bytes)'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'maxForumPostImages'}
-                  testID={'maxForumPostImages-field'}
-                  label={'Max Images Per Forum Post'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'photostreamUploadRateLimit'}
-                  testID={'photostreamRate-field'}
-                  label={'Photostream Upload Rate Limit (seconds)'}
-                  keyboardType={'number-pad'}
-                  infoText={'0 disables the limit.'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'forumAutoQuarantineThreshold'}
-                  testID={'forumQuarantine-field'}
-                  label={'Forum Auto-Quarantine Threshold'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'postAutoQuarantineThreshold'}
-                  testID={'postQuarantine-field'}
-                  label={'Post Auto-Quarantine Threshold'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'userAutoQuarantineThreshold'}
-                  testID={'userQuarantine-field'}
-                  label={'User Auto-Quarantine Threshold'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'shipWifiSSID'}
-                  testID={'ssid-field'}
-                  label={'Ship Wi-Fi SSID'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'scheduleUpdateURL'}
-                  testID={'scheduleUrl-field'}
-                  label={'Schedule Update URL'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'upcomingEventNotificationSeconds'}
-                  testID={'eventNotifySeconds-field'}
-                  label={'Upcoming Event Notification (seconds)'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <PickerField
-                  name={'upcomingEventNotificationSetting'}
-                  testID={'eventNotify-picker'}
-                  label={'Upcoming Event Notifications'}
-                  value={values.upcomingEventNotificationSetting}
-                  choices={EventNotificationSetting.all}
-                  getTitle={value => EventNotificationSetting.getLabel(value as EventNotificationSetting)}
-                  disabled={!canEditSettings}
-                  viewStyle={commonStyles.marginBottom}
-                />
-                <PickerField
-                  name={'upcomingLFGNotificationSetting'}
-                  testID={'lfgNotify-picker'}
-                  label={'Upcoming LFG Notifications'}
-                  value={values.upcomingLFGNotificationSetting}
-                  choices={EventNotificationSetting.all}
-                  getTitle={value => EventNotificationSetting.getLabel(value as EventNotificationSetting)}
-                  disabled={!canEditSettings}
-                />
-                {canEditSettings && (
-                  <PrimaryActionButton
-                    testID={'settingsSave-button'}
-                    buttonText={'Save'}
-                    onPress={handleSubmit}
-                    disabled={!isValid || isSubmitting}
-                    isLoading={isSubmitting}
-                  />
-                )}
-              </>
-            )}
-          </Formik>
-        </PaddedContentView>
+              )}
+            </FormView>
+          )}
+        </Formik>
       </ScrollingContentView>
     </AppView>
   );
