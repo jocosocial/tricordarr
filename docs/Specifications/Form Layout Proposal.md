@@ -268,6 +268,9 @@ additions:
 
 Known follow-ups, not done:
 
-- Paper's `HelperText` has its own horizontal padding, so helper text sits about 12 right of its label.
-- `DataFieldListItem` inside a `FormView` (Socket settings) gets the form inset on top of its own padding.
-- Forms in modals and sheets are still unaudited; the dev warning should surface any that pad.
+- Done: Paper's `HelperText` pads 12 horizontally. `SwitchRow` and `SliderRow` zero it so helper text is flush with the
+  label. Fields under Paper's outlined inputs (`TextField`, `PickerField`, `PersonField`, date and time pickers) keep
+  the default so helper text lines up with the input text.
+- Done: `DataFieldListItem` in Socket settings now goes through `FormSection`'s `leading` slot, full width between the
+  subheader and the form body, so it no longer gets the form inset.
+- Done: modals and sheets audited. No form fields live in a Dialog, Modal, Portal or bottom sheet, so there is nothing to fix.

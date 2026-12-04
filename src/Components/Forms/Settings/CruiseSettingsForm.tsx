@@ -1,6 +1,5 @@
 import {Formik, FormikHelpers} from 'formik';
 import React from 'react';
-import {View} from 'react-native';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -9,7 +8,6 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {ShipCodePickerField} from '#src/Components/Forms/Fields/ShipCodePickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {DateValidation, IntegerValidation} from '#src/Libraries/ValidationSchema';
 import {CruiseSettingsFormValues} from '#src/Types/FormValues';
 
@@ -25,7 +23,6 @@ const validationSchema = Yup.object().shape({
 });
 
 export const CruiseSettingsForm = (props: CruiseSettingsFormProps) => {
-  const {commonStyles} = useStyles();
   return (
     <Formik
       initialValues={props.initialValues}
@@ -35,14 +32,12 @@ export const CruiseSettingsForm = (props: CruiseSettingsFormProps) => {
       {({handleSubmit, isSubmitting, isValid, dirty, values}) => (
         <FormView>
           <DirtyDetectionField />
-          <View style={commonStyles.paddingVertical}>
-            <ShipCodePickerField
-              name={'shipCode'}
-              testID={'cruiseShipCode-button'}
-              label={'Ship'}
-              value={values.shipCode}
-            />
-          </View>
+          <ShipCodePickerField
+            name={'shipCode'}
+            testID={'cruiseShipCode-button'}
+            label={'Ship'}
+            value={values.shipCode}
+          />
           <DatePickerField name={'startDate'} testID={'cruiseStartDate-button'} />
           <TextField
             name={'cruiseLength'}

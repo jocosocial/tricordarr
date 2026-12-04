@@ -44,8 +44,10 @@ export const SwitchRow = ({
       ...commonStyles.marginRight,
       color: textColor,
     },
+    // Paper's HelperText pads 12 horizontally; zero it so the text lines up flush with the label.
     helperText: {
       color: textColor,
+      paddingHorizontal: 0,
     },
   });
 

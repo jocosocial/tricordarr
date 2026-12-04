@@ -49,8 +49,9 @@ export const SocketSettingsScreen = () => {
       <ScrollingContentView
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         isStack={true}>
-        <FormSection title={'Notification Socket'}>
-          <DataFieldListItem title={'Socket State'} description={notificationSocketState} />
+        <FormSection
+          title={'Notification Socket'}
+          leading={<DataFieldListItem title={'Socket State'} description={notificationSocketState} />}>
           <SwitchRow
             testID={'enableNotificationSocket-switch'}
             label={'Enable'}

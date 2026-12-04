@@ -1,7 +1,7 @@
 import Slider from '@react-native-community/slider';
 import pluralize from 'pluralize';
-import React from 'react';
-import {View} from 'react-native';
+import React, {useMemo} from 'react';
+import {StyleSheet, View} from 'react-native';
 import {HelperText, Text} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
@@ -28,6 +28,11 @@ export interface SliderRowProps {
 export const SliderRow = (props: SliderRowProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
+  // Paper's HelperText pads 12 horizontally; zero it so the text lines up flush with the label.
+  const styles = useMemo(
+    () => StyleSheet.create({helperText: {...commonStyles.onBackground, paddingHorizontal: 0}}),
+    [commonStyles],
+  );
 
   return (
     <View>
@@ -46,7 +51,7 @@ export const SliderRow = (props: SliderRowProps) => {
         onSlidingComplete={props.onSlidingComplete}
       />
       {props.helperText && (
-        <HelperText style={commonStyles.onBackground} type={'info'}>
+        <HelperText style={styles.helperText} type={'info'}>
           {props.helperText}
         </HelperText>
       )}

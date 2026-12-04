@@ -36,7 +36,13 @@ export const FormGalleryScreen = () => {
             <>
               <FormView>
                 <TextField name={'text'} testID={'galleryText-input'} label={'Text'} />
-                <TextField name={'notes'} testID={'galleryNotes-input'} label={'Multiline'} multiline={true} />
+                <TextField
+                  name={'notes'}
+                  testID={'galleryNotes-input'}
+                  label={'Multiline'}
+                  multiline={true}
+                  numberOfLines={2}
+                />
                 <SecureTextField name={'password'} testID={'galleryPassword-input'} label={'Password'} />
                 <PickerField
                   name={'choice'}
