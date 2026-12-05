@@ -1,4 +1,9 @@
-import {type AccountNotificationsPatch, applyAccountNotificationsPatch} from '#src/Libraries/AppConfig';
+import {
+  type AccountNotificationsPatch,
+  type AccountTodayPatch,
+  applyAccountNotificationsPatch,
+  applyAccountTodayPatch,
+} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
 import type {TokenStringData} from '#src/Structs/ControllerStructs';
 import type {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
@@ -118,6 +123,7 @@ export type SessionAction =
       now: string;
     }
   | {type: 'notifications-updated'; accountID: string; patch: AccountNotificationsPatch}
+  | {type: 'today-updated'; accountID: string; patch: AccountTodayPatch}
   | {
       type: 'account-settings-updated';
       accountID: string;
@@ -307,6 +313,7 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         ...incoming,
         accountID,
         notifications: existing?.notifications ?? inherited ?? incoming.notifications,
+        today: existing?.today ?? incoming.today,
         enableEasterEgg: existing?.enableEasterEgg ?? incoming.enableEasterEgg,
         dismissMinAccessWarning: existing?.dismissMinAccessWarning ?? incoming.dismissMinAccessWarning,
         createdAt: existing?.createdAt ?? incoming.createdAt,
@@ -454,6 +461,19 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       return {
         ...state,
         accounts: state.accounts.map(a => (a.accountID === action.accountID ? {...a, ...action.patch} : a)),
+      };
+    }
+
+    case 'today-updated': {
+      const account = state.accounts.find(a => a.accountID === action.accountID);
+      if (!account) {
+        logger.warn('Attempted to update Today settings for unknown account:', action.accountID);
+        return state;
+      }
+      const today = applyAccountTodayPatch(account.today, action.patch);
+      return {
+        ...state,
+        accounts: state.accounts.map(a => (a.accountID === action.accountID ? {...a, today} : a)),
       };
     }
 

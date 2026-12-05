@@ -25,10 +25,17 @@ export const TodayHelpScreen = () => {
           Important announcements from THO and the TwitarrTeam appear prominently on the Today screen. These may include
           schedule changes, important reminders, or other critical information.
         </HelpTopicView>
+        <HelpTopicView title={'Hiding Cards'} icon={AppIcons.dismissCard}>
+          Most cards on the Today screen have an X in the upper right. Tap it to hide the card. The daily theme can be
+          hidden for just today. Announcements are hidden one at a time and do not come back. The date and picture at
+          the top have no X; hide them from Settings, under Today Settings, where you can also turn any hidden card back
+          on.
+        </HelpTopicView>
         <DailyThemeHelpTopicView />
-        <HelpTopicView title={'Next Appointment'}>
-          Your next scheduled event, private event, or joined LFG will appear on the Today screen, making it easy to see
-          what's coming up next in your day.
+        <HelpTopicView title={'Planner'}>
+          The Planner card shows a three hour window of your own day: your events, private events, and joined LFGs. The
+          red line marks the current time, and the window slides forward as the day goes on. Tap the card to open the
+          full Day Planner. It appears once you are logged in and registration is open.
         </HelpTopicView>
         <HelpTopicView title={'App Updates'}>
           If there's a new version of the app available, you'll see a notification at the bottom of the Today screen

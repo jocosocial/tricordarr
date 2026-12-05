@@ -107,6 +107,11 @@ export const SettingsScreen = ({navigation}: Props) => {
               description={'Setings for sharing content with other users and apps.'}
               navComponent={CommonStackComponents.shareSettingsScreen}
             />
+            <NavigationListItem
+              title={'Today Settings'}
+              description={'Choose which cards appear on the Today screen.'}
+              navComponent={CommonStackComponents.todaySettingsScreen}
+            />
           </ListSection>
           <Divider bold={true} />
           <ListSection>
