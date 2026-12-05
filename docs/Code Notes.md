@@ -78,29 +78,6 @@ Reference implementations: `FezChatScreen.tsx`, `ForumThreadScreenBase.tsx` (lis
 
 The bottom tab bar stays in the layout while the keyboard is open (`keyboardHidesNavigationBar={false}` in `AppBottomTabBar`). Paper's Android default hides the bar only after `keyboardDidShow` and restores it only after `keyboardDidHide`, so every composer screen resized a second time after each keyboard transition: a visible flicker on open, and on close the chat list drew at full height with the bar sliding over the composer. The keyboard covers the bar anyway, and the KAV padding is measured from its own frame, so the offset heuristic above is unaffected.
 
-## Today card layout
-
-Every Today screen card is built on `TodayCard` (`src/Components/Cards/TodayCard.tsx`). It uses only Paper's `Card` shell
-(surface, rounded corners, press handling); the title row and content are plain Views with explicit padding. Do not
-build a Today card from `Card.Title` / `Card.Content`: Paper's title gives its left slot a fixed 40px width, its title
-text a 30px minimum height, and centers the right slot, and each of those caused a visible spacing bug when layered over.
-
-- The title row is at least 48px tall (the dismiss button's height), so a card with no dismiss button lines up with one
-  that has it. The dismiss button is anchored to the top of the row, so a subtitle does not move it.
-- Side inset is a fixed 16 (`CARD_INSET`) to match Paper's own cards. Do not derive it from `styleDefaults.marginSize`,
-  which is larger.
-- `tone` picks the background (`surface`, `positive`, `neutral`, `negative`). Colored tones need their body text to use
-  `commonStyles.onTwitarrButton`.
-- Spacing between and around cards belongs to `TodayCardsView`: a column with `gapSmall` between cards and
-  `paddingSmall` on all four sides, like `FormView`. Cards add no outer margin or padding. A hidden card returns `null`,
-  which takes no gap, so whichever card is first gets the top inset without a `padTop`. A component that renders
-  several cards (announcements) returns them in a fragment so each is its own item in the column.
-- Each card's file exports an outer component that only gates (pre-registration, role, `useTodayCard` visibility,
-  loaded data) and an inner component that renders the `TodayCard`. Keeping queries in the inner component means a
-  hidden card runs none of them (see `TodayPlannerCard`).
-- Settings > Developers > Today Card Gallery renders every tone with and without an icon, subtitle and dismiss button.
-  Check it after any change to `TodayCard`, and screenshot it rather than trusting typecheck and lint.
-
 ## Form field layout
 
 `FormView` (`src/Components/Forms/FormView.tsx`) is the single owner of form spacing: a column with one flex `gap`

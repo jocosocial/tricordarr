@@ -28,7 +28,8 @@ const TodayWelcomeAboardCardInner = () => {
   return (
     <TodayCard
       title={'Welcome Aboard!'}
-      tone={'positive'}
+      style={commonStyles.twitarrPositive}
+      color={commonStyles.onTwitarrButton.color}
       onDismiss={handleDismiss}
       dismissTestID={'todayWelcomeAboardCardDismiss'}>
       <Text style={commonStyles.onTwitarrButton}>

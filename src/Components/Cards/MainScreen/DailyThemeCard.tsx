@@ -32,7 +32,8 @@ export const DailyThemeCard = (props: DailyThemeCardProps) => {
     <TodayCard
       title={props.cardTitle || "Today's Theme:"}
       subtitle={props.dailyTheme.title}
-      tone={'neutral'}
+      style={commonStyles.twitarrNeutral}
+      color={commonStyles.onTwitarrButton.color}
       onPress={onPress}
       onDismiss={props.onDismiss}
       dismissTestID={'todayDailyThemeCardDismiss'}

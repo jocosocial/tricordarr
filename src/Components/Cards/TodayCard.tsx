@@ -1,5 +1,5 @@
 import React, {type ReactNode, useMemo} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet, View, type ViewStyle} from 'react-native';
 import {Card, IconButton, Text} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
@@ -17,15 +17,18 @@ const TITLE_ROW_MIN_HEIGHT = AppConstants.minTouchTarget + 2 * DISMISS_MARGIN;
 /** Side inset of the title row and content, matching Paper's own card padding so Today cards line up with the rest. */
 const CARD_INSET = 16;
 
-export type TodayCardTone = 'surface' | 'positive' | 'neutral' | 'negative';
-
 interface TodayCardProps {
   title: string;
   subtitle?: string;
   /** Icon shown just before the title. */
   icon?: string;
-  /** Background color family. Colored tones need their text to use `commonStyles.onTwitarrButton`. */
-  tone?: TodayCardTone;
+  /** Merged over the card's default style, e.g. `commonStyles.twitarrNeutral` for a colored background. */
+  style?: ViewStyle;
+  /**
+   * Color of the title, subtitle, icon and dismiss button, for a background the default text color doesn't read on
+   * (e.g. `commonStyles.onTwitarrButton.color`). Body text is the caller's and is styled by the caller.
+   */
+  color?: string;
   onPress?: () => void;
   /** Shows the dismiss X in the standard spot when provided. */
   onDismiss?: () => void;
@@ -51,7 +54,8 @@ export const TodayCard = ({
   title,
   subtitle,
   icon,
-  tone = 'surface',
+  style,
+  color,
   onPress,
   onDismiss,
   dismissTestID,
@@ -62,23 +66,15 @@ export const TodayCard = ({
   const {theme} = useAppTheme();
   const {commonStyles, styleDefaults} = useStyles();
 
-  const isColored = tone !== 'surface';
-  const toneCardStyle = {
-    surface: undefined,
-    positive: commonStyles.twitarrPositive,
-    neutral: commonStyles.twitarrNeutral,
-    negative: commonStyles.twitarrNegative,
-  }[tone];
-  const onToneColor = isColored ? commonStyles.onTwitarrButton.color : undefined;
   const halfMargin = styleDefaults.marginSize / 2;
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
         card: {
-          ...toneCardStyle,
-          ...(isColored ? {} : {backgroundColor: theme.colors.elevation.level1}),
+          backgroundColor: theme.colors.elevation.level1,
           overflow: 'hidden',
+          ...style,
         },
         // The dismiss button's own margin supplies the right inset, so only the left is padded here.
         header: {
@@ -109,17 +105,17 @@ export const TodayCard = ({
         title: {
           flexShrink: 1,
           ...commonStyles.bold,
-          ...(isColored ? commonStyles.onTwitarrButton : {}),
+          ...(color ? {color} : {}),
         },
         subtitle: {
-          ...(isColored ? commonStyles.onTwitarrButton : {}),
+          ...(color ? {color} : {}),
         },
         content: {
           paddingHorizontal: contentInset ? CARD_INSET : 0,
           paddingBottom: halfMargin,
         },
       }),
-    [toneCardStyle, isColored, theme, commonStyles, halfMargin, contentInset, subtitle],
+    [style, color, theme, commonStyles, halfMargin, contentInset, subtitle],
   );
 
   return (
@@ -127,7 +123,7 @@ export const TodayCard = ({
       <View style={styles.header}>
         <View style={styles.titleBlock}>
           <View style={styles.titleLine}>
-            {icon && <AppIcon icon={icon} color={onToneColor} style={styles.icon} />}
+            {icon && <AppIcon icon={icon} color={color} style={styles.icon} />}
             <Text variant={'titleMedium'} style={styles.title}>
               {title}
             </Text>
@@ -141,7 +137,7 @@ export const TodayCard = ({
         {onDismiss && (
           <IconButton
             icon={AppIcons.dismissCard}
-            iconColor={onToneColor}
+            iconColor={color}
             onPress={onDismiss}
             style={styles.dismissButton}
             testID={dismissTestID}

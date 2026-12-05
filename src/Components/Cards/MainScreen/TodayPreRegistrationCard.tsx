@@ -30,7 +30,8 @@ const TodayPreRegistrationCardInner = ({onDismiss}: TodayPreRegistrationCardInne
   return (
     <TodayCard
       title={'Pre-Registration Setup'}
-      tone={'neutral'}
+      style={commonStyles.twitarrNeutral}
+      color={commonStyles.onTwitarrButton.color}
       onDismiss={onDismiss}
       dismissTestID={'todayPreRegistrationCardDismiss'}>
       <Text style={commonStyles.onTwitarrButton}>

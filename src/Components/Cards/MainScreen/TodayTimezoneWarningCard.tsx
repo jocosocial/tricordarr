@@ -22,7 +22,8 @@ const TodayTimezoneWarningCardInner = () => {
   return (
     <TodayCard
       title={'Time Zone Warning'}
-      tone={'negative'}
+      style={commonStyles.twitarrNegative}
+      color={commonStyles.onTwitarrButton.color}
       onPress={onPress}
       onDismiss={handleDismiss}
       dismissTestID={'timezoneWarningCardDismiss'}>
