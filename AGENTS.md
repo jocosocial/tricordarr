@@ -67,6 +67,11 @@
 
 - Build Today screen cards on `TodayCard` (`src/Components/Cards/TodayCard.tsx`). It owns the compact title row, the dismiss
   button position, and content padding. Do not assemble `Card.Title` / `Card.Content` by hand for a Today card
+- `TodayCardsView` (`src/Components/Views/Today/TodayCardsView.tsx`) is the only owner of spacing between and around
+  Today cards. Every card is its direct child. NEVER wrap a Today card in a `PaddedContentView` or a spacing `View`
+- A Today card is one file in `src/Components/Cards/MainScreen`: an exported outer component that decides whether the
+  card shows and returns `null` when it doesn't, and an inner component that renders it. Hooks the card only needs
+  when shown (queries) go in the inner one
 
 ## Help Screens
 

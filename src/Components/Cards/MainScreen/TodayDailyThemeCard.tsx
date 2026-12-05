@@ -1,31 +1,33 @@
 import React from 'react';
 
 import {DailyThemeCard} from '#src/Components/Cards/MainScreen/DailyThemeCard';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useTodayCard} from '#src/Hooks/Account/useTodayCard';
 import {useDailyTheme} from '#src/Hooks/UI/useDailyTheme';
 
-const TodayThemeViewInner = () => {
+/**
+ * Today's theme, if it has one and the card is shown. Only rendered outside pre-registration, where themes load.
+ */
+const TodayDailyThemeCardInner = () => {
   const dailyTheme = useDailyTheme();
   const {visible, canDismiss, dismiss} = useTodayCard('dailyTheme');
 
   if (!dailyTheme || !visible) {
-    return <></>;
+    return null;
   }
-  return (
-    <PaddedContentView>
-      <DailyThemeCard dailyTheme={dailyTheme} onDismiss={canDismiss ? dismiss : undefined} />
-    </PaddedContentView>
-  );
+
+  return <DailyThemeCard dailyTheme={dailyTheme} onDismiss={canDismiss ? dismiss : undefined} />;
 };
 
-export const TodayThemeView = () => {
+/**
+ * The Today screen's daily theme card. Renders nothing, and loads no theme, in pre-registration.
+ */
+export const TodayDailyThemeCard = () => {
   const {preRegistrationMode} = usePreRegistration();
 
   if (preRegistrationMode) {
-    return <></>;
+    return null;
   }
 
-  return <TodayThemeViewInner />;
+  return <TodayDailyThemeCardInner />;
 };

@@ -91,6 +91,13 @@ text a 30px minimum height, and centers the right slot, and each of those caused
   which is larger.
 - `tone` picks the background (`surface`, `positive`, `neutral`, `negative`). Colored tones need their body text to use
   `commonStyles.onTwitarrButton`.
+- Spacing between and around cards belongs to `TodayCardsView`: a column with `gapSmall` between cards and
+  `paddingSmall` on all four sides, like `FormView`. Cards add no outer margin or padding. A hidden card returns `null`,
+  which takes no gap, so whichever card is first gets the top inset without a `padTop`. A component that renders
+  several cards (announcements) returns them in a fragment so each is its own item in the column.
+- Each card's file exports an outer component that only gates (pre-registration, role, `useTodayCard` visibility,
+  loaded data) and an inner component that renders the `TodayCard`. Keeping queries in the inner component means a
+  hidden card runs none of them (see `TodayPlannerCard`).
 - Settings > Developers > Today Card Gallery renders every tone with and without an icon, subtitle and dismiss button.
   Check it after any change to `TodayCard`, and screenshot it rather than trusting typecheck and lint.
 

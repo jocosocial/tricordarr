@@ -4,7 +4,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import {ActivityIndicator, Text} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
@@ -31,7 +30,7 @@ import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
 import type {DayPlannerItem} from '#src/Types/DayPlanner';
 
-interface TodayPlannerViewProps {
+interface TodayPlannerCardProps {
   /**
    * Filled with a function that refetches the planner's queries, so the Today screen's pull-to-refresh can include
    * them. It is a ref because the queries depend on the cruise day computed in here.
@@ -39,7 +38,7 @@ interface TodayPlannerViewProps {
   refetchRef: MutableRefObject<(() => Promise<unknown>) | null>;
 }
 
-interface TodayPlannerViewInnerProps extends TodayPlannerViewProps {
+interface TodayPlannerCardInnerProps extends TodayPlannerCardProps {
   /** Called by the card's X. Undefined (no X) when the session has no account to remember the choice. */
   onDismiss?: () => void;
 }
@@ -48,7 +47,7 @@ interface TodayPlannerViewInnerProps extends TodayPlannerViewProps {
  * A small, non-scrolling Day Planner of the user's own day: a fixed 3-hour window that slides with the clock, with
  * "now" a third of the way down, in a Today card. Tapping an empty window opens the full Day Planner.
  */
-const TodayPlannerViewInner = ({refetchRef, onDismiss}: TodayPlannerViewInnerProps) => {
+const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerProps) => {
   const {theme} = useAppTheme();
   const {commonStyles, styleDefaults, rgbToTransparent} = useStyles();
   const commonNavigation = useCommonStack();
@@ -313,50 +312,48 @@ const TodayPlannerViewInner = ({refetchRef, onDismiss}: TodayPlannerViewInnerPro
   const surfaceColor = theme.colors.elevation.level1;
 
   return (
-    <PaddedContentView>
-      <TodayCard
-        title={'Planner'}
-        onPress={openDayPlanner}
-        onDismiss={onDismiss}
-        dismissTestID={'todayDayPlannerCardDismiss'}
-        contentInset={false}>
-        {isLoading ? (
-          <View style={styles.loading}>
-            <ActivityIndicator size={'large'} />
-          </View>
-        ) : (
-          <View style={styles.viewport}>
-            {/* Not user-scrollable so it does not fight the Today screen's own scrolling. Positioned from the clock. */}
-            <DayPlannerTimelineView
-              ref={scrollViewRef}
-              items={items}
-              dayStart={timelineStart}
-              dayEnd={timelineEnd}
-              timeZoneID={timeZoneID}
-              scrollEnabled={false}
-              showTimelineWhenEmpty={true}
-              backgroundColor={theme.colors.elevation.level1}
-            />
-            <LinearGradient
-              colors={[surfaceColor, rgbToTransparent(surfaceColor)]}
-              pointerEvents={'none'}
-              style={styles.fadeTop}
-            />
-            <LinearGradient
-              colors={[rgbToTransparent(surfaceColor), surfaceColor]}
-              pointerEvents={'none'}
-              style={styles.fadeBottom}
-            />
-            <View style={styles.nowLine} pointerEvents={'none'} />
-            {isWindowEmpty && (
-              <Pressable style={styles.emptyOverlay} onPress={openDayPlanner}>
-                <Text style={styles.emptyText}>Nothing planned in the next 3 hours</Text>
-              </Pressable>
-            )}
-          </View>
-        )}
-      </TodayCard>
-    </PaddedContentView>
+    <TodayCard
+      title={'Planner'}
+      onPress={openDayPlanner}
+      onDismiss={onDismiss}
+      dismissTestID={'todayDayPlannerCardDismiss'}
+      contentInset={false}>
+      {isLoading ? (
+        <View style={styles.loading}>
+          <ActivityIndicator size={'large'} />
+        </View>
+      ) : (
+        <View style={styles.viewport}>
+          {/* Not user-scrollable so it does not fight the Today screen's own scrolling. Positioned from the clock. */}
+          <DayPlannerTimelineView
+            ref={scrollViewRef}
+            items={items}
+            dayStart={timelineStart}
+            dayEnd={timelineEnd}
+            timeZoneID={timeZoneID}
+            scrollEnabled={false}
+            showTimelineWhenEmpty={true}
+            backgroundColor={theme.colors.elevation.level1}
+          />
+          <LinearGradient
+            colors={[surfaceColor, rgbToTransparent(surfaceColor)]}
+            pointerEvents={'none'}
+            style={styles.fadeTop}
+          />
+          <LinearGradient
+            colors={[rgbToTransparent(surfaceColor), surfaceColor]}
+            pointerEvents={'none'}
+            style={styles.fadeBottom}
+          />
+          <View style={styles.nowLine} pointerEvents={'none'} />
+          {isWindowEmpty && (
+            <Pressable style={styles.emptyOverlay} onPress={openDayPlanner}>
+              <Text style={styles.emptyText}>Nothing planned in the next 3 hours</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
+    </TodayCard>
   );
 };
 
@@ -364,7 +361,7 @@ const TodayPlannerViewInner = ({refetchRef, onDismiss}: TodayPlannerViewInnerPro
  * The Today screen's planner card. Renders nothing, and runs no queries, unless the user is logged in and not in
  * pre-registration. Off season it shows the same time of day on the matching day of the cruise week.
  */
-export const TodayPlannerView = ({refetchRef}: TodayPlannerViewProps) => {
+export const TodayPlannerCard = ({refetchRef}: TodayPlannerCardProps) => {
   const {isLoggedIn} = useSession();
   const {preRegistrationMode} = usePreRegistration();
   const {getIsDisabled} = useFeature();
@@ -374,5 +371,5 @@ export const TodayPlannerView = ({refetchRef}: TodayPlannerViewProps) => {
     return null;
   }
 
-  return <TodayPlannerViewInner refetchRef={refetchRef} onDismiss={canDismiss ? dismiss : undefined} />;
+  return <TodayPlannerCardInner refetchRef={refetchRef} onDismiss={canDismiss ? dismiss : undefined} />;
 };

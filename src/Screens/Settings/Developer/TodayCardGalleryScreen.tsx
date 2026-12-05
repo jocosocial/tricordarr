@@ -3,8 +3,8 @@ import {Text} from 'react-native-paper';
 
 import {TodayCard, type TodayCardTone} from '#src/Components/Cards/TodayCard';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {TodayCardsView} from '#src/Components/Views/Today/TodayCardsView';
 import {BaseWarningView} from '#src/Components/Views/Warnings/BaseWarningView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -23,49 +23,37 @@ export const TodayCardGalleryScreen = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        {tones.map(tone => {
-          const text = tone === 'surface' ? undefined : bodyStyle;
-          return (
-            <React.Fragment key={tone}>
-              <PaddedContentView padTop={true}>
+        <TodayCardsView>
+          {tones.map(tone => {
+            const text = tone === 'surface' ? undefined : bodyStyle;
+            return (
+              <React.Fragment key={tone}>
                 <TodayCard title={`${tone}: title only`} tone={tone}>
                   <Text style={text}>Body text. Its left edge lines up with the title.</Text>
                 </TodayCard>
-              </PaddedContentView>
-              <PaddedContentView>
                 <TodayCard title={`${tone}: dismiss`} tone={tone} onDismiss={() => {}}>
                   <Text style={text}>With a dismiss button.</Text>
                 </TodayCard>
-              </PaddedContentView>
-              <PaddedContentView>
                 <TodayCard title={`${tone}: icon`} icon={AppIcons.moderator} tone={tone} onDismiss={() => {}}>
                   <Text style={text}>Icon and title are centered on one line.</Text>
                 </TodayCard>
-              </PaddedContentView>
-              <PaddedContentView>
                 <TodayCard title={`${tone}: subtitle`} subtitle={'A subtitle'} tone={tone} onDismiss={() => {}}>
                   <Text style={text}>The dismiss button stays level with the other cards.</Text>
                 </TodayCard>
-              </PaddedContentView>
-              <PaddedContentView>
                 <TodayCard title={`${tone}: no body`} tone={tone} onDismiss={() => {}} />
-              </PaddedContentView>
-            </React.Fragment>
-          );
-        })}
-        <PaddedContentView>
+              </React.Fragment>
+            );
+          })}
           <TodayCard title={'Full-bleed content'} contentInset={false} onDismiss={() => {}}>
             <Text>No side padding around the children.</Text>
           </TodayCard>
-        </PaddedContentView>
-        <PaddedContentView>
           <BaseWarningView
             variant={'neutral'}
             title={'Warning banner'}
             message={'Short banner with a dismiss button.'}
             onDismiss={() => {}}
           />
-        </PaddedContentView>
+        </TodayCardsView>
       </ScrollingContentView>
     </AppView>
   );
