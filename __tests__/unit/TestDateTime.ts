@@ -2,64 +2,87 @@ import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
 import {calcCruiseDayTime, getDurationString, getTimeZoneLabel} from '#src/Libraries/DateTime';
 
 describe('calcCruiseDayTime', () => {
+  // Cruise starts Sunday 2025-03-02 00:00 EST. 2025 US DST begins Sunday Mar 9, the end date.
+  const portTimeZoneID = 'America/New_York';
   const cruiseStartDate = new Date('2025-03-02T05:00:00.000Z');
-  const cruiseEndDate = new Date('2025-03-09T04:00:00.000Z');
+  const cruiseEndDate = new Date('2025-03-09T05:00:00.000Z');
+  const flipOn = {lateDayFlip: true, portTimeZoneID};
+  const flipOff = {lateDayFlip: false, portTimeZoneID};
+  const ny = () => 'America/New_York';
+  // The ship moves to Puerto Rico (AST, UTC-4) at the start of Mar 5 EST.
+  const shipChange = new Date('2025-03-05T05:00:00.000Z');
+  const switching = (date: Date) => (date >= shipChange ? 'America/Puerto_Rico' : 'America/New_York');
+  const calc = (iso: string, tzFn: ((d: Date) => string) | undefined = ny, options = flipOn) =>
+    calcCruiseDayTime(new Date(iso), cruiseStartDate, cruiseEndDate, tzFn, options);
 
-  // This rolls back to the disembarkation cruiseDay.
-  // 08:00 UTC 03:00AM EST == 0
-  // 09:00 UTC 04:00AM EST == 60
-  // 10:00 UTC 05:00AM EST == 120
-  // 11:00 UTC 06:00AM EST == 180
-  // 12:00 UTC 07:00AM EST == 240
-  // 13:00 UTC 08:00AM EST == 300
-  // 14:00 UTC 09:00AM EST == 360
-  // 15:00 UTC 10:00AM EST == 420
-  // 16:00 UTC 11:00AM EST == 480
-  // 17:00 UTC 12:00AM EST == 540
-  // 18:00 UTC 01:00PM EST == 600
-  // 19:00 UTC 02:00PM EST == 660
-  // 20:00 UTC 03:00PM EST == 720
-  // 21:00 UTC 04:00PM EST == 780
-  // 22:00 UTC 05:00PM EST == 840
-  // 23:00 UTC 06:00PM EST == 900
-  // 00:00 UTC 07:00PM EST == 960
-  // 01:00 UTC 08:00PM EST == 1020
-  // 02:00 UTC 09:00PM EST == 1080
-  // 03:00 UTC 10:00PM EST == 1140
-  // 04:00 UTC 11:00PM EST == 1200
-  // 05:00 UTC 12:00AM EST == 1260
-  // 06:00 UTC 01:00AM EST == 1320
-  // 07:00 UTC 02:00AM EST == 1380
-
-  it('1AM UTC-5 event on day one (embarkation)', () => {
-    const result = calcCruiseDayTime(new Date('2025-03-02T06:00:00.000Z'), cruiseStartDate, cruiseEndDate);
-    expect(result).toEqual({
-      dayMinutes: 1320, // 22 hours * 60 minutes
-      cruiseDay: 1,
-    });
+  it('embarkation 00:00-03:00 is still the previous day (day 7)', () => {
+    expect(calc('2025-03-02T05:00:00.000Z')).toEqual({cruiseDay: 7, dayMinutes: 1260});
+    expect(calc('2025-03-02T06:00:00.000Z')).toEqual({cruiseDay: 7, dayMinutes: 1320});
+    expect(calc('2025-03-02T07:59:00.000Z')).toEqual({cruiseDay: 7, dayMinutes: 1439});
   });
 
-  // 07:00 UTC-4 (3AM EDT) == rollover point
-  it('7AM UTC-4 event on day three (sailing)', () => {
-    const result = calcCruiseDayTime(new Date('2025-03-04T11:00:00.000Z'), cruiseStartDate, cruiseEndDate);
-    expect(result).toEqual({
-      dayMinutes: 240, // 4 hours * 60 minutes
-      cruiseDay: 3,
-    });
+  it('rolls to day 1 at 3AM on embarkation day', () => {
+    expect(calc('2025-03-02T08:00:00.000Z')).toEqual({cruiseDay: 1, dayMinutes: 0});
+    expect(calc('2025-03-02T17:00:00.000Z')).toEqual({cruiseDay: 1, dayMinutes: 540});
   });
 
-  it('2AM UTC-5 event on day three (sailing)', () => {
-    // const testDate = new Date('2024-03-11T07:00:00.000Z');
-    const testDate = new Date('2025-03-04T07:00:00.000Z');
-    let adjustedDate = new Date(testDate.getTime() - 3 * 60 * 60 * 1000);
-    const result = calcCruiseDayTime(testDate, cruiseStartDate, cruiseEndDate);
-    expect(result).toEqual({
-      dayMinutes: 1380, // 23 hours * 60 minutes
-      cruiseDay: 2,
-      testDate: testDate,
-      adjustedDate: adjustedDate,
-      mins: adjustedDate.getHours(),
-    });
+  it('rolls over at 3AM between sailing days', () => {
+    expect(calc('2025-03-04T07:59:00.000Z')).toEqual({cruiseDay: 2, dayMinutes: 1439});
+    expect(calc('2025-03-04T08:00:00.000Z')).toEqual({cruiseDay: 3, dayMinutes: 0});
+    expect(calc('2025-03-04T11:00:00.000Z')).toEqual({cruiseDay: 3, dayMinutes: 180});
+  });
+
+  it('falls back to the port zone, not the device zone, when no tz function is given', () => {
+    expect(calc('2025-03-04T08:00:00.000Z', undefined)).toEqual({cruiseDay: 3, dayMinutes: 0});
+    expect(calc('2025-03-04T07:59:00.000Z', undefined)).toEqual({cruiseDay: 2, dayMinutes: 1439});
+  });
+
+  it('follows a mid-cruise zone change to Puerto Rico', () => {
+    // 3AM AST on Mar 5 is 07:00Z.
+    expect(calc('2025-03-05T06:59:00.000Z', switching)).toEqual({cruiseDay: 3, dayMinutes: 1439});
+    expect(calc('2025-03-05T07:00:00.000Z', switching)).toEqual({cruiseDay: 4, dayMinutes: 0});
+    // 12:00 AST on day 4.
+    expect(calc('2025-03-05T16:00:00.000Z', switching)).toEqual({cruiseDay: 4, dayMinutes: 540});
+  });
+
+  it('shifts by wall clock across the Mar 9 DST start', () => {
+    // 01:59 EST on Mar 9 is 22:59 on the shifted Mar 8, the last cruise day.
+    expect(calc('2025-03-09T06:59:00.000Z')).toEqual({cruiseDay: 7, dayMinutes: 1379});
+    // 07:00Z is 03:00 EDT (02:00 EST does not exist). A fixed 3-hour subtraction would land at
+    // 23:00 EST on Mar 8 (day 7); the wall-clock shift lands at 00:00 on Mar 9 (outside the cruise, Sunday = day 1).
+    expect(calc('2025-03-09T07:00:00.000Z')).toEqual({cruiseDay: 1, dayMinutes: 0});
+    // 10:00 EDT, in a 23-hour local day.
+    expect(calc('2025-03-09T14:00:00.000Z')).toEqual({cruiseDay: 1, dayMinutes: 420});
+  });
+
+  it('maps instants after the end onto the cruise week by weekday', () => {
+    // Mon Mar 10 12:00 EDT is the day after the Sunday start, so day 2.
+    expect(calc('2025-03-10T16:00:00.000Z')).toEqual({cruiseDay: 2, dayMinutes: 540});
+    expect(calc('2025-03-15T16:00:00.000Z')).toEqual({cruiseDay: 7, dayMinutes: 540});
+  });
+
+  it.each([
+    ['2024-11-03T17:00:00.000Z', 1], // Sunday
+    ['2024-11-04T17:00:00.000Z', 2], // Monday
+    ['2024-11-09T17:00:00.000Z', 7], // Saturday
+    ['2025-07-04T16:00:00.000Z', 6], // Friday
+    ['2026-12-05T17:00:00.000Z', 7], // Saturday
+    ['2027-01-03T17:00:00.000Z', 1], // Sunday
+  ])('off-season %s is virtual cruise day %i', (iso, expectedDay) => {
+    expect(calc(iso).cruiseDay).toBe(expectedDay);
+  });
+
+  it('flips the off-season day at 3AM too', () => {
+    // 2025-07-06 is a Sunday. 02:59 EDT is still Saturday; 03:00 is Sunday.
+    expect(calc('2025-07-06T06:59:00.000Z')).toEqual({cruiseDay: 7, dayMinutes: 1439});
+    expect(calc('2025-07-06T07:00:00.000Z')).toEqual({cruiseDay: 1, dayMinutes: 0});
+  });
+
+  it('flip off: midnight to midnight', () => {
+    expect(calc('2025-03-02T05:00:00.000Z', ny, flipOff)).toEqual({cruiseDay: 1, dayMinutes: 0});
+    expect(calc('2025-03-03T04:59:00.000Z', ny, flipOff)).toEqual({cruiseDay: 1, dayMinutes: 1439});
+    expect(calc('2025-03-03T05:00:00.000Z', ny, flipOff)).toEqual({cruiseDay: 2, dayMinutes: 0});
+    expect(calc('2025-03-02T04:59:00.000Z', ny, flipOff).cruiseDay).toBe(7);
   });
 });
 

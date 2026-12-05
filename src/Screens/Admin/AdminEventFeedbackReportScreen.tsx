@@ -16,13 +16,12 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import {calcCruiseDayTime, getEventTimeString} from '#src/Libraries/DateTime';
+import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
+import {getEventTimeString} from '#src/Libraries/DateTime';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackMarkMutation} from '#src/Queries/Admin/EventFeedbackMutations';
 import {useEventFeedbackReportQuery} from '#src/Queries/Admin/EventFeedbackQueries';
@@ -52,8 +51,7 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
   const markMutation = useEventFeedbackMarkMutation();
   const {appConfig} = useConfig();
   const {theme} = useAppTheme();
-  const {startDate, endDate} = useCruise();
-  const {tzAtTime} = useTimeZone();
+  const calcDayTime = useCalcCruiseDayTime();
   const isActionable = report?.adminFields?.actionable ?? false;
 
   const handleActionableToggle = useCallback(() => {
@@ -156,7 +154,7 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
           />
           <EventLocationActionsMenu
             location={report.eventLocation}
-            cruiseDay={calcCruiseDayTime(new Date(report.eventTime), startDate, endDate, tzAtTime).cruiseDay}
+            cruiseDay={calcDayTime(new Date(report.eventTime)).cruiseDay}
             onPress={handleMap}
             enableReports={true}
           />

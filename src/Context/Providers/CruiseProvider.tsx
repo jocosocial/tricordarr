@@ -5,7 +5,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {CruiseContext} from '#src/Context/Contexts/CruiseContext';
 import {useTime} from '#src/Context/Contexts/TimeContext';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
-import {getCruiseDay, getCruiseDays} from '#src/Libraries/DateTime';
+import {getCruiseDay, getCruiseDays, LATE_DAY_FLIP_HOURS} from '#src/Libraries/DateTime';
 
 export const CruiseProvider = ({children}: PropsWithChildren) => {
   const {appConfig} = useConfig();
@@ -14,7 +14,7 @@ export const CruiseProvider = ({children}: PropsWithChildren) => {
   // We use 3AM as the day rollover point because many people stay up late. This is done in Swiftarr and elsewhere here.
   let lateNightOffset = 0;
   if (appConfig.schedule.enableLateDayFlip) {
-    lateNightOffset = 3 * 60 * 60 * 1000;
+    lateNightOffset = LATE_DAY_FLIP_HOURS * 60 * 60 * 1000;
   }
   let adjustedDate = new Date(hourlyUpdatingDate.getTime() - lateNightOffset);
   // Day of the cruise. Starts at 1 and goes up to the serverProfile.cruiseLength (usually 8 for a week-long Sat->Sat cruise).

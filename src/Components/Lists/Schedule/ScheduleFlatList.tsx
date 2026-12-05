@@ -10,6 +10,7 @@ import {ScheduleItemHighlightView} from '#src/Components/Views/Schedule/Schedule
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import useDateTime, {getTimeZoneOffset} from '#src/Libraries/DateTime';
 import {getScheduleItemMarker} from '#src/Libraries/Schedule';
@@ -59,6 +60,7 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
   const {appConfig} = useConfig();
   const {startDate, endDate} = useCruise();
   const {tzAtTime} = useTimeZone();
+  const calcDayTime = useCalcCruiseDayTime();
   const minutelyUpdatingDate = useDateTime('minute');
 
   /**
@@ -78,6 +80,7 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
         startDate,
         endDate,
         appConfig.enableDeveloperOptions || appConfig.schedule.showMarkersOutsideCruiseWeek,
+        calcDayTime,
       );
       if ('fezID' in item) {
         if (FezTypeHelpers.isLFGType(item.fezType)) {
@@ -114,6 +117,7 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
       return <></>;
     },
     [
+      calcDayTime,
       tzAtTime,
       minutelyUpdatingDate,
       startDate,

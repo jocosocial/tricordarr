@@ -15,7 +15,6 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScheduleOverlapTimelineView} from '#src/Components/Views/Schedule/ScheduleOverlapTimelineView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useFeature} from '#src/Context/Contexts/FeatureContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
@@ -28,8 +27,8 @@ import {ScheduleOverlapViewMode} from '#src/Enums/ScheduleOverlapViewMode';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import {calcCruiseDayTime, eventsOverlap} from '#src/Libraries/DateTime';
+import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
+import {eventsOverlap} from '#src/Libraries/DateTime';
 import {
   CommonStackComponents,
   type CommonStackParamList,
@@ -43,12 +42,11 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.schedu
 
 export const ScheduleOverlapScreen = ({navigation, route}: Props) => {
   const {eventData} = route.params;
-  const {startDate, endDate} = useCruise();
   const {commonStyles} = useStyles();
   const {appConfig} = useConfig();
   const {theme} = useAppTheme();
   const {isLoggedIn} = useSession();
-  const {tzAtTime} = useTimeZone();
+  const calcDayTime = useCalcCruiseDayTime();
   const {getIsDisabled} = useFeature();
   const {preRegistrationMode} = usePreRegistration();
   // Pre-registration users can't list what they've joined, only what they own.
@@ -71,9 +69,9 @@ export const ScheduleOverlapScreen = ({navigation, route}: Props) => {
       return undefined;
     }
     // Use timezone-aware cruise day calculation
-    const cruiseDayTime = calcCruiseDayTime(new Date(inputStartTime), startDate, endDate, tzAtTime);
+    const cruiseDayTime = calcDayTime(new Date(inputStartTime));
     return cruiseDayTime.cruiseDay;
-  }, [inputStartTime, startDate, endDate, tzAtTime]);
+  }, [inputStartTime, calcDayTime]);
 
   // Query all three data types for the same cruiseDay
   const {

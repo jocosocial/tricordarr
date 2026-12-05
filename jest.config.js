@@ -1,5 +1,7 @@
 module.exports = {
   preset: '@react-native/jest-preset',
+  // Pin TZ=UTC; see jest.global-setup.js.
+  globalSetup: '<rootDir>/jest.global-setup.js',
   transformIgnorePatterns: [
     'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|nanoid|url-join)/)',
   ],

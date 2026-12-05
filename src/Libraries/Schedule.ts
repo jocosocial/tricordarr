@@ -4,7 +4,7 @@ import ical, {type VEvent} from 'node-ical';
 
 import {EventType} from '#src/Enums/EventType';
 import type {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
-import {calcCruiseDayTime, getTimeZoneOffset} from '#src/Libraries/DateTime';
+import {getTimeZoneOffset} from '#src/Libraries/DateTime';
 import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
 import type {CruiseDayTime, ScheduleCardMarkerType, ScheduleFilterSettings} from '#src/Types';
 
@@ -143,15 +143,13 @@ export const buildScheduleList = (
  * the list.
  * @param nowDayTime CruiseDayTime of the current day and minutes into the day that we are.
  * @param itemList List of items
- * @param cruiseStartDate Start Date of the cruise
- * @param cruiseEndDate End Date of the cruise
+ * @param calcDayTime Computes the CruiseDayTime of an instant (see useCalcCruiseDayTime).
  * @param referenceTimeZoneID Time Zone ID to use for "now" (typically the boat timezone at current time).
  */
 export const getScheduleScrollIndex = (
   nowDayTime: CruiseDayTime,
   itemList: (EventData | FezData)[],
-  cruiseStartDate: Date,
-  cruiseEndDate: Date,
+  calcDayTime: (date: Date) => CruiseDayTime,
   referenceTimeZoneID: string,
 ) => {
   for (let i = 0; i < itemList.length; i++) {
@@ -160,7 +158,7 @@ export const getScheduleScrollIndex = (
     if (!scheduleItem.startTime || !scheduleItem.timeZoneID) {
       break;
     }
-    const itemStartDayTime = calcCruiseDayTime(parseISO(scheduleItem.startTime), cruiseStartDate, cruiseEndDate);
+    const itemStartDayTime = calcDayTime(parseISO(scheduleItem.startTime));
     const tzOffset = getTimeZoneOffset(referenceTimeZoneID, scheduleItem.timeZoneID, scheduleItem.startTime);
     // ScheduleItems that are present in the early hours of the day (00:00-03:00)
     // mess with the detection since their dayMinutes are large (coming from the previous day).
@@ -205,7 +203,7 @@ export const getScheduleScrollIndex = (
     // if (!scheduleItem.startTime || !scheduleItem.timeZoneID) {
     //   return itemList.length - 1;
     // }
-    // const lastItemStartDayTime = calcCruiseDayTime(parseISO(scheduleItem.startTime), cruiseStartDate, cruiseEndDate);
+    // const lastItemStartDayTime = calcDayTime(parseISO(scheduleItem.startTime));
     // const lastItemTzOffset = getTimeZoneOffset(referenceTimeZoneID, scheduleItem.timeZoneID, scheduleItem.startTime);
     // if (
     //   nowDayTime.cruiseDay === lastItemStartDayTime.cruiseDay &&
@@ -227,6 +225,7 @@ export const getScheduleScrollIndex = (
  * @param startDate Start Date() of the cruise, typically midnight in the port TZ.
  * @param endDate End Date() of the cruise, typically midnight in the port TZ.
  * @param showMarkersOutsideCruiseWeek When false, markers are suppressed unless nowDate falls within [startDate, endDate).
+ * @param calcDayTime Computes the CruiseDayTime of an instant (see useCalcCruiseDayTime).
  */
 export const getScheduleItemMarker = (
   item: EventData | FezData,
@@ -235,6 +234,7 @@ export const getScheduleItemMarker = (
   startDate: Date,
   endDate: Date,
   showMarkersOutsideCruiseWeek: boolean,
+  calcDayTime: (date: Date) => CruiseDayTime,
 ): ScheduleCardMarkerType => {
   if (!item.startTime || !item.endTime || !item.timeZoneID) {
     return;
@@ -244,9 +244,9 @@ export const getScheduleItemMarker = (
   }
   const itemStartTime = parseISO(item.startTime);
   const itemEndTime = parseISO(item.endTime);
-  const eventStartDayTime = calcCruiseDayTime(itemStartTime, startDate, endDate);
-  const eventEndDayTime = calcCruiseDayTime(itemEndTime, startDate, endDate);
-  const nowDayTime = calcCruiseDayTime(nowDate, startDate, endDate);
+  const eventStartDayTime = calcDayTime(itemStartTime);
+  const eventEndDayTime = calcDayTime(itemEndTime);
+  const nowDayTime = calcDayTime(nowDate);
 
   if (
     nowDayTime.cruiseDay === eventStartDayTime.cruiseDay &&

@@ -148,90 +148,83 @@ export const getCruiseDayData = (startDate: Date, cruiseDayIndex: number): Cruis
 };
 
 /**
+ * Hours the cruise day is pushed back when the late day flip is on: the day runs 03:00 to 03:00 so
+ * people who stay up late still see the previous day's schedule. Swiftarr does the same.
+ */
+export const LATE_DAY_FLIP_HOURS = 3;
+
+const MS_PER_MINUTE = 60 * 1000;
+const MS_PER_HOUR = 60 * MS_PER_MINUTE;
+const MS_PER_DAY = 24 * MS_PER_HOUR;
+
+/**
+ * Options for calcCruiseDayTime.
+ */
+export interface CruiseDayTimeOptions {
+  /** Whether the day rolls over at LATE_DAY_FLIP_HOURS (true) or at midnight (false). */
+  lateDayFlip: boolean;
+  /** Port time zone. Used for the cruise start calendar day, and as the zone when no getBoatTzAt is given. */
+  portTimeZoneID: string;
+}
+
+/**
+ * Wall-clock calendar math for an instant in a zone. The wall clock is read as if it were UTC, so
+ * that shifting it (the late day flip) and splitting it into a calendar day and minutes is plain
+ * integer math that DST and zone changes cannot skew.
+ * @returns Whole days since the epoch of the wall-clock date, and minutes into that wall-clock day.
+ */
+const getWallClockDay = (instant: Date, timeZoneID: string, shiftHours: number) => {
+  const m = moment(instant).tz(timeZoneID);
+  const wallMs = Date.UTC(m.year(), m.month(), m.date(), m.hours(), m.minutes()) - shiftHours * MS_PER_HOUR;
+  const dayNumber = Math.floor(wallMs / MS_PER_DAY);
+  return {dayNumber, dayMinutes: Math.round((wallMs - dayNumber * MS_PER_DAY) / MS_PER_MINUTE)};
+};
+
+/**
  * Calculate the cruise day and day-minutes for a given date/time.
  *
- * When getBoatTzAt is provided, uses timezone-aware day boundaries that follow the ship's actual
- * timezone changes. This fixes DST and late-night edge cases (00:00-03:00 on embarkation day).
+ * The instant is read in the ship's zone at that instant (getBoatTzAt), or the port zone when no
+ * function is given. The late day flip then moves the wall clock back LATE_DAY_FLIP_HOURS as a
+ * calendar shift, so the result is 0..1439 minutes since the local flip hour and does not depend on
+ * DST or zone changes in between.
  *
- * When getBoatTzAt is not provided, uses the legacy fixed 3-hour offset behavior for backward compatibility.
+ * Within the cruise (the shifted local date is on or after the port calendar day of cruiseStartDate
+ * and before that of cruiseEndDate) cruiseDay is the calendar-date difference + 1. Outside it the
+ * date maps onto the cruise week by weekday ("virtual" cruise day, all year round), mirroring
+ * Swiftarr's Settings.getDateInCruiseWeek. So 01:00 on embarkation morning with the flip on is
+ * still the previous day, and maps to day 7.
  *
  * @param dateValue The date/time to compute cruise day for
- * @param cruiseStartDate The start date of the cruise
+ * @param cruiseStartDate The start date of the cruise (midnight in the port zone)
  * @param cruiseEndDate The end date of the cruise
  * @param getBoatTzAt Optional function to get boat timezone at a given time (e.g., tzAtTime from useTimeZone)
- * @returns CruiseDayTime with cruiseDay (1-indexed) and dayMinutes (minutes since day start, e.g. 3am)
+ * @param options Late day flip setting and port zone
+ * @returns CruiseDayTime with cruiseDay (1-indexed) and dayMinutes (minutes since the local day start)
  */
 export const calcCruiseDayTime: (
   dateValue: Date,
   cruiseStartDate: Date,
   cruiseEndDate: Date,
-  getBoatTzAt?: (date: Date) => string,
-) => CruiseDayTime = (dateValue: Date, cruiseStartDate: Date, cruiseEndDate: Date, getBoatTzAt?) => {
-  // If getBoatTzAt is provided, use timezone-aware calculation
-  if (getBoatTzAt) {
-    const boatTz = getBoatTzAt(dateValue);
-    const dateInBoatTz = moment(dateValue).tz(boatTz);
-    const cruiseStartInBoatTz = moment(cruiseStartDate).tz(boatTz).startOf('day');
+  getBoatTzAt: ((date: Date) => string) | undefined,
+  options: CruiseDayTimeOptions,
+) => CruiseDayTime = (dateValue, cruiseStartDate, cruiseEndDate, getBoatTzAt, options) => {
+  const {lateDayFlip, portTimeZoneID} = options;
+  const flipHours = lateDayFlip ? LATE_DAY_FLIP_HOURS : 0;
+  const boatTz = getBoatTzAt ? getBoatTzAt(dateValue) : portTimeZoneID;
+  const {dayNumber, dayMinutes} = getWallClockDay(dateValue, boatTz, flipHours);
+  const startDayNumber = getWallClockDay(cruiseStartDate, portTimeZoneID, 0).dayNumber;
+  const endDayNumber = getWallClockDay(cruiseEndDate, portTimeZoneID, 0).dayNumber;
 
-    // Day starts at 3am in boat timezone
-    const dayStartHour = 3;
-
-    // Calculate which cruise day this is (1-indexed)
-    let cruiseDay: number;
-    const daysSinceCruiseStart = dateInBoatTz.diff(cruiseStartInBoatTz, 'days');
-
-    // Before 3am we're still in the previous cruise day (0-indexed, += 1 below makes it 1-indexed)
-    if (dateInBoatTz.hours() < dayStartHour) {
-      cruiseDay = daysSinceCruiseStart - 1;
-    } else {
-      cruiseDay = daysSinceCruiseStart;
-    }
-
-    // Ensure we're within cruise bounds
-    if (dateValue < cruiseStartDate) {
-      cruiseDay = 0;
-    } else if (dateValue >= cruiseEndDate) {
-      const totalDays = moment(cruiseEndDate).diff(moment(cruiseStartDate), 'days');
-      cruiseDay = totalDays;
-    }
-
-    // Add 1 to make it 1-indexed (cruise day 1, 2, 3, etc.)
-    cruiseDay += 1;
-
-    // Calculate minutes from day start (3am)
-    let dayMinutes = (dateInBoatTz.hours() - dayStartHour) * 60 + dateInBoatTz.minutes();
-    // If we're in the 00:00-03:00 window, wrap into the 24-hour day (21:00-24:00 range)
-    if (dayMinutes < 0) {
-      dayMinutes += 24 * 60;
-    }
-
-    return {
-      cruiseDay,
-      dayMinutes,
-    };
+  let cruiseDay: number;
+  if (dayNumber >= startDayNumber && dayNumber < endDayNumber) {
+    cruiseDay = dayNumber - startDayNumber + 1;
+  } else {
+    // 1970-01-01 (day number 0) was a Thursday, but both weekdays come from the same mapping so only the difference matters.
+    const weekday = (dayNumber + 4) % 7;
+    const startWeekday = (startDayNumber + 4) % 7;
+    cruiseDay = ((((weekday - startWeekday) % 7) + 7) % 7) + 1;
   }
-
-  // Legacy behavior: fixed 3-hour offset
-  // Subtract 3 hours so the 'day' divider for events is 3AM. NOT doing timezone math here.
-  let adjustedDate = new Date(dateValue.getTime() - 3 * 60 * 60 * 1000);
-  // Day index of the cruiseStartDate, an integer 0 (Sunday) through 6 (Saturday).
-  let cruiseStartDay = cruiseStartDate.getDay();
-  // Hackish. StartDate is midnight EST, which makes getDay return the day before in [PCM]ST.
-  if (cruiseStartDate.getHours() > 12) {
-    cruiseStartDay = (cruiseStartDay + 1) % 7;
-  }
-  let cruiseDay = (7 - cruiseStartDay + adjustedDate.getDay()) % 7;
-  if (adjustedDate >= cruiseStartDate && adjustedDate < cruiseEndDate) {
-    cruiseDay = Math.trunc((adjustedDate.getTime() - cruiseStartDate.getTime()) / (1000 * 60 * 60 * 24));
-  }
-  // To avoid confusion, the term "cruiseday" refers to "the nth day of the cruise" (1st, 2nd, 8th...).
-  cruiseDay += 1;
-
-  return {
-    // .getHours() and .getMinutes() return in local time.
-    dayMinutes: adjustedDate.getHours() * 60 + adjustedDate.getMinutes(),
-    cruiseDay: cruiseDay,
-  };
+  return {cruiseDay, dayMinutes};
 };
 
 /**

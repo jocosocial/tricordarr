@@ -101,48 +101,49 @@ describe('calcCruiseDayTime TZ-aware path with port-TZ midnight start date', () 
   const cruiseStartDate = buildCruiseStartDate('2025-03-02', portTZ);
   const cruiseEndDate = moment.tz('2025-03-09', 'YYYY-MM-DD', portTZ).toDate();
 
+  const dayTimeOptions = {lateDayFlip: true, portTimeZoneID: portTZ};
   const getBoatTzEST = () => 'America/New_York';
   const getBoatTzAST = () => 'America/Puerto_Rico';
 
   it('10AM EST on embarkation day is cruise day 1 (EST boat TZ)', () => {
     // March 2 10:00 EST = 15:00 UTC
     const eventDate = new Date('2025-03-02T15:00:00.000Z');
-    const result = calcCruiseDayTime(eventDate, cruiseStartDate, cruiseEndDate, getBoatTzEST);
+    const result = calcCruiseDayTime(eventDate, cruiseStartDate, cruiseEndDate, getBoatTzEST, dayTimeOptions);
     expect(result.cruiseDay).toBe(1);
   });
 
   it('2AM EST on March 3 is still cruise day 1 (before 3AM rollover)', () => {
     // March 3 02:00 EST = 07:00 UTC
     const eventDate = new Date('2025-03-03T07:00:00.000Z');
-    const result = calcCruiseDayTime(eventDate, cruiseStartDate, cruiseEndDate, getBoatTzEST);
+    const result = calcCruiseDayTime(eventDate, cruiseStartDate, cruiseEndDate, getBoatTzEST, dayTimeOptions);
     expect(result.cruiseDay).toBe(1);
   });
 
   it('4AM EST on March 3 is cruise day 2 (after 3AM rollover)', () => {
     // March 3 04:00 EST = 09:00 UTC
     const eventDate = new Date('2025-03-03T09:00:00.000Z');
-    const result = calcCruiseDayTime(eventDate, cruiseStartDate, cruiseEndDate, getBoatTzEST);
+    const result = calcCruiseDayTime(eventDate, cruiseStartDate, cruiseEndDate, getBoatTzEST, dayTimeOptions);
     expect(result.cruiseDay).toBe(2);
   });
 
   it('10AM AST on embarkation day is cruise day 1 (AST boat TZ)', () => {
     // March 2 10:00 AST = 14:00 UTC
     const eventDate = new Date('2025-03-02T14:00:00.000Z');
-    const result = calcCruiseDayTime(eventDate, cruiseStartDate, cruiseEndDate, getBoatTzAST);
+    const result = calcCruiseDayTime(eventDate, cruiseStartDate, cruiseEndDate, getBoatTzAST, dayTimeOptions);
     expect(result.cruiseDay).toBe(1);
   });
 
   it('2AM AST on March 3 is still cruise day 1 (AST boat TZ, before 3AM rollover)', () => {
     // March 3 02:00 AST = 06:00 UTC
     const eventDate = new Date('2025-03-03T06:00:00.000Z');
-    const result = calcCruiseDayTime(eventDate, cruiseStartDate, cruiseEndDate, getBoatTzAST);
+    const result = calcCruiseDayTime(eventDate, cruiseStartDate, cruiseEndDate, getBoatTzAST, dayTimeOptions);
     expect(result.cruiseDay).toBe(1);
   });
 
   it('4AM AST on March 3 is cruise day 2 (AST boat TZ, after 3AM rollover)', () => {
     // March 3 04:00 AST = 08:00 UTC
     const eventDate = new Date('2025-03-03T08:00:00.000Z');
-    const result = calcCruiseDayTime(eventDate, cruiseStartDate, cruiseEndDate, getBoatTzAST);
+    const result = calcCruiseDayTime(eventDate, cruiseStartDate, cruiseEndDate, getBoatTzAST, dayTimeOptions);
     expect(result.cruiseDay).toBe(2);
   });
 });
