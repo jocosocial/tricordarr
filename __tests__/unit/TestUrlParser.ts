@@ -5,7 +5,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
-import {defaultAccountNotifications} from '#src/Libraries/AppConfig';
+import {defaultAccountNotifications, defaultAccountToday} from '#src/Libraries/AppConfig';
 import {
   appLinkPrefix,
   appSiteUrl,
@@ -192,6 +192,7 @@ describe('findLinkCandidates', () => {
     createdAt: `2026-01-0${id.length}T00:00:00Z`,
     lastUsedAt: '2026-01-01T00:00:00Z',
     notifications: defaultAccountNotifications(),
+    today: defaultAccountToday(),
     enableEasterEgg: false,
     dismissMinAccessWarning: false,
     ...overrides,

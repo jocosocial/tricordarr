@@ -52,7 +52,7 @@ import {
 import {SessionStore} from '#src/Context/State/SessionStore';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {getAccountListEntries} from '#src/Libraries/Account';
-import {defaultAccountNotifications} from '#src/Libraries/AppConfig';
+import {defaultAccountNotifications, defaultAccountToday} from '#src/Libraries/AppConfig';
 import {persistSessionState} from '#src/Libraries/Storage/SessionPersistence';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
 import type {Account} from '#src/Structs/SessionStructs';
@@ -70,6 +70,7 @@ const makeAccount = (id: string, userID: string, serverUrl = SERVER): Account =>
   accessLevel: UserAccessLevel.verified,
   status: 'signedIn',
   notifications: defaultAccountNotifications(),
+  today: defaultAccountToday(),
   enableEasterEgg: false,
   dismissMinAccessWarning: false,
   createdAt: t(0),
@@ -411,6 +412,21 @@ describe('sessionReducer', () => {
     state = signIn(state, 'a1-again', 'u1', 's1b', 2);
     expect(state.accounts).toHaveLength(1);
     expect(state.accounts[0].notifications.backgroundNotifications).toBe(false);
+  });
+
+  it('Today settings are per account and survive signing in again', () => {
+    let state = signIn(loaded(), 'a1', 'u1', 's1', 1);
+    state = signIn(state, 'a2', 'u2', 's2', 2);
+    state = sessionReducer(state, {type: 'today-updated', accountID: 'a1', patch: {hidden: {moderator: true}}});
+    state = sessionReducer(state, {type: 'today-updated', accountID: 'a1', patch: {snoozedUntil: {dailyTheme: 99}}});
+    expect(state.accounts.find(a => a.accountID === 'a1')?.today).toEqual({
+      hidden: {moderator: true},
+      snoozedUntil: {dailyTheme: 99},
+      dismissedAnnouncements: [],
+    });
+    expect(state.accounts.find(a => a.accountID === 'a2')?.today).toEqual(defaultAccountToday());
+    state = signIn(state, 'a1-again', 'u1', 's1b', 3);
+    expect(state.accounts.find(a => a.accountID === 'a1')?.today.hidden.moderator).toBe(true);
   });
 
   it('the Easter egg is per account and survives signing in again', () => {

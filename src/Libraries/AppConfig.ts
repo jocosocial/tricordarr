@@ -83,6 +83,39 @@ export interface AccountNotifications {
 }
 
 /**
+ * The cards on the Today screen that the user can hide from the card itself or from Today Settings. Announcements
+ * are dismissed one at a time (`dismissedAnnouncements`) and the app update card cannot be dismissed, so neither is here. The time zone
+ * warning, the welcome card and the maintenance banner are not here: they are older settings that live where they
+ * always have (see TodaySettingsScreen).
+ */
+export type TodayCardKey = 'header' | 'preRegistration' | 'dailyTheme' | 'dayPlanner' | 'moderator';
+
+/**
+ * Today screen settings that belong to one account, since what a person wants on Today differs between a personal and
+ * a moderator account. Stored on the Account record (SessionStructs.ts). Both maps are sparse: a card with no entry is
+ * shown. Layout and sizing options for the screen can join these later.
+ */
+export interface AccountToday {
+  /** Cards the user hid for good. */
+  hidden: Partial<Record<TodayCardKey, boolean>>;
+  /** Epoch milliseconds until which a card is hidden ("dismiss for today"). Past or missing means not snoozed. */
+  snoozedUntil: Partial<Record<TodayCardKey, number>>;
+  /** IDs of announcements the user dismissed. Announcements expire on their own, so these can never be permanent. */
+  dismissedAnnouncements: number[];
+}
+
+/**
+ * A change to AccountToday naming only the cards being changed. Both maps merge one level deep; set a snooze to
+ * undefined to clear it.
+ */
+export interface AccountTodayPatch {
+  hidden?: Partial<Record<TodayCardKey, boolean>>;
+  snoozedUntil?: Partial<Record<TodayCardKey, number | undefined>>;
+  /** Replaces the whole list. */
+  dismissedAnnouncements?: number[];
+}
+
+/**
  * The device-wide settings: everything a person configures that is the same whichever account or
  * server is in use. Stored as APP_CONFIG_V4. Notification settings live on the Account and what a
  * server reports lives in its ServerProfile (see useServerProfile), so neither is here.
@@ -240,6 +273,32 @@ export const applyAppConfigPatch = (config: AppConfig, patch: AppConfigPatch): A
   accessibility: {...config.accessibility, ...patch.accessibility},
   userPreferences: {...config.userPreferences, ...patch.userPreferences},
 });
+
+/**
+ * The Today settings a new account starts from: every card shown. Fresh object each call.
+ */
+export const defaultAccountToday = (): AccountToday => ({hidden: {}, snoozedUntil: {}, dismissedAnnouncements: []});
+
+/**
+ * Apply a patch to an account's Today settings without mutating either.
+ */
+export const applyAccountTodayPatch = (today: AccountToday, patch: AccountTodayPatch): AccountToday => ({
+  hidden: {...today.hidden, ...patch.hidden},
+  snoozedUntil: {...today.snoozedUntil, ...patch.snoozedUntil} as AccountToday['snoozedUntil'],
+  dismissedAnnouncements: patch.dismissedAnnouncements ?? today.dismissedAnnouncements,
+});
+
+/**
+ * Fill in Today settings that a stored account lacks (an account saved before they existed).
+ */
+export const reviveAccountToday = (raw?: Partial<AccountToday>): AccountToday =>
+  applyAccountTodayPatch(defaultAccountToday(), raw ?? {});
+
+/**
+ * Whether a Today card should show: not hidden for good and not snoozed past `now`.
+ */
+export const isTodayCardVisible = (today: AccountToday, card: TodayCardKey, now: number): boolean =>
+  !today.hidden[card] && !(now < (today.snoozedUntil[card] ?? 0));
 
 /**
  * Apply a patch to an account's notification settings without mutating either.

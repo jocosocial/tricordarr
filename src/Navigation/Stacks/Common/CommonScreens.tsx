@@ -189,6 +189,7 @@ import {ForumSettingsScreen} from '#src/Screens/Settings/Content/ForumSettingsSc
 import {ImageSettingsScreen} from '#src/Screens/Settings/Content/ImageSettingsScreen';
 import {MuteKeywordsScreen} from '#src/Screens/Settings/Content/MuteKeywordsSettingsScreen';
 import {ShareSettingsScreen} from '#src/Screens/Settings/Content/ShareSettingsScreen';
+import {TodaySettingsScreen} from '#src/Screens/Settings/Content/TodaySettingsScreen';
 import {CruiseSettingsScreen} from '#src/Screens/Settings/Developer/CruiseSettingsScreen';
 import {LoggingHelpScreen} from '#src/Screens/Settings/LoggingHelpScreen';
 import {NetworkHelpScreen} from '#src/Screens/Settings/NetworkHelpScreen';
@@ -713,6 +714,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         name={CommonStackComponents.forumSettingsScreen}
         component={ForumSettingsScreen}
         options={{title: 'Forum Settings'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.todaySettingsScreen}
+        component={TodaySettingsScreen}
+        options={{title: 'Today Settings'}}
       />
       <Stack.Screen
         name={CommonStackComponents.forumHelpScreen}

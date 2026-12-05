@@ -19,7 +19,7 @@ jest.mock('#src/Libraries/Logger', () => ({
 }));
 
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
-import {defaultAccountNotifications, defaultAppConfig} from '#src/Libraries/AppConfig';
+import {defaultAccountNotifications, defaultAccountToday, defaultAppConfig} from '#src/Libraries/AppConfig';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {
   clearAccountLink,
@@ -45,6 +45,7 @@ const makeAccount = (id: string, overrides: Partial<Account> = {}): Account => (
   accessLevel: UserAccessLevel.verified,
   status: 'signedIn',
   notifications: defaultAccountNotifications(),
+  today: defaultAccountToday(),
   enableEasterEgg: false,
   dismissMinAccessWarning: false,
   createdAt: '2026-01-01T00:00:00.000Z',

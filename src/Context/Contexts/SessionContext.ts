@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import type {AccountNotificationsPatch} from '#src/Libraries/AppConfig';
+import type {AccountNotificationsPatch, AccountTodayPatch} from '#src/Libraries/AppConfig';
 import type {ServerProfilePatch} from '#src/Libraries/ServerProfile';
 import type {TokenStringData} from '#src/Structs/ControllerStructs';
 import type {Account, ServerProfile, Session} from '#src/Structs/SessionStructs';
@@ -83,6 +83,8 @@ export interface SessionContextType {
   /** Delete an account, its token, notification settings and sessions (with their cache files). */
   removeAccount: (accountID: string, options?: SwitchOptions) => Promise<void>;
   updateAccountNotifications: (accountID: string, patch: AccountNotificationsPatch) => Promise<void>;
+  /** Change the account's Today screen settings. Components use `useTodaySettings()` and `useTodayCard()`. */
+  updateAccountToday: (accountID: string, patch: AccountTodayPatch) => Promise<void>;
   /** Change per-account settings other than notifications. Components use `useEasterEgg()` and `useDismissMinAccessWarning()`. */
   updateAccountSettings: (
     accountID: string,
@@ -137,6 +139,7 @@ export const SessionContext = createContext<SessionContextType>({
   removeSession: async () => {},
   removeAccount: async () => {},
   updateAccountNotifications: async () => {},
+  updateAccountToday: async () => {},
   updateAccountSettings: async () => {},
   updateServerProfile: async () => {},
   setPreRegistrationOverride: async () => {},
