@@ -12,23 +12,12 @@ import {
   useDayPlanner,
 } from '#src/Context/Contexts/DayPlannerContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
+import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import type {DayPlannerItemWithLayout} from '#src/Types/DayPlanner';
 
 const COMPACT_THEME_FADE_START = 1 - COMPACT_THEME_FADE_MINUTES / COMPACT_THEME_DURATION_MINUTES;
-
-/**
- * Convert an `rgb(r, g, b)` color to `rgba(r, g, b, 0)` so a LinearGradient
- * can fade to transparent without mixing toward black.
- */
-const rgbToTransparent = (color: string): string => {
-  const match = color.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
-  if (!match) {
-    return color;
-  }
-  return `rgba(${match[1]}, ${match[2]}, ${match[3]}, 0)`;
-};
 
 type DayPlannerCardContentLevel = 'titleOnly' | 'titleAndLocation';
 
@@ -74,6 +63,7 @@ const staticStyles = StyleSheet.create({
 
 export const DayPlannerCard = ({item, onPress, onLongPress, highlighted}: DayPlannerCardProps) => {
   const {theme} = useAppTheme();
+  const {rgbToTransparent} = useStyles();
   const {hasShutternaut, hasShutternautManager} = useRoles();
   const {getBackgroundColor, getTextColor} = useDayPlanner();
 

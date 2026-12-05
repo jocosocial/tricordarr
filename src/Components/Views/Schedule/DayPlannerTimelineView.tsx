@@ -81,6 +81,10 @@ interface DayPlannerTimelineViewProps {
   expanded?: boolean;
   /** Replaces the Day Planner's empty-day message. */
   emptyMessage?: string;
+  /** Draws the grid and time labels even with no items, instead of the empty-day message. */
+  showTimelineWhenEmpty?: boolean;
+  /** Surface the timeline sits on, which the hour labels are painted with. Defaults to the screen background. */
+  backgroundColor?: string;
 }
 
 export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerTimelineViewProps>(
@@ -100,6 +104,8 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
       scrollEnabled,
       expanded,
       emptyMessage,
+      showTimelineWhenEmpty,
+      backgroundColor,
     },
     ref,
   ) => {
@@ -277,7 +283,7 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
           timeLabel: {
             color: theme.colors.onBackground,
             marginTop: 0,
-            backgroundColor: theme.colors.background,
+            backgroundColor: backgroundColor ?? theme.colors.background,
           },
           eventsColumn: {
             flex: 1,
@@ -310,7 +316,7 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
             color: theme.colors.onSurfaceVariant,
           },
         }),
-      [theme, commonStyles],
+      [theme, commonStyles, backgroundColor],
     );
     const timelineHeight = getTimelineHeight(displaySlots);
 
@@ -337,7 +343,7 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
       transform: [{translateX: translateX.get()}],
     }));
 
-    if (items.length === 0) {
+    if (items.length === 0 && !showTimelineWhenEmpty) {
       if (emptyMessage) {
         return (
           <View style={styles.emptyMessage}>

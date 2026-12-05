@@ -6,6 +6,8 @@ import type {CommonStyles, StyleDefaults} from '#src/Context/Providers/StyleProv
 interface StyleContextType {
   commonStyles: CommonStyles;
   styleDefaults: StyleDefaults;
+  /** `rgb(r, g, b)` to the same color at zero alpha, as the far end of a fade-out LinearGradient. */
+  rgbToTransparent: (color: string) => string;
   screenOptions: StackNavigationOptions;
 }
 

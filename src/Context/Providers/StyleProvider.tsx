@@ -7,6 +7,18 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {isAndroid, isIOS} from '#src/Libraries/Platform/Detection';
 import type {AppTheme} from '#src/Styles/Theme';
 
+/**
+ * Convert an `rgb(r, g, b)` color to `rgba(r, g, b, 0)` so a LinearGradient can fade to transparent without mixing
+ * toward black. Other color formats are returned unchanged.
+ */
+export const rgbToTransparent = (color: string): string => {
+  const match = color.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+  if (!match) {
+    return color;
+  }
+  return `rgba(${match[1]}, ${match[2]}, ${match[3]}, 0)`;
+};
+
 export const styleDefaults = {
   marginSize: 20,
   iconSize: 25,
@@ -516,7 +528,10 @@ export const StyleProvider = ({children}: PropsWithChildren) => {
     [commonStyles, theme.colors.onBackground],
   );
 
-  const contextValue = useMemo(() => ({commonStyles, styleDefaults, screenOptions}), [commonStyles, screenOptions]);
+  const contextValue = useMemo(
+    () => ({commonStyles, styleDefaults, rgbToTransparent, screenOptions}),
+    [commonStyles, screenOptions],
+  );
 
   return <StyleContext.Provider value={contextValue}>{children}</StyleContext.Provider>;
 };
