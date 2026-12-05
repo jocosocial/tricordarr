@@ -5,6 +5,7 @@ import type {MD3TypescaleKey} from 'react-native-paper/src/types';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {AppConstants} from '#src/Libraries/AppConstants';
 
 export type WarningViewVariant = 'error' | 'negative' | 'neutral';
 
@@ -46,6 +47,7 @@ export const BaseWarningView = ({
   dismissIconColor,
 }: BaseWarningViewProps) => {
   const {commonStyles} = useStyles();
+  const hasDismiss = !!onDismiss;
 
   const styles = useMemo(() => {
     const backgroundStyle =
@@ -61,6 +63,7 @@ export const BaseWarningView = ({
         ...backgroundStyle,
         ...commonStyles.alignItemsCenter,
         ...commonStyles.paddingVerticalSmall,
+        ...(hasDismiss ? {minHeight: AppConstants.minTouchTarget, justifyContent: 'center' as const} : {}),
         ...containerStyle,
         position: 'relative',
       },
@@ -77,14 +80,19 @@ export const BaseWarningView = ({
         ...commonStyles.fullWidth,
         ...messageStyle,
       },
+      // The banner is short, so the 18dp icon stays small and only its touchable square grows to the minimum touch
+      // target. The banner keeps at least that height so the square never hangs outside it, where touches are lost.
       dismissButton: {
         position: 'absolute',
         top: 0,
         right: 0,
         margin: 0,
+        width: AppConstants.minTouchTarget,
+        height: AppConstants.minTouchTarget,
+        borderRadius: AppConstants.minTouchTarget / 2,
       },
     });
-  }, [commonStyles, containerStyle, messageStyle, titleStyle, variant]);
+  }, [commonStyles, containerStyle, hasDismiss, messageStyle, titleStyle, variant]);
 
   const resolvedMessageVariant = messageVariant ?? (title ? 'labelMedium' : undefined);
   const isPressable = !!(onPress || onLongPress);

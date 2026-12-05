@@ -19,4 +19,9 @@ export const AppConstants = {
    * just the fallback ceiling.
    */
   serverSwitchGracePeriod: 10000,
+  /**
+   * Minimum touchable size (dp/pt) of a tap target, per Apple's HIG (44pt). Material says 48dp. Grow the touchable
+   * area, not the icon, to reach it.
+   */
+  minTouchTarget: 44,
 } as const;

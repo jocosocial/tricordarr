@@ -3,15 +3,17 @@ import React, {type PropsWithChildren, useCallback} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
 
+import {HEADER_ICON_SIZE} from '#src/Components/Buttons/MaterialHeaderButton';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppDrawer} from '#src/Components/Drawers/AppDrawer';
 import {DrawerContext} from '#src/Context/Contexts/DrawerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {AppConstants} from '#src/Libraries/AppConstants';
 
 export const DrawerProvider = ({children}: PropsWithChildren) => {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
-  const {commonStyles} = useStyles();
+  const {styleDefaults} = useStyles();
   const navigation = useNavigation();
 
   /**
@@ -22,7 +24,9 @@ export const DrawerProvider = ({children}: PropsWithChildren) => {
   const styles = StyleSheet.create({
     container: {
       paddingLeft: 12,
-      ...commonStyles.marginRightBig,
+      // The header buttons are padded out to the minimum touch target, which widens the group and would push the
+      // title right. The gap to the title shrinks by the same amount so the title stays where it was.
+      marginRight: styleDefaults.marginSize * 1.5 - (AppConstants.minTouchTarget - HEADER_ICON_SIZE),
     },
   });
 

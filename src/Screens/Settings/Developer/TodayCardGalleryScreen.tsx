@@ -5,6 +5,7 @@ import {TodayCard, type TodayCardTone} from '#src/Components/Cards/TodayCard';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {BaseWarningView} from '#src/Components/Views/Warnings/BaseWarningView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 
@@ -12,7 +13,7 @@ const tones: TodayCardTone[] = ['surface', 'positive', 'neutral', 'negative'];
 
 /**
  * Developer reference that renders `TodayCard` in every tone, with and without an icon, a subtitle and a dismiss
- * button, as a single place to check Today card spacing after a layout change. See `docs/Code Notes.md`,
+ * button, plus a dismissible warning banner, as a single place to check Today card spacing after a layout change. See `docs/Code Notes.md`,
  * "Today card layout".
  */
 export const TodayCardGalleryScreen = () => {
@@ -56,6 +57,14 @@ export const TodayCardGalleryScreen = () => {
           <TodayCard title={'Full-bleed content'} contentInset={false} onDismiss={() => {}}>
             <Text>No side padding around the children.</Text>
           </TodayCard>
+        </PaddedContentView>
+        <PaddedContentView>
+          <BaseWarningView
+            variant={'neutral'}
+            title={'Warning banner'}
+            message={'Short banner with a dismiss button.'}
+            onDismiss={() => {}}
+          />
         </PaddedContentView>
       </ScrollingContentView>
     </AppView>

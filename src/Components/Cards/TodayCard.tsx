@@ -6,6 +6,7 @@ import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {AppConstants} from '#src/Libraries/AppConstants';
 
 /** Height of the dismiss button including its margin. The title row is never shorter, so every card's row matches. */
 const TITLE_ROW_MIN_HEIGHT = 48;
@@ -89,6 +90,14 @@ export const TodayCard = ({
           minHeight: TITLE_ROW_MIN_HEIGHT,
           paddingVertical: subtitle ? halfMargin : 0,
         },
+        // Paper sizes the button's touchable square to the icon plus padding (40). Growing it to the minimum touch target
+        // leaves the icon the same size. The margin keeps the icon centered where it was (52dp footprint).
+        dismissButton: {
+          width: AppConstants.minTouchTarget,
+          height: AppConstants.minTouchTarget,
+          borderRadius: AppConstants.minTouchTarget / 2,
+          margin: 4,
+        },
         titleLine: {
           flexDirection: 'row',
           alignItems: 'center',
@@ -129,7 +138,13 @@ export const TodayCard = ({
           )}
         </View>
         {onDismiss && (
-          <IconButton icon={AppIcons.dismissCard} iconColor={onToneColor} onPress={onDismiss} testID={dismissTestID} />
+          <IconButton
+            icon={AppIcons.dismissCard}
+            iconColor={onToneColor}
+            onPress={onDismiss}
+            style={styles.dismissButton}
+            testID={dismissTestID}
+          />
         )}
       </View>
       {children != null && <View style={styles.content}>{children}</View>}
