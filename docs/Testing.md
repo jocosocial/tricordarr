@@ -11,9 +11,8 @@ npm run typecheck
 npm run lint
 ```
 
-Note that `npm test` is not currently green on a clean checkout: `TestDateTime`,
-`TestNewDayMinuteCalculator` and `TestScheduleMarker` fail (6 tests), apparently
-timezone-dependent. Compare against a clean tree before assuming you caused a failure.
+Jest pins the process time zone to UTC (`jest.global-setup.js`), so results do not depend on your
+machine's zone. A test that needs a specific zone passes it explicitly (e.g. `America/New_York`).
 
 For agents
 ----------
@@ -39,7 +38,7 @@ fails on — errors under `src/`. A bare tsc additionally surfaces errors from `
 unrelated code to silence them.
 
 `npm test` is not run by CI at all. Run it anyway, and check any failure against a clean tree
-before assuming you caused it — see the note above about the 5 that already fail.
+before assuming you caused it.
 
 End-to-end
 ----------

@@ -14,13 +14,11 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {ScheduleHeaderView} from '#src/Components/Views/Schedule/ScheduleHeaderView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
-import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import {calcCruiseDayTime} from '#src/Libraries/DateTime';
+import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {getRoomName, getUniqueRoomNames} from '#src/Libraries/Ship';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackReportsQuery} from '#src/Queries/Admin/EventFeedbackQueries';
@@ -52,8 +50,7 @@ const AdminEventFeedbackReportsScreenInner = ({navigation, route}: Props) => {
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const [locationName, setLocationName] = useState<string | undefined>(undefined);
   const [selectedCruiseDay, setSelectedCruiseDay] = useState(0);
-  const {startDate, endDate} = useCruise();
-  const {tzAtTime} = useTimeZone();
+  const calcDayTime = useCalcCruiseDayTime();
   const locationParam = route.params?.location;
   const userIDParam = route.params?.userID;
   const hasQueryFilter = Boolean(locationParam || userIDParam);
@@ -82,23 +79,10 @@ const AdminEventFeedbackReportsScreenInner = ({navigation, route}: Props) => {
       result = result.filter(report => getRoomName(report.eventLocation).toLowerCase() === selectedRoom);
     }
     if (!hasQueryFilter && selectedCruiseDay !== 0) {
-      result = result.filter(
-        report =>
-          calcCruiseDayTime(new Date(report.eventTime), startDate, endDate, tzAtTime).cruiseDay === selectedCruiseDay,
-      );
+      result = result.filter(report => calcDayTime(new Date(report.eventTime)).cruiseDay === selectedCruiseDay);
     }
     return result;
-  }, [
-    endDate,
-    hasQueryFilter,
-    locationName,
-    locationParam,
-    reportsWithIds,
-    selectedCruiseDay,
-    startDate,
-    tzAtTime,
-    userIDParam,
-  ]);
+  }, [calcDayTime, hasQueryFilter, locationName, locationParam, reportsWithIds, selectedCruiseDay, userIDParam]);
 
   const getNavButtons = useCallback(() => {
     return (

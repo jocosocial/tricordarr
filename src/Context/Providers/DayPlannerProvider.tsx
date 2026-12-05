@@ -11,7 +11,7 @@ import {
 } from '#src/Context/Contexts/DayPlannerContext';
 import {EventType} from '#src/Enums/EventType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {getTimePartsInTz} from '#src/Libraries/DateTime';
+import {getTimePartsInTz, LATE_DAY_FLIP_HOURS} from '#src/Libraries/DateTime';
 import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
 import type {
   DayPlannerColor,
@@ -430,7 +430,7 @@ const getDayBoundaries = (
   enableLateDayFlip: boolean,
   timeZoneID: string,
 ): {dayStart: Date; dayEnd: Date} => {
-  const startHour = enableLateDayFlip ? 3 : 0;
+  const startHour = enableLateDayFlip ? LATE_DAY_FLIP_HOURS : 0;
   const dayStart = moment(cruiseStartDate)
     .tz(timeZoneID)
     .add(cruiseDay - 1, 'days')

@@ -21,7 +21,6 @@ import {FezCanceledView} from '#src/Components/Views/Static/FezCanceledView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {FezType} from '#src/Enums/FezType';
@@ -29,8 +28,8 @@ import {AppIcons} from '#src/Enums/Icons';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {FezVisibilityHelpers} from '#src/Helpers/Enums/FezVisibilityHelpers';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
-import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import {calcCruiseDayTime, getDurationString} from '#src/Libraries/DateTime';
+import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
+import {getDurationString} from '#src/Libraries/DateTime';
 import {openFezChatScreen} from '#src/Libraries/Navigation';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -59,9 +58,8 @@ export const ScheduleItemScreenBase = ({
   const navigation = useCommonStack();
   const {commonStyles} = useStyles();
   const {appConfig} = useConfig();
-  const {startDate, endDate} = useCruise();
   const {preRegistrationMode} = usePreRegistration();
-  const {tzAtTime} = useTimeZone();
+  const calcDayTime = useCalcCruiseDayTime();
 
   const styles = StyleSheet.create({
     cancelContainer: {
@@ -155,7 +153,7 @@ export const ScheduleItemScreenBase = ({
               {showLocationActions && 'eventID' in eventData ? (
                 <EventLocationActionsMenu
                   location={eventData.location}
-                  cruiseDay={calcCruiseDayTime(new Date(eventData.startTime), startDate, endDate, tzAtTime).cruiseDay}
+                  cruiseDay={calcDayTime(new Date(eventData.startTime)).cruiseDay}
                   onPress={handleLocation}
                 />
               ) : (

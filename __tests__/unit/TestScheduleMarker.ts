@@ -1,4 +1,4 @@
-import {getTimeZoneOffset} from '#src/Libraries/DateTime';
+import {calcCruiseDayTime, getTimeZoneOffset} from '#src/Libraries/DateTime';
 import {getScheduleItemMarker} from '#src/Libraries/Schedule';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
@@ -24,15 +24,12 @@ describe('getScheduleItemMarker', () => {
     const nowDate = new Date('2025-03-06T16:29:00.000Z');
     const startDate = new Date('2025-03-02T05:00:00.000Z');
     const endDate = new Date('2025-03-09T05:00:00.000Z');
-    // const result = calcCruiseDayTime(new Date('2024-03-09T06:00:00.000Z'));
-    // expect(result).toEqual({
-    //   dayMinutes: 1320, // 22 hours * 60 minutes
-    //   cruiseDay: 7,
-    // });
+    const calcDayTime = (date: Date) =>
+      calcCruiseDayTime(date, startDate, endDate, () => portTimeZoneID, {lateDayFlip: true, portTimeZoneID});
     // As ScheduleFlatList does: the offset from the boat's zone to the event's (+60 minutes here,
     // New York in EST vs Lower Prince's Quarter in AST), so 16:29Z reads as 29 minutes before the start.
     const tzOffset = getTimeZoneOffset(portTimeZoneID, testEvent.timeZoneID, testEvent.startTime);
-    const result = getScheduleItemMarker(testEvent, tzOffset, nowDate, startDate, endDate, false);
+    const result = getScheduleItemMarker(testEvent, tzOffset, nowDate, startDate, endDate, false, calcDayTime);
     expect(result).toEqual('soon');
   });
 });

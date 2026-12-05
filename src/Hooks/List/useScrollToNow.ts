@@ -1,10 +1,9 @@
 import type {FlashListRef} from '@shopify/flash-list';
 import {useCallback, useEffect, useState} from 'react';
 
-import {useCruise} from '#src/Context/Contexts/CruiseContext';
-import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import useDateTime, {calcCruiseDayTime} from '#src/Libraries/DateTime';
+import useDateTime from '#src/Libraries/DateTime';
 import {getScheduleScrollIndex} from '#src/Libraries/Schedule';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
@@ -74,8 +73,7 @@ export function useScrollToNow<T extends EventData | FezData>({
   listRef,
   selectedCruiseDay,
 }: UseScrollToNowOptions<T>): UseScrollToNowReturn {
-  const serverProfile = useServerProfile();
-  const {startDate, endDate} = useCruise();
+  const calcDayTime = useCalcCruiseDayTime();
   const {tzAtTime} = useTimeZone();
   const [scrollNowIndex, setScrollNowIndex] = useState(0);
   const minutelyUpdatingDate = useDateTime('minute');
@@ -85,17 +83,17 @@ export function useScrollToNow<T extends EventData | FezData>({
   useEffect(() => {
     if (items.length > 0) {
       // Use timezone-aware cruise day calculation
-      const realNowDayTime = calcCruiseDayTime(minutelyUpdatingDate, startDate, endDate, tzAtTime);
+      const realNowDayTime = calcDayTime(minutelyUpdatingDate);
       const nowDayTime =
         selectedCruiseDay != null && selectedCruiseDay > 0
           ? {cruiseDay: selectedCruiseDay, dayMinutes: realNowDayTime.dayMinutes}
           : realNowDayTime;
       // Use boat timezone at current moment for "now" reference
       const referenceTimeZoneID = tzAtTime(minutelyUpdatingDate);
-      const index = getScheduleScrollIndex(nowDayTime, items, startDate, endDate, referenceTimeZoneID);
+      const index = getScheduleScrollIndex(nowDayTime, items, calcDayTime, referenceTimeZoneID);
       setScrollNowIndex(index);
     }
-  }, [serverProfile.portTimeZoneID, endDate, minutelyUpdatingDate, items, startDate, selectedCruiseDay, tzAtTime]);
+  }, [calcDayTime, minutelyUpdatingDate, items, selectedCruiseDay, tzAtTime]);
 
   /**
    * Scrolls to the "now" item. Only the very top of the list uses an offset scroll. Every other

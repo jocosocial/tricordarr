@@ -3,12 +3,11 @@ import {useCallback} from 'react';
 import {v4 as uuidv4} from 'uuid';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import type {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import type {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {
   filterItemsFromPages,
   findInPages,
@@ -19,7 +18,7 @@ import {
   sortItemsInPages,
   updateItemsInPages,
 } from '#src/Libraries/CacheReduction';
-import {calcCruiseDayTime, swiftTimestampToISO} from '#src/Libraries/DateTime';
+import {swiftTimestampToISO} from '#src/Libraries/DateTime';
 import {publicFezField} from '#src/Libraries/Moderation/Content';
 import {cancelContentNotification} from '#src/Libraries/Notifications/Content';
 import {applyAppendedPostCounts, applyMarkReadCounts, postReadCountsUnchanged} from '#src/Libraries/UnreadCounts';
@@ -116,8 +115,7 @@ function listParamsAreFavoritesOnly(params: Record<string, unknown> | undefined)
 export const useFezCacheReducer = () => {
   const queryClient = useQueryClient();
   const {appConfig} = useConfig();
-  const {startDate, endDate} = useCruise();
-  const {tzAtTime} = useTimeZone();
+  const calcDayTime = useCalcCruiseDayTime();
   const {queryKeyExtraData} = useSwiftarrQueryClient();
 
   /** Matches the real cache key useFezQuery builds for the single-fez detail query. */
@@ -208,12 +206,12 @@ export const useFezCacheReducer = () => {
     (startTime: string | undefined): number | undefined => {
       if (!startTime) return undefined;
       try {
-        return calcCruiseDayTime(new Date(startTime), startDate, endDate, tzAtTime).cruiseDay;
+        return calcDayTime(new Date(startTime)).cruiseDay;
       } catch {
         return undefined;
       }
     },
-    [startDate, endDate, tzAtTime],
+    [calcDayTime],
   );
 
   /**

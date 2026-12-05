@@ -1,11 +1,9 @@
 import {useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
 
-import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import {calcCruiseDayTime} from '#src/Libraries/DateTime';
+import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {photographerListMembership, withUserPhotographing} from '#src/Libraries/Events/PhotographerCacheReduction';
 import type {EventData, PerformerData, PerformerHeaderData, UserHeader} from '#src/Structs/ControllerStructs';
 
@@ -46,8 +44,7 @@ function removeByEventID(events: EventData[] | undefined, eventID: string): Even
 export const useEventCacheReducer = () => {
   const queryClient = useQueryClient();
   const {queryKeyExtraData} = useSwiftarrQueryClient();
-  const {startDate, endDate} = useCruise();
-  const {tzAtTime} = useTimeZone();
+  const calcDayTime = useCalcCruiseDayTime();
   const {currentUserID} = useSession();
 
   const eventDetailQueryKey = useCallback(
@@ -63,12 +60,12 @@ export const useEventCacheReducer = () => {
     (startTime: string | undefined): number | undefined => {
       if (!startTime) return undefined;
       try {
-        return calcCruiseDayTime(new Date(startTime), startDate, endDate, tzAtTime).cruiseDay;
+        return calcDayTime(new Date(startTime)).cruiseDay;
       } catch {
         return undefined;
       }
     },
-    [startDate, endDate, tzAtTime],
+    [calcDayTime],
   );
 
   /**

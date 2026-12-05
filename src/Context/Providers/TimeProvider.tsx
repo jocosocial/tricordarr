@@ -5,7 +5,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {TimeContext} from '#src/Context/Contexts/TimeContext';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useTimeZoneWarning} from '#src/Hooks/Time/useTimeZoneWarning';
-import useDateTime from '#src/Libraries/DateTime';
+import useDateTime, {LATE_DAY_FLIP_HOURS} from '#src/Libraries/DateTime';
 
 export const TimeProvider = ({children}: PropsWithChildren) => {
   const {showTimeZoneWarning} = useTimeZoneWarning();
@@ -19,7 +19,7 @@ export const TimeProvider = ({children}: PropsWithChildren) => {
       const tz = tzAtTime(date);
       let m = moment(timestamp).tz(tz);
       if (appConfig.schedule.enableLateDayFlip) {
-        m = m.subtract(3, 'hours');
+        m = m.subtract(LATE_DAY_FLIP_HOURS, 'hours');
       }
       return m;
     },
