@@ -87,9 +87,7 @@ export const BaseWarningView = ({
         top: 0,
         right: 0,
         margin: 0,
-        width: AppConstants.minTouchTarget,
-        height: AppConstants.minTouchTarget,
-        borderRadius: AppConstants.minTouchTarget / 2,
+        ...commonStyles.iconButtonMinTouchTarget,
       },
     });
   }, [commonStyles, containerStyle, hasDismiss, messageStyle, titleStyle, variant]);

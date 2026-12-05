@@ -8,8 +8,11 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {AppConstants} from '#src/Libraries/AppConstants';
 
+/** Margin around the dismiss button. It also supplies the title row's right inset. */
+const DISMISS_MARGIN = 4;
+
 /** Height of the dismiss button including its margin. The title row is never shorter, so every card's row matches. */
-const TITLE_ROW_MIN_HEIGHT = 48;
+const TITLE_ROW_MIN_HEIGHT = AppConstants.minTouchTarget + 2 * DISMISS_MARGIN;
 
 /** Side inset of the title row and content, matching Paper's own card padding so Today cards line up with the rest. */
 const CARD_INSET = 16;
@@ -90,13 +93,11 @@ export const TodayCard = ({
           minHeight: TITLE_ROW_MIN_HEIGHT,
           paddingVertical: subtitle ? halfMargin : 0,
         },
-        // Paper sizes the button's touchable square to the icon plus padding (40). Growing it to the minimum touch target
-        // leaves the icon the same size. The margin keeps the icon centered where it was (52dp footprint).
+        // Grown to the minimum touch target with the icon unchanged. The margin keeps the icon centered where Paper's
+        // default 40dp button and 6dp margin put it (52dp footprint).
         dismissButton: {
-          width: AppConstants.minTouchTarget,
-          height: AppConstants.minTouchTarget,
-          borderRadius: AppConstants.minTouchTarget / 2,
-          margin: 4,
+          ...commonStyles.iconButtonMinTouchTarget,
+          margin: DISMISS_MARGIN,
         },
         titleLine: {
           flexDirection: 'row',

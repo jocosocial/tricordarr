@@ -15,13 +15,13 @@ import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/Mai
 import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 
-// The avatar is small, so its touchable area is grown to the minimum touch target. It is the rightmost header button,
-// so the avatar stays anchored to the right edge and the extra area extends toward the other header buttons.
+// The avatar is small, so its touchable area is grown to the minimum touch target, centered on the avatar like the
+// header buttons beside it.
 const styles = StyleSheet.create({
   anchor: {
     minWidth: AppConstants.minTouchTarget,
     minHeight: AppConstants.minTouchTarget,
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'center',
   },
 });

@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
-import React, {createContext, useContext, useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import React, {useMemo} from 'react';
+import {StyleSheet, Text, View, type ViewStyle} from 'react-native';
 import {
   defaultRenderVisibleButton,
   HeaderButton,
@@ -14,57 +14,47 @@ import {AppConstants} from '#src/Libraries/AppConstants';
 /** Size of a header button's icon. The button's touch target is larger (`AppConstants.minTouchTarget`). */
 export const HEADER_ICON_SIZE = 23;
 
-/** Diameter of the circle drawn behind a header icon while it is pressed. */
-const PRESS_HIGHLIGHT_SIZE = 40;
-
-/** Disables the pressable's native ripple, which is centered on the touch target instead of the icon. */
-const NO_RIPPLE = {color: 'transparent', radius: 0};
-
 /**
- * Where a header button's icon sits inside its minimum-size touch target. A group at the screen edge anchors its
- * icons to that edge, so growing the touch target does not move the icon; the extra area extends toward the middle of
- * the header instead of past the edge, where the container would cut it off.
+ * How far a header button's touch target extends past each side of its centered icon. Spacing meant to be measured from
+ * the icon rather than the target (the drawer button's gap to the title) subtracts this.
  */
-export const HeaderButtonAlignContext = createContext<'flex-start' | 'flex-end'>('flex-end');
+export const HEADER_TOUCH_INSET = (AppConstants.minTouchTarget - HEADER_ICON_SIZE) / 2;
 
 /**
  * Button for navigation headers. Based on
  * https://github.com/vonovak/react-navigation-header-buttons/blob/master/example/src/components/MaterialHeaderButton.tsx
+ *
+ * The icon is centered in a pressable grown to the minimum touch target, so the target, the native ripple and the icon
+ * all share one center.
  */
 export const MaterialHeaderButton: HeaderButtonsComponentType = props => {
   const {theme} = useAppTheme();
 
   const {commonStyles} = useStyles();
-  const iconAlign = useContext(HeaderButtonAlignContext);
-  const [pressed, setPressed] = useState(false);
   // A disabled button gets the theme's disabled tone so it reads as inert.
   const disabledColor = props.disabled ? theme.colors.onSurfaceDisabled : undefined;
-  const styles = StyleSheet.create({
-    button: {
-      ...commonStyles.flexRow,
-      ...commonStyles.alignItemsCenter,
-    },
-    // The icon is 23dp; the pressable is grown to the minimum touch target so the button is easy to hit.
-    pressTarget: {
-      minWidth: AppConstants.minTouchTarget,
-      minHeight: AppConstants.minTouchTarget,
-      alignItems: iconAlign,
-    },
-    // Stands in for the native ripple, which cannot be re-centered on an icon that sits at the edge of a larger target.
-    // Absolutely positioned on the same edge the icon is anchored to, so it stays centered on the icon.
-    pressHighlight: {
-      position: 'absolute',
-      top: (AppConstants.minTouchTarget - PRESS_HIGHLIGHT_SIZE) / 2,
-      [iconAlign === 'flex-start' ? 'left' : 'right']: (HEADER_ICON_SIZE - PRESS_HIGHLIGHT_SIZE) / 2,
-      width: PRESS_HIGHLIGHT_SIZE,
-      height: PRESS_HIGHLIGHT_SIZE,
-      borderRadius: PRESS_HIGHLIGHT_SIZE / 2,
-      backgroundColor: theme.colors.onSurface,
-      opacity: 0.12,
-    },
-    // Follows the icon's color, so an Item given an explicit color keeps its label legible too.
-    title: {color: disabledColor ?? (props.color || theme.colors.onBackground), fontSize: 17, marginLeft: 4},
-  });
+  const color = disabledColor ?? (props.color || theme.colors.onBackground);
+  const {style: itemStyle} = props;
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        button: {
+          ...commonStyles.flexRow,
+          ...commonStyles.alignItemsCenter,
+        },
+        // The icon is 23dp; the pressable is grown to the minimum touch target so the button is easy to hit. The
+        // library's default container style centers the icon in it. A style given on the Item (e.g. the disabled
+        // opacity on selection-mode buttons) is merged in rather than replaced.
+        pressTarget: {
+          minWidth: AppConstants.minTouchTarget,
+          minHeight: AppConstants.minTouchTarget,
+          ...(StyleSheet.flatten(itemStyle) as ViewStyle | undefined),
+        },
+        // Follows the icon's color, so an Item given an explicit color keeps its label legible too.
+        title: {color, fontSize: 17, marginLeft: 4},
+      }),
+    [commonStyles, itemStyle, color],
+  );
 
   // the `props` here come from <Item ... />
   // you may access them and pass something else to `HeaderButton` if you like
@@ -77,20 +67,11 @@ export const MaterialHeaderButton: HeaderButtonsComponentType = props => {
       // pressColor="blue"
       {...props}
       style={styles.pressTarget}
-      android_ripple={NO_RIPPLE}
-      onPressIn={e => {
-        setPressed(true);
-        props.onPressIn?.(e);
-      }}
-      onPressOut={e => {
-        setPressed(false);
-        props.onPressOut?.(e);
-      }}
-      color={disabledColor ?? (props.color || theme.colors.onBackground)}
+      color={color}
       // alternative way to customize what is rendered:
       renderButton={itemProps => {
         // access anything that was defined on <Item ... />
-        const {color, iconName, title} = itemProps;
+        const {color: itemColor, iconName, title} = itemProps;
         // showTitle is a custom prop, access it via type assertion
         const showTitle = (itemProps as any).showTitle;
 
@@ -98,17 +79,14 @@ export const MaterialHeaderButton: HeaderButtonsComponentType = props => {
         if (showTitle) {
           return (
             <View style={styles.button}>
-              <MaterialCommunityIcons name={iconName as any} color={color} size={HEADER_ICON_SIZE} />
+              <MaterialCommunityIcons name={iconName as any} color={itemColor} size={HEADER_ICON_SIZE} />
               <Text style={styles.title}>{title}</Text>
             </View>
           );
         }
 
         return iconName ? (
-          <>
-            {pressed && !props.disabled ? <View style={styles.pressHighlight} /> : null}
-            <MaterialCommunityIcons name={iconName as any} color={color} size={HEADER_ICON_SIZE} />
-          </>
+          <MaterialCommunityIcons name={iconName as any} color={itemColor} size={HEADER_ICON_SIZE} />
         ) : (
           // will render text with default styles
           defaultRenderVisibleButton(itemProps)
