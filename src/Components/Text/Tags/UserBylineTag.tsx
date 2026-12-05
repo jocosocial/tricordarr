@@ -57,9 +57,19 @@ export const UserBylineTag = ({
   const {commonStyles} = useStyles();
   const byPrivilegedUser = privilegedUsernames.some(username => user.username.toLowerCase() === username.toLowerCase());
 
+  /**
+   * paddingRight gives the Text 1dp of slack beyond its measured width. On Android (seen on a Pixel 8
+   * inside FlashList) the measured width can be a fraction of a dp wider than the width the text is then
+   * laid out with. The line is measured as one line, but rendered a hair too narrow, so it wraps at the
+   * first break opportunity (e.g. the "/" in "She/they") and the clipped second line is invisible.
+   * Same class of bug as #419 (RelativeTimeTag). The padding is on the right because this text is
+   * left-aligned, so the extra room is not visible. Right-justified text must put the slack on the left
+   * (paddingLeft) instead, or its alignment shifts. It is spread before `style` so callers can override it.
+   */
   const styles = StyleSheet.create({
     innerText: style as TextStyle,
     user: {
+      paddingRight: 1,
       color: byPrivilegedUser ? theme.colors.twitarrNegativeButton : theme.colors.onBackground,
       ...(byPrivilegedUser ? commonStyles.bold : undefined),
       ...(style as TextStyle),
