@@ -15,7 +15,6 @@ export const ImageSettingsScreen = () => {
   const [autoCompressOversizedImages, setAutoCompressOversizedImages] = React.useState(
     appConfig.userPreferences.autoCompressOversizedImages,
   );
-  const [imageGalleryView, setImageGalleryView] = React.useState(appConfig.userPreferences.imageGalleryView);
 
   const handleLoadFullFirst = () => {
     const newvalue = !appConfig.skipThumbnails;
@@ -53,7 +52,6 @@ export const ImageSettingsScreen = () => {
         imageGalleryView: newvalue,
       },
     });
-    setImageGalleryView(newvalue);
   };
 
   return (
@@ -67,7 +65,7 @@ export const ImageSettingsScreen = () => {
             helperText={
               'Show the images in a post in one row that scrolls sideways. When off, each image is shown on its own line.'
             }
-            value={imageGalleryView}
+            value={appConfig.userPreferences.imageGalleryView}
           />
           <SwitchRow
             testID={'skipThumbnails-switch'}
