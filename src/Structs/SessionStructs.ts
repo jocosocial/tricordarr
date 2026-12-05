@@ -1,6 +1,6 @@
 import type {ShipCode} from '#src/Enums/ShipCode';
 import type {UserAccessLevel} from '#src/Enums/UserAccessLevel';
-import type {AccountNotifications} from '#src/Libraries/AppConfig';
+import type {AccountNotifications, AccountToday} from '#src/Libraries/AppConfig';
 
 /**
  * Who. Deduped on (normalized serverUrl, userID). The token lives in SecureStore
@@ -21,6 +21,8 @@ export interface Account {
   status: AccountStatus;
   /** This account's notification settings. The only settings that are per account. */
   notifications: AccountNotifications;
+  /** Which Today screen cards this account has hidden. Per account. */
+  today: AccountToday;
   /** Shows the Easter egg header on the Today screen. Per account; off by default. */
   enableEasterEgg: boolean;
   /** The user hid the maintenance mode (minimum access level) banner. Per account, not per server. */

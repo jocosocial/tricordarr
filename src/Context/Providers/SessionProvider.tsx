@@ -19,7 +19,12 @@ import {
 import {selectCurrentSession, type SessionAction, type SessionState} from '#src/Context/State/SessionState';
 import {SessionStore} from '#src/Context/State/SessionStore';
 import {MAX_ACCOUNTS, MAX_ACCOUNTS_MESSAGE} from '#src/Libraries/Account';
-import {type AccountNotificationsPatch, defaultAccountNotifications} from '#src/Libraries/AppConfig';
+import {
+  type AccountNotificationsPatch,
+  type AccountTodayPatch,
+  defaultAccountNotifications,
+  defaultAccountToday,
+} from '#src/Libraries/AppConfig';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {createLogger} from '#src/Libraries/Logger';
 import {stashNavigationState} from '#src/Libraries/NavigationRef';
@@ -306,6 +311,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
         accessLevel,
         status: 'signedIn',
         notifications: existing?.notifications ?? defaultAccountNotifications(),
+        today: existing?.today ?? defaultAccountToday(),
         enableEasterEgg: existing?.enableEasterEgg ?? false,
         dismissMinAccessWarning: existing?.dismissMinAccessWarning ?? false,
         createdAt: now,
@@ -378,6 +384,13 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
   const updateAccountNotifications = useCallback(
     async (accountID: string, patch: AccountNotificationsPatch) => {
       store.dispatch({type: 'notifications-updated', accountID, patch});
+    },
+    [store],
+  );
+
+  const updateAccountToday = useCallback(
+    async (accountID: string, patch: AccountTodayPatch) => {
+      store.dispatch({type: 'today-updated', accountID, patch});
     },
     [store],
   );
@@ -472,6 +485,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       removeAccount,
       updateAccountNotifications,
       updateAccountSettings,
+      updateAccountToday,
       updateServerProfile,
       setPreRegistrationOverride,
       updateAccountIdentity,
@@ -502,6 +516,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       removeAccount,
       updateAccountNotifications,
       updateAccountSettings,
+      updateAccountToday,
       updateServerProfile,
       setPreRegistrationOverride,
       updateAccountIdentity,

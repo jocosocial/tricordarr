@@ -1,7 +1,7 @@
 import React, {type MutableRefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef} from 'react';
 import {Pressable, type ScrollViewInstance, StyleSheet, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {ActivityIndicator, Card, Text} from 'react-native-paper';
+import {ActivityIndicator, Card, IconButton, Text} from 'react-native-paper';
 
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
@@ -14,6 +14,8 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {AppIcons} from '#src/Enums/Icons';
+import {useTodayCard} from '#src/Hooks/Account/useTodayCard';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import useDateTime from '#src/Libraries/DateTime';
@@ -37,11 +39,16 @@ interface TodayPlannerViewProps {
   refetchRef: MutableRefObject<(() => Promise<unknown>) | null>;
 }
 
+interface TodayPlannerViewInnerProps extends TodayPlannerViewProps {
+  /** Called by the card's X. Undefined (no X) when the session has no account to remember the choice. */
+  onDismiss?: () => void;
+}
+
 /**
  * A small, non-scrolling Day Planner of the user's own day: a fixed 3-hour window that slides with the clock, with
  * "now" a third of the way down, in a Today card. Tapping an empty window opens the full Day Planner.
  */
-const TodayPlannerViewInner = ({refetchRef}: TodayPlannerViewProps) => {
+const TodayPlannerViewInner = ({refetchRef, onDismiss}: TodayPlannerViewInnerProps) => {
   const {theme} = useAppTheme();
   const {commonStyles, styleDefaults, rgbToTransparent} = useStyles();
   const commonNavigation = useCommonStack();
@@ -247,6 +254,14 @@ const TodayPlannerViewInner = ({refetchRef}: TodayPlannerViewProps) => {
     });
   }, [commonNavigation, cruiseDay]);
 
+  const getRight = useCallback(
+    () =>
+      onDismiss ? (
+        <IconButton icon={AppIcons.dismissCard} onPress={onDismiss} testID={'todayDayPlannerCardDismiss'} />
+      ) : null,
+    [onDismiss],
+  );
+
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -320,7 +335,7 @@ const TodayPlannerViewInner = ({refetchRef}: TodayPlannerViewProps) => {
   return (
     <PaddedContentView>
       <Card style={styles.card} onPress={openDayPlanner}>
-        <Card.Title title={'Planner'} titleStyle={styles.title} />
+        <Card.Title title={'Planner'} titleStyle={styles.title} right={getRight} />
         <Card.Content style={styles.content}>
           {isLoading ? (
             <View style={styles.loading}>
@@ -371,10 +386,11 @@ export const TodayPlannerView = ({refetchRef}: TodayPlannerViewProps) => {
   const {isLoggedIn} = useSession();
   const {preRegistrationMode} = usePreRegistration();
   const {getIsDisabled} = useFeature();
+  const {visible, canDismiss, dismiss} = useTodayCard('dayPlanner');
 
-  if (!isLoggedIn || preRegistrationMode || getIsDisabled(SwiftarrFeature.personalevents)) {
+  if (!isLoggedIn || preRegistrationMode || getIsDisabled(SwiftarrFeature.personalevents) || !visible) {
     return null;
   }
 
-  return <TodayPlannerViewInner refetchRef={refetchRef} />;
+  return <TodayPlannerViewInner refetchRef={refetchRef} onDismiss={canDismiss ? dismiss : undefined} />;
 };

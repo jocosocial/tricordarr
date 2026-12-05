@@ -305,6 +305,7 @@ export type CommonStackParamList = {
   };
   UserDirectoryHelpScreen: undefined;
   ForumSettingsScreen: undefined;
+  TodaySettingsScreen: undefined;
   ForumHelpScreen: undefined;
   ForumCategoriesHelpScreen: undefined;
   ForumCategoryHelpScreen: undefined;
@@ -581,6 +582,7 @@ export enum CommonStackComponents {
   searchUsers = 'SearchUsersScreen',
   userDirectoryHelpScreen = 'UserDirectoryHelpScreen',
   forumSettingsScreen = 'ForumSettingsScreen',
+  todaySettingsScreen = 'TodaySettingsScreen',
   forumHelpScreen = 'ForumHelpScreen',
   forumCategoriesHelpScreen = 'ForumCategoriesHelpScreen',
   forumCategoryHelpScreen = 'ForumCategoryHelpScreen',

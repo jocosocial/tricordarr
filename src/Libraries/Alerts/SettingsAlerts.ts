@@ -70,3 +70,47 @@ export const alertDismissTimezoneWarning = (
     ],
   );
 };
+
+/**
+ * Confirms permanently hiding a Today card. They can turn it back on in Today Settings.
+ */
+export const alertDismissTodayCard = (title: string, onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert(
+    `Hide ${title}`,
+    'Permanently hide this card from the Today screen? You can turn it back on later in Today Settings.',
+    [
+      {text: 'Cancel', style: 'cancel', onPress: onCancel},
+      {text: 'Hide', onPress: onConfirm},
+    ],
+  );
+};
+
+/**
+ * Confirms hiding one announcement from the Today screen. It cannot be brought back.
+ */
+export const alertDismissAnnouncement = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert('Hide Announcement', 'Hide this announcement from the Today screen?', [
+    {text: 'Cancel', style: 'cancel', onPress: onCancel},
+    {text: 'Hide', onPress: onConfirm},
+  ]);
+};
+
+/**
+ * Asks whether to hide a Today card for the rest of the day or permanently.
+ */
+export const alertDismissTodayCardOrToday = (
+  title: string,
+  onToday: () => void,
+  onPermanent: () => void,
+  onCancel?: () => void,
+): void => {
+  Alert.alert(
+    `Hide ${title}`,
+    'Hide this card for today only, or permanently? You can turn it back on later in Today Settings.',
+    [
+      {text: 'Cancel', style: 'cancel', onPress: onCancel},
+      {text: 'Today Only', onPress: onToday},
+      {text: 'Permanently', onPress: onPermanent},
+    ],
+  );
+};

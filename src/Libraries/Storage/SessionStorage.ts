@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 
 import type {LoadedSessionData} from '#src/Context/State/SessionState';
-import {reviveAccountNotifications} from '#src/Libraries/AppConfig';
+import {reviveAccountNotifications, reviveAccountToday} from '#src/Libraries/AppConfig';
 import {createLogger} from '#src/Libraries/Logger';
 import {AccountStorageKeys, StorageKeys} from '#src/Libraries/Storage';
 import type {TokenStringData} from '#src/Structs/ControllerStructs';
@@ -34,6 +34,7 @@ export namespace SessionStorage {
       ...account,
       // Fills in a push type that a later release added.
       notifications: reviveAccountNotifications(account.notifications),
+      today: reviveAccountToday(account.today),
       enableEasterEgg: account.enableEasterEgg ?? false,
       dismissMinAccessWarning: account.dismissMinAccessWarning ?? false,
     }));

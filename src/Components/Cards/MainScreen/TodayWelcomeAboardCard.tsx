@@ -8,6 +8,7 @@ import {ListSection} from '#src/Components/Lists/ListSection';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {alertDismissTodayCard} from '#src/Libraries/Alerts/SettingsAlerts';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
 
@@ -17,9 +18,7 @@ export const TodayWelcomeAboardCard = () => {
   const mainNavigation = useMainStack();
 
   const handleDismiss = useCallback(() => {
-    updateAppConfig({
-      dismissWelcomeAboard: true,
-    });
+    alertDismissTodayCard('Welcome Aboard', () => updateAppConfig({dismissWelcomeAboard: true}));
   }, [updateAppConfig]);
 
   const styles = StyleSheet.create({
@@ -43,7 +42,12 @@ export const TodayWelcomeAboardCard = () => {
 
   const getRight = useCallback(
     () => (
-      <IconButton icon={AppIcons.dismissCard} iconColor={commonStyles.onTwitarrButton.color} onPress={handleDismiss} />
+      <IconButton
+        icon={AppIcons.dismissCard}
+        iconColor={commonStyles.onTwitarrButton.color}
+        onPress={handleDismiss}
+        testID={'todayWelcomeAboardCardDismiss'}
+      />
     ),
     [commonStyles.onTwitarrButton.color, handleDismiss],
   );
