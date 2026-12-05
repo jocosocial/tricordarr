@@ -1,8 +1,9 @@
 import React, {type MutableRefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef} from 'react';
 import {Pressable, type ScrollViewInstance, StyleSheet, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {ActivityIndicator, Card, IconButton, Text} from 'react-native-paper';
+import {ActivityIndicator, Text} from 'react-native-paper';
 
+import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
@@ -14,7 +15,6 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {AppIcons} from '#src/Enums/Icons';
 import {useTodayCard} from '#src/Hooks/Account/useTodayCard';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
@@ -254,29 +254,9 @@ const TodayPlannerViewInner = ({refetchRef, onDismiss}: TodayPlannerViewInnerPro
     });
   }, [commonNavigation, cruiseDay]);
 
-  const getRight = useCallback(
-    () =>
-      onDismiss ? (
-        <IconButton icon={AppIcons.dismissCard} onPress={onDismiss} testID={'todayDayPlannerCardDismiss'} />
-      ) : null,
-    [onDismiss],
-  );
-
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        // Full-width viewport: no side padding between the card edge and the timeline.
-        card: {
-          backgroundColor: theme.colors.elevation.level1,
-          overflow: 'hidden',
-        },
-        content: {
-          ...commonStyles.marginBottomSmall,
-          paddingHorizontal: 0,
-        },
-        title: {
-          ...commonStyles.bold,
-        },
         // Clips the timeline to rounded corners, on the card's own surface color.
         viewport: {
           backgroundColor: theme.colors.elevation.level1,
@@ -334,46 +314,48 @@ const TodayPlannerViewInner = ({refetchRef, onDismiss}: TodayPlannerViewInnerPro
 
   return (
     <PaddedContentView>
-      <Card style={styles.card} onPress={openDayPlanner}>
-        <Card.Title title={'Planner'} titleStyle={styles.title} right={getRight} />
-        <Card.Content style={styles.content}>
-          {isLoading ? (
-            <View style={styles.loading}>
-              <ActivityIndicator size={'large'} />
-            </View>
-          ) : (
-            <View style={styles.viewport}>
-              {/* Not user-scrollable so it does not fight the Today screen's own scrolling. Positioned from the clock. */}
-              <DayPlannerTimelineView
-                ref={scrollViewRef}
-                items={items}
-                dayStart={timelineStart}
-                dayEnd={timelineEnd}
-                timeZoneID={timeZoneID}
-                scrollEnabled={false}
-                showTimelineWhenEmpty={true}
-                backgroundColor={theme.colors.elevation.level1}
-              />
-              <LinearGradient
-                colors={[surfaceColor, rgbToTransparent(surfaceColor)]}
-                pointerEvents={'none'}
-                style={styles.fadeTop}
-              />
-              <LinearGradient
-                colors={[rgbToTransparent(surfaceColor), surfaceColor]}
-                pointerEvents={'none'}
-                style={styles.fadeBottom}
-              />
-              <View style={styles.nowLine} pointerEvents={'none'} />
-              {isWindowEmpty && (
-                <Pressable style={styles.emptyOverlay} onPress={openDayPlanner}>
-                  <Text style={styles.emptyText}>Nothing planned in the next 3 hours</Text>
-                </Pressable>
-              )}
-            </View>
-          )}
-        </Card.Content>
-      </Card>
+      <TodayCard
+        title={'Planner'}
+        onPress={openDayPlanner}
+        onDismiss={onDismiss}
+        dismissTestID={'todayDayPlannerCardDismiss'}
+        contentInset={false}>
+        {isLoading ? (
+          <View style={styles.loading}>
+            <ActivityIndicator size={'large'} />
+          </View>
+        ) : (
+          <View style={styles.viewport}>
+            {/* Not user-scrollable so it does not fight the Today screen's own scrolling. Positioned from the clock. */}
+            <DayPlannerTimelineView
+              ref={scrollViewRef}
+              items={items}
+              dayStart={timelineStart}
+              dayEnd={timelineEnd}
+              timeZoneID={timeZoneID}
+              scrollEnabled={false}
+              showTimelineWhenEmpty={true}
+              backgroundColor={theme.colors.elevation.level1}
+            />
+            <LinearGradient
+              colors={[surfaceColor, rgbToTransparent(surfaceColor)]}
+              pointerEvents={'none'}
+              style={styles.fadeTop}
+            />
+            <LinearGradient
+              colors={[rgbToTransparent(surfaceColor), surfaceColor]}
+              pointerEvents={'none'}
+              style={styles.fadeBottom}
+            />
+            <View style={styles.nowLine} pointerEvents={'none'} />
+            {isWindowEmpty && (
+              <Pressable style={styles.emptyOverlay} onPress={openDayPlanner}>
+                <Text style={styles.emptyText}>Nothing planned in the next 3 hours</Text>
+              </Pressable>
+            )}
+          </View>
+        )}
+      </TodayCard>
     </PaddedContentView>
   );
 };

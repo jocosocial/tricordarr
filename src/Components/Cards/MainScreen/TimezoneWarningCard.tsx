@@ -1,7 +1,7 @@
-import React, {useCallback} from 'react';
-import {StyleSheet} from 'react-native';
-import {Card, IconButton, Text} from 'react-native-paper';
+import React from 'react';
+import {Text} from 'react-native-paper';
 
+import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -16,42 +16,19 @@ export const TimezoneWarningCard = () => {
 
   const handleDismiss = useDismissTimezoneWarning();
 
-  const styles = StyleSheet.create({
-    titleContainer: {
-      minHeight: 0,
-    },
-  });
-
-  const getRight = useCallback(
-    () => (
-      <IconButton
-        icon={AppIcons.dismissCard}
-        iconColor={commonStyles.onTwitarrButton.color}
-        onPress={handleDismiss}
-        testID={'timezoneWarningCardDismiss'}
-      />
-    ),
-    [commonStyles.onTwitarrButton.color, handleDismiss],
-  );
-
   return (
-    <Card style={commonStyles.twitarrNegative} onPress={onPress}>
-      <Card.Title
-        title={'Time Zone Warning'}
-        titleStyle={[commonStyles.onTwitarrButton, commonStyles.bold]}
-        subtitleVariant={'bodyLarge'}
-        subtitleStyle={[commonStyles.onTwitarrButton]}
-        style={styles.titleContainer}
-        right={getRight}
-      />
-      <Card.Content>
-        <Text style={[commonStyles.onTwitarrButton]}>
-          Your device and the server appear to be in different time zones. Tap this card to view more information.
-          Remember that the ship clocks are right and Twitarr can be wrong. Tap the{' '}
-          <AppIcon icon={AppIcons.dismissCard} small={true} color={commonStyles.onTwitarrButton.color} /> in the upper
-          right to dismiss this card.
-        </Text>
-      </Card.Content>
-    </Card>
+    <TodayCard
+      title={'Time Zone Warning'}
+      tone={'negative'}
+      onPress={onPress}
+      onDismiss={handleDismiss}
+      dismissTestID={'timezoneWarningCardDismiss'}>
+      <Text style={[commonStyles.onTwitarrButton]}>
+        Your device and the server appear to be in different time zones. Tap this card to view more information.
+        Remember that the ship clocks are right and Twitarr can be wrong. Tap the{' '}
+        <AppIcon icon={AppIcons.dismissCard} small={true} color={commonStyles.onTwitarrButton.color} /> in the upper
+        right to dismiss this card.
+      </Text>
+    </TodayCard>
   );
 };

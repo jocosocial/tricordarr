@@ -10,12 +10,14 @@ import {TodayHeaderTitle} from '#src/Components/Navigation/TodayHeaderTitle';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {TodayAnnouncementView} from '#src/Components/Views/Today/TodayAnnouncementView';
+import {TodayCommunitySupportView} from '#src/Components/Views/Today/TodayCommunitySupportView';
 import {TodayHeaderView} from '#src/Components/Views/Today/TodayHeaderView';
 import {TodayModeratorView} from '#src/Components/Views/Today/TodayModeratorView';
 import {TodayPlannerView} from '#src/Components/Views/Today/TodayPlannerView';
 import {TodayPreRegistrationView} from '#src/Components/Views/Today/TodayPreRegistrationView';
 import {TodayThemeView} from '#src/Components/Views/Today/TodayThemeView';
 import {TodayTimezoneWarningView} from '#src/Components/Views/Today/TodayTimezoneWarningView';
+import {TodayTwitarrTeamView} from '#src/Components/Views/Today/TodayTwitarrTeamView';
 import {TodayWelcomeAboardView} from '#src/Components/Views/Today/TodayWelcomeAboardView';
 import {TodayAppUpdateView} from '#src/Components/Views/TodayAppUpdateView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
@@ -126,6 +128,8 @@ export const TodayScreen = ({navigation}: Props) => {
         <TodayThemeView />
         <TodayPlannerView refetchRef={refetchPlannerRef} />
         <TodayModeratorView />
+        <TodayTwitarrTeamView />
+        <TodayCommunitySupportView />
         <TodayAppUpdateView />
       </ScrollingContentView>
     </AppView>

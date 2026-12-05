@@ -29,6 +29,18 @@ export const TODAY_CARDS: TodayCardInfo[] = [
     description: 'Open reports and new interactions. Moderators only.',
     snoozable: false,
   },
+  {
+    key: 'twitarrTeam',
+    title: 'Twitarr Team Summary',
+    description: 'New @TwitarrTeam seamails and forum mentions. Twitarr Team only.',
+    snoozable: false,
+  },
+  {
+    key: 'communitySupport',
+    title: 'Community Support Summary',
+    description: 'Open reports and new interactions. Community Support only.',
+    snoozable: false,
+  },
 ];
 
 /**
