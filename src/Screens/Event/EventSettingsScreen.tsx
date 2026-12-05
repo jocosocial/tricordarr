@@ -1,5 +1,5 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {useCallback, useEffect, useState} from 'react';
+import {View} from 'react-native';
 import {SegmentedButtons, Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
@@ -7,14 +7,10 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {SliderRow} from '#src/Components/Forms/Fields/SliderRow';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ScheduleOverlapViewMode} from '#src/Enums/ScheduleOverlapViewMode';
 import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
@@ -68,22 +64,11 @@ export const EventSettingsScreen = () => {
   const [showMarkersOutsideCruiseWeek, setShowMarkersOutsideCruiseWeek] = useState(
     appConfig.schedule.showMarkersOutsideCruiseWeek,
   );
-  const {commonStyles} = useStyles();
   const [joined, setJoined] = useState(appConfig.schedule.eventsShowJoinedLfgs);
   const [open, setOpen] = useState(appConfig.schedule.eventsShowOpenLfgs);
   const [overlapOnlyYourEvents, setOverlapOnlyYourEvents] = useState(appConfig.schedule.overlapOnlyYourEvents);
   const [overlapExcludeDurationHours, setOverlapExcludeDurationHours] = useState(
     appConfig.schedule.overlapExcludeDurationHours,
-  );
-
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        helperText: {
-          ...commonStyles.marginTopSmall,
-        },
-      }),
-    [commonStyles],
   );
 
   const handleOpenLfgs = () => {
@@ -242,20 +227,17 @@ export const EventSettingsScreen = () => {
             disabled={appConfig.enableDeveloperOptions}
           />
         </FormSection>
-        <ListSection>
-          <ListSubheader>Timezone Labels</ListSubheader>
-        </ListSection>
-        <PaddedContentView>
+        <FormSection title={'Timezone Labels'}>
           <SegmentedButtons
             buttons={timeZoneLabelButtons}
             value={appConfig.schedule.timeZoneLabelMode}
             onValueChange={handleTimeZoneLabelMode}
           />
-          <Text variant={'bodySmall'} style={styles.helperText}>
+          <Text variant={'bodySmall'}>
             Abbreviations like MST can mean different regions. Offsets (GMT-7) are unambiguous. Hidden omits the
             timezone from event times.
           </Text>
-        </PaddedContentView>
+        </FormSection>
         <FormSection title={'LFG Integration'}>
           <SwitchRow
             testID={'eventsShowJoinedLfgs-switch'}
@@ -308,18 +290,14 @@ export const EventSettingsScreen = () => {
             onValueChange={handleOverlapOnlyYourEvents}
             value={overlapOnlyYourEvents}
           />
-        </FormSection>
-        <PaddedContentView>
-          <Text style={commonStyles.marginBottomSmall}>Overlapping View</Text>
+          <Text>Overlapping View</Text>
           <SegmentedButtons
             buttons={overlapViewModeButtons}
             value={appConfig.schedule.overlapViewMode}
             onValueChange={handleOverlapViewMode}
           />
-          <Text variant={'bodySmall'} style={styles.helperText}>
-            List shows events in time order. Planner places them side by side by time.
-          </Text>
-        </PaddedContentView>
+          <Text variant={'bodySmall'}>List shows events in time order. Planner places them side by side by time.</Text>
+        </FormSection>
         <FormSection title={'Push Notifications'}>
           <SwitchRow
             key={contentNotificationCategories.followedEventStarting.configKey}

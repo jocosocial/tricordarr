@@ -32,7 +32,7 @@ describe('contentNotificationSections', () => {
 
   it('lists each posted type under its channel', () => {
     Object.entries(NotificationTypeData.specs)
-      .filter(([, spec]) => spec.channel && !spec.signal)
+      .filter(([, spec]) => spec.channel && !spec.signal && !spec.deprecated)
       .forEach(([type, spec]) =>
         expect([type, sectionOf(type)]).toEqual([type, NotificationTypeData.channelNames[spec.channel!]]),
       );
@@ -40,8 +40,14 @@ describe('contentNotificationSections', () => {
 
   it('lists unposted types under Other', () => {
     Object.entries(NotificationTypeData.specs)
-      .filter(([, spec]) => !spec.channel && !spec.signal)
+      .filter(([, spec]) => !spec.channel && !spec.signal && !spec.deprecated)
       .forEach(([type]) => expect([type, sectionOf(type)]).toEqual([type, 'Other']));
+  });
+
+  it('leaves deprecated types out', () => {
+    const deprecated = Object.entries(NotificationTypeData.specs).filter(([, spec]) => spec.deprecated);
+    expect(deprecated.length).toBeGreaterThan(0);
+    deprecated.forEach(([type]) => expect(sectionOf(type)).toBeUndefined());
   });
 
   it('leaves call signalling out', () => {

@@ -5,7 +5,6 @@ import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {AppIcons} from '#src/Enums/Icons';
@@ -83,9 +82,7 @@ export const FezCreateScreenBase = ({
   return (
     <AppView>
       <TimezoneWarningView />
-      <ScrollingContentView isStack={true}>
-        <PaddedContentView padTop={true}>{renderForm({onSubmit, initialValues})}</PaddedContentView>
-      </ScrollingContentView>
+      <ScrollingContentView isStack={true}>{renderForm({onSubmit, initialValues})}</ScrollingContentView>
     </AppView>
   );
 };

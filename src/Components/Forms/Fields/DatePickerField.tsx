@@ -69,7 +69,12 @@ export const DatePickerField = ({
       fontSize: styleDefaults.fontSize,
       fontWeight: 'normal',
       ...commonStyles.fontFamilyNormal,
+      // minHeight on the button owns the height; Paper's default vertical label margin would only pad it.
+      marginVertical: 0,
       marginHorizontal: 14,
+    },
+    errorText: {
+      paddingHorizontal: 0,
     },
     content: {
       ...commonStyles.flexRow,
@@ -97,7 +102,11 @@ export const DatePickerField = ({
         mode={'outlined'}>
         {label} ({getDateFormat()})
       </Button>
-      {meta.error && <HelperText type={'error'}>{meta.error}</HelperText>}
+      {meta.error && (
+        <HelperText style={styles.errorText} type={'error'}>
+          {meta.error}
+        </HelperText>
+      )}
       <DatePickerModal
         visible={visible}
         onDismiss={onDismiss}

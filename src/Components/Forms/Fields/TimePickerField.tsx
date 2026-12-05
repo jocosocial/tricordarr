@@ -48,6 +48,8 @@ export const TimePickerField = ({name, testID}: TimePickerFieldProps) => {
       fontSize: styleDefaults.fontSize,
       fontWeight: 'normal',
       ...commonStyles.fontFamilyNormal,
+      // minHeight on the button owns the height; Paper's default vertical label margin would only pad it.
+      marginVertical: 0,
       marginHorizontal: 14,
     },
     content: {

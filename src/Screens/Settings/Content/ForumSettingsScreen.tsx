@@ -91,7 +91,6 @@ export const ForumSettingsScreen = () => {
                 value={defaultSortOrder}
                 choices={[ForumSort.create, ForumSort.title, ForumSort.update, ForumSort.event, undefined]}
                 getTitle={value => ForumSortHelpers.getLabel(value)}
-                anchorButtonMode={'contained'}
                 helperText={
                   'Optionally specify the ordering you would like to see forum threads appear in. You can always change or disable this in the screen but your default will reset when the app re-launches. By default (or if set to None) the server will return results in Most Recent Post order.'
                 }
@@ -104,7 +103,6 @@ export const ForumSettingsScreen = () => {
                 value={defaultSortDirection}
                 choices={[ForumSortDirection.ascending, ForumSortDirection.descending, undefined]}
                 getTitle={value => ForumSortDirectionHelpers.getLabel(value)}
-                anchorButtonMode={'contained'}
                 helperText={
                   'Optionally specify the sort direction you would like to see forum threads appear in. You can always change or disable this in the screen but your default will reset when the app re-launches. By default (or if set to None) the server will return results in the Descending direction.'
                 }

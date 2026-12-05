@@ -5,7 +5,6 @@ import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {FezCanceledView} from '#src/Components/Views/Static/FezCanceledView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
@@ -138,7 +137,7 @@ export const FezEditScreenBase = ({fez, renderForm, helpScreen, screenTitle, int
       <TimezoneWarningView />
       <ScrollingContentView isStack={true}>
         {fez.cancelled && <FezCanceledView update={true} fezType={fez.fezType} />}
-        <PaddedContentView padTop={true}>{renderForm({onSubmit, initialValues})}</PaddedContentView>
+        {renderForm({onSubmit, initialValues})}
       </ScrollingContentView>
     </AppView>
   );

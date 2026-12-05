@@ -164,8 +164,15 @@ export const TextField = ({
     textInput: {
       minHeight: calculatedMinHeight,
     },
-    helperText: {
+    disabledInfoText: {
       color: theme.colors.onSurfaceDisabled,
+      paddingHorizontal: 0,
+    },
+    errorText: {
+      paddingHorizontal: 0,
+    },
+    infoText: {
+      paddingHorizontal: 0,
     },
   });
 
@@ -239,11 +246,15 @@ export const TextField = ({
         autoComplete={autoComplete}
       />
       {infoText && (
-        <HelperText type={'info'} style={isFieldDisabled ? styles.helperText : undefined}>
+        <HelperText type={'info'} style={isFieldDisabled ? styles.disabledInfoText : styles.infoText}>
           {infoText}
         </HelperText>
       )}
-      {shouldShowError && <HelperText type={'error'}>{meta.error}</HelperText>}
+      {shouldShowError && (
+        <HelperText type={'error'} style={styles.errorText}>
+          {meta.error}
+        </HelperText>
+      )}
     </View>
   );
 };

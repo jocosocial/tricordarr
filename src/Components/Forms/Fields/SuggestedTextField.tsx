@@ -53,6 +53,9 @@ export const SuggestedTextField = ({
     outline: {
       borderColor: shouldShowError ? theme.colors.error : theme.colors.onBackground,
     },
+    errorText: {
+      paddingHorizontal: 0,
+    },
     headerContainer: {
       ...commonStyles.paddingVerticalSmall,
       ...commonStyles.onMenu,
@@ -113,7 +116,11 @@ export const SuggestedTextField = ({
             disabled={disabled || isSubmitting}
             outlineStyle={styles.outline}
           />
-          {shouldShowError && <HelperText type={'error'}>{meta.error}</HelperText>}
+          {shouldShowError && (
+            <HelperText style={styles.errorText} type={'error'}>
+              {meta.error}
+            </HelperText>
+          )}
         </View>
       }>
       {suggestions.map((suggestion, index) => {

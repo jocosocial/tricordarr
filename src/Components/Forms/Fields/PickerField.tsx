@@ -72,6 +72,8 @@ export const PickerField = <TData,>({
       fontSize: styleDefaults.fontSize,
       fontWeight: 'normal',
       ...commonStyles.fontFamilyNormal,
+      // minHeight on the button owns the height; Paper's default vertical label margin would only pad it.
+      marginVertical: 0,
       ...(anchorButtonMode === 'outlined' ? {marginHorizontal: 14} : commonStyles.marginHorizontalSmall),
       color: textColor,
     },
@@ -81,11 +83,14 @@ export const PickerField = <TData,>({
       minHeight: 48,
       justifyContent: 'flex-start',
     },
-    helperTextContainer: {
-      ...commonStyles.paddingHorizontalSmall,
-    },
+    // Paper's HelperText pads 12 horizontally; zero it so the text lines up flush with the button edge, since
+    // FormView already owns the horizontal inset.
     helperText: {
       color: theme.colors.onBackground,
+      paddingHorizontal: 0,
+    },
+    errorText: {
+      paddingHorizontal: 0,
     },
   });
 
@@ -110,13 +115,15 @@ export const PickerField = <TData,>({
             {label} ({getTitle(value)})
           </Button>
           {helperText && (
-            <View style={styles.helperTextContainer}>
-              <HelperText style={styles.helperText} type={'info'}>
-                {helperText}
-              </HelperText>
-            </View>
+            <HelperText style={styles.helperText} type={'info'}>
+              {helperText}
+            </HelperText>
           )}
-          {meta.error && <HelperText type={'error'}>{meta.error}</HelperText>}
+          {meta.error && (
+            <HelperText style={styles.errorText} type={'error'}>
+              {meta.error}
+            </HelperText>
+          )}
         </View>
       }>
       {choices.map((item, index) => (

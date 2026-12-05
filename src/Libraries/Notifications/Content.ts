@@ -36,8 +36,8 @@ export interface ContentNotificationSection {
 
 /**
  * The settings grouped by the channel each type posts to, sorted by name. Types that never post a
- * notification have no channel and go in a final "Other" section. Call signalling has no setting, so
- * it is left out.
+ * notification have no channel and go in a final "Other" section. Call signalling has no setting, and a
+ * deprecated type (e.g. Twarrts, removed upstream) can no longer be changed, so both are left out.
  */
 export const contentNotificationSections: ContentNotificationSection[] = (() => {
   const byTitle = (a: ContentNotificationCategory, b: ContentNotificationCategory) => a.title.localeCompare(b.title);
@@ -45,7 +45,7 @@ export const contentNotificationSections: ContentNotificationSection[] = (() => 
   const other: ContentNotificationCategory[] = [];
   Object.entries(NotificationTypeData.specs).forEach(([type, spec]) => {
     const category = contentNotificationCategories[type as NotificationTypeData];
-    if (spec.signal) {
+    if (spec.signal || spec.deprecated) {
       return;
     }
     if (spec.channel) {

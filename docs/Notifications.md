@@ -83,7 +83,7 @@ The TS side builds the push notification settings from `specs` too. `contentNoti
 (`Content.ts`) uses each type's `title` and `doc` as the setting label and help text, and disables a
 deprecated type's toggle. `contentNotificationSections` groups the settings by channel (sections
 sorted by channel name) for `PushNotificationSettingsScreen`, with unposted types in a final "Other"
-section and signal types left out. The default
+section and signal and deprecated types left out (so the Twarrt types have no setting). The default
 `AppConfig.pushNotifications` turns every type on except deprecated ones. Natively, only an explicit
 `false` in an account's synced preferences turns a type off: a type the preferences do not list yet
 (added by an app update, before JS has synced again) is on, on both platforms.
