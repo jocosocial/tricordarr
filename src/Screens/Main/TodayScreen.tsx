@@ -1,5 +1,5 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import React, {useCallback, useEffect} from 'react';
+import React, {useCallback, useEffect, useRef} from 'react';
 import {View} from 'react-native';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
@@ -12,7 +12,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {TodayAnnouncementView} from '#src/Components/Views/Today/TodayAnnouncementView';
 import {TodayHeaderView} from '#src/Components/Views/Today/TodayHeaderView';
 import {TodayModeratorView} from '#src/Components/Views/Today/TodayModeratorView';
-import {TodayNextAppointmentView} from '#src/Components/Views/Today/TodayNextAppointmentView';
+import {TodayPlannerView} from '#src/Components/Views/Today/TodayPlannerView';
 import {TodayPreRegistrationView} from '#src/Components/Views/Today/TodayPreRegistrationView';
 import {TodayThemeView} from '#src/Components/Views/Today/TodayThemeView';
 import {TodayTimezoneWarningView} from '#src/Components/Views/Today/TodayTimezoneWarningView';
@@ -49,6 +49,9 @@ export const TodayScreen = ({navigation}: Props) => {
   const {refetch: refetchClientConfig} = useClientConfig({enabled: false});
   const {refetch: refetchTimeZoneChanges} = useTimeZoneChangesQuery({enabled: false});
 
+  // Set by TodayPlannerView, which owns the day-dependent planner queries, so pull-to-refresh can refetch them.
+  const refetchPlannerRef = useRef<(() => Promise<unknown>) | null>(null);
+
   const {isLoggedIn} = useSession();
   const {preRegistrationMode} = usePreRegistration();
   const {isAccessRestricted} = useClientSettings();
@@ -69,6 +72,9 @@ export const TodayScreen = ({navigation}: Props) => {
           // useUserFavoritesQuery is here because the favorites list is sneakily used
           // in various places within the app that are not worth refetching directly in.
           refreshes.push(refetchProfile(), refetchFavorites());
+          if (refetchPlannerRef.current) {
+            refreshes.push(refetchPlannerRef.current());
+          }
         }
       }
       await Promise.all(refreshes);
@@ -118,7 +124,7 @@ export const TodayScreen = ({navigation}: Props) => {
         <TodayPreRegistrationView />
         <TodayWelcomeAboardView />
         <TodayThemeView />
-        <TodayNextAppointmentView />
+        <TodayPlannerView refetchRef={refetchPlannerRef} />
         <TodayModeratorView />
         <TodayAppUpdateView />
       </ScrollingContentView>
