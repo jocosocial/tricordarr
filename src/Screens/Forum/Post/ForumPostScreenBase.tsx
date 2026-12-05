@@ -2,16 +2,15 @@ import type {FlashListRef} from '@shopify/flash-list';
 import pluralize from 'pluralize';
 import React, {type ReactNode, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {View} from 'react-native';
-import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {ForumPostList} from '#src/Components/Lists/Forums/ForumPostList';
+import {ForumPostScreenActionsMenu} from '#src/Components/Menus/Forum/ForumPostScreenActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
-import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
@@ -94,17 +93,11 @@ export const ForumPostScreenBase = ({
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => {
-              (commonNavigation.push as (name: HelpScreenComponents) => void)(helpScreen);
-            }}
-          />
+          <ForumPostScreenActionsMenu helpScreen={helpScreen} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [commonNavigation, helpScreen]);
+  }, [helpScreen]);
 
   const {handleLoadNext} = usePagination({
     fetchNextPage,

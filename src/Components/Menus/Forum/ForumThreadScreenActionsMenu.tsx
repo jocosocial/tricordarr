@@ -180,6 +180,15 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
         )}
       </PrivilegedMenuGroup>
       <ShareMenuItem contentType={ShareContentType.forum} contentID={forumData.forumID} closeMenu={closeMenu} />
+      <Menu.Item
+        dense={false}
+        title={'Settings'}
+        leadingIcon={AppIcons.settings}
+        onPress={() => {
+          closeMenu();
+          commonNavigation.push(CommonStackComponents.forumSettingsScreen);
+        }}
+      />
       <Menu.Item onPress={handleHelp} title={'Help'} leadingIcon={AppIcons.help} />
     </AppMenu>
   );

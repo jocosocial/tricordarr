@@ -58,6 +58,15 @@ export const ForumSettingsScreen = () => {
     setHighlightAlertWords(!highlightAlertWords);
   };
 
+  /** Switches post images between the gallery and the stacked view. */
+  const handleImageGalleryView = () => {
+    updateAppConfig({
+      userPreferences: {
+        imageGalleryView: !appConfig.userPreferences.imageGalleryView,
+      },
+    });
+  };
+
   const getNavButtons = useCallback(() => {
     return (
       <View>
@@ -116,6 +125,15 @@ export const ForumSettingsScreen = () => {
                   'Visually identify your alert keywords in forums like 🚨this🚨. Disabling this has no effect on your notifications for the alert words.'
                 }
                 onValueChange={handleHighlightAlerts}
+              />
+              <SwitchRow
+                testID={'imageGalleryView-switch'}
+                label={'Gallery View'}
+                value={appConfig.userPreferences.imageGalleryView}
+                helperText={
+                  'Show the images in a post in one row that scrolls sideways. When off, each image is shown on its own line.'
+                }
+                onValueChange={handleImageGalleryView}
               />
             </FormSection>
             <FormSection title={'Push Notifications'}>
