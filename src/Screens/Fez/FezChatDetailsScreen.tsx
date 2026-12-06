@@ -14,7 +14,6 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {FezType} from '#src/Enums/FezType';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
@@ -35,7 +34,6 @@ export const FezChatDetailsScreen = ({route, navigation}: Props) => {
   // just came from the chat screen the data is probably fresh enough to be just fine.
   const {fezData, refetch, isFetching, isOwner} = useFezData({fezID: route.params.fezID, queryOptions: {}});
   const {fezSockets} = useSocket();
-  const {updateMembership} = useFezCacheReducer();
   const dispatchScrollToTop = useScrollToTopIntent();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
 
@@ -47,8 +45,7 @@ export const FezChatDetailsScreen = ({route, navigation}: Props) => {
         userID: userID,
       },
       {
-        onSuccess: response => {
-          updateMembership(fezID, response.data);
+        onSuccess: () => {
           dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
         },
       },

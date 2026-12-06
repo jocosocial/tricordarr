@@ -4,6 +4,7 @@ import {getAuthHeaders} from '#src/Libraries/Network/APIClient';
 import {getApiClientHeaders} from '#src/Libraries/Network/ClientHeaders';
 import {withValidatedData} from '#src/Libraries/Network/Validation';
 import {joinUrl} from '#src/Libraries/UrlParser';
+import {USER_WHOAMI_ENDPOINT} from '#src/Queries/User/UserCacheKeys';
 import {
   type CreatedUserData,
   CreatedUserDataSchema,
@@ -46,11 +47,11 @@ export const loginToServer = async (
  * GET /user/whoami on the given server with a bearer token.
  */
 export const fetchWhoami = async (serverUrl: string, urlPrefix: string, token: string, timeout: number) => {
-  const response = await axios.get<CurrentUserData>(joinUrl(joinUrl(serverUrl, urlPrefix), '/user/whoami'), {
+  const response = await axios.get<CurrentUserData>(joinUrl(joinUrl(serverUrl, urlPrefix), USER_WHOAMI_ENDPOINT), {
     headers: {...getApiClientHeaders(), ...getAuthHeaders(undefined, undefined, token)},
     timeout,
   });
-  return withValidatedData('/user/whoami', response, CurrentUserDataSchema).data;
+  return withValidatedData(USER_WHOAMI_ENDPOINT, response, CurrentUserDataSchema).data;
 };
 
 /**

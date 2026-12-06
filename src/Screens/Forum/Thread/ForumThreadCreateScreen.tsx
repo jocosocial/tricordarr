@@ -19,7 +19,6 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {createLogger} from '#src/Libraries/Logger';
@@ -54,7 +53,6 @@ const ForumThreadCreateScreenInner = ({route, navigation}: Props) => {
   const [forumFormValid, setForumFormValid] = useState(false);
   const forumCreateMutation = useForumCreateMutation();
   const {maxForumPostImages} = useClientSettings();
-  const {createThread} = useForumCacheReducer();
   const {asPrivilegedUser} = useElevation();
   const dispatchScrollToTop = useScrollToTopIntent();
   // Use a ref to store the created forum data immediately (synchronously) to avoid race condition
@@ -96,8 +94,6 @@ const ForumThreadCreateScreenInner = ({route, navigation}: Props) => {
               asPrivilegedUser,
             });
           }
-          // Update list caches asynchronously so navigation is not held up.
-          createThread(response.data);
         },
         onSettled: () => formikHelpers.setSubmitting(false),
       },

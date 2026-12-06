@@ -32,6 +32,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import {type ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
@@ -120,7 +121,13 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
 
   useEffect(() => {
     if (data && data.pages) {
-      setFezList(data.pages.flatMap(p => p.fezzes));
+      setFezList(
+        flattenPagesUnique(
+          data,
+          p => p.fezzes,
+          fez => fez.fezID,
+        ),
+      );
     }
   }, [data]);
 

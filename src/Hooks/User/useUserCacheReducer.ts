@@ -3,11 +3,7 @@ import {useCallback} from 'react';
 
 import type {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import type {UserRoleType} from '#src/Enums/UserRoleType';
-import {
-  AdminAccessLevelListDataHelpers,
-  AdminUserRoleListDataHelpers,
-} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
-import {UserModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {cancelQueriesWithData} from '#src/Libraries/CacheReduction';
 import {
   insertSortedByUsername,
   removeByUserID,
@@ -15,54 +11,176 @@ import {
   withAccessLevelMembership,
   withRole,
 } from '#src/Libraries/Users/UserAccessCacheReduction';
-import {USER_WHOAMI_ENDPOINT} from '#src/Queries/User/UserQueries';
-import {getRelationListQueryKey, type UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
-import type {CurrentUserData, UserHeader, UserModerationData} from '#src/Structs/ControllerStructs';
+import {
+  withFavorite,
+  withHeaderPatch,
+  withKeywords,
+  withNote,
+  withoutAlertword,
+  withProfile,
+  withUsername,
+} from '#src/Libraries/Users/UserCacheReduction';
+import {
+  ADMIN_LISTED_ACCESS_LEVELS,
+  getAdminAccessLevelListEndpoint,
+  getUserRoleListCacheKeys,
+} from '#src/Queries/Admin/AdminCacheKeys';
+import {getNotificationCacheKeys, NOTIFICATION_GLOBAL_ENDPOINT} from '#src/Queries/Alert/NotificationCacheKeys';
+import {getUserModerationEndpoint} from '#src/Queries/Moderation/ModerationCacheKeys';
+import {
+  getRelationListQueryKey,
+  getUserCacheKeys,
+  getUserKeywordEndpoint,
+  getUserProfileEndpoint,
+  USER_PROFILE_ENDPOINT,
+  USER_WHOAMI_ENDPOINT,
+} from '#src/Queries/User/UserCacheKeys';
+import type {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
+import type {
+  CurrentUserData,
+  KeywordData,
+  ProfilePublicData,
+  UserHeader,
+  UserModerationData,
+  UserNotificationData,
+} from '#src/Structs/ControllerStructs';
+import type {KeywordAction, KeywordType} from '#src/Types';
 
 /**
  * Hook that exposes discrete actions for updating React Query caches for user
- * relation lists (favorites, mutes, blocks), role membership and access levels.
+ * relation lists (favorites, mutes, blocks), cached profiles, role membership and access levels.
  * Each action uses setQueriesData and returns new arrays so React Query detects
  * changes. Lists are kept sorted alphabetically by username to match the API.
+ *
+ * The user mutation hooks call these; components do not. Profile writes patch the profile caches
+ * (`/user/profile`, `/users/:id/profile`) and whoami only: headers embedded in posts, chats and the
+ * `/users/find/:name` lookup are not touched and heal on their next refetch.
  */
 export const useUserCacheReducer = () => {
   const queryClient = useQueryClient();
 
-  const addToRelationList = useCallback(
+  /** Insert `header` into one relation list, at its username-sorted position. */
+  const addRelation = useCallback(
     (mode: UserRelationMode, header: UserHeader) => {
-      const queryKey = getRelationListQueryKey(mode);
-      queryClient.setQueriesData<UserHeader[]>({queryKey}, oldData => insertSortedByUsername(oldData, header));
+      queryClient.setQueriesData<UserHeader[]>({queryKey: getRelationListQueryKey(mode)}, oldData =>
+        insertSortedByUsername(oldData, header),
+      );
     },
     [queryClient],
   );
 
-  const removeFromRelationList = useCallback(
-    (mode: UserRelationMode, userID: string) => {
-      const queryKey = getRelationListQueryKey(mode);
-      queryClient.setQueriesData<UserHeader[]>({queryKey}, oldData => removeByUserID(oldData, userID));
-    },
-    [queryClient],
-  );
-
-  const addFavorite = useCallback((header: UserHeader) => addToRelationList('favorite', header), [addToRelationList]);
-  const removeFavorite = useCallback(
-    (header: UserHeader) => removeFromRelationList('favorite', header.userID),
-    [removeFromRelationList],
-  );
-  const addMute = useCallback((header: UserHeader) => addToRelationList('mute', header), [addToRelationList]);
-  const removeMute = useCallback(
-    (header: UserHeader) => removeFromRelationList('mute', header.userID),
-    [removeFromRelationList],
-  );
-  const addBlock = useCallback((header: UserHeader) => addToRelationList('block', header), [addToRelationList]);
-  const removeBlock = useCallback(
-    (header: UserHeader) => removeFromRelationList('block', header.userID),
-    [removeFromRelationList],
-  );
-
+  /** Remove `header` from one relation list. */
   const removeRelation = useCallback(
-    (mode: UserRelationMode, header: UserHeader) => removeFromRelationList(mode, header.userID),
-    [removeFromRelationList],
+    (mode: UserRelationMode, header: UserHeader) => {
+      queryClient.setQueriesData<UserHeader[]>({queryKey: getRelationListQueryKey(mode)}, oldData =>
+        removeByUserID(oldData, header.userID),
+      );
+    },
+    [queryClient],
+  );
+
+  /**
+   * Set the viewer's favorite state of a user: the favorites list and the `isFavorite` flag of that
+   * user's cached profile. Used optimistically, so it cancels refetches that would overwrite it.
+   */
+  const updateFavorite = useCallback(
+    (header: UserHeader, isFavorite: boolean) => {
+      cancelQueriesWithData(queryClient, getRelationListQueryKey('favorite'));
+      cancelQueriesWithData(queryClient, [getUserProfileEndpoint(header.userID)]);
+      if (isFavorite) {
+        addRelation('favorite', header);
+      } else {
+        removeRelation('favorite', header);
+      }
+      queryClient.setQueriesData<ProfilePublicData>({queryKey: [getUserProfileEndpoint(header.userID)]}, oldData =>
+        withFavorite(oldData, {userID: header.userID}, isFavorite),
+      );
+    },
+    [queryClient, addRelation, removeRelation],
+  );
+
+  /**
+   * Write an edited profile (a profile edit's response) to the profile caches of that user. The
+   * viewer's note and favorite flag are kept, see `withProfile`.
+   */
+  const updateProfile = useCallback(
+    (profile: ProfilePublicData) => {
+      const params = {userID: profile.header.userID};
+      for (const endpoint of [USER_PROFILE_ENDPOINT, getUserProfileEndpoint(params.userID)]) {
+        queryClient.setQueriesData<ProfilePublicData>({queryKey: [endpoint]}, oldData =>
+          withProfile(oldData, params, profile),
+        );
+      }
+    },
+    [queryClient],
+  );
+
+  /**
+   * Set (or with `undefined`, clear) the viewer's private note about a user, on that user's profile.
+   * The current user's own profile carries no note, so `/user/profile` is not touched.
+   */
+  const updateNote = useCallback(
+    (userID: string, note: string | undefined) => {
+      queryClient.setQueriesData<ProfilePublicData>({queryKey: [getUserProfileEndpoint(userID)]}, oldData =>
+        withNote(oldData, {userID}, note),
+      );
+    },
+    [queryClient],
+  );
+
+  /**
+   * Patch fields of a user's header (for example `userImage`) on that user's cached profiles.
+   */
+  const updateHeader = useCallback(
+    (userID: string, patch: Partial<UserHeader>) => {
+      for (const endpoint of [USER_PROFILE_ENDPOINT, getUserProfileEndpoint(userID)]) {
+        queryClient.setQueriesData<ProfilePublicData>({queryKey: [endpoint]}, oldData =>
+          withHeaderPatch(oldData, {userID}, patch),
+        );
+      }
+    },
+    [queryClient],
+  );
+
+  /**
+   * Record an alert or mute keyword add or remove: write the list Swiftarr returned to that keyword
+   * type's query. Removing an alert word also drops its entry from the notification aggregate's hit
+   * counts. Adding one invalidates the aggregate, because the hit counts of a new word come from the
+   * server (rule 7.1, server-derived aggregates).
+   *
+   * @param keywords The full keyword list from the add or remove response.
+   */
+  const updateKeywords = useCallback(
+    (keywordType: KeywordType, action: KeywordAction, keyword: string, keywords: KeywordData) => {
+      queryClient.setQueriesData<KeywordData>({queryKey: [getUserKeywordEndpoint(keywordType)]}, oldData =>
+        withKeywords(oldData, keywords),
+      );
+      if (keywordType !== 'alertwords') {
+        return;
+      }
+      if (action === 'remove') {
+        queryClient.setQueriesData<UserNotificationData>({queryKey: [NOTIFICATION_GLOBAL_ENDPOINT]}, oldData =>
+          withoutAlertword(oldData, keyword.toLowerCase()),
+        );
+        return;
+      }
+      for (const queryKey of getNotificationCacheKeys()) {
+        void queryClient.invalidateQueries({queryKey});
+      }
+    },
+    [queryClient],
+  );
+
+  /**
+   * Invalidate a user's profile caches and relation lists. Rollback and desync only: call it after
+   * undoing an optimistic write, never on a success path.
+   *
+   * @param modes The relation lists to refetch. Defaults to all three.
+   */
+  const invalidateUser = useCallback(
+    (header: UserHeader, modes?: UserRelationMode[]) =>
+      Promise.all(getUserCacheKeys({header, modes}).map(queryKey => queryClient.invalidateQueries({queryKey}))),
+    [queryClient],
   );
 
   /**
@@ -79,11 +197,22 @@ export const useUserCacheReducer = () => {
   );
 
   /**
+   * Record a user's new username on their cached profiles, and on whoami if it was the current user.
+   */
+  const updateUsername = useCallback(
+    (userID: string, username: string) => {
+      updateHeader(userID, {username});
+      updateSelf(userID, data => withUsername(data, username));
+    },
+    [updateHeader, updateSelf],
+  );
+
+  /**
    * Record that a user was given or lost a role: the role's member lists, and your own roles if it was you.
    */
   const setRole = useCallback(
     (role: UserRoleType, header: UserHeader, granted: boolean) => {
-      for (const queryKey of AdminUserRoleListDataHelpers.getCacheKeys(role)) {
+      for (const queryKey of getUserRoleListCacheKeys(role)) {
         queryClient.setQueriesData<UserHeader[]>({queryKey}, oldData => {
           if (!oldData) {
             return oldData;
@@ -105,18 +234,17 @@ export const useUserCacheReducer = () => {
    */
   const setAccessLevel = useCallback(
     (header: UserHeader, accessLevel: UserAccessLevel) => {
-      for (const listLevel of AdminAccessLevelListDataHelpers.listedLevels) {
-        const queryKey = AdminAccessLevelListDataHelpers.getCacheKeyForLevel(listLevel);
-        if (!queryKey) {
+      for (const listLevel of ADMIN_LISTED_ACCESS_LEVELS) {
+        const endpoint = getAdminAccessLevelListEndpoint(listLevel);
+        if (!endpoint) {
           continue;
         }
-        queryClient.setQueriesData<UserHeader[]>({queryKey}, oldData =>
+        queryClient.setQueriesData<UserHeader[]>({queryKey: [endpoint]}, oldData =>
           withAccessLevelMembership(oldData, header, listLevel === accessLevel),
         );
       }
-      queryClient.setQueriesData<UserModerationData>(
-        {queryKey: UserModerationDataHelpers.getDetailCacheKey(header.userID)},
-        oldData => (oldData ? withAccessLevel(oldData, accessLevel) : oldData),
+      queryClient.setQueriesData<UserModerationData>({queryKey: [getUserModerationEndpoint(header.userID)]}, oldData =>
+        oldData ? withAccessLevel(oldData, accessLevel) : oldData,
       );
       updateSelf(header.userID, data => withAccessLevel(data, accessLevel));
     },
@@ -124,14 +252,15 @@ export const useUserCacheReducer = () => {
   );
 
   return {
-    addFavorite,
-    removeFavorite,
-    addMute,
-    removeMute,
-    addBlock,
-    removeBlock,
-    addRelation: addToRelationList,
+    addRelation,
     removeRelation,
+    updateFavorite,
+    updateProfile,
+    updateNote,
+    updateHeader,
+    updateUsername,
+    updateKeywords,
+    invalidateUser,
     grantRole,
     revokeRole,
     setAccessLevel,

@@ -6,7 +6,6 @@ import {ForumThreadEditForm} from '#src/Components/Forms/Forum/ForumThreadEditFo
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumRenameMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
@@ -30,12 +29,11 @@ export const ForumThreadEditScreen = (props: Props) => {
 
 const ForumThreadEditScreenInner = ({route, navigation}: Props) => {
   const editMutation = useForumRenameMutation();
-  const {renameThread, renameThreadModeration} = useForumCacheReducer();
   const {data: profilePublicData} = useUserProfileQuery();
 
   /**
-   * Submit the renamed title, then patch forum caches and (when launched from
-   * the moderate screen) the forum-thread moderation cache before going back.
+   * Submit the renamed title, then go back. The mutation hook patches the forum caches and, for a
+   * moderator rename, the forum-thread moderation cache.
    * The moderation patch uses the submitted title, not public ForumData —
    * quarantined threads return "Forum Title is under moderator review".
    */
@@ -44,18 +42,14 @@ const ForumThreadEditScreenInner = ({route, navigation}: Props) => {
       {
         forumID: route.params.forumData.forumID,
         name: values.title,
+        categoryID: route.params.forumData.categoryID,
+        moderation:
+          route.params.intent === 'moderate' && profilePublicData
+            ? {previousTitle: route.params.forumData.title, editor: profilePublicData.header}
+            : undefined,
       },
       {
         onSuccess: () => {
-          renameThread(route.params.forumData.forumID, route.params.forumData.categoryID, values.title);
-          if (route.params.intent === 'moderate' && profilePublicData) {
-            renameThreadModeration(
-              route.params.forumData.forumID,
-              route.params.forumData.title,
-              values.title,
-              profilePublicData.header,
-            );
-          }
           navigation.goBack();
         },
         onSettled: () => helpers.setSubmitting(false),

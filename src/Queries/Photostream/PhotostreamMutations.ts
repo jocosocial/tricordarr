@@ -1,4 +1,6 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {usePhotostreamCacheReducer} from '#src/Hooks/Photostream/usePhotostreamCacheReducer';
+import {PHOTOSTREAM_UPLOAD_ENDPOINT} from '#src/Queries/Photostream/PhotostreamCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {
   type PhotostreamImageData,
@@ -10,16 +12,23 @@ interface PhotostreamImageMutationProps {
   imageUploadData: PhotostreamUploadData;
 }
 
+/**
+ * Uploads a photostream image. The response is the created image, so onSuccess prepends it to the stream
+ * caches instead of paying for a refetch on the ship network.
+ */
 export const usePhotostreamImageUploadMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
+  const {prependImage} = usePhotostreamCacheReducer();
 
   const queryHandler = async ({imageUploadData}: PhotostreamImageMutationProps) => {
-    return await apiPost<PhotostreamImageData, PhotostreamUploadData>('/photostream/upload', imageUploadData, {
+    return await apiPost<PhotostreamImageData, PhotostreamUploadData>(PHOTOSTREAM_UPLOAD_ENDPOINT, imageUploadData, {
       schema: PhotostreamImageDataSchema,
     });
   };
 
-  return useTokenAuthMutation(queryHandler);
+  return useTokenAuthMutation(queryHandler, {
+    onSuccess: response => prependImage(response.data),
+  });
 };
 
 /**

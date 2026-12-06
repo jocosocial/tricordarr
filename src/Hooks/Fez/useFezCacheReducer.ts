@@ -9,19 +9,44 @@ import type {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {
+  cancelQueriesWithData,
   filterItemsFromPages,
   findInPages,
-  insertAtEdge,
   moveItemToEdge,
-  type PageItemAccessor,
   sortedInsertIntoPages,
   sortItemsInPages,
   updateItemsInPages,
 } from '#src/Libraries/CacheReduction';
 import {swiftTimestampToISO} from '#src/Libraries/DateTime';
-import {publicFezField} from '#src/Libraries/Moderation/Content';
+import {
+  fezListAccessor,
+  insertFezAtStart,
+  insertFezSorted,
+  joinedSortComparator,
+  listParamsAreFavoritesOnly,
+  listParamsIncludeFez,
+  listParamsIncludeFezType,
+  removeFezFromPages,
+  startTimeAscComparator,
+  withFezPostContent,
+  withoutFezParticipant,
+  withoutFezPost,
+} from '#src/Libraries/Fez/FezCacheReduction';
+import {publicFezField, publicFezPostImage, publicFezPostText} from '#src/Libraries/Moderation/Content';
 import {cancelContentNotification} from '#src/Libraries/Notifications/Content';
 import {applyAppendedPostCounts, applyMarkReadCounts, postReadCountsUnchanged} from '#src/Libraries/UnreadCounts';
+import {
+  FEZ_FAVORITE_FILTERABLE_ENDPOINTS,
+  FEZ_FORMER_ENDPOINT,
+  FEZ_JOINED_ENDPOINT,
+  FEZ_LIST_ENDPOINTS,
+  FEZ_NON_JOINED_LIST_ENDPOINTS,
+  FEZ_OPEN_ENDPOINT,
+  FEZ_OWNER_ENDPOINT,
+  getFezEndpoint,
+  getFezListCacheKeys,
+} from '#src/Queries/Fez/FezCacheKeys';
+import {getFezModerationEndpoint} from '#src/Queries/Moderation/ModerationCacheKeys';
 import type {
   FezData,
   FezEditLogData,
@@ -31,80 +56,9 @@ import type {
   UserHeader,
 } from '#src/Structs/ControllerStructs';
 
-const fezListAccessor: PageItemAccessor<FezListData, FezData> = {
-  get: page => page.fezzes,
-  set: (page, items) => ({...page, fezzes: items}),
-};
-
-const fezListKeyPrefixes = ['/fez/joined', '/fez/owner', '/fez/open', '/fez/former'];
-const otherListKeyPrefixes = ['/fez/owner', '/fez/open', '/fez/former'];
-// Only /fez/joined and /fez/owner accept ?favorite=true upstream.
-const favoriteFilterableKeyPrefixes = ['/fez/joined', '/fez/owner'];
-
-const startTimeAscComparator = (a: FezData, b: FezData) => (a.startTime ?? '').localeCompare(b.startTime ?? '');
-
-/**
- * Joined list sort: unmuted first, muted last, then lastModificationTime descending.
- * Matches the API which sorts isMuted ASC (NULL/false before true), then updatedAt DESC.
- */
-const joinedSortComparator = (a: FezData, b: FezData): number => {
-  const muteCompare = (a.members?.isMuted ? 1 : 0) - (b.members?.isMuted ? 1 : 0);
-  if (muteCompare !== 0) return muteCompare;
-  return (b.lastModificationTime ?? '').localeCompare(a.lastModificationTime ?? '');
-};
-
-/** True if the list cache (query params) is intended to contain fezzes of this type. */
-function listParamsIncludeFezType(params: Record<string, unknown> | undefined, fezType: FezType): boolean {
-  if (!params || typeof params !== 'object') {
-    return true;
-  }
-  const typeParam = params.type;
-  if (typeParam !== undefined) {
-    const allowed = Array.isArray(typeParam) ? (typeParam as FezType[]) : [typeParam as FezType];
-    if (!allowed.includes(fezType)) {
-      return false;
-    }
-  }
-  const excludeParam = params.excludetype;
-  if (excludeParam !== undefined) {
-    const excluded = Array.isArray(excludeParam) ? (excludeParam as FezType[]) : [excludeParam as FezType];
-    if (excluded.includes(fezType)) {
-      return false;
-    }
-  }
-  const lfgOnly = params.lfgtypes;
-  if (lfgOnly) {
-    if (!FezTypeHelpers.isLFGType(fezType)) {
-      return false;
-    }
-  }
-  return true;
-}
-
-/**
- * True if a list cache (query params) is intended to contain this fez, by type and cruise day.
- * Fez list queries use a 0-based "cruiseday" param while calcCruiseDayTime returns a 1-based
- * cruiseDay, so they are aligned before comparing.
- */
-function listParamsIncludeFez(
-  params: Record<string, unknown> | undefined,
-  fez: FezData,
-  fezCruiseDay: number | undefined,
-): boolean {
-  if (!listParamsIncludeFezType(params, fez.fezType)) {
-    return false;
-  }
-  const cruiseDayParam = params?.cruiseday as number | string | undefined;
-  return cruiseDayParam === undefined || fezCruiseDay === undefined || Number(cruiseDayParam) + 1 === fezCruiseDay;
-}
-
-/** True if the list cache (query params) is a favorites-only cache (?favorite=true). */
-function listParamsAreFavoritesOnly(params: Record<string, unknown> | undefined): boolean {
-  if (!params || typeof params !== 'object') {
-    return false;
-  }
-  return params.favorite === true || params.favorite === 'true';
-}
+const fezListKeyPrefixes = FEZ_LIST_ENDPOINTS;
+const otherListKeyPrefixes = FEZ_NON_JOINED_LIST_ENDPOINTS;
+const favoriteFilterableKeyPrefixes = FEZ_FAVORITE_FILTERABLE_ENDPOINTS;
 
 /**
  * Hook that exposes discrete actions for optimistically updating React Query
@@ -120,7 +74,7 @@ export const useFezCacheReducer = () => {
 
   /** Matches the real cache key useFezQuery builds for the single-fez detail query. */
   const fezDetailQueryKey = useCallback(
-    (fezID: string) => [`/fez/${fezID}`, undefined, ...queryKeyExtraData],
+    (fezID: string) => [getFezEndpoint(fezID), undefined, ...queryKeyExtraData],
     [queryKeyExtraData],
   );
 
@@ -166,7 +120,7 @@ export const useFezCacheReducer = () => {
     (fezID: string, updater: (entry: FezData) => FezData) => {
       const matchesFez = (f: FezData) => f.fezID === fezID;
 
-      queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: ['/fez/joined']}, oldData => {
+      queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [FEZ_JOINED_ENDPOINT]}, oldData => {
         if (!oldData) return oldData;
         const existing = findInPages(oldData, fezListAccessor, matchesFez);
         if (!existing) return oldData;
@@ -189,7 +143,7 @@ export const useFezCacheReducer = () => {
    */
   const updateFezDetailCache = useCallback(
     (fezID: string, updater: (fez: FezData) => FezData) => {
-      queryClient.setQueriesData<InfiniteData<FezData>>({queryKey: [`/fez/${fezID}`]}, oldData => {
+      queryClient.setQueriesData<InfiniteData<FezData>>({queryKey: [getFezEndpoint(fezID)]}, oldData => {
         if (!oldData) {
           return oldData;
         }
@@ -239,21 +193,21 @@ export const useFezCacheReducer = () => {
 
       // LFG join: move from /fez/open to /fez/joined, preserving endpoint sort behavior.
       if (isLfg && (isJoinAction || (isMember && !isUnjoinAction))) {
-        queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: ['/fez/open']}, oldData =>
-          oldData ? filterItemsFromPages(oldData, fezListAccessor, entry => entry.fezID !== fezID) : oldData,
+        queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [FEZ_OPEN_ENDPOINT]}, oldData =>
+          oldData ? removeFezFromPages(oldData, fezID) : oldData,
         );
         queryClient.setQueriesData<InfiniteData<FezListData>>(
-          {queryKey: ['/fez/joined'], predicate: shouldInsertIntoQuery},
+          {queryKey: [FEZ_JOINED_ENDPOINT], predicate: shouldInsertIntoQuery},
           oldData => {
             if (!oldData) return oldData;
-            const withoutFez = filterItemsFromPages(oldData, fezListAccessor, entry => entry.fezID !== fezID);
-            const inserted = insertAtEdge(withoutFez, fezListAccessor, updatedFez, 'start');
+            const withoutFez = removeFezFromPages(oldData, fezID);
+            const inserted = insertFezAtStart(withoutFez, updatedFez);
             return sortItemsInPages(inserted, fezListAccessor, joinedSortComparator);
           },
         );
 
         const idUpdater = (entry: FezData) => (entry.fezID === fezID ? updatedFez : entry);
-        for (const keyPrefix of ['/fez/owner', '/fez/former'] as const) {
+        for (const keyPrefix of [FEZ_OWNER_ENDPOINT, FEZ_FORMER_ENDPOINT] as const) {
           queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [keyPrefix]}, oldData =>
             oldData ? updateItemsInPages(oldData, fezListAccessor, idUpdater) : oldData,
           );
@@ -263,20 +217,20 @@ export const useFezCacheReducer = () => {
 
       // LFG unjoin/leave: move from /fez/joined back into /fez/open ordered by startTime.
       if (isLfg && (isUnjoinAction || !isMember)) {
-        queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: ['/fez/joined']}, oldData =>
-          oldData ? filterItemsFromPages(oldData, fezListAccessor, entry => entry.fezID !== fezID) : oldData,
+        queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [FEZ_JOINED_ENDPOINT]}, oldData =>
+          oldData ? removeFezFromPages(oldData, fezID) : oldData,
         );
         queryClient.setQueriesData<InfiniteData<FezListData>>(
-          {queryKey: ['/fez/open'], predicate: shouldInsertIntoQuery},
+          {queryKey: [FEZ_OPEN_ENDPOINT], predicate: shouldInsertIntoQuery},
           oldData => {
             if (!oldData) return oldData;
-            const withoutFez = filterItemsFromPages(oldData, fezListAccessor, entry => entry.fezID !== fezID);
-            return sortedInsertIntoPages(withoutFez, fezListAccessor, updatedFez, startTimeAscComparator);
+            const withoutFez = removeFezFromPages(oldData, fezID);
+            return insertFezSorted(withoutFez, updatedFez, startTimeAscComparator);
           },
         );
 
         const idUpdater = (entry: FezData) => (entry.fezID === fezID ? updatedFez : entry);
-        for (const keyPrefix of ['/fez/owner', '/fez/former'] as const) {
+        for (const keyPrefix of [FEZ_OWNER_ENDPOINT, FEZ_FORMER_ENDPOINT] as const) {
           queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [keyPrefix]}, oldData =>
             oldData ? updateItemsInPages(oldData, fezListAccessor, idUpdater) : oldData,
           );
@@ -288,7 +242,7 @@ export const useFezCacheReducer = () => {
       if (isPrivateEvent && !isMember) {
         for (const keyPrefix of fezListKeyPrefixes) {
           queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [keyPrefix]}, oldData =>
-            oldData ? filterItemsFromPages(oldData, fezListAccessor, entry => entry.fezID !== fezID) : oldData,
+            oldData ? removeFezFromPages(oldData, fezID) : oldData,
           );
         }
         return {removeDetail: true};
@@ -299,7 +253,7 @@ export const useFezCacheReducer = () => {
       if (isMember) {
         const matchesFez = (f: FezData) => f.fezID === fezID;
         queryClient.setQueriesData<InfiniteData<FezListData>>(
-          {queryKey: ['/fez/joined'], predicate: shouldInsertIntoQuery},
+          {queryKey: [FEZ_JOINED_ENDPOINT], predicate: shouldInsertIntoQuery},
           oldData => {
             if (!oldData) return oldData;
             if (findInPages(oldData, fezListAccessor, matchesFez)) {
@@ -310,13 +264,13 @@ export const useFezCacheReducer = () => {
                 joinedSortComparator,
               );
             }
-            const inserted = insertAtEdge(oldData, fezListAccessor, updatedFez, 'start');
+            const inserted = insertFezAtStart(oldData, updatedFez);
             return sortItemsInPages(inserted, fezListAccessor, joinedSortComparator);
           },
         );
 
         const idUpdater = (entry: FezData) => (entry.fezID === fezID ? updatedFez : entry);
-        for (const keyPrefix of ['/fez/owner', '/fez/former', '/fez/open'] as const) {
+        for (const keyPrefix of [FEZ_OWNER_ENDPOINT, FEZ_FORMER_ENDPOINT, FEZ_OPEN_ENDPOINT] as const) {
           queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [keyPrefix]}, oldData =>
             oldData ? updateItemsInPages(oldData, fezListAccessor, idUpdater) : oldData,
           );
@@ -338,10 +292,10 @@ export const useFezCacheReducer = () => {
     (fezID: string) => {
       for (const keyPrefix of fezListKeyPrefixes) {
         queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [keyPrefix]}, oldData =>
-          oldData ? filterItemsFromPages(oldData, fezListAccessor, entry => entry.fezID !== fezID) : oldData,
+          oldData ? removeFezFromPages(oldData, fezID) : oldData,
         );
       }
-      queryClient.removeQueries({queryKey: [`/fez/${fezID}`]});
+      queryClient.removeQueries({queryKey: [getFezEndpoint(fezID)]});
     },
     [queryClient],
   );
@@ -355,7 +309,7 @@ export const useFezCacheReducer = () => {
     (fezID: string, updatedFez: FezData) => {
       const matchesFez = (f: FezData) => f.fezID === fezID;
 
-      queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: ['/fez/joined']}, oldData => {
+      queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [FEZ_JOINED_ENDPOINT]}, oldData => {
         if (!oldData) return oldData;
         const existing = findInPages(oldData, fezListAccessor, matchesFez);
         if (!existing) return oldData;
@@ -363,7 +317,7 @@ export const useFezCacheReducer = () => {
       });
 
       const idUpdater = (entry: FezData) => (entry.fezID === fezID ? updatedFez : entry);
-      for (const keyPrefix of ['/fez/owner', '/fez/former'] as const) {
+      for (const keyPrefix of [FEZ_OWNER_ENDPOINT, FEZ_FORMER_ENDPOINT] as const) {
         queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [keyPrefix]}, oldData =>
           oldData ? updateItemsInPages(oldData, fezListAccessor, idUpdater) : oldData,
         );
@@ -371,7 +325,7 @@ export const useFezCacheReducer = () => {
 
       updateFezDetailCache(fezID, () => updatedFez);
 
-      queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: ['/fez/open']}, oldData => {
+      queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [FEZ_OPEN_ENDPOINT]}, oldData => {
         if (!oldData) return oldData;
         if (!findInPages(oldData, fezListAccessor, matchesFez)) return oldData;
         const filtered = filterItemsFromPages(oldData, fezListAccessor, f => !matchesFez(f));
@@ -411,41 +365,41 @@ export const useFezCacheReducer = () => {
           };
 
           queryClient.setQueriesData<InfiniteData<FezListData>>(
-            {queryKey: ['/fez/joined'], predicate: wrongDayPredicate},
-            oldData => (oldData ? filterItemsFromPages(oldData, fezListAccessor, f => f.fezID !== fezID) : oldData),
+            {queryKey: [FEZ_JOINED_ENDPOINT], predicate: wrongDayPredicate},
+            oldData => (oldData ? removeFezFromPages(oldData, fezID) : oldData),
           );
           queryClient.setQueriesData<InfiniteData<FezListData>>(
-            {queryKey: ['/fez/joined'], predicate: rightDayPredicate},
+            {queryKey: [FEZ_JOINED_ENDPOINT], predicate: rightDayPredicate},
             oldData => {
               if (!oldData) return oldData;
               if (oldData.pages.some(p => p.fezzes.some(f => f.fezID === updatedFez.fezID))) return oldData;
-              return insertAtEdge(oldData, fezListAccessor, updatedFez, 'start');
+              return insertFezAtStart(oldData, updatedFez);
             },
           );
 
           queryClient.setQueriesData<InfiniteData<FezListData>>(
-            {queryKey: ['/fez/open'], predicate: wrongDayPredicate},
-            oldData => (oldData ? filterItemsFromPages(oldData, fezListAccessor, f => f.fezID !== fezID) : oldData),
+            {queryKey: [FEZ_OPEN_ENDPOINT], predicate: wrongDayPredicate},
+            oldData => (oldData ? removeFezFromPages(oldData, fezID) : oldData),
           );
           queryClient.setQueriesData<InfiniteData<FezListData>>(
-            {queryKey: ['/fez/open'], predicate: rightDayPredicate},
+            {queryKey: [FEZ_OPEN_ENDPOINT], predicate: rightDayPredicate},
             oldData => {
               if (!oldData) return oldData;
               if (oldData.pages.some(p => p.fezzes.some(f => f.fezID === updatedFez.fezID))) return oldData;
-              return sortedInsertIntoPages(oldData, fezListAccessor, updatedFez, startTimeAscComparator);
+              return insertFezSorted(oldData, updatedFez, startTimeAscComparator);
             },
           );
 
           queryClient.setQueriesData<InfiniteData<FezListData>>(
-            {queryKey: ['/fez/owner'], predicate: wrongDayPredicate},
-            oldData => (oldData ? filterItemsFromPages(oldData, fezListAccessor, f => f.fezID !== fezID) : oldData),
+            {queryKey: [FEZ_OWNER_ENDPOINT], predicate: wrongDayPredicate},
+            oldData => (oldData ? removeFezFromPages(oldData, fezID) : oldData),
           );
           queryClient.setQueriesData<InfiniteData<FezListData>>(
-            {queryKey: ['/fez/owner'], predicate: rightDayPredicate},
+            {queryKey: [FEZ_OWNER_ENDPOINT], predicate: rightDayPredicate},
             oldData => {
               if (!oldData) return oldData;
               if (oldData.pages.some(p => p.fezzes.some(f => f.fezID === updatedFez.fezID))) return oldData;
-              return insertAtEdge(oldData, fezListAccessor, updatedFez, 'start');
+              return insertFezAtStart(oldData, updatedFez);
             },
           );
         }
@@ -500,10 +454,10 @@ export const useFezCacheReducer = () => {
             if (alreadyExists) {
               return oldData;
             }
-            if (!isSeamail && keyPrefix === '/fez/open') {
-              return sortedInsertIntoPages(oldData, fezListAccessor, fezData, startTimeAscComparator);
+            if (!isSeamail && keyPrefix === FEZ_OPEN_ENDPOINT) {
+              return insertFezSorted(oldData, fezData, startTimeAscComparator);
             }
-            return insertAtEdge(oldData, fezListAccessor, fezData, 'start');
+            return insertFezAtStart(oldData, fezData);
           },
         );
       }
@@ -538,7 +492,7 @@ export const useFezCacheReducer = () => {
         info: previousFez.info,
         location: previousFez.location ?? '',
       };
-      queryClient.setQueriesData<FezModerationData>({queryKey: [`/mod/fez/${fezID}`]}, oldData =>
+      queryClient.setQueriesData<FezModerationData>({queryKey: [getFezModerationEndpoint(fezID)]}, oldData =>
         oldData
           ? {
               ...oldData,
@@ -591,6 +545,55 @@ export const useFezCacheReducer = () => {
   );
 
   /**
+   * Remove a deleted post from a fez, as after a moderator deletes it. Patches the detail cache (post
+   * list, counts, posts paginator) and the counts on every list entry. No-op for a fez the viewer is
+   * not a member of. Applying it twice would lower the counts twice, so call it once per delete.
+   */
+  const removePost = useCallback(
+    (fezID: string, postID: number) => {
+      cancelQueriesWithData(queryClient, [getFezEndpoint(fezID)]);
+      const updater = (fez: FezData) => withoutFezPost(fez, postID);
+      updateFezInAllListCaches(fezID, updater);
+      updateFezDetailCache(fezID, updater);
+    },
+    [queryClient, updateFezInAllListCaches, updateFezDetailCache],
+  );
+
+  /**
+   * Remove a participant from a fez, as after a moderator removes them from a private event.
+   * Patches the participant list and `participantCount` in the detail and every list cache.
+   */
+  const removeParticipant = useCallback(
+    (fezID: string, userID: string) => {
+      cancelQueriesWithData(queryClient, [getFezEndpoint(fezID)]);
+      const updater = (fez: FezData) => withoutFezParticipant(fez, userID);
+      updateFezInAllListCaches(fezID, updater);
+      updateFezDetailCache(fezID, updater);
+    },
+    [queryClient, updateFezInAllListCaches, updateFezDetailCache],
+  );
+
+  /**
+   * After Set State on a fez post, patch the loaded posts of the detail cache with the visible text and
+   * image (quarantine placeholder vs real). The real values come from the moderation payload, which
+   * always holds them. Does not touch `/mod/fezpost/{id}`.
+   */
+  const updatePostVisibility = useCallback(
+    (
+      fezID: string,
+      postID: number,
+      status: ContentModerationStatus,
+      realText: string,
+      realImage: string | undefined,
+    ) => {
+      const text = publicFezPostText(realText, status);
+      const image = publicFezPostImage(realImage, status);
+      updateFezDetailCache(fezID, fez => withFezPostContent(fez, postID, text, image));
+    },
+    [updateFezDetailCache],
+  );
+
+  /**
    * Mark a fez as cancelled across all caches.
    * The cancel mutation returns updated FezData, so replace with server response.
    */
@@ -618,7 +621,7 @@ export const useFezCacheReducer = () => {
       const timestamp = swiftTimestampToISO(rawTs);
       const post: FezPostData = {...newPost, timestamp};
       const alreadyInCache = queryClient
-        .getQueriesData<InfiniteData<FezData>>({queryKey: [`/fez/${fezID}`]})
+        .getQueriesData<InfiniteData<FezData>>({queryKey: [getFezEndpoint(fezID)]})
         .some(([, data]) => data?.pages.some(page => page.members?.posts?.some(p => p.postID === post.postID)));
       if (alreadyInCache) {
         return;
@@ -627,7 +630,7 @@ export const useFezCacheReducer = () => {
       // Add the new post only to the last page. updateFezDetailCache runs the updater on
       // every page, which would duplicate the post when fezPostsData is built from
       // data.pages.flatMap(page => page.members?.posts ?? []).
-      queryClient.setQueriesData<InfiniteData<FezData>>({queryKey: [`/fez/${fezID}`]}, oldData => {
+      queryClient.setQueriesData<InfiniteData<FezData>>({queryKey: [getFezEndpoint(fezID)]}, oldData => {
         if (!oldData?.pages.length) {
           return oldData;
         }
@@ -681,7 +684,7 @@ export const useFezCacheReducer = () => {
     (fezID: string, updatedFez: FezData, action?: 'join' | 'unjoin') => {
       const {removeDetail} = updateMembershipInListCaches(fezID, updatedFez, action);
       if (removeDetail) {
-        queryClient.removeQueries({queryKey: [`/fez/${fezID}`]});
+        queryClient.removeQueries({queryKey: [getFezEndpoint(fezID)]});
         return;
       }
       updateFezDetailCache(fezID, () => updatedFez);
@@ -714,7 +717,7 @@ export const useFezCacheReducer = () => {
           }
         }
       }
-      for (const [, data] of queryClient.getQueriesData<InfiniteData<FezData>>({queryKey: [`/fez/${fezID}`]})) {
+      for (const [, data] of queryClient.getQueriesData<InfiniteData<FezData>>({queryKey: [getFezEndpoint(fezID)]})) {
         const detailFez = data?.pages[0];
         if (detailFez) {
           return detailFez.members?.posts
@@ -748,9 +751,9 @@ export const useFezCacheReducer = () => {
   const updateFavorite = useCallback(
     (fezID: string, isFavorite: boolean) => {
       for (const keyPrefix of fezListKeyPrefixes) {
-        void queryClient.cancelQueries({queryKey: [keyPrefix]});
+        cancelQueriesWithData(queryClient, [keyPrefix]);
       }
-      void queryClient.cancelQueries({queryKey: [`/fez/${fezID}`]});
+      cancelQueriesWithData(queryClient, [getFezEndpoint(fezID)]);
 
       const favoriteUpdater = (fez: FezData): FezData => ({
         ...fez,
@@ -785,14 +788,14 @@ export const useFezCacheReducer = () => {
               return oldData;
             }
             if (!isFavorite) {
-              return filterItemsFromPages(oldData, fezListAccessor, entry => entry.fezID !== fezID);
+              return removeFezFromPages(oldData, fezID);
             }
             if (!insertFez || findInPages(oldData, fezListAccessor, f => f.fezID === fezID)) {
               return oldData;
             }
-            return keyPrefix === '/fez/joined'
-              ? sortedInsertIntoPages(oldData, fezListAccessor, insertFez, joinedSortComparator)
-              : insertAtEdge(oldData, fezListAccessor, insertFez, 'start');
+            return keyPrefix === FEZ_JOINED_ENDPOINT
+              ? insertFezSorted(oldData, insertFez, joinedSortComparator)
+              : insertFezAtStart(oldData, insertFez);
           },
         );
       }
@@ -808,9 +811,9 @@ export const useFezCacheReducer = () => {
   const updateMute = useCallback(
     (fezID: string, isMuted: boolean) => {
       for (const keyPrefix of fezListKeyPrefixes) {
-        void queryClient.cancelQueries({queryKey: [keyPrefix]});
+        cancelQueriesWithData(queryClient, [keyPrefix]);
       }
-      void queryClient.cancelQueries({queryKey: [`/fez/${fezID}`]});
+      cancelQueriesWithData(queryClient, [getFezEndpoint(fezID)]);
       const muteUpdater = (fez: FezData): FezData => ({
         ...fez,
         members: fez.members ? {...fez.members, isMuted} : fez.members,
@@ -818,7 +821,7 @@ export const useFezCacheReducer = () => {
       const idUpdater = (entry: FezData) => (entry.fezID === fezID ? muteUpdater(entry) : entry);
 
       // /fez/joined: apply mute + re-sort in a single callback
-      queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: ['/fez/joined']}, oldData => {
+      queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [FEZ_JOINED_ENDPOINT]}, oldData => {
         if (!oldData) return oldData;
         const withMute = updateItemsInPages(oldData, fezListAccessor, idUpdater);
         return sortItemsInPages(withMute, fezListAccessor, joinedSortComparator);
@@ -884,15 +887,19 @@ export const useFezCacheReducer = () => {
   const invalidateFez = useCallback(
     (fezID?: string) => {
       const hasQueryFn: InvalidateQueryFilters['predicate'] = query => typeof query.options.queryFn === 'function';
-      const invalidations = fezListKeyPrefixes.map(key =>
-        queryClient.invalidateQueries({queryKey: [key], predicate: hasQueryFn, refetchType: 'all'}),
+      const invalidations = getFezListCacheKeys().map(queryKey =>
+        queryClient.invalidateQueries({queryKey, predicate: hasQueryFn, refetchType: 'all'}),
       );
       if (fezID) {
         // Only an active (focused, see useFezData) detail query refetches. Swiftarr marks the fez
         // read on every detail GET, so refetching a cached or out-of-view chat when a new post
         // arrives would mark it read unseen; it is marked stale and refetches when next viewed.
         invalidations.push(
-          queryClient.invalidateQueries({queryKey: [`/fez/${fezID}`], predicate: hasQueryFn, refetchType: 'active'}),
+          queryClient.invalidateQueries({
+            queryKey: [getFezEndpoint(fezID)],
+            predicate: hasQueryFn,
+            refetchType: 'active',
+          }),
         );
       }
       return Promise.all(invalidations);
@@ -908,11 +915,14 @@ export const useFezCacheReducer = () => {
     invalidateFez,
     markRead,
     primeFezDetail,
+    removeParticipant,
+    removePost,
     updateFavorite,
     updateFez,
     updateFezModeration,
     updateFezVisibility,
     updateMembership,
     updateMute,
+    updatePostVisibility,
   };
 };

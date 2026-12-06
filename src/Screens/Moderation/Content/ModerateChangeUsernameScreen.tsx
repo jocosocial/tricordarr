@@ -6,18 +6,17 @@ import {Text} from 'react-native-paper';
 
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {
-  ModeratorActionLogResponseDataHelpers,
-  ProfileModerationDataHelpers,
-  UserHeaderHelpers,
-  UserModerationDataHelpers,
-} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {
   CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {
+  getModerationLogCacheKeys,
+  getProfileModerationCacheKeys,
+  getUserModerationEndpoint,
+} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {useUserUsernameMutation} from '#src/Queries/User/UserMutations';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import {ChangeUsernameScreenBase} from '#src/Screens/Settings/Account/ChangeUsernameScreenBase';
@@ -36,7 +35,10 @@ const ModerateChangeUsernameScreenInner = ({route}: Props) => {
   const {setSnackbarPayload} = useSnackbar();
 
   /**
-   * Submit a moderator username change and invalidate profile, user, and action-log caches.
+   * Submit a moderator username change. The mutation already writes the new username to the public
+   * profile caches (updateUsername), so only the moderation views are refetched here. Rule 7.1: the
+   * profile and user moderation views, the reports list (which embeds usernames) and the action log are
+   * server-generated payloads.
    */
   const onSubmit = (values: ChangeUsernameFormValues, helper: FormikHelpers<ChangeUsernameFormValues>) => {
     usernameMutation.mutate(
@@ -48,10 +50,9 @@ const ModerateChangeUsernameScreenInner = ({route}: Props) => {
         onSuccess: async () => {
           await invalidateQueryKeys(
             queryClient,
-            ProfileModerationDataHelpers.getCacheKeys(userID)
-              .concat(UserModerationDataHelpers.getCacheKeys(userID))
-              .concat(UserHeaderHelpers.getCacheKeys({userID, username}))
-              .concat(ModeratorActionLogResponseDataHelpers.getCacheKeys()),
+            getProfileModerationCacheKeys(userID)
+              .concat([[getUserModerationEndpoint(userID)]])
+              .concat(getModerationLogCacheKeys()),
           );
           setSnackbarPayload({message: 'Successfully changed username!'});
           navigation.goBack();

@@ -2,6 +2,7 @@ import type {InfiniteData} from '@tanstack/react-query';
 
 import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {
+  adjustPaginatorTotal,
   filterItemsFromPages,
   findInPages,
   insertAtEdge,
@@ -55,27 +56,6 @@ export const reportMatchesParams = (
   params: CommunitySupportReportListParams | undefined,
   status: CommunitySupportReportStatus,
 ): boolean => !params?.status || params.status.length === 0 || params.status.includes(status);
-
-/**
- * Add `delta` to the paginator total of every page. Totals are not adjusted by the item helpers in
- * CacheReduction, so callers that add or remove an item must do it here or the list's total drifts
- * until the next refetch.
- */
-export const adjustPaginatorTotal = <TPage extends {paginator: {total: number}}>(
-  data: InfiniteData<TPage>,
-  delta: number,
-): InfiniteData<TPage> => {
-  if (delta === 0) {
-    return data;
-  }
-  return {
-    ...data,
-    pages: data.pages.map(page => ({
-      ...page,
-      paginator: {...page.paginator, total: Math.max(0, page.paginator.total + delta)},
-    })),
-  };
-};
 
 /**
  * Builds the list row for a report from its full data.

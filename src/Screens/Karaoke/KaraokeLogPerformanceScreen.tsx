@@ -48,14 +48,14 @@ const KaraokeLogPerformanceScreenInner = ({navigation, route}: Props) => {
     if (!trimmed) return;
     const note: NoteCreateData = {note: trimmed};
     logMutation.mutate(
-      {songID, note},
+      {songID, artist, songName, note},
       {
         onSuccess: () => {
           navigation.goBack();
         },
       },
     );
-  }, [performers, songID, logMutation, navigation]);
+  }, [performers, songID, artist, songName, logMutation, navigation]);
 
   const styles = StyleSheet.create({
     section: {
@@ -68,8 +68,8 @@ const KaraokeLogPerformanceScreenInner = ({navigation, route}: Props) => {
 
   return (
     <AppView>
-      <ScrollingContentView>
-        <PaddedContentView style={styles.section}>
+      <ScrollingContentView isStack={true}>
+        <PaddedContentView padTop={true} style={styles.section}>
           <Text style={styles.label}>
             {artist} – {songName}
           </Text>
@@ -85,7 +85,11 @@ const KaraokeLogPerformanceScreenInner = ({navigation, route}: Props) => {
           />
         </PaddedContentView>
         <PaddedContentView>
-          <Button mode={'contained'} onPress={submit} loading={logMutation.isPending} disabled={!performers.trim()}>
+          <Button
+            mode={'contained'}
+            onPress={submit}
+            loading={logMutation.isPending}
+            disabled={!performers.trim() || logMutation.isPending}>
             Create Log Entry
           </Button>
         </PaddedContentView>

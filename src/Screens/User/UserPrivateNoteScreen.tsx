@@ -1,5 +1,4 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import {useQueryClient} from '@tanstack/react-query';
 import type {FormikHelpers} from 'formik';
 import React from 'react';
 import {Text} from 'react-native-paper';
@@ -11,7 +10,6 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNoteCreateMutation, useUserNoteDeleteMutation} from '#src/Queries/Users/UserNoteMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -36,7 +34,6 @@ const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
   const initialValues: UserNoteFormValues = {
     note: route.params.user.note || '',
   };
-  const queryClient = useQueryClient();
   const {theme} = useAppTheme();
   const onSubmit = (values: UserNoteFormValues, helpers: FormikHelpers<UserNoteFormValues>) => {
     helpers.setSubmitting(true);
@@ -46,13 +43,7 @@ const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
         noteData: values,
       },
       {
-        onSuccess: () => {
-          const invalidations = UserHeaderHelpers.getCacheKeys(route.params.user.header).map(key => {
-            return queryClient.invalidateQueries({queryKey: key});
-          });
-          void Promise.all(invalidations);
-          navigation.goBack();
-        },
+        onSuccess: () => navigation.goBack(),
         onSettled: () => helpers.setSubmitting(false),
       },
     );
@@ -63,13 +54,7 @@ const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
         userID: route.params.user.header.userID,
       },
       {
-        onSuccess: async () => {
-          const invalidations = UserHeaderHelpers.getCacheKeys(route.params.user.header).map(key => {
-            return queryClient.invalidateQueries({queryKey: key});
-          });
-          await Promise.all(invalidations);
-          navigation.goBack();
-        },
+        onSuccess: () => navigation.goBack(),
       },
     );
   };

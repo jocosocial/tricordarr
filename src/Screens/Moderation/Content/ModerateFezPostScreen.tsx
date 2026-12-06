@@ -17,7 +17,6 @@ import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/Moder
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {FezPostModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import {alertDeleteModeratedContent, alertViewPrivateSeamail} from '#src/Libraries/Alerts/ModerationAlerts';
@@ -29,6 +28,7 @@ import {
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezPostDeleteMutation} from '#src/Queries/Fez/FezPostMutations';
+import {getFezPostModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {useFezPostModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 
@@ -41,7 +41,7 @@ const ModerateFezPostScreenInner = ({route}: Props) => {
   const {commonStyles} = useStyles();
   const {data, refetch, isLoading} = useFezPostModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(FezPostModerationDataHelpers.getCacheKeys(id));
+  const actions = useModerationContentActions(getFezPostModerationCacheKeys(id));
   const deleteMutation = useFezPostDeleteMutation();
   const fezShare = data ? getFezPublicShare(data.fezType, data.fezID) : undefined;
   const getNavButtons = useModerationHeaderButtons({
@@ -79,7 +79,7 @@ const ModerateFezPostScreenInner = ({route}: Props) => {
   const onDelete = () => {
     alertDeleteModeratedContent('post', () => {
       deleteMutation.mutate(
-        {postID: id},
+        {postID: id, fezID: data.fezID},
         {
           onSuccess: async () => {
             await actions.invalidate();

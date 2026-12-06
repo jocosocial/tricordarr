@@ -6,6 +6,7 @@ import {HelperText, Searchbar} from 'react-native-paper';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {createLogger} from '#src/Libraries/Logger';
+import {isUserSearchEndpoint} from '#src/Queries/User/UserCacheKeys';
 
 const logger = createLogger('SearchBarBase.tsx');
 
@@ -104,7 +105,7 @@ export const SearchBarBase = ({
    * Query keys are structured as [endpoint, queryParams, ...queryKeyExtraData]
    * We match queries where:
    * 1. queryParams (2nd element) has a 'search' property, OR
-   * 2. endpoint (1st element) matches user search endpoints (/users/match/allnames/ or /users/find/)
+   * 2. endpoint (1st element) matches user search endpoints (see `isUserSearchEndpoint`)
    *
    * This is some AI stuff.
    */
@@ -118,7 +119,7 @@ export const SearchBarBase = ({
       // Check endpoint (first element) for user search endpoints
       const endpoint = key[0];
       if (typeof endpoint === 'string') {
-        if (endpoint.startsWith('/users/match/allnames/') || endpoint.startsWith('/users/find/')) {
+        if (isUserSearchEndpoint(endpoint)) {
           return true;
         }
       }

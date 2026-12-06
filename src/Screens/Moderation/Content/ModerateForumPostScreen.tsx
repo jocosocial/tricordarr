@@ -20,8 +20,6 @@ import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/Moder
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {ForumPostModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
-import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import {alertDeleteModeratedContent} from '#src/Libraries/Alerts/ModerationAlerts';
@@ -33,6 +31,7 @@ import {
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumPostDeleteMutation} from '#src/Queries/Forum/ForumPostMutations';
+import {getForumPostModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {useForumPostModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import type {PostEditLogData} from '#src/Structs/ControllerStructs';
@@ -46,9 +45,8 @@ const ModerateForumPostScreenInner = ({route}: Props) => {
   const {commonStyles} = useStyles();
   const {data, refetch, isLoading} = useForumPostModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(ForumPostModerationDataHelpers.getCacheKeys(id));
+  const actions = useModerationContentActions(getForumPostModerationCacheKeys(id));
   const deleteMutation = useForumPostDeleteMutation();
-  const {deletePost} = useForumCacheReducer();
   const getNavButtons = useModerationHeaderButtons({
     contentType: ShareContentType.forumPost,
     contentID: id,
@@ -97,10 +95,9 @@ const ModerateForumPostScreenInner = ({route}: Props) => {
   const onDelete = () => {
     alertDeleteModeratedContent('forum post', () => {
       deleteMutation.mutate(
-        {postID: id},
+        {postID: id, forumID: data.forumPost.forumID},
         {
           onSuccess: async () => {
-            deletePost(data.forumPost.postID, data.forumPost.forumID, undefined);
             await actions.invalidate();
             setSnackbarPayload({message: 'Forum post deleted.', messageType: 'info'});
           },

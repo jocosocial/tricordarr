@@ -15,10 +15,6 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {ModerationActionRow} from '#src/Components/Views/Moderation/ModerationActionRow';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {
-  MicroKaraokeCompletedSongHelpers,
-  ModeratorActionLogResponseDataHelpers,
-} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {alertApproveMicroKaraokeSong, alertDeleteMicroKaraokeSnippet} from '#src/Libraries/Alerts/ModerationAlerts';
@@ -30,6 +26,10 @@ import {
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {
+  getMicroKaraokeModerationCacheKeys,
+  getModerationLogCacheKeys,
+} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {
   useMicroKaraokeApproveSongMutation,
   useMicroKaraokeSnippetDeleteMutation,
@@ -79,12 +79,11 @@ const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
     );
   }
 
+  // Rule 7.1: the moderator song list, snippets and action log are server-generated payloads.
   const invalidate = async () => {
     await invalidateQueryKeys(
       queryClient,
-      MicroKaraokeCompletedSongHelpers.getModerationCacheKeys(songID).concat(
-        ModeratorActionLogResponseDataHelpers.getCacheKeys(),
-      ),
+      getMicroKaraokeModerationCacheKeys(songID).concat(getModerationLogCacheKeys()),
     );
   };
 

@@ -1,4 +1,3 @@
-import {useQueryClient} from '@tanstack/react-query';
 import type {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
@@ -14,7 +13,6 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserKeywordMutation} from '#src/Queries/User/UserMutations';
 import {useUserKeywordQuery} from '#src/Queries/User/UserQueries';
@@ -31,9 +29,7 @@ export const AlertKeywordsScreen = () => {
 
 const AlertKeywordsScreenInner = () => {
   const [refreshing, setIsRefreshing] = useState(false);
-  const [keywords, setKeywords] = useState<string[]>([]);
   const {commonStyles} = useStyles();
-  const queryClient = useQueryClient();
   const navigation = useCommonStack();
 
   const {data, refetch} = useUserKeywordQuery({
@@ -41,23 +37,16 @@ const AlertKeywordsScreenInner = () => {
   });
   const keywordMutation = useUserKeywordMutation();
 
+  /** Remove a keyword. The mutation hook writes the returned list to the query this screen reads. */
   const handleChipPress = (keyword: string) => {
-    keywordMutation.mutate(
-      {
-        keywordType: 'alertwords',
-        keyword: keyword,
-        action: 'remove',
-      },
-      {
-        onSuccess: async () => {
-          setKeywords(keywords.filter(kw => kw !== keyword));
-          const invalidations = UserNotificationDataHelpers.getCacheKeys()
-            .concat([['/user/alertwords']])
-            .map(key => queryClient.invalidateQueries({queryKey: key}));
-          await Promise.all(invalidations);
-        },
-      },
-    );
+    if (keywordMutation.isPending) {
+      return;
+    }
+    keywordMutation.mutate({
+      keywordType: 'alertwords',
+      keyword: keyword,
+      action: 'remove',
+    });
   };
 
   const handleNewWord = (values: KeywordFormValues, helpers: FormikHelpers<KeywordFormValues>) => {
@@ -68,10 +57,8 @@ const AlertKeywordsScreenInner = () => {
         action: 'add',
       },
       {
-        onSuccess: async () => {
-          setKeywords([keywords, values.keyword].flat());
+        onSuccess: () => {
           helpers.resetForm();
-          await queryClient.invalidateQueries({queryKey: ['/user/alertwords']});
         },
         onSettled: () => helpers.setSubmitting(false),
       },
@@ -104,11 +91,7 @@ const AlertKeywordsScreenInner = () => {
     });
   }, [getNavButtons, navigation]);
 
-  useEffect(() => {
-    if (data) {
-      setKeywords(data.keywords);
-    }
-  }, [data]);
+  const keywords = data?.keywords ?? [];
 
   return (
     <AppView>

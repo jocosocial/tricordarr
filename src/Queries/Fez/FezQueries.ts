@@ -1,6 +1,7 @@
 import {FezType} from '#src/Enums/FezType';
 import type {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {getFezEndpoint, getFezListEndpoint} from '#src/Queries/Fez/FezCacheKeys';
 import {type TokenAuthPaginationQueryOptionsTypeV2, useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
 import {type FezData, FezDataSchema, type FezListData, FezListDataSchema} from '#src/Structs/ControllerStructs';
 import type {FezListEndpoints} from '#src/Types';
@@ -19,7 +20,7 @@ interface FezQueryProps {
 export const defaultFezQueryOptions = {refetchOnWindowFocus: 'always', refetchOnMount: 'always'} as const;
 
 export const useFezQuery = ({fezID, options = defaultFezQueryOptions}: FezQueryProps) => {
-  return useTokenAuthPaginationQuery<FezData>(`/fez/${fezID}`, {...options, schema: FezDataSchema});
+  return useTokenAuthPaginationQuery<FezData>(getFezEndpoint(fezID), {...options, schema: FezDataSchema});
 };
 
 // Mostly mirrors https://github.com/jocosocial/swiftarr/blob/master/Sources/swiftarr/Controllers/FezController.swift
@@ -44,7 +45,7 @@ export const useFezListQuery = ({
   cruiseDay,
   fezType,
   hidePast,
-  endpoint,
+  endpoint = 'joined',
   excludeFezType,
   options = {refetchOnWindowFocus: 'always', refetchOnMount: 'always'},
   onlyNew,
@@ -70,7 +71,7 @@ export const useFezListQuery = ({
     ...(forUser !== undefined && {foruser: forUser.toLowerCase()}),
   };
   return useTokenAuthPaginationQuery<FezListData>(
-    `/fez/${endpoint}`,
+    getFezListEndpoint(endpoint),
     {...options, schema: FezListDataSchema},
     queryParams,
   );

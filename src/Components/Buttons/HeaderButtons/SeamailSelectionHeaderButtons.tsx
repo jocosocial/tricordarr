@@ -1,12 +1,11 @@
-import {useQueryClient} from '@tanstack/react-query';
 import React, {useState} from 'react';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
+import {useFezMarkReadMutation} from '#src/Queries/Fez/FezMutations';
 import {useFezMuteMutation} from '#src/Queries/Fez/FezMuteMutations';
 import type {FezData} from '#src/Structs/ControllerStructs';
 import type {Selectable} from '#src/Types/Selectable';
@@ -20,8 +19,7 @@ interface SeamailSelectionHeaderButtonsProps {
 export const SeamailSelectionHeaderButtons = (props: SeamailSelectionHeaderButtonsProps) => {
   const {commonStyles} = useStyles();
   const muteMutation = useFezMuteMutation();
-  const queryClient = useQueryClient();
-  const {markRead} = useFezCacheReducer();
+  const markReadMutation = useFezMarkReadMutation();
   // Tracks the batch mutation separately from props.setRefreshing: that drives the pull-to-refresh
   // spinner on the parent list, not this button's own tappability. Without it a fast repeat tap
   // re-fires the whole batch and can flip a relation back off before the first pass lands. See #533.
@@ -30,13 +28,9 @@ export const SeamailSelectionHeaderButtons = (props: SeamailSelectionHeaderButto
   const markAsRead = async () => {
     setBusy(true);
     props.setRefreshing(true);
-    const refetches = props.selectedItems.map(selectedItem => {
-      return queryClient.refetchQueries({queryKey: [`/fez/${selectedItem.id}`]});
-    });
-    await Promise.allSettled(refetches);
-    for (const selectedItem of props.selectedItems) {
-      markRead(selectedItem.id);
-    }
+    // The mutation hook applies the cache update; the server marks the chat read without a GET.
+    const mutations = props.selectedItems.map(selectedItem => markReadMutation.mutateAsync({fezID: selectedItem.id}));
+    await Promise.allSettled(mutations);
     props.setRefreshing(false);
     setBusy(false);
   };

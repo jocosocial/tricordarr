@@ -1,7 +1,7 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {RegistrationCodeUserDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
+import {getRegCodeUserCacheKeys} from '#src/Queries/Admin/AdminCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {type RegistrationCodeUserData, RegistrationCodeUserDataSchema} from '#src/Structs/AdminControllerStructs';
 
@@ -20,8 +20,9 @@ export const useUnlockRegCodeMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: (_data, variables) => {
-      const keys = RegistrationCodeUserDataHelpers.getCacheKeys(variables.userID);
+      const keys = getRegCodeUserCacheKeys(variables.userID);
       keys.forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });

@@ -1,3 +1,7 @@
+import {
+  PHOTOSTREAM_LIST_ENDPOINT,
+  PHOTOSTREAM_PLACENAMES_ENDPOINT,
+} from '#src/Queries/Photostream/PhotostreamCacheKeys';
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
   type PhotostreamListData,
@@ -19,7 +23,7 @@ export const usePhotostreamQuery = ({eventID, locationName, byUser}: Photostream
     ...(byUser && {byUser: byUser}),
   };
   return useTokenAuthPaginationQuery<PhotostreamListData>(
-    '/photostream',
+    PHOTOSTREAM_LIST_ENDPOINT,
     {schema: PhotostreamListDataSchema},
     queryParams,
   );
@@ -34,5 +38,7 @@ export const usePhotostreamUserQuery = (userID: string) => {
 };
 
 export const usePhotostreamLocationDataQuery = () => {
-  return useTokenAuthQuery<PhotostreamLocationData>('/photostream/placenames', {schema: PhotostreamLocationDataSchema});
+  return useTokenAuthQuery<PhotostreamLocationData>(PHOTOSTREAM_PLACENAMES_ENDPOINT, {
+    schema: PhotostreamLocationDataSchema,
+  });
 };

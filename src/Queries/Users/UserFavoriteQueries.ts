@@ -2,7 +2,7 @@ import {z} from 'zod';
 
 import {STALE} from '#src/Libraries/Time/Time';
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
-import {USER_RELATION_ENDPOINTS} from '#src/Queries/Users/UserRelationConstants';
+import {USER_RELATION_ENDPOINTS} from '#src/Queries/User/UserCacheKeys';
 import {type UserHeader, UserHeaderSchema} from '#src/Structs/ControllerStructs';
 
 export const useUserFavoritesQuery = (options = {}) => {

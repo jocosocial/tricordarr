@@ -144,7 +144,7 @@ const ForumThreadScreenBaseInner = ({
     pinnedPostCount > 0 ? `${pinnedPostCount} pinned ${pluralize('post', pinnedPostCount)}` : undefined;
 
   // Cache reducer -- operates directly on queryClient.
-  const {appendPost, markRead} = useForumCacheReducer();
+  const {markRead} = useForumCacheReducer();
   const dispatchScrollToTop = useScrollToTopIntent();
 
   // Mark forum as read in local caches when thread data loads.
@@ -242,9 +242,10 @@ const ForumThreadScreenBaseInner = ({
     }
     values.text = replaceTriggerValues(values.text, ({name}) => `@${name}`);
     try {
-      const response = await postCreateMutation.mutateAsync({
+      await postCreateMutation.mutateAsync({
         forumID: forumData.forumID,
         postData: values,
+        categoryID: forumData.categoryID,
       });
 
       formikHelpers.resetForm({
@@ -257,10 +258,6 @@ const ForumThreadScreenBaseInner = ({
         },
       });
 
-      // Update React Query caches (instant, no network).
-      // This triggers a re-render via the derived useForumData.
-      appendPost(forumData.forumID, forumData.categoryID, response.data);
-
       // Signal screens to scroll to the top when the user navigates back.
       dispatchScrollToTop(
         CommonStackComponents.forumCategoryScreen,
@@ -272,7 +269,7 @@ const ForumThreadScreenBaseInner = ({
       );
 
       // Clear server unread status (fire-and-forget).
-      markReadMutation.mutate({forumID: forumData.forumID});
+      markReadMutation.mutate({forumID: forumData.forumID, categoryID: forumData.categoryID});
 
       // No scroll here: ChatList scrolls to the user's own post itself once it reaches the list
       // (it knows when the data landed; this handler fires a render or more too early).

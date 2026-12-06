@@ -1,7 +1,7 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {AnnouncementDataHelpers, UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {getAnnouncementCacheKeys, getNotificationCacheKeys} from '#src/Queries/Alert/NotificationCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import type {AnnouncementCreateData} from '#src/Structs/AdminControllerStructs';
 import {type AnnouncementData, AnnouncementDataSchema} from '#src/Structs/ControllerStructs';
@@ -15,9 +15,10 @@ export const useCreateAnnouncementMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
-      AnnouncementDataHelpers.getCacheKeys()
-        .concat(UserNotificationDataHelpers.getCacheKeys())
+      getAnnouncementCacheKeys()
+        .concat(getNotificationCacheKeys())
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
@@ -41,9 +42,10 @@ export const useEditAnnouncementMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
-      AnnouncementDataHelpers.getCacheKeys()
-        .concat(UserNotificationDataHelpers.getCacheKeys())
+      getAnnouncementCacheKeys()
+        .concat(getNotificationCacheKeys())
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
@@ -62,9 +64,10 @@ export const useDeleteAnnouncementMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
-      AnnouncementDataHelpers.getCacheKeys()
-        .concat(UserNotificationDataHelpers.getCacheKeys())
+      getAnnouncementCacheKeys()
+        .concat(getNotificationCacheKeys())
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });

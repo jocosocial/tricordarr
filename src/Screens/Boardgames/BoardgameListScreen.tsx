@@ -16,6 +16,7 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useBoardgamesQuery} from '#src/Queries/Boardgames/BoardgameQueries';
@@ -107,7 +108,13 @@ const BoardgameListScreenInner = ({navigation}: Props) => {
     );
   }
 
-  const items = data?.pages.flatMap(p => p.gameArray) || [];
+  const items = data
+    ? flattenPagesUnique(
+        data,
+        p => p.gameArray,
+        g => g.gameID,
+      )
+    : [];
 
   return (
     <AppView>

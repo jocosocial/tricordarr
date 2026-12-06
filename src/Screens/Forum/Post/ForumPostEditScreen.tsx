@@ -12,7 +12,6 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {createLogger} from '#src/Libraries/Logger';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -40,15 +39,14 @@ export const ForumPostEditScreen = (props: Props) => {
 
 const ForumPostEditScreenInner = ({route, navigation}: Props) => {
   const postUpdateMutation = useForumPostUpdateMutation();
-  const {updatePost, updatePostModeration} = useForumCacheReducer();
   const {maxForumPostImages} = useClientSettings();
   const {data: profilePublicData} = useUserProfileQuery();
   const {commonStyles} = useStyles();
   const keyboardVerticalOffset = useKeyboardVerticalOffset();
 
   /**
-   * Submit the edited post, then patch forum caches and (when launched from
-   * the moderate screen) the forum-post moderation cache before going back.
+   * Submit the edited post, then go back. The mutation hook patches the forum caches and, for a
+   * moderator edit, the forum-post moderation cache.
    *
    * Awaits the mutation so Formik holds isSubmitting (and the submit button stays disabled)
    * for the full round trip. See #533.
@@ -56,20 +54,15 @@ const ForumPostEditScreenInner = ({route, navigation}: Props) => {
   const onSubmit = async (values: PostContentData, _helpers: FormikHelpers<PostContentData>) => {
     values.text = replaceTriggerValues(values.text, ({name}) => `@${name}`);
     try {
-      const response = await postUpdateMutation.mutateAsync({
+      await postUpdateMutation.mutateAsync({
         postID: route.params.postData.postID.toString(),
         postContentData: values,
+        forumID: route.params.forumID,
+        moderation:
+          route.params.intent === 'moderate' && profilePublicData
+            ? {previousPost: route.params.postData, editor: profilePublicData.header}
+            : undefined,
       });
-      updatePost(route.params.postData.postID, route.params.forumID, response.data);
-      if (route.params.intent === 'moderate' && profilePublicData) {
-        updatePostModeration(
-          route.params.postData.postID,
-          route.params.postData,
-          values.text,
-          values.images.map(image => image.filename).filter((filename): filename is string => Boolean(filename)),
-          profilePublicData.header,
-        );
-      }
       navigation.goBack();
     } catch (error) {
       // The error snackbar is raised by useTokenAuthMutation's onError. Swallow here so the

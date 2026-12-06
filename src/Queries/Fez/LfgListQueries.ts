@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useMemo} from 'react';
 
 import type {FezType} from '#src/Enums/FezType';
+import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import {getLfgSourcePlan, mergeLfgLists, onlyCancelledLfgs} from '#src/Libraries/LfgMerge';
 import {useLfgListQuery} from '#src/Queries/Fez/FezQueries';
 import type {FezData} from '#src/Structs/ControllerStructs';
@@ -140,7 +141,14 @@ export const useLfgSourceQuery = ({
   const joinedData = joined.data;
   const directData = direct.data;
   const fezzes = useMemo<FezData[]>(() => {
-    const flatten = (data?: typeof joinedData) => data?.pages.flatMap(page => page.fezzes) ?? [];
+    const flatten = (data?: typeof joinedData) =>
+      data
+        ? flattenPagesUnique(
+            data,
+            page => page.fezzes,
+            fez => fez.fezID,
+          )
+        : [];
     const list = isAll
       ? mergeLfgLists({
           joined: flatten(joinedData),

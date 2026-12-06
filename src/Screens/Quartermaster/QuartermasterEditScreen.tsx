@@ -1,5 +1,4 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import {useQueryClient} from '@tanstack/react-query';
 import React from 'react';
 
 import {QuartermasterForm} from '#src/Components/Forms/Quartermaster/QuartermasterForm';
@@ -7,13 +6,10 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
-import {useQuartermasterCacheReducer} from '#src/Hooks/Quartermaster/useQuartermasterCacheReducer';
 import {createLogger} from '#src/Libraries/Logger';
 import {toQuartermasterContentData, toQuartermasterFormValues} from '#src/Libraries/Quartermaster/QuartermasterForm';
-import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
-import {getQuartermasterModerationEndpoint} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
 import {useQuartermasterUpdateMutation} from '#src/Queries/Quartermaster/QuartermasterMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -47,25 +43,18 @@ export const QuartermasterEditScreen = (props: Props) => {
 const QuartermasterEditScreenInner = ({navigation, route}: Props) => {
   const {item} = route.params;
   const updateMutation = useQuartermasterUpdateMutation();
-  const {updateItem} = useQuartermasterCacheReducer();
   const dispatchScrollToTop = useScrollToTopIntent();
-  const queryClient = useQueryClient();
 
   /**
-   * Saves the edit and patches the caches from the response. An edit bumps the item to the top
+   * Saves the edit (the mutation hook patches the caches from the response). An edit bumps the item to the top
    * of its list, so the list is told to scroll up when the user returns to it.
    */
   const onSubmit = async (values: QuartermasterFormValues) => {
     try {
-      const response = await updateMutation.mutateAsync({
+      await updateMutation.mutateAsync({
         itemID: item.itemID,
         contentData: toQuartermasterContentData(values),
       });
-      updateItem(response.data);
-      // A moderator edits from the moderate screen, whose payload (content, edit history) can't be
-      // patched locally. It stays mounted under this screen, so refetch it. A no-op when nothing
-      // has loaded that query.
-      void invalidateQueryKeys(queryClient, [[getQuartermasterModerationEndpoint(item.itemID)]]);
       dispatchScrollToTop(MainStackComponents.quartermasterListScreen);
       navigation.goBack();
     } catch (error) {

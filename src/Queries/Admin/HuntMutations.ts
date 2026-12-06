@@ -1,7 +1,7 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {HuntDataHelpers, HuntListDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {getHuntAdminCacheKeys} from '#src/Queries/Admin/AdminCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import type {HuntCreateData, HuntPatchData, HuntPuzzlePatchData} from '#src/Structs/AdminControllerStructs';
 
@@ -14,8 +14,9 @@ export const useCreateHuntMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
-      HuntListDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      getHuntAdminCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -34,8 +35,9 @@ export const usePatchHuntMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: (_data, variables) => {
-      HuntDataHelpers.getCacheKeys(variables.huntID).forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      getHuntAdminCacheKeys(variables.huntID).forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -55,8 +57,9 @@ export const usePatchHuntPuzzleMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: (_data, variables) => {
-      HuntDataHelpers.getCacheKeys(variables.huntID).forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      getHuntAdminCacheKeys(variables.huntID).forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -70,8 +73,9 @@ export const useDeleteHuntMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
-      HuntListDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      getHuntAdminCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };

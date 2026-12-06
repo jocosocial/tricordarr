@@ -18,7 +18,6 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/ModerationDeletedWarningView';
 import {AppIcons} from '#src/Enums/Icons';
 import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
-import {ReportModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import {useQuartermasterDelete} from '#src/Hooks/Quartermaster/useQuartermasterDelete';
@@ -29,8 +28,8 @@ import {
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {getQuartermasterModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {useQuartermasterModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
-import {getQuartermasterCacheKeys} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import type {QuartermasterEditLogData} from '#src/Structs/ControllerStructs';
 
@@ -44,9 +43,7 @@ const ModerateQuartermasterScreenInner = ({route}: Props) => {
   const navigation = useCommonStack();
   const {data, refetch, isLoading} = useQuartermasterModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(
-    getQuartermasterCacheKeys({itemID: id}).concat(ReportModerationDataHelpers.getCacheKeys()),
-  );
+  const actions = useModerationContentActions(getQuartermasterModerationCacheKeys(id));
   const {deleteNow, isPending: isDeleting} = useQuartermasterDelete();
   const getNavButtons = useModerationHeaderButtons({
     moderateType: ShareContentType.quartermasterModerate,

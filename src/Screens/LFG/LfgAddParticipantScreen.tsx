@@ -10,7 +10,6 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
@@ -33,7 +32,6 @@ export const LfgAddParticipantScreen = (props: Props) => {
 const LfgAddParticipantScreenInner = ({route, navigation}: Props) => {
   const participantMutation = useFezParticipantMutation();
   const {fezData: lfg} = useFezData({fezID: route.params.fezID});
-  const {updateMembership} = useFezCacheReducer();
 
   const onPress = (user: UserHeader) => {
     participantMutation.mutate(
@@ -43,8 +41,7 @@ const LfgAddParticipantScreenInner = ({route, navigation}: Props) => {
         userID: user.userID,
       },
       {
-        onSuccess: response => {
-          updateMembership(route.params.fezID, response.data);
+        onSuccess: () => {
           navigation.goBack();
         },
       },

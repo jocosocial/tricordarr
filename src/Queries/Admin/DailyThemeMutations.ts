@@ -1,7 +1,7 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {DailyThemeDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {getDailyThemeCacheKeys} from '#src/Queries/Alert/NotificationCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import type {DailyThemeUploadData} from '#src/Structs/AdminControllerStructs';
 
@@ -14,8 +14,9 @@ export const useCreateDailyThemeMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
-      DailyThemeDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      getDailyThemeCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -34,8 +35,9 @@ export const useEditDailyThemeMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
-      DailyThemeDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      getDailyThemeCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -49,8 +51,9 @@ export const useDeleteDailyThemeMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
-      DailyThemeDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      getDailyThemeCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };

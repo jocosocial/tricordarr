@@ -1,11 +1,13 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {
-  EventUpdateDifferenceDataHelpers,
-  EventUpdateLogDataHelpers,
-} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
+import {
+  ADMIN_SCHEDULE_VERIFY_ENDPOINT,
+  getScheduleDifferenceCacheKeys,
+  getScheduleLogCacheKeys,
+} from '#src/Queries/Admin/AdminCacheKeys';
+import {EVENT_LIST_ENDPOINT, getEventCacheKeys} from '#src/Queries/Events/EventCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import type {EventsUpdateData, EventUpdateDifferenceData} from '#src/Structs/AdminControllerStructs';
 
@@ -18,10 +20,11 @@ export const useScheduleUploadMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
       // The upload only stages the .ics data; the server computes the diff shown by
       // /admin/schedule/verify separately, so there's no local data to apply -- refetch it.
-      EventUpdateDifferenceDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      getScheduleDifferenceCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -50,12 +53,13 @@ export const useScheduleApplyMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
       // The diff being applied is already sitting in the /admin/schedule/verify cache (the
       // admin had to fetch it to see what they were approving), so mutate the /events caches
       // directly with it instead of blindly invalidating everything.
       const diff = queryClient.getQueriesData<EventUpdateDifferenceData>({
-        queryKey: ['/admin/schedule/verify'],
+        queryKey: [ADMIN_SCHEDULE_VERIFY_ENDPOINT],
       })[0]?.[1];
 
       if (diff) {
@@ -68,16 +72,16 @@ export const useScheduleApplyMutation = () => {
         // cruiseday/location-filtered /events queries in ways we can't safely reconstruct
         // client-side -- fall back to invalidation for just those.
         if (diff.createdEvents.length || diff.timeChangeEvents.length || diff.locationChangeEvents.length) {
-          void queryClient.invalidateQueries({queryKey: ['/events']});
+          void queryClient.invalidateQueries({queryKey: [EVENT_LIST_ENDPOINT]});
         }
       } else {
-        void queryClient.invalidateQueries({queryKey: ['/events']});
+        void queryClient.invalidateQueries({queryKey: [EVENT_LIST_ENDPOINT]});
       }
 
       // The applied diff is now stale and a new log entry exists -- these aren't Event
       // caches, they're the diff/log views themselves, so they still need a refetch.
-      EventUpdateDifferenceDataHelpers.getCacheKeys()
-        .concat(EventUpdateLogDataHelpers.getCacheKeys())
+      getScheduleDifferenceCacheKeys()
+        .concat(getScheduleLogCacheKeys())
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
@@ -92,11 +96,12 @@ export const useScheduleReloadMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
       // Reload re-syncs the entire schedule from Sched with no diff returned, so there's
       // nothing for the reducer to apply locally -- a full refetch is the only option.
-      EventUpdateLogDataHelpers.getCacheKeys()
-        .concat([['/events']])
+      getScheduleLogCacheKeys()
+        .concat(getEventCacheKeys())
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });

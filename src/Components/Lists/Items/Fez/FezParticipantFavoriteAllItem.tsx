@@ -1,4 +1,3 @@
-import {useQueryClient} from '@tanstack/react-query';
 import React, {useCallback, useState} from 'react';
 import {Avatar} from 'react-native-paper';
 
@@ -8,7 +7,6 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {createLogger} from '#src/Libraries/Logger';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
 import type {FezData} from '#src/Structs/ControllerStructs';
@@ -22,13 +20,13 @@ interface FezParticipantFavoriteAllItemProps {
 export const FezParticipantFavoriteAllItem = ({fez}: FezParticipantFavoriteAllItemProps) => {
   const {currentUserID} = useSession();
   const userFavoriteMutation = useUserFavoriteMutation();
-  const queryClient = useQueryClient();
   const {setSnackbarPayload} = useSnackbar();
   const {styleDefaults, commonStyles} = useStyles();
   const [isLoading, setIsLoading] = useState(false);
 
+  /** Favorite every other participant. A local busy flag blocks a second run while the batch is in flight. */
   const handleFavoriteAll = useCallback(async () => {
-    if (!fez.members?.participants || !currentUserID) {
+    if (isLoading || !fez.members?.participants || !currentUserID) {
       return;
     }
 
@@ -48,7 +46,7 @@ export const FezParticipantFavoriteAllItem = ({fez}: FezParticipantFavoriteAllIt
     // Favorite all participants in parallel
     const mutations = otherParticipants.map(participant =>
       userFavoriteMutation.mutateAsync({
-        userID: participant.userID,
+        header: participant,
         action: 'favorite',
       }),
     );
@@ -59,12 +57,6 @@ export const FezParticipantFavoriteAllItem = ({fez}: FezParticipantFavoriteAllIt
       // Count successful and failed mutations
       const successful = results.filter(result => result.status === 'fulfilled').length;
       const failed = results.filter(result => result.status === 'rejected').length;
-
-      // Invalidate relation keys after all mutations complete
-      const invalidations = UserHeaderHelpers.getRelationKeys().map(key => {
-        return queryClient.invalidateQueries({queryKey: key});
-      });
-      await Promise.all(invalidations);
 
       if (failed === 0) {
         setSnackbarPayload({
@@ -84,7 +76,7 @@ export const FezParticipantFavoriteAllItem = ({fez}: FezParticipantFavoriteAllIt
     } finally {
       setIsLoading(false);
     }
-  }, [fez.members?.participants, currentUserID, userFavoriteMutation, queryClient, setSnackbarPayload]);
+  }, [isLoading, fez.members?.participants, currentUserID, userFavoriteMutation, setSnackbarPayload]);
 
   const getAvatar = React.useCallback(() => {
     if (isLoading) {
@@ -98,6 +90,7 @@ export const FezParticipantFavoriteAllItem = ({fez}: FezParticipantFavoriteAllIt
       style={commonStyles.paddingHorizontalSmall}
       title={'Favorite All Users'}
       onPress={handleFavoriteAll}
+      disabled={isLoading}
       left={getAvatar}
     />
   );

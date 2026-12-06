@@ -1,7 +1,10 @@
 import type {InfiniteData} from '@tanstack/react-query';
 
+import type {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
+import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
 import {
+  adjustPaginatorTotal,
   filterItemsFromPages,
   findInPages,
   insertAtEdge,
@@ -27,27 +30,6 @@ export interface QuartermasterListParams {
   mine?: boolean;
   search?: string;
 }
-
-/**
- * Add `delta` to the paginator total of every page. Totals are not adjusted by the item
- * helpers in CacheReduction, so callers that add or remove an item must do it here or the
- * list's total drifts until the next refetch.
- */
-export const adjustPaginatorTotal = (
-  data: InfiniteData<QuartermasterListData>,
-  delta: number,
-): InfiniteData<QuartermasterListData> => {
-  if (delta === 0) {
-    return data;
-  }
-  return {
-    ...data,
-    pages: data.pages.map(page => ({
-      ...page,
-      paginator: {...page.paginator, total: Math.max(0, page.paginator.total + delta)},
-    })),
-  };
-};
 
 /**
  * Prepend newly created items to a cached list, if the list's params say they belong.
@@ -134,3 +116,45 @@ export const applyDeletedItem = (
     -1,
   );
 };
+
+/**
+ * Give an item the name, description, location and image the public endpoints show for a moderation
+ * state, as after Set State quarantines or restores it. `real` is the unmasked item from the moderation
+ * payload; every other field of `item` (owner visibility, category) is kept. Returns the same reference
+ * when nothing changes.
+ */
+export const withItemVisibility = (
+  item: QuartermasterData,
+  real: QuartermasterData,
+  status: ContentModerationStatus,
+): QuartermasterData => {
+  const showContent = ContentModerationStatusHelpers.showsContent(status);
+  const next: QuartermasterData = {
+    ...item,
+    itemName: showContent ? real.itemName : 'Item name is under moderator review',
+    itemDescription: showContent ? real.itemDescription : 'Item description is under moderator review',
+    location: showContent ? real.location : 'Item location is under moderator review',
+    image: showContent ? real.image : undefined,
+    moderationStatus: status,
+  };
+  const unchanged =
+    next.itemName === item.itemName &&
+    next.itemDescription === item.itemDescription &&
+    next.location === item.location &&
+    next.image === item.image &&
+    next.moderationStatus === item.moderationStatus;
+  return unchanged ? item : next;
+};
+
+/**
+ * Apply `withItemVisibility` to the matching item in a cached list, in place: Set State does not change
+ * the item's sort position or membership.
+ */
+export const applyItemVisibility = (
+  data: InfiniteData<QuartermasterListData>,
+  real: QuartermasterData,
+  status: ContentModerationStatus,
+): InfiniteData<QuartermasterListData> =>
+  updateItemsInPages(data, quartermasterAccessor, existing =>
+    existing.itemID === real.itemID ? withItemVisibility(existing, real, status) : existing,
+  );

@@ -9,8 +9,6 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {useModeration} from '#src/Context/Contexts/ModerationContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
-import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import type {ModeratedContentData} from '#src/Libraries/Moderation/ModerationStateContext';
@@ -28,8 +26,6 @@ export const ModeratorStateView = ({data}: ModeratorStateViewProps) => {
   const {fromData} = useModeration();
   const context = useMemo(() => fromData(data), [data, fromData]);
   const actions = useModerationContentActions(context.cacheKeys);
-  const {updateThreadVisibility} = useForumCacheReducer();
-  const {updateFezVisibility} = useFezCacheReducer();
 
   return (
     <View>
@@ -59,21 +55,7 @@ export const ModeratorStateView = ({data}: ModeratorStateViewProps) => {
               disabled={state === data.moderationStatus}
               onPress={() => {
                 closeMenu();
-                actions.setState(context.path, context.contentID, state, () => {
-                  if ('forumID' in data && !('forumPost' in data)) {
-                    updateThreadVisibility(data.forumID, data.categoryID, state, data.title);
-                  }
-                  if ('fez' in data) {
-                    updateFezVisibility(
-                      data.fez.fezID,
-                      data.fez.fezType,
-                      state,
-                      data.fez.title,
-                      data.fez.info,
-                      data.fez.location,
-                    );
-                  }
-                });
+                actions.setState(context.path, context.contentID, state, data);
               }}
             />
           ))}

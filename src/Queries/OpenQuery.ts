@@ -17,6 +17,7 @@ import {AppConstants} from '#src/Libraries/AppConstants';
 import {getClientIdentityHeaders} from '#src/Libraries/Network/ClientHeaders';
 import {validateResponse} from '#src/Libraries/Network/Validation';
 import {joinUrl} from '#src/Libraries/UrlParser';
+import {CLIENT_HEALTH_ENDPOINT} from '#src/Queries/Client/ClientCacheKeys';
 import {
   getNextPageParam,
   getPreviousPageParam,
@@ -123,7 +124,7 @@ export function useOpenQuery<TData, TQueryParams = Object, TError extends Error 
   const maintenanceGated = useMaintenanceGate(endpoint);
   // The healthcheck is how a disruption gets diagnosed and cleared, so it must keep running
   // through one. Otherwise a re-keyed health query (e.g. after a server switch) never fetches.
-  const disruptionGated = disruptionDetected && endpoint !== '/client/health';
+  const disruptionGated = disruptionDetected && endpoint !== CLIENT_HEALTH_ENDPOINT;
   const queryKey = [endpoint, queryParams, ...queryKeyExtraData];
   const enabled = !isLoading && !!currentSession && !disruptionGated && !maintenanceGated && (options.enabled ?? true);
 

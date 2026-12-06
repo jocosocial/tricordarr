@@ -2,7 +2,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {z} from 'zod';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {EventFeedbackReportHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {getFeedbackReportCacheKeys} from '#src/Queries/Admin/AdminCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {type EventFeedbackReport, EventFeedbackReportSchema} from '#src/Structs/ControllerStructs';
 
@@ -27,10 +27,9 @@ export const useEventFeedbackMarkMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: (_data, variables) => {
-      EventFeedbackReportHelpers.getCacheKeys(variables.feedbackID).forEach(key =>
-        queryClient.invalidateQueries({queryKey: key}),
-      );
+      getFeedbackReportCacheKeys(variables.feedbackID).forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };

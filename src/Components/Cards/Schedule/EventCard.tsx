@@ -1,4 +1,3 @@
-import {useQueryClient} from '@tanstack/react-query';
 import React, {useCallback, useMemo, useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {ActivityIndicator} from 'react-native-paper';
@@ -11,7 +10,6 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useEventFavoriteMutation} from '#src/Queries/Events/EventFavoriteMutations';
 import type {EventData} from '#src/Structs/ControllerStructs';
@@ -168,36 +166,24 @@ export const EventCard = ({
   const {theme} = useAppTheme();
   const {isLoggedIn} = useSession();
   const eventFavoriteMutation = useEventFavoriteMutation();
-  const queryClient = useQueryClient();
-  const {updateFavorite, primeEventDetail} = useEventCacheReducer();
+  const {primeEventDetail} = useEventCacheReducer();
   const {getDayPlannerColor, getBackgroundColor, getTextColor} = useDayPlanner();
   const [refreshing, setRefreshing] = useState(false);
 
   const onFavoritePress = useCallback(() => {
     setRefreshing(true);
-    const newValue = !eventData.isFavorite;
-    // Optimistic: flip the cache immediately so the star is already correct by the time the
-    // spinner clears, instead of waiting on a (possibly slow) network round trip to do it.
-    updateFavorite(eventData, newValue);
+    // The mutation hook applies the optimistic update, rolls it back on error and refreshes the
+    // notification data. The star is already correct by the time the spinner clears.
     eventFavoriteMutation.mutate(
       {
-        eventID: eventData.eventID,
-        action: newValue ? 'favorite' : 'unfavorite',
+        event: eventData,
+        action: eventData.isFavorite ? 'unfavorite' : 'favorite',
       },
       {
-        onSuccess: async () => {
-          const invalidations = UserNotificationDataHelpers.getCacheKeys().map(key =>
-            queryClient.invalidateQueries({queryKey: key}),
-          );
-          await Promise.all(invalidations);
-        },
-        onError: () => {
-          updateFavorite(eventData, !newValue);
-        },
         onSettled: () => setRefreshing(false),
       },
     );
-  }, [eventData, eventFavoriteMutation, queryClient, updateFavorite]);
+  }, [eventData, eventFavoriteMutation]);
 
   const handlePress = useCallback(() => {
     primeEventDetail(eventData);

@@ -6,7 +6,6 @@ import {FabGroupAction} from '#src/Components/Buttons/FloatingActionButtons/FABG
 import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {AppIcons} from '#src/Enums/Icons';
 import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
-import {useCommunitySupportCacheReducer} from '#src/Hooks/CommunitySupport/useCommunitySupportCacheReducer';
 import {createLogger} from '#src/Libraries/Logger';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCommunitySupportStatusMutation} from '#src/Queries/CommunitySupport/CommunitySupportMutations';
@@ -26,23 +25,21 @@ interface CommunitySupportStatusFABProps {
 export const CommunitySupportStatusFAB = ({report}: CommunitySupportStatusFABProps) => {
   const navigation = useCommonStack();
   const statusMutation = useCommunitySupportStatusMutation();
-  const {updateReport} = useCommunitySupportCacheReducer();
   const reportID = report.id;
 
   /**
-   * Changes the status without a note and patches the caches from the response. A failure has already
+   * Changes the status without a note; the mutation hook patches the caches. A failure has already
    * raised the error snackbar via useTokenAuthMutation, so it is only logged here.
    */
   const changeStatus = useCallback(
     async (status: CommunitySupportReportStatus) => {
       try {
-        const response = await statusMutation.mutateAsync({reportID, statusData: {status}});
-        updateReport(response.data, report);
+        await statusMutation.mutateAsync({reportID, statusData: {status}, previousReport: report});
       } catch (error) {
         logger.error('Community Support status change failed.', error);
       }
     },
-    [statusMutation, reportID, updateReport, report],
+    [statusMutation, reportID, report],
   );
 
   /**

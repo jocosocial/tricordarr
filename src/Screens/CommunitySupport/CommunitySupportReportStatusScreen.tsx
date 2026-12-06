@@ -6,7 +6,6 @@ import {CommunitySupportStatusForm} from '#src/Components/Forms/CommunitySupport
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
-import {useCommunitySupportCacheReducer} from '#src/Hooks/CommunitySupport/useCommunitySupportCacheReducer';
 import {
   getEmptyCommunitySupportStatusFormValues,
   toCommunitySupportStatusChangeData,
@@ -30,10 +29,9 @@ const CommunitySupportReportStatusScreenInner = ({navigation, route}: Props) => 
   const {reportID, status: initialStatus} = route.params;
   const {data: report} = useCommunitySupportReportQuery(reportID);
   const statusMutation = useCommunitySupportStatusMutation();
-  const {updateReport} = useCommunitySupportCacheReducer();
 
   /**
-   * Changes the status and patches the caches from the response. A failure has already raised the error
+   * Changes the status; the mutation hook patches the caches. A failure has already raised the error
    * snackbar via useTokenAuthMutation, so it is only logged here and swallowed rather than escaping
    * into Formik's submit handling.
    */
@@ -43,17 +41,17 @@ const CommunitySupportReportStatusScreenInner = ({navigation, route}: Props) => 
       _helpers: FormikHelpers<CommunitySupportStatusFormValues>,
     ): Promise<void> => {
       try {
-        const response = await statusMutation.mutateAsync({
+        await statusMutation.mutateAsync({
           reportID,
           statusData: toCommunitySupportStatusChangeData(values),
+          previousReport: report,
         });
-        updateReport(response.data, report);
         navigation.goBack();
       } catch (error) {
         logger.error('Community Support status change failed.', error);
       }
     },
-    [statusMutation, reportID, updateReport, report, navigation],
+    [statusMutation, reportID, report, navigation],
   );
 
   if (!report) {

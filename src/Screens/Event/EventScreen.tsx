@@ -1,5 +1,4 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import {useQueryClient} from '@tanstack/react-query';
 import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
 
@@ -7,8 +6,6 @@ import {HeaderFavoriteButton} from '#src/Components/Buttons/HeaderButtons/Header
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {EventScreenActionsMenu} from '#src/Components/Menus/Events/EventScreenActionsMenu';
 import {useSession} from '#src/Context/Contexts/SessionContext';
-import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
-import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFavoriteMutation} from '#src/Queries/Events/EventFavoriteMutations';
 import {useEventQuery} from '#src/Queries/Events/EventQueries';
@@ -23,33 +20,17 @@ export const EventScreen = ({navigation, route}: Props) => {
   });
   const {isLoggedIn} = useSession();
   const eventFavoriteMutation = useEventFavoriteMutation();
-  const queryClient = useQueryClient();
-  const {updateFavorite} = useEventCacheReducer();
 
   const handleFavorite = useCallback(
     (event: EventData) => {
-      const newValue = !event.isFavorite;
-      // Optimistic: flip the cache immediately rather than waiting on the network round trip.
-      updateFavorite(event, newValue);
-      eventFavoriteMutation.mutate(
-        {
-          eventID: event.eventID,
-          action: newValue ? 'favorite' : 'unfavorite',
-        },
-        {
-          onSuccess: async () => {
-            const invalidations = UserNotificationDataHelpers.getCacheKeys().map(key =>
-              queryClient.invalidateQueries({queryKey: key}),
-            );
-            await Promise.all(invalidations);
-          },
-          onError: () => {
-            updateFavorite(event, !newValue);
-          },
-        },
-      );
+      // The mutation hook applies the optimistic update, rolls it back on error and refreshes the
+      // notification data.
+      eventFavoriteMutation.mutate({
+        event,
+        action: event.isFavorite ? 'unfavorite' : 'favorite',
+      });
     },
-    [eventFavoriteMutation, queryClient, updateFavorite],
+    [eventFavoriteMutation],
   );
 
   const getNavButtons = useCallback(() => {

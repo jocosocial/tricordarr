@@ -29,7 +29,6 @@ export const MuteKeywordsScreen = () => {
 
 const MuteKeywordsScreenInner = () => {
   const [refreshing, setIsRefreshing] = useState(false);
-  const [keywords, setKeywords] = useState<string[]>([]);
   const {commonStyles} = useStyles();
   const navigation = useCommonStack();
 
@@ -39,16 +38,15 @@ const MuteKeywordsScreenInner = () => {
   const keywordMutation = useUserKeywordMutation();
 
   const handleChipPress = (keyword: string) => {
-    keywordMutation.mutate(
-      {
-        keywordType: 'mutewords',
-        keyword: keyword,
-        action: 'remove',
-      },
-      {
-        onSuccess: () => setKeywords(keywords.filter(kw => kw !== keyword)),
-      },
-    );
+    if (keywordMutation.isPending) {
+      return;
+    }
+    // The mutation hook writes the returned keyword list to the query, which this screen reads.
+    keywordMutation.mutate({
+      keywordType: 'mutewords',
+      keyword: keyword,
+      action: 'remove',
+    });
   };
 
   const handleNewWord = (values: KeywordFormValues, helpers: FormikHelpers<KeywordFormValues>) => {
@@ -60,7 +58,6 @@ const MuteKeywordsScreenInner = () => {
       },
       {
         onSuccess: () => {
-          setKeywords([keywords, values.keyword].flat());
           helpers.resetForm();
         },
         onSettled: () => helpers.setSubmitting(false),
@@ -92,11 +89,7 @@ const MuteKeywordsScreenInner = () => {
     });
   }, [getNavButtons, navigation]);
 
-  useEffect(() => {
-    if (data) {
-      setKeywords(data.keywords);
-    }
-  }, [data]);
+  const keywords = data?.keywords ?? [];
 
   return (
     <AppView>

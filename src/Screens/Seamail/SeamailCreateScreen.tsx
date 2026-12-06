@@ -19,7 +19,6 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {createLogger} from '#src/Libraries/Logger';
@@ -53,7 +52,6 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
   const seamailPostFormRef = useRef<FormikProps<PostContentData>>(null);
   const fezMutation = useFezCreateMutation();
   const [seamailFormValid, setSeamailFormValid] = useState(false);
-  const {createFez} = useFezCacheReducer();
   const dispatchScrollToTop = useScrollToTopIntent();
   const {asPrivilegedUser} = useElevation();
   const {commonStyles} = useStyles();
@@ -95,7 +93,6 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
         },
       };
       try {
-        const response = await fezMutation.mutateAsync({fezContentData: contentData});
         const forUser = values.createdByTwitarrTeam
           ? 'TwitarrTeam'
           : values.createdByModerator
@@ -103,9 +100,9 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
             : values.createdByCommunitySupport
               ? 'CommunitySupport'
               : undefined;
-        // The create response already carries the opening post in members.posts, so priming
-        // the detail cache here is enough -- no appendPost, which would double the counts.
-        createFez(response.data, forUser);
+        // The mutation hook caches the new chat. The create response already carries the opening post in
+        // members.posts, so priming the detail cache is enough -- no appendPost, which would double the counts.
+        const response = await fezMutation.mutateAsync({fezContentData: contentData, forUser});
         dispatchScrollToTop(ChatStackScreenComponents.seamailListScreen);
         navigation.replace(CommonStackComponents.seamailChatScreen, {
           fezID: response.data.fezID,
@@ -116,7 +113,7 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
         // rejection so it doesn't escape into Formik's submit handling.
       }
     },
-    [fezMutation, createFez, dispatchScrollToTop, navigation, asPrivilegedUser],
+    [fezMutation, dispatchScrollToTop, navigation, asPrivilegedUser],
   );
 
   /**

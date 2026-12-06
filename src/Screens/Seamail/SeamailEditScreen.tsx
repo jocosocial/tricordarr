@@ -11,7 +11,6 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezUpdateMutation} from '#src/Queries/Fez/FezMutations';
@@ -35,7 +34,6 @@ export const SeamailEditScreen = (props: Props) => {
 const SeamailEditScreenInner = ({route, navigation}: Props) => {
   const {fezData, isLoading} = useFezData({fezID: route.params.fezID});
   const updateMutation = useFezUpdateMutation();
-  const {updateFez, updateFezModeration} = useFezCacheReducer();
   const {data: profilePublicData} = useUserProfileQuery();
 
   const getNavButtons = useCallback(() => {
@@ -59,8 +57,8 @@ const SeamailEditScreenInner = ({route, navigation}: Props) => {
   }, [getNavButtons, navigation]);
 
   /**
-   * Submit the edited seamail title, then patch fez caches and (when launched
-   * from the moderate screen) the fez moderation cache before going back.
+   * Submit the edited seamail title, then go back. The mutation hook patches the fez caches and, for
+   * a moderator edit, the fez moderation cache.
    */
   const onSubmit = (values: ForumThreadValues, helpers: FormikHelpers<ForumThreadValues>) => {
     if (!fezData) {
@@ -78,13 +76,13 @@ const SeamailEditScreenInner = ({route, navigation}: Props) => {
           maxCapacity: 0,
           initialUsers: [],
         },
+        moderation:
+          route.params.intent === 'moderate' && profilePublicData
+            ? {previousFez: fezData, editor: profilePublicData.header}
+            : undefined,
       },
       {
-        onSuccess: response => {
-          updateFez(route.params.fezID, response.data);
-          if (route.params.intent === 'moderate' && profilePublicData) {
-            updateFezModeration(route.params.fezID, fezData, response.data, profilePublicData.header);
-          }
+        onSuccess: () => {
           navigation.goBack();
         },
         onSettled: () => helpers.setSubmitting(false),

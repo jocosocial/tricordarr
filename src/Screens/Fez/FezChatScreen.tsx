@@ -152,7 +152,7 @@ const FezChatScreenInner = ({route}: Props) => {
   const {setSnackbarPayload} = useSnackbar();
   const {openFezSocket, dispatchFezSockets, closeFezSocket} = useSocket();
   const navigation = useCommonStack();
-  const {appendPost: appendPostToCache, markRead} = useFezCacheReducer();
+  const {appendPost: appendPostToCache} = useFezCacheReducer();
   const {currentUserID} = useSession();
   const dispatchScrollToTop = useScrollToTopIntent();
   const flatListRef = useRef<TChatListRef<FezPostData>>(null);
@@ -298,14 +298,12 @@ const FezChatScreenInner = ({route}: Props) => {
   const onSubmit = useCallback(
     async (values: PostContentData, formikHelpers: FormikHelpers<PostContentData>) => {
       values.text = replaceTriggerValues(values.text, ({name}) => `@${name}`);
-      // Mark as read if applicable.
-      if (fez && fez.members) {
-        markRead(fez.fezID);
-      }
       try {
-        const response = await fezPostMutation.mutateAsync({
+        // The mutation hook marks the chat read (members only) and appends the post to the cache.
+        await fezPostMutation.mutateAsync({
           fezID: route.params.fezID,
           postContentData: values,
+          isMember: !!fez?.members,
         });
         formikHelpers.resetForm({
           values: {
@@ -316,7 +314,6 @@ const FezChatScreenInner = ({route}: Props) => {
             postAsCommunitySupport: asCommunitySupport,
           },
         });
-        appendPostToCache(route.params.fezID, response.data);
         resetInitialReadCount();
         dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
       } catch (error) {
@@ -327,10 +324,8 @@ const FezChatScreenInner = ({route}: Props) => {
     },
     [
       fez,
-      markRead,
       fezPostMutation,
       route.params.fezID,
-      appendPostToCache,
       resetInitialReadCount,
       dispatchScrollToTop,
       asModerator,

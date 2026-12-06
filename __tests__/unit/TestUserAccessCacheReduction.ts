@@ -1,6 +1,5 @@
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {UserRoleType} from '#src/Enums/UserRoleType';
-import {AdminAccessLevelListDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
 import {
   insertSortedByUsername,
   removeByUserID,
@@ -8,6 +7,7 @@ import {
   withAccessLevelMembership,
   withRole,
 } from '#src/Libraries/Users/UserAccessCacheReduction';
+import {ADMIN_LISTED_ACCESS_LEVELS} from '#src/Queries/Admin/AdminCacheKeys';
 import type {CurrentUserData, UserHeader} from '#src/Structs/ControllerStructs';
 
 const header = (username: string): UserHeader => ({userID: `id-${username}`, username});
@@ -73,7 +73,7 @@ describe('withAccessLevelMembership', () => {
   /** Apply a level change to every listed level, as the reducer does. */
   const applyLevel = (lists: Record<string, UserHeader[]>, user: UserHeader, level: UserAccessLevel) =>
     Object.fromEntries(
-      AdminAccessLevelListDataHelpers.listedLevels.map(listLevel => [
+      ADMIN_LISTED_ACCESS_LEVELS.map(listLevel => [
         listLevel,
         withAccessLevelMembership(lists[listLevel], user, listLevel === level),
       ]),
