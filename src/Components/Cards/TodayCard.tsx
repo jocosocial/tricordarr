@@ -1,6 +1,6 @@
 import React, {type ReactNode, useMemo} from 'react';
-import {StyleSheet, View, type ViewStyle} from 'react-native';
-import {Card, IconButton, Text, TouchableRipple} from 'react-native-paper';
+import {Pressable, StyleSheet, View, type ViewStyle} from 'react-native';
+import {Card, IconButton, Text} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
@@ -31,7 +31,7 @@ interface TodayCardProps {
   color?: string;
   /** Makes the whole card pressable. Prefer `onHeaderPress` when the body has its own touch targets. */
   onPress?: () => void;
-  /** Makes only the title row (not the dismiss button or the body) pressable, as a button. */
+  /** Makes only the title row (not the dismiss button or the body) pressable, as a button, with no press highlight. */
   onHeaderPress?: () => void;
   /** Shows the dismiss X in the standard spot when provided. */
   onDismiss?: () => void;
@@ -143,9 +143,9 @@ export const TodayCard = ({
     <Card style={styles.card} onPress={onPress}>
       <View style={styles.header}>
         {onHeaderPress ? (
-          <TouchableRipple style={styles.titleBlock} onPress={onHeaderPress} accessibilityRole={'button'}>
+          <Pressable style={styles.titleBlock} onPress={onHeaderPress} accessibilityRole={'button'}>
             {titleContent}
-          </TouchableRipple>
+          </Pressable>
         ) : (
           <View style={styles.titleBlock}>{titleContent}</View>
         )}
