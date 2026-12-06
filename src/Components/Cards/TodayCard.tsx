@@ -1,6 +1,6 @@
 import React, {type ReactNode, useMemo} from 'react';
 import {StyleSheet, View, type ViewStyle} from 'react-native';
-import {Card, IconButton, Text} from 'react-native-paper';
+import {Card, IconButton, Text, TouchableRipple} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
@@ -29,7 +29,10 @@ interface TodayCardProps {
    * (e.g. `commonStyles.onTwitarrButton.color`). Body text is the caller's and is styled by the caller.
    */
   color?: string;
+  /** Makes the whole card pressable. Prefer `onHeaderPress` when the body has its own touch targets. */
   onPress?: () => void;
+  /** Makes only the title row (not the dismiss button or the body) pressable, as a button. */
+  onHeaderPress?: () => void;
   /** Shows the dismiss X in the standard spot when provided. */
   onDismiss?: () => void;
   dismissTestID?: string;
@@ -57,6 +60,7 @@ export const TodayCard = ({
   style,
   color,
   onPress,
+  onHeaderPress,
   onDismiss,
   dismissTestID,
   contentInset = true,
@@ -118,22 +122,33 @@ export const TodayCard = ({
     [style, color, theme, commonStyles, halfMargin, contentInset, subtitle],
   );
 
+  // The title block's contents, wrapped in a button only when onHeaderPress is given.
+  const titleContent = (
+    <>
+      <View style={styles.titleLine}>
+        {icon && <AppIcon icon={icon} color={color} style={styles.icon} />}
+        <Text variant={'titleMedium'} style={styles.title}>
+          {title}
+        </Text>
+      </View>
+      {subtitle && (
+        <Text variant={'bodyLarge'} style={styles.subtitle}>
+          {subtitle}
+        </Text>
+      )}
+    </>
+  );
+
   return (
     <Card style={styles.card} onPress={onPress}>
       <View style={styles.header}>
-        <View style={styles.titleBlock}>
-          <View style={styles.titleLine}>
-            {icon && <AppIcon icon={icon} color={color} style={styles.icon} />}
-            <Text variant={'titleMedium'} style={styles.title}>
-              {title}
-            </Text>
-          </View>
-          {subtitle && (
-            <Text variant={'bodyLarge'} style={styles.subtitle}>
-              {subtitle}
-            </Text>
-          )}
-        </View>
+        {onHeaderPress ? (
+          <TouchableRipple style={styles.titleBlock} onPress={onHeaderPress} accessibilityRole={'button'}>
+            {titleContent}
+          </TouchableRipple>
+        ) : (
+          <View style={styles.titleBlock}>{titleContent}</View>
+        )}
         {onDismiss && (
           <IconButton
             icon={AppIcons.dismissCard}

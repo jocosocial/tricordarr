@@ -66,7 +66,7 @@ export const TodayCardGalleryScreen = () => {
               </React.Fragment>
             );
           })}
-          <TodayCard title={'Full-bleed content'} contentInset={false} onDismiss={() => {}}>
+          <TodayCard title={'Full-bleed content'} contentInset={false} onDismiss={() => {}} onHeaderPress={() => {}}>
             <Text>No side padding around the children.</Text>
           </TodayCard>
           <BaseWarningView
