@@ -45,7 +45,7 @@ interface TodayPlannerCardInnerProps extends TodayPlannerCardProps {
 
 /**
  * A small, non-scrolling Day Planner of the user's own day: a fixed 3-hour window that slides with the clock, with
- * "now" a third of the way down, in a Today card. Tapping the card opens the full Day Planner.
+ * "now" a third of the way down, in a Today card. Only the header opens the full Day Planner; the card background does nothing, so stray taps between items are harmless.
  */
 const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerProps) => {
   const {theme} = useAppTheme();
@@ -293,7 +293,7 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
   return (
     <TodayCard
       title={'Planner'}
-      onPress={openDayPlanner}
+      onHeaderPress={openDayPlanner}
       onDismiss={onDismiss}
       dismissTestID={'todayDayPlannerCardDismiss'}
       contentInset={false}>
