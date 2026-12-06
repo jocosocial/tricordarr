@@ -1,7 +1,7 @@
 import React, {type MutableRefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef} from 'react';
-import {Pressable, type ScrollViewInstance, StyleSheet, View} from 'react-native';
+import {type ScrollViewInstance, StyleSheet, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {ActivityIndicator, Text} from 'react-native-paper';
+import {ActivityIndicator} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
@@ -45,11 +45,11 @@ interface TodayPlannerCardInnerProps extends TodayPlannerCardProps {
 
 /**
  * A small, non-scrolling Day Planner of the user's own day: a fixed 3-hour window that slides with the clock, with
- * "now" a third of the way down, in a Today card. Tapping an empty window opens the full Day Planner.
+ * "now" a third of the way down, in a Today card. Tapping the card opens the full Day Planner.
  */
 const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerProps) => {
   const {theme} = useAppTheme();
-  const {commonStyles, styleDefaults, rgbToTransparent} = useStyles();
+  const {styleDefaults, rgbToTransparent} = useStyles();
   const commonNavigation = useCommonStack();
   const {buildDayPlannerItems} = useDayPlanner();
   const {tzAtTime} = useTimeZone();
@@ -73,8 +73,6 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
     apparentNow,
     timeZoneID,
   );
-  const windowStartMs = windowStart.getTime();
-  const windowEndMs = windowEnd.getTime();
   const timelineStartMs = timelineStart.getTime();
   const timelineEndMs = timelineEnd.getTime();
 
@@ -225,11 +223,6 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
     timelineEndMs,
   ]);
 
-  const isWindowEmpty = useMemo(
-    () => !items.some(item => item.endTime.getTime() > windowStartMs && item.startTime.getTime() < windowEndMs),
-    [items, windowStartMs, windowEndMs],
-  );
-
   // Slides the timeline so windowStart is at the top of the viewport. Layout effect so a new hour's content and its
   // reset offset land in the same frame. The first positioning is repeated a frame later because the ScrollView may
   // not have its content laid out when it first mounts.
@@ -286,20 +279,6 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
           height: 2,
           backgroundColor: theme.colors.error,
         },
-        emptyOverlay: {
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          top: TODAY_PLANNER_NOW_LINE_OFFSET,
-          ...commonStyles.paddingHorizontal,
-          justifyContent: 'center',
-          alignItems: 'center',
-        },
-        emptyText: {
-          textAlign: 'center',
-          color: theme.colors.onSurfaceVariant,
-        },
         loading: {
           backgroundColor: theme.colors.elevation.level1,
           borderRadius: theme.roundness * 3,
@@ -307,7 +286,7 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
           justifyContent: 'center',
         },
       }),
-    [theme, commonStyles, styleDefaults],
+    [theme, styleDefaults],
   );
   const surfaceColor = theme.colors.elevation.level1;
 
@@ -346,11 +325,6 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
             style={styles.fadeBottom}
           />
           <View style={styles.nowLine} pointerEvents={'none'} />
-          {isWindowEmpty && (
-            <Pressable style={styles.emptyOverlay} onPress={openDayPlanner}>
-              <Text style={styles.emptyText}>Nothing planned in the next 3 hours</Text>
-            </Pressable>
-          )}
         </View>
       )}
     </TodayCard>
