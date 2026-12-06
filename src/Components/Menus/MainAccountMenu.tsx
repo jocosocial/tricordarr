@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {TouchableOpacity} from 'react-native';
+import {StyleSheet, TouchableOpacity} from 'react-native';
 import {Divider, Menu} from 'react-native-paper';
 
 import {AvatarImage} from '#src/Components/Images/AvatarImage';
@@ -9,11 +9,26 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useCanAddAccount} from '#src/Hooks/Account/useCanAddAccount';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 
+// The avatar is small, so its touchable area is grown to the minimum touch target, centered on the avatar like the
+// header buttons beside it.
+const styles = StyleSheet.create({
+  anchor: {
+    minWidth: AppConstants.minTouchTarget,
+    minHeight: AppConstants.minTouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
+
+/**
+ * The account avatar in the Today header, opening the account menu (long press opens the account switcher).
+ */
 export const MainAccountMenu = () => {
   const {data: profilePublicData} = useUserProfileQuery();
   const {visible, openMenu, closeMenu} = useMenu();
@@ -70,7 +85,7 @@ export const MainAccountMenu = () => {
       <AppMenu
         visible={visible}
         anchor={
-          <TouchableOpacity onPress={openMenu} onLongPress={() => setSwitcherOpen(true)}>
+          <TouchableOpacity style={styles.anchor} onPress={openMenu} onLongPress={() => setSwitcherOpen(true)}>
             {getAvatarImage()}
           </TouchableOpacity>
         }

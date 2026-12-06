@@ -4,6 +4,7 @@ import {Platform, StyleSheet} from 'react-native';
 import {DefaultHeaderBackButton} from '#src/Components/Buttons/HeaderButtons/DefaultHeaderBackButton';
 import {StyleContext} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {AppConstants} from '#src/Libraries/AppConstants';
 import {isAndroid, isIOS} from '#src/Libraries/Platform/Detection';
 import type {AppTheme} from '#src/Styles/Theme';
 
@@ -482,6 +483,14 @@ export const createCommonStyles = (theme: AppTheme) =>
     relativeTimeMinWidth: {
       minWidth: styleDefaults.marginSize * 3,
     },
+    // A Paper IconButton grown to the minimum touch target without growing its icon. Paper sizes the button to the
+    // icon plus padding (40 for a 24 icon) and its own hitSlop is clipped by the button's overflow, so the square
+    // itself has to grow. The radius is restated because Paper derives the default from the smaller size.
+    iconButtonMinTouchTarget: {
+      width: AppConstants.minTouchTarget,
+      height: AppConstants.minTouchTarget,
+      borderRadius: AppConstants.minTouchTarget / 2,
+    },
     textAlignRight: {
       textAlign: 'right',
     },
@@ -507,14 +516,14 @@ export const StyleProvider = ({children}: PropsWithChildren) => {
       headerStyle: commonStyles.background,
       headerTitleStyle: commonStyles.background,
       headerTintColor: theme.colors.onBackground,
-      // Add padding to header button containers for @react-navigation/stack
-      // (native-stack had this by default, but stack does not)
-      // Use smaller padding for left side to accommodate back button positioning
+      // Inset the header button containers from the screen edges. This is the only edge spacing in the header: header
+      // buttons are padded out to the minimum touch target with the icon centered, so the icon sits this plus
+      // HEADER_TOUCH_INSET from the edge.
       headerLeftContainerStyle: {
-        paddingLeft: 4,
+        paddingLeft: styleDefaults.marginSize / 2,
       },
       headerRightContainerStyle: {
-        paddingRight: 16,
+        paddingRight: styleDefaults.marginSize / 2,
       },
       // This is needed to prevent iOS from crowding the header.
       // Got the idea from https://github.com/react-navigation/react-navigation/issues/11337

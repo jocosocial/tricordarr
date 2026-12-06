@@ -19,4 +19,10 @@ export const AppConstants = {
    * just the fallback ceiling.
    */
   serverSwitchGracePeriod: 10000,
+  /**
+   * Minimum touchable size (dp/pt) of a tap target, per Apple's HIG (44pt). Material says 48dp; 44 is a deliberate
+   * cross-platform compromise that keeps dense headers fitting on small phones. Grow the touchable area, not the icon,
+   * and keep the icon centered in it. `hitSlop` is not a substitute: it never extends past the parent's bounds.
+   */
+  minTouchTarget: 44,
 } as const;

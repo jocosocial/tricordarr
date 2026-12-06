@@ -30,6 +30,7 @@ import {QueryDataSettingsScreen} from '#src/Screens/Settings/Developer/QueryData
 import {QueryKeysSettingsScreen} from '#src/Screens/Settings/Developer/QueryKeysSettingsScreen';
 import {QuerySettingsScreen} from '#src/Screens/Settings/Developer/QuerySettingsScreen';
 import {TestErrorScreen} from '#src/Screens/Settings/Developer/TestErrorScreen';
+import {TodayCardGalleryScreen} from '#src/Screens/Settings/Developer/TodayCardGalleryScreen';
 import {LoggingSettingsScreen} from '#src/Screens/Settings/LoggingSettingsScreen';
 import {LogViewerScreen} from '#src/Screens/Settings/LogViewerScreen';
 import {BackgroundConnectionSettingsScreen} from '#src/Screens/Settings/Notifications/BackgroundConnectionSettingsScreen';
@@ -61,6 +62,11 @@ export const SettingsStackNavigator = () => {
         name={SettingsStackScreenComponents.formGallery}
         component={FormGalleryScreen}
         options={{title: 'Form Gallery'}}
+      />
+      <Stack.Screen
+        name={SettingsStackScreenComponents.todayCardGallery}
+        component={TodayCardGalleryScreen}
+        options={{title: 'Today Card Gallery'}}
       />
       <Stack.Screen
         name={SettingsStackScreenComponents.testError}

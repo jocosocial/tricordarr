@@ -88,7 +88,8 @@ export interface AccountNotifications {
  * warning, the welcome card and the maintenance banner are not here: they are older settings that live where they
  * always have (see TodaySettingsScreen).
  */
-export type TodayCardKey = 'header' | 'preRegistration' | 'dailyTheme' | 'dayPlanner' | 'moderator';
+export type TodayCardKey =
+  'header' | 'preRegistration' | 'dailyTheme' | 'dayPlanner' | 'moderator' | 'twitarrTeam' | 'communitySupport';
 
 /**
  * Today screen settings that belong to one account, since what a person wants on Today differs between a personal and

@@ -3,21 +3,24 @@ import React, {useCallback, useEffect, useRef} from 'react';
 import {View} from 'react-native';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
+import {TodayAnnouncementCards} from '#src/Components/Cards/MainScreen/TodayAnnouncementCards';
+import {TodayAppUpdateCard} from '#src/Components/Cards/MainScreen/TodayAppUpdateCard';
+import {TodayCommunitySupportCard} from '#src/Components/Cards/MainScreen/TodayCommunitySupportCard';
+import {TodayDailyThemeCard} from '#src/Components/Cards/MainScreen/TodayDailyThemeCard';
+import {TodayHeaderCard} from '#src/Components/Cards/MainScreen/TodayHeaderCard';
+import {TodayModeratorCard} from '#src/Components/Cards/MainScreen/TodayModeratorCard';
+import {TodayPlannerCard} from '#src/Components/Cards/MainScreen/TodayPlannerCard';
+import {TodayPreRegistrationCard} from '#src/Components/Cards/MainScreen/TodayPreRegistrationCard';
+import {TodayTimezoneWarningCard} from '#src/Components/Cards/MainScreen/TodayTimezoneWarningCard';
+import {TodayTwitarrTeamCard} from '#src/Components/Cards/MainScreen/TodayTwitarrTeamCard';
+import {TodayWelcomeAboardCard} from '#src/Components/Cards/MainScreen/TodayWelcomeAboardCard';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {MainAccountMenu} from '#src/Components/Menus/MainAccountMenu';
 import {NotificationsMenu} from '#src/Components/Menus/NotificationsMenu';
 import {TodayHeaderTitle} from '#src/Components/Navigation/TodayHeaderTitle';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {TodayAnnouncementView} from '#src/Components/Views/Today/TodayAnnouncementView';
-import {TodayHeaderView} from '#src/Components/Views/Today/TodayHeaderView';
-import {TodayModeratorView} from '#src/Components/Views/Today/TodayModeratorView';
-import {TodayPlannerView} from '#src/Components/Views/Today/TodayPlannerView';
-import {TodayPreRegistrationView} from '#src/Components/Views/Today/TodayPreRegistrationView';
-import {TodayThemeView} from '#src/Components/Views/Today/TodayThemeView';
-import {TodayTimezoneWarningView} from '#src/Components/Views/Today/TodayTimezoneWarningView';
-import {TodayWelcomeAboardView} from '#src/Components/Views/Today/TodayWelcomeAboardView';
-import {TodayAppUpdateView} from '#src/Components/Views/TodayAppUpdateView';
+import {TodayCardsView} from '#src/Components/Views/Today/TodayCardsView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
@@ -49,7 +52,7 @@ export const TodayScreen = ({navigation}: Props) => {
   const {refetch: refetchClientConfig} = useClientConfig({enabled: false});
   const {refetch: refetchTimeZoneChanges} = useTimeZoneChangesQuery({enabled: false});
 
-  // Set by TodayPlannerView, which owns the day-dependent planner queries, so pull-to-refresh can refetch them.
+  // Set by TodayPlannerCard, which owns the day-dependent planner queries, so pull-to-refresh can refetch them.
   const refetchPlannerRef = useRef<(() => Promise<unknown>) | null>(null);
 
   const {isLoggedIn} = useSession();
@@ -118,15 +121,19 @@ export const TodayScreen = ({navigation}: Props) => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <TodayHeaderView />
-        <TodayTimezoneWarningView />
-        <TodayAnnouncementView />
-        <TodayPreRegistrationView />
-        <TodayWelcomeAboardView />
-        <TodayThemeView />
-        <TodayPlannerView refetchRef={refetchPlannerRef} />
-        <TodayModeratorView />
-        <TodayAppUpdateView />
+        <TodayCardsView>
+          <TodayHeaderCard />
+          <TodayTimezoneWarningCard />
+          <TodayAnnouncementCards />
+          <TodayPreRegistrationCard />
+          <TodayWelcomeAboardCard />
+          <TodayDailyThemeCard />
+          <TodayPlannerCard refetchRef={refetchPlannerRef} />
+          <TodayModeratorCard />
+          <TodayTwitarrTeamCard />
+          <TodayCommunitySupportCard />
+          <TodayAppUpdateCard />
+        </TodayCardsView>
       </ScrollingContentView>
     </AppView>
   );

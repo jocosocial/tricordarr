@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
-import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import React, {useMemo} from 'react';
+import {StyleSheet, Text, View, type ViewStyle} from 'react-native';
 import {
   defaultRenderVisibleButton,
   HeaderButton,
@@ -9,10 +9,23 @@ import {
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {AppConstants} from '#src/Libraries/AppConstants';
+
+/** Size of a header button's icon. The button's touch target is larger (`AppConstants.minTouchTarget`). */
+export const HEADER_ICON_SIZE = 23;
+
+/**
+ * How far a header button's touch target extends past each side of its centered icon. Spacing meant to be measured from
+ * the icon rather than the target (the drawer button's gap to the title) subtracts this.
+ */
+export const HEADER_TOUCH_INSET = (AppConstants.minTouchTarget - HEADER_ICON_SIZE) / 2;
 
 /**
  * Button for navigation headers. Based on
  * https://github.com/vonovak/react-navigation-header-buttons/blob/master/example/src/components/MaterialHeaderButton.tsx
+ *
+ * The icon is centered in a pressable grown to the minimum touch target, so the target, the native ripple and the icon
+ * all share one center.
  */
 export const MaterialHeaderButton: HeaderButtonsComponentType = props => {
   const {theme} = useAppTheme();
@@ -20,14 +33,28 @@ export const MaterialHeaderButton: HeaderButtonsComponentType = props => {
   const {commonStyles} = useStyles();
   // A disabled button gets the theme's disabled tone so it reads as inert.
   const disabledColor = props.disabled ? theme.colors.onSurfaceDisabled : undefined;
-  const styles = StyleSheet.create({
-    button: {
-      ...commonStyles.flexRow,
-      ...commonStyles.alignItemsCenter,
-    },
-    // Follows the icon's color, so an Item given an explicit color keeps its label legible too.
-    title: {color: disabledColor ?? (props.color || theme.colors.onBackground), fontSize: 17, marginLeft: 4},
-  });
+  const color = disabledColor ?? (props.color || theme.colors.onBackground);
+  const {style: itemStyle} = props;
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        button: {
+          ...commonStyles.flexRow,
+          ...commonStyles.alignItemsCenter,
+        },
+        // The icon is 23dp; the pressable is grown to the minimum touch target so the button is easy to hit. The
+        // library's default container style centers the icon in it. A style given on the Item (e.g. the disabled
+        // opacity on selection-mode buttons) is merged in rather than replaced.
+        pressTarget: {
+          minWidth: AppConstants.minTouchTarget,
+          minHeight: AppConstants.minTouchTarget,
+          ...(StyleSheet.flatten(itemStyle) as ViewStyle | undefined),
+        },
+        // Follows the icon's color, so an Item given an explicit color keeps its label legible too.
+        title: {color, fontSize: 17, marginLeft: 4},
+      }),
+    [commonStyles, itemStyle, color],
+  );
 
   // the `props` here come from <Item ... />
   // you may access them and pass something else to `HeaderButton` if you like
@@ -39,11 +66,12 @@ export const MaterialHeaderButton: HeaderButtonsComponentType = props => {
       // you can customize the colors, by default colors from React navigation theme will be used
       // pressColor="blue"
       {...props}
-      color={disabledColor ?? (props.color || theme.colors.onBackground)}
+      style={styles.pressTarget}
+      color={color}
       // alternative way to customize what is rendered:
       renderButton={itemProps => {
         // access anything that was defined on <Item ... />
-        const {color, iconName, title} = itemProps;
+        const {color: itemColor, iconName, title} = itemProps;
         // showTitle is a custom prop, access it via type assertion
         const showTitle = (itemProps as any).showTitle;
 
@@ -51,14 +79,14 @@ export const MaterialHeaderButton: HeaderButtonsComponentType = props => {
         if (showTitle) {
           return (
             <View style={styles.button}>
-              <MaterialCommunityIcons name={iconName as any} color={color} size={23} />
+              <MaterialCommunityIcons name={iconName as any} color={itemColor} size={HEADER_ICON_SIZE} />
               <Text style={styles.title}>{title}</Text>
             </View>
           );
         }
 
         return iconName ? (
-          <MaterialCommunityIcons name={iconName as any} color={color} size={23} />
+          <MaterialCommunityIcons name={iconName as any} color={itemColor} size={HEADER_ICON_SIZE} />
         ) : (
           // will render text with default styles
           defaultRenderVisibleButton(itemProps)

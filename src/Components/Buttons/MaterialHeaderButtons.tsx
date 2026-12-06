@@ -11,8 +11,12 @@ export const MaterialHeaderButtons = (props: Omit<HeaderButtonsProps, 'HeaderBut
   const styles = StyleSheet.create({
     headerButtons: {
       // I don't love what iOS does with the title in the middle of the header.
-      // Defaults are 18 Android, 24 iOS. The latter is way too big.
-      columnGap: 16,
+      // Defaults are 18 Android, 24 iOS. The latter is way too big. Each button is already padded out to the minimum
+      // touch target (see MaterialHeaderButton), which provides the visual space between icons.
+      columnGap: 0,
+      // Replaces the library's 14-15dp edge margin. The header container's padding (screenOptions in StyleProvider) is
+      // the only edge spacing, so it is not stacked with a second margin here.
+      ...(props.left ? {marginLeft: 0} : {marginRight: 0}),
       ...StyleSheet.flatten(props.style),
     },
   });

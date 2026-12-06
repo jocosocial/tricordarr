@@ -3,6 +3,7 @@ import React, {type PropsWithChildren, useCallback} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
 
+import {HEADER_TOUCH_INSET} from '#src/Components/Buttons/MaterialHeaderButton';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppDrawer} from '#src/Components/Drawers/AppDrawer';
 import {DrawerContext} from '#src/Context/Contexts/DrawerContext';
@@ -11,18 +12,19 @@ import {AppIcons} from '#src/Enums/Icons';
 
 export const DrawerProvider = ({children}: PropsWithChildren) => {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
-  const {commonStyles} = useStyles();
+  const {styleDefaults} = useStyles();
   const navigation = useNavigation();
 
   /**
    * In the switch from NativeStack to Stack, the header buttons were rendering
-   * at the edges of the screen. This adds appropriate padding when the DrawerProvider
-   * is providing buttons. Which is generally at the root of the stacks.
+   * at the edges of the screen. The button's own touch target now insets the icon from the edge; this container only
+   * sets the gap between the drawer (or back) button and the title. Generally used at the root of the stacks.
    */
   const styles = StyleSheet.create({
     container: {
-      paddingLeft: 12,
-      ...commonStyles.marginRightBig,
+      // The header button's touch target extends past the right of its icon, which would push the title right. The gap
+      // to the title shrinks by the same amount so the title keeps its distance from the icon.
+      marginRight: styleDefaults.marginSize * 1.5 - HEADER_TOUCH_INSET,
     },
   });
 

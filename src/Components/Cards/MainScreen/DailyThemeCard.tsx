@@ -1,6 +1,7 @@
 import React from 'react';
-import {Card, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 
+import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {APIImage} from '#src/Components/Images/APIImage';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -9,6 +10,8 @@ import type {DailyThemeData} from '#src/Structs/ControllerStructs';
 interface DailyThemeCardProps {
   dailyTheme: DailyThemeData;
   cardTitle?: string;
+  /** Shows the dismiss X when provided. */
+  onDismiss?: () => void;
 }
 
 /**
@@ -26,20 +29,16 @@ export const DailyThemeCard = (props: DailyThemeCardProps) => {
   };
 
   return (
-    <Card style={commonStyles.twitarrNeutral} onPress={onPress}>
-      <Card.Title
-        title={props.cardTitle || "Today's Theme:"}
-        subtitle={props.dailyTheme.title}
-        titleStyle={[commonStyles.onTwitarrButton, commonStyles.bold]}
-        subtitleVariant={'bodyLarge'}
-        subtitleStyle={[commonStyles.onTwitarrButton]}
-      />
-      <Card.Content style={[commonStyles.marginBottomSmall]}>
-        <Text numberOfLines={3} style={[commonStyles.onTwitarrButton]}>
-          {props.dailyTheme.info}
-        </Text>
-      </Card.Content>
-      {props.dailyTheme.image && <APIImage path={props.dailyTheme.image} mode={'cardcover'} />}
-    </Card>
+    <TodayCard
+      title={props.cardTitle || "Today's Theme:"}
+      subtitle={props.dailyTheme.title}
+      style={commonStyles.twitarrNeutral}
+      color={commonStyles.onTwitarrButton.color}
+      onPress={onPress}
+      onDismiss={props.onDismiss}
+      dismissTestID={'todayDailyThemeCardDismiss'}
+      footer={props.dailyTheme.image ? <APIImage path={props.dailyTheme.image} mode={'cardcover'} /> : undefined}>
+      <Text style={commonStyles.onTwitarrButton}>{props.dailyTheme.info}</Text>
+    </TodayCard>
   );
 };

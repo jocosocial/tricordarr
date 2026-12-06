@@ -163,6 +163,11 @@ export const SettingsScreen = ({navigation}: Props) => {
                   navComponent={SettingsStackScreenComponents.formGallery}
                 />
                 <NavigationListItem
+                  title={'Today Card Gallery'}
+                  description={'Preview every Today card layout to check spacing.'}
+                  navComponent={SettingsStackScreenComponents.todayCardGallery}
+                />
+                <NavigationListItem
                   title={'Sockets'}
                   description={'Manage websocket internals.'}
                   navComponent={SettingsStackScreenComponents.socketSettings}
