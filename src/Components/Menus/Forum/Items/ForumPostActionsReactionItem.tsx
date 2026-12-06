@@ -22,7 +22,7 @@ export const ForumPostActionsReactionItem = ({forumPost}: ForumPostActionsReacti
   const {commonStyles} = useStyles();
   const {currentUserID} = useSession();
   const bySelf = currentUserID === forumPost.author.userID;
-  const {data, isLoading, refetch} = useForumPostQuery(forumPost.postID.toString());
+  const {data, isLoading} = useForumPostQuery(forumPost.postID.toString());
   const {theme} = useAppTheme();
   const {hasUserReacted} = usePostDetailData();
 
@@ -59,19 +59,12 @@ export const ForumPostActionsReactionItem = ({forumPost}: ForumPostActionsReacti
         break;
     }
     const action = hasReacted ? 'delete' : 'create';
-    reactionMutation.mutate(
-      {
-        postID: forumPost.postID.toString(),
-        reaction: newReaction,
-        action: action,
-      },
-      {
-        onSuccess: () => {
-          // @TODO this is a hack but processing all these static fields and types sucks.
-          void refetch();
-        },
-      },
-    );
+    reactionMutation.mutate({
+      postID: forumPost.postID.toString(),
+      forumID: data.forumID,
+      reaction: newReaction,
+      action: action,
+    });
   };
 
   return (
@@ -81,7 +74,7 @@ export const ForumPostActionsReactionItem = ({forumPost}: ForumPostActionsReacti
         icon={LikeReaction}
         onPress={() => handleReaction(LikeType.like)}
         submitting={reactionMutation.isPending}
-        disabled={bySelf}
+        disabled={bySelf || reactionMutation.isPending}
         containerColor={
           currentUserID != null && hasUserReacted(data, currentUserID, LikeType.like)
             ? theme.colors.secondaryContainer
@@ -94,7 +87,7 @@ export const ForumPostActionsReactionItem = ({forumPost}: ForumPostActionsReacti
         icon={LaughReaction}
         onPress={() => handleReaction(LikeType.laugh)}
         submitting={reactionMutation.isPending}
-        disabled={bySelf}
+        disabled={bySelf || reactionMutation.isPending}
         containerColor={
           currentUserID != null && hasUserReacted(data, currentUserID, LikeType.laugh)
             ? theme.colors.secondaryContainer
@@ -107,7 +100,7 @@ export const ForumPostActionsReactionItem = ({forumPost}: ForumPostActionsReacti
         icon={LoveReaction}
         onPress={() => handleReaction(LikeType.love)}
         submitting={reactionMutation.isPending}
-        disabled={bySelf}
+        disabled={bySelf || reactionMutation.isPending}
         containerColor={
           currentUserID != null && hasUserReacted(data, currentUserID, LikeType.love)
             ? theme.colors.secondaryContainer

@@ -5,7 +5,6 @@ import {ShadowPerformerForm} from '#src/Components/Forms/Performer/ShadowPerform
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {usePerformerCacheReducer} from '#src/Hooks/Performer/usePerformerCacheReducer';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerUpsertMutation} from '#src/Queries/Performer/PerformerMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -29,7 +28,6 @@ export const PerformerEditScreen = (props: Props) => {
 
 const PerformerEditScreenInner = ({navigation, route}: Props) => {
   const performerMutation = usePerformerUpsertMutation();
-  const {upsertPerformer} = usePerformerCacheReducer();
 
   /**
    * Awaits the mutation so Formik keeps the submit button disabled until the request settles.
@@ -37,11 +35,10 @@ const PerformerEditScreenInner = ({navigation, route}: Props) => {
    */
   const onSubmit = async (values: PerformerUploadData) => {
     try {
-      const response = await performerMutation.mutateAsync({
+      await performerMutation.mutateAsync({
         performerData: values,
         eventID: route.params.eventID,
       });
-      upsertPerformer(response.data);
       navigation.goBack();
     } catch {
       // useTokenAuthMutation surfaces the error in a snackbar.

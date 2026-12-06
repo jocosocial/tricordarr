@@ -5,7 +5,9 @@ import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import {
   applyCreatedItems,
   applyDeletedItem,
+  applyItemVisibility,
   applyUpdatedItem,
+  withItemVisibility,
 } from '#src/Libraries/Quartermaster/QuartermasterCacheReduction';
 import type {QuartermasterData, QuartermasterListData} from '#src/Structs/ControllerStructs';
 
@@ -122,5 +124,49 @@ describe('applyDeletedItem', () => {
   it('leaves lists without the item untouched', () => {
     const data = makeData(['a']);
     expect(applyDeletedItem(data, 'zzz')).toBe(data);
+  });
+});
+
+describe('withItemVisibility', () => {
+  const real: QuartermasterData = {
+    ...makeItem('a'),
+    itemDescription: 'Real description',
+    location: 'Deck 4',
+    image: 'a.jpg',
+  };
+
+  it('masks name, description, location and image when quarantined', () => {
+    const result = withItemVisibility(real, real, ContentModerationStatus.quarantined);
+    expect(result).toMatchObject({
+      itemName: 'Item name is under moderator review',
+      itemDescription: 'Item description is under moderator review',
+      location: 'Item location is under moderator review',
+      image: undefined,
+      moderationStatus: ContentModerationStatus.quarantined,
+    });
+  });
+
+  it('restores the real content from the moderation payload', () => {
+    const masked = withItemVisibility(real, real, ContentModerationStatus.quarantined);
+    const result = withItemVisibility(masked, real, ContentModerationStatus.normal);
+    expect(result).toMatchObject({
+      itemName: real.itemName,
+      itemDescription: 'Real description',
+      location: 'Deck 4',
+      image: 'a.jpg',
+      moderationStatus: ContentModerationStatus.normal,
+    });
+  });
+
+  it('returns the same reference when nothing changes', () => {
+    expect(withItemVisibility(real, real, ContentModerationStatus.normal)).toBe(real);
+  });
+
+  it('applyItemVisibility patches only the matching row, in place', () => {
+    const data = makeData(['a', 'b']);
+    const result = applyItemVisibility(data, makeItem('b'), ContentModerationStatus.quarantined);
+    expect(ids(result)).toEqual(['a', 'b']);
+    expect(result.pages[0].items[0]).toBe(data.pages[0].items[0]);
+    expect(result.pages[0].items[1].itemName).toBe('Item name is under moderator review');
   });
 });

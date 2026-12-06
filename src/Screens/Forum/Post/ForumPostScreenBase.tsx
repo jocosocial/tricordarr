@@ -14,6 +14,7 @@ import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import {
   CommonStackComponents,
   type HelpScreenComponents,
@@ -120,7 +121,13 @@ export const ForumPostScreenBase = ({
 
   useEffect(() => {
     if (data) {
-      setForumPosts(data.pages.flatMap(p => p.posts));
+      setForumPosts(
+        flattenPagesUnique(
+          data,
+          p => p.posts,
+          post => post.postID,
+        ),
+      );
     }
     if (notificationCount) {
       void refetchUserNotificationData();

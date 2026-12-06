@@ -12,7 +12,6 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
-import {useQuartermasterCacheReducer} from '#src/Hooks/Quartermaster/useQuartermasterCacheReducer';
 import {createLogger} from '#src/Libraries/Logger';
 import {
   getEmptyQuartermasterFormValues,
@@ -50,28 +49,26 @@ export const QuartermasterCreateScreen = (props: Props) => {
  */
 const QuartermasterCreateScreenInner = ({navigation, route}: Props) => {
   const createMutation = useQuartermasterCreateMutation();
-  const {createItems} = useQuartermasterCacheReducer();
   const dispatchScrollToTop = useScrollToTopIntent();
   const {setSnackbarPayload} = useSnackbar();
   const initialValues = getEmptyQuartermasterFormValues(route.params?.category);
 
   /**
-   * Creates the item and patches the list caches from the response. Resolves `true` on success;
+   * Creates the item (the mutation hook patches the list caches from the response). Resolves `true` on success;
    * a failure has already raised the error snackbar via useTokenAuthMutation, so it is only
    * logged here and swallowed rather than escaping into Formik's submit handling.
    */
   const create = useCallback(
     async (values: QuartermasterFormValues): Promise<boolean> => {
       try {
-        const response = await createMutation.mutateAsync({createData: toQuartermasterCreateData(values)});
-        createItems(response.data);
+        await createMutation.mutateAsync({createData: toQuartermasterCreateData(values)});
         return true;
       } catch (error) {
         logger.error('Quartermastarr create failed.', error);
         return false;
       }
     },
-    [createMutation, createItems],
+    [createMutation],
   );
 
   /**

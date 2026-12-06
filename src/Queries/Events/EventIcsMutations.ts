@@ -1,4 +1,5 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {getEventIcsEndpoint} from '#src/Queries/Events/EventCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 
 /**
@@ -9,7 +10,7 @@ export const useEventIcsDownloadMutation = () => {
   const {PublicQueryClient} = useSwiftarrQueryClient();
 
   const mutationFn = async (eventID: string) => {
-    const response = await PublicQueryClient.get<string>(`/events/${eventID}/calendarevent.ics`, {
+    const response = await PublicQueryClient.get<string>(getEventIcsEndpoint(eventID), {
       responseType: 'text',
       headers: {Accept: 'text/calendar'},
     });

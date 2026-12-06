@@ -15,19 +15,33 @@ The short version:
 ## Writing a cache reducer
 
 Reducers live at `src/Hooks/<Domain>/use<Domain>CacheReducer.ts`, one per entity family:
-`useEventCacheReducer`, `useFezCacheReducer`, `useForumCacheReducer`, `usePerformerCacheReducer`,
-`usePhotostreamCacheReducer`, `useUserCacheReducer`.
+`useCommunitySupportCacheReducer`, `useEventCacheReducer`, `useFezCacheReducer`, `useForumCacheReducer`,
+`usePerformerCacheReducer`, `usePhotostreamCacheReducer`, `useQuartermasterCacheReducer`, `useUserCacheReducer`.
+Design review and the full rule set: `docs/Specifications/Cache Reducer Pattern.md`.
 
 **Shape.** A reducer is a hook returning named actions — `updateFavorite`, `appendPost`,
 `prependImage`, `markRead`. No `useState`, no `useReducer`, no local copy of server data: each
 action reads and writes the query cache directly through `setQueryData` / `setQueriesData` and
-returns new objects so React Query re-renders. Wrap each action in `useCallback` so memoized
-children aren't invalidated on every render. Actions stay **synchronous** — callers treat them as
-cache writes, so anything async (`cancelQueries`) is fired without awaiting, marked `void` (see
-`docs/Code Notes.md`, "Floating promises").
+returns new objects (and the same reference when nothing changes) so React Query re-renders only
+when it must. Wrap each action in `useCallback` so memoized children aren't invalidated on every
+render. Actions stay **synchronous** — callers treat them as cache writes, so the cancel is fired
+without awaiting (see `cancelQueriesWithData` below). Actions are **idempotent**: applying the same
+create twice (the mutation response and a socket event) leaves one row.
 
 Name actions for what the user did, not for the endpoint that did it. Several actions are shared by
 a menu item, a swipeable and a detail screen; the name has to make sense at all three.
+
+### Rules are pure functions, with tests
+
+Anything that decides membership, position or counts is a pure function in
+`src/Libraries/<Domain>/<Domain>CacheReduction.ts` with the signature `(oldData, params, entity) => newData`.
+The hook only finds the cached queries, calls the function and writes the result. Each function has
+unit tests in `__tests__/unit/Test<Domain>CacheReduction.ts`; a new reducer is not done without them.
+`useQuartermasterCacheReducer` and `useCommunitySupportCacheReducer` are the shape to copy
+(`QuartermasterCacheReduction.ts` / `TestQuartermasterCacheReduction.ts`). `useFezCacheReducer` and
+`useForumCacheReducer` still hold their rules inline and untested; extract them, starting with the filter
+predicates (`listParamsIncludeFez`, `listParamsAreFavoritesOnly`) and the sort comparators, whenever either
+reducer is next touched.
 
 ### Page helpers
 
@@ -44,6 +58,9 @@ shape:
 | `moveItemToEdge`                             | Remove, then re-insert at an edge (a bumped thread, a chat with a new post). |
 | `sortedInsertIntoPages` / `sortItemsInPages` | Keep a time-ordered list ordered after a write.                              |
 | `paginatedHighWaterMark`                     | How far a paginated list has actually been read (drives mark-read).          |
+| `adjustPaginatorTotal`                       | Add a delta to every page's `paginator.total` after an insert or removal.    |
+| `flattenPagesUnique`                         | Flatten pages into one list, de-duplicated by ID (use it when reading).      |
+| `cancelQueriesWithData`                      | Cancel in-flight refetches before an optimistic write (see below).           |
 
 Define the accessor once at module scope next to the key prefix, as
 `usePhotostreamCacheReducer.ts` does.
@@ -93,25 +110,60 @@ and `getNextPageParam` (`src/Queries/Pagination.ts`) computes the next request's
 server's paginator. Insert an item without adjusting `total` and the next page re-fetches a row the
 first page already holds, which surfaces as a duplicate key in the list.
 
-If the endpoint paginates for the current user, either adjust the paginator alongside the insert or
-accept that the list is only correct until the next refetch — and say which in a comment.
+- An insert or removal in a list paginated for the current user adjusts `paginator.total` with the shared
+  `adjustPaginatorTotal` from `CacheReduction.ts`. Adjust by the number of rows actually added or removed,
+  not by one per call: a re-insert of a row the list already holds changes nothing.
+- If an action deliberately does not adjust (the endpoint's total is not an exact count, e.g.
+  `/forum/post/search`, which filters after the database query), say so in a comment.
+- Inserts check `findInPages` first.
+- Adjusting `total` alone does not stop the next page from returning a row the client already holds,
+  because every later row has shifted by one. Lists built from pages therefore de-duplicate by ID when
+  flattening (`flattenPagesUnique`).
 
 ### `cancelQueries` only where there is data
 
 A refetch already in flight when the user taps will resolve _after_ the optimistic write and stomp
 it. The reducers therefore cancel before writing — but a cancel must be scoped to caches that
-actually hold data:
+actually hold data. Always go through the shared helper, never a bare `queryClient.cancelQueries`:
 
 ```ts
-void queryClient.cancelQueries({
-  queryKey: [LIST_KEY],
-  predicate: query => query.state.data !== undefined,
-});
+cancelQueriesWithData(queryClient, [LIST_KEY]);
 ```
+
+It is `cancelQueries` with `predicate: query => query.state.data !== undefined`, fired without awaiting.
+Cancel before writing, and never `await` it.
 
 A query with no data yet is an **initial load**, not a stale refetch. Cancelling it aborts the only
 request that would ever fill that screen, and the optimistic write then no-ops because there is
 nothing to patch — leaving an empty list that never recovers.
+
+## Where the reducer is called
+
+The mutation hook in `src/Queries` owns its cache effect. Components call `mutate()` and nothing else.
+
+- **Optimistic:** `onMutate` applies; `onError` applies the inverse and calls the domain's
+  `invalidate<Domain>` action (`invalidateFez`, `invalidateForum`, `invalidateEvent`).
+- **From the response:** `onSuccess` applies.
+- Per-call `mutate(vars, {onSuccess})` callbacks are for the component's own concerns only: close the
+  menu, navigate, show a snackbar. They die with the component (see "Callbacks passed to `mutate()` die
+  with the component" below), so a cache write there can silently never run.
+- When the reducer needs data the mutation variables do not carry (the full `EventData`, a `categoryID`, a
+  `selfHeader`), add it to the variables.
+
+Hooks that follow this today: Fez favorite, mute and mark read; Forum thread favorite, mute and pin; Forum
+post pin and bookmark; Event favorite, photographing and needs-photographer; user roles and access levels;
+schedule apply. Many other call sites (about 50 components, screens and hooks) still apply the reducer
+after `mutate()` or `mutateAsync()`; move them into the hook when you next touch them.
+
+### Optimistic or not
+
+| Case                                                               | When to write                                                  | Rollback                        |
+| ------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------- |
+| Toggle whose new value is known at tap time                        | `onMutate`                                                     | Inverse action, then invalidate |
+| One-way action with no inverse (mark read)                         | `onMutate`                                                     | None. Say so in the docstring   |
+| Create or edit that returns the entity                             | `onSuccess`, from the response                                 | Not needed                      |
+| Confirmed destructive action (delete, cancel, leave)               | `onSuccess`                                                    | Not needed                      |
+| Result only the server knows (LFG join or waitlist, hunt call-in)  | `onSuccess` from the response, or invalidate if not enough     | Not needed                      |
 
 ## Mutation In-Flight State (double-submit prevention)
 
@@ -182,7 +234,7 @@ Order of operations:
 - **The action is destructive and confirmed.** Delete, cancel, leave-a-group: the user already confirmed through an alert; rolling back an optimistic delete on failure is a worse surprise than a half-second wait. Apply these in `onSuccess`.
 - **The result depends on the server and isn't a simple flip.** Bulk imports, admin diff apply, thread/message create-then-navigate flows: there's no single "new value" to show optimistically, or the screen navigates away before it would matter anyway.
 
-**Where the apply/rollback lives.** For the Fez favorite/mute and Forum favorite/mute/pin mutations the apply and rollback are in the _hook_ (`onMutate` / `onError` in `useFezFavoriteMutation`, `useFezMuteMutation`, `useForumRelationMutation`, `useForumPinMutation`), derived from the mutation variables (which carry the entity id, plus `categoryID` for forums). Per-call `mutate(vars, {onError})` callbacks only fire while the calling component is still mounted, and only for the latest `mutate()` call, so on a `?favorite=true` list (where the optimistic update removes the row and unmounts the cell) a rollback in the call site could never run. Callers just call `mutate()`; the other toggles in this doc still use the call-site pattern above.
+**Where the apply/rollback lives.** In the _hook_ (`onMutate` / `onError`), derived from the mutation variables. This covers Fez favorite/mute (`useFezFavoriteMutation`, `useFezMuteMutation`), Forum favorite/mute/pin (`useForumRelationMutation`, `useForumPinMutation`), Forum post pin and bookmark (`useForumPostPinMutation`, `useForumPostBookmarkMutation`) and the Event favorite and photographer toggles (`useEventFavoriteMutation`, `useEventPhotographerMutation`, `useEventNeedsPhotographerMutation`). The variables carry whatever the reducer needs: the entity id, plus `categoryID` for forums, the full `EventData` for events, the `PostData` for bookmarks. Per-call `mutate(vars, {onError})` callbacks only fire while the calling component is still mounted, and only for the latest `mutate()` call, so on a list where the optimistic update removes the row and unmounts the cell (`?favorite=true`, an event leaving the day planner) a rollback in the call site could never run. Callers just call `mutate()`.
 
 **One-way actions with no rollback.** Some reducer actions have no inverse — `markRead` collapses `readCount` toward `postCount` and can't be un-applied without having captured the prior counts. For these, apply eagerly and say so: there is no `onError` rollback, and a failed request self-heals on the next refetch. Don't let the rule above imply otherwise.
 
@@ -190,7 +242,7 @@ Order of operations:
 
 **The error snackbar still fires.** `useTokenAuthMutation` registers its own `onError` at the hook level (`src/Queries/TokenAuthMutation.ts`), and a per-call `onError` passed to `mutate()`, or an `onError` in the hook's `options`, runs _in addition to_ it, not instead. So a rollback handler neither suppresses the snackbar nor needs to raise one itself — don't add a duplicate.
 
-A small before/after, from the real fix in `src/Components/Cards/Schedule/EventCard.tsx`:
+A small before/after, from `EventCard` and `useEventFavoriteMutation`:
 
 ```ts
 // Before: cache only updates once the network call finishes -- the star sits stale
@@ -200,12 +252,16 @@ eventFavoriteMutation.mutate(
   {onSuccess: () => updateFavorite(eventData, newValue)},
 );
 
-// After: flip the cache the instant the user taps, roll back on failure.
-updateFavorite(eventData, newValue);
-eventFavoriteMutation.mutate(
-  {eventID: eventData.eventID, action: newValue ? 'favorite' : 'unfavorite'},
-  {onError: () => updateFavorite(eventData, !newValue)},
-);
+// After: the hook flips the cache the instant the user taps and rolls back on failure.
+// The component just mutates.
+eventFavoriteMutation.mutate({event: eventData, action: newValue ? 'favorite' : 'unfavorite'});
+
+// In useEventFavoriteMutation:
+//   onMutate: ({event, action}) => updateFavorite(event, action === 'favorite'),
+//   onError: (_e, {event, action}) => {
+//     updateFavorite(event, action !== 'favorite');
+//     void invalidateEvent(event.eventID);
+//   },
 ```
 
 **Menus keep closing on `onSettled`, not on tap.** This was considered and decided, not overlooked. An optimistic menu item still holds the menu open for the whole round trip, which means the visible win lands on the list underneath rather than in the menu itself. Closing on tap would be the larger UX win, and `AGENTS.md`'s filter-item rule (pick a filter, menu dismisses) arguably already points that way for a favorite/mute item. We're staying with `onSettled` anyway, because:
@@ -216,35 +272,83 @@ eventFavoriteMutation.mutate(
 
 A mutating toggle (favorite/mute/pin) counts as a **mutating item** under `AGENTS.md`'s Menus section, not a filter item — that ambiguity is what makes this worth stating. If we ever revisit, the follow-up order is: fix the in-flight `disabled` gaps first, then rewrite the Menus rules around "can you compute the new value locally", then convert — with verification aimed squarely at the forced-failure path.
 
-**`cancelQueries` before the optimistic write.** TanStack's optimistic-update recipe starts with `queryClient.cancelQueries(...)` for a reason: a refetch that was already in flight when the user tapped will resolve _after_ our optimistic write and stomp it back to the stale value — the same flicker this pattern exists to remove, on the same slow network that makes the window wide. Rather than asking every call site to remember this, the cancel is folded into the reducer actions themselves (`updateFavorite`, `updateMute`, `updatePinned`, `updatePostPin`, `updatePostBookmark`), since they already know which query keys they touch. See "`cancelQueries` only where there is data" above for the one thing that cancel must not catch. `cancelQueries` returns a promise; the reducers stay synchronous and fire it with `void` rather than becoming `async`, since callers already treat these as synchronous cache writes. Not awaiting is safe: `cancelQueries` cancels each matching fetch synchronously (the returned promise only reports when the cancelled fetches have settled) and it never rejects. Do not "fix" it with `await`, which would make the reducer async and let the caller's `mutate()` run before the optimistic write.
+**`cancelQueries` before the optimistic write.** TanStack's optimistic-update recipe starts with `queryClient.cancelQueries(...)` for a reason: a refetch that was already in flight when the user tapped will resolve _after_ our optimistic write and stomp it back to the stale value — the same flicker this pattern exists to remove, on the same slow network that makes the window wide. Rather than asking every call site to remember this, the cancel is folded into the reducer actions themselves (`updateFavorite`, `updateMute`, `updatePinned`, `updatePostPin`, `updatePostBookmark`, the photographer toggles), since they already know which query keys they touch, through `cancelQueriesWithData`. See "`cancelQueries` only where there is data" above for the one thing that cancel must not catch. `cancelQueries` returns a promise; the reducers stay synchronous and fire it with `void` rather than becoming `async`, since callers already treat these as synchronous cache writes. Not awaiting is safe: `cancelQueries` cancels each matching fetch synchronously (the returned promise only reports when the cancelled fetches have settled) and it never rejects. Do not "fix" it with `await`, which would make the reducer async and let the caller's `mutate()` run before the optimistic write.
 
 ## Invalidation is an escape hatch
 
-Invalidation is not how this app applies a mutation's effect. Four of the six reducers
-(`useEventCacheReducer`, `usePerformerCacheReducer`, `useUserCacheReducer`,
-`usePhotostreamCacheReducer`) contain no invalidation at all. The two that do expose it as a single
-named action — `invalidateFez` and `invalidateForum` — and those are called for exactly two reasons:
+Invalidation is not how this app applies a mutation's effect. `useEventCacheReducer` (`invalidateEvent`),
+`useFezCacheReducer` (`invalidateFez`) and `useForumCacheReducer` (`invalidateForum`) each expose it as a
+single named action; the other reducers contain no invalidation at all. Those actions are called for
+exactly two reasons:
 
 - **Rollback.** Step 4 of the optimistic pattern: after inverting a boolean, invalidate so the
   server gets the last word instead of our captured stale copy.
 - **Desync.** A websocket push or a deliberate full refresh where the client genuinely does not know
   what changed.
 
-Both escape hatches skip queries with no `queryFn` (persisted-cache entries whose screen hasn't
-mounted this session), since React Query has nothing to refetch them with and throws otherwise.
+Invalidation is allowed on a **success** path only for these cases, and each use carries a comment naming
+which one:
+
+- **Server-generated payloads:** moderation views (`/mod/*`), the moderation log, admin diffs and logs. The
+  client cannot construct them.
+- **Server-derived aggregates:** `/notification/global`. Patch a count locally when the action determines it
+  (Community Support does for `openReportCount`); invalidate when it does not, for example the next-event
+  state after favoriting an event.
+- **Outcome unknown:** a lost response after a write that may have landed (`useHuntPuzzleCallInMutation`).
+- **Admin screens:** everything under `src/Queries/Admin` is exempt from the pattern.
+
+Everywhere else, invalidation is for rollback and desync, through the reducer's one named action.
+
+**`refetchType: 'all'` needs the `queryFn` guard.** `invalidateFez` uses `refetchType: 'all'` on the lists,
+which also refetches inactive queries, so it skips queries with no `queryFn` (persisted-cache entries whose
+screen hasn't mounted this session): React Query has nothing to refetch them with and throws. The default
+`refetchType: 'active'`, which `invalidateForum` and `invalidateEvent` use, needs no guard, because an
+active query always has a `queryFn`.
 
 **Fetching a fez detail marks it read.** Swiftarr marks a fez read on every `GET /fez/:id`, so a
-detail refetch is never side-effect free. `invalidateFez` refetches the detail only when it is
-`active` (the lists still use `'all'`), and `useFezData` subscribes the detail query only while its
-screen is focused (`subscribed: isFocused`). Together these keep a chat that is cached, or mounted
-under another tab, from being refetched, and so marked read and its notifications cleared, when a
-new post arrives or the app returns to the foreground. It refetches when the user views it again.
+detail refetch is never side-effect free. Never invalidate `/fez/:id` with `refetchType: 'all'`.
+`invalidateFez` refetches the detail only when it is `active` (the lists use `'all'`), and `useFezData`
+subscribes the detail query only while its screen is focused (`subscribed: isFocused`). Together these keep a
+chat that is cached, or mounted under another tab, from being refetched, and so marked read and its
+notifications cleared, when a new post arrives or the app returns to the foreground. It refetches when the
+user views it again.
 
 If you are reaching for `invalidateQueries` on a success path, the reducer is missing an action or a
 predicate — write that instead. Refetching a page of results over the ship's network is the cost
 this whole pattern exists to avoid.
 
-And when invalidation _is_ right, go through `getCacheKeys()`. Never hardcode a query key.
+## Query keys
+
+Each domain defines its endpoints and key builders once, in `src/Queries/<Domain>/<Domain>CacheKeys.ts`.
+Queries, mutations and the reducer all import them. No endpoint string literal appears in a reducer, component
+or screen, and a reducer finds caches with an exact key builder rather than `startsWith` or a regex over
+`queryKey[0]` followed by sniffing the data's shape. Where invalidation is allowed, the list of keys to
+invalidate is a function in the same file, as `getQuartermasterCacheKeys` is. Moderation and admin key lists
+live in their own domain's file and build on the public domains' builders.
+
+`src/Helpers` holds struct and enum logic only; there is no `<Struct>Helpers.getCacheKeys()`. Query keys are
+`[endpoint, queryParams, sessionID, serverUrl, userID]`; reducers match on the `[endpoint]` prefix and read
+filters from `queryKey[1]`.
+
+Each domain's file is the one place that knows its endpoints: `FezCacheKeys.ts`, `ForumCacheKeys.ts`,
+`EventCacheKeys.ts`, `PerformerCacheKeys.ts`, `PhotostreamCacheKeys.ts`, `UserCacheKeys.ts`,
+`HuntCacheKeys.ts`, `ClientCacheKeys.ts`, `AdminCacheKeys.ts`, `ModerationCacheKeys.ts` and so on. When a reducer
+must patch every cache of a family whose ID it cannot know (every performer detail, every thread opened by
+post ID), the file exports a classifier such as `isPerformerDetailEndpoint` or `isForumThreadByPostEndpoint`.
+The reducer uses it in the `predicate`; it does not test `queryKey[0]` with `startsWith` or a regex of its
+own. Admin screens stay on invalidation (rule 7.1) and their key lists are in `AdminCacheKeys.ts`.
+Request-only paths (the URL of a POST) may stay inline in the mutation; anything a query reads, a reducer
+writes or an invalidation lists comes from the file.
+
+## Properties of `setQueryData`
+
+Not defects, but they explain behavior that otherwise looks odd.
+
+- A reducer write sets `dataUpdatedAt` to now and clears `isInvalidated`. A query that was marked stale while
+  unmounted, then patched by a reducer, looks freshly fetched for the next 60 seconds. Screens that must show
+  server truth on mount set `refetchOnMount: 'always'` (fez detail and lists, forum threads); keep that for any
+  list where being a minute stale matters.
+- A background refetch cancelled by a reducer is not restarted.
 
 ## Debugging the query cache
 

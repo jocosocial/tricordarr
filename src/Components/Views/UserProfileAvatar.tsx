@@ -1,4 +1,3 @@
-import {useQueryClient} from '@tanstack/react-query';
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import ImagePicker, {type Image} from 'react-native-image-crop-picker';
@@ -13,7 +12,6 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
 import {assertImageWithinSizeLimit, getImageCompressPickerOptions} from '#src/Libraries/ImageSize';
 import {createLogger} from '#src/Libraries/Logger';
@@ -65,7 +63,6 @@ export const UserProfileAvatar = ({user, setRefreshing}: UserProfileAvatarProps)
   const {setSnackbarPayload} = useSnackbar();
   const {currentUserID} = useSession();
   const {getIsDisabled} = useFeature();
-  const queryClient = useQueryClient();
   const {maxImageSize} = useClientSettings();
   const {appConfig} = useConfig();
   const autoCompress = appConfig.userPreferences.autoCompressOversizedImages;
@@ -110,13 +107,6 @@ export const UserProfileAvatar = ({user, setRefreshing}: UserProfileAvatarProps)
     }
   };
 
-  const onSuccess = async () => {
-    const invalidations = UserHeaderHelpers.getCacheKeys(user.header).map(key => {
-      return queryClient.invalidateQueries({queryKey: key});
-    });
-    await Promise.all(invalidations);
-  };
-
   const processImage = (image: Image) => {
     assertImageWithinSizeLimit(image, maxImageSize);
     if (image.data) {
@@ -126,7 +116,6 @@ export const UserProfileAvatar = ({user, setRefreshing}: UserProfileAvatarProps)
           image: image.data,
         },
         {
-          onSuccess: onSuccess,
           onSettled: () => setRefreshing(false),
         },
       );
@@ -134,12 +123,7 @@ export const UserProfileAvatar = ({user, setRefreshing}: UserProfileAvatarProps)
   };
 
   const clearImage = () => {
-    avatarDeleteMutation.mutate(
-      {},
-      {
-        onSuccess: onSuccess,
-      },
-    );
+    avatarDeleteMutation.mutate({});
   };
 
   const isSelf = currentUserID === user.header.userID;

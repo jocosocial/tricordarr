@@ -18,7 +18,6 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
@@ -62,7 +61,6 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
   const {currentUserID} = useSession();
   const {confirmLeave} = useFezAlert(lfg);
   const membershipMutation = useFezMembershipMutation();
-  const {updateMembership} = useFezCacheReducer();
   const dispatchScrollToTop = useScrollToTopIntent();
 
   const onParticipantRemove = (fezData: FezData, userID: string) => {
@@ -80,8 +78,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
         userID: userID,
       },
       {
-        onSuccess: response => {
-          updateMembership(fezData.fezID, response.data);
+        onSuccess: () => {
           dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
         },
         onSettled: () => setRefreshing(false),
@@ -118,24 +115,14 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
           action: 'join',
         },
         {
-          onSuccess: response => {
-            updateMembership(lfg.fezID, response.data, 'join');
+          onSuccess: () => {
             dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
           },
           onSettled: () => setRefreshing(false),
         },
       );
     }
-  }, [
-    lfg,
-    membershipMutation,
-    isParticipant,
-    updateMembership,
-    confirmLeave,
-    dispatchScrollToTop,
-    setRefreshing,
-    currentUserID,
-  ]);
+  }, [lfg, membershipMutation, isParticipant, confirmLeave, dispatchScrollToTop, setRefreshing, currentUserID]);
 
   useEffect(() => {
     navigation.setOptions({

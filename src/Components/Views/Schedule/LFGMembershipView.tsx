@@ -8,7 +8,6 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
@@ -24,7 +23,6 @@ export const LFGMembershipView = ({lfg}: LFGMembershipViewProps) => {
   const {theme} = useAppTheme();
   const {currentUserID} = useSession();
   const {isParticipant, isWaitlist, isFull} = useFezData({fezID: lfg.fezID});
-  const {updateMembership} = useFezCacheReducer();
   const {confirmLeave} = useFezAlert(lfg);
   const [refreshing, setRefreshing] = useState(false);
   const membershipMutation = useFezMembershipMutation();
@@ -44,8 +42,7 @@ export const LFGMembershipView = ({lfg}: LFGMembershipViewProps) => {
           action: 'join',
         },
         {
-          onSuccess: response => {
-            updateMembership(lfg.fezID, response.data, 'join');
+          onSuccess: () => {
             dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
           },
           onSettled: () => {
@@ -58,7 +55,6 @@ export const LFGMembershipView = ({lfg}: LFGMembershipViewProps) => {
     lfg,
     membershipMutation,
     currentUserID,
-    updateMembership,
     confirmLeave,
     dispatchScrollToTop,
     isParticipant,

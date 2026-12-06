@@ -18,7 +18,6 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/ModerationDeletedWarningView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {FezModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import {alertDeleteModeratedContent, alertViewPrivateSeamail} from '#src/Libraries/Alerts/ModerationAlerts';
@@ -30,6 +29,7 @@ import {
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezDeleteMutation} from '#src/Queries/Fez/FezMutations';
+import {getFezModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {useFezModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import type {FezEditLogData} from '#src/Structs/ControllerStructs';
@@ -42,7 +42,7 @@ const ModerateLfgScreenInner = ({route}: Props) => {
   const {setSnackbarPayload} = useSnackbar();
   const {data, refetch, isLoading} = useFezModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(FezModerationDataHelpers.getCacheKeys(id));
+  const actions = useModerationContentActions(getFezModerationCacheKeys(id));
   const deleteMutation = useFezDeleteMutation();
   const fezShare = data ? getFezPublicShare(data.fez.fezType, data.fez.fezID) : undefined;
   const getNavButtons = useModerationHeaderButtons({

@@ -2,7 +2,6 @@ import React from 'react';
 
 import {LfgForm} from '#src/Components/Forms/LfgForm';
 import {FezType} from '#src/Enums/FezType';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -35,7 +34,6 @@ export const LfgCreateScreenBase = ({
 }: Props) => {
   const navigation = useCommonStack();
   const {getInitialValues} = useFezForm();
-  const {createFez} = useFezCacheReducer();
   const dispatchScrollToTop = useScrollToTopIntent();
   const initialValues = getInitialValues({
     title,
@@ -64,7 +62,6 @@ export const LfgCreateScreenBase = ({
         initialUsers: values.initialUsers.map(u => u.userID),
       })}
       onSuccess={response => {
-        createFez(response);
         dispatchScrollToTop(LfgStackComponents.lfgListScreen);
         navigation.replace(CommonStackComponents.lfgScreen, {fezID: response.fezID});
       }}

@@ -17,7 +17,6 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {usePerformerCacheReducer} from '#src/Hooks/Performer/usePerformerCacheReducer';
 import {alertDeleteProfile} from '#src/Libraries/Alerts/PerformerAlerts';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerDeleteMutation} from '#src/Queries/Performer/PerformerMutations';
@@ -50,7 +49,6 @@ export const PerformerSelfScreen = (props: Props) => {
 const PerformerSelfScreenInner = ({navigation}: Props) => {
   const {data: performerData, refetch, isLoading, isRefetching} = usePerformerSelfQuery();
   const performerDeleteMutation = usePerformerDeleteMutation();
-  const {deletePerformer} = usePerformerCacheReducer();
   const {theme} = useAppTheme();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isRefetching});
 
@@ -83,14 +81,7 @@ const PerformerSelfScreenInner = ({navigation}: Props) => {
     }
     const deletedPerformer = performerData;
     alertDeleteProfile(() => {
-      performerDeleteMutation.mutate(
-        {},
-        {
-          onSuccess: () => {
-            deletePerformer(deletedPerformer);
-          },
-        },
-      );
+      performerDeleteMutation.mutate({performer: deletedPerformer});
     });
   };
 

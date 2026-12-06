@@ -8,7 +8,6 @@ import {AppView} from '#src/Components/Views/AppView';
 import {getMentionSuggestionsMaxHeight} from '#src/Components/Views/Content/ContentPostMentionSuggestionsView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useCommunitySupportCacheReducer} from '#src/Hooks/CommunitySupport/useCommunitySupportCacheReducer';
 import {
   getEmptyCommunitySupportReportFormValues,
   toCommunitySupportReportCreateData,
@@ -29,7 +28,6 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.commun
  */
 const CommunitySupportReportCreateScreenInner = ({navigation}: Props) => {
   const createMutation = useCommunitySupportReportCreateMutation();
-  const {createReport} = useCommunitySupportCacheReducer();
   const {data: profilePublicData} = useUserProfileQuery();
   const getNavButtons = useCommunitySupportHelpHeaderButtons();
   const {styleDefaults} = useStyles();
@@ -39,7 +37,7 @@ const CommunitySupportReportCreateScreenInner = ({navigation}: Props) => {
   const initialValues = getEmptyCommunitySupportReportFormValues(profilePublicData?.header.username);
 
   /**
-   * Files the report and patches the caches from the response, then replaces this screen with the new
+   * Files the report (the mutation hook patches the caches), then replaces this screen with the new
    * report. A failure has already raised the error snackbar via useTokenAuthMutation, so it is only
    * logged here and swallowed rather than escaping into Formik's submit handling.
    */
@@ -50,13 +48,12 @@ const CommunitySupportReportCreateScreenInner = ({navigation}: Props) => {
     ): Promise<void> => {
       try {
         const response = await createMutation.mutateAsync({createData: toCommunitySupportReportCreateData(values)});
-        createReport(response.data);
         navigation.replace(CommonStackComponents.communitySupportReportScreen, {reportID: response.data.id});
       } catch (error) {
         logger.error('Community Support report create failed.', error);
       }
     },
-    [createMutation, createReport, navigation],
+    [createMutation, navigation],
   );
 
   useEffect(() => {

@@ -1,5 +1,6 @@
 import {z} from 'zod';
 
+import {EVENT_LIST_ENDPOINT, getEventEndpoint} from '#src/Queries/Events/EventCacheKeys';
 import {useOpenQuery} from '#src/Queries/OpenQuery';
 import {type EventData, EventDataSchema} from '#src/Structs/ControllerStructs';
 
@@ -42,7 +43,7 @@ export const useEventsQuery = ({
   options,
 }: EventsQueryOptions) => {
   return useOpenQuery<EventData[]>(
-    '/events',
+    EVENT_LIST_ENDPOINT,
     {...options, schema: z.array(EventDataSchema)},
     {
       ...(cruiseDay !== undefined && {cruiseday: cruiseDay}),
@@ -62,5 +63,5 @@ export const useEventsQuery = ({
  * Single event. Flex auth, same as useEventsQuery.
  */
 export const useEventQuery = ({eventID}: {eventID: string}) => {
-  return useOpenQuery<EventData>(`/events/${eventID}`, {schema: EventDataSchema});
+  return useOpenQuery<EventData>(getEventEndpoint(eventID), {schema: EventDataSchema});
 };

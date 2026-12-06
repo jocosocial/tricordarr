@@ -1,5 +1,4 @@
 import {useNavigation} from '@react-navigation/native';
-import {useQueryClient} from '@tanstack/react-query';
 import type {FormikHelpers} from 'formik';
 import React from 'react';
 import {Text} from 'react-native-paper';
@@ -8,7 +7,6 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useUserUsernameMutation} from '#src/Queries/User/UserMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {ChangeUsernameScreenBase} from '#src/Screens/Settings/Account/ChangeUsernameScreenBase';
@@ -21,11 +19,10 @@ export const ChangeUsernameScreen = () => {
   const {data: profilePublicData} = useUserProfileQuery();
   const navigation = useNavigation();
   const usernameMutation = useUserUsernameMutation();
-  const queryClient = useQueryClient();
   const {setSnackbarPayload} = useSnackbar();
 
   /**
-   * Submit a self-service username change and invalidate this user's profile caches.
+   * Submit a self-service username change. The mutation hook updates the cached profile and whoami.
    */
   const onSubmit = (values: ChangeUsernameFormValues, helper: FormikHelpers<ChangeUsernameFormValues>) => {
     usernameMutation.mutate(
@@ -33,11 +30,7 @@ export const ChangeUsernameScreen = () => {
         userUsernameData: values,
       },
       {
-        onSuccess: async () => {
-          const invalidations = UserHeaderHelpers.getCacheKeys(profilePublicData?.header).map(key => {
-            return queryClient.invalidateQueries({queryKey: key});
-          });
-          await Promise.all(invalidations);
+        onSuccess: () => {
           setSnackbarPayload({message: 'Successfully changed username!'});
           navigation.goBack();
         },

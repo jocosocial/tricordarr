@@ -1,0 +1,145 @@
+import type {QueryKey} from '@tanstack/react-query';
+
+import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {getHuntAdminEndpoint, getHuntEndpoint, HUNT_LIST_ENDPOINT} from '#src/Queries/Hunts/HuntCacheKeys';
+
+/**
+ * Endpoints and key lists for the admin (THO and TwitarrTeam) screens. Admin screens are exempt from the
+ * cache reducer pattern (rule 7.1 of the spec): their server-generated payloads (diffs, logs, stats) are
+ * refetched by invalidation, so the key lists below carry no reducer. Key lists build on the public
+ * domains' builders.
+ */
+
+/** Endpoint, and so cache key prefix, of the pending bulk user file verification. */
+export const ADMIN_BULK_USER_VERIFY_ENDPOINT = '/admin/bulkuserfile/verify';
+
+/** Endpoint, and so cache key prefix, of the pending schedule update diff. */
+export const ADMIN_SCHEDULE_VERIFY_ENDPOINT = '/admin/schedule/verify';
+
+/** Endpoint, and so cache key prefix, of the list of schedule update logs. */
+export const ADMIN_SCHEDULE_LOG_LIST_ENDPOINT = '/admin/schedule/viewlog';
+
+/** Endpoint of one schedule update log. */
+export const getAdminScheduleLogEndpoint = (logID: number): string => `${ADMIN_SCHEDULE_LOG_LIST_ENDPOINT}/${logID}`;
+
+/** Endpoint, and so cache key prefix, of the registration code statistics. */
+export const ADMIN_REGCODE_STATS_ENDPOINT = '/admin/regcodes/stats';
+
+/** Endpoint of the registration code held by one user. */
+export const getAdminRegCodeUserEndpoint = (userID: string): string => `/admin/regcodes/findbyuser/${userID}`;
+
+/** Endpoint of the users holding a registration code. */
+export const getAdminRegCodeFindEndpoint = (code: string): string => `/admin/regcodes/find/${encodeURIComponent(code)}`;
+
+/** Endpoint, and so cache key prefix, of the server rollup. */
+export const ADMIN_ROLLUP_ENDPOINT = '/admin/rollup';
+
+/** Endpoint, and so cache key prefix, of the server settings. */
+export const ADMIN_SERVER_SETTINGS_ENDPOINT = '/admin/serversettings';
+
+/** Endpoint, and so cache key prefix, of the time zone change list. */
+export const ADMIN_TIME_ZONE_CHANGES_ENDPOINT = '/admin/timezonechanges';
+
+/** Endpoint, and so cache key prefix, of the list of event feedback reports. */
+export const ADMIN_FEEDBACK_REPORTS_ENDPOINT = '/admin/feedback/reports';
+
+/** Endpoint of one event feedback report. */
+export const getAdminFeedbackReportEndpoint = (feedbackID: string): string => `/admin/feedback/report/${feedbackID}`;
+
+/** Endpoint, and so cache key prefix, of the event feedback statistics. */
+export const ADMIN_FEEDBACK_STATS_ENDPOINT = '/admin/feedback/stats';
+
+/** Endpoint of the list of users holding a role, as THO sees it. */
+export const getAdminUserRoleEndpoint = (role: string): string => `/admin/userroles/${role}`;
+
+/** Endpoint of the list of users holding a role, as the Shutternaut Manager sees it. */
+export const getUserRoleEndpoint = (role: string): string => `/users/userrole/${role}`;
+
+/** The access levels THO manages as lists, each served by its own endpoint. */
+export const ADMIN_LISTED_ACCESS_LEVELS = [
+  UserAccessLevel.moderator,
+  UserAccessLevel.twitarrteam,
+  UserAccessLevel.tho,
+] as const;
+
+/** Endpoint, and so cache key prefix, of the list of moderators. */
+export const ADMIN_MODERATORS_ENDPOINT = '/admin/moderators';
+
+/** Endpoint, and so cache key prefix, of the list of TwitarrTeam members. */
+export const ADMIN_TWITARRTEAM_ENDPOINT = '/admin/twitarrteam';
+
+/** Endpoint, and so cache key prefix, of the list of THO members. */
+export const ADMIN_THO_ENDPOINT = '/admin/tho';
+
+/** Endpoint of the list holding users at `level`, or undefined for a level that has no list. */
+export const getAdminAccessLevelListEndpoint = (level: UserAccessLevel): string | undefined => {
+  switch (level) {
+    case UserAccessLevel.moderator:
+      return ADMIN_MODERATORS_ENDPOINT;
+    case UserAccessLevel.twitarrteam:
+      return ADMIN_TWITARRTEAM_ENDPOINT;
+    case UserAccessLevel.tho:
+      return ADMIN_THO_ENDPOINT;
+    default:
+      return undefined;
+  }
+};
+
+/** Keys of the pending bulk user file verification. */
+export const getBulkUserVerificationCacheKeys = (): QueryKey[] => [[ADMIN_BULK_USER_VERIFY_ENDPOINT]];
+
+/** Keys of the pending schedule update diff. */
+export const getScheduleDifferenceCacheKeys = (): QueryKey[] => [[ADMIN_SCHEDULE_VERIFY_ENDPOINT]];
+
+/** Keys of the schedule update logs: the list. */
+export const getScheduleLogCacheKeys = (): QueryKey[] => [[ADMIN_SCHEDULE_LOG_LIST_ENDPOINT]];
+
+/** Keys of the registration code statistics. */
+export const getRegCodeStatsCacheKeys = (): QueryKey[] => [[ADMIN_REGCODE_STATS_ENDPOINT]];
+
+/** Keys of the registration code held by one user. */
+export const getRegCodeUserCacheKeys = (userID: string): QueryKey[] => [[getAdminRegCodeUserEndpoint(userID)]];
+
+/** Keys of the server settings. */
+export const getServerSettingsCacheKeys = (): QueryKey[] => [[ADMIN_SERVER_SETTINGS_ENDPOINT]];
+
+/** Keys of the time zone change list. */
+export const getTimeZoneChangesCacheKeys = (): QueryKey[] => [[ADMIN_TIME_ZONE_CHANGES_ENDPOINT]];
+
+/**
+ * Keys of the event feedback reports list and, when known, one report.
+ *
+ * @param feedbackID When set, also includes that report's detail query.
+ */
+export const getFeedbackReportCacheKeys = (feedbackID?: string): QueryKey[] => {
+  const keys: QueryKey[] = [[ADMIN_FEEDBACK_REPORTS_ENDPOINT]];
+  if (feedbackID) {
+    keys.push([getAdminFeedbackReportEndpoint(feedbackID)]);
+  }
+  return keys;
+};
+
+/** Keys of the event feedback statistics. */
+export const getFeedbackStatsCacheKeys = (): QueryKey[] => [[ADMIN_FEEDBACK_STATS_ENDPOINT]];
+
+/**
+ * Keys of both users-with-role lists for `role`: THO's and the Shutternaut Manager's. Both are returned so
+ * a change made from either screen refreshes the other.
+ */
+export const getUserRoleListCacheKeys = (role: string): QueryKey[] => [
+  [getAdminUserRoleEndpoint(role)],
+  [getUserRoleEndpoint(role)],
+];
+
+/**
+ * Keys of the hunt list and, when known, one hunt with its admin view.
+ *
+ * @param huntID When set, also includes that hunt and its admin view.
+ */
+export const getHuntAdminCacheKeys = (huntID?: string): QueryKey[] => {
+  const keys: QueryKey[] = [[HUNT_LIST_ENDPOINT]];
+  if (huntID) {
+    keys.push([getHuntEndpoint(huntID)], [getHuntAdminEndpoint(huntID)]);
+  }
+  return keys;
+};

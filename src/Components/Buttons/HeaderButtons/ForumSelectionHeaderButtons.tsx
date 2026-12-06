@@ -23,7 +23,7 @@ export const ForumSelectionHeaderButtons = (props: ForumSelectionHeaderButtonsPr
   const relationMutation = useForumRelationMutation();
   const {commonStyles} = useStyles();
   const markReadMutation = useForumMarkReadMutation();
-  const {markRead, invalidateForum} = useForumCacheReducer();
+  const {invalidateForum} = useForumCacheReducer();
   // Tracks the batch mutation separately from props.setRefreshing: that drives the pull-to-refresh
   // spinner on the parent list, not this button's own tappability. Without it a fast repeat tap
   // re-fires the whole batch and can flip a relation back off before the first pass lands. See #533.
@@ -60,24 +60,15 @@ export const ForumSelectionHeaderButtons = (props: ForumSelectionHeaderButtonsPr
   const markAsRead = async () => {
     setBusy(true);
     props.setRefreshing(true);
-    const itemMutations: {id: string; mutation: Promise<AxiosResponse<void, any>>}[] = [];
+    const mutations: Promise<AxiosResponse<void, any>>[] = [];
 
     props.selectedItems.forEach(selectedItem => {
       const sourceItem = props.items?.find(item => item.forumID === selectedItem.id);
       if (!sourceItem) return;
-      itemMutations.push({
-        id: selectedItem.id,
-        mutation: markReadMutation.mutateAsync({forumID: sourceItem.forumID}),
-      });
+      mutations.push(markReadMutation.mutateAsync({forumID: sourceItem.forumID, categoryID: props.categoryID}));
     });
-    const results = await Promise.allSettled(itemMutations.map(m => m.mutation));
-
-    // Only update local caches for successfully settled mutations.
-    results.forEach((result, i) => {
-      if (result.status === 'fulfilled') {
-        markRead(itemMutations[i].id, props.categoryID);
-      }
-    });
+    // The mutation hook marks each thread read in the cache as it starts.
+    await Promise.allSettled(mutations);
     props.setRefreshing(false);
     setBusy(false);
   };

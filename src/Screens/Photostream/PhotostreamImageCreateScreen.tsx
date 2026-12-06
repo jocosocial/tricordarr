@@ -17,7 +17,6 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
-import {usePhotostreamCacheReducer} from '#src/Hooks/Photostream/usePhotostreamCacheReducer';
 import {assertPhotostreamCaptureDateAllowed} from '#src/Libraries/ImageCaptureDate';
 import {createLogger} from '#src/Libraries/Logger';
 import {saveImageQueryToLocal} from '#src/Libraries/Storage/ImageStorage';
@@ -51,7 +50,6 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
   const {appConfig} = useConfig();
   const dispatchScrollToTop = useScrollToTopIntent();
   const {fromData} = useImage();
-  const {prependImage} = usePhotostreamCacheReducer();
   const {setSnackbarPayload} = useSnackbar();
 
   const onSubmit = async (values: PhotostreamCreateFormValues, helpers: FormikHelpers<PhotostreamCreateFormValues>) => {
@@ -84,13 +82,9 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
     // Awaited so Formik holds isSubmitting (and the submit button stays disabled) for the full
     // upload. Firing the mutation without awaiting re-enables the button mid-upload. See #533.
     try {
-      const response = await uploadMutation.mutateAsync({
+      await uploadMutation.mutateAsync({
         imageUploadData: payload,
       });
-
-      // The upload response is the created image, so the stream caches can be updated
-      // locally instead of paying for a full refetch on the ship network.
-      prependImage(response.data);
 
       // Signal photostream screens to scroll to top when user navigates back
       dispatchScrollToTop(

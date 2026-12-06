@@ -1,4 +1,3 @@
-import {useQueryClient} from '@tanstack/react-query';
 import * as React from 'react';
 import {Divider, Menu} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
@@ -11,7 +10,6 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
-import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {alertBlock, alertMute} from '#src/Libraries/Alerts/UserAlerts';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
@@ -34,7 +32,6 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
   const {hasTwitarrTeam, hasModerator} = usePrivilege();
   const {hasAccountManager} = useRoles();
   const commonNavigation = useCommonStack();
-  const queryClient = useQueryClient();
 
   const handleModerate = () => {
     closeMenu();
@@ -63,19 +60,11 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
     commonNavigation.push(CommonStackComponents.userProfilesHelpScreen);
   };
 
-  const invalidateRelations = () => {
-    const invalidations = UserHeaderHelpers.getRelationKeys().map(key => {
-      return queryClient.invalidateQueries({queryKey: key});
-    });
-    void Promise.all(invalidations);
-  };
-
   const handleBlock = () => {
     if (isBlocked) {
       blockMutation.mutate(
-        {userID: profile.header.userID, action: 'unblock'},
+        {header: profile.header, action: 'unblock'},
         {
-          onSuccess: invalidateRelations,
           onSettled: closeMenu,
         },
       );
@@ -85,9 +74,8 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
       hasModerator,
       () => {
         blockMutation.mutate(
-          {userID: profile.header.userID, action: 'block'},
+          {header: profile.header, action: 'block'},
           {
-            onSuccess: invalidateRelations,
             onSettled: closeMenu,
           },
         );
@@ -99,9 +87,8 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
   const handleMute = () => {
     if (isMuted) {
       muteMutation.mutate(
-        {userID: profile.header.userID, action: 'unmute'},
+        {header: profile.header, action: 'unmute'},
         {
-          onSuccess: invalidateRelations,
           onSettled: closeMenu,
         },
       );
@@ -111,9 +98,8 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
       hasModerator,
       () => {
         muteMutation.mutate(
-          {userID: profile.header.userID, action: 'mute'},
+          {header: profile.header, action: 'mute'},
           {
-            onSuccess: invalidateRelations,
             onSettled: closeMenu,
           },
         );
@@ -133,11 +119,13 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
         leadingIcon={isBlocked ? AppIcons.unblock : AppIcons.block}
         title={isBlocked ? 'Unblock' : 'Block'}
         onPress={handleBlock}
+        disabled={blockMutation.isPending}
       />
       <Menu.Item
         leadingIcon={isMuted ? AppIcons.unmute : AppIcons.mute}
         title={isMuted ? 'Unmute' : 'Mute'}
         onPress={handleMute}
+        disabled={muteMutation.isPending}
       />
       <Menu.Item leadingIcon={AppIcons.report} title={'Report'} onPress={handleReport} />
       <PrivilegedMenuGroup>

@@ -21,7 +21,6 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {EventType} from '#src/Enums/EventType';
 import {AppIcons} from '#src/Enums/Icons';
-import {usePerformerCacheReducer} from '#src/Hooks/Performer/usePerformerCacheReducer';
 import {alertLinkPerformer} from '#src/Libraries/Alerts/PerformerAlerts';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventQuery} from '#src/Queries/Events/EventQueries';
@@ -61,7 +60,6 @@ const EventPerformersManageScreenInner = ({navigation, route}: Props) => {
   const performerType: PerformerType =
     selectedPerformerType ?? (eventData?.eventType === EventType.shadow ? 'shadow' : 'official');
   const {mutate: linkMutate, isPending: linkIsPending} = usePerformerEventLinkMutation();
-  const {linkPerformerToEvent} = usePerformerCacheReducer();
   const {setSnackbarPayload} = useSnackbar();
   const {commonStyles} = useStyles();
 
@@ -112,15 +110,10 @@ const EventPerformersManageScreenInner = ({navigation, route}: Props) => {
         return;
       }
       alertLinkPerformer(header.name, eventData.title, () => {
-        linkMutate(
-          {performerID, eventID: eventData.eventID},
-          {
-            onSuccess: () => linkPerformerToEvent(header, eventData),
-          },
-        );
+        linkMutate({performerID, eventID: eventData.eventID, header, event: eventData});
       });
     },
-    [eventData, linkIsPending, setSnackbarPayload, linkMutate, linkPerformerToEvent],
+    [eventData, linkIsPending, setSnackbarPayload, linkMutate],
   );
 
   if (isLoading || !eventData) {

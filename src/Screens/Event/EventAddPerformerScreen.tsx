@@ -11,7 +11,6 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {PerformerProfileWarningView} from '#src/Components/Views/Warnings/PerformerProfileWarningView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {usePerformerCacheReducer} from '#src/Hooks/Performer/usePerformerCacheReducer';
 import {alertDeleteProfile} from '#src/Libraries/Alerts/PerformerAlerts';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventQuery} from '#src/Queries/Events/EventQueries';
@@ -42,7 +41,6 @@ export const EventAddPerformerScreen = ({navigation, route}: Props) => {
   const performerRemoveMutation = usePerformerDeleteForEventMutation();
   const performerDeleteMutation = usePerformerDeleteMutation();
   const {theme} = useAppTheme();
-  const {deletePerformer, upsertPerformer} = usePerformerCacheReducer();
 
   const onRefresh = async () => {
     await Promise.all([refetchEvent(), refetchPerformer()]);
@@ -70,14 +68,7 @@ export const EventAddPerformerScreen = ({navigation, route}: Props) => {
     }
     const deletedPerformer = performerData;
     alertDeleteProfile(() => {
-      performerDeleteMutation.mutate(
-        {},
-        {
-          onSuccess: () => {
-            deletePerformer(deletedPerformer);
-          },
-        },
-      );
+      performerDeleteMutation.mutate({performer: deletedPerformer});
     });
   };
 
@@ -85,25 +76,18 @@ export const EventAddPerformerScreen = ({navigation, route}: Props) => {
     if (!performerData) {
       return;
     }
-    performerCreateMutation.mutate(
-      {
-        performerData: {
-          ...performerData,
-          name: performerData.header.name,
-          eventUIDs: performerData.events.map(e => e.eventID),
-          isOfficialPerformer: performerData.header.isOfficialPerformer,
-          photo: {
-            filename: performerData.header.photo,
-          },
-        },
-        eventID: route.params.eventID,
-      },
-      {
-        onSuccess: response => {
-          upsertPerformer(response.data);
+    performerCreateMutation.mutate({
+      performerData: {
+        ...performerData,
+        name: performerData.header.name,
+        eventUIDs: performerData.events.map(e => e.eventID),
+        isOfficialPerformer: performerData.header.isOfficialPerformer,
+        photo: {
+          filename: performerData.header.photo,
         },
       },
-    );
+      eventID: route.params.eventID,
+    });
   };
 
   if (isLoadingPerformer || isLoadingEvent) {

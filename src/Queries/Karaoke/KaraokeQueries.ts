@@ -1,6 +1,11 @@
 import {z} from 'zod';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {
+  getKaraokeSongEndpoint,
+  KARAOKE_LATEST_ENDPOINT,
+  KARAOKE_SONGS_ENDPOINT,
+} from '#src/Queries/Karaoke/KaraokeCacheKeys';
 import {useOpenPaginationQuery, useOpenQuery} from '#src/Queries/OpenQuery';
 import type {PaginationQueryParams} from '#src/Queries/Pagination';
 import type {TokenAuthPaginationQueryOptionsTypeV2} from '#src/Queries/TokenAuthQuery';
@@ -27,7 +32,7 @@ interface KaraokeSongsQueryParams extends PaginationQueryParams {
 }
 
 /** Response shape with paginator for infinite query (search returns totalSongs/start/limit). */
-interface KaraokeSongResponseWithPaginator extends KaraokeSongResponseData {
+export interface KaraokeSongResponseWithPaginator extends KaraokeSongResponseData {
   paginator: Paginator;
 }
 
@@ -47,7 +52,7 @@ export const useKaraokeLatestQuery = (
 ) => {
   const {search, options} = params;
   return useOpenPaginationQuery<KaraokePerformedSongsResult, KaraokeLatestQueryParams>(
-    '/karaoke/latest',
+    KARAOKE_LATEST_ENDPOINT,
     {...options, schema: KaraokePerformedSongsResultSchema},
     {
       ...(search && search.trim() && {search: search.trim()}),
@@ -61,7 +66,7 @@ async function fetchKaraokeSongsPage(
   pageParam: PaginationQueryParams,
 ): Promise<KaraokeSongResponseWithPaginator> {
   const {data} = await apiGet<KaraokeSongResponseData, KaraokeSongsQueryParams>(
-    '/karaoke',
+    KARAOKE_SONGS_ENDPOINT,
     {
       ...queryParams,
       ...(pageParam?.start !== undefined && {start: pageParam.start}),
@@ -99,7 +104,7 @@ export const useKaraokeSongsQuery = (params: {
   };
 
   return useOpenPaginationQuery<KaraokeSongResponseWithPaginator, KaraokeSongsQueryParams>(
-    '/karaoke',
+    KARAOKE_SONGS_ENDPOINT,
     {
       schema: KaraokeSongResponseWithPaginatorSchema,
       ...options,
@@ -114,7 +119,7 @@ export const useKaraokeSongsQuery = (params: {
  * GET /api/v3/karaoke/:song_id – single song. Flex auth.
  */
 export const useKaraokeSongQuery = (songID: string, options?: {enabled?: boolean}) => {
-  return useOpenQuery<KaraokeSongData>(`/karaoke/${songID}`, {
+  return useOpenQuery<KaraokeSongData>(getKaraokeSongEndpoint(songID), {
     schema: KaraokeSongDataSchema,
     ...options,
     enabled: options?.enabled !== false && !!songID,

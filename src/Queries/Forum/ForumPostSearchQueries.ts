@@ -1,3 +1,4 @@
+import {FORUM_POST_SEARCH_ENDPOINT} from '#src/Queries/Forum/ForumCacheKeys';
 import {useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
 import {type PostSearchData, PostSearchDataSchema} from '#src/Structs/ControllerStructs';
 
@@ -19,7 +20,7 @@ export interface ForumPostSearchQueryParams {
 
 export const useForumPostSearchQuery = (queryParams: ForumPostSearchQueryParams = {}, options = {}) => {
   return useTokenAuthPaginationQuery<PostSearchData, ForumPostSearchQueryParams>(
-    '/forum/post/search',
+    FORUM_POST_SEARCH_ENDPOINT,
     {...options, schema: PostSearchDataSchema},
     queryParams,
   );

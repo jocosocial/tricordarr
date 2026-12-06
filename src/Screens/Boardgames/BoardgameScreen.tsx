@@ -1,5 +1,4 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import {useQueryClient} from '@tanstack/react-query';
 import {decode} from 'html-entities';
 import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
@@ -18,7 +17,6 @@ import {useBoardgameData} from '#src/Context/Contexts/BoardgameDataContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {BoardgameDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
@@ -53,27 +51,17 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
   const {data, isFetching, isLoading, refetch} = useBoardgameQuery({boardgameID: route.params.boardgame.gameID});
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
   const favoriteMutation = useBoardgameFavoriteMutation();
-  const queryClient = useQueryClient();
   const {getPlayers, getPlayingTime} = useBoardgameData();
 
+  /** Toggle favorite. The mutation hook owns the cache update and its rollback. */
   const onFavorite = useCallback(() => {
-    if (data) {
-      favoriteMutation.mutate(
-        {
-          boardgameID: data.gameID,
-          action: data.isFavorite ? 'unfavorite' : 'favorite',
-        },
-        {
-          onSuccess: async () => {
-            const invalidations = BoardgameDataHelpers.getCacheKeys(data.gameID).map(key => {
-              return queryClient.invalidateQueries({queryKey: key});
-            });
-            await Promise.all(invalidations);
-          },
-        },
-      );
+    if (data && !favoriteMutation.isPending) {
+      favoriteMutation.mutate({
+        boardgame: data,
+        action: data.isFavorite ? 'unfavorite' : 'favorite',
+      });
     }
-  }, [data, favoriteMutation, queryClient]);
+  }, [data, favoriteMutation]);
 
   const onCreate = useCallback(() => {
     if (data) {
@@ -90,7 +78,11 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
           {data && isLoggedIn && (
             <>
               <Item title={'Create LFG'} iconName={AppIcons.lfgCreate} onPress={onCreate} />
-              <HeaderFavoriteButton isFavorite={data.isFavorite} onPress={onFavorite} />
+              <HeaderFavoriteButton
+                isFavorite={data.isFavorite}
+                onPress={onFavorite}
+                disabled={favoriteMutation.isPending}
+              />
             </>
           )}
           <Item
@@ -101,7 +93,7 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
         </MaterialHeaderButtons>
       </View>
     ),
-    [data, isLoggedIn, navigation, onCreate, onFavorite],
+    [data, isLoggedIn, navigation, onCreate, onFavorite, favoriteMutation.isPending],
   );
 
   useEffect(() => {

@@ -8,7 +8,6 @@ import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumMarkReadMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
 import {useForumPinMutation} from '#src/Queries/Forum/ForumThreadPinMutations';
@@ -37,7 +36,6 @@ export const ForumThreadListItemSwipeable = (props: ForumThreadListItemSwipeable
   const {hasModerator} = usePrivilege();
   const pinMutation = useForumPinMutation();
   const markReadMutation = useForumMarkReadMutation();
-  const {markRead} = useForumCacheReducer();
 
   const favoriteRefreshing = favoriteMutation.isPending && favoriteMutation.variables?.forumID === forumID;
   const muteRefreshing = muteMutation.isPending && muteMutation.variables?.forumID === forumID;
@@ -59,17 +57,16 @@ export const ForumThreadListItemSwipeable = (props: ForumThreadListItemSwipeable
   );
 
   /**
-   * Mark the thread read. Applied eagerly with no rollback: markRead collapses readCount toward
-   * postCount and can't be un-applied without capturing the prior counts. A failed request
-   * self-heals on the next refetch. Closes up front so the row is already shut when it re-renders.
+   * Mark the thread read. The mutation hook applies it eagerly with no rollback: markRead collapses
+   * readCount toward postCount and can't be un-applied without capturing the prior counts. A failed
+   * request self-heals on the next refetch. Closes up front so the row is already shut when it re-renders.
    */
   const handleMarkAsRead = useCallback(
     (swipeable: SwipeableMethods) => {
       swipeable.close();
-      markRead(forumID, categoryID);
-      markReadMutation.mutate({forumID});
+      markReadMutation.mutate({forumID, categoryID});
     },
-    [markRead, markReadMutation, forumID, categoryID],
+    [markReadMutation, forumID, categoryID],
   );
 
   /** Toggle favorite. The mutation hook handles the optimistic cache update and rollback. */

@@ -5,7 +5,6 @@ import {PersonalEventForm} from '#src/Components/Forms/PersonalEventForm';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
 import {
   CommonStackComponents,
@@ -31,7 +30,6 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.person
 const PersonalEventCreateScreenInner = ({route}: Props) => {
   const navigation = useCommonStack();
   const {getInitialValues, personalEventRequiresPrivate} = useFezForm();
-  const {createFez} = useFezCacheReducer();
   const {preRegistrationMode} = usePreRegistration();
   const initialValues = getInitialValues({
     cruiseDay: route.params.cruiseDay,
@@ -61,7 +59,6 @@ const PersonalEventCreateScreenInner = ({route}: Props) => {
         fezType: personalEventRequiresPrivate(values) ? FezType.privateEvent : FezType.personalEvent,
       })}
       onSuccess={response => {
-        createFez(response);
         navigation.replace(CommonStackComponents.personalEventScreen, {
           eventID: response.fezID,
         });

@@ -6,7 +6,9 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
+import type {LikeType} from '#src/Enums/LikeType';
 import {
+  cancelQueriesWithData,
   filterItemsFromPages,
   findInPages,
   insertAtEdge,
@@ -15,13 +17,46 @@ import {
   sortedInsertIntoPages,
   updateItemsInPages,
 } from '#src/Libraries/CacheReduction';
-import {publicForumTitle} from '#src/Libraries/Moderation/Content';
+import {
+  adjustCategoryThreadCount,
+  buildDirectionalComparator,
+  compareCategoryForumListData,
+  extractSortParams,
+  getEffectiveDirection,
+  getUserLegacyReactions,
+  insertThreadIntoCategoryPages,
+  removeThreadFromPages,
+  withPostContent,
+  withPostDetailReactions,
+  withPostReactions,
+  withReaction,
+  withThreadCategory,
+  withUserLegacyReactions,
+} from '#src/Libraries/Forum/ForumCacheReduction';
+import {publicForumPostImages, publicForumPostText, publicForumTitle} from '#src/Libraries/Moderation/Content';
 import {
   applyAppendedPostCounts,
   applyDeletedPostCounts,
   applyMarkReadCounts,
   postReadCountsUnchanged,
 } from '#src/Libraries/UnreadCounts';
+import {
+  FORUM_CATEGORIES_ENDPOINT,
+  FORUM_FAVORITES_ENDPOINT,
+  FORUM_MUTES_ENDPOINT,
+  FORUM_OWNER_ENDPOINT,
+  FORUM_POST_SEARCH_ENDPOINT,
+  FORUM_RECENT_ENDPOINT,
+  FORUM_SEARCH_DATA_ENDPOINTS,
+  getForumCacheKeys,
+  getForumCategoryEndpoint,
+  getForumPinnedPostsEndpoint,
+  getForumPostEndpoint,
+  getForumThreadByPostEndpoint,
+  getForumThreadEndpoint,
+  isForumThreadByPostEndpoint,
+} from '#src/Queries/Forum/ForumCacheKeys';
+import {getForumModerationEndpoint, getForumPostModerationEndpoint} from '#src/Queries/Moderation/ModerationCacheKeys';
 import type {
   CategoryData,
   ForumData,
@@ -34,6 +69,7 @@ import type {
   PostDetailData,
   PostEditLogData,
   PostSearchData,
+  ReactionData,
   UserHeader,
 } from '#src/Structs/ControllerStructs';
 
@@ -41,14 +77,7 @@ import type {
  * Query key prefixes for forum list caches that contain ForumSearchData
  * (each has `forumThreads: ForumListData[]`).
  */
-const forumSearchDataKeys: string[] = [
-  '/forum/search',
-  '/forum/favorites',
-  '/forum/mutes',
-  '/forum/unread',
-  '/forum/owner',
-  '/forum/recent',
-];
+const forumSearchDataKeys = FORUM_SEARCH_DATA_ENDPOINTS;
 
 /** Accessor for ForumSearchData pages (forumThreads is required). */
 const forumSearchAccessor: PageItemAccessor<ForumSearchData, ForumListData> = {
@@ -117,116 +146,6 @@ const forumListDataFromForumData = (page: ForumData): ForumListData => {
 };
 
 /**
- * Returns the API's default sort for an endpoint when no explicit sort param is provided.
- */
-const getApiDefaultSort = (endpoint: string, isEventCategory?: boolean, defaultSort?: ForumSort): ForumSort => {
-  if (endpoint.startsWith('/forum/categories/')) {
-    return defaultSort ?? (isEventCategory ? ForumSort.event : ForumSort.update);
-  }
-  switch (endpoint) {
-    case '/forum/owner':
-      return ForumSort.title;
-    case '/forum/favorites':
-    case '/forum/mutes':
-    case '/forum/recent':
-    case '/forum/unread':
-      return ForumSort.update;
-    default:
-      return ForumSort.title;
-  }
-};
-
-/**
- * Returns the effective sort direction. When userDirection is undefined,
- * falls back to the API default: ascending for title/event, descending for update/create.
- */
-const getEffectiveDirection = (sort: ForumSort, userDirection?: ForumSortDirection): ForumSortDirection => {
-  if (userDirection) {
-    return userDirection;
-  }
-  switch (sort) {
-    case ForumSort.title:
-    case ForumSort.event:
-      return ForumSortDirection.ascending;
-    default:
-      return ForumSortDirection.descending;
-  }
-};
-
-/**
- * Ascending comparator for two ForumListData entries based on a ForumSort field.
- */
-const compareForumListData = (a: ForumListData, b: ForumListData, sort: ForumSort): number => {
-  switch (sort) {
-    case ForumSort.title:
-      return a.title.localeCompare(b.title);
-    case ForumSort.update:
-      return (a.lastPostAt ?? '').localeCompare(b.lastPostAt ?? '');
-    case ForumSort.create:
-      return a.createdAt.localeCompare(b.createdAt);
-    case ForumSort.event: {
-      const cmp = (a.eventTime ?? '').localeCompare(b.eventTime ?? '');
-      if (cmp !== 0) return cmp;
-      return a.title.localeCompare(b.title);
-    }
-  }
-};
-
-/**
- * Comparator for category forum lists. Applies the API's priority sorts
- * (isMuted descending, isPinned descending) before the field-level sort with direction.
- */
-const compareCategoryForumListData = (
-  a: ForumListData,
-  b: ForumListData,
-  sort: ForumSort,
-  direction: ForumSortDirection,
-): number => {
-  const mutedA = a.isMuted ? 1 : 0;
-  const mutedB = b.isMuted ? 1 : 0;
-  if (mutedA !== mutedB) {
-    return mutedB - mutedA;
-  }
-  const pinnedA = a.isPinned ? 1 : 0;
-  const pinnedB = b.isPinned ? 1 : 0;
-  if (pinnedA !== pinnedB) {
-    return pinnedB - pinnedA;
-  }
-  const cmp = compareForumListData(a, b, sort);
-  return direction === ForumSortDirection.ascending ? cmp : -cmp;
-};
-
-/**
- * Build a directional comparator from a base ascending sort and a direction.
- */
-const buildDirectionalComparator = (
-  sort: ForumSort,
-  direction: ForumSortDirection,
-): ((a: ForumListData, b: ForumListData) => number) => {
-  return (a, b) => {
-    const cmp = compareForumListData(a, b, sort);
-    return direction === ForumSortDirection.ascending ? cmp : -cmp;
-  };
-};
-
-/**
- * Extract effective sort and direction from a query's key params with user-preference defaults.
- */
-const extractSortParams = (
-  queryKey: readonly unknown[],
-  endpoint: string,
-  defaults: {sort?: ForumSort; direction?: ForumSortDirection},
-  isEventCategory?: boolean,
-  defaultSort?: ForumSort,
-): {sort: ForumSort; direction: ForumSortDirection} => {
-  const params = queryKey[1] as Record<string, string> | undefined;
-  const sort =
-    (params?.sort as ForumSort) ?? defaults.sort ?? getApiDefaultSort(endpoint, isEventCategory, defaultSort);
-  const direction = getEffectiveDirection(sort, (params?.order as ForumSortDirection) ?? defaults.direction);
-  return {sort, direction};
-};
-
-/**
  * Hook that exposes discrete actions for optimistically updating React Query
  * caches after forum mutations. Each action calls `setQueryData` /
  * `setQueriesData` and always returns new objects so React Query detects the
@@ -262,7 +181,7 @@ export const useForumCacheReducer = () => {
       }
       if (categoryID) {
         for (const [, data] of queryClient.getQueriesData<InfiniteData<CategoryData>>({
-          queryKey: [`/forum/categories/${categoryID}`],
+          queryKey: [getForumCategoryEndpoint(categoryID)],
         })) {
           if (data) {
             const entry = findInPages(data, categoryAccessor, matchesForum);
@@ -272,7 +191,9 @@ export const useForumCacheReducer = () => {
           }
         }
       }
-      const threadEntries = queryClient.getQueriesData<InfiniteData<ForumData>>({queryKey: [`/forum/${forumID}`]});
+      const threadEntries = queryClient.getQueriesData<InfiniteData<ForumData>>({
+        queryKey: [getForumThreadEndpoint(forumID)],
+      });
       const firstPage = threadEntries[0]?.[1]?.pages?.[0];
       if (firstPage) {
         return forumListDataFromForumData(firstPage);
@@ -306,7 +227,7 @@ export const useForumCacheReducer = () => {
       }
       if (categoryID) {
         queryClient.setQueriesData<InfiniteData<CategoryData>>(
-          {queryKey: [`/forum/categories/${categoryID}`]},
+          {queryKey: [getForumCategoryEndpoint(categoryID)]},
           oldData => (oldData ? updateItemsInPages(oldData, categoryAccessor, idUpdater) : oldData),
         );
       }
@@ -320,7 +241,7 @@ export const useForumCacheReducer = () => {
    */
   const updateForumThreadCache = useCallback(
     (forumID: string, updater: (page: ForumData, index: number, pages: ForumData[]) => ForumData) => {
-      queryClient.setQueriesData<InfiniteData<ForumData>>({queryKey: [`/forum/${forumID}`]}, oldData => {
+      queryClient.setQueriesData<InfiniteData<ForumData>>({queryKey: [getForumThreadEndpoint(forumID)]}, oldData => {
         if (!oldData) {
           return oldData;
         }
@@ -331,8 +252,7 @@ export const useForumCacheReducer = () => {
       });
       // Also update /forum/post/{postID}/forum caches for this forum.
       for (const query of queryClient.getQueryCache().findAll({
-        predicate: q =>
-          typeof q.queryKey[0] === 'string' && /^\/forum\/post\/\d+\/forum$/.test(q.queryKey[0] as string),
+        predicate: q => typeof q.queryKey[0] === 'string' && isForumThreadByPostEndpoint(q.queryKey[0]),
       })) {
         queryClient.setQueryData<InfiniteData<ForumData>>(query.queryKey, oldData => {
           if (!oldData || oldData.pages[0]?.forumID !== forumID) {
@@ -356,12 +276,13 @@ export const useForumCacheReducer = () => {
     (postID: number, forumID: string | undefined, updater: (post: PostData) => PostData) => {
       const postUpdater = (post: PostData) => (post.postID === postID ? updater(post) : post);
       if (forumID) {
-        queryClient.setQueriesData<InfiniteData<ForumData>>({queryKey: [`/forum/${forumID}`]}, oldData =>
+        queryClient.setQueriesData<InfiniteData<ForumData>>({queryKey: [getForumThreadEndpoint(forumID)]}, oldData =>
           oldData ? updateItemsInPages(oldData, forumDataPostAccessor, postUpdater) : oldData,
         );
       }
-      queryClient.setQueriesData<InfiniteData<ForumData>>({queryKey: [`/forum/post/${postID}/forum`]}, oldData =>
-        oldData ? updateItemsInPages(oldData, forumDataPostAccessor, postUpdater) : oldData,
+      queryClient.setQueriesData<InfiniteData<ForumData>>(
+        {queryKey: [getForumThreadByPostEndpoint(postID)]},
+        oldData => (oldData ? updateItemsInPages(oldData, forumDataPostAccessor, postUpdater) : oldData),
       );
     },
     [queryClient],
@@ -373,7 +294,7 @@ export const useForumCacheReducer = () => {
   const updatePostInSearchCaches = useCallback(
     (postID: number, updater: (post: PostData) => PostData) => {
       const postUpdater = (post: PostData) => (post.postID === postID ? updater(post) : post);
-      queryClient.setQueriesData<InfiniteData<PostSearchData>>({queryKey: ['/forum/post/search']}, oldData =>
+      queryClient.setQueriesData<InfiniteData<PostSearchData>>({queryKey: [FORUM_POST_SEARCH_ENDPOINT]}, oldData =>
         oldData ? updateItemsInPages(oldData, postSearchAccessor, postUpdater) : oldData,
       );
     },
@@ -394,7 +315,7 @@ export const useForumCacheReducer = () => {
       filterPredicate?: (t: ForumListData) => boolean,
     ) => {
       for (const query of queryClient.getQueryCache().findAll({
-        queryKey: [`/forum/categories/${categoryID}`],
+        queryKey: [getForumCategoryEndpoint(categoryID)],
       })) {
         queryClient.setQueryData<InfiniteData<CategoryData>>(query.queryKey, oldData => {
           if (!oldData) {
@@ -479,7 +400,7 @@ export const useForumCacheReducer = () => {
   const prependToByselfPostSearch = useCallback(
     (post: PostData) => {
       queryClient.setQueriesData<InfiniteData<PostSearchData>>(
-        {queryKey: ['/forum/post/search', {byself: true}]},
+        {queryKey: [FORUM_POST_SEARCH_ENDPOINT, {byself: true}]},
         oldData => {
           if (!oldData) {
             return oldData;
@@ -540,7 +461,7 @@ export const useForumCacheReducer = () => {
       const matchesForum = (t: ForumListData) => t.forumID === forumID;
 
       // Update all ForumSearchData list caches except /forum/recent and /forum/favorites (handled below).
-      updateForumListInAllCaches(forumID, undefined, listUpdater, ['/forum/recent', '/forum/favorites']);
+      updateForumListInAllCaches(forumID, undefined, listUpdater, [FORUM_RECENT_ENDPOINT, FORUM_FAVORITES_ENDPOINT]);
 
       // Re-sort the category cache: find the old entry, update it, and re-insert in sorted position.
       sortedUpsertInCategoryCaches(
@@ -553,13 +474,13 @@ export const useForumCacheReducer = () => {
       );
 
       // Move the thread to the correct edge in the /forum/favorites cache.
-      moveForumToEdgeInSearchCaches('/forum/favorites', matchesForum, listUpdater);
+      moveForumToEdgeInSearchCaches(FORUM_FAVORITES_ENDPOINT, matchesForum, listUpdater);
 
       // Move the thread to the correct edge in the /forum/recent cache.
-      moveForumToEdgeInSearchCaches('/forum/recent', matchesForum, listUpdater, {
+      moveForumToEdgeInSearchCaches(FORUM_RECENT_ENDPOINT, matchesForum, listUpdater, {
         onNotFound: (oldData, edge) => {
           const threadCacheEntries = queryClient.getQueriesData<InfiniteData<ForumData>>({
-            queryKey: [`/forum/${forumID}`],
+            queryKey: [getForumThreadEndpoint(forumID)],
           });
           const firstPage = threadCacheEntries[0]?.[1]?.pages?.[0];
           if (firstPage) {
@@ -614,14 +535,14 @@ export const useForumCacheReducer = () => {
         }
         return {...entry, ...next};
       };
-      updateForumListInAllCaches(forumID, categoryID, updater, ['/forum/recent']);
+      updateForumListInAllCaches(forumID, categoryID, updater, [FORUM_RECENT_ENDPOINT]);
 
       const matchesForum = (t: ForumListData) => t.forumID === forumID;
 
-      moveForumToEdgeInSearchCaches('/forum/recent', matchesForum, updater, {
+      moveForumToEdgeInSearchCaches(FORUM_RECENT_ENDPOINT, matchesForum, updater, {
         onNotFound: (oldData, edge) => {
           const threadCacheEntries = queryClient.getQueriesData<InfiniteData<ForumData>>({
-            queryKey: [`/forum/${forumID}`],
+            queryKey: [getForumThreadEndpoint(forumID)],
           });
           const firstPage = threadCacheEntries[0]?.[1]?.pages?.[0];
           if (firstPage) {
@@ -650,11 +571,11 @@ export const useForumCacheReducer = () => {
   const cancelForumQueries = useCallback(
     (forumID: string, categoryID?: string) => {
       for (const keyPrefix of forumSearchDataKeys) {
-        void queryClient.cancelQueries({queryKey: [keyPrefix]});
+        cancelQueriesWithData(queryClient, [keyPrefix]);
       }
-      void queryClient.cancelQueries({queryKey: [`/forum/${forumID}`]});
+      cancelQueriesWithData(queryClient, [getForumThreadEndpoint(forumID)]);
       if (categoryID) {
-        void queryClient.cancelQueries({queryKey: [`/forum/categories/${categoryID}`]});
+        cancelQueriesWithData(queryClient, [getForumCategoryEndpoint(categoryID)]);
       }
     },
     [queryClient],
@@ -667,17 +588,19 @@ export const useForumCacheReducer = () => {
    */
   const invalidateForum = useCallback(
     (forumID?: string, categoryID?: string) => {
-      const invalidations = forumSearchDataKeys.map(keyPrefix =>
-        queryClient.invalidateQueries({queryKey: [keyPrefix]}),
+      return Promise.all(
+        getForumCacheKeys({forumID, categoryID}).map(queryKey => queryClient.invalidateQueries({queryKey})),
       );
-      if (forumID) {
-        invalidations.push(queryClient.invalidateQueries({queryKey: [`/forum/${forumID}`]}));
-      }
-      if (categoryID) {
-        invalidations.push(queryClient.invalidateQueries({queryKey: [`/forum/categories/${categoryID}`]}));
-      }
-      return Promise.all(invalidations);
     },
+    [queryClient],
+  );
+
+  /**
+   * Invalidate one post's detail cache. Rollback and desync only, for a change that was applied
+   * to the post detail optimistically.
+   */
+  const invalidatePost = useCallback(
+    (postID: number) => queryClient.invalidateQueries({queryKey: [getForumPostEndpoint(postID)]}),
     [queryClient],
   );
 
@@ -747,7 +670,7 @@ export const useForumCacheReducer = () => {
    */
   const updateFavorite = useCallback(
     (forumID: string, categoryID: string | undefined, newValue: boolean) =>
-      updateToggleListCache(forumID, categoryID, newValue, 'isFavorite', '/forum/favorites'),
+      updateToggleListCache(forumID, categoryID, newValue, 'isFavorite', FORUM_FAVORITES_ENDPOINT),
     [updateToggleListCache],
   );
 
@@ -758,7 +681,7 @@ export const useForumCacheReducer = () => {
    */
   const updateMute = useCallback(
     (forumID: string, categoryID: string | undefined, newValue: boolean) =>
-      updateToggleListCache(forumID, categoryID, newValue, 'isMuted', '/forum/mutes'),
+      updateToggleListCache(forumID, categoryID, newValue, 'isMuted', FORUM_MUTES_ENDPOINT),
     [updateToggleListCache],
   );
 
@@ -805,7 +728,7 @@ export const useForumCacheReducer = () => {
         author: editor,
         title: previousTitle,
       };
-      queryClient.setQueriesData<ForumModerationData>({queryKey: [`/mod/forum/${forumID}`]}, oldData =>
+      queryClient.setQueriesData<ForumModerationData>({queryKey: [getForumModerationEndpoint(forumID)]}, oldData =>
         oldData ? {...oldData, title: newTitle, edits: [...oldData.edits, newEdit]} : oldData,
       );
     },
@@ -832,22 +755,22 @@ export const useForumCacheReducer = () => {
    */
   const updatePostPin = useCallback(
     (postID: number, forumID: string | undefined, newValue: boolean) => {
-      void queryClient.cancelQueries({queryKey: [`/forum/post/search`]});
+      cancelQueriesWithData(queryClient, [FORUM_POST_SEARCH_ENDPOINT]);
       if (forumID) {
-        void queryClient.cancelQueries({queryKey: [`/forum/${forumID}`]});
-        void queryClient.cancelQueries({queryKey: [`/forum/${forumID}/pinnedposts`]});
+        cancelQueriesWithData(queryClient, [getForumThreadEndpoint(forumID)]);
+        cancelQueriesWithData(queryClient, [getForumPinnedPostsEndpoint(forumID)]);
       }
       const updater = (post: PostData): PostData => ({...post, isPinned: newValue});
       updatePostInThreadCaches(postID, forumID, updater);
       updatePostInSearchCaches(postID, updater);
       if (forumID) {
-        queryClient.setQueriesData<PostData[]>({queryKey: [`/forum/${forumID}/pinnedposts`]}, oldData => {
+        queryClient.setQueriesData<PostData[]>({queryKey: [getForumPinnedPostsEndpoint(forumID)]}, oldData => {
           if (!oldData) {
             return oldData;
           }
           if (newValue) {
             const threadEntries = queryClient.getQueriesData<InfiniteData<ForumData>>({
-              queryKey: [`/forum/${forumID}`],
+              queryKey: [getForumThreadEndpoint(forumID)],
             });
             let post: PostData | undefined;
             for (const [, data] of threadEntries) {
@@ -869,7 +792,7 @@ export const useForumCacheReducer = () => {
   /**
    * Toggle isBookmarked on a post across thread, search, and post detail caches.
    * Also inserts into (or removes from) the dedicated bookmarked-posts search
-   * caches (`/forum/post/search` queries with `bookmarked: true`), which back
+   * caches (FORUM_POST_SEARCH_ENDPOINT queries with `bookmarked: true`), which back
    * the Favorite Posts screen -- those are filtered lists, so a post not
    * already present in them won't be reached by the generic in-place update
    * above. The server sorts postSearchHandler results by postID descending
@@ -880,21 +803,21 @@ export const useForumCacheReducer = () => {
   const updatePostBookmark = useCallback(
     (post: PostData, forumID: string | undefined, newValue: boolean) => {
       const postID = post.postID;
-      void queryClient.cancelQueries({queryKey: [`/forum/post/search`]});
-      void queryClient.cancelQueries({queryKey: [`/forum/post/${postID}`]});
+      cancelQueriesWithData(queryClient, [FORUM_POST_SEARCH_ENDPOINT]);
+      cancelQueriesWithData(queryClient, [getForumPostEndpoint(postID)]);
       if (forumID) {
-        void queryClient.cancelQueries({queryKey: [`/forum/${forumID}`]});
+        cancelQueriesWithData(queryClient, [getForumThreadEndpoint(forumID)]);
       }
       const updater = (p: PostData): PostData => ({...p, isBookmarked: newValue});
       updatePostInThreadCaches(postID, forumID, updater);
       updatePostInSearchCaches(postID, updater);
-      queryClient.setQueriesData<PostDetailData>({queryKey: [`/forum/post/${postID}`]}, oldData =>
+      queryClient.setQueriesData<PostDetailData>({queryKey: [getForumPostEndpoint(postID)]}, oldData =>
         oldData ? {...oldData, isBookmarked: newValue} : oldData,
       );
 
       const updatedPost = updater(post);
       const byPostIDDescending = (a: PostData, b: PostData) => b.postID - a.postID;
-      for (const query of queryClient.getQueryCache().findAll({queryKey: ['/forum/post/search']})) {
+      for (const query of queryClient.getQueryCache().findAll({queryKey: [FORUM_POST_SEARCH_ENDPOINT]})) {
         const params = query.queryKey[1] as Record<string, unknown> | undefined;
         if (!params?.bookmarked) {
           continue;
@@ -903,6 +826,8 @@ export const useForumCacheReducer = () => {
           if (!oldData) {
             return oldData;
           }
+          // Paginator totals are not adjusted here: FORUM_POST_SEARCH_ENDPOINT filters its results after the
+          // database query, so its paginator is not an exact count of matching posts.
           if (newValue) {
             const alreadyExists = oldData.pages.some(page => page.posts.some(item => item.postID === postID));
             return alreadyExists
@@ -917,6 +842,85 @@ export const useForumCacheReducer = () => {
   );
 
   /**
+   * Apply a reaction change to a post in the thread, search, pinned and post detail caches. Each cache
+   * is changed from its own reactions, so one that is a snapshot behind still ends up consistent.
+   * `revision` is given when the change is a server response, so a stale one is ignored.
+   */
+  const applyPostReactions = useCallback(
+    (
+      postID: number,
+      forumID: string | undefined,
+      viewerID: string,
+      updater: (reactions: ReactionData[]) => ReactionData[],
+      revision?: number,
+    ) => {
+      cancelQueriesWithData(queryClient, [FORUM_POST_SEARCH_ENDPOINT]);
+      cancelQueriesWithData(queryClient, [getForumPostEndpoint(postID)]);
+      if (forumID) {
+        cancelQueriesWithData(queryClient, [getForumThreadEndpoint(forumID)]);
+        cancelQueriesWithData(queryClient, [getForumPinnedPostsEndpoint(forumID)]);
+      }
+      const postUpdater = (post: PostData): PostData =>
+        withPostReactions(post, viewerID, updater(post.reactions), revision);
+      updatePostInThreadCaches(postID, forumID, postUpdater);
+      updatePostInSearchCaches(postID, postUpdater);
+      queryClient.setQueriesData<PostDetailData>({queryKey: [getForumPostEndpoint(postID)]}, oldData =>
+        oldData ? withPostDetailReactions(oldData, viewerID, updater(oldData.reactions), revision) : oldData,
+      );
+      if (forumID) {
+        queryClient.setQueriesData<PostData[]>({queryKey: [getForumPinnedPostsEndpoint(forumID)]}, oldData =>
+          oldData?.map(post => (post.postID === postID ? postUpdater(post) : post)),
+        );
+      }
+    },
+    [queryClient, updatePostInThreadCaches, updatePostInSearchCaches],
+  );
+
+  /**
+   * Add or remove the user's like, laugh or love on a post, optimistically. Adding replaces the user's
+   * other legacy reaction, as the server does. Cancels refetches that would overwrite it.
+   */
+  const updatePostReaction = useCallback(
+    (postID: number, forumID: string | undefined, user: UserHeader, reaction: LikeType, active: boolean) => {
+      applyPostReactions(postID, forumID, user.userID, reactions => withReaction(reactions, user, reaction, active));
+    },
+    [applyPostReactions],
+  );
+
+  /**
+   * The legacy reactions a user holds on a post, read from the post detail cache. Taken before an
+   * optimistic reaction so a rollback can put back exactly what was replaced. Empty when not cached.
+   */
+  const getPostReactionsHeld = useCallback(
+    (postID: number, userID: string): LikeType[] => {
+      const detail = queryClient.getQueriesData<PostDetailData>({queryKey: [getForumPostEndpoint(postID)]})[0]?.[1];
+      return detail ? getUserLegacyReactions(detail.reactions, userID) : [];
+    },
+    [queryClient],
+  );
+
+  /**
+   * Undo an optimistic reaction by setting the user's legacy reactions on a post back to `held`.
+   */
+  const restorePostReactions = useCallback(
+    (postID: number, forumID: string | undefined, user: UserHeader, held: LikeType[]) => {
+      applyPostReactions(postID, forumID, user.userID, reactions => withUserLegacyReactions(reactions, user, held));
+    },
+    [applyPostReactions],
+  );
+
+  /**
+   * Write the reactions a reaction response returned: Swiftarr's own snapshot, which also carries
+   * anything other users did meanwhile.
+   */
+  const setPostReactions = useCallback(
+    (postID: number, forumID: string | undefined, viewerID: string, post: PostData) => {
+      applyPostReactions(postID, forumID, viewerID, () => post.reactions, post.reactionRevision);
+    },
+    [applyPostReactions],
+  );
+
+  /**
    * Replace a PostData in thread, search, and post detail caches after an edit.
    */
   const updatePost = useCallback(
@@ -924,7 +928,7 @@ export const useForumCacheReducer = () => {
       const updater = (): PostData => updatedPost;
       updatePostInThreadCaches(postID, forumID, updater);
       updatePostInSearchCaches(postID, updater);
-      queryClient.setQueriesData<PostDetailData>({queryKey: [`/forum/post/${postID}`]}, oldData =>
+      queryClient.setQueriesData<PostDetailData>({queryKey: [getForumPostEndpoint(postID)]}, oldData =>
         oldData ? {...oldData, text: updatedPost.text, images: updatedPost.images} : oldData,
       );
     },
@@ -956,14 +960,16 @@ export const useForumCacheReducer = () => {
         text: previousPost.text,
         images: previousPost.images,
       };
-      queryClient.setQueriesData<ForumPostModerationData>({queryKey: [`/mod/forumpost/${postID}`]}, oldData =>
-        oldData
-          ? {
-              ...oldData,
-              forumPost: {...oldData.forumPost, text: nextText, images: nextImages},
-              edits: [...oldData.edits, newEdit],
-            }
-          : oldData,
+      queryClient.setQueriesData<ForumPostModerationData>(
+        {queryKey: [getForumPostModerationEndpoint(postID)]},
+        oldData =>
+          oldData
+            ? {
+                ...oldData,
+                forumPost: {...oldData.forumPost, text: nextText, images: nextImages},
+                edits: [...oldData.edits, newEdit],
+              }
+            : oldData,
       );
     },
     [queryClient],
@@ -981,7 +987,7 @@ export const useForumCacheReducer = () => {
           posts: page.posts.filter(p => p.postID !== postID),
           paginator: page.paginator ? {...page.paginator, total: page.paginator.total - 1} : page.paginator,
         }));
-        queryClient.setQueriesData<PostData[]>({queryKey: [`/forum/${forumID}/pinnedposts`]}, oldData =>
+        queryClient.setQueriesData<PostData[]>({queryKey: [getForumPinnedPostsEndpoint(forumID)]}, oldData =>
           oldData ? oldData.filter(p => p.postID !== postID) : oldData,
         );
         updateForumListInAllCaches(forumID, categoryID, entry => ({
@@ -989,12 +995,140 @@ export const useForumCacheReducer = () => {
           ...applyDeletedPostCounts(entry.postCount, entry.readCount),
         }));
       }
-      queryClient.setQueriesData<InfiniteData<PostSearchData>>({queryKey: ['/forum/post/search']}, oldData =>
+      queryClient.setQueriesData<InfiniteData<PostSearchData>>({queryKey: [FORUM_POST_SEARCH_ENDPOINT]}, oldData =>
         oldData ? filterItemsFromPages(oldData, postSearchAccessor, p => p.postID !== postID) : oldData,
       );
-      queryClient.removeQueries({queryKey: [`/forum/post/${postID}`]});
+      queryClient.removeQueries({queryKey: [getForumPostEndpoint(postID)]});
     },
     [queryClient, updateForumThreadCache, updateForumListInAllCaches],
+  );
+
+  /**
+   * Remove a deleted thread from every list and drop its own caches, as after a moderator deletes it.
+   * Removes the row from the search-style lists and the category list (lowering each paginator total),
+   * lowers the thread count of its category in the category index, and removes the thread and pinned
+   * posts caches that no screen is observing (an observed one is left to its screen's unmount; see below). Posts of the thread in the post search caches carry no forumID, so they stay until
+   * those lists next refetch. Call it once per delete: the category index count is not idempotent.
+   * @param forumID The deleted thread.
+   * @param categoryID The category that held it.
+   */
+  const deleteThread = useCallback(
+    (forumID: string, categoryID: string) => {
+      cancelForumQueries(forumID, categoryID);
+      for (const keyPrefix of forumSearchDataKeys) {
+        queryClient.setQueriesData<InfiniteData<ForumSearchData>>({queryKey: [keyPrefix]}, oldData =>
+          oldData ? removeThreadFromPages(oldData, forumSearchAccessor, forumID) : oldData,
+        );
+      }
+      queryClient.setQueriesData<InfiniteData<CategoryData>>(
+        {queryKey: [getForumCategoryEndpoint(categoryID)]},
+        oldData => (oldData ? removeThreadFromPages(oldData, categoryAccessor, forumID) : oldData),
+      );
+      queryClient.setQueriesData<CategoryData[]>({queryKey: [FORUM_CATEGORIES_ENDPOINT]}, oldData =>
+        oldData ? adjustCategoryThreadCount(oldData, categoryID, -1) : oldData,
+      );
+      // Remove only queries nobody is observing. Removing one a mounted screen observes (the thread screen
+      // under the moderate screen) makes that observer refetch the deleted `/forum/:id` and raise a 404
+      // snackbar. An observed query keeps its stale data until its screen unmounts and gcTime collects it.
+      for (const endpoint of [getForumThreadEndpoint(forumID), getForumPinnedPostsEndpoint(forumID)]) {
+        queryClient.removeQueries({queryKey: [endpoint], predicate: query => query.getObserversCount() === 0});
+      }
+    },
+    [queryClient, cancelForumQueries],
+  );
+
+  /**
+   * Move a thread to another category, as after a moderator changes its category. The row leaves every
+   * cached list of the old category and enters those of the new one at the position that list's sort
+   * gives it (a list the new row would only reach on a later page waits for that page). The category
+   * index counts follow, and the `categoryID` of the row in every other list and of the thread cache
+   * changes. Call it once per move: the category index counts are not idempotent.
+   * @param forumID The moved thread.
+   * @param fromCategoryID The category it was in.
+   * @param toCategoryID The category it is now in.
+   */
+  const moveThread = useCallback(
+    (forumID: string, fromCategoryID: string, toCategoryID: string) => {
+      if (fromCategoryID === toCategoryID) {
+        return;
+      }
+      cancelForumQueries(forumID, fromCategoryID);
+      cancelQueriesWithData(queryClient, [getForumCategoryEndpoint(toCategoryID)]);
+      // Read the row before the writes below remove it from the old category's caches.
+      const found = findForumListEntry(forumID, fromCategoryID);
+      const moved = found ? withThreadCategory(found, toCategoryID) : undefined;
+
+      const idUpdater = (entry: ForumListData) =>
+        entry.forumID === forumID ? withThreadCategory(entry, toCategoryID) : entry;
+      for (const keyPrefix of forumSearchDataKeys) {
+        queryClient.setQueriesData<InfiniteData<ForumSearchData>>({queryKey: [keyPrefix]}, oldData =>
+          oldData ? updateItemsInPages(oldData, forumSearchAccessor, idUpdater) : oldData,
+        );
+      }
+      updateForumThreadCache(forumID, page => ({...page, categoryID: toCategoryID}));
+
+      queryClient.setQueriesData<InfiniteData<CategoryData>>(
+        {queryKey: [getForumCategoryEndpoint(fromCategoryID)]},
+        oldData => (oldData ? removeThreadFromPages(oldData, categoryAccessor, forumID) : oldData),
+      );
+      for (const query of queryClient.getQueryCache().findAll({queryKey: [getForumCategoryEndpoint(toCategoryID)]})) {
+        queryClient.setQueryData<InfiniteData<CategoryData>>(query.queryKey, oldData => {
+          if (!oldData) {
+            return oldData;
+          }
+          const firstPage = oldData.pages[0];
+          const {sort, direction} = extractSortParams(
+            query.queryKey,
+            query.queryKey[0] as string,
+            {sort: defaultForumSortOrder, direction: defaultForumSortDirection},
+            firstPage?.isEventCategory,
+            firstPage?.defaultSort,
+          );
+          return insertThreadIntoCategoryPages(oldData, categoryAccessor, moved, (a, b) =>
+            compareCategoryForumListData(a, b, sort, direction),
+          );
+        });
+      }
+      queryClient.setQueriesData<CategoryData[]>({queryKey: [FORUM_CATEGORIES_ENDPOINT]}, oldData =>
+        oldData
+          ? adjustCategoryThreadCount(adjustCategoryThreadCount(oldData, fromCategoryID, -1), toCategoryID, 1)
+          : oldData,
+      );
+    },
+    [
+      queryClient,
+      cancelForumQueries,
+      findForumListEntry,
+      updateForumThreadCache,
+      defaultForumSortOrder,
+      defaultForumSortDirection,
+    ],
+  );
+
+  /**
+   * After Set State on a forum post, patch the thread, pinned and post search caches with the text and
+   * images the server shows for the new state (the quarantine placeholder vs the real content). The real
+   * content comes from the moderation payload, which always holds it. The post detail cache is left
+   * alone: moderators see the real content there in every state. Does not touch `/mod/forumpost/{id}`.
+   */
+  const updatePostVisibility = useCallback(
+    (
+      postID: number,
+      forumID: string,
+      status: ContentModerationStatus,
+      realText: string,
+      realImages: string[] | undefined,
+    ) => {
+      const text = publicForumPostText(realText, status);
+      const images = publicForumPostImages(realImages, status);
+      const updater = (post: PostData) => (post.postID === postID ? withPostContent(post, text, images) : post);
+      updatePostInThreadCaches(postID, forumID, post => withPostContent(post, text, images));
+      updatePostInSearchCaches(postID, post => withPostContent(post, text, images));
+      queryClient.setQueriesData<PostData[]>({queryKey: [getForumPinnedPostsEndpoint(forumID)]}, oldData =>
+        oldData ? oldData.map(updater) : oldData,
+      );
+    },
+    [queryClient, updatePostInThreadCaches, updatePostInSearchCaches],
   );
 
   /**
@@ -1022,22 +1156,25 @@ export const useForumCacheReducer = () => {
       };
 
       // Pre-seed the thread detail cache so useForumThreadQuery(forumID) has data when navigating to the thread.
-      queryClient.setQueriesData<InfiniteData<ForumData>>({queryKey: [`/forum/${createdForum.forumID}`]}, oldData => {
-        if (oldData) {
-          return oldData;
-        }
-        return {
-          pages: [createdForum],
-          pageParams: [{start: createdForum.paginator.start, limit: createdForum.paginator.limit}],
-        };
-      });
+      queryClient.setQueriesData<InfiniteData<ForumData>>(
+        {queryKey: [getForumThreadEndpoint(createdForum.forumID)]},
+        oldData => {
+          if (oldData) {
+            return oldData;
+          }
+          return {
+            pages: [createdForum],
+            pageParams: [{start: createdForum.paginator.start, limit: createdForum.paginator.limit}],
+          };
+        },
+      );
 
       // Insert into category cache with category-specific sorting.
       sortedUpsertInCategoryCaches(createdForum.categoryID, forumListData);
 
       // Increment forum count in the category detail infinite query (subtitle uses paginator.total).
       queryClient.setQueriesData<InfiniteData<CategoryData>>(
-        {queryKey: [`/forum/categories/${createdForum.categoryID}`]},
+        {queryKey: [getForumCategoryEndpoint(createdForum.categoryID)]},
         oldData => {
           if (!oldData) {
             return oldData;
@@ -1052,11 +1189,11 @@ export const useForumCacheReducer = () => {
       );
 
       // Insert into /forum/owner with sorted insertion honoring sort order and direction.
-      sortedInsertIntoSearchCaches('/forum/owner', forumListData);
+      sortedInsertIntoSearchCaches(FORUM_OWNER_ENDPOINT, forumListData);
 
       // Insert into /forum/recent at the correct edge based on direction.
       moveForumToEdgeInSearchCaches(
-        '/forum/recent',
+        FORUM_RECENT_ENDPOINT,
         () => false,
         entry => entry,
         {
@@ -1065,7 +1202,7 @@ export const useForumCacheReducer = () => {
       );
 
       // Increment thread count in the /forum/categories list cache.
-      queryClient.setQueriesData<CategoryData[]>({queryKey: ['/forum/categories']}, oldData => {
+      queryClient.setQueriesData<CategoryData[]>({queryKey: [FORUM_CATEGORIES_ENDPOINT]}, oldData => {
         if (!oldData) {
           return oldData;
         }
@@ -1094,8 +1231,10 @@ export const useForumCacheReducer = () => {
     appendPost,
     createThread,
     deletePost,
+    deleteThread,
     invalidateForum,
     markRead,
+    moveThread,
     renameThread,
     renameThreadModeration,
     updateFavorite,
@@ -1103,8 +1242,14 @@ export const useForumCacheReducer = () => {
     updatePinned,
     updatePost,
     updatePostBookmark,
+    invalidatePost,
+    updatePostReaction,
+    getPostReactionsHeld,
+    restorePostReactions,
+    setPostReactions,
     updatePostModeration,
     updatePostPin,
+    updatePostVisibility,
     updateThreadVisibility,
   };
 };

@@ -2,7 +2,6 @@ import {useCallback} from 'react';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {alertCancel, alertDelete, alertLeave} from '#src/Libraries/Alerts/FezAlerts';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -16,7 +15,6 @@ export const useFezAlert = (fezData?: FezData) => {
   const cancelMutation = useFezCancelMutation();
   const deleteMutation = useFezDeleteMutation();
   const membershipMutation = useFezMembershipMutation();
-  const {cancelFez, deleteFez, updateMembership} = useFezCacheReducer();
   const dispatchScrollToTop = useScrollToTopIntent();
   const navigation = useCommonStack();
 
@@ -30,15 +28,14 @@ export const useFezAlert = (fezData?: FezData) => {
           fezID: fezData.fezID,
         },
         {
-          onSuccess: response => {
+          onSuccess: () => {
             setSnackbarPayload({message: 'Successfully canceled this event.', messageType: 'info'});
-            cancelFez(fezData.fezID, response.data);
             dispatchScrollToTop(LfgStackComponents.lfgListScreen, {key: 'endpoint', value: 'joined'});
           },
         },
       );
     });
-  }, [cancelFez, cancelMutation, dispatchScrollToTop, fezData, setSnackbarPayload]);
+  }, [cancelMutation, dispatchScrollToTop, fezData, setSnackbarPayload]);
 
   const confirmDelete = useCallback(
     (handleNavigation = true) => {
@@ -56,13 +53,12 @@ export const useFezAlert = (fezData?: FezData) => {
                 navigation.goBack();
               }
               setSnackbarPayload({message: 'Successfully deleted this event.', messageType: 'info'});
-              deleteFez(fezData.fezID);
             },
           },
         );
       });
     },
-    [deleteFez, deleteMutation, fezData, navigation, setSnackbarPayload],
+    [deleteMutation, fezData, navigation, setSnackbarPayload],
   );
 
   const confirmLeave = useCallback(() => {
@@ -76,8 +72,7 @@ export const useFezAlert = (fezData?: FezData) => {
           action: 'unjoin',
         },
         {
-          onSuccess: response => {
-            updateMembership(fezData.fezID, response.data, 'unjoin');
+          onSuccess: () => {
             if (FezTypeHelpers.isPrivateEventType(fezData.fezType)) {
               const state = navigation.getState();
               const routeIndex = state.routes.findIndex(
@@ -97,7 +92,7 @@ export const useFezAlert = (fezData?: FezData) => {
         },
       );
     });
-  }, [dispatchScrollToTop, fezData, membershipMutation, navigation, updateMembership]);
+  }, [dispatchScrollToTop, fezData, membershipMutation, navigation]);
 
   return {confirmCancel, confirmDelete, confirmLeave};
 };

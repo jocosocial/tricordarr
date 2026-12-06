@@ -1,4 +1,3 @@
-import {useQueryClient} from '@tanstack/react-query';
 import React, {type PropsWithChildren, useCallback, useMemo} from 'react';
 import {StyleSheet} from 'react-native';
 import type {SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
@@ -9,7 +8,6 @@ import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {BoardgameDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useBoardgameFavoriteMutation} from '#src/Queries/Boardgames/BoardgameMutations';
 import type {BoardgameData} from '#src/Structs/ControllerStructs';
@@ -28,11 +26,10 @@ export const BoardgameListItemSwipeable = (props: BoardgameListItemSwipeableProp
   const {theme} = useAppTheme();
   const {isLoggedIn} = useSession();
   const favoriteMutation = useBoardgameFavoriteMutation();
-  const queryClient = useQueryClient();
   const navigation = useMainStack();
   const {gameID, isFavorite} = props.boardgame;
 
-  const favoriteRefreshing = favoriteMutation.isPending && favoriteMutation.variables?.boardgameID === gameID;
+  const favoriteRefreshing = favoriteMutation.isPending && favoriteMutation.variables?.boardgame.gameID === gameID;
 
   const styles = useMemo(
     () =>
@@ -43,26 +40,18 @@ export const BoardgameListItemSwipeable = (props: BoardgameListItemSwipeableProp
     [theme],
   );
 
-  /** Toggle favorite, then refetch the boardgame caches. Disabled in the panel while in flight. */
+  /** Toggle favorite. The mutation hook owns the cache update and its rollback. Disabled in the panel while in flight. */
   const handleFavorite = useCallback(
     (swipeable: SwipeableMethods) => {
       favoriteMutation.mutate(
         {
-          boardgameID: gameID,
+          boardgame: props.boardgame,
           action: isFavorite ? 'unfavorite' : 'favorite',
         },
-        {
-          onSuccess: async () => {
-            const invalidations = BoardgameDataHelpers.getCacheKeys(gameID).map(key => {
-              return queryClient.invalidateQueries({queryKey: key});
-            });
-            await Promise.all(invalidations);
-          },
-          onSettled: () => swipeable.close(),
-        },
+        {onSettled: () => swipeable.close()},
       );
     },
-    [favoriteMutation, gameID, isFavorite, queryClient],
+    [favoriteMutation, props.boardgame, isFavorite],
   );
 
   /** Open the create-LFG screen for this game, then close the swipeable. */

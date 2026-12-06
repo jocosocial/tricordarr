@@ -39,7 +39,7 @@ export const FezEditScreenBase = ({fez, renderForm, helpScreen, screenTitle, int
   const navigation = useCommonStack();
   const updateMutation = useFezUpdateMutation();
   const participantMutation = useFezParticipantMutation();
-  const {updateFez, updateFezModeration, updateMembership, invalidateFez} = useFezCacheReducer();
+  const {invalidateFez} = useFezCacheReducer();
   const dispatchScrollToTop = useScrollToTopIntent();
   const {getInitialValuesFromFez, personalEventRequiresPrivate} = useFezForm();
   const {data: profilePublicData} = useUserProfileQuery();
@@ -67,8 +67,8 @@ export const FezEditScreenBase = ({fez, renderForm, helpScreen, screenTitle, int
   }, [navigation, screenTitle, helpScreen, getNavButtons]);
 
   /**
-   * Submit the edited fez, then patch fez caches and (when launched from
-   * the moderate screen) the fez moderation cache before going back.
+   * Submit the edited fez, then go back. The mutation hooks patch the fez caches and, for a moderator
+   * edit, the fez moderation cache.
    *
    * A personalEvent that gains participants or is made unlisted is converted into a privateEvent.
    * The conversion is one-way and uses the same personalEventRequiresPrivate rule as creating one.
@@ -79,9 +79,8 @@ export const FezEditScreenBase = ({fez, renderForm, helpScreen, screenTitle, int
     const {startTime, endTime} = getScheduleItemStartEndTime(values.startDate, values.startTime, values.duration);
     const convertToPrivate = fez.fezType === FezType.personalEvent && personalEventRequiresPrivate(values);
 
-    let updatedFez;
     try {
-      const response = await updateMutation.mutateAsync({
+      await updateMutation.mutateAsync({
         fezID: fez.fezID,
         fezContentData: {
           title: values.title,
@@ -97,28 +96,23 @@ export const FezEditScreenBase = ({fez, renderForm, helpScreen, screenTitle, int
           maxCapacity: Number(values.maxCapacity),
           initialUsers: [],
         },
+        moderation:
+          intent === 'moderate' && profilePublicData ? {previousFez: fez, editor: profilePublicData.header} : undefined,
       });
-      updatedFez = response.data;
     } catch {
       // useTokenAuthMutation surfaces the error in a snackbar.
       return;
-    }
-    updateFez(fez.fezID, updatedFez);
-    if (intent === 'moderate' && profilePublicData) {
-      updateFezModeration(fez.fezID, fez, updatedFez, profilePublicData.header);
     }
 
     if (convertToPrivate && values.initialUsers.length > 0) {
       try {
         for (const user of values.initialUsers) {
-          const response = await participantMutation.mutateAsync({
+          await participantMutation.mutateAsync({
             fezID: fez.fezID,
             userID: user.userID,
             action: 'add',
           });
-          updatedFez = response.data;
         }
-        updateMembership(fez.fezID, updatedFez);
       } catch {
         // The conversion landed but not every invitee did. Resync rather than guess at what the
         // server has; the error itself is surfaced in a snackbar.

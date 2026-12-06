@@ -19,6 +19,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useKaraokeLatestQuery} from '#src/Queries/Karaoke/KaraokeQueries';
@@ -116,7 +117,13 @@ const KaraokePerformanceListScreenInner = ({navigation}: Props) => {
     navigation.setOptions({headerRight: getNavButtons});
   }, [getNavButtons, navigation]);
 
-  const items = data?.pages.flatMap(p => p.songs) ?? [];
+  const items = data
+    ? flattenPagesUnique(
+        data,
+        p => p.songs,
+        s => `${s.songID}-${s.time}-${s.performers}`,
+      )
+    : [];
 
   return (
     <AppView>

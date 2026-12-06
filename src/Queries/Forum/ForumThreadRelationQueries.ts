@@ -1,3 +1,4 @@
+import {getForumRelationEndpoint} from '#src/Queries/Forum/ForumCacheKeys';
 import {useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
 import {type ForumSearchData, ForumSearchDataSchema} from '#src/Structs/ControllerStructs';
 
@@ -19,7 +20,7 @@ export enum ForumRelationQueryType {
 
 export const useForumRelationQuery = (relation: ForumRelationQueryType, queryParams?: ForumRelationQueryParams) => {
   return useTokenAuthPaginationQuery<ForumSearchData, ForumRelationQueryParams>(
-    `/forum/${relation}`,
+    getForumRelationEndpoint(relation),
     {schema: ForumSearchDataSchema},
     queryParams,
   );

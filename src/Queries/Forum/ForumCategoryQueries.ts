@@ -1,11 +1,12 @@
 import {z} from 'zod';
 
 import type {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
+import {FORUM_CATEGORIES_ENDPOINT, getForumCategoryEndpoint} from '#src/Queries/Forum/ForumCacheKeys';
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {type CategoryData, CategoryDataSchema} from '#src/Structs/ControllerStructs';
 
 export const useForumCategoriesQuery = () => {
-  return useTokenAuthQuery<CategoryData[]>('/forum/categories', {schema: z.array(CategoryDataSchema)});
+  return useTokenAuthQuery<CategoryData[]>(FORUM_CATEGORIES_ENDPOINT, {schema: z.array(CategoryDataSchema)});
 };
 
 export interface ForumCategoryQueryParams {
@@ -20,7 +21,7 @@ export interface ForumCategoryQueryParams {
 /** Fetches paginated threads for the specified forum category. */
 export const useForumCategoryQuery = (categoryId: string, queryParams: ForumCategoryQueryParams = {}) => {
   return useTokenAuthPaginationQuery<CategoryData, ForumCategoryQueryParams>(
-    `/forum/categories/${categoryId}`,
+    getForumCategoryEndpoint(categoryId),
     {schema: CategoryDataSchema},
     queryParams,
   );

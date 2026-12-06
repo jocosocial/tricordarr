@@ -6,7 +6,6 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
-import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
@@ -25,13 +24,12 @@ interface UserListSelectionHeaderButtonsProps {
 export const UserListSelectionHeaderButtons = (props: UserListSelectionHeaderButtonsProps) => {
   const {commonStyles} = useStyles();
   const commonNavigation = useCommonStack();
-  const {removeRelation} = useUserCacheReducer();
   const favoriteMutation = useUserFavoriteMutation();
   const muteMutation = useUserMuteMutation();
   const blockMutation = useUserBlockMutation();
   const {preRegistrationMode} = usePreRegistration();
   // Guards only the Remove button: Seamail/Event are pure navigation, not mutations. Without this
-  // a fast repeat tap re-fires the batch remove and can race removeRelation. See #533.
+  // a fast repeat tap re-fires the batch remove. See #533.
   const [busy, setBusy] = useState(false);
 
   const resolveUserHeaders = (): UserHeader[] =>
@@ -42,26 +40,20 @@ export const UserListSelectionHeaderButtons = (props: UserListSelectionHeaderBut
   const handleRemove = async () => {
     setBusy(true);
     props.setRefreshing(true);
-    const itemsToRemove: UserHeader[] = [];
     const mutations = props.selectedItems.map(selectedItem => {
       const sourceItem = props.items.find(item => item.userID === selectedItem.id);
       if (!sourceItem) return Promise.resolve();
-      itemsToRemove.push(sourceItem);
       const removeAction = USER_RELATION_ACTIONS[props.mode].remove;
       if (props.mode === 'favorite') {
-        return favoriteMutation.mutateAsync({action: removeAction as 'unfavorite', userID: sourceItem.userID});
+        return favoriteMutation.mutateAsync({action: removeAction as 'unfavorite', header: sourceItem});
       } else if (props.mode === 'mute') {
-        return muteMutation.mutateAsync({action: removeAction as 'unmute', userID: sourceItem.userID});
+        return muteMutation.mutateAsync({action: removeAction as 'unmute', header: sourceItem});
       } else {
-        return blockMutation.mutateAsync({action: removeAction as 'unblock', userID: sourceItem.userID});
+        return blockMutation.mutateAsync({action: removeAction as 'unblock', header: sourceItem});
       }
     });
-    const results = await Promise.allSettled(mutations);
-    results.forEach((result, i) => {
-      if (result.status === 'fulfilled' && itemsToRemove[i]) {
-        removeRelation(props.mode, itemsToRemove[i]);
-      }
-    });
+    // The mutation hooks own the cache writes; allSettled only waits so the controls stay disabled.
+    await Promise.allSettled(mutations);
     props.setRefreshing(false);
     setBusy(false);
   };

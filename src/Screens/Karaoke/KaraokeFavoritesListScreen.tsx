@@ -10,6 +10,7 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useKaraokeSongsQuery} from '#src/Queries/Karaoke/KaraokeQueries';
@@ -51,7 +52,17 @@ const KaraokeFavoritesListScreenInner = (_props: Props) => {
     isFetchingNextPage,
   });
 
-  const items = useMemo(() => data?.pages.flatMap(p => p.songs) ?? [], [data?.pages]);
+  const items = useMemo(
+    () =>
+      data
+        ? flattenPagesUnique(
+            data,
+            p => p.songs,
+            s => s.songID,
+          )
+        : [],
+    [data],
+  );
 
   if (isLoading) {
     return (

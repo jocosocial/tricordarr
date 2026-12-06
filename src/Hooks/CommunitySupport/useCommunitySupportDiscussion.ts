@@ -1,7 +1,6 @@
 import {useCallback} from 'react';
 import {Alert} from 'react-native';
 
-import {useCommunitySupportCacheReducer} from '#src/Hooks/CommunitySupport/useCommunitySupportCacheReducer';
 import {createLogger} from '#src/Libraries/Logger';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCommunitySupportDiscussionMutation} from '#src/Queries/CommunitySupport/CommunitySupportMutations';
@@ -30,20 +29,18 @@ interface OpenDiscussionOptions {
 export const useCommunitySupportDiscussion = () => {
   const navigation = useCommonStack();
   const discussionMutation = useCommunitySupportDiscussionMutation();
-  const {startDiscussion} = useCommunitySupportCacheReducer();
 
   const startAndOpen = useCallback(
     async (reportID: string, onStarted?: () => void) => {
       try {
         const response = await discussionMutation.mutateAsync({reportID});
-        startDiscussion(reportID, response.data.forumID);
         onStarted?.();
         navigation.push(CommonStackComponents.forumThreadScreen, {forumID: response.data.forumID});
       } catch (error) {
         logger.error('Community Support discussion start failed.', error);
       }
     },
-    [discussionMutation, startDiscussion, navigation],
+    [discussionMutation, navigation],
   );
 
   const openDiscussion = useCallback(

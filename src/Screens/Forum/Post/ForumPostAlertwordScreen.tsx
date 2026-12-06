@@ -9,10 +9,10 @@ import {ForumPostList} from '#src/Components/Lists/Forums/ForumPostList';
 import {AppView} from '#src/Components/Views/AppView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import type {ForumStackComponents, ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
+import {getNotificationCacheKeys} from '#src/Queries/Alert/NotificationCacheKeys';
 import {useForumPostSearchQuery} from '#src/Queries/Forum/ForumPostSearchQueries';
 import type {PostData} from '#src/Structs/ControllerStructs';
 
@@ -41,9 +41,9 @@ export const ForumPostAlertwordScreen = ({route}: Props) => {
   useEffect(() => {
     if (data && data.pages) {
       setForumPosts(data.pages.flatMap(p => p.posts));
-      void Promise.all(
-        UserNotificationDataHelpers.getCacheKeys().map(key => queryClient.invalidateQueries({queryKey: key})),
-      );
+      // Rule 7.1, server-derived aggregate: viewing the posts marks them seen, which only the server can
+      // turn into the new-hit counts of /notification/global.
+      void Promise.all(getNotificationCacheKeys().map(key => queryClient.invalidateQueries({queryKey: key})));
     }
   }, [data, setForumPosts, queryClient, route.params.alertWord]);
 

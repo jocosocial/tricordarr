@@ -4,7 +4,6 @@ import {Menu} from 'react-native-paper';
 import {getStateLoadingIcon} from '#src/Components/Icons/StateLoadingIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useEventNeedsPhotographerMutation} from '#src/Queries/Events/EventPhotographerMutations';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
@@ -16,7 +15,6 @@ interface NeedsPhotographerMenuItemProps {
 export const NeedsPhotographerMenuItem = (props: NeedsPhotographerMenuItemProps) => {
   const {commonStyles} = useStyles();
   const needsPhotographerMutation = useEventNeedsPhotographerMutation();
-  const {updateNeedsPhotographer} = useEventCacheReducer();
 
   const {event} = props;
   const shutternautData = event.shutternautData;
@@ -26,17 +24,13 @@ export const NeedsPhotographerMenuItem = (props: NeedsPhotographerMenuItemProps)
       return;
     }
     const newValue = !shutternautData.needsPhotographer;
-    // Optimistic: flip the cache immediately rather than waiting on the network round trip.
-    updateNeedsPhotographer(event, newValue);
+    // The mutation hook applies the optimistic update and rolls it back on error.
     needsPhotographerMutation.mutate(
       {
-        eventID: event.eventID,
+        event,
         action: newValue ? 'create' : 'delete',
       },
       {
-        onError: () => {
-          updateNeedsPhotographer(event, !newValue);
-        },
         onSettled: () => {
           props.closeMenu?.();
         },

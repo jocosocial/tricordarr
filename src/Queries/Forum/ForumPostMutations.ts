@@ -1,34 +1,77 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
-import {type PostContentData, type PostData, PostDataSchema} from '#src/Structs/ControllerStructs';
+import {type PostContentData, type PostData, PostDataSchema, type UserHeader} from '#src/Structs/ControllerStructs';
 
+interface ForumPostDeleteMutationProps {
+  postID: string;
+  /** Thread the post is viewed through, so the thread, pinned and list caches can be patched. */
+  forumID?: string;
+  /** Category the thread is listed in, if the post is viewed through one. */
+  categoryID?: string;
+}
+
+/**
+ * Deletes a forum post. Shared by the public menu item and the moderate screen; onSuccess removes the post
+ * from the cached threads and lowers the counts for both. The delete is confirmed by the server, so there
+ * is no optimistic write and no rollback.
+ */
 export const useForumPostDeleteMutation = () => {
   const {apiDelete} = useSwiftarrQueryClient();
+  const {deletePost} = useForumCacheReducer();
 
-  const deleteQueryHandler = async ({postID}: {postID: string}) => {
+  const deleteQueryHandler = async ({postID}: ForumPostDeleteMutationProps) => {
     return await apiDelete(`/forum/post/${postID}`);
   };
 
-  return useTokenAuthMutation(deleteQueryHandler);
+  return useTokenAuthMutation(deleteQueryHandler, {
+    onSuccess: (_data, {postID, forumID, categoryID}) => deletePost(Number(postID), forumID, categoryID),
+  });
 };
 
+interface ForumPostCreateMutationProps {
+  forumID: string;
+  postData: PostContentData;
+  /** Category the thread is listed in, so its cached list rows pick up the new post. */
+  categoryID: string;
+}
+
+/**
+ * Posts in a forum thread. onSuccess appends the returned post to the cached thread and updates the list
+ * rows' post counts and last poster.
+ * POST /api/v3/forum/:id/create
+ */
 export const useForumPostCreateMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
+  const {appendPost} = useForumCacheReducer();
 
-  const createQueryHandler = async ({forumID, postData}: {forumID: string; postData: PostContentData}) => {
+  const createQueryHandler = async ({forumID, postData}: ForumPostCreateMutationProps) => {
     return await apiPost<PostData, PostContentData>(`/forum/${forumID}/create`, postData, {schema: PostDataSchema});
   };
 
-  return useTokenAuthMutation(createQueryHandler);
+  return useTokenAuthMutation(createQueryHandler, {
+    onSuccess: (response, {forumID, categoryID}) => appendPost(forumID, categoryID, response.data),
+  });
 };
 
 interface ForumPostUpdateMutationProps {
   postID: string;
   postContentData: PostContentData;
+  /** Thread the post is viewed through, so the thread caches can be patched. */
+  forumID?: string;
+  /** Set when a moderator edits from the moderate screen: the post before the edit and the editor. */
+  moderation?: {previousPost: PostData; editor: UserHeader};
 }
 
+/**
+ * Edits a forum post. onSuccess replaces the post in the cached threads and searches and, for a moderator
+ * edit, patches the forum-post moderation cache with the submitted content (the public post may carry
+ * quarantine placeholder copy).
+ * POST /api/v3/forum/post/:id/update
+ */
 export const useForumPostUpdateMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
+  const {updatePost, updatePostModeration} = useForumCacheReducer();
 
   const forumPostUpdateHandler = async ({postID, postContentData}: ForumPostUpdateMutationProps) => {
     return await apiPost<PostData, PostContentData>(`/forum/post/${postID}/update`, postContentData, {
@@ -36,5 +79,20 @@ export const useForumPostUpdateMutation = () => {
     });
   };
 
-  return useTokenAuthMutation(forumPostUpdateHandler);
+  return useTokenAuthMutation(forumPostUpdateHandler, {
+    onSuccess: (response, {postID, postContentData, forumID, moderation}) => {
+      updatePost(Number(postID), forumID, response.data);
+      if (moderation) {
+        updatePostModeration(
+          Number(postID),
+          moderation.previousPost,
+          postContentData.text,
+          postContentData.images
+            .map(image => image.filename)
+            .filter((filename): filename is string => Boolean(filename)),
+          moderation.editor,
+        );
+      }
+    },
+  });
 };

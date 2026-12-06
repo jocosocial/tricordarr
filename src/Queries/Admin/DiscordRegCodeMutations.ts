@@ -1,7 +1,7 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {RegistrationCodeStatsDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
+import {getRegCodeStatsCacheKeys} from '#src/Queries/Admin/AdminCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {type RegistrationCodeUserData, RegistrationCodeUserDataSchema} from '#src/Structs/AdminControllerStructs';
 
@@ -19,8 +19,9 @@ export const useAllocateDiscordRegCodeMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
-      RegistrationCodeStatsDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      getRegCodeStatsCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };

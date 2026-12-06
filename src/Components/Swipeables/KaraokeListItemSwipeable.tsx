@@ -40,7 +40,7 @@ export const KaraokeListItemSwipeable = ({
   const favoriteMutation = useKaraokeFavoriteMutation();
   const {songID, artist, songName, isFavorite} = song;
 
-  const favoriteRefreshing = favoriteMutation.isPending && favoriteMutation.variables?.songID === songID;
+  const favoriteRefreshing = favoriteMutation.isPending && favoriteMutation.variables?.song.songID === songID;
   const showLogButton = showLogButtonProp !== false && hasKaraokeManager;
 
   const styles = useMemo(
@@ -52,15 +52,15 @@ export const KaraokeListItemSwipeable = ({
     [theme],
   );
 
-  /** Toggle favorite. Disabled in the panel while in flight. */
+  /** Toggle favorite. The mutation hook owns the cache update and its rollback. Disabled in the panel while in flight. */
   const handleFavorite = useCallback(
     (swipeable: SwipeableMethods) => {
       favoriteMutation.mutate(
-        {songID, action: isFavorite ? 'unfavorite' : 'favorite'},
+        {song, action: isFavorite ? 'unfavorite' : 'favorite'},
         {onSettled: () => swipeable.close()},
       );
     },
-    [favoriteMutation, songID, isFavorite],
+    [favoriteMutation, song, isFavorite],
   );
 
   /** Open the log-performance screen for this song, then close the swipeable. */

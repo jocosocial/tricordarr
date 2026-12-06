@@ -1,3 +1,9 @@
+import {
+  BOARDGAME_LIST_ENDPOINT,
+  BOARDGAME_RECOMMEND_ENDPOINT,
+  getBoardgameEndpoint,
+  getBoardgameExpansionsEndpoint,
+} from '#src/Queries/Boardgames/BoardgameCacheKeys';
 import {useOpenPaginationQuery, useOpenQuery} from '#src/Queries/OpenQuery';
 import type {TokenAuthPaginationQueryOptionsTypeV2} from '#src/Queries/TokenAuthQuery';
 import {
@@ -30,7 +36,7 @@ interface BoardgameRecommendQueryOptions {
  */
 export const useBoardgamesQuery = ({search, favorite, options}: BoardgamesQueryOptions) => {
   return useOpenPaginationQuery<BoardgameResponseData>(
-    '/boardgames',
+    BOARDGAME_LIST_ENDPOINT,
     {...options, schema: BoardgameResponseDataSchema},
     {
       ...(favorite && {favorite: favorite}),
@@ -43,14 +49,14 @@ export const useBoardgamesQuery = ({search, favorite, options}: BoardgamesQueryO
  * Single boardgame. Flex auth.
  */
 export const useBoardgameQuery = ({boardgameID}: BoardgameQueryOptions) => {
-  return useOpenQuery<BoardgameData>(`/boardgames/${boardgameID}`, {schema: BoardgameDataSchema});
+  return useOpenQuery<BoardgameData>(getBoardgameEndpoint(boardgameID), {schema: BoardgameDataSchema});
 };
 
 /**
  * Expansions for a boardgame. Flex auth.
  */
 export const useBoardgameExpansionsQuery = ({boardgameID, options}: BoardgameQueryOptions) => {
-  return useOpenPaginationQuery<BoardgameResponseData>(`/boardgames/expansions/${boardgameID}`, {
+  return useOpenPaginationQuery<BoardgameResponseData>(getBoardgameExpansionsEndpoint(boardgameID), {
     ...options,
     schema: BoardgameResponseDataSchema,
   });
@@ -60,7 +66,7 @@ export const useBoardgameExpansionsQuery = ({boardgameID, options}: BoardgameQue
  * Boardgame recommendation guide. Flex auth.
  */
 export const useBoardgameRecommendQuery = ({options}: BoardgameRecommendQueryOptions) => {
-  return useOpenPaginationQuery<BoardgameResponseData>('/boardgames/recommend', {
+  return useOpenPaginationQuery<BoardgameResponseData>(BOARDGAME_RECOMMEND_ENDPOINT, {
     ...options,
     schema: BoardgameResponseDataSchema,
   });

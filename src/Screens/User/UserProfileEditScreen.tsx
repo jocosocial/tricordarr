@@ -1,5 +1,4 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import {useQueryClient} from '@tanstack/react-query';
 import type {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
@@ -13,7 +12,6 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import type {DinnerTeam} from '#src/Enums/DinnerTeam';
 import {AppIcons} from '#src/Enums/Icons';
-import {ProfileModerationDataHelpers, UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserProfileMutation} from '#src/Queries/User/UserProfileMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -32,7 +30,6 @@ export const UserProfileEditScreen = (props: Props) => {
 
 const UserProfileEditScreenInner = ({route, navigation}: Props) => {
   const profileMutation = useUserProfileMutation();
-  const queryClient = useQueryClient();
   const {currentUserID} = useSession();
   const isSelf = route.params.user.header.userID === currentUserID;
   const initialValues: UserProfileFormValues = {
@@ -90,16 +87,7 @@ const UserProfileEditScreenInner = ({route, navigation}: Props) => {
       },
       {
         onSettled: () => helpers.setSubmitting(false),
-        onSuccess: async () => {
-          const keys = UserHeaderHelpers.getCacheKeys(route.params.user.header).concat(
-            ProfileModerationDataHelpers.getCacheKeys(route.params.user.header.userID),
-          );
-          const invalidations = keys.map(key => {
-            return queryClient.invalidateQueries({queryKey: key});
-          });
-          await Promise.all(invalidations);
-          navigation.goBack();
-        },
+        onSuccess: () => navigation.goBack(),
       },
     );
   };

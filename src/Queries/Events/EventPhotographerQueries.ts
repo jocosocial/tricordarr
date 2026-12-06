@@ -1,3 +1,4 @@
+import {EVENT_PHOTOGRAPHER_REPORT_ENDPOINT} from '#src/Queries/Events/EventCacheKeys';
 import {type TokenAuthPaginationQueryOptionsTypeV2, useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
 import {
   type ShutternautScheduleReportResponseData,
@@ -24,7 +25,7 @@ export const useEventPhotographerReportQuery = (
   options: TokenAuthPaginationQueryOptionsTypeV2<ShutternautScheduleReportResponseData> = {refetchOnMount: 'always'},
 ) => {
   return useTokenAuthPaginationQuery<ShutternautScheduleReportResponseData, EventPhotographerReportQueryParams>(
-    '/events/photographerreport',
+    EVENT_PHOTOGRAPHER_REPORT_ENDPOINT,
     {...options, schema: ShutternautScheduleReportResponseDataSchema},
     queryParams,
   );

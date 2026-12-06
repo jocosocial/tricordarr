@@ -3,7 +3,6 @@ import {Menu} from 'react-native-paper';
 
 import {getStateLoadingIcon} from '#src/Components/Icons/StateLoadingIcon';
 import {AppIcons} from '#src/Enums/Icons';
-import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useForumPostPinMutation} from '#src/Queries/Forum/ForumPostPinMutations';
 import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
 
@@ -16,23 +15,17 @@ interface ForumPostActionsPinItemProps {
 /** Moderator action to pin or unpin a post within its thread. */
 export const ForumPostActionsPinItem = (props: ForumPostActionsPinItemProps) => {
   const pinMutation = useForumPostPinMutation();
-  const {updatePostPin, invalidateForum} = useForumCacheReducer();
 
   const handleFavorite = () => {
     const newValue = !props.forumPost.isPinned;
-    // Optimistic: flip the cache immediately so the icon is already correct by the time the
-    // spinner clears, instead of waiting on a (possibly slow) network round trip to do it.
-    updatePostPin(props.forumPost.postID, props.forumData?.forumID, newValue);
+    // The mutation hook applies the optimistic update and rolls it back on error.
     pinMutation.mutate(
       {
-        postID: props.forumPost.postID.toString(),
+        postID: props.forumPost.postID,
+        forumID: props.forumData?.forumID,
         action: newValue ? 'pin' : 'unpin',
       },
       {
-        onError: () => {
-          updatePostPin(props.forumPost.postID, props.forumData?.forumID, !newValue);
-          void invalidateForum(props.forumData?.forumID);
-        },
         onSettled: () => {
           props.closeMenu();
         },

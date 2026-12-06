@@ -8,6 +8,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useSafePagination} from '#src/Hooks/List/useSafePagination';
+import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useBoardgamesQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -59,7 +60,15 @@ const BoardgameSearchScreenInner = () => {
     setSearchQuery(query);
   };
 
-  const items = searchQuery ? data?.pages.flatMap(p => p.gameArray) || [] : [];
+  const items = searchQuery
+    ? data
+      ? flattenPagesUnique(
+          data,
+          p => p.gameArray,
+          g => g.gameID,
+        )
+      : []
+    : [];
 
   const {safeHandleLoadNext, effectiveHasNextPage} = useSafePagination({
     searchQuery,

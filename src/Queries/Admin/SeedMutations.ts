@@ -1,7 +1,8 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {BoardgameDataHelpers, KaraokeSongDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {getBoardgameCacheKeys} from '#src/Queries/Boardgames/BoardgameCacheKeys';
+import {getKaraokeCacheKeys} from '#src/Queries/Karaoke/KaraokeCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 
 export const useReloadKaraokeMutation = () => {
@@ -13,8 +14,9 @@ export const useReloadKaraokeMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1). A reload replaces the whole table.
     onSuccess: () => {
-      KaraokeSongDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      getKaraokeCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -28,8 +30,9 @@ export const useReloadBoardgamesMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1). A reload replaces the whole table.
     onSuccess: () => {
-      BoardgameDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      getBoardgameCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };

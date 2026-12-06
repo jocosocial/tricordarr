@@ -129,8 +129,10 @@ LoggedInScreen
 
 ## Queries / Mutations
 
-- Invalidate via `getCacheKeys()`
-- NEVER hardcode query keys
+- Query keys are defined once per domain in `src/Queries/<Domain>/<Domain>CacheKeys.ts`; queries, mutations and
+  reducers import from it. Where invalidation is allowed, the key list is a function in that file
+  (`getQuartermasterCacheKeys`). `src/Helpers` holds no key lists
+- NEVER hardcode query keys: no endpoint string literal in a reducer, component or screen
 - Every query wrapper (`useTokenAuthQuery`, `useOpenQuery`, the pagination and public variants) takes a required
   `schema` (`FooSchema`, `z.array(FooSchema)`, `z.string()`). A typed `apiPost`/`apiGet`/`apiDelete` whose response
   the app reads passes `{schema}` in its config. A response that doesn't match throws `ResponseValidationError`
@@ -197,7 +199,14 @@ Use `createLogger` rather than `console.log`
   reaches the UI. Use the page helpers in `src/Libraries/CacheReduction.ts`; judge every cached
   query on its own `queryKey[1]` params before writing to it; treat a filter param like
   `?favorite=true` as defining membership, not just a field. See `docs/Cache and State.md`
-- Invalidation is an escape hatch for rollback and desync, never a success path
+- Pure rules (membership, position, counts) live in `src/Libraries/<Domain>/<Domain>CacheReduction.ts` with unit
+  tests in `__tests__/unit/`; the hook only finds queries and calls them
+- Cancel in-flight queries only through `cancelQueriesWithData` (never a bare `cancelQueries`). An insert or removal
+  in a paginated list adjusts `paginator.total` with `adjustPaginatorTotal`
+- The mutation hook (`onMutate` / `onSuccess` / `onError`) calls the reducer, not the component. Components call
+  `mutate()` and keep only their own concerns (close menu, navigate). Add what the reducer needs to the variables
+- Invalidation is an escape hatch for rollback and desync, never a success path. Allowed on a success path only
+  for the cases in `docs/Cache and State.md`, each with a comment naming which
 
 ## Components
 
@@ -215,7 +224,7 @@ Use `createLogger` rather than `console.log`
 - No TS `namespace`s (lint-enforced). `src/Enums` and `src/Structs` hold only types and enums, so they can be generated
   from Swiftarr
 - Helper logic for an enum or struct goes in `src/Helpers/{Enums,Structs}/<File>Helpers.ts`, mirroring the source file,
-  as one `<Name>Helpers` object per type: `FezTypeHelpers.isLFGType(x)`, `UserHeaderHelpers.getCacheKeys(h)`
+  as one `<Name>Helpers` object per type: `FezTypeHelpers.isLFGType(x)`
 - Helpers are plain functions, not hooks, because non-React code calls them. Use a `useX` hook (see Hooks) only for
   logic that needs React state
 

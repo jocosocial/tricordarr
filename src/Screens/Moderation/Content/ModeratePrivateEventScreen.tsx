@@ -18,7 +18,6 @@ import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/Moder
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
-import {PersonalEventModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import {alertRemovePrivateEventMember} from '#src/Libraries/Alerts/ModerationAlerts';
@@ -28,6 +27,7 @@ import {
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {getPrivateEventModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {usePrivateEventMemberRemoveMutation} from '#src/Queries/Moderation/ModerationMutations';
 import {usePrivateEventModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
@@ -41,7 +41,7 @@ const ModeratePrivateEventScreenInner = ({route}: Props) => {
   const {setSnackbarPayload} = useSnackbar();
   const {data, refetch, isLoading} = usePrivateEventModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(PersonalEventModerationDataHelpers.getCacheKeys(id));
+  const actions = useModerationContentActions(getPrivateEventModerationCacheKeys(id));
   const removeMutation = usePrivateEventMemberRemoveMutation();
   const getNavButtons = useModerationHeaderButtons({
     contentType: ShareContentType.privateEvent,
