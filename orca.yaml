@@ -4,6 +4,8 @@ scripts:
     # NPM pulls from its local cache with threads. ~7s vs ~27s on my MBP.
     npm ci
     npx pod-install
+  archive: |
+    "$ORCA_WORKTREE_PATH/scripts/stop-expo-servers.sh" "$ORCA_WORKTREE_PATH"
 
 worktree:
   sharedDirectories:
