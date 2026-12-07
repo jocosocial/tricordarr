@@ -84,7 +84,7 @@ export interface AccountNotifications {
 
 /**
  * The cards on the Today screen that the user can hide from the card itself or from Today Settings. Announcements
- * are dismissed one at a time (`dismissedAnnouncements`) and the app update card cannot be dismissed, so neither is here. The time zone
+ * and the app update card cannot be dismissed, so neither is here. The time zone
  * warning, the welcome card and the maintenance banner are not here: they are older settings that live where they
  * always have (see TodaySettingsScreen).
  */
@@ -101,8 +101,6 @@ export interface AccountToday {
   hidden: Partial<Record<TodayCardKey, boolean>>;
   /** Epoch milliseconds until which a card is hidden ("dismiss for today"). Past or missing means not snoozed. */
   snoozedUntil: Partial<Record<TodayCardKey, number>>;
-  /** IDs of announcements the user dismissed. Announcements expire on their own, so these can never be permanent. */
-  dismissedAnnouncements: number[];
 }
 
 /**
@@ -112,8 +110,6 @@ export interface AccountToday {
 export interface AccountTodayPatch {
   hidden?: Partial<Record<TodayCardKey, boolean>>;
   snoozedUntil?: Partial<Record<TodayCardKey, number | undefined>>;
-  /** Replaces the whole list. */
-  dismissedAnnouncements?: number[];
 }
 
 /**
@@ -278,7 +274,7 @@ export const applyAppConfigPatch = (config: AppConfig, patch: AppConfigPatch): A
 /**
  * The Today settings a new account starts from: every card shown. Fresh object each call.
  */
-export const defaultAccountToday = (): AccountToday => ({hidden: {}, snoozedUntil: {}, dismissedAnnouncements: []});
+export const defaultAccountToday = (): AccountToday => ({hidden: {}, snoozedUntil: {}});
 
 /**
  * Apply a patch to an account's Today settings without mutating either.
@@ -286,11 +282,11 @@ export const defaultAccountToday = (): AccountToday => ({hidden: {}, snoozedUnti
 export const applyAccountTodayPatch = (today: AccountToday, patch: AccountTodayPatch): AccountToday => ({
   hidden: {...today.hidden, ...patch.hidden},
   snoozedUntil: {...today.snoozedUntil, ...patch.snoozedUntil} as AccountToday['snoozedUntil'],
-  dismissedAnnouncements: patch.dismissedAnnouncements ?? today.dismissedAnnouncements,
 });
 
 /**
- * Fill in Today settings that a stored account lacks (an account saved before they existed).
+ * Fill in Today settings that a stored account lacks (an account saved before they existed). Only known fields are
+ * copied, so stale ones such as the removed `dismissedAnnouncements` are dropped.
  */
 export const reviveAccountToday = (raw?: Partial<AccountToday>): AccountToday =>
   applyAccountTodayPatch(defaultAccountToday(), raw ?? {});

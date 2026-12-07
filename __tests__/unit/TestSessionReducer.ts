@@ -422,7 +422,6 @@ describe('sessionReducer', () => {
     expect(state.accounts.find(a => a.accountID === 'a1')?.today).toEqual({
       hidden: {moderator: true},
       snoozedUntil: {dailyTheme: 99},
-      dismissedAnnouncements: [],
     });
     expect(state.accounts.find(a => a.accountID === 'a2')?.today).toEqual(defaultAccountToday());
     state = signIn(state, 'a1-again', 'u1', 's1b', 3);
