@@ -43,15 +43,11 @@ describe('Today card settings', () => {
     expect(original.snoozedUntil.dailyTheme).toBe(5000);
   });
 
-  it('replaces the dismissed announcement list and keeps it when other fields change', () => {
-    const dismissed = applyAccountTodayPatch(defaultAccountToday(), {dismissedAnnouncements: [3, 7]});
-    expect(applyAccountTodayPatch(dismissed, {hidden: {header: true}}).dismissedAnnouncements).toEqual([3, 7]);
-    expect(applyAccountTodayPatch(dismissed, {dismissedAnnouncements: [7]}).dismissedAnnouncements).toEqual([7]);
-  });
-
   it('revives an account saved before Today settings existed', () => {
     expect(reviveAccountToday(undefined)).toEqual(defaultAccountToday());
     expect(reviveAccountToday({hidden: {moderator: true}}).snoozedUntil).toEqual({});
-    expect(reviveAccountToday({hidden: {}, snoozedUntil: {}} as never).dismissedAnnouncements).toEqual([]);
+    expect(reviveAccountToday({hidden: {}, snoozedUntil: {}, dismissedAnnouncements: [3]} as never)).toEqual(
+      defaultAccountToday(),
+    );
   });
 });
