@@ -33,6 +33,14 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-dom"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Must match the exact `react` version (peer dependency), so it moves with React.
+      - dependency-name: "react-test-renderer"
+      # React Native pins its CLI major (0.88 expects 20.x).
+      - dependency-name: "@react-native-community/cli"
+        update-types: ["version-update:semver-major"]
+      # @babel/eslint-parser and babel-preset-expo peer on @babel/core ^7.
+      - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
       # Native modules that Expo SDK pins to an exact tested version
       # (`npx expo install --check` reports the expected one). Move them with
       # an SDK upgrade, not individually.
@@ -57,6 +65,12 @@ updates:
       day: "monday"
     cooldown:
       default-days: 7
+    ignore:
+      # json 3.x removed the `quirks_mode` keyword that activesupport 7.2 passes to
+      # JSON.generate, which breaks `pod install`. CI does not run pod install, so the
+      # PR looks green. Revisit when activesupport drops it.
+      - dependency-name: "json"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
