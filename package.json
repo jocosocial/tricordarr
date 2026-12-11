@@ -78,7 +78,7 @@
     "react-native-linear-gradient": "^2.8.3",
     "react-native-logs": "^5.5.0",
     "react-native-mime-types": "^2.5.0",
-    "react-native-pager-view": "9.0.7",
+    "react-native-pager-view": "10.0.3",
     "react-native-paper": "^5.15.5",
     "react-native-paper-dates": "^0.24.2",
     "react-native-permissions": "^5.7.0",
