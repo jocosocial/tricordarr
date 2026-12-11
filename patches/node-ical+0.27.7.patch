@@ -1,5 +1,5 @@
 diff --git a/node_modules/node-ical/ical.js b/node_modules/node-ical/ical.js
-index e5e34ee..dfb45df 100644
+index e5e34ee..29101a2 100644
 --- a/node_modules/node-ical/ical.js
 +++ b/node_modules/node-ical/ical.js
 @@ -1,6 +1,6 @@
@@ -10,6 +10,18 @@ index e5e34ee..dfb45df 100644
  import {RRuleTemporal} from 'rrule-temporal';
  import {toText as toTextFunction} from 'rrule-temporal/totext';
  import {getDateKey, localDate} from './lib/date-utils.js';
+@@ -184,9 +184,9 @@ const exdateParameter = createExdateParameterFactory({
+ const PARSE_BATCH_SIZE = 2000;
+ 
+ // A content line: name, optional ;parameters and the value after the first unquoted colon
+-const CONTENT_LINE = new RegExp(String.raw`^((?:\w|-)+)((?:;(?:\w|-)+=${PARAMETER_VALUE})*):(.*)$`, 'v');
++const CONTENT_LINE = new RegExp(String.raw`^((?:\w|-)+)((?:;(?:\w|-)+=${PARAMETER_VALUE})*):(.*)$`, 'u');
+ // One ;name=value parameter of a matched content line
+-const PARAMETER = new RegExp(String.raw`;((?:\w|-)+=${PARAMETER_VALUE})`, 'gv');
++const PARAMETER = new RegExp(String.raw`;((?:\w|-)+=${PARAMETER_VALUE})`, 'gu');
+ 
+ /**
+  * Yield the lines of an iCalendar string one at a time, so parsing does not hold an array
 @@ -249,7 +249,7 @@ function * unfoldLines(lines) {
  }
  
@@ -42,7 +54,7 @@ index e82d4ca..eeb5ea8 100644
    const searchDurationMs = hasNominalDuration ? baseDurationMs + ONE_DAY_MS : baseDurationMs;
    const {searchFrom, searchTo} = adjustSearchRange(from, to, isFullDay, expandOngoing, searchDurationMs);
 diff --git a/node_modules/node-ical/lib/ical-parser-utils.js b/node_modules/node-ical/lib/ical-parser-utils.js
-index 46f2967..896cb83 100644
+index 46f2967..8aa89c7 100644
 --- a/node_modules/node-ical/lib/ical-parser-utils.js
 +++ b/node_modules/node-ical/lib/ical-parser-utils.js
 @@ -4,10 +4,10 @@ import {mergeUidComponent} from './uid-revision-merge.js';
@@ -133,6 +145,15 @@ index 46f2967..896cb83 100644
  }
  
  function buildRruleStringForTemporal(rule, startDate, tzUtil) {
+@@ -504,7 +504,7 @@ function buildRruleCompatWrapper(entry, rruleOnly, {
+ 
+ // The property name and parameters at the start of a content line, up to the colon before the
+ // value, matched like the content-line parser does so a colon inside quotes does not end it
+-const CONTENT_LINE_PREFIX = new RegExp(String.raw`^(?:\w|-)+(?:;(?:\w|-)+=${PARAMETER_VALUE})*:`, 'v');
++const CONTENT_LINE_PREFIX = new RegExp(String.raw`^(?:\w|-)+(?:;(?:\w|-)+=${PARAMETER_VALUE})*:`, 'u');
+ 
+ /**
+  * Remove stray text glued in front of a rule part, like a repeated "RRULE:" or an "X-FOO:".
 @@ -574,7 +574,7 @@ function createTemporalRule(entry, rule, dependencies) {
      throw new Error('No toISOString function in entry.start ' + entry.start);
    }
