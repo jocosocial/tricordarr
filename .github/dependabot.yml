@@ -1,0 +1,55 @@
+version: 2
+# Dependabot auto-update config.
+#
+# Version updates wait 7 days after a release before a PR opens, so a
+# compromised package version is likely yanked before it reaches our lockfile.
+# Security updates bypass the cooldown. Auto-merge is deliberately NOT enabled:
+# every Dependabot PR gets human review.
+
+updates:
+  # JS dependencies. React Native, Expo, and React must move together with the
+  # native projects, so those bumps are left to manual upgrades.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      production:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
+      development:
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "react-native"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "expo"
+        update-types: ["version-update:semver-major"]
+
+  # Ruby tooling (CocoaPods, Fastlane) from the Gemfile.
+  - package-ecosystem: "bundler"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

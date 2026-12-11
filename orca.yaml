@@ -1,5 +1,7 @@
 scripts:
   setup: |
+    # Local-only Claude instructions. sharedDirectories only links directories, so copy the file from the primary.
+    [ -f "$ORCA_ROOT_PATH/CLAUDE.local.md" ] && ln -s "$ORCA_ROOT_PATH/CLAUDE.local.md" "$ORCA_WORKTREE_PATH/CLAUDE.local.md"
     # Copying node_modules took far longer since thats a single-threaded operation.
     # NPM pulls from its local cache with threads. ~7s vs ~27s on my MBP.
     npm ci

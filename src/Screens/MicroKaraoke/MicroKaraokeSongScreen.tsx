@@ -1,9 +1,9 @@
 import type {StackScreenProps} from '@react-navigation/stack';
+import {useEventListener} from 'expo';
 import {File, Paths} from 'expo-file-system';
+import {useVideoPlayer, VideoView} from 'expo-video';
 import React, {useState} from 'react';
 // import {RefreshControl} from 'react-native';
-import Video from 'react-native-video';
-// import VideoPlayer from 'react-native-video-controls';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppView} from '#src/Components/Views/AppView';
@@ -32,11 +32,29 @@ export const MicroKaraokeSongScreen = (props: Props) => {
   );
 };
 
+interface SnippetPlayerProps {
+  uri: string;
+  onEnd: () => void;
+}
+
+/**
+ * Plays one Micro Karaoke snippet with native controls and reports when it finishes.
+ * A new `uri` loads and starts the next snippet.
+ */
+const SnippetPlayer = ({uri, onEnd}: SnippetPlayerProps) => {
+  const {commonStyles} = useStyles();
+  const player = useVideoPlayer({uri}, p => {
+    p.play();
+  });
+  useEventListener(player, 'playToEnd', onEnd);
+
+  return <VideoView player={player} style={commonStyles.flex} nativeControls={true} contentFit={'cover'} />;
+};
+
 const MicroKaraokeSongScreenInner = ({route}: Props) => {
   logger.debug('songID', route.params.songID);
   const {data} = useMicroKaraokeSongQuery(route.params.songID);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const {commonStyles} = useStyles();
 
   if (!data) {
     return (
@@ -77,13 +95,7 @@ const MicroKaraokeSongScreenInner = ({route}: Props) => {
       {/*<ScrollingContentView*/}
       {/*  isStack={true}*/}
       {/*  refreshControl={<RefreshControl refreshing={isFetching} onRefresh={refetch} />}>*/}
-      <Video
-        style={commonStyles.flex}
-        source={{uri: filePaths[currentIndex]}}
-        onEnd={handleEnd}
-        controls={true}
-        resizeMode={'cover'}
-      />
+      <SnippetPlayer uri={filePaths[currentIndex]} onEnd={handleEnd} />
       {/*{data.snippetVideoURLs.map((url, i) => (*/}
       {/*  <SnippetListItem key={i} url={url} />*/}
       {/*))}*/}
