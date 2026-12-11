@@ -96,7 +96,7 @@
     "react-time-ago": "^7.4.4",
     "reconnecting-websocket": "^4.4.0",
     "superjson": "^2.2.7",
-    "url-join": "^5.0.0",
+    "url-join": "^6.0.0",
     "url-parse": "^1.5.10",
     "uuid": "^14.0.3",
     "yup": "^1.7.1",
