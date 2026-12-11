@@ -9,7 +9,7 @@ gem 'activesupport', '>= 6.1.7.5', '!= 7.1.0'
 gem 'xcodeproj', '< 2.0'
 gem 'concurrent-ruby', '< 1.3.9'
 # json 3.x removed the `quirks_mode` keyword that activesupport 7.2 passes to JSON.generate, which breaks `pod install`.
-gem 'json', '< 3'
+gem 'json', '< 4'
 
 # Ruby 3.4.0 has removed some libraries from the standard library.
 gem 'bigdecimal'
