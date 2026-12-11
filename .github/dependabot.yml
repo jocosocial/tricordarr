@@ -31,6 +31,19 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "expo"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Native modules that Expo SDK pins to an exact tested version
+      # (`npx expo install --check` reports the expected one). Move them with
+      # an SDK upgrade, not individually.
+      - dependency-name: "react-native-pager-view"
+      - dependency-name: "react-native-keyboard-controller"
+      - dependency-name: "react-native-reanimated"
+      - dependency-name: "react-native-worklets"
+      - dependency-name: "react-native-view-shot"
+      - dependency-name: "react-native-screens"
+      - dependency-name: "react-native-svg"
+      - dependency-name: "@react-native-community/slider"
       # babel-preset-expo declares an optional peer of @babel/runtime ^7.20.0,
       # so 8.x fails npm resolution. Revisit when Expo widens that range.
       - dependency-name: "@babel/runtime"
