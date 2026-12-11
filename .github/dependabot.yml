@@ -27,12 +27,13 @@ updates:
     ignore:
       - dependency-name: "react-native"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Expo SDK pins an exact react version (`npx expo install --check`), and
+      # react-dom / react-test-renderer must match it, so patch bumps are ignored too.
       - dependency-name: "react"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@react-native/*"
       - dependency-name: "expo"
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-dom"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       # Must match the exact `react` version (peer dependency), so it moves with React.
       - dependency-name: "react-test-renderer"
       # React Native pins its CLI major (0.88 expects 20.x).
