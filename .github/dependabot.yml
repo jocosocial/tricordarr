@@ -45,6 +45,9 @@ updates:
       # Native modules that Expo SDK pins to an exact tested version
       # (`npx expo install --check` reports the expected one). Move them with
       # an SDK upgrade, not individually.
+      # babel-jest must stay on the same major as jest (excluded from Expo's pins, kept at 29).
+      - dependency-name: "babel-jest"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "react-native-pager-view"
       - dependency-name: "react-native-keyboard-controller"
       - dependency-name: "react-native-reanimated"
