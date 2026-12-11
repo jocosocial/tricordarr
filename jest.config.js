@@ -2,6 +2,9 @@ module.exports = {
   preset: '@react-native/jest-preset',
   // Pin TZ=UTC; see jest.global-setup.js.
   globalSetup: '<rootDir>/jest.global-setup.js',
+  // Orca worktrees under .worktrees/ are full checkouts with their own node_modules; never run their tests here.
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/.worktrees/'],
+  modulePathIgnorePatterns: ['<rootDir>/.worktrees/'],
   transformIgnorePatterns: [
     'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|nanoid|url-join)/)',
   ],

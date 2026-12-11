@@ -1,5 +1,5 @@
 diff --git a/node_modules/node-ical/ical.js b/node_modules/node-ical/ical.js
-index d0c4669..e619dd1 100644
+index e5e34ee..dfb45df 100644
 --- a/node_modules/node-ical/ical.js
 +++ b/node_modules/node-ical/ical.js
 @@ -1,6 +1,6 @@
@@ -9,17 +9,17 @@ index d0c4669..e619dd1 100644
 +import {v4 as randomUUID} from 'uuid';
  import {RRuleTemporal} from 'rrule-temporal';
  import {toText as toTextFunction} from 'rrule-temporal/totext';
- import {getDateKey} from './lib/date-utils.js';
-@@ -246,7 +246,7 @@ const ical = {
-         let rule = curr.rrule.replace('RRULE:', '');
-         // Make sure the rrule starts with FREQ=
-         rule = rule.slice(rule.lastIndexOf('FREQ='));
--        rule = ensureRruleHasDtstart(rule, curr, tzUtil).replace(/\.\d{3}/v, '');
-+        rule = ensureRruleHasDtstart(rule, curr, tzUtil).replace(/\.\d{3}/, '');
+ import {getDateKey, localDate} from './lib/date-utils.js';
+@@ -249,7 +249,7 @@ function * unfoldLines(lines) {
+ }
  
-         // Create RRuleTemporal with separate DTSTART and RRULE parameters
-         if (curr.start) {
-@@ -324,7 +324,7 @@ const ical = {
+ // A TZID parameter with a quoted value
+-const QUOTED_TZID = /^TZID="[^"]*"$/v;
++const QUOTED_TZID = /^TZID="[^"]*"$/;
+ 
+ /**
+  * Parse one unfolded content line into the current component.
+@@ -461,7 +461,7 @@ const ical = {
      }
  
      // Handling custom properties
@@ -28,69 +28,68 @@ index d0c4669..e619dd1 100644
        // Trimming the leading and perform storeParam
        name = name.slice(2);
        return storeParameter(name)(value, parameters, ctx, stack, line);
-@@ -367,7 +367,7 @@ const ical = {
-         let l = lines[i];
-         // Unfold : RFC#3.1
-         let nextLine = lines[i + 1];
--        while (typeof nextLine === 'string' && /[\t ]/v.test(nextLine[0])) {
-+        while (typeof nextLine === 'string' && /[\t ]/.test(nextLine[0])) {
-           l += nextLine.slice(1);
-           i++;
-           nextLine = lines[i + 1];
-@@ -378,7 +378,7 @@ const ical = {
-           l = l.replaceAll('"', '');
-         }
- 
--        const exp = /^((?:\w|-)+)((?:;(?:\w|-)+=(?:"[^"]*"|[^":;]+))*):(.*)$/v;
-+        const exp = /^((?:\w|-)+)((?:;(?:\w|-)+=(?:"[^"]*"|[^":;]+))*):(.*)$/;
-         let kv = l.match(exp);
- 
-         if (kv === null) {
-@@ -449,7 +449,7 @@ const ical = {
-    * makes the function behavior unpredictable and harder to type correctly in TypeScript.
-    */
-   parseICS(string, cb) {
--    const lines = string.split(/\r?\n/v);
-+    const lines = string.split(/\r?\n/);
- 
-     if (cb) {
-       // Async mode: use batching to prevent event loop blocking
+diff --git a/node_modules/node-ical/lib/expand-recurring-event.js b/node_modules/node-ical/lib/expand-recurring-event.js
+index e82d4ca..eeb5ea8 100644
+--- a/node_modules/node-ical/lib/expand-recurring-event.js
++++ b/node_modules/node-ical/lib/expand-recurring-event.js
+@@ -499,7 +499,7 @@ export default function expandRecurringEvent(event, options) {
+   // Days and weeks in a DURATION are nominal, so a later instance can be longer than the first
+   // one across a DST change. Exact units (hours, minutes, seconds) never change length.
+   const hasNominalDuration = !isFullDay
+-    && /\d[dw]/iv.test(getDurationString(event.duration))
++    && /\d[dw]/i.test(getDurationString(event.duration))
+     && getDurationEndTime(event.start, event) !== undefined;
+   const searchDurationMs = hasNominalDuration ? baseDurationMs + ONE_DAY_MS : baseDurationMs;
+   const {searchFrom, searchTo} = adjustSearchRange(from, to, isFullDay, expandOngoing, searchDurationMs);
 diff --git a/node_modules/node-ical/lib/ical-parser-utils.js b/node_modules/node-ical/lib/ical-parser-utils.js
-index 1bdc3c2..8da33bd 100644
+index 46f2967..896cb83 100644
 --- a/node_modules/node-ical/lib/ical-parser-utils.js
 +++ b/node_modules/node-ical/lib/ical-parser-utils.js
-@@ -3,9 +3,9 @@ function text(t = '') {
+@@ -4,10 +4,10 @@ import {mergeUidComponent} from './uid-revision-merge.js';
+ // Decode each TEXT escape once so escaped backslashes cannot become newlines.
+ function text(t = '') {
    return t
-     .replaceAll(String.raw`\,`, ',') // Unescape escaped commas
-     .replaceAll(String.raw`\;`, ';') // Unescape escaped semicolons
--    .replaceAll(/\\n/giv, '\n') // Replace escaped newlines with actual newlines
-+    .replaceAll(/\\n/gi, '\n') // Replace escaped newlines with actual newlines
-     .replaceAll('\\\\', '\\') // Unescape backslashes
--    .replace(/^"(.*)"$/v, '$1'); // Remove surrounding double quotes, if present
-+    .replace(/^"(.*)"$/, '$1'); // Remove surrounding double quotes, if present
+-    .replaceAll(/\\[,;n\\]/giv, match => (match[1].toLowerCase() === 'n' ? '\n' : match[1]))
++    .replaceAll(/\\[,;n\\]/gi, match => (match[1].toLowerCase() === 'n' ? '\n' : match[1]))
+     // Remove one pair of double quotes around the whole value, like "mailto:a@b.c". A value
+     // like "a" or "b" only starts and ends with a quote, so it is kept as written.
+-    .replace(/^"([^\n"]*)"$/v, '$1');
++    .replace(/^"([^\n"]*)"$/, '$1');
  }
  
- function parseValue(value) {
-@@ -26,7 +26,7 @@ function parseValue(value) {
+ // A parameter value: quoted strings and other characters except ";" and ":", so that a
+@@ -15,9 +15,9 @@ function text(t = '') {
+ const PARAMETER_VALUE = '(?:"[^"]*"|[^":;])*';
+ 
+ // A list of parameter values with at least one quoted value, like "mailto:a","mailto:b"
+-const QUOTED_VALUE_LIST = /^(?:"[^"]*"|[^",]*)(?:,(?:"[^"]*"|[^",]*))+$/v;
++const QUOTED_VALUE_LIST = /^(?:"[^"]*"|[^",]*)(?:,(?:"[^"]*"|[^",]*))+$/;
+ // One value of such a list, also an empty one, starting at the beginning or after a comma
+-const LIST_VALUE = /(?<=^|,)(?:"([^"]*)"|([^",]*))/gv;
++const LIST_VALUE = /(?<=^|,)(?:"([^"]*)"|([^",]*))/g;
+ 
+ /**
+  * Convert common iCalendar parameter values to booleans or numbers.
+@@ -49,7 +49,7 @@ function parseValue(value) {
    }
  
    // Remove quotes if found
--  return value.replace(/^"(.*)"$/v, '$1');
-+  return value.replace(/^"(.*)"$/, '$1');
+-  return typeof value === 'string' ? value.replace(/^"(.*)"$/v, '$1') : value;
++  return typeof value === 'string' ? value.replace(/^"(.*)"$/, '$1') : value;
  }
  
- function parseParameters(parameters) {
-@@ -292,7 +292,7 @@ const DURATION_UNITS = {
- const TIME_ONLY_UNITS = new Set(['H', 'M', 'S']);
+ /**
+@@ -205,7 +205,7 @@ const TIME_ONLY_UNITS = new Set(['H', 'M', 'S']);
+ const NOMINAL_UNITS = new Set(['W', 'D']);
  
  // A single "<digits><unit>" token, e.g. "1D" or "30M".
 -const DURATION_TOKEN_PATTERN = /^(\d{1,10})([dhmsw])/iv;
 +const DURATION_TOKEN_PATTERN = /^(\d{1,10})([dhmsw])/i;
  
- // Validates and parses an RFC 5545 §3.3.6 DURATION value token by token,
- // consuming the optional sign and leading "P" and then walking the rest of
-@@ -306,7 +306,7 @@ const DURATION_TOKEN_PATTERN = /^(\d{1,10})([dhmsw])/iv;
- // ("-PT1W1D2H3M4S"), since those are unambiguous even though non-standard.
+ /**
+  * Apply an RFC 5545 duration to a date, including tolerated vendor formats.
+@@ -222,7 +222,7 @@ const DURATION_TOKEN_PATTERN = /^(\d{1,10})([dhmsw])/iv;
+  */
  function applyDurationToDate(start, durationString, utcAdd) {
    const trimmed = durationString.trim();
 -  const prefixMatch = /^([+\-]?)p/iv.exec(trimmed);
@@ -98,52 +97,61 @@ index 1bdc3c2..8da33bd 100644
    if (!prefixMatch) {
      return undefined;
    }
-@@ -318,7 +318,7 @@ function applyDurationToDate(start, durationString, utcAdd) {
+@@ -234,7 +234,7 @@ function applyDurationToDate(start, durationString, utcAdd) {
    let endTime = start;
  
    while (rest.length > 0) {
 -    if (/^t/iv.test(rest)) {
 +    if (/^t/i.test(rest)) {
-       seenTimeDesignator = true;
+       isSeenTimeDesignator = true;
        rest = rest.slice(1);
        continue;
-@@ -468,7 +468,7 @@ function normalizeRruleUntil(rruleOnly, startDate, tzUtil) {
+@@ -383,7 +383,7 @@ function normalizeRruleUntil(rruleOnly, startDate, tzUtil) {
      return rruleOnly;
    }
  
--  const untilMatch = rruleOnly.match(/UNTIL=(\d{8})(T\d{6})?(Z)?/v);
-+  const untilMatch = rruleOnly.match(/UNTIL=(\d{8})(T\d{6})?(Z)?/);
+-  const untilMatch = /UNTIL=(\d{8})(T\d{6})?(Z)?/v.exec(rruleOnly);
++  const untilMatch = /UNTIL=(\d{8})(T\d{6})?(Z)?/.exec(rruleOnly);
    if (!untilMatch) {
      return rruleOnly;
    }
-@@ -503,7 +503,7 @@ function normalizeRruleUntil(rruleOnly, startDate, tzUtil) {
+@@ -433,7 +433,7 @@ function normalizeRruleUntil(rruleOnly, startDate, tzUtil) {
        }
  
        if (untilDateObject) {
--        const untilUtc = untilDateObject.toISOString().replaceAll('-', '').replaceAll(':', '').replace(/\.\d{3}/v, '');
-+        const untilUtc = untilDateObject.toISOString().replaceAll('-', '').replaceAll(':', '').replace(/\.\d{3}/, '');
+-        const untilUtc = untilDateObject.toISOString().replaceAll(/[\-:]/gv, '').replaceAll(/\.\d{3}/gv, '');
++        const untilUtc = untilDateObject.toISOString().replaceAll(/[\-:]/g, '').replaceAll(/\.\d{3}/g, '');
          rruleOnly = rruleOnly.slice(0, untilStart) + `UNTIL=${untilUtc}` + rruleOnly.slice(untilEnd);
-         converted = true;
+         isConverted = true;
        }
-@@ -512,7 +512,7 @@ function normalizeRruleUntil(rruleOnly, startDate, tzUtil) {
+@@ -442,7 +442,7 @@ function normalizeRruleUntil(rruleOnly, startDate, tzUtil) {
      }
    }
  
--  return converted ? rruleOnly : rruleOnly.replace(/UNTIL=(\d{8}T\d{6})(?!Z)/v, 'UNTIL=$1Z');
-+  return converted ? rruleOnly : rruleOnly.replace(/UNTIL=(\d{8}T\d{6})(?!Z)/, 'UNTIL=$1Z');
+-  return isConverted ? rruleOnly : rruleOnly.replace(/UNTIL=(\d{8}T\d{6})(?!Z)/v, 'UNTIL=$1Z');
++  return isConverted ? rruleOnly : rruleOnly.replace(/UNTIL=(\d{8}T\d{6})(?!Z)/, 'UNTIL=$1Z');
  }
  
  function buildRruleStringForTemporal(rule, startDate, tzUtil) {
-@@ -612,7 +612,7 @@ function isDateOnly(value, parameters) {
+@@ -574,7 +574,7 @@ function createTemporalRule(entry, rule, dependencies) {
+     throw new Error('No toISOString function in entry.start ' + entry.start);
+   }
+ 
+-  const rruleOnly = buildRruleStringForTemporal(rule.replaceAll(/\.\d{3}/gv, ''), entry.start, tzUtil);
++  const rruleOnly = buildRruleStringForTemporal(rule.replaceAll(/\.\d{3}/g, ''), entry.start, tzUtil);
+ 
+   try {
+     return buildRruleCompatWrapper(entry, rruleOnly, dependencies);
+@@ -624,7 +624,7 @@ function isDateOnly(value, parameters) {
      }
    }
  
--  return /^\d{8}$/v.test(value) === true;
-+  return /^\d{8}$/.test(value) === true;
+-  return /^\d{8}$/v.test(value);
++  return /^\d{8}$/.test(value);
  }
  
  function typeParameter(name) {
-@@ -633,7 +633,7 @@ function addTZFactory(attachTz) {
+@@ -645,7 +645,7 @@ function addTZFactory(attachTz) {
        let tzid = p.TZID.toString();
        // Remove surrounding quotes if found at the beginning and at the end of the string
        // (Occurs when parsing Microsoft Exchange events containing TZID with Windows standard format instead IANA)
@@ -152,16 +160,16 @@ index 1bdc3c2..8da33bd 100644
        return attachTz(dt, tzid);
      }
  
-@@ -657,7 +657,7 @@ function findVtimezoneInStack(stack, tzid) {
-         }
+@@ -663,7 +663,7 @@ function findVtimezoneInItem(item, tzid) {
+     }
  
-         const ids = Array.isArray(v.tzid) ? v.tzid : [v.tzid];
--        if (ids.some(id => String(id).replace(/^"(.*)"$/v, '$1') === tzid)) {
-+        if (ids.some(id => String(id).replace(/^"(.*)"$/, '$1') === tzid)) {
-           return v;
-         }
-       }
-@@ -710,7 +710,7 @@ function createDateParameterFactory({addTZ, tzUtil}) {
+     const ids = Array.isArray(value.tzid) ? value.tzid : [value.tzid];
+-    if (ids.some(id => String(id).replace(/^"(.*)"$/v, '$1') === tzid)) {
++    if (ids.some(id => String(id).replace(/^"(.*)"$/, '$1') === tzid)) {
+       return value;
+     }
+   }
+@@ -738,7 +738,7 @@ function createDateParameterFactory({addTZ, tzUtil}) {
        if (isDateOnly(value, parameters)) {
          // Just Date
  
@@ -169,8 +177,8 @@ index 1bdc3c2..8da33bd 100644
 +        const comps = /^(\d{4})(\d{2})(\d{2}).*$/.exec(value);
          if (comps !== null) {
            // No TZ info - assume same timezone as this computer
-           newDate = new Date(comps[1], Number(comps[2]) - 1, comps[3]);
-@@ -723,7 +723,7 @@ function createDateParameterFactory({addTZ, tzUtil}) {
+           // Set all calendar fields together: the Date constructor maps
+@@ -753,7 +753,7 @@ function createDateParameterFactory({addTZ, tzUtil}) {
        }
  
        // Typical RFC date-time format
@@ -179,8 +187,8 @@ index 1bdc3c2..8da33bd 100644
        if (comps !== null) {
          const year = Number(comps[1]);
          const monthIndex = Number(comps[2]) - 1;
-@@ -763,7 +763,7 @@ function createDateParameterFactory({addTZ, tzUtil}) {
-               return new Date(year, monthIndex, day, hour, minute, second);
+@@ -793,7 +793,7 @@ function createDateParameterFactory({addTZ, tzUtil}) {
+               return localDate(year, monthIndex, day, hour, minute, second);
              }
  
 -            let resolvedTzId = String(normalizedTzId).replace(/^"(.*)"$/v, '$1');
@@ -188,7 +196,7 @@ index 1bdc3c2..8da33bd 100644
  
              // When a VTIMEZONE block is present, prefer its STANDARD/DAYLIGHT offset data over
              // a pure string-based TZID lookup. This handles both well-known IANA names (where
-@@ -821,7 +821,7 @@ function createDateParameterFactory({addTZ, tzUtil}) {
+@@ -841,7 +841,7 @@ function createDateParameterFactory({addTZ, tzUtil}) {
              };
  
              if (tz) {
@@ -197,7 +205,7 @@ index 1bdc3c2..8da33bd 100644
  
                if (tz === 'tzone://Microsoft/Custom' || tz === '(no TZ description)' || tz.startsWith('Customized Time Zone') || tz.startsWith('tzone://Microsoft/')) {
                  // Outlook and Exchange often emit custom TZID values (e.g. "Customized Time Zone")
-@@ -918,7 +918,7 @@ function createComponentParameterHandlers({dateParameter, utcAdd}) {
+@@ -945,7 +945,7 @@ function createComponentParameterHandlers({dateParameter, utcAdd}) {
  
    const freebusyParameter = function (name) {
      const storeFreebusyValue = storeParameter(name);
@@ -207,10 +215,10 @@ index 1bdc3c2..8da33bd 100644
      return function (value, parameters, curr) {
        curr[name] ||= [];
 diff --git a/node_modules/node-ical/lib/tz-utils.js b/node_modules/node-ical/lib/tz-utils.js
-index f9c603f..f514c31 100644
+index 01298a1..7734447 100644
 --- a/node_modules/node-ical/lib/tz-utils.js
 +++ b/node_modules/node-ical/lib/tz-utils.js
-@@ -16,7 +16,7 @@ const aliasMap = new Map();
+@@ -17,7 +17,7 @@ const aliasMap = new Map();
   */
  function normalizeWindowsLabel(label) {
    return String(label)
@@ -219,16 +227,16 @@ index f9c603f..f514c31 100644
      .trim()
      .toLowerCase();
  }
-@@ -43,7 +43,7 @@ function buildWindowsLabelIndex(source) {
+@@ -44,7 +44,7 @@ function buildWindowsLabelIndex(source) {
    for (const [label, data] of Object.entries(source)) {
      addVariant(label, data);
  
 -    const withoutOffset = label.replace(/^\(utc[^\)]*\)\s*/iv, '').replace(/^\(gmt[^\)]*\)\s*/iv, '');
 +    const withoutOffset = label.replace(/^\(utc[^\)]*\)\s*/i, '').replace(/^\(gmt[^\)]*\)\s*/i, '');
-     if (withoutOffset !== label) {
-       addVariant(withoutOffset, data);
- 
-@@ -111,10 +111,10 @@ function offsetLabelToMinutes(offset) {
+     if (withoutOffset === label) {
+       continue;
+     }
+@@ -114,10 +114,10 @@ function offsetLabelToMinutes(offset) {
  
    const trimmed = String(offset)
      .trim()
@@ -242,7 +250,7 @@ index f9c603f..f514c31 100644
    if (!match) {
      return undefined;
    }
-@@ -191,7 +191,7 @@ function resolveTZID(value) {
+@@ -186,7 +186,7 @@ function resolveTZID(value) {
      tz = guessLocalZone();
    }
  
@@ -251,7 +259,7 @@ index f9c603f..f514c31 100644
    const original = tz;
  
    if (tz && (tz.includes(' ') || tz.includes(','))) {
-@@ -203,7 +203,7 @@ function resolveTZID(value) {
+@@ -198,7 +198,7 @@ function resolveTZID(value) {
  
    let offsetMinutes;
    if (tz && tz.startsWith('(')) {
@@ -260,7 +268,7 @@ index f9c603f..f514c31 100644
      if (offsetMatch) {
        offsetMinutes = offsetLabelToMinutes(offsetMatch[1]);
      }
-@@ -360,7 +360,7 @@ function parseDateTimeInZone(yyyymmddThhmmss, zone) {
+@@ -351,7 +351,7 @@ function parseDateTimeInZone(yyyymmddThhmmss, zone) {
    const s = String(yyyymmddThhmmss);
    // Support basic and extended forms
    // Try extended first: YYYY-MM-DDTHH:mm:ss
@@ -269,7 +277,7 @@ index f9c603f..f514c31 100644
    let fields;
    if (m) {
      fields = {
-@@ -373,7 +373,7 @@ function parseDateTimeInZone(yyyymmddThhmmss, zone) {
+@@ -364,7 +364,7 @@ function parseDateTimeInZone(yyyymmddThhmmss, zone) {
      };
    } else {
      // Basic form: YYYYMMDDTHHmmss or YYYYMMDDTHHmm
@@ -278,7 +286,7 @@ index f9c603f..f514c31 100644
      if (m) {
        fields = {
          year: Number(m[1]),
-@@ -411,10 +411,10 @@ function parseDateTimeInZone(yyyymmddThhmmss, zone) {
+@@ -438,10 +438,10 @@ function findLaterOccurrence(date) {
  function parseWithOffset(yyyymmddThhmmss, offset) {
    // Offset like +hh:mm, -hh:mm, +hhmm, -hhmm, optionally prefixed by UTC/GMT
    const s = String(yyyymmddThhmmss);
@@ -292,7 +300,7 @@ index f9c603f..f514c31 100644
    if (!m) {
      return undefined;
 diff --git a/node_modules/node-ical/node-ical.cjs b/node_modules/node-ical/node-ical.cjs
-index 25efc90..b6c7dd1 100644
+index 97f90ef..857893b 100644
 --- a/node_modules/node-ical/node-ical.cjs
 +++ b/node_modules/node-ical/node-ical.cjs
 @@ -42,10 +42,21 @@ __export(node_ical_exports, {
@@ -319,15 +327,15 @@ index 25efc90..b6c7dd1 100644
  var import_rrule_temporal = require("rrule-temporal");
  var import_totext = require("rrule-temporal/totext");
  
-@@ -1570,7 +1581,7 @@ var ical = {
+@@ -5468,7 +5479,7 @@ var ical = {
        }
        return finalizeEndedComponent(value, curr, stack, {
          storeRecurrenceOverride,
 -        randomIdFactory: import_node_crypto.randomUUID,
 +        randomIdFactory: import_uuid.v4,
-         utcAdd: tz_utils_default.utcAdd
+         utcAdd: tz_utils_default.utcAdd,
+         findLaterOccurrence: tz_utils_default.findLaterOccurrence
        });
-     },
 diff --git a/node_modules/node-ical/node-ical.js b/node_modules/node-ical/node-ical.js
 index 7d7fe61..e6721dc 100644
 --- a/node_modules/node-ical/node-ical.js
