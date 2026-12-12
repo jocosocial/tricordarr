@@ -1,15 +1,18 @@
 import {getPrivilegedBadgeCounts, shouldShowRailAlertDot} from '#src/Libraries/Drawer/DrawerBadges';
 import {
   clampRailDragWidth,
+  getRailSnapDuration,
   getRailSnapExpanded,
   getRailTapAction,
   getRailWidth,
   isStackAtRoot,
+  RAIL_ANIMATION_MS,
   RAIL_COLLAPSED_WIDTH,
   RAIL_EXPANDED_ROW_WIDTH,
   RAIL_EXPANDED_WIDTH,
   RAIL_FLING_VELOCITY,
   RAIL_ICON_SLOT_WIDTH,
+  RAIL_SNAP_MIN_MS,
   TABLET_DRAWER_WIDTH,
   withAlpha,
 } from '#src/Libraries/Layout/NavRail';
@@ -173,5 +176,29 @@ describe('getRailSnapExpanded', () => {
   it('does not treat a slow drag as a fling', () => {
     expect(getRailSnapExpanded({width: 70, velocityX: RAIL_FLING_VELOCITY, leftInset: 0})).toBe(false);
     expect(getRailSnapExpanded({width: 240, velocityX: -RAIL_FLING_VELOCITY, leftInset: 0})).toBe(true);
+  });
+});
+
+describe('getRailSnapDuration', () => {
+  it('takes the full duration for a full open from rest', () => {
+    expect(getRailSnapDuration({fromWidth: 56, toWidth: 256, velocityX: 0})).toBe(RAIL_ANIMATION_MS);
+  });
+
+  it('scales with the distance left to travel', () => {
+    expect(getRailSnapDuration({fromWidth: 156, toWidth: 256, velocityX: 0})).toBe(RAIL_ANIMATION_MS / 2);
+  });
+
+  it('finishes at least as fast as a flick towards the target', () => {
+    expect(getRailSnapDuration({fromWidth: 156, toWidth: 256, velocityX: 4000})).toBe(RAIL_SNAP_MIN_MS);
+    expect(getRailSnapDuration({fromWidth: 56, toWidth: 256, velocityX: 2000})).toBe(100);
+  });
+
+  it('ignores velocity away from the target', () => {
+    expect(getRailSnapDuration({fromWidth: 156, toWidth: 256, velocityX: -1000})).toBe(RAIL_ANIMATION_MS / 2);
+  });
+
+  it('never goes below the minimum, and is 0 with nothing to travel', () => {
+    expect(getRailSnapDuration({fromWidth: 250, toWidth: 256, velocityX: 0})).toBe(RAIL_SNAP_MIN_MS);
+    expect(getRailSnapDuration({fromWidth: 256, toWidth: 256, velocityX: 0})).toBe(0);
   });
 });

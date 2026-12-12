@@ -28,6 +28,7 @@ import type {DrawerItem} from '#src/Libraries/Drawer/DrawerSections';
 import {buildRailEntries, findRailPinnedItems, type RailEntry} from '#src/Libraries/Drawer/RailEntries';
 import {
   clampRailDragWidth,
+  getRailSnapDuration,
   getRailSnapExpanded,
   getRailWidth,
   RAIL_ANIMATION_MS,
@@ -74,17 +75,27 @@ export const AppNavigationRail = () => {
   const settledWidth = useSharedValue(targetWidth);
   const dragStartWidth = useSharedValue(targetWidth);
   const dragStartTranslationX = useSharedValue(0);
+  // Where the width is currently headed. A drag's snap sets it before it persists the new state, so the effect below
+  // does not restart an animation that is already on its way to the same place.
+  const animationTarget = useSharedValue(targetWidth);
   useEffect(() => {
     settledWidth.set(targetWidth);
-    width.value = reducedMotion
-      ? targetWidth
-      : withTiming(targetWidth, {duration: RAIL_ANIMATION_MS, easing: Easing.out(Easing.cubic)});
-  }, [reducedMotion, settledWidth, targetWidth, width]);
+    if (animationTarget.get() === targetWidth) {
+      return;
+    }
+    animationTarget.set(targetWidth);
+    width.set(
+      reducedMotion
+        ? targetWidth
+        : withTiming(targetWidth, {duration: RAIL_ANIMATION_MS, easing: Easing.out(Easing.cubic)}),
+    );
+  }, [animationTarget, reducedMotion, settledWidth, targetWidth, width]);
   const animatedWidth = useAnimatedStyle(() => ({width: width.value}));
 
-  // Dragging runs on the UI thread, so the width follows the finger without a JS round trip. The snap persists the new
-  // state with setRailExpanded; the effect above then animates to it. A release back to the state it started in changes
-  // nothing for that effect to react to, so the snap animates the width itself.
+  // Dragging runs on the UI thread, so the width follows the finger without a JS round trip. The snap also starts on the
+  // UI thread the moment the finger lifts, timed by how far it has left to go and how fast it was thrown. Only once it
+  // lands does it persist the new state with setRailExpanded, so the re-render and the config write that follow never
+  // hold up or interrupt the motion.
   const leftInset = insets.left;
   const swipeGesture = useMemo(
     () =>
@@ -94,6 +105,7 @@ export const AppNavigationRail = () => {
         .onStart(event => {
           'worklet';
           cancelAnimation(width);
+          animationTarget.set(-1);
           dragStartWidth.set(width.get());
           // Measure from where the drag took over, so the rail does not jump by the activation distance.
           dragStartTranslationX.set(event.translationX);
@@ -106,19 +118,37 @@ export const AppNavigationRail = () => {
         })
         .onEnd(event => {
           'worklet';
-          const expanded = getRailSnapExpanded({width: width.get(), velocityX: event.velocityX, leftInset});
+          const fromWidth = width.get();
+          const expanded = getRailSnapExpanded({width: fromWidth, velocityX: event.velocityX, leftInset});
           const snapWidth = getRailWidth({expanded, leftInset});
-          if (snapWidth === settledWidth.get()) {
-            width.set(
-              reducedMotion
-                ? snapWidth
-                : withTiming(snapWidth, {duration: RAIL_ANIMATION_MS, easing: Easing.out(Easing.cubic)}),
-            );
-          } else {
-            scheduleOnRN(setRailExpanded, expanded);
+          const changesState = snapWidth !== settledWidth.get();
+          animationTarget.set(snapWidth);
+          if (reducedMotion) {
+            width.set(snapWidth);
+            if (changesState) {
+              scheduleOnRN(setRailExpanded, expanded);
+            }
+            return;
           }
+          const duration = getRailSnapDuration({fromWidth, toWidth: snapWidth, velocityX: event.velocityX});
+          width.set(
+            withTiming(snapWidth, {duration, easing: Easing.out(Easing.quad)}, finished => {
+              if (finished && changesState) {
+                scheduleOnRN(setRailExpanded, expanded);
+              }
+            }),
+          );
         }),
-    [dragStartTranslationX, dragStartWidth, leftInset, reducedMotion, setRailExpanded, settledWidth, width],
+    [
+      animationTarget,
+      dragStartTranslationX,
+      dragStartWidth,
+      leftInset,
+      reducedMotion,
+      setRailExpanded,
+      settledWidth,
+      width,
+    ],
   );
 
   const styles = useMemo(

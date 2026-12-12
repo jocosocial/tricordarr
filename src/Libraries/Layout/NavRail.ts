@@ -28,8 +28,11 @@ export const RAIL_EXPANDED_ROW_WIDTH = RAIL_EXPANDED_WIDTH - RAIL_ROW_INSET * 2;
 
 export const RAIL_ICON_SIZE = 24;
 
-/** How long the rail takes to dock open or closed. Reduced motion skips it. */
-export const RAIL_ANIMATION_MS = 250;
+/** How long the rail takes to dock all the way open or closed. Reduced motion skips it. */
+export const RAIL_ANIMATION_MS = 180;
+
+/** The shortest snap after a drag, so a release close to the end still reads as a settle rather than a jump. */
+export const RAIL_SNAP_MIN_MS = 60;
 
 /** How far (dp) a drag on the rail must travel sideways before it takes over from taps and the list's scrolling. */
 export const RAIL_SWIPE_ACTIVE_OFFSET_X = 10;
@@ -90,6 +93,35 @@ export const getRailSnapExpanded = ({width, velocityX, leftInset}: RailSnapInput
   }
   const midpoint = (RAIL_COLLAPSED_WIDTH + RAIL_EXPANDED_WIDTH) / 2 + leftInset;
   return width > midpoint;
+};
+
+interface RailSnapDurationInputs {
+  /** The rail's width when the finger lifted. */
+  fromWidth: number;
+  /** The width it snaps to. */
+  toWidth: number;
+  /** The horizontal velocity at release, dp per second, positive towards the right. */
+  velocityX: number;
+}
+
+/**
+ * How long the snap after a drag takes, in ms. It scales with the distance left to travel (a full open or close takes
+ * RAIL_ANIMATION_MS), and a release already moving towards the target finishes at least as fast as the finger was
+ * going, so a flick never slows down on release. Held to at least RAIL_SNAP_MIN_MS, and 0 when there is nothing to
+ * travel. A worklet, since the drag runs on the UI thread.
+ */
+export const getRailSnapDuration = ({fromWidth, toWidth, velocityX}: RailSnapDurationInputs): number => {
+  'worklet';
+  const distance = Math.abs(toWidth - fromWidth);
+  if (distance === 0) {
+    return 0;
+  }
+  let duration = (RAIL_ANIMATION_MS * distance) / (RAIL_EXPANDED_WIDTH - RAIL_COLLAPSED_WIDTH);
+  const towardsTarget = (toWidth - fromWidth) * velocityX > 0;
+  if (towardsTarget) {
+    duration = Math.min(duration, (distance / Math.abs(velocityX)) * 1000);
+  }
+  return Math.min(RAIL_ANIMATION_MS, Math.max(RAIL_SNAP_MIN_MS, duration));
 };
 
 /**
