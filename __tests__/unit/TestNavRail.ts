@@ -13,7 +13,6 @@ import {
   RAIL_FLING_VELOCITY,
   RAIL_ICON_SLOT_WIDTH,
   RAIL_SNAP_MIN_MS,
-  TABLET_DRAWER_WIDTH,
   withAlpha,
 } from '#src/Libraries/Layout/NavRail';
 import type {UserNotificationData} from '#src/Structs/ControllerStructs';
@@ -27,10 +26,6 @@ describe('rail geometry', () => {
   it('has 48pt collapsed rows and 248pt expanded rows, with a 4pt gap each side', () => {
     expect(RAIL_ICON_SLOT_WIDTH).toBe(48);
     expect(RAIL_EXPANDED_ROW_WIDTH).toBe(248);
-  });
-
-  it('keeps the tablet drawer 260pt', () => {
-    expect(TABLET_DRAWER_WIDTH).toBe(260);
   });
 });
 

@@ -39,7 +39,7 @@ import {
 } from '#src/Libraries/Layout/NavRail';
 
 /**
- * The tablet navigation rail (Layout.md section 7): a docked column beside the content, Home Assistant style. Collapsed
+ * The tablet navigation rail (Layout.md section 7.1): a docked column beside the content, Home Assistant style. Collapsed
  * it is icons only; the hamburger docks it open to show labels and section titles on the bands, and the content reflows beside it
  * (no overlay, no scrim). Open or closed is a persisted per-device preference, and navigating never changes it.
  *
@@ -56,7 +56,7 @@ import {
  * finger on the UI thread. On release it snaps by position or fling and persists the result through the same path as
  * the hamburger. It is a Pan that waits for sideways movement and fails on vertical movement, so taps and the list's
  * vertical scrolling work as before. The content's left edge is not used: it belongs to the stack's back swipe
- * (Layout.md section 7.8).
+ * (Layout.md section 7.1).
  */
 export const AppNavigationRail = () => {
   const {theme} = useAppTheme();

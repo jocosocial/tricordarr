@@ -72,11 +72,10 @@ export const BottomTabNavigator = () => {
   }, []);
 
   // Without a bottom bar the tab bar goes to the left (tabBarPosition 'left'), which is how React Navigation both
-  // lays the rail beside the scenes and reads BottomTabBarHeightContext as 0 (the drawer chrome draws no bar at all,
-  // so its left slot is empty). A rail makes everything inside a scene that much narrower than the window, by its
-  // current (collapsed or docked) width. Screens
-  // above the tabs on the root stack (setup, Lighter) are outside this provider and keep the full window: they are
-  // deliberate exceptions with no rail (Layout.md 7.3).
+  // lays the rail beside the scenes and reads BottomTabBarHeightContext as 0. A rail makes everything inside a scene
+  // that much narrower than the window, by its current (collapsed or docked) width. Screens above the tabs on the
+  // root stack (setup, Lighter) are outside this provider and keep the full window: they are deliberate exceptions
+  // with no rail (Layout.md 7.1).
   return (
     <TabPressGuardContext.Provider value={tabPressGuardRef}>
       <RailInsetContext.Provider value={railWidth}>

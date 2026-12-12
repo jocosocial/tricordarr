@@ -53,7 +53,7 @@ export const NavigationProvider = ({children}: PropsWithChildren) => {
         return shouldRoute;
       },
       // The account marker on a notification link picks the session, it is not a route param.
-      // On a tablet chrome a link that is exactly a drawer destination opens in the More tab (Layout.md section 7.4).
+      // On a tablet chrome a link that is exactly a drawer destination opens in the More tab (Layout.md section 7.2).
       getStateFromPath: (path, options) => getStateFromPathWithDrawerRedirect(stripLinkAccount(path), options),
       getActionFromState: (state, options) => getActionFromStateWithDrawerRedirect(state, options, getActionFromState),
     }),

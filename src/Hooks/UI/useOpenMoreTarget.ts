@@ -10,7 +10,7 @@ import {setParamsOnRoute} from '#src/Libraries/NavigationRef';
 const logger = createLogger('useOpenMoreTarget.ts');
 
 /**
- * Returns a function that opens a drawer destination as a top-level place on a tablet chrome (Layout.md section 7.4):
+ * Returns a function that opens a drawer destination as a top-level place on a tablet chrome (Layout.md section 7.2):
  * it resets the hidden More tab's stack to exactly that screen and focuses the tab, so there is no Back button to
  * Today at the root. Pressing the destination that is already the More stack's root acts like a tab re-press: at the
  * root it asks the screen to scroll to top (a screen that does not consume the intent ignores it), deeper it pops to

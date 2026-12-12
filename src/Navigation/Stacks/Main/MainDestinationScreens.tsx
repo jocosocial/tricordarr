@@ -26,7 +26,7 @@ import {UserDirectoryScreen} from '#src/Screens/User/UserDirectoryScreen';
 
 /**
  * The drawer destination screens that live beside Today in the Main stack: Settings, Directory, Photo Stream,
- * Performers and the rest. Shared by the Main stack and the More tab's stack (Layout.md 7.4), so a destination opens the
+ * Performers and the rest. Shared by the Main stack and the More tab's stack (Layout.md 7.2), so a destination opens the
  * same screen whichever hosts it. Used like CommonScreens: render the result inside a stack navigator.
  */
 export const MainDestinationScreens = (Stack: {Screen: React.ComponentType<any>}) => {

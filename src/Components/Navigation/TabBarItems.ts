@@ -24,7 +24,7 @@ export interface TabBarItem {
 
 /**
  * Tabs the tab navigator holds but no bar or rail ever lists: the More tab, which hosts the drawer destinations on
- * tablet chromes and is reached through the drawer rows instead (Layout.md section 7.4).
+ * tablet chromes and is reached through the drawer rows instead (Layout.md section 7.2).
  */
 const HIDDEN_TAB_ROUTES: string[] = [BottomTabComponents.moreTab];
 

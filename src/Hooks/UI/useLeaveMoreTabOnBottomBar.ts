@@ -12,7 +12,7 @@ import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponen
  * has no button for it, so nothing would be highlighted and there would be no way to tell where you are. This moves the
  * user to Today with the destination at the More stack's root pushed on top, so the screen they were on stays in front
  * (a Back button, and Today highlighted below it) and anything deeper in the More stack is dropped. Rendered by the tab
- * bar, which sees both the chrome and the tab navigator's state (Layout.md section 7.4).
+ * bar, which sees both the chrome and the tab navigator's state (Layout.md section 7.2).
  */
 export const useLeaveMoreTabOnBottomBar = ({navigation, state}: Pick<BottomTabBarProps, 'navigation' | 'state'>) => {
   const navChrome = useNavChrome();

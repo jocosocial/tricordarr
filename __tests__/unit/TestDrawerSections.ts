@@ -43,7 +43,8 @@ describe('drawer sections', () => {
     ]);
   });
 
-  it.each(['drawer', 'rail'] as const)('puts Main first on the %s chrome', navChrome => {
+  it('puts Main first on the rail chrome', () => {
+    const navChrome = 'rail';
     expect(buildDrawerSections({...noRoles, navChrome}).map(section => section.title)).toEqual([
       'Main',
       'Community',
@@ -173,12 +174,12 @@ describe('drawer Main section', () => {
     expect(main('bottomBar')).toBeUndefined();
   });
 
-  it.each(['drawer', 'rail'] as const)('lists the five tabs in order on %s', navChrome => {
-    expect(main(navChrome)?.items.map(item => item.label)).toEqual(['Today', 'Forums', 'Seamail', 'LFG', 'Schedule']);
+  it('lists the five tabs in order on the rail', () => {
+    expect(main('rail')?.items.map(item => item.label)).toEqual(['Today', 'Forums', 'Seamail', 'LFG', 'Schedule']);
   });
 
   it('makes tab rows that carry their route, badge and active state', () => {
-    const rows = main('drawer')?.items ?? [];
+    const rows = main('rail')?.items ?? [];
     expect(rows.every(row => row.kind === 'tab')).toBe(true);
     expect(rows.map(row => row.tabRoute)).toEqual(['HomeTab', 'ForumsTab', 'SeamailTab', 'LfgTab', 'ScheduleTab']);
     expect(rows.find(row => row.label === 'Forums')?.badge).toBe(3);
@@ -186,7 +187,7 @@ describe('drawer Main section', () => {
   });
 
   it('is left out until the tab navigator has published its tabs', () => {
-    expect(main('drawer', {tabs: []})).toBeUndefined();
+    expect(main('rail', {tabs: []})).toBeUndefined();
   });
 
   it('does not change the rows below it', () => {
@@ -194,7 +195,6 @@ describe('drawer Main section', () => {
       buildDrawerSections({...noRoles, navChrome})
         .filter(section => section.title !== 'Main')
         .flatMap(section => section.items.map(item => item.key));
-    expect(rows('drawer')).toEqual(rows('bottomBar'));
     expect(rows('rail')).toEqual(rows('bottomBar'));
   });
 });

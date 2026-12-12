@@ -4,7 +4,7 @@ import type {MoreStackParamList} from '#src/Navigation/Stacks/More/MoreStackComp
 
 /**
  * Where a drawer destination lives on a tablet chrome: a route of the hidden More tab's stack, with the params that
- * make it that destination (Layout.md section 7.4). The deep link a row also carries (`DrawerItem.url`) resolves to the
+ * make it that destination (Layout.md section 7.2). The deep link a row also carries (`DrawerItem.url`) resolves to the
  * same screen, but pushes it onto Today's stack; this is the typed route the More tab resets its stack to instead.
  */
 export interface DrawerTarget {

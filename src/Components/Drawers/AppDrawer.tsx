@@ -9,37 +9,28 @@ import {DrawerSectionList} from '#src/Components/Drawers/DrawerSectionList';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
-import {useAtStackRoot} from '#src/Hooks/UI/useAtStackRoot';
-import {isDrawerSwipeEnabled, isModalDrawerOpen} from '#src/Libraries/Drawer/DrawerSwipe';
-import {TABLET_DRAWER_WIDTH} from '#src/Libraries/Layout/NavRail';
+import {navChromeHasModalDrawer} from '#src/Libraries/Layout/ShellLayout';
 
 /**
- * The modal drawer around the app, used on the bottom bar and drawer chromes. With a navigation rail the same contents
- * live in the rail's overlay instead, so it stays closed (`open` is gated on the chrome) and its swipe stays disabled.
- *
- * On the drawer chrome (tablet) it is the only way to the five tabs: a front drawer 260pt wide over a scrim, opened by
- * the header hamburger or by dragging in from the left edge (as slowly as you like), closed by dragging it anywhere. It
- * is one scrolling list (DrawerSectionList). The edge swipe stands down on a screen deeper in a stack, where the stack's
- * own back gesture owns the edge. Compact keeps the default drawer width and the hamburger-only opening.
+ * The modal drawer around the app, on the bottom bar chrome (phones and compact widths), opened by the header
+ * hamburger only: edge swiping is off. With the docked navigation rail the same contents live in the rail instead, so
+ * the drawer stays closed (`open` is gated on the chrome).
  */
 export const AppDrawer = ({children}: PropsWithChildren) => {
   const {drawerOpen, setDrawerOpen} = useDrawer();
   const navChrome = useNavChrome();
   const {commonStyles} = useStyles();
   const navigation = useNavigation();
-  const atStackRoot = useAtStackRoot();
-  const open = isModalDrawerOpen({drawerOpen, navChrome});
-  const swipeEnabled = isDrawerSwipeEnabled({navChrome, atStackRoot});
+  const open = drawerOpen && navChromeHasModalDrawer(navChrome);
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
         drawer: {
           ...commonStyles.background,
-          ...(navChrome === 'drawer' ? {width: TABLET_DRAWER_WIDTH} : undefined),
         },
       }),
-    [commonStyles.background, navChrome],
+    [commonStyles.background],
   );
 
   /**
@@ -92,7 +83,7 @@ export const AppDrawer = ({children}: PropsWithChildren) => {
       open={open}
       onOpen={onDrawerOpen}
       onClose={onDrawerClose}
-      swipeEnabled={swipeEnabled}
+      swipeEnabled={false}
       renderDrawerContent={renderDrawerContent}>
       {children}
     </Drawer>

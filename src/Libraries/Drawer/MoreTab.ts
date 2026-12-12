@@ -6,7 +6,7 @@ import {RootStackComponents} from '#src/Navigation/Stacks/Root/RootStackComponen
 import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 
 /**
- * Pure rules for the hidden More tab (Layout.md section 7.4): reading which drawer destination it shows, and what
+ * Pure rules for the hidden More tab (Layout.md section 7.2): reading which drawer destination it shows, and what
  * pressing a drawer row does. The React Navigation plumbing is `useOpenMoreTarget`.
  */
 

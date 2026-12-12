@@ -17,7 +17,7 @@ import {RootStackComponents} from '#src/Navigation/Stacks/Root/RootStackComponen
 const logger = createLogger('DrawerLinking.ts');
 
 /**
- * Glue between deep links and the hidden More tab (Layout.md section 7.4). Every link, wherever it comes from (a cold
+ * Glue between deep links and the hidden More tab (Layout.md section 7.2). Every link, wherever it comes from (a cold
  * start, a link while running, a notification tap, `linkTo`), goes through the NavigationContainer's linking config, so
  * the two hooks below, installed there, are the choke point: `getStateFromPathWithDrawerRedirect` rewrites a resolved
  * state that is exactly a drawer destination into the More tab's state, and `getActionFromStateWithDrawerRedirect`

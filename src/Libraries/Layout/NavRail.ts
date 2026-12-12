@@ -1,5 +1,5 @@
 /**
- * Pure rules for the tablet navigation rail (Layout.md section 7).
+ * Pure rules for the tablet navigation rail (Layout.md section 7.1).
  */
 
 /** The collapsed rail's width, before the left safe-area inset (Home Assistant's sidebar). */
@@ -42,9 +42,6 @@ export const RAIL_SWIPE_FAIL_OFFSET_Y = 10;
 
 /** A release faster than this (dp per second) snaps the rail the way it was thrown, wherever it is. */
 export const RAIL_FLING_VELOCITY = 500;
-
-/** The modal drawer's width on the tablet drawer chrome. */
-export const TABLET_DRAWER_WIDTH = 260;
 
 interface RailWidthInputs {
   expanded: boolean;

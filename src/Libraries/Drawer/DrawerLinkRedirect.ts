@@ -7,7 +7,7 @@ import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponen
 
 /**
  * Pure rules for sending a deep link to a drawer destination to the hidden More tab on a tablet chrome, so it opens the
- * way a rail press does and highlights (Layout.md section 7.4). The React Navigation plumbing is `DrawerLinking`.
+ * way a rail press does and highlights (Layout.md section 7.2). The React Navigation plumbing is `DrawerLinking`.
  */
 
 /** The parts of a navigation state these rules read. A link's resolved state is partial, so most fields are optional. */

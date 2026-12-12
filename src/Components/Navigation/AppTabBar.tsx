@@ -10,14 +10,13 @@ import {useLeaveMoreTabOnBottomBar} from '#src/Hooks/UI/useLeaveMoreTabOnBottomB
 import {navChromeHasBottomBar} from '#src/Libraries/Layout/ShellLayout';
 
 /**
- * The tab navigator's custom tab bar: the bottom bar on compact (and on a rotated phone), the navigation rail on a
- * tablet when TABLET_NAV_CHROME is 'rail', and nothing at all when it is 'drawer'. The navigator places the rail
- * beside the scenes with `tabBarPosition: 'left'`, so this only chooses what to draw (Layout.md 7.3). The rail reads the tabs
- * from the props published below, like the drawer's Main section, not from its own props.
+ * The tab navigator's custom tab bar: the bottom bar on compact (and on a rotated phone) and the navigation rail on a
+ * tablet. The navigator places the rail beside the scenes with `tabBarPosition: 'left'`, so this only chooses what to
+ * draw (Layout.md 7.1). The rail reads the tabs from the props published below, not from its own props.
  *
  * Without a bottom bar there is no footer, so `footerHeight` is 0 for CallOverlay, the Lightbox snackbar and anything
  * else reading it (RootStackNavigator restores a stale height only on the bottom bar chrome). The tabs then live in
- * the drawer's Main section, which reads them from the props published here. If the chrome flips to the bottom bar while
+ * the rail's Main section, which reads them from the props published here. If the chrome flips to the bottom bar while
  * the hidden More tab is focused, it moves the user out of that tab (useLeaveMoreTabOnBottomBar).
  */
 export const AppTabBar = (props: BottomTabBarProps) => {
@@ -49,7 +48,5 @@ export const AppTabBar = (props: BottomTabBarProps) => {
       return <AppBottomTabBar {...props} />;
     case 'rail':
       return <AppNavigationRail />;
-    case 'drawer':
-      return null;
   }
 };

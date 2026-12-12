@@ -15,12 +15,15 @@ describe('getScreenBottomInset', () => {
     });
   });
 
-  it.each(['drawer', 'rail'] as const)('hands the inset to the content on the %s chrome', navChrome => {
-    expect(getScreenBottomInset({navChrome, hasTabBar: false, safeAreaBottom: 20})).toEqual({padding: 0, content: 20});
+  it('hands the inset to the content on the rail chrome', () => {
+    expect(getScreenBottomInset({navChrome: 'rail', hasTabBar: false, safeAreaBottom: 20})).toEqual({
+      padding: 0,
+      content: 20,
+    });
   });
 
   it('is zero without a safe-area inset', () => {
-    expect(getScreenBottomInset({navChrome: 'drawer', hasTabBar: false, safeAreaBottom: 0})).toEqual({
+    expect(getScreenBottomInset({navChrome: 'rail', hasTabBar: false, safeAreaBottom: 0})).toEqual({
       padding: 0,
       content: 0,
     });

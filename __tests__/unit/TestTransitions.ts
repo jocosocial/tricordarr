@@ -25,16 +25,16 @@ describe('getTabletPushOptions', () => {
     expect(getTabletPushOptions('bottomBar', 'none')).toEqual({});
   });
 
-  it.each(['drawer', 'rail'] as const)('gives the %s chrome the slide and fade', chrome => {
-    const options = getTabletPushOptions(chrome, 'slideFade');
+  it('gives the rail chrome the slide and fade', () => {
+    const options = getTabletPushOptions('rail', 'slideFade');
     expect(options.cardStyleInterpolator).toBe(forSlideFade);
     expect(options.transitionSpec?.open.animation).toBe('timing');
     expect(options.transitionSpec?.close.animation).toBe('timing');
     expect(options.animation).toBeUndefined();
   });
 
-  it.each(['drawer', 'rail'] as const)('turns the %s chrome animation off for none', chrome => {
-    expect(getTabletPushOptions(chrome, 'none')).toEqual({animation: 'none'});
+  it('turns the rail chrome animation off for none', () => {
+    expect(getTabletPushOptions('rail', 'none')).toEqual({animation: 'none'});
   });
 
   it('follows TABLET_PUSH_ANIMATION by default', () => {

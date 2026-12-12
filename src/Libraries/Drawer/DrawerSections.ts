@@ -6,7 +6,7 @@ import {appUrl} from '#src/Libraries/UrlParser';
 /**
  * The drawer's rows as data, so the modal drawer and the docked rail render the same sections with the same
  * role gating. Every destination row has its deep link, which compact opens (a push onto Today's stack), and a typed
- * target in the hidden More tab, which the tablet chromes open instead (Layout.md section 7.4); the Main section's rows
+ * target in the hidden More tab, which the rail opens instead (Layout.md section 7.2); the Main section's rows
  * are the five tabs and switch tabs instead (Layout.md section 7.1).
  */
 

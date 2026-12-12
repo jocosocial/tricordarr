@@ -47,7 +47,7 @@ describe('getDrawerRedirectForState', () => {
 
   it('keeps the defining params of the destination', () => {
     const favorites = destinations.find(item => item.key === 'favorites')!;
-    expect(getDrawerRedirectForState(resolve(favorites.url!), 'drawer')?.params).toMatchObject({mode: 'favorite'});
+    expect(getDrawerRedirectForState(resolve(favorites.url!), 'rail')?.params).toMatchObject({mode: 'favorite'});
   });
 
   it('never redirects on the bottom bar chrome', () => {
@@ -85,7 +85,7 @@ describe('getDrawerRedirectForRoute', () => {
       name: 'UserDirectoryScreen',
       params: undefined,
     });
-    expect(getDrawerRedirectForRoute('QuartermasterListScreen', {mine: true}, 'drawer')?.params).toEqual({mine: true});
+    expect(getDrawerRedirectForRoute('QuartermasterListScreen', {mine: true}, 'rail')?.params).toEqual({mine: true});
     expect(getDrawerRedirectForRoute('UsersListScreen', {mode: 'favorite'}, 'rail')).not.toBeNull();
     expect(getDrawerRedirectForRoute('UsersListScreen', undefined, 'rail')?.params).toEqual({mode: 'favorite'});
     expect(getDrawerRedirectForRoute('UsersListScreen', {mode: 'block'}, 'rail')).toBeNull();
