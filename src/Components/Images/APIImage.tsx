@@ -67,6 +67,8 @@ interface APIImageV2Props {
   mode?: 'cardcover' | 'image' | 'avatar' | 'scaledimage' | 'framedimage';
   /** Called with the image's own size once it has loaded. Only for 'framedimage' mode. */
   onImageSize?: (size: ImageSize) => void;
+  /** 'cover' fills the frame, cropping what overhangs, instead of showing the whole image. Only for 'framedimage' mode. */
+  fit?: 'contain' | 'cover';
   disableTouch?: boolean;
   staticSize?: keyof typeof APIImageSizePaths;
   onPress?: () => void;
@@ -93,6 +95,7 @@ export const APIImage = ({
   style,
   mode = 'scaledimage',
   onImageSize,
+  fit,
   disableTouch,
   staticSize,
   onPress,
@@ -408,7 +411,7 @@ export const APIImage = ({
             />
           )}
           {mode === 'framedimage' && (
-            <AppFramedImage image={imageSource} onLoad={onLoad} onError={onError} onImageSize={onImageSize} />
+            <AppFramedImage image={imageSource} fit={fit} onLoad={onLoad} onError={onError} onImageSize={onImageSize} />
           )}
           {mode === 'scaledimage' && imageSource && (
             <AppScaledImage image={imageSource} style={style as FastImageStyle} onLoad={onLoad} onError={onError} />

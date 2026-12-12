@@ -431,7 +431,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
       <Stack.Screen
         name={CommonStackComponents.quartermasterItemScreen}
         component={QuartermasterItemScreen}
-        options={{title: 'Quartermastarr Item'}}
+        options={{title: 'Item'}}
       />
       <Stack.Screen
         name={CommonStackComponents.quartermasterCreateScreen}

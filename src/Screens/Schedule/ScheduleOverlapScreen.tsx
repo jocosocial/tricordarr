@@ -6,11 +6,11 @@ import {ActivityIndicator, Menu, Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {ExpandHeaderButton} from '#src/Components/Buttons/HeaderButtons/ExpandHeaderButton';
+import {UserFilterHeaderButton} from '#src/Components/Buttons/HeaderButtons/UserFilterHeaderButton';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {ScheduleFlatList} from '#src/Components/Lists/Schedule/ScheduleFlatList';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
-import {MenuAnchor} from '#src/Components/Menus/MenuAnchor';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScheduleOverlapTimelineView} from '#src/Components/Views/Schedule/ScheduleOverlapTimelineView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
@@ -326,11 +326,10 @@ export const ScheduleOverlapScreen = ({navigation, route}: Props) => {
       <View>
         <MaterialHeaderButtons>
           {isTimelineMode && <ExpandHeaderButton expanded={expanded} onPress={() => setExpanded(!expanded)} />}
-          <MenuAnchor
+          <UserFilterHeaderButton
             title={'Only Your Events'}
             active={onlyYourEvents}
             onPress={() => setOnlyYourEvents(!onlyYourEvents)}
-            iconName={AppIcons.user}
           />
           <AppMenu
             visible={visible}

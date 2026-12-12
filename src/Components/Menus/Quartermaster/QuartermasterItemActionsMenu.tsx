@@ -22,7 +22,7 @@ interface QuartermasterItemActionsMenuProps {
 
 /**
  * Three-dots menu on the Quartermastarr item screen: Share, Edit and Delete (your own item only;
- * moderators use the moderation screen), Report (not your own item), and Moderate (moderators).
+ * moderators use the moderation screen), Report (not your own item), Moderate (moderators), and Help.
  */
 export const QuartermasterItemActionsMenu = ({item}: QuartermasterItemActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
@@ -75,6 +75,12 @@ export const QuartermasterItemActionsMenu = ({item}: QuartermasterItemActionsMen
         )}
       </PrivilegedMenuGroup>
       <ShareMenuItem contentType={ShareContentType.quartermaster} contentID={item.itemID} closeMenu={closeMenu} />
+      <Menu.Item
+        dense={false}
+        leadingIcon={AppIcons.help}
+        title={'Help'}
+        onPress={() => navigation.push(CommonStackComponents.quartermasterHelpScreen)}
+      />
     </AppMenu>
   );
 };
