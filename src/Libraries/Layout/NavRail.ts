@@ -25,6 +25,15 @@ export const RAIL_ICON_SIZE = 24;
 /** How long the rail takes to dock open or closed. Reduced motion skips it. */
 export const RAIL_ANIMATION_MS = 250;
 
+/** How far (dp) a drag on the rail must travel sideways before it takes over from taps and the list's scrolling. */
+export const RAIL_SWIPE_ACTIVE_OFFSET_X = 10;
+
+/** How far (dp) a drag may travel vertically before it is left to the rail list's scrolling. */
+export const RAIL_SWIPE_FAIL_OFFSET_Y = 10;
+
+/** A release faster than this (dp per second) snaps the rail the way it was thrown, wherever it is. */
+export const RAIL_FLING_VELOCITY = 500;
+
 /** The modal drawer's width on the tablet drawer chrome. */
 export const TABLET_DRAWER_WIDTH = 260;
 
@@ -38,8 +47,44 @@ interface RailWidthInputs {
  * The rail's width in dp when settled: its collapsed or expanded width plus the left safe-area inset. This is what the
  * content beside it has to lay out in, so it feeds RailInsetContext (and so `useAvailableWidth`).
  */
-export const getRailWidth = ({expanded, leftInset}: RailWidthInputs): number =>
-  (expanded ? RAIL_EXPANDED_WIDTH : RAIL_COLLAPSED_WIDTH) + leftInset;
+export const getRailWidth = ({expanded, leftInset}: RailWidthInputs): number => {
+  'worklet';
+  return (expanded ? RAIL_EXPANDED_WIDTH : RAIL_COLLAPSED_WIDTH) + leftInset;
+};
+
+/**
+ * The rail's width while a finger drags it: the width it had when the drag began plus how far the finger has moved,
+ * held between the collapsed and the expanded widths (each plus the left safe-area inset). A worklet, since the drag
+ * runs on the UI thread.
+ */
+export const clampRailDragWidth = (startWidth: number, translationX: number, leftInset: number): number => {
+  'worklet';
+  const min = RAIL_COLLAPSED_WIDTH + leftInset;
+  const max = RAIL_EXPANDED_WIDTH + leftInset;
+  return Math.min(max, Math.max(min, startWidth + translationX));
+};
+
+interface RailSnapInputs {
+  /** The rail's width when the finger lifted. */
+  width: number;
+  /** The horizontal velocity at release, dp per second, positive towards the right. */
+  velocityX: number;
+  leftInset: number;
+}
+
+/**
+ * Whether a released drag leaves the rail expanded. A fling faster than RAIL_FLING_VELOCITY goes the way it was thrown;
+ * a slower release goes to whichever end the rail is past the midpoint towards. A worklet, since the drag runs on the UI
+ * thread.
+ */
+export const getRailSnapExpanded = ({width, velocityX, leftInset}: RailSnapInputs): boolean => {
+  'worklet';
+  if (Math.abs(velocityX) > RAIL_FLING_VELOCITY) {
+    return velocityX > 0;
+  }
+  const midpoint = (RAIL_COLLAPSED_WIDTH + RAIL_EXPANDED_WIDTH) / 2 + leftInset;
+  return width > midpoint;
+};
 
 /**
  * A copy of an `rgb(r, g, b)` color at the given opacity, for the active row's tint. Any other color format is returned

@@ -1,11 +1,14 @@
 import {getPrivilegedBadgeCounts, shouldShowRailAlertDot} from '#src/Libraries/Drawer/DrawerBadges';
 import {
+  clampRailDragWidth,
+  getRailSnapExpanded,
   getRailTapAction,
   getRailWidth,
   isStackAtRoot,
   RAIL_COLLAPSED_WIDTH,
   RAIL_EXPANDED_ROW_WIDTH,
   RAIL_EXPANDED_WIDTH,
+  RAIL_FLING_VELOCITY,
   RAIL_ICON_SLOT_WIDTH,
   TABLET_DRAWER_WIDTH,
   withAlpha,
@@ -129,5 +132,46 @@ describe('shouldShowRailAlertDot', () => {
     {communitySupport: 0, moderator: 0, serverAdmin: 1},
   ])('shows when any one is non-zero: %o', counts => {
     expect(shouldShowRailAlertDot(counts)).toBe(true);
+  });
+});
+
+describe('clampRailDragWidth', () => {
+  it('follows the finger from where the drag began', () => {
+    expect(clampRailDragWidth(56, 100, 0)).toBe(156);
+    expect(clampRailDragWidth(256, -100, 0)).toBe(156);
+  });
+
+  it('holds the width between collapsed and expanded', () => {
+    expect(clampRailDragWidth(56, -40, 0)).toBe(56);
+    expect(clampRailDragWidth(256, 300, 0)).toBe(256);
+  });
+
+  it('keeps the left safe-area inset in both limits', () => {
+    expect(clampRailDragWidth(76, -40, 20)).toBe(76);
+    expect(clampRailDragWidth(276, 300, 20)).toBe(276);
+    expect(clampRailDragWidth(76, 100, 20)).toBe(176);
+  });
+});
+
+describe('getRailSnapExpanded', () => {
+  it('snaps to the nearer end by the midpoint when released slowly', () => {
+    expect(getRailSnapExpanded({width: 157, velocityX: 0, leftInset: 0})).toBe(true);
+    expect(getRailSnapExpanded({width: 155, velocityX: 0, leftInset: 0})).toBe(false);
+    expect(getRailSnapExpanded({width: 156, velocityX: 0, leftInset: 0})).toBe(false);
+  });
+
+  it('moves the midpoint with the left inset', () => {
+    expect(getRailSnapExpanded({width: 170, velocityX: 0, leftInset: 20})).toBe(false);
+    expect(getRailSnapExpanded({width: 177, velocityX: 0, leftInset: 20})).toBe(true);
+  });
+
+  it('goes the way a fling was thrown, whatever the position', () => {
+    expect(getRailSnapExpanded({width: 70, velocityX: RAIL_FLING_VELOCITY + 1, leftInset: 0})).toBe(true);
+    expect(getRailSnapExpanded({width: 240, velocityX: -(RAIL_FLING_VELOCITY + 1), leftInset: 0})).toBe(false);
+  });
+
+  it('does not treat a slow drag as a fling', () => {
+    expect(getRailSnapExpanded({width: 70, velocityX: RAIL_FLING_VELOCITY, leftInset: 0})).toBe(false);
+    expect(getRailSnapExpanded({width: 240, velocityX: -RAIL_FLING_VELOCITY, leftInset: 0})).toBe(true);
   });
 });

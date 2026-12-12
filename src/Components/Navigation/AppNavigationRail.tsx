@@ -1,7 +1,9 @@
 import React, {useCallback, useEffect, useMemo} from 'react';
 import {ScrollView, StyleSheet, View} from 'react-native';
+import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import {Text} from 'react-native-paper';
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useReducedMotion,
@@ -9,6 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {scheduleOnRN} from 'react-native-worklets';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {NavigationRailFooter} from '#src/Components/Navigation/NavigationRailFooter';
@@ -22,7 +25,16 @@ import {useDrawerItemPress} from '#src/Hooks/UI/useDrawerItemPress';
 import {useDrawerSections} from '#src/Hooks/UI/useDrawerSections';
 import type {DrawerItem} from '#src/Libraries/Drawer/DrawerSections';
 import {buildRailEntries, findRailSettingsItem, type RailEntry} from '#src/Libraries/Drawer/RailEntries';
-import {RAIL_ANIMATION_MS, RAIL_ICON_SIZE, RAIL_ROW_INSET} from '#src/Libraries/Layout/NavRail';
+import {
+  clampRailDragWidth,
+  getRailSnapExpanded,
+  getRailWidth,
+  RAIL_ANIMATION_MS,
+  RAIL_ICON_SIZE,
+  RAIL_ROW_INSET,
+  RAIL_SWIPE_ACTIVE_OFFSET_X,
+  RAIL_SWIPE_FAIL_OFFSET_Y,
+} from '#src/Libraries/Layout/NavRail';
 
 /**
  * The tablet navigation rail (Layout.md section 7): a docked column beside the content, Home Assistant style. Collapsed
@@ -37,12 +49,18 @@ import {RAIL_ANIMATION_MS, RAIL_ICON_SIZE, RAIL_ROW_INSET} from '#src/Libraries/
  * It is the tab navigator's custom tab bar in the slot `tabBarPosition: 'left'` gives it, a layout sibling of the
  * scenes. Its width animates to the target `useRailWidth()` also publishes through RailInsetContext. The tab navigator's
  * AppTabBar zeroes `footerHeight` (no bottom bar) and publishes the tab props the rows use.
+ *
+ * A horizontal swipe anywhere on the rail (header, list, footer) drags it open or closed, the width following the
+ * finger on the UI thread. On release it snaps by position or fling and persists the result through the same path as
+ * the hamburger. It is a Pan that waits for sideways movement and fails on vertical movement, so taps and the list's
+ * vertical scrolling work as before. The content's left edge is not used: it belongs to the stack's back swipe
+ * (Layout.md section 7.8).
  */
 export const AppNavigationRail = () => {
   const {theme} = useAppTheme();
   const insets = useSafeAreaInsets();
   const headerHeight = useStackHeaderHeight();
-  const {railExpanded, toggleRailExpanded} = useDrawer();
+  const {railExpanded, toggleRailExpanded, setRailExpanded} = useDrawer();
   const sections = useDrawerSections();
   const onItemPress = useDrawerItemPress();
   const settingsItem = useMemo(() => findRailSettingsItem(sections), [sections]);
@@ -51,12 +69,56 @@ export const AppNavigationRail = () => {
   const targetWidth = useRailWidth();
   const reducedMotion = useReducedMotion();
   const width = useSharedValue(targetWidth);
+  // The settled width the persisted state asks for, readable from the drag's worklets, which cannot see React state.
+  const settledWidth = useSharedValue(targetWidth);
+  const dragStartWidth = useSharedValue(targetWidth);
+  const dragStartTranslationX = useSharedValue(0);
   useEffect(() => {
+    settledWidth.set(targetWidth);
     width.value = reducedMotion
       ? targetWidth
       : withTiming(targetWidth, {duration: RAIL_ANIMATION_MS, easing: Easing.out(Easing.cubic)});
-  }, [reducedMotion, targetWidth, width]);
+  }, [reducedMotion, settledWidth, targetWidth, width]);
   const animatedWidth = useAnimatedStyle(() => ({width: width.value}));
+
+  // Dragging runs on the UI thread, so the width follows the finger without a JS round trip. The snap persists the new
+  // state with setRailExpanded; the effect above then animates to it. A release back to the state it started in changes
+  // nothing for that effect to react to, so the snap animates the width itself.
+  const leftInset = insets.left;
+  const swipeGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetX([-RAIL_SWIPE_ACTIVE_OFFSET_X, RAIL_SWIPE_ACTIVE_OFFSET_X])
+        .failOffsetY([-RAIL_SWIPE_FAIL_OFFSET_Y, RAIL_SWIPE_FAIL_OFFSET_Y])
+        .onStart(event => {
+          'worklet';
+          cancelAnimation(width);
+          dragStartWidth.set(width.get());
+          // Measure from where the drag took over, so the rail does not jump by the activation distance.
+          dragStartTranslationX.set(event.translationX);
+        })
+        .onUpdate(event => {
+          'worklet';
+          width.set(
+            clampRailDragWidth(dragStartWidth.get(), event.translationX - dragStartTranslationX.get(), leftInset),
+          );
+        })
+        .onEnd(event => {
+          'worklet';
+          const expanded = getRailSnapExpanded({width: width.get(), velocityX: event.velocityX, leftInset});
+          const snapWidth = getRailWidth({expanded, leftInset});
+          if (snapWidth === settledWidth.get()) {
+            width.set(
+              reducedMotion
+                ? snapWidth
+                : withTiming(snapWidth, {duration: RAIL_ANIMATION_MS, easing: Easing.out(Easing.cubic)}),
+            );
+          } else {
+            scheduleOnRN(setRailExpanded, expanded);
+          }
+        }),
+    [dragStartTranslationX, dragStartWidth, leftInset, reducedMotion, setRailExpanded, settledWidth, width],
+  );
 
   const styles = useMemo(
     () =>
@@ -155,32 +217,34 @@ export const AppNavigationRail = () => {
   );
 
   return (
-    <Animated.View style={animatedWidth}>
-      <View style={styles.rail}>
-        <View style={styles.header}>
-          <NavigationRailHamburger onPress={toggleRailExpanded} expanded={railExpanded} />
-          {railExpanded && (
-            <Text variant={'titleMedium'} style={styles.title} numberOfLines={1}>
-              Tricordarr
-            </Text>
-          )}
-        </View>
-        <View style={styles.body}>
-          <ScrollView
-            style={styles.list}
-            contentContainerStyle={styles.listContent}
-            scrollsToTop={false}
-            bounces={false}
-            overScrollMode={'never'}
-            showsVerticalScrollIndicator={false}
-            testID={'navigationRailList-scrollView'}>
-            {entries.map(renderEntry)}
-          </ScrollView>
-          <View style={styles.footer}>
-            <NavigationRailFooter expanded={railExpanded} settings={settingsItem} onSettingsPress={onItemPress} />
+    <GestureDetector gesture={swipeGesture}>
+      <Animated.View style={animatedWidth} testID={'navigationRail-view'}>
+        <View style={styles.rail}>
+          <View style={styles.header}>
+            <NavigationRailHamburger onPress={toggleRailExpanded} expanded={railExpanded} />
+            {railExpanded && (
+              <Text variant={'titleMedium'} style={styles.title} numberOfLines={1}>
+                Tricordarr
+              </Text>
+            )}
+          </View>
+          <View style={styles.body}>
+            <ScrollView
+              style={styles.list}
+              contentContainerStyle={styles.listContent}
+              scrollsToTop={false}
+              bounces={false}
+              overScrollMode={'never'}
+              showsVerticalScrollIndicator={false}
+              testID={'navigationRailList-scrollView'}>
+              {entries.map(renderEntry)}
+            </ScrollView>
+            <View style={styles.footer}>
+              <NavigationRailFooter expanded={railExpanded} settings={settingsItem} onSettingsPress={onItemPress} />
+            </View>
           </View>
         </View>
-      </View>
-    </Animated.View>
+      </Animated.View>
+    </GestureDetector>
   );
 };
