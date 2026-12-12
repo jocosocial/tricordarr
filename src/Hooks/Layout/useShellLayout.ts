@@ -1,12 +1,18 @@
 import {useMemo} from 'react';
 
+import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
-import {getShellLayout, type ShellLayout} from '#src/Libraries/Layout/ShellLayout';
+import {getShellLayout, type ShellLayoutState} from '#src/Libraries/Layout/ShellLayout';
 
 /**
- * Shell-level layout decisions derived from the form factor. See getShellLayout.
+ * Shell-level layout decisions derived from the form factor (see getShellLayout), plus the transient
+ * `railExpanded` toggle from ShellProvider. Outside a ShellProvider the rail reads as collapsed.
  */
-export const useShellLayout = (): ShellLayout => {
+export const useShellLayout = (): ShellLayoutState => {
   const {widthClass, isTabletDevice} = useFormFactor();
-  return useMemo(() => getShellLayout({widthClass, isTabletDevice}), [widthClass, isTabletDevice]);
+  const {railExpanded} = useDrawer();
+  return useMemo(
+    () => ({...getShellLayout({widthClass, isTabletDevice}), railExpanded: railExpanded ?? false}),
+    [widthClass, isTabletDevice, railExpanded],
+  );
 };

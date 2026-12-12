@@ -28,3 +28,11 @@ export const getShellLayout = ({widthClass, isTabletDevice}: ShellLayoutInputs):
   contentColumn: widthClass === 'compact' ? 'none' : widthClass === 'medium' ? 'reading' : 'wide',
   supportsSplitView: isTabletDevice && widthClass === 'expanded',
 });
+
+/**
+ * `getShellLayout` plus the transient shell state a screen can read. `railExpanded` is the user's hamburger toggle
+ * (ShellProvider state), not a width decision, so it is not part of the pure function.
+ */
+export interface ShellLayoutState extends ShellLayout {
+  railExpanded: boolean;
+}
