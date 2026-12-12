@@ -2,7 +2,7 @@
 
 Design record for [#556 Tablet Support](https://github.com/jocosocial/tricordarr/issues/556). Covers form-factor detection, re-usable responsive styles, the content column, and the phased plan. Web layouts are not in scope yet, but the design leaves room for them.
 
-**Status:** Approved for Phase 0–2. Phase 3 (shell chrome) is a sub-item to be discussed separately. Phase 4 and web are later.
+**Status:** Approved for Phase 0–2. Phase 3 (shell chrome) design is settled in §7 and ready to build. Phase 4 and web are later.
 
 ---
 
@@ -270,7 +270,7 @@ Profile two-column, Today two-column card grid, Schedule/LFG two-column lists wi
 
 ### Phase 3 — Shell chrome (rail / drawer hybrid)
 
-See §7. Size: L. **Separate sub-item; discuss before building.**
+See §7. Size: L. Design settled; two implementation checks remain (§7.3).
 
 ### Phase 4 — Master / detail (spike first)
 
@@ -282,7 +282,7 @@ Seamail list + chat, Forum category + thread, LFG list + detail on `expanded`. B
 
 ---
 
-## 7. Shell chrome: rail / drawer hybrid (Phase 3, to be discussed)
+## 7. Shell chrome: rail / drawer hybrid (Phase 3)
 
 ### 7.1 Intent
 
@@ -300,7 +300,7 @@ Material 3 calls this Navigation Rail (condensed) and Navigation Drawer (expande
 
 Wireframes for every state, with sizes and the width ruler, are in [Tablet Shell Chrome](https://claude.ai/artifact/2Wh1e2XMDomcmsJreJimWt). Resulting content widths: an 80pt rail on a 744 window leaves 664 (12pt gutters, the cap barely shows; it first bites at a 720 window). On a 1180 window it leaves 1100 (230pt gutters). Content width is always measured against the collapsed rail.
 
-### 7.2 Open questions for the sub-item
+### 7.2 Questions and resolutions
 
 1. **Expanded contents.** *Resolved:* five tabs pinned, drawer sections below a divider, scrolling, shown only after the hamburger is tapped. The modal drawer is used only on `compact`. Bluesky has no native precedent; the drawer's section list should be extracted so the modal drawer and the rail render the same data. The expanded state is transient (always collapsed on launch), so it lives in `ShellProvider` state rather than a stored preference.
 2. **Badges.** The bottom bar shows unread badges per tab; the drawer shows moderator/TT badges. The rail needs both. Bluesky's `NavItem` takes `count` and `hasNew`; the same two props cover ours.
@@ -308,6 +308,9 @@ Wireframes for every state, with sizes and the width ruler, are in [Tablet Shell
 4. **Hamburger placement.** *Resolved:* `compact` keeps it in the header (today) and opens the modal drawer. On `medium` and `expanded` it sits at the top of the rail and toggles the rail between 80pt and 260pt. `getLeftMainHeaderButtons` in `DrawerProvider` changes per `navChrome`.
 5. **Rotation.** *Resolved by Bluesky's approach:* the drawer is rendered with `open={drawerOpen && navChrome === 'bottomBar'}`, swipe disabled when a rail exists, and an effect closes it when the class flips while open. Tab state lives in the navigator and survives the chrome swap.
 6. **FABs.** *Resolved:* per-screen create FABs stay. Tricordarr FABs are screen-specific (new LFG, new seamail, new forum post), unlike Bluesky's single compose; `useShellLayout().showFab` stays `true` and is the single switch if this changes.
+
+7. **Badges on the collapsed rail.** *Resolved:* the privileged badges (Community Support, Moderator Actions, Server Admin) live on their rows in the expanded rail, which carry the counts. The hamburger shows an empty alert dot (no number) when any of them is non-zero.
+8. **Overlay behavior.** *Resolved:* the expanded rail closes on scrim tap, on selecting an item, and on Android back; edge-swipe-to-open is disabled (consistent with question 5).
 
 ### 7.3 Implementation notes
 
@@ -317,19 +320,22 @@ Wireframes for every state, with sizes and the width ruler, are in [Tablet Shell
 - **`footerHeight.set(0)`** in an effect whenever the rail is shown, so `CallOverlay`, the Lightbox snackbar, `RootStackNavigator` restore, and anything else reading `LayoutContext.footerHeight` adjusts without per-consumer changes. Bluesky does exactly this.
 - Remaining bottom-bar assumptions that still need a `navChrome` check: `AppView` bottom padding (`BottomTabBarHeightContext` will report the rail's height, which is wrong), `useKeyboardVerticalOffset`, and the `safeAreaInsets.bottom` clamp in `AppBottomTabBar`.
 - The shell decision (`useShellLayout().navChrome`) must require `isTabletDevice` for `rail` so a landscape phone keeps its bottom bar.
+- **To check before building:** (1) how screens get inset by the 80pt rail when it is absolutely positioned (`sceneStyle` padding versus a layout sibling); (2) whether any screens live on the root stack above the tabs and would lose the rail.
 - Rail taps use tab semantics: already focused and at root → scroll-to-top intent (`useScrollToTopIntent`); focused but deep → `popToTop` on that tab's stack; otherwise `navigate(tab)`. Bluesky: `onNavigateTab` with `getTabState()`.
 
-### 7.4 Drawer destinations as hidden tabs (Bluesky pattern)
+### 7.4 Drawer destinations in one hidden tab (Bluesky pattern, simplified)
 
-To give rail items real active state and back-stack behavior, Bluesky added four hidden `Tab.Screen`s (`FeedsTab`, `ListsTab`, `BookmarksTab`, `SettingsTab`). Each is a `SecondaryTabNavigator` that reuses the shared `commonScreens()` registry with a different `initialRouteName`. The drawer's `onPress` handlers navigate to those tabs on native, and the deep-link `getStateFromPath` maps those root routes to their tab.
+To give rail items real active state and back-stack behavior, Bluesky added four hidden `Tab.Screen`s, each a `SecondaryTabNavigator` that reuses the shared `commonScreens()` registry with a different `initialRouteName`. The drawer's `onPress` handlers navigate to those tabs on native, and the deep-link `getStateFromPath` maps those root routes to their tab.
 
-Applied to Tricordarr:
+Tricordarr's drawer has about 24 rows, all `openUrl(appUrl(...))` deep links except "Twitarr Web UI". A tab per destination would be about 20 tab screens, so **decided: one hidden "More" tab.**
 
-- Candidates for secondary tabs: Photostream, Performers, Deck Map, Settings, and whichever "Entertainment" items end up on the rail. Each is a stack over `CommonScreens.tsx` with a distinct initial route.
-- Hidden tabs do not render in `AppBottomTabBar` on `compact`; the bar keeps its five entries. The rail shows them on `medium+`.
-- `AppDrawer` items that currently call `Linking.openURL(appUrl(...))` route into the tab when a rail is present; the URL path stays for `compact`.
-- `LinkingProvider` / `getStateFromPath` gains root-route → tab mappings for the new tabs.
-- `backBehavior: 'firstRoute'` on the tab navigator already returns to Today; confirm it is still the desired behavior with more tabs.
+- The More tab hosts a stack over `CommonScreens.tsx`. A rail item press pops that stack to its root and opens the destination, so switching between Photostream and Performers does not grow the stack.
+- The rail highlights the item whose route matches the current route in the More stack (a route-name to item map), exactly as a focused tab would be highlighted.
+- The More tab does not render in `AppBottomTabBar` on `compact`; the bar keeps its five entries. The rail shows the five tabs, and the expanded rail shows the More destinations below the divider.
+- `AppDrawer` rows route into the More tab when a rail is present; the URL path stays for `compact`.
+- `LinkingProvider` / `getStateFromPath` maps the drawer destinations' root routes into the More tab.
+- Rows that are not screens: "Twitarr Web UI" stays an action row that opens the site externally, with no active state. The version footer stays at the bottom of the overlay.
+- `backBehavior: 'firstRoute'` on the tab navigator already returns to Today; confirm it is still the desired behavior with the extra tab.
 
 This is the bulk of the Phase 3 work and the reason it is sized L.
 
