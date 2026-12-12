@@ -1,7 +1,17 @@
-import {buildDrawerSections, type DrawerSectionInputs} from '#src/Libraries/Drawer/DrawerSections';
+import {buildDrawerSections, type DrawerSectionInputs, type DrawerTabInput} from '#src/Libraries/Drawer/DrawerSections';
 import {appUrl} from '#src/Libraries/UrlParser';
 
+const tabs: DrawerTabInput[] = [
+  {routeName: 'HomeTab', label: 'Today', icon: 'home', focused: true},
+  {routeName: 'ForumsTab', label: 'Forums', icon: 'forum', badge: 3, focused: false},
+  {routeName: 'SeamailTab', label: 'Seamail', icon: 'email', focused: false},
+  {routeName: 'LfgTab', label: 'LFG', icon: 'calendar', focused: false},
+  {routeName: 'ScheduleTab', label: 'Schedule', icon: 'calendar-star', focused: false},
+];
+
 const noRoles: DrawerSectionInputs = {
+  navChrome: 'bottomBar',
+  tabs,
   hasVerified: false,
   hasTwitarrTeam: false,
   hasModerator: false,
@@ -23,8 +33,19 @@ const find = (label: string, inputs: Partial<DrawerSectionInputs> = {}) =>
   items(inputs).find(item => item.label === label);
 
 describe('drawer sections', () => {
-  it('lists the sections in order', () => {
+  it('lists the sections in order, with no Main section on compact', () => {
     expect(buildDrawerSections(noRoles).map(section => section.title)).toEqual([
+      'Community',
+      'Entertainment',
+      'Documentation',
+      'Special Roles',
+      'Advanced',
+    ]);
+  });
+
+  it.each(['drawer', 'rail'] as const)('puts Main first on the %s chrome', navChrome => {
+    expect(buildDrawerSections({...noRoles, navChrome}).map(section => section.title)).toEqual([
+      'Main',
       'Community',
       'Entertainment',
       'Documentation',
@@ -141,5 +162,39 @@ describe('drawer row kinds', () => {
     for (const item of destinations) {
       expect(item.url).toBeTruthy();
     }
+  });
+});
+
+describe('drawer Main section', () => {
+  const main = (navChrome: DrawerSectionInputs['navChrome'], over: Partial<DrawerSectionInputs> = {}) =>
+    buildDrawerSections({...noRoles, navChrome, ...over}).find(section => section.title === 'Main');
+
+  it('is absent on compact, which has the bottom bar', () => {
+    expect(main('bottomBar')).toBeUndefined();
+  });
+
+  it.each(['drawer', 'rail'] as const)('lists the five tabs in order on %s', navChrome => {
+    expect(main(navChrome)?.items.map(item => item.label)).toEqual(['Today', 'Forums', 'Seamail', 'LFG', 'Schedule']);
+  });
+
+  it('makes tab rows that carry their route, badge and active state', () => {
+    const rows = main('drawer')?.items ?? [];
+    expect(rows.every(row => row.kind === 'tab')).toBe(true);
+    expect(rows.map(row => row.tabRoute)).toEqual(['HomeTab', 'ForumsTab', 'SeamailTab', 'LfgTab', 'ScheduleTab']);
+    expect(rows.find(row => row.label === 'Forums')?.badge).toBe(3);
+    expect(rows.filter(row => row.active).map(row => row.label)).toEqual(['Today']);
+  });
+
+  it('is left out until the tab navigator has published its tabs', () => {
+    expect(main('drawer', {tabs: []})).toBeUndefined();
+  });
+
+  it('does not change the rows below it', () => {
+    const rows = (navChrome: DrawerSectionInputs['navChrome']) =>
+      buildDrawerSections({...noRoles, navChrome})
+        .filter(section => section.title !== 'Main')
+        .flatMap(section => section.items.map(item => item.key));
+    expect(rows('drawer')).toEqual(rows('bottomBar'));
+    expect(rows('rail')).toEqual(rows('bottomBar'));
   });
 });

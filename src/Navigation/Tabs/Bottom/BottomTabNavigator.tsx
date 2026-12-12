@@ -3,12 +3,13 @@ import React, {useCallback, useRef} from 'react';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {AppTabBar} from '#src/Components/Navigation/AppTabBar';
+import {TAB_ICONS} from '#src/Components/Navigation/TabBarItems';
 import {RailInsetContext} from '#src/Context/Contexts/RailInsetContext';
 import {type TabPressGuard, TabPressGuardContext} from '#src/Context/Contexts/TabPressGuardContext';
 import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDataContext';
-import {AppIcons} from '#src/Enums/Icons';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {RAIL_WIDTH} from '#src/Libraries/Layout/NavRail';
+import {navChromeHasBottomBar} from '#src/Libraries/Layout/ShellLayout';
 import {getBadgeDisplayValue} from '#src/Libraries/StringUtils';
 import {ChatStackNavigator} from '#src/Navigation/Stacks/Chat/ChatStackNavigator';
 import {ForumStackNavigator} from '#src/Navigation/Stacks/Forum/ForumStackNavigator';
@@ -26,8 +27,9 @@ export const BottomTabNavigator = () => {
   const Tab = createBottomTabNavigator<BottomTabParamList>();
   const navChrome = useNavChrome();
 
-  const getIcon = useCallback((icon: string) => {
-    return <AppIcon icon={icon} />;
+  const getIcon = useCallback((routeName: string, focused: boolean) => {
+    const icons = TAB_ICONS[routeName];
+    return <AppIcon icon={focused ? icons.active : icons.inactive} />;
   }, []);
 
   const getChatBadgeCount = useCallback(() => {
@@ -67,9 +69,11 @@ export const BottomTabNavigator = () => {
     return <AppTabBar {...props} />;
   }, []);
 
-  // The rail is a layout sibling of the scenes (tabBarPosition 'left'), so everything inside a scene is that much
-  // narrower than the window and BottomTabBarHeightContext reads 0. Screens above the tabs on the root stack (setup, Lighter)
-  // are outside this provider and keep the full window: they are deliberate exceptions with no rail (Layout.md 7.3).
+  // Without a bottom bar the tab bar goes to the left (tabBarPosition 'left'), which is how React Navigation both
+  // lays the rail beside the scenes and reads BottomTabBarHeightContext as 0 (the drawer chrome draws no bar at all,
+  // so its left slot is empty). A rail makes everything inside a scene that much narrower than the window. Screens
+  // above the tabs on the root stack (setup, Lighter) are outside this provider and keep the full window: they are
+  // deliberate exceptions with no rail (Layout.md 7.3).
   return (
     <TabPressGuardContext.Provider value={tabPressGuardRef}>
       <RailInsetContext.Provider value={navChrome === 'rail' ? RAIL_WIDTH : 0}>
@@ -87,13 +91,13 @@ export const BottomTabNavigator = () => {
               }
             },
           }}
-          screenOptions={{headerShown: false, tabBarPosition: navChrome === 'rail' ? 'left' : 'bottom'}}>
+          screenOptions={{headerShown: false, tabBarPosition: navChromeHasBottomBar(navChrome) ? 'bottom' : 'left'}}>
           <Tab.Screen
             name={BottomTabComponents.homeTab}
             component={MainStackNavigator}
             options={{
               title: 'Today',
-              tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.homeActive : AppIcons.home),
+              tabBarIcon: ({focused}) => getIcon(BottomTabComponents.homeTab, focused),
               tabBarBadge: getBadgeDisplayValue(userNotificationData?.newAnnouncementCount),
             }}
           />
@@ -102,7 +106,7 @@ export const BottomTabNavigator = () => {
             component={ForumStackNavigator}
             options={{
               title: 'Forums',
-              tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.forumActive : AppIcons.forum),
+              tabBarIcon: ({focused}) => getIcon(BottomTabComponents.forumsTab, focused),
               tabBarBadge: getBadgeDisplayValue(getForumBadgeCount()),
             }}
           />
@@ -111,7 +115,7 @@ export const BottomTabNavigator = () => {
             component={ChatStackNavigator}
             options={{
               title: 'Seamail',
-              tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.seamailActive : AppIcons.seamail),
+              tabBarIcon: ({focused}) => getIcon(BottomTabComponents.seamailTab, focused),
               tabBarBadge: getBadgeDisplayValue(getChatBadgeCount()),
             }}
           />
@@ -120,7 +124,7 @@ export const BottomTabNavigator = () => {
             component={LfgStackNavigator}
             options={{
               title: 'LFG',
-              tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.lfgActive : AppIcons.lfg),
+              tabBarIcon: ({focused}) => getIcon(BottomTabComponents.lfgTab, focused),
               tabBarBadge: getBadgeDisplayValue(userNotificationData?.newFezMessageCount),
             }}
           />
@@ -129,7 +133,7 @@ export const BottomTabNavigator = () => {
             component={ScheduleStackNavigator}
             options={{
               title: 'Schedule',
-              tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.eventsActive : AppIcons.events),
+              tabBarIcon: ({focused}) => getIcon(BottomTabComponents.scheduleTab, focused),
             }}
           />
         </Tab.Navigator>

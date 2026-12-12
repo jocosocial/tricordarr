@@ -2,6 +2,7 @@ import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
 import type {NavigationRoute, ParamListBase} from '@react-navigation/native';
 import type {ReactNode} from 'react';
 
+import {AppIcons} from '#src/Enums/Icons';
 import {ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ForumStackComponents} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
@@ -42,6 +43,18 @@ export const getTabBarItems = ({state, descriptors}: Pick<BottomTabBarProps, 'st
       renderIcon: (focused, color) => options.tabBarIcon?.({focused, color, size: 24}) ?? null,
     };
   });
+
+/**
+ * The icon of each tab, inactive and active, by route name. One list so the bottom bar and the drawer's Main section
+ * cannot disagree.
+ */
+export const TAB_ICONS: Record<string, {inactive: string; active: string}> = {
+  [BottomTabComponents.homeTab]: {inactive: AppIcons.home, active: AppIcons.homeActive},
+  [BottomTabComponents.forumsTab]: {inactive: AppIcons.forum, active: AppIcons.forumActive},
+  [BottomTabComponents.seamailTab]: {inactive: AppIcons.seamail, active: AppIcons.seamailActive},
+  [BottomTabComponents.lfgTab]: {inactive: AppIcons.lfg, active: AppIcons.lfgActive},
+  [BottomTabComponents.scheduleTab]: {inactive: AppIcons.events, active: AppIcons.eventsActive},
+};
 
 /**
  * The root screen of each tab's stack, which a rail tap on the focused tab asks to scroll to the top

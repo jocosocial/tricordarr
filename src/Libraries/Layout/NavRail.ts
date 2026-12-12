@@ -8,6 +8,9 @@ export const RAIL_WIDTH = 80;
 /** The overlay rail the hamburger opens. It never pushes content. */
 export const RAIL_EXPANDED_WIDTH = 260;
 
+/** The modal drawer's width on the tablet drawer chrome: the same 'expanded' size as the overlay rail. */
+export const TABLET_DRAWER_WIDTH = RAIL_EXPANDED_WIDTH;
+
 export type RailTapAction = 'scrollToTop' | 'popToTop' | 'navigate';
 
 interface RailTapInputs {
@@ -18,7 +21,7 @@ interface RailTapInputs {
 }
 
 /**
- * What tapping a rail tab does, with tab semantics (Bluesky: onNavigateTab): focused and at root scrolls to the top,
+ * What tapping a tab item does (a rail tab, or a Main row in the drawer), with tab semantics (Bluesky: onNavigateTab): focused and at root scrolls to the top,
  * focused but deep pops that tab's stack to its root, otherwise switches to the tab.
  */
 export const getRailTapAction = ({isFocused, isAtRoot}: RailTapInputs): RailTapAction => {

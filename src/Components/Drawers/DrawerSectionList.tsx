@@ -1,19 +1,44 @@
 import * as React from 'react';
-import {ScrollView} from 'react-native';
+import {useMemo} from 'react';
+import {ScrollView, StyleSheet} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import {Badge, Drawer as PaperDrawer} from 'react-native-paper';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {useDrawerItemPress} from '#src/Hooks/UI/useDrawerItemPress';
 import {useDrawerSections} from '#src/Hooks/UI/useDrawerSections';
 import type {DrawerItem} from '#src/Libraries/Drawer/DrawerSections';
 
+interface DrawerSectionListProps {
+  /**
+   * Pad the top of the content by the top safe-area inset. The modal drawer fills the screen height and sets it; the
+   * rail overlay sits under its own pinned header and does not.
+   */
+  padTop?: boolean;
+}
+
 /**
- * The scrolling drawer contents: every section and row the user's roles allow, then the version footer. Rendered by
- * the modal drawer on compact and by the overlay rail below its pinned tabs, so both show the same rows.
+ * The drawer contents as one scrolling list: every section and row the user's roles allow (Main with the five tabs
+ * first, where no bottom bar shows them), then the version footer. Rendered by the modal drawer and by the overlay
+ * rail, so both show the same rows. It is a single ScrollView with nothing pinned beside it, so the whole drawer
+ * scrolls vertically and a horizontal drag anywhere on it reaches the drawer's own swipe-to-close pan (which fails
+ * on vertical movement, so the two do not fight). The content pads the bottom safe-area inset and scrolls under it.
  */
-export const DrawerSectionList = () => {
+export const DrawerSectionList = ({padTop = false}: DrawerSectionListProps) => {
   const sections = useDrawerSections();
   const onItemPress = useDrawerItemPress();
+  const insets = useSafeAreaInsets();
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        content: {
+          paddingTop: padTop ? insets.top : 0,
+          paddingBottom: insets.bottom,
+        },
+      }),
+    [insets.bottom, insets.top, padTop],
+  );
 
   const getBadge = React.useCallback((item: DrawerItem) => {
     const count = item.badge;
@@ -21,7 +46,7 @@ export const DrawerSectionList = () => {
   }, []);
 
   return (
-    <ScrollView scrollsToTop={false}>
+    <ScrollView scrollsToTop={false} contentContainerStyle={styles.content}>
       {sections.map(section => (
         <PaperDrawer.Section key={section.title} title={section.title} showDivider={false}>
           {section.items.map(item => (
@@ -29,6 +54,7 @@ export const DrawerSectionList = () => {
               key={item.key}
               label={item.label}
               icon={item.icon}
+              active={item.active}
               onPress={() => onItemPress(item)}
               right={item.badge ? () => getBadge(item) : undefined}
             />

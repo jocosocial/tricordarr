@@ -10,6 +10,7 @@ import {DrawerContext} from '#src/Context/Contexts/DrawerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
+import {navChromeHasModalDrawer} from '#src/Libraries/Layout/ShellLayout';
 
 export const DrawerProvider = ({children}: PropsWithChildren) => {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
@@ -18,12 +19,13 @@ export const DrawerProvider = ({children}: PropsWithChildren) => {
   const {styleDefaults} = useStyles();
   const navigation = useNavigation();
 
-  // The modal drawer exists only on the bottom bar and the overlay rail only on the rail. A width class flip (rotation,
-  // Split View) while one is open closes it rather than leaving it stranded with no host.
+  // The modal drawer exists on every chrome but the rail, and the overlay rail only on the rail. A width class flip
+  // (rotation, Split View) while one is open closes it rather than leaving it stranded with no host.
   useEffect(() => {
-    if (navChrome === 'rail') {
+    if (!navChromeHasModalDrawer(navChrome)) {
       setDrawerOpen(false);
-    } else {
+    }
+    if (navChrome !== 'rail') {
       setRailExpanded(false);
     }
   }, [navChrome]);
@@ -42,11 +44,12 @@ export const DrawerProvider = ({children}: PropsWithChildren) => {
   });
 
   /**
-   * Reminder to future self: this is what provides the hamburger menu at the root of the stacks. On the rail chrome the
-   * hamburger lives at the top of the rail instead, so the header gets nothing.
+   * Reminder to future self: this is what provides the hamburger menu at the root of the stacks. It opens the modal
+   * drawer, on the bottom bar chrome and on the tablet drawer chrome alike. On the rail chrome the hamburger lives at
+   * the top of the rail instead, so the header gets nothing.
    */
   const getLeftMainHeaderButtons = useCallback(() => {
-    if (navChrome === 'rail') {
+    if (!navChromeHasModalDrawer(navChrome)) {
       return null;
     }
     return (

@@ -1,28 +1,71 @@
 import type {WidthClass} from '#src/Libraries/Layout/FormFactor';
-import {getShellLayout} from '#src/Libraries/Layout/ShellLayout';
+import {
+  getShellLayout,
+  navChromeAllowsDrawerSwipe,
+  navChromeHasBottomBar,
+  navChromeHasModalDrawer,
+  navChromeShowsTabsInDrawer,
+  TABLET_NAV_CHROME,
+} from '#src/Libraries/Layout/ShellLayout';
 
 const layout = (widthClass: WidthClass, isTabletDevice: boolean) => getShellLayout({widthClass, isTabletDevice});
 
-describe('getShellLayout navChrome', () => {
+describe('TABLET_NAV_CHROME', () => {
+  it('is the drawer for the current experiment', () => {
+    expect(TABLET_NAV_CHROME).toBe('drawer');
+  });
+});
+
+describe.each(['drawer', 'rail'] as const)('getShellLayout navChrome with tablet chrome %s', tabletNavChrome => {
+  const chrome = (widthClass: WidthClass, isTabletDevice: boolean) =>
+    getShellLayout({widthClass, isTabletDevice, tabletNavChrome}).navChrome;
+
   it('is the bottom bar on compact, whatever the device', () => {
-    expect(layout('compact', false).navChrome).toBe('bottomBar');
-    expect(layout('compact', true).navChrome).toBe('bottomBar');
+    expect(chrome('compact', false)).toBe('bottomBar');
+    expect(chrome('compact', true)).toBe('bottomBar');
   });
 
-  it('is the rail on medium and expanded tablet devices', () => {
-    expect(layout('medium', true).navChrome).toBe('rail');
-    expect(layout('expanded', true).navChrome).toBe('rail');
+  it(`is ${tabletNavChrome} on medium and expanded tablet devices`, () => {
+    expect(chrome('medium', true)).toBe(tabletNavChrome);
+    expect(chrome('expanded', true)).toBe(tabletNavChrome);
   });
 
   it('keeps a wide phone (landscape Pro Max) on the bottom bar', () => {
-    expect(layout('medium', false).navChrome).toBe('bottomBar');
-    expect(layout('expanded', false).navChrome).toBe('bottomBar');
+    expect(chrome('medium', false)).toBe('bottomBar');
+    expect(chrome('expanded', false)).toBe('bottomBar');
+  });
+});
+
+describe('getShellLayout navChrome default', () => {
+  it('follows TABLET_NAV_CHROME when no chrome is passed', () => {
+    expect(layout('medium', true).navChrome).toBe(TABLET_NAV_CHROME);
+    expect(layout('compact', true).navChrome).toBe('bottomBar');
+  });
+});
+
+describe('navChrome predicates', () => {
+  it('has a modal drawer everywhere but the rail', () => {
+    expect(navChromeHasModalDrawer('bottomBar')).toBe(true);
+    expect(navChromeHasModalDrawer('drawer')).toBe(true);
+    expect(navChromeHasModalDrawer('rail')).toBe(false);
   });
 
-  it('never yields an expanded rail from width', () => {
-    for (const widthClass of ['compact', 'medium', 'expanded'] as const) {
-      expect(['bottomBar', 'rail']).toContain(layout(widthClass, true).navChrome);
-    }
+  it('has a bottom bar only on bottomBar', () => {
+    expect(navChromeHasBottomBar('bottomBar')).toBe(true);
+    expect(navChromeHasBottomBar('drawer')).toBe(false);
+    expect(navChromeHasBottomBar('rail')).toBe(false);
+  });
+
+  it('lists the tabs in the drawer wherever the bottom bar does not show them', () => {
+    expect(navChromeShowsTabsInDrawer('bottomBar')).toBe(false);
+    expect(navChromeShowsTabsInDrawer('drawer')).toBe(true);
+    expect(navChromeShowsTabsInDrawer('rail')).toBe(true);
+  });
+
+  it('allows the drawer edge swipe only on the drawer chrome', () => {
+    expect(navChromeAllowsDrawerSwipe('bottomBar')).toBe(false);
+    expect(navChromeAllowsDrawerSwipe('drawer')).toBe(true);
+    expect(navChromeAllowsDrawerSwipe('rail')).toBe(false);
   });
 });
 

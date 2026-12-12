@@ -1,5 +1,11 @@
 import {getPrivilegedBadgeCounts, shouldShowRailAlertDot} from '#src/Libraries/Drawer/DrawerBadges';
-import {getRailTapAction, isStackAtRoot, RAIL_EXPANDED_WIDTH, RAIL_WIDTH} from '#src/Libraries/Layout/NavRail';
+import {
+  getRailTapAction,
+  isStackAtRoot,
+  RAIL_EXPANDED_WIDTH,
+  RAIL_WIDTH,
+  TABLET_DRAWER_WIDTH,
+} from '#src/Libraries/Layout/NavRail';
 import type {UserNotificationData} from '#src/Structs/ControllerStructs';
 
 describe('rail geometry', () => {
@@ -7,9 +13,13 @@ describe('rail geometry', () => {
     expect(RAIL_WIDTH).toBe(80);
     expect(RAIL_EXPANDED_WIDTH).toBe(260);
   });
+
+  it('opens the tablet drawer at the same 260pt size', () => {
+    expect(TABLET_DRAWER_WIDTH).toBe(260);
+  });
 });
 
-describe('getRailTapAction', () => {
+describe('getRailTapAction (rail tabs and drawer Main rows)', () => {
   it('scrolls to top when the tab is focused at its root', () => {
     expect(getRailTapAction({isFocused: true, isAtRoot: true})).toBe('scrollToTop');
   });

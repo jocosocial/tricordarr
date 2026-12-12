@@ -7,6 +7,7 @@ import {BottomSheetProvider} from '#src/Context/Providers/BottomSheetProvider';
 import {DrawerProvider} from '#src/Context/Providers/DrawerProvider';
 import {LayoutProvider} from '#src/Context/Providers/LayoutProvider';
 import {MenuProvider} from '#src/Context/Providers/MenuProvider';
+import {TabBarPropsProvider} from '#src/Context/Providers/TabBarPropsProvider';
 
 /**
  * "Shell" is all of the major UI components such as Drawer, Layout, Menus, etc.
@@ -24,16 +25,18 @@ import {MenuProvider} from '#src/Context/Providers/MenuProvider';
 export const ShellProvider = ({children}: PropsWithChildren) => {
   return (
     <LayoutProvider>
-      <DrawerProvider>
-        <MenuProvider>
-          <LightboxProvider>
-            <BottomSheetProvider>
-              <Portal.Host>{children}</Portal.Host>
-              <Lightbox />
-            </BottomSheetProvider>
-          </LightboxProvider>
-        </MenuProvider>
-      </DrawerProvider>
+      <TabBarPropsProvider>
+        <DrawerProvider>
+          <MenuProvider>
+            <LightboxProvider>
+              <BottomSheetProvider>
+                <Portal.Host>{children}</Portal.Host>
+                <Lightbox />
+              </BottomSheetProvider>
+            </LightboxProvider>
+          </MenuProvider>
+        </DrawerProvider>
+      </TabBarPropsProvider>
     </LayoutProvider>
   );
 };

@@ -1,6 +1,6 @@
 import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
-import React, {useCallback, useEffect, useMemo} from 'react';
-import {ScrollView, StyleSheet, View} from 'react-native';
+import React, {useCallback, useMemo} from 'react';
+import {StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {NavigationRailHamburger} from '#src/Components/Navigation/NavigationRailHamburger';
@@ -8,7 +8,6 @@ import {NavigationRailItem} from '#src/Components/Navigation/NavigationRailItem'
 import {NavigationRailOverlay} from '#src/Components/Navigation/NavigationRailOverlay';
 import {getTabBarItems, type TabBarItem} from '#src/Components/Navigation/TabBarItems';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
-import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useRailTabPress} from '#src/Hooks/UI/useRailTabPress';
 import {RAIL_WIDTH} from '#src/Libraries/Layout/NavRail';
@@ -19,22 +18,17 @@ import {RAIL_WIDTH} from '#src/Libraries/Layout/NavRail';
  * a layout sibling of the scenes, so they are inset by its width and never lie under it. Always the starting state;
  * the hamburger opens NavigationRailOverlay over everything, which never reflows the content.
  *
- * Pinned to the window edge from the top inset to the bottom inset. A ScrollView holds the tabs so a long list
- * (or a large text size) scrolls instead of clipping.
+ * Pinned to the window edge from the top inset to the bottom inset. It is a fixed column of five tabs and does not
+ * scroll or bounce: dragging it must do nothing. Whatever overflows is clipped, not scrolled.
+ *
+ * The tab navigator's AppTabBar zeroes `footerHeight` (no bottom bar) and publishes the tab props.
  */
 export const AppNavigationRail = (props: BottomTabBarProps) => {
   const {theme} = useAppTheme();
   const insets = useSafeAreaInsets();
-  const {footerHeight} = useLayout();
   const {railExpanded, setRailExpanded} = useDrawer();
   const items = useMemo(() => getTabBarItems(props), [props]);
   const onTabPress = useRailTabPress(props);
-
-  // No bottom bar means no footer: CallOverlay, the Lightbox snackbar and anything else reading footerHeight sit on the
-  // window edge. RootStackNavigator restores a stale height only if it saved one, which it skips while the rail shows.
-  useEffect(() => {
-    footerHeight.set(0);
-  }, [footerHeight]);
 
   const toggleExpanded = useCallback(() => setRailExpanded(prev => !prev), [setRailExpanded]);
 
@@ -53,11 +47,10 @@ export const AppNavigationRail = (props: BottomTabBarProps) => {
           alignItems: 'center',
           paddingVertical: 12,
         },
-        scroll: {
-          flex: 1,
-        },
         items: {
+          flex: 1,
           paddingBottom: 8,
+          overflow: 'hidden',
         },
       }),
     [insets.bottom, insets.top, theme.colors.elevation.level2, theme.colors.outlineVariant],
@@ -69,11 +62,7 @@ export const AppNavigationRail = (props: BottomTabBarProps) => {
         <View style={styles.hamburger}>
           <NavigationRailHamburger onPress={toggleExpanded} expanded={railExpanded} />
         </View>
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={styles.items}
-          scrollsToTop={false}
-          showsVerticalScrollIndicator={false}>
+        <View style={styles.items}>
           {items.map((item: TabBarItem) => (
             <NavigationRailItem
               key={item.route.key}
@@ -85,9 +74,9 @@ export const AppNavigationRail = (props: BottomTabBarProps) => {
               testID={`navigationRail${item.label.replace(/\W/g, '')}-button`}
             />
           ))}
-        </ScrollView>
+        </View>
       </View>
-      {railExpanded && <NavigationRailOverlay {...props} items={items} />}
+      {railExpanded && <NavigationRailOverlay />}
     </>
   );
 };
