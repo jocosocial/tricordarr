@@ -52,12 +52,12 @@ const AdminDailyReportSectionEditScreenInner = ({navigation, route}: Props) => {
   const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminDailyReportsHelpScreen);
 
   useEffect(() => {
-    navigation.setOptions({title: section.label, headerRight: getNavButtons});
-  }, [getNavButtons, navigation, section.label]);
+    navigation.setOptions({title: section?.label ?? 'Edit Section', headerRight: getNavButtons});
+  }, [getNavButtons, navigation, section?.label]);
 
   const initialValues = useMemo<AdminDailyReportSectionFormValues | undefined>(
-    () => (report ? {text: getDailyReportSectionText(report, sectionKey)} : undefined),
-    [report, sectionKey],
+    () => (report && section ? {text: getDailyReportSectionText(report, section.key)} : undefined),
+    [report, section],
   );
 
   /**
@@ -68,8 +68,12 @@ const AdminDailyReportSectionEditScreenInner = ({navigation, route}: Props) => {
     values: AdminDailyReportSectionFormValues,
     helpers: FormikHelpers<AdminDailyReportSectionFormValues>,
   ) => {
+    if (!section) {
+      helpers.setSubmitting(false);
+      return;
+    }
     try {
-      await updateMutation.mutateAsync({reportID, data: buildDailyReportSectionUpdate(sectionKey, values.text)});
+      await updateMutation.mutateAsync({reportID, data: buildDailyReportSectionUpdate(section.key, values.text)});
       setSnackbarPayload({message: 'Section saved.', messageType: 'success'});
       navigation.goBack();
     } catch {
@@ -87,13 +91,17 @@ const AdminDailyReportSectionEditScreenInner = ({navigation, route}: Props) => {
     );
   }
 
-  if (!initialValues) {
+  if (!section || !initialValues) {
     return (
       <ErrorView
         refreshing={refreshing}
         onRefresh={onRefresh}
         onRetry={onRefresh}
-        message={'This daily report could not be loaded. It may have been deleted.'}
+        message={
+          section
+            ? 'This daily report could not be loaded. It may have been deleted.'
+            : 'This report section does not exist.'
+        }
       />
     );
   }

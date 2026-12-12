@@ -1,15 +1,18 @@
 import {DailyReportStatus} from '#src/Enums/DailyReportStatus';
 import {
   buildDailyReportCreateData,
+  buildDailyReportDetailsUpdate,
   buildDailyReportSectionUpdate,
   combineDailyReportDateTime,
   DAILY_REPORT_DEFAULT_CUTOFF,
   DAILY_REPORT_SECTIONS,
+  formatDailyReportLogTime,
   formatDailyReportPeriod,
   getDailyReportMenuItems,
   getDailyReportSection,
   getDailyReportSectionText,
   getDefaultDailyReportWindow,
+  isDailyReportID,
   splitDailyReportDateTime,
 } from '#src/Libraries/DailyReport';
 import {
@@ -36,7 +39,12 @@ describe('DAILY_REPORT_SECTIONS', () => {
   });
 
   it('looks a section up by key', () => {
-    expect(getDailyReportSection('helpDesk').label).toBe('Help desk');
+    expect(getDailyReportSection('helpDesk')?.label).toBe('Help desk');
+  });
+
+  it('has no section for a key that is not one', () => {
+    expect(getDailyReportSection('nonsense')).toBeUndefined();
+    expect(getDailyReportSection('')).toBeUndefined();
   });
 
   it('reads a section value from a report', () => {
@@ -200,5 +208,66 @@ describe('daily report cache keys', () => {
 
   it('invalidates the list and the one report when a report is given', () => {
     expect(getDailyReportCacheKeys('abc')).toEqual([[ADMIN_DAILY_REPORTS_ENDPOINT], ['/admin/dailyreport/abc']]);
+  });
+});
+
+describe('isDailyReportID', () => {
+  it('accepts a UUID in either case', () => {
+    expect(isDailyReportID('3f2504e0-4f89-11d3-9a0c-0305e82c3301')).toBe(true);
+    expect(isDailyReportID('3F2504E0-4F89-11D3-9A0C-0305E82C3301')).toBe(true);
+  });
+
+  it('rejects anything that could change a URL', () => {
+    expect(isDailyReportID(undefined)).toBe(false);
+    expect(isDailyReportID('')).toBe(false);
+    expect(isDailyReportID('../admin/users')).toBe(false);
+    expect(isDailyReportID('3f2504e0-4f89-11d3-9a0c-0305e82c3301/html')).toBe(false);
+    expect(isDailyReportID('3f2504e0-4f89-11d3-9a0c-0305e82c3301?x=1')).toBe(false);
+    expect(isDailyReportID(' 3f2504e0-4f89-11d3-9a0c-0305e82c3301')).toBe(false);
+  });
+});
+
+describe('formatDailyReportLogTime', () => {
+  it('shows the time in ship time', () => {
+    expect(formatDailyReportLogTime('2026-03-21T21:00:00.000Z', ast)).toBe('Sat 5:00 PM');
+  });
+
+  it('says so when the value is not a moment', () => {
+    expect(formatDailyReportLogTime('not a date', ast)).toBe('Unknown time');
+    expect(formatDailyReportLogTime('', ast)).toBe('Unknown time');
+  });
+});
+
+describe('buildDailyReportDetailsUpdate', () => {
+  const report = {
+    title: 'Monday',
+    windowStart: '2026-03-20T21:00:00.000Z',
+    windowEnd: '2026-03-21T21:00:00.000Z',
+  };
+  const same = {title: 'Monday', start: new Date(report.windowStart), end: new Date(report.windowEnd)};
+
+  it('sends nothing when nothing changed', () => {
+    expect(buildDailyReportDetailsUpdate(report, same)).toBeUndefined();
+  });
+
+  it('sends only the title when only the title changed, so a stale period cannot overwrite a newer one', () => {
+    expect(buildDailyReportDetailsUpdate(report, {...same, title: ' Tuesday '})).toEqual({title: 'Tuesday'});
+  });
+
+  it('sends only the end when only the end changed', () => {
+    const end = new Date('2026-03-21T22:00:00.000Z');
+    expect(buildDailyReportDetailsUpdate(report, {...same, end})).toEqual({windowEnd: '2026-03-21T22:00:00.000Z'});
+  });
+
+  it('sends only the start when only the start changed', () => {
+    const start = new Date('2026-03-20T20:00:00.000Z');
+    expect(buildDailyReportDetailsUpdate(report, {...same, start})).toEqual({windowStart: '2026-03-20T20:00:00.000Z'});
+  });
+
+  it('ignores a difference smaller than a minute, which the pickers cannot show', () => {
+    const withSeconds = {...report, windowStart: '2026-03-20T21:00:42.500Z'};
+    expect(buildDailyReportDetailsUpdate(withSeconds, {...same, start: new Date('2026-03-20T21:00:00.000Z')})).toBe(
+      undefined,
+    );
   });
 });

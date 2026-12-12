@@ -12,7 +12,11 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import {combineDailyReportDateTime, splitDailyReportDateTime} from '#src/Libraries/DailyReport';
+import {
+  buildDailyReportDetailsUpdate,
+  combineDailyReportDateTime,
+  splitDailyReportDateTime,
+} from '#src/Libraries/DailyReport';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useDailyReportUpdateMutation} from '#src/Queries/Admin/DailyReportMutations';
 import {useDailyReportQuery} from '#src/Queries/Admin/DailyReportQueries';
@@ -64,22 +68,32 @@ const AdminDailyReportDetailsEditScreenInner = ({navigation, route}: Props) => {
       : undefined;
 
   /**
-   * Saves the title and period, then goes back to the report. Awaits the mutation so the form stays busy until the
-   * server answers.
+   * Saves what changed in the title and period, then goes back to the report. Awaits the mutation so the form stays
+   * busy until the server answers.
    */
   const onSubmit = async (
     values: AdminDailyReportDetailsFormValues,
     helpers: FormikHelpers<AdminDailyReportDetailsFormValues>,
   ) => {
+    if (!report) {
+      helpers.setSubmitting(false);
+      return;
+    }
+    const newStart = combineDailyReportDateTime(values.startDate, values.startTime, tzAtTime);
+    const newEnd = combineDailyReportDateTime(values.endDate, values.endTime, tzAtTime);
+    if (Number.isNaN(newStart.getTime()) || Number.isNaN(newEnd.getTime())) {
+      setSnackbarPayload({message: 'Pick a valid start and end for the period.', messageType: 'error'});
+      helpers.setSubmitting(false);
+      return;
+    }
+    const data = buildDailyReportDetailsUpdate(report, {title: values.title, start: newStart, end: newEnd});
+    if (!data) {
+      helpers.setSubmitting(false);
+      navigation.goBack();
+      return;
+    }
     try {
-      await updateMutation.mutateAsync({
-        reportID,
-        data: {
-          title: values.title.trim(),
-          windowStart: combineDailyReportDateTime(values.startDate, values.startTime, tzAtTime).toISOString(),
-          windowEnd: combineDailyReportDateTime(values.endDate, values.endTime, tzAtTime).toISOString(),
-        },
-      });
+      await updateMutation.mutateAsync({reportID, data});
       setSnackbarPayload({message: 'Daily report updated.', messageType: 'success'});
       navigation.goBack();
     } catch {

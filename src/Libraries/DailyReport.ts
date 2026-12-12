@@ -62,15 +62,16 @@ export const DAILY_REPORT_MAX_SECTION_LENGTH = 20_000;
 export const DAILY_REPORT_MAX_TITLE_LENGTH = 100;
 
 /**
- * Looks up a section's description by key.
+ * Looks up a section's description by key. Undefined for a key that isn't a section, such as one from a stale route.
  */
-export const getDailyReportSection = (key: DailyReportSectionKey): DailyReportSection => {
-  const section = DAILY_REPORT_SECTIONS.find(s => s.key === key);
-  if (!section) {
-    throw new Error(`Unknown daily report section: ${key}`);
-  }
-  return section;
-};
+export const getDailyReportSection = (key: string): DailyReportSection | undefined =>
+  DAILY_REPORT_SECTIONS.find(section => section.key === key);
+
+/**
+ * True if the value is the ID of a report, which is a UUID. Checked before an ID from a route is put in a URL.
+ */
+export const isDailyReportID = (value: string | undefined): value is string =>
+  !!value && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 
 /**
  * Reads one text section's value from a report.
@@ -215,3 +216,39 @@ export const getDailyReportMenuItems = (status: DailyReportStatus): DailyReportM
   status === DailyReportStatus.draft
     ? ['edit', 'regenerate', 'finalize', 'delete', 'share', 'help']
     : ['reopen', 'share', 'help'];
+
+/**
+ * A log entry's time in ship time, e.g. "Sat 5:00 PM". Says so rather than throwing if the value isn't a moment.
+ *
+ * @param iso ISO8601 moment.
+ * @param tzAtTime The ship's time zone at a moment.
+ */
+export const formatDailyReportLogTime = (iso: string, tzAtTime: ShipTimeZoneAtTime): string => {
+  const instant = new Date(iso);
+  if (Number.isNaN(instant.getTime())) {
+    return 'Unknown time';
+  }
+  return moment(instant).tz(tzAtTime(instant)).format('ddd h:mm A');
+};
+
+/**
+ * Builds the body for saving a report's title and period: only what the user changed, so a save can't overwrite a
+ * field someone else changed meanwhile. Moments are compared to the minute, since the pickers have no seconds.
+ * Undefined if nothing changed.
+ *
+ * @param report The report as last loaded.
+ * @param edit The title and period as edited. The dates must be valid.
+ */
+export const buildDailyReportDetailsUpdate = (
+  report: Pick<DailyReportData, 'title' | 'windowStart' | 'windowEnd'>,
+  edit: {title: string; start: Date; end: Date},
+): DailyReportUpdateData | undefined => {
+  const minute = (date: Date) => Math.floor(date.getTime() / 60_000);
+  const title = edit.title.trim();
+  const data: DailyReportUpdateData = {
+    ...(title !== report.title ? {title} : {}),
+    ...(minute(edit.start) !== minute(new Date(report.windowStart)) ? {windowStart: edit.start.toISOString()} : {}),
+    ...(minute(edit.end) !== minute(new Date(report.windowEnd)) ? {windowEnd: edit.end.toISOString()} : {}),
+  };
+  return Object.keys(data).length > 0 ? data : undefined;
+};

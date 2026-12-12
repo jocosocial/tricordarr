@@ -1,7 +1,7 @@
 import {Directory} from 'expo-file-system';
 import {StorageAccessFramework} from 'expo-file-system/legacy';
 
-import {getAvailableFileName, getDownloadFileName} from '#src/Libraries/Download';
+import {getAvailableFileName, getDownloadFileName, sanitizeDownloadBaseName} from '#src/Libraries/Download';
 import {isAndroid} from '#src/Libraries/Platform/Detection';
 
 export type SaveToPickedDirectoryResult = 'saved' | 'cancelled';
@@ -34,7 +34,11 @@ export const saveTextToPickedDirectory = async ({
       if (!permissions.granted) {
         return 'cancelled';
       }
-      const destUri = await StorageAccessFramework.createFileAsync(permissions.directoryUri, baseName, mimeType);
+      const destUri = await StorageAccessFramework.createFileAsync(
+        permissions.directoryUri,
+        sanitizeDownloadBaseName(baseName),
+        mimeType,
+      );
       await StorageAccessFramework.writeAsStringAsync(destUri, contents);
     } else {
       const directory = await Directory.pickDirectoryAsync();

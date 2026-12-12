@@ -32,11 +32,38 @@ export const getDownloadFileExtension = (mimeType: string): string => {
   return mime.extension(mimeType) || 'txt';
 };
 
+/** Longest base file name `sanitizeDownloadBaseName` allows, in characters. */
+const MAX_DOWNLOAD_BASE_NAME_LENGTH = 100;
+
+/** Characters file systems reserve, which can't appear in a file name. */
+const RESERVED_FILE_NAME_CHARACTERS = '\\/:*?"<>|';
+
 /**
- * Filename with extension for sharing, e.g. `event_feedback_reports.csv`.
+ * Makes text safe to use as the base of a file name. Path separators, control characters and the characters file
+ * systems reserve become underscores, leading dots and spaces are dropped so the name can't be hidden or point at a
+ * parent folder, and the length is capped. Falls back to "download" when nothing is left.
+ *
+ * @param baseName Filename without extension, often built from a title that someone else wrote.
+ */
+export const sanitizeDownloadBaseName = (baseName?: string): string => {
+  const replaced = Array.from(baseName ?? '')
+    .map(character => {
+      const code = character.charCodeAt(0);
+      return code < 32 || code === 127 || RESERVED_FILE_NAME_CHARACTERS.includes(character) ? '_' : character;
+    })
+    .join('');
+  const cleaned = replaced
+    .replace(/^[.\s]+/, '')
+    .slice(0, MAX_DOWNLOAD_BASE_NAME_LENGTH)
+    .trim();
+  return cleaned || 'download';
+};
+
+/**
+ * Filename with extension for sharing, e.g. `event_feedback_reports.csv`. The base name is sanitized.
  */
 export const getDownloadFileName = (content: DownloadSheetContent): string => {
-  return `${content.baseName}.${getDownloadFileExtension(content.mimeType)}`;
+  return `${sanitizeDownloadBaseName(content.baseName)}.${getDownloadFileExtension(content.mimeType)}`;
 };
 
 /**
@@ -47,14 +74,17 @@ export const getDownloadFileName = (content: DownloadSheetContent): string => {
  * @param taken Names already in the destination folder.
  */
 export const getAvailableFileName = (fileName: string, taken: ReadonlySet<string>): string => {
-  if (!taken.has(fileName)) {
+  // Folders on iOS ignore case, so "Report.html" and "report.html" are the same file.
+  const takenLowerCase = new Set([...taken].map(name => name.toLowerCase()));
+  const isTaken = (name: string) => takenLowerCase.has(name.toLowerCase());
+  if (!isTaken(fileName)) {
     return fileName;
   }
   const dot = fileName.lastIndexOf('.');
   const base = dot > 0 ? fileName.slice(0, dot) : fileName;
   const extension = dot > 0 ? fileName.slice(dot) : '';
   let count = 2;
-  while (taken.has(`${base} ${count}${extension}`)) {
+  while (isTaken(`${base} ${count}${extension}`)) {
     count += 1;
   }
   return `${base} ${count}${extension}`;

@@ -3,6 +3,7 @@ import {
   getDownloadFileExtension,
   getDownloadFileName,
   getDownloadSheetTitle,
+  sanitizeDownloadBaseName,
 } from '#src/Libraries/Download';
 
 describe('getDownloadFileExtension', () => {
@@ -90,5 +91,56 @@ describe('getAvailableFileName', () => {
 
   it('numbers a name with no extension', () => {
     expect(getAvailableFileName('notes', new Set(['notes']))).toBe('notes 2');
+  });
+});
+
+describe('sanitizeDownloadBaseName', () => {
+  it('keeps an ordinary name, including spaces and unicode', () => {
+    expect(sanitizeDownloadBaseName('daily-report-friday')).toBe('daily-report-friday');
+    expect(sanitizeDownloadBaseName('Caf\u00e9 Night 2')).toBe('Caf\u00e9 Night 2');
+  });
+
+  it('replaces path separators and reserved characters', () => {
+    expect(sanitizeDownloadBaseName('a/b\\c:d*e?f"g<h>i|j')).toBe('a_b_c_d_e_f_g_h_i_j');
+  });
+
+  it('cannot point at a parent folder or hide the file', () => {
+    expect(sanitizeDownloadBaseName('../../etc/passwd')).toBe('_.._etc_passwd');
+    expect(sanitizeDownloadBaseName('..')).toBe('download');
+    expect(sanitizeDownloadBaseName('.hidden')).toBe('hidden');
+  });
+
+  it('replaces control characters', () => {
+    expect(sanitizeDownloadBaseName('a\u0000b\nc\u007fd')).toBe('a_b_c_d');
+  });
+
+  it('falls back to download when nothing usable is left', () => {
+    expect(sanitizeDownloadBaseName(undefined)).toBe('download');
+    expect(sanitizeDownloadBaseName('')).toBe('download');
+    expect(sanitizeDownloadBaseName('   ')).toBe('download');
+    expect(sanitizeDownloadBaseName('. . .')).toBe('download');
+  });
+
+  it('caps the length', () => {
+    expect(sanitizeDownloadBaseName('x'.repeat(500))).toHaveLength(100);
+  });
+});
+
+describe('getDownloadFileName with an unsafe name', () => {
+  it('cannot escape the folder it is written to', () => {
+    const name = getDownloadFileName({baseName: '../../secret', mimeType: 'text/html', contents: ''});
+    expect(name).toBe('_.._secret.html');
+    expect(name).not.toContain('/');
+  });
+
+  it('uses a default name when the base name is missing', () => {
+    expect(getDownloadFileName({mimeType: 'text/csv', contents: ''})).toBe('download.csv');
+  });
+});
+
+describe('getAvailableFileName ignoring case', () => {
+  it('treats names that differ only in case as the same file', () => {
+    expect(getAvailableFileName('Report.html', new Set(['report.html']))).toBe('Report 2.html');
+    expect(getAvailableFileName('report.html', new Set(['REPORT.HTML', 'report 2.html']))).toBe('report 3.html');
   });
 });

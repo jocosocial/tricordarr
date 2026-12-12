@@ -1,5 +1,4 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import {format} from 'date-fns';
 import React, {useEffect, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 
@@ -21,7 +20,13 @@ import {DailyReportStatus} from '#src/Enums/DailyReportStatus';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import {DAILY_REPORT_SECTIONS, formatDailyReportPeriod, getDailyReportSectionText} from '#src/Libraries/DailyReport';
+import {
+  DAILY_REPORT_SECTIONS,
+  formatDailyReportLogTime,
+  formatDailyReportPeriod,
+  getDailyReportSectionText,
+  type ShipTimeZoneAtTime,
+} from '#src/Libraries/DailyReport';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useDailyReportQuery} from '#src/Queries/Admin/DailyReportQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -153,9 +158,15 @@ const AdminDailyReportScreenInner = ({navigation, route}: Props) => {
             lines={report.stats.moderationLog}
             icon={AppIcons.moderator}
             emptyText={'No moderator actions.'}
+            tzAtTime={tzAtTime}
           />
           <ListSubheader>Appendix: Settings and Administrative Events</ListSubheader>
-          <LogLinesView lines={report.stats.adminEvents} icon={AppIcons.settings} emptyText={'None.'} />
+          <LogLinesView
+            lines={report.stats.adminEvents}
+            icon={AppIcons.settings}
+            emptyText={'None.'}
+            tzAtTime={tzAtTime}
+          />
         </ListSection>
       </ScrollingContentView>
     </AppView>
@@ -166,12 +177,13 @@ interface LogLinesViewProps {
   lines: DailyReportLogLine[];
   icon: string;
   emptyText: string;
+  tzAtTime: ShipTimeZoneAtTime;
 }
 
 /**
  * An appendix log, one row per entry: when and by whom, then what happened. Shows a note when there are none.
  */
-const LogLinesView = ({lines, icon, emptyText}: LogLinesViewProps) => {
+const LogLinesView = ({lines, icon, emptyText, tzAtTime}: LogLinesViewProps) => {
   if (lines.length === 0) {
     return <DataFieldListItem description={emptyText} />;
   }
@@ -181,7 +193,7 @@ const LogLinesView = ({lines, icon, emptyText}: LogLinesViewProps) => {
         <DataFieldListItem
           key={`${line.timestamp}-${index}`}
           icon={icon}
-          title={`${format(new Date(line.timestamp), 'EEE h:mm a')} · ${line.who ?? 'System'}`}
+          title={`${formatDailyReportLogTime(line.timestamp, tzAtTime)} · ${line.who ?? 'System'}`}
           description={`${line.what}: ${line.subject}${line.detail ? `\n${line.detail}` : ''}`}
         />
       ))}
