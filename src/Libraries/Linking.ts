@@ -59,7 +59,13 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
             ShutternautHomeScreen: getPath(CommonStackComponents.shutternautHomeScreen),
             ShutternautManageScreen: getPath(CommonStackComponents.shutternautManageScreen),
             EventFeedbackSelectScreen: getPath(CommonStackComponents.eventFeedbackSelectScreen),
-            EventFeedbackFormScreen: getPath(CommonStackComponents.eventFeedbackFormScreen),
+            EventFeedbackFormScreen: {
+              // /eventfeedback/form/submitted is the web UI's confirmation page, not an event.
+              path: getPath(CommonStackComponents.eventFeedbackFormScreen).replace(
+                ':eventUID',
+                ':eventUID((?!submitted(?:/|$))[^/]+)',
+              ),
+            },
             AboutTricordarrScreen: getPath(CommonStackComponents.aboutTricordarrScreen),
             AboutTwitarrScreen: getPath(CommonStackComponents.aboutTwitarrScreen),
             PrivacyScreen: getPath(CommonStackComponents.privacyScreen),
@@ -76,7 +82,11 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
             },
             UserProfileScreen: uuidPath(getPath(CommonStackComponents.userProfileScreen)),
             UserSelfProfileScreen: getPath(CommonStackComponents.userSelfProfileScreen),
-            UsernameProfileScreen: getPath(CommonStackComponents.usernameProfileScreen),
+            UsernameProfileScreen: {
+              path: getPath(CommonStackComponents.usernameProfileScreen),
+              // The web UI also serves a profile at /profile/:username, beside /profile/edit.
+              alias: ['profile/:username((?!edit(?:/|$))[^/]+)'],
+            },
             UsersListScreen: getPath(CommonStackComponents.usersList),
             MapScreen: getPath(CommonStackComponents.mapScreen),
             // The web UI calls this page /directory.
@@ -85,7 +95,11 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
               alias: ['directory'],
             },
             MainConductScreen: getPath(MainStackComponents.conductScreen),
-            DailyThemesScreen: getPath(CommonStackComponents.dailyThemesScreen),
+            DailyThemesScreen: {
+              path: getPath(CommonStackComponents.dailyThemesScreen),
+              // The web UI keeps the daily themes under the admin pages.
+              alias: ['admin/dailythemes'],
+            },
             PhotostreamScreen: getPath(MainStackComponents.photostreamScreen),
             MicroKaraokeListScreen: getPath(MainStackComponents.microKaraokeListScreen),
             PerformerListScreen: getPath(MainStackComponents.performerListScreen),
@@ -99,6 +113,9 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
                 mine: (value?: string) => value === 'true',
               },
             },
+            QuartermasterCreateScreen: getPath(CommonStackComponents.quartermasterCreateScreen),
+            AlertKeywordsScreen: getPath(CommonStackComponents.alertKeywords),
+            MuteKeywordsScreen: getPath(CommonStackComponents.muteKeywords),
             QuartermasterItemScreen: uuidPath(getPath(CommonStackComponents.quartermasterItemScreen)),
             MainTimeZoneScreen: getPath(CommonStackComponents.mainTimeZoneScreen),
             BoardgameListScreen: getPath(MainStackComponents.boardgameListScreen),
@@ -143,6 +160,9 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
           initialRouteName: ChatStackScreenComponents.seamailListScreen,
           screens: {
             SeamailListScreen: getPath(ChatStackScreenComponents.seamailListScreen),
+            SeamailCreateScreen: getPath(CommonStackComponents.seamailCreateScreen),
+            SeamailSearchScreen: getPath(ChatStackScreenComponents.seamailSearchScreen),
+            SeamailEditScreen: uuidPath(getPath(CommonStackComponents.seamailEditScreen)),
             SeamailChatScreen: uuidPath(getPath(CommonStackComponents.seamailChatScreen)),
             PrivateEventChatScreen: uuidPath(getPath(CommonStackComponents.privateEventChatScreen)),
             KrakenTalkReceiveScreen: getPath(ChatStackScreenComponents.krakenTalkReceiveScreen),
@@ -152,25 +172,30 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
           initialRouteName: LfgStackComponents.lfgListScreen,
           screens: {
             LfgListScreen: {
-              path: 'lfg/:endpoint(all|open|joined|owner|former)?',
+              path: 'lfg/:endpoint(all|open|joined|owned|former)?',
               parse: {
                 endpoint: (value?: string) => {
                   // Default to 'all' when no endpoint in URL. 'open' is the old name for the Find list,
                   // which is now part of 'all'; keep it so existing links still land on the list.
                   if (!value || value === '' || value === 'open') return 'all';
+                  // The web UI calls the list of LFGs you created "owned"; the app's endpoint is 'owner'.
+                  if (value === 'owned') return 'owner';
                   return value;
                 },
               },
               stringify: {
                 endpoint: (value: string) => {
-                  // /lfg maps to 'all', others include endpoint in URL
+                  // /lfg maps to 'all', others include endpoint in URL. 'owner' is /lfg/owned on the web.
+                  if (value === 'owner') return 'owned';
                   return (value === 'all' ? undefined : value) as string;
                 },
               },
             },
+            LfgCreateScreen: getPath(LfgStackComponents.lfgCreateScreen),
             LfgScreen: uuidPath(getPath(CommonStackComponents.lfgScreen)),
             LfgChatScreen: uuidPath(getPath(CommonStackComponents.lfgChatScreen)),
             LfgHelpScreen: getPath(CommonStackComponents.lfgHelpScreen),
+            LfgParticipationScreen: uuidPath(getPath(CommonStackComponents.lfgParticipationScreen)),
           },
         }),
         ScheduleTab: tabLinkConfig<ScheduleStackParamList>({
@@ -178,6 +203,7 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
           screens: {
             ScheduleDayScreen: getPath(CommonStackComponents.scheduleDayScreen),
             EventScreen: uuidPath(getPath(CommonStackComponents.eventScreen)),
+            PersonalEventCreateScreen: getPath(CommonStackComponents.personalEventCreateScreen),
             PersonalEventScreen: uuidPath(getPath(CommonStackComponents.personalEventScreen)),
             ScheduleDayPlannerScreen: getPath(CommonStackComponents.scheduleDayPlannerScreen),
             ShutternautCalendarScreen: getPath(CommonStackComponents.shutternautCalendarScreen),
@@ -190,6 +216,15 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
             ForumCategoriesScreen: getPath(ForumStackComponents.forumCategoriesScreen),
             ForumCategoryScreen: uuidPath(getPath(CommonStackComponents.forumCategoryScreen)),
             ForumPostMentionScreen: getPath(CommonStackComponents.forumPostMentionScreen),
+            ForumThreadCreateScreen: uuidPath(getPath(CommonStackComponents.forumThreadCreateScreen)),
+            ForumThreadSearchScreen: getPath(CommonStackComponents.forumThreadSearchScreen),
+            ForumFavoritesScreen: getPath(ForumStackComponents.forumFavoritesScreen),
+            ForumMutesScreen: getPath(ForumStackComponents.forumMutesScreen),
+            ForumOwnedScreen: getPath(ForumStackComponents.forumOwnedScreen),
+            ForumRecentScreen: getPath(ForumStackComponents.forumRecentScreen),
+            ForumPostSearchScreen: getPath(CommonStackComponents.forumPostSearchScreen),
+            ForumPostFavoriteScreen: getPath(ForumStackComponents.forumPostFavoriteScreen),
+            ForumPostSelfScreen: getPath(ForumStackComponents.forumPostSelfScreen),
             ForumThreadScreen: uuidPath(getPath(CommonStackComponents.forumThreadScreen)),
             ForumThreadPostScreen: getPath(CommonStackComponents.forumThreadPostScreen),
           },
