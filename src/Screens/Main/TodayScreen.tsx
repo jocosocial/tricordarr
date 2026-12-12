@@ -23,9 +23,9 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {TodayCardColumns, TodayCardsView} from '#src/Components/Views/Today/TodayCardsView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
-import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
+import {useShellLayout} from '#src/Hooks/Layout/useShellLayout';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useClientConfig} from '#src/Hooks/Server/useClientConfig';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
@@ -40,7 +40,7 @@ type Props = StackScreenProps<MainStackParamList, MainStackComponents.mainScreen
 
 export const TodayScreen = ({navigation}: Props) => {
   const {getLeftMainHeaderButtons} = useDrawer();
-  const {isExpanded} = useFormFactor();
+  const {contentColumn} = useShellLayout();
   // These queries are disabled to prevent bombarding the server on app launch. Some will fire anyway such as themes or
   // announcements but typically have a higher than usual stale time.
   // The rest are here for pull-to-refetch.
@@ -119,7 +119,7 @@ export const TodayScreen = ({navigation}: Props) => {
   }, [getLeftMainHeaderButtons, getRightMainHeaderButtons, getTitle, navigation]);
 
   return (
-    <AppView contentWidth={isExpanded ? 'wide' : 'reading'}>
+    <AppView contentWidth={contentColumn === 'wide' ? 'wide' : 'reading'}>
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
