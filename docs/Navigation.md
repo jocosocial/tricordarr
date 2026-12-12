@@ -119,3 +119,28 @@ Anything that must outlive a switch belongs above `SessionBoundaryProvider`. The
 ## The setup flow
 
 One root-level stack, `OobeStackNavigator`, serves first-run setup, boarding from pre-registration and Add Account. Which one is running is the `mode` route param (`OnboardingMode`). The banner and the account switcher push it over the app with `navigateToBoarding()` / `navigateToAddAccount()`, so backing out returns to where the user was. See [Accounts and Sessions](Accounts%20and%20Sessions.md), "The setup flow".
+
+## Tablet rail and the More tab
+
+On a tablet device at `medium` or `expanded` width (`useShellLayout().navChrome === 'rail'`) the bottom tab bar is replaced by a navigation rail. The design record is [Layout](Specifications/Layout.md), section 7. How it is wired:
+
+- **One custom tab bar.** `AppTabBar` (`src/Components/Navigation/AppTabBar.tsx`) is the tab navigator's `tabBar`. It returns `AppBottomTabBar` or `AppNavigationRail`. Both read the same descriptors through `getTabBarItems` (`TabBarItems.ts`), so label, icon and badge cannot differ.
+- **The rail is a layout sibling, not an overlay.** `BottomTabNavigator` sets `tabBarPosition: 'left'` on rail chrome, so React Navigation lays the tab bar out as an 80pt column beside the scenes. Scenes are narrower than the window, headers included, and `BottomTabBarHeightContext` reads 0, so `AppView` pads the bottom safe area and the snackbar and `useMenuBottomInset` need no change. `RailInsetContext` carries the 80pt to `useAvailableWidth` for the few components that compute pixel widths. Always the collapsed width, since the expanded rail overlays.
+- **Overlay.** The hamburger (top of the rail) toggles `railExpanded` (`DrawerProvider` state, never persisted). `NavigationRailOverlay` renders absolutely over the whole tab navigator with a scrim: the five tabs pinned, a divider, then `DrawerSectionList`, the same sections the modal drawer shows (`buildDrawerSections`, `src/Libraries/Drawer/DrawerSections.ts`). It closes on scrim tap, item press, Android Back and any navigation state change.
+- **The modal drawer is compact only.** `AppDrawer` opens only when `drawerOpen && navChrome === 'bottomBar'`. `DrawerProvider` closes whichever of the two is open when the chrome flips. `getLeftMainHeaderButtons` returns nothing on rail chrome.
+- **`footerHeight` is 0 while the rail shows.** The rail sets it in an effect; `RootStackNavigator` does not restore a saved height on rail chrome.
+- **Tab presses.** `useRailTabPress`: focused at root scrolls to top (`useScrollToTopIntent` on the tab's root screen), focused but deep pops that stack to top, otherwise navigates.
+
+### The hidden More tab
+
+The drawer destinations (Directory, Photo Stream, Performers, Settings, Admin and so on) are one hidden `MoreTab` whose stack, `MoreStackNavigator`, holds `MainDestinationScreens` (the destination screens that also live in the Main stack) plus `CommonScreens`. `isVisibleTab` keeps it out of both the bottom bar and the rail.
+
+- A drawer row on rail chrome calls `openMoreDestination` (`NavigationRef.ts`), which navigates with a `state` param. A `state` param **resets** the child stack, so switching between destinations replaces the root instead of growing the stack.
+- The rail highlights the row whose route is the **root** (first route) of the More stack (`getMoreRootRouteName`, `getDrawerItemKeyForRoute`). The root, not the topmost route, so a Performer opened from the Performers list keeps Performers highlighted.
+- Deep links: `NavigationProvider`'s `getStateFromPath` runs `moveDestinationLinkToMoreTab` on rail chrome, moving a destination root from `HomeTab` to `MoreTab`. The static linking config is unchanged (the URL paths still resolve under `HomeTab`), and compact never moves them. A link that is not a destination root (a profile, a thread) stays where it was.
+- `LighterScreen` stays on the root stack (full-screen video) and "Twitarr Web UI" opens its site screen through its URL; neither has an active state.
+- Code that navigates straight to `HomeTab` with a drawer destination (for example `NotificationsMenu`) still lands in Today's stack on rail chrome. Route it through `openMoreDestination` or a URL if it should highlight the rail.
+
+### Screens without the rail
+
+The rail lives in the tab navigator, so only the root stack's other screens lose it: `OobeStackNavigator` (setup, boarding, Add Account) and `LighterScreen`. Both are deliberate full-screen exceptions, and both sit outside `RailInsetContext` so they use the whole window. Anything new added to the root stack above the tabs will not have a rail.

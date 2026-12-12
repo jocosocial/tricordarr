@@ -2,7 +2,7 @@
 
 Design record for [#556 Tablet Support](https://github.com/jocosocial/tricordarr/issues/556). Covers form-factor detection, re-usable responsive styles, the content column, and the phased plan. Web layouts are not in scope yet, but the design leaves room for them.
 
-**Status:** Approved for Phase 0–2. Phase 3 (shell chrome) design is settled in §7 and ready to build. Phase 4 and web are later.
+**Status:** Approved for Phase 0–2. Phase 3 (shell chrome) is implemented per §7, pending on-device verification (see §7.5 for what differs from the original plan). Phase 4 and web are later.
 
 ---
 
@@ -316,11 +316,11 @@ Wireframes for every state, with sizes and the width ruler, are in [Tablet Shell
 
 - Paper has no `NavigationRail`; build one (`src/Components/Navigation/AppNavigationRail.tsx`) sharing the tab descriptors with `AppBottomTabBar`.
 - **Placement: inside the tab navigator's custom `tabBar`** (Bluesky `NativeTabBar`; see §7.4). `tabBarPosition: 'left'` is not used and `drawerType: 'permanent'` is not needed. The `tabBar` component returns the rail, the bottom bar, or `null` based on `useShellLayout().navChrome`.
-- The rail is absolutely positioned at the left window edge, spanning `insets.top`–`insets.bottom`, with `pointerEvents='box-none'` on the outer View and a `ScrollView` inside so long lists of destinations scroll. Bluesky anchors it to the left edge of the 600pt column (`left: 50%`, `translateX: -300` then `-100%`) rather than the window edge; decide which once the expanded width is settled.
+- The collapsed rail sits at the left window edge, spanning `insets.top`–`insets.bottom`, with a `ScrollView` inside so long lists of destinations scroll. It is a layout sibling of the scenes rather than absolutely positioned (see §7.5, check 1). Bluesky anchors it to the left edge of the 600pt column (`left: 50%`, `translateX: -300` then `-100%`) rather than the window edge; Tricordarr uses the window edge. Only the expanded overlay is absolutely positioned.
 - **`footerHeight.set(0)`** in an effect whenever the rail is shown, so `CallOverlay`, the Lightbox snackbar, `RootStackNavigator` restore, and anything else reading `LayoutContext.footerHeight` adjusts without per-consumer changes. Bluesky does exactly this.
 - Remaining bottom-bar assumptions that still need a `navChrome` check: `AppView` bottom padding (`BottomTabBarHeightContext` will report the rail's height, which is wrong), `useKeyboardVerticalOffset`, and the `safeAreaInsets.bottom` clamp in `AppBottomTabBar`.
 - The shell decision (`useShellLayout().navChrome`) must require `isTabletDevice` for `rail` so a landscape phone keeps its bottom bar.
-- **To check before building:** (1) how screens get inset by the 80pt rail when it is absolutely positioned (`sceneStyle` padding versus a layout sibling); (2) whether any screens live on the root stack above the tabs and would lose the rail.
+- **Checks before building:** both done, see §7.5.
 - Rail taps use tab semantics: already focused and at root → scroll-to-top intent (`useScrollToTopIntent`); focused but deep → `popToTop` on that tab's stack; otherwise `navigate(tab)`. Bluesky: `onNavigateTab` with `getTabState()`.
 
 ### 7.4 Drawer destinations in one hidden tab (Bluesky pattern, simplified)
@@ -329,8 +329,8 @@ To give rail items real active state and back-stack behavior, Bluesky added four
 
 Tricordarr's drawer has about 24 rows, all `openUrl(appUrl(...))` deep links except "Twitarr Web UI". A tab per destination would be about 20 tab screens, so **decided: one hidden "More" tab.**
 
-- The More tab hosts a stack over `CommonScreens.tsx`. A rail item press pops that stack to its root and opens the destination, so switching between Photostream and Performers does not grow the stack.
-- The rail highlights the item whose route matches the current route in the More stack (a route-name to item map), exactly as a focused tab would be highlighted.
+- The More tab hosts a stack over `CommonScreens.tsx` plus the drawer-destination screens that live beside Today in the Main stack (Directory, Photo Stream, Performers, Settings and so on; shared as `MainDestinationScreens`). A rail item press resets that stack to the destination, so switching between Photostream and Performers does not grow the stack.
+- The rail highlights the item whose route matches the root route of the More stack (a route-name to item map), exactly as a focused tab would be highlighted. The root, not the topmost route, so a screen opened from a destination (a Performer from the Performers list) keeps its parent highlighted.
 - The More tab does not render in `AppBottomTabBar` on `compact`; the bar keeps its five entries. The rail shows the five tabs, and the expanded rail shows the More destinations below the divider.
 - `AppDrawer` rows route into the More tab when a rail is present; the URL path stays for `compact`.
 - `LinkingProvider` / `getStateFromPath` maps the drawer destinations' root routes into the More tab.
@@ -338,6 +338,23 @@ Tricordarr's drawer has about 24 rows, all `openUrl(appUrl(...))` deep links exc
 - `backBehavior: 'firstRoute'` on the tab navigator already returns to Today; confirm it is still the desired behavior with the extra tab.
 
 This is the bulk of the Phase 3 work and the reason it is sized L.
+
+### 7.5 As built: checks and differences
+
+**Check 1, inset by the rail.** The rail is rendered by the tab navigator's custom `tabBar` with `tabBarPosition: 'left'` on rail chrome, which makes React Navigation lay the tab bar out as a flex sibling of the scenes (the container becomes a row). The alternative, an absolutely positioned rail plus `sceneStyle` padding, was rejected: `sceneStyle` pads a scene's content, not its header, so headers would run under the rail; every width calculation would have to remember the padding; and `BottomTabBarHeightContext` would still report a bottom bar height (it is only 0 when the position is not `bottom`). As a sibling, scenes, headers and `AppView`'s column are all measured inside the remaining width, and `AppView`, `AppSnackbar` and `useMenuBottomInset` see a tab bar height of 0 and need no change. The few pixel consumers (`useAvailableWidth`: grid columns, column borders) subtract the collapsed rail through `RailInsetContext`, provided only inside the tab navigator. The overlay is the one absolutely positioned piece, covering the whole row including the rail.
+
+**Check 2, screens above the tabs.** The root stack holds `OobeStackNavigator`, `RootContentScreen` (the tabs) and `LighterScreen`. Setup is a full-screen flow with no tabs even on phones, and Lighter is a full-screen video; both lose the rail and that is deliberate (they are also outside `RailInsetContext`, so they use the full window). Lightbox, bottom sheets and Paper menus render above the whole navigator and cover the rail as they cover the bottom bar. No design-level conflict with §7.
+
+**Differences from the plan above.**
+
+- Placement is in-flow (`tabBarPosition: 'left'`), not absolutely positioned (see check 1).
+- The More stack hosts the Main stack's destination screens as well as `CommonScreens`: most drawer destinations (Photo Stream, Performers, Settings...) are Main-stack screens, not common screens.
+- Lighter keeps opening through its URL onto the root stack, so it covers the shell and has no active state, like "Twitarr Web UI".
+- Deep links only move a drawer destination's root screen into the More tab (and anything stacked above it). The static linking config is unchanged; `NavigationProvider`'s `getStateFromPath` does the move on rail chrome only.
+- Code that navigates directly to `HomeTab` with a drawer destination (`NotificationsMenu`) still opens it in Today's stack.
+- The overlay opens and closes without an animation.
+- The `safeAreaInsets.bottom` clamp stays in `AppBottomTabBar`, which now renders only on bottom bar chrome; the rail pads its own top and bottom insets.
+- `useKeyboardVerticalOffset` is unchanged. It reads only the safe area insets, never the tab bar, and a `KeyboardAvoidingView` measures its own frame, so removing the bottom bar does not invalidate it. Its separate under-compensation on iPad is tracked in #741.
 
 ---
 
@@ -380,6 +397,10 @@ This is the bulk of the Phase 3 work and the reason it is sized L.
 | `src/Context/Providers/LayoutProvider.tsx` | `headerHeight` / `footerHeight` shared values |
 | `src/Navigation/Tabs/Bottom/BottomTabNavigator.tsx` | Five tabs, custom `tabBar` |
 | `src/Components/Navigation/AppBottomTabBar.tsx` | Paper `BottomNavigation.Bar`, writes `footerHeight` |
+| `src/Components/Navigation/AppTabBar.tsx` | The tab navigator's `tabBar`: bottom bar or rail by `navChrome` |
+| `src/Components/Navigation/AppNavigationRail.tsx`, `NavigationRailOverlay.tsx` | The 80pt rail and the 260pt overlay |
+| `src/Libraries/Drawer/DrawerSections.ts` | Drawer rows as data, shared by the modal drawer and the overlay; route to item map |
+| `src/Libraries/MoreTab.ts`, `src/Navigation/Stacks/More/MoreStackNavigator.tsx` | The hidden More tab: deep link mapping and its stack |
 | `src/Components/Drawers/AppDrawer.tsx` | `react-native-drawer-layout` modal drawer |
 | `src/Components/Images/AppScaledImage.tsx` | Container-width image with aspect ratio |
 | `src/Components/Images/APIImage.tsx`, `AppImage.tsx` | `cardcover` / `image` / `avatar` / `scaledimage` modes |

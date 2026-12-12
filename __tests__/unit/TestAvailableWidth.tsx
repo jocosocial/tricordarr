@@ -2,6 +2,7 @@ import React from 'react';
 import {act, create} from 'react-test-renderer';
 
 import {FormFactorWidthContext} from '#src/Context/Contexts/FormFactorContext';
+import {RailInsetContext} from '#src/Context/Contexts/RailInsetContext';
 import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
 
 let mockWindowWidth = 834;
@@ -71,6 +72,32 @@ describe('useAvailableWidth', () => {
     });
     expect(seen).toBe(480);
     resizeTo(1024);
+    expect(seen).toBe(480);
+  });
+
+  it('is the window less the rail beside the screens', () => {
+    act(() => {
+      create(
+        <RailInsetContext.Provider value={80}>
+          <Probe />
+        </RailInsetContext.Provider>,
+      );
+    });
+    expect(seen).toBe(754);
+    resizeTo(1024);
+    expect(seen).toBe(944);
+  });
+
+  it('ignores the rail inside a sheet, which measured its own width', () => {
+    act(() => {
+      create(
+        <RailInsetContext.Provider value={80}>
+          <FormFactorWidthContext.Provider value={480}>
+            <Probe />
+          </FormFactorWidthContext.Provider>
+        </RailInsetContext.Provider>,
+      );
+    });
     expect(seen).toBe(480);
   });
 });
