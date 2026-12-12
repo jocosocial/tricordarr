@@ -7,11 +7,13 @@ import {HeaderButtonsProvider} from 'react-navigation-header-buttons/HeaderButto
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {closeAllMenus} from '#src/Hooks/Menu/useMenu';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useServerUrl} from '#src/Hooks/Server/useServerUrl';
 import {navigationLinking} from '#src/Libraries/Linking';
 import {createLogger} from '#src/Libraries/Logger';
+import {type LinkStateLike, moveDestinationLinkToMoreTab} from '#src/Libraries/MoreTab';
 import {navigationRef} from '#src/Libraries/NavigationRef';
 import {isOtherAccountLink, stripLinkAccount} from '#src/Libraries/Notifications/AccountLink';
 import {shouldRouteIncomingLink} from '#src/Libraries/UrlParser';
@@ -27,6 +29,7 @@ export const NavigationProvider = ({children}: PropsWithChildren) => {
   const {currentAccount} = useSession();
   const currentAccountID = currentAccount?.accountID ?? null;
   const canonicalHostnames = serverProfile.canonicalHostnames;
+  const navChrome = useNavChrome();
 
   /**
    * Add the session-dependent checks to the static linking config. ForeignLinkHandler tells the
@@ -48,10 +51,14 @@ export const NavigationProvider = ({children}: PropsWithChildren) => {
         }
         return shouldRoute;
       },
-      // The account marker on a notification link picks the session, it is not a route param.
-      getStateFromPath: (path, options) => getStateFromPath(stripLinkAccount(path), options),
+      // The account marker on a notification link picks the session, it is not a route param. With a navigation rail a link
+      // to a drawer destination lands in the hidden More tab, where the rail can highlight it, not in Today's stack.
+      getStateFromPath: (path, options) => {
+        const state = getStateFromPath(stripLinkAccount(path), options);
+        return navChrome === 'rail' ? moveDestinationLinkToMoreTab(state as LinkStateLike | undefined) : state;
+      },
     }),
-    [oobeCompleted, serverUrl, canonicalHostnames, currentAccountID],
+    [oobeCompleted, serverUrl, canonicalHostnames, currentAccountID, navChrome],
   );
 
   /**
