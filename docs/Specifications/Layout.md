@@ -2,7 +2,7 @@
 
 Design record for [#556 Tablet Support](https://github.com/jocosocial/tricordarr/issues/556). Covers form-factor detection, re-usable responsive styles, the content column, and the phased plan. Web layouts are not in scope yet, but the design leaves room for them.
 
-**Status:** Approved for Phase 0–2. Phase 3 (shell chrome) is implemented per §7, pending on-device verification (see §7.5 for what differs from the original plan). Phase 4 and web are later.
+**Status:** Approved for Phase 0–2. Phase 3 (shell chrome) is implemented per §7, pending on-device verification (see §7.5 for what differs from the original plan; the hidden More tab planned in §7.4 was dropped). Phase 4 and web are later.
 
 ---
 
@@ -51,6 +51,7 @@ What Bluesky still does not do on native: a `medium`/`expanded` distinction (one
 | 6 | `medium` lower bound | **600** (Material). An iPad mini in portrait (744) is `medium`. Bluesky's single 800 cutoff is not followed. Between 600 and 720 the rail shows but the 640 cap does nothing, which is harmless. Still confirm on an iPad mini simulator before Phase 0 lands. |
 | 7 | Rail expansion | The 80pt rail is the starting state on every tablet width; the hamburger overlays a 260pt rail with the full drawer contents. Always an overlay with a scrim, never pushes content. Always starts collapsed; the state is not persisted. |
 | 8 | FABs | Per-screen create FABs stay on tablet. `showFab` stays `true` and remains the single switch. |
+| 9 | Drawer destinations | **Behave as on compact.** Every drawer row, in the modal drawer and in the rail overlay, opens through its deep link and pushes onto Today's stack. No hidden "More" tab, and the rail shows no active state for a destination. See §7.4. |
 
 ---
 
@@ -304,7 +305,7 @@ Wireframes for every state, with sizes and the width ruler, are in [Tablet Shell
 
 1. **Expanded contents.** *Resolved:* five tabs pinned, drawer sections below a divider, scrolling, shown only after the hamburger is tapped. The modal drawer is used only on `compact`. Bluesky has no native precedent; the drawer's section list should be extracted so the modal drawer and the rail render the same data. The expanded state is transient (always collapsed on launch), so it lives in `ShellProvider` state rather than a stored preference.
 2. **Badges.** The bottom bar shows unread badges per tab; the drawer shows moderator/TT badges. The rail needs both. Bluesky's `NavItem` takes `count` and `hasNew`; the same two props cover ours.
-3. **Active state.** *Resolved by Bluesky's approach:* every rail destination becomes a tab (§7.4), so "current" is simply the focused tab route and there is no tab-vs-push distinction to draw.
+3. **Active state.** *Resolved:* the rail highlights the focused tab only. A drawer destination opens in Today's stack, so Today stays highlighted, as it does in the bottom bar on compact; a destination row in the overlay never shows as active. The hidden More tab that would have given destinations their own active state was considered and dropped (§7.4).
 4. **Hamburger placement.** *Resolved:* `compact` keeps it in the header (today) and opens the modal drawer. On `medium` and `expanded` it sits at the top of the rail and toggles the rail between 80pt and 260pt. `getLeftMainHeaderButtons` in `DrawerProvider` changes per `navChrome`.
 5. **Rotation.** *Resolved by Bluesky's approach:* the drawer is rendered with `open={drawerOpen && navChrome === 'bottomBar'}`, swipe disabled when a rail exists, and an effect closes it when the class flips while open. Tab state lives in the navigator and survives the chrome swap.
 6. **FABs.** *Resolved:* per-screen create FABs stay. Tricordarr FABs are screen-specific (new LFG, new seamail, new forum post), unlike Bluesky's single compose; `useShellLayout().showFab` stays `true` and is the single switch if this changes.
@@ -323,21 +324,24 @@ Wireframes for every state, with sizes and the width ruler, are in [Tablet Shell
 - **Checks before building:** both done, see §7.5.
 - Rail taps use tab semantics: already focused and at root → scroll-to-top intent (`useScrollToTopIntent`); focused but deep → `popToTop` on that tab's stack; otherwise `navigate(tab)`. Bluesky: `onNavigateTab` with `getTabState()`.
 
-### 7.4 Drawer destinations in one hidden tab (Bluesky pattern, simplified)
+### 7.4 Drawer destinations: the More tab was considered and dropped
 
-To give rail items real active state and back-stack behavior, Bluesky added four hidden `Tab.Screen`s, each a `SecondaryTabNavigator` that reuses the shared `commonScreens()` registry with a different `initialRouteName`. The drawer's `onPress` handlers navigate to those tabs on native, and the deep-link `getStateFromPath` maps those root routes to their tab.
+Bluesky gives rail items real active state and back-stack behavior with four hidden `Tab.Screen`s, each a `SecondaryTabNavigator` over the shared `commonScreens()` registry, with the drawer's `onPress` handlers and the deep-link `getStateFromPath` routing into them. For Tricordarr's ~24 drawer rows the plan was one hidden "More" tab hosting a stack of the destination screens, with the rail highlighting the row for the stack's root route. It was built (Phase 3) and then removed.
 
-Tricordarr's drawer has about 24 rows, all `openUrl(appUrl(...))` deep links except "Twitarr Web UI". A tab per destination would be about 20 tab screens, so **decided: one hidden "More" tab.**
+**Decided: drawer destinations behave exactly as they do on compact.**
 
-- The More tab hosts a stack over `CommonScreens.tsx` plus the drawer-destination screens that live beside Today in the Main stack (Directory, Photo Stream, Performers, Settings and so on; shared as `MainDestinationScreens`). A rail item press resets that stack to the destination, so switching between Photostream and Performers does not grow the stack.
-- The rail highlights the item whose route matches the root route of the More stack (a route-name to item map), exactly as a focused tab would be highlighted. The root, not the topmost route, so a screen opened from a destination (a Performer from the Performers list) keeps its parent highlighted.
-- The More tab does not render in `AppBottomTabBar` on `compact`; the bar keeps its five entries. The rail shows the five tabs, and the expanded rail shows the More destinations below the divider.
-- `AppDrawer` rows route into the More tab when a rail is present; the URL path stays for `compact`.
-- `LinkingProvider` / `getStateFromPath` maps the drawer destinations' root routes into the More tab.
-- Rows that are not screens: "Twitarr Web UI" stays an action row that opens the site externally, with no active state. The version footer stays at the bottom of the overlay.
-- `backBehavior: 'firstRoute'` on the tab navigator already returns to Today; confirm it is still the desired behavior with the extra tab.
+- Every row, in the modal drawer and in the rail's overlay, runs `openUrl(appUrl(...))` and the normal `getStateFromPath` resolves it. A destination pushes onto Today's stack (`HomeTab` > Main stack), and Back returns to whatever was below it there.
+- The rail shows no active state for a destination. The focused tab, Today, stays highlighted, as in the bottom bar on compact. Drawer rows are never drawn active.
+- The overlay closes when a row is pressed (and on any navigation state change), then the link opens. "Twitarr Web UI" opens a fresh timestamped site URL and Lighter opens its root-stack screen over the shell, as on compact.
+- The version footer stays at the bottom of the overlay.
 
-This is the bulk of the Phase 3 work and the reason it is sized L.
+Why:
+
+- **Simplicity.** One hidden tab meant a second stack navigator, a shared screen registry (`MainDestinationScreens`), a route-to-row map, a `getStateFromPath` rewrite that depended on `navChrome`, and fallbacks for the More tab still being focused after a width flip back to the bottom bar.
+- **One home per destination.** With the More tab, a destination had two possible homes depending on how it was entered: the More stack from a drawer row or deep link, Today's stack from code that navigates to `HomeTab` directly (`NotificationsMenu`, for one). Back, scroll position and the highlight differed between them. Without the tab there is one home, the same on both chromes.
+- **Deep-link stack growth.** Each deep link to a destination lands in Today's stack on compact, so the rail behaves the same. The More tab avoided that growth only for drawer taps (by resetting its stack), not for links, and it would have meant a different back stack on a tablet than on a phone for the same link.
+
+The cost is that nothing in the rail says which destination is open. Revisit if that proves confusing on a device.
 
 ### 7.5 As built: checks and differences
 
@@ -348,10 +352,7 @@ This is the bulk of the Phase 3 work and the reason it is sized L.
 **Differences from the plan above.**
 
 - Placement is in-flow (`tabBarPosition: 'left'`), not absolutely positioned (see check 1).
-- The More stack hosts the Main stack's destination screens as well as `CommonScreens`: most drawer destinations (Photo Stream, Performers, Settings...) are Main-stack screens, not common screens.
-- Lighter keeps opening through its URL onto the root stack, so it covers the shell and has no active state, like "Twitarr Web UI".
-- Deep links only move a drawer destination's root screen into the More tab (and anything stacked above it). The static linking config is unchanged; `NavigationProvider`'s `getStateFromPath` does the move on rail chrome only.
-- Code that navigates directly to `HomeTab` with a drawer destination (`NotificationsMenu`) still opens it in Today's stack.
+- Drawer destinations are not a hidden More tab; they open in Today's stack as on compact (§7.4). Lighter opens through its URL onto the root stack, so it covers the shell, like "Twitarr Web UI".
 - The overlay opens and closes without an animation.
 - The `safeAreaInsets.bottom` clamp stays in `AppBottomTabBar`, which now renders only on bottom bar chrome; the rail pads its own top and bottom insets.
 - `useKeyboardVerticalOffset` is unchanged. It reads only the safe area insets, never the tab bar, and a `KeyboardAvoidingView` measures its own frame, so removing the bottom bar does not invalidate it. Its separate under-compensation on iPad is tracked in #741.
@@ -399,8 +400,7 @@ This is the bulk of the Phase 3 work and the reason it is sized L.
 | `src/Components/Navigation/AppBottomTabBar.tsx` | Paper `BottomNavigation.Bar`, writes `footerHeight` |
 | `src/Components/Navigation/AppTabBar.tsx` | The tab navigator's `tabBar`: bottom bar or rail by `navChrome` |
 | `src/Components/Navigation/AppNavigationRail.tsx`, `NavigationRailOverlay.tsx` | The 80pt rail and the 260pt overlay |
-| `src/Libraries/Drawer/DrawerSections.ts` | Drawer rows as data, shared by the modal drawer and the overlay; route to item map |
-| `src/Libraries/MoreTab.ts`, `src/Navigation/Stacks/More/MoreStackNavigator.tsx` | The hidden More tab: deep link mapping and its stack |
+| `src/Libraries/Drawer/DrawerSections.ts` | Drawer rows as data, shared by the modal drawer and the overlay |
 | `src/Components/Drawers/AppDrawer.tsx` | `react-native-drawer-layout` modal drawer |
 | `src/Components/Images/AppScaledImage.tsx` | Container-width image with aspect ratio |
 | `src/Components/Images/APIImage.tsx`, `AppImage.tsx` | `cardcover` / `image` / `avatar` / `scaledimage` modes |
