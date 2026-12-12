@@ -7,6 +7,7 @@ import {createContext, useContext, useMemo} from 'react';
  */
 export const ScreenBottomInsetContext = createContext<number>(0);
 
+/** The bottom safe-area inset the current screen's content must clear itself, or 0. */
 export const useScreenBottomInset = () => useContext(ScreenBottomInsetContext);
 
 /**

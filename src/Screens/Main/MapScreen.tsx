@@ -1,6 +1,6 @@
 import FastImage, {type ImageStyle as FastImageStyle} from '@d11/react-native-fast-image';
 import type {StackScreenProps} from '@react-navigation/stack';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {type LayoutChangeEvent, type ScrollViewInstance, StyleSheet, View, type ViewInstance} from 'react-native';
 import {ActivityIndicator} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
@@ -38,6 +38,10 @@ const SCROLL_TOP_PADDING = 24;
 // Space the title and Forward/Aft indicators take from the viewport when fitting the deck to height.
 const MAP_CHROME_ALLOWANCE = 160;
 
+/**
+ * The ship deck map, with deck switching and search. On tablet layouts the deck image is held to the reading column and
+ * centered instead of filling the window.
+ */
 export const MapScreen = ({navigation, route}: Props) => {
   const {commonStyles, styleDefaults} = useStyles();
   const {isCompact} = useFormFactor();
@@ -236,40 +240,44 @@ export const MapScreen = ({navigation, route}: Props) => {
       ? Math.min(maxColumnImageWidth, (viewportHeight - MAP_CHROME_ALLOWANCE) * aspectRatio)
       : maxColumnImageWidth;
 
-  const styles = StyleSheet.create({
-    // Padding lives here, on the outer wrapper, so it does not throw off the
-    // overlay/scroll math below — that math measures imageWrap, which must
-    // be exactly the image's own box with nothing padding it out.
-    imagePadding: {
-      ...commonStyles.paddingHorizontal,
-      ...commonStyles.paddingVertical,
-      ...commonStyles.flex,
-    },
-    imageWrap: {
-      position: 'relative',
-      ...(maxImageWidth !== undefined ? {width: maxImageWidth, alignSelf: 'center'} : undefined),
-    },
-    image: {
-      flex: 1,
-      height: undefined,
-      width: undefined,
-      aspectRatio,
-    },
-    // Absolutely positioned sibling of ScrollingContentView (like MapSearchBar
-    // below), not a child of imageWrap: imageWrap is as tall as the whole deck
-    // image, so centering within *it* can land the spinner far below the
-    // currently-scrolled viewport on a long deck. Covering the screen instead
-    // keeps it visible regardless of scroll position or image height.
-    imageLoadingOverlay: {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      ...commonStyles.justifyCenter,
-      ...commonStyles.alignItemsCenter,
-    },
-  });
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        // Padding lives here, on the outer wrapper, so it does not throw off the
+        // overlay/scroll math below — that math measures imageWrap, which must
+        // be exactly the image's own box with nothing padding it out.
+        imagePadding: {
+          ...commonStyles.paddingHorizontal,
+          ...commonStyles.paddingVertical,
+          ...commonStyles.flex,
+        },
+        imageWrap: {
+          position: 'relative',
+          ...(maxImageWidth !== undefined ? {width: maxImageWidth, alignSelf: 'center'} : undefined),
+        },
+        image: {
+          flex: 1,
+          height: undefined,
+          width: undefined,
+          aspectRatio,
+        },
+        // Absolutely positioned sibling of ScrollingContentView (like MapSearchBar
+        // below), not a child of imageWrap: imageWrap is as tall as the whole deck
+        // image, so centering within *it* can land the spinner far below the
+        // currently-scrolled viewport on a long deck. Covering the screen instead
+        // keeps it visible regardless of scroll position or image height.
+        imageLoadingOverlay: {
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          ...commonStyles.justifyCenter,
+          ...commonStyles.alignItemsCenter,
+        },
+      }),
+    [aspectRatio, commonStyles, maxImageWidth],
+  );
 
   if (isLoading) {
     return (

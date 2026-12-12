@@ -98,14 +98,18 @@ export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChil
       contentWidth,
     ]);
 
-    const styles = StyleSheet.create({
-      scrollView: {
-        ...commonStyles.flex,
-        ...(isStack ? null : commonStyles.marginTop),
-        ...(overScroll ? commonStyles.overscroll : commonStyles.marginBottom),
-        ...(style as ViewStyle),
-      },
-    });
+    const styles = useMemo(
+      () =>
+        StyleSheet.create({
+          scrollView: {
+            ...commonStyles.flex,
+            ...(isStack ? null : commonStyles.marginTop),
+            ...(overScroll ? commonStyles.overscroll : commonStyles.marginBottom),
+            ...(style as ViewStyle),
+          },
+        }),
+      [commonStyles, isStack, overScroll, style],
+    );
 
     return (
       <KeyboardAwareScrollView

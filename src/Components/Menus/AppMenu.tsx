@@ -14,8 +14,8 @@ import {Menu, type MenuProps} from 'react-native-paper';
 
 import {MenuContextBridge, useMenuContextBridge} from '#src/Components/Menus/MenuContextBridge';
 import {MenuScrollIndicator} from '#src/Components/Views/MenuScrollIndicator';
-import {FormFactorWidthContext} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {FormFactorWidthProvider} from '#src/Context/Providers/FormFactorWidthProvider';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 
 /**
@@ -68,7 +68,7 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
   const bottomInset = useMenuBottomInset();
   const screenHeight = Dimensions.get('window').height;
   const [contentHeight, setContentHeight] = useState(0);
-  // Provided as FormFactorWidthContext so menu content classifies against the menu, not the window.
+  // Provided through FormFactorWidthProvider so menu content classifies and styles against the menu, not the window.
   const [menuWidth, setMenuWidth] = useState<number | undefined>(undefined);
   const [scrollY, setScrollY] = useState(0);
   const [isAtBottom, setIsAtBottom] = useState(false);
@@ -218,7 +218,7 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
       {...menuProps}>
       <MenuContextBridge bridged={bridged}>
         <AppMenuScrollContext.Provider value={scrollContextValue}>
-          <FormFactorWidthContext.Provider value={menuWidth}>
+          <FormFactorWidthProvider width={menuWidth}>
             <View
               ref={containerRef}
               style={styles.scrollViewContainer}
@@ -247,7 +247,7 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
               <MenuScrollIndicator visible={showTopIndicator} onPress={scrollToTop} direction={'up'} />
               <MenuScrollIndicator visible={showBottomIndicator} onPress={scrollToBottom} direction={'down'} />
             </View>
-          </FormFactorWidthContext.Provider>
+          </FormFactorWidthProvider>
         </AppMenuScrollContext.Provider>
       </MenuContextBridge>
     </Menu>

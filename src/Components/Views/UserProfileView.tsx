@@ -10,12 +10,8 @@ import {UserProfileAvatar} from '#src/Components/Views/UserProfileAvatar';
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
+import {PROFILE_SIDE_COLUMN_WIDTH, shouldSplitProfileColumns} from '#src/Libraries/Layout/ProfileColumns';
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
-
-// Width of the avatar / byline column when the profile is laid out in two columns.
-const PROFILE_SIDE_COLUMN_WIDTH = 300;
-// Narrowest container that fits the side column beside a usable cards column.
-const PROFILE_TWO_COLUMN_MIN_WIDTH = 760;
 
 interface UserProfileViewProps {
   user: ProfilePublicData;
@@ -23,11 +19,9 @@ interface UserProfileViewProps {
 }
 
 /**
- * Public profile body: status message, avatar, byline, profile fields, and about.
- * Screen chrome (notes, content links, mute/block, FABs) stays with the caller.
- *
- * On medium/expanded widths, when the container is wide enough, the avatar and byline sit in a
- * fixed side column beside the cards. Otherwise (and always on phones) everything stacks.
+ * Public profile body: status message, avatar, byline, profile fields, and about. Screen chrome (notes, content links,
+ * mute/block, FABs) stays with the caller. Where there is room it puts the avatar and byline in a side column beside
+ * the cards (shouldSplitProfileColumns).
  */
 export const UserProfileView = ({user, setRefreshing}: UserProfileViewProps) => {
   const {commonStyles} = useStyles();
@@ -37,7 +31,7 @@ export const UserProfileView = ({user, setRefreshing}: UserProfileViewProps) => 
   const handleLayout = useCallback((event: LayoutChangeEvent) => {
     setContainerWidth(event.nativeEvent.layout.width);
   }, []);
-  const twoColumn = isTabletLayout && containerWidth >= PROFILE_TWO_COLUMN_MIN_WIDTH;
+  const twoColumn = shouldSplitProfileColumns({isTabletLayout, containerWidth});
 
   const styles = useMemo(
     () =>

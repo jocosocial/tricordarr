@@ -13,16 +13,15 @@ import {RAIL_ICON_SIZE} from '#src/Libraries/Layout/NavRail';
 interface NavigationRailFooterProps {
   /** Whether the rail is docked open, which shows the labels. */
   expanded: boolean;
-  /** The drawer items pinned above Notifications (Help Manual, Settings), top to bottom. */
+  /** The drawer items pinned in the footer (RAIL_PINNED_ITEMS, such as Settings), top to bottom. */
   pinned: RailPinnedItem[];
   /** Press handler for a pinned item (the drawer's). */
   onPinnedPress: (item: DrawerItem) => void;
 }
 
 /**
- * The rail's fixed footer: the pinned drawer destinations (Help Manual, Settings), Notifications (the bell, with a dot while anything is new) then the Account avatar. They open
- * the same menus as the Today header does on the other chromes, anchored to a rail row. The bell is for a signed-in
- * user only, as in the header; long-pressing the account row opens the account switcher.
+ * The rail's fixed footer: Settings, Account and other persistent icons that stay in reach while the list scrolls. The
+ * menus open the same as from the Today header on phones, anchored to a rail row.
  */
 export const NavigationRailFooter = ({expanded, pinned, onPinnedPress}: NavigationRailFooterProps) => {
   const {isLoggedIn} = useSession();
@@ -71,6 +70,7 @@ export const NavigationRailFooter = ({expanded, pinned, onPinnedPress}: Navigati
     [expanded],
   );
 
+  // The bell is for a signed-in user only, as in the header. Long-pressing the account row opens the account switcher.
   return (
     <>
       {pinned.map(({item, testID}) => (

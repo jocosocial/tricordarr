@@ -11,6 +11,8 @@ interface TapStart {
   /** Window x of the container's left edge and its width, filled in by the measure that starts with the touch. */
   originX?: number;
   containerWidth?: number;
+  /** The finger lifted in place before the measure came back, so the measure callback decides. */
+  liftedAsTap?: boolean;
 }
 
 /**
@@ -18,7 +20,9 @@ interface TapStart {
  * plain React Native touch events on the container, which observe touches bubbling up from children without ever
  * becoming the responder, so scrolling, pull-to-refresh, touchables and the stack's back swipe are untouched: a
  * scroll or swipe takes over the touch and cancels it, and a drag past the tap slop is not a tap. Hit-testing is
- * `isLeftGutterTap`. Spread the returned handlers and `ref` on the container; pass `enabled` false to make them inert.
+ * `isLeftGutterTap`. The container is measured asynchronously as the touch starts; a tap quicker than that measure is
+ * decided when it returns. Spread the returned handlers and `ref` on the container; pass `enabled` false to make them
+ * inert.
  */
 export const useGutterTapCollapse = ({
   enabled,
@@ -30,6 +34,19 @@ export const useGutterTapCollapse = ({
   const {setRailExpanded} = useDrawer();
   const ref = useRef<ComponentRef<typeof View>>(null);
   const start = useRef<TapStart | undefined>(undefined);
+
+  /** Collapses the rail if a measured, finished tap began in the left gutter. */
+  const collapseIfGutter = useCallback(
+    (tap: TapStart) => {
+      if (tap.originX === undefined || tap.containerWidth === undefined) {
+        return;
+      }
+      if (isLeftGutterTap({x: tap.pageX - tap.originX, containerWidth: tap.containerWidth, columnMaxWidth})) {
+        setRailExpanded?.(false);
+      }
+    },
+    [columnMaxWidth, setRailExpanded],
+  );
 
   /** Remembers where a single-finger touch began and measures the container, in the window's coordinates. */
   const onTouchStart = useCallback(
@@ -44,9 +61,12 @@ export const useGutterTapCollapse = ({
       ref.current?.measureInWindow((x: number, _y: number, width: number) => {
         tapStart.originX = x;
         tapStart.containerWidth = width;
+        if (tapStart.liftedAsTap) {
+          collapseIfGutter(tapStart);
+        }
       });
     },
-    [enabled],
+    [enabled, collapseIfGutter],
   );
 
   /** Collapses the rail if the finger lifted in place inside the left gutter. */
@@ -60,19 +80,17 @@ export const useGutterTapCollapse = ({
         !tapStart ||
         touches.length > 0 ||
         identifier !== tapStart.identifier ||
-        tapStart.originX === undefined ||
-        tapStart.containerWidth === undefined ||
         !isTapMovement({dx: pageX - tapStart.pageX, dy: pageY - tapStart.pageY})
       ) {
         return;
       }
-      if (
-        isLeftGutterTap({x: tapStart.pageX - tapStart.originX, containerWidth: tapStart.containerWidth, columnMaxWidth})
-      ) {
-        setRailExpanded?.(false);
+      if (tapStart.originX === undefined) {
+        tapStart.liftedAsTap = true;
+        return;
       }
+      collapseIfGutter(tapStart);
     },
-    [enabled, columnMaxWidth, setRailExpanded],
+    [enabled, collapseIfGutter],
   );
 
   /** A cancelled touch (a scroll or swipe took it over) is never a tap. */

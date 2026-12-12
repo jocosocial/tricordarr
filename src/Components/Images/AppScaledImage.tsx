@@ -5,7 +5,7 @@ import FastImage, {
   type OnLoadEvent,
   type OnProgressEvent,
 } from '@d11/react-native-fast-image';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {type StyleProp, StyleSheet, View} from 'react-native';
 import {ActivityIndicator} from 'react-native-paper';
 
@@ -88,21 +88,39 @@ export const AppScaledImage = ({
   );
 
   // 0 / 0 by default is NaN which produces very funky not helpful errors.
-  if (!imageSize.width || !imageSize.height || !image.uri) {
-    const placeholderStyles = StyleSheet.create({
-      placeholder: {
-        height: IMAGE_PLACEHOLDER_HEIGHT,
-        width: '100%',
-        backgroundColor: theme.colors.surfaceVariant,
-        borderRadius: 8,
-        ...commonStyles.justifyCenter,
-        ...commonStyles.alignItemsCenter,
-        ...commonStyles.marginVerticalSmall,
-      },
-    });
+  const hasSize = !!imageSize.width && !!imageSize.height && !!image.uri;
+  // https://stackoverflow.com/questions/36436913/image-contain-resizemode-not-working-in-react-native
+  const aspectRatio = hasSize ? (imageSize.width ?? 1) / (imageSize.height ?? 1) : 1;
+  const widthCap = Math.min(maxWidth ?? Infinity, maxHeight !== undefined ? maxHeight * aspectRatio : Infinity);
 
+  // Built before the early return below so the hook is not conditional.
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        placeholder: {
+          height: IMAGE_PLACEHOLDER_HEIGHT,
+          width: '100%',
+          backgroundColor: theme.colors.surfaceVariant,
+          borderRadius: 8,
+          ...commonStyles.justifyCenter,
+          ...commonStyles.alignItemsCenter,
+          ...commonStyles.marginVerticalSmall,
+        },
+        image: {
+          flex: 1,
+          height: undefined,
+          width: undefined,
+          aspectRatio,
+          // An explicit 100% width is needed for alignSelf center to have something to center.
+          ...(Number.isFinite(widthCap) ? {width: '100%', maxWidth: widthCap, alignSelf: 'center'} : undefined),
+        },
+      }),
+    [aspectRatio, commonStyles, theme.colors.surfaceVariant, widthCap],
+  );
+
+  if (!hasSize) {
     return (
-      <View style={placeholderStyles.placeholder}>
+      <View style={styles.placeholder}>
         <ActivityIndicator />
         {cacheMiss && image.uri && (
           <FastImage
@@ -115,20 +133,6 @@ export const AppScaledImage = ({
       </View>
     );
   }
-
-  // https://stackoverflow.com/questions/36436913/image-contain-resizemode-not-working-in-react-native
-  const aspectRatio = imageSize.width / imageSize.height;
-  const widthCap = Math.min(maxWidth ?? Infinity, maxHeight !== undefined ? maxHeight * aspectRatio : Infinity);
-  const styles = StyleSheet.create({
-    image: {
-      flex: 1,
-      height: undefined,
-      width: undefined,
-      aspectRatio,
-      // An explicit 100% width is needed for alignSelf center to have something to center.
-      ...(Number.isFinite(widthCap) ? {width: '100%', maxWidth: widthCap, alignSelf: 'center'} : undefined),
-    },
-  });
 
   return (
     <FastImage

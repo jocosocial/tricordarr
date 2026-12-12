@@ -1,4 +1,5 @@
 import {compareVersions} from 'compare-versions';
+import {useMemo} from 'react';
 import DeviceInfo from 'react-native-device-info';
 
 import {useFeature} from '#src/Context/Contexts/FeatureContext';
@@ -12,9 +13,10 @@ import {useDailyTheme} from '#src/Hooks/UI/useDailyTheme';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 
 /**
- * Whether each Today card below the banners is showing. The card's outer component and the Today screen both call
- * these, so the screen can size its columns by what is on screen while the card remains the one that decides.
- * Each returns what the card needs to render (or `true`) when shown, and a falsy value when hidden.
+ * Whether each Today card below the banners is showing. The Today screen calls them all once (useTodayCardsShown) and
+ * provides the result through TodayCardsShownContext; each card's outer component reads its own entry and decides from
+ * it, and the screen sizes its columns from the same values. Each returns what the card needs to render (or `true`)
+ * when shown, and a falsy value when hidden.
  */
 
 /** The daily theme card: shown outside pre-registration when today has a theme and the card is not dismissed. */
@@ -92,19 +94,20 @@ export const useTodayAppUpdateCardShown = () => {
 };
 
 /**
- * Whether the Today screen's left (daily theme, planner) and right (moderator, Twitarr Team, Community Support, app
- * update) card columns have any card showing. The screen passes these to TodayCardColumns so an empty column does not
- * take half the row.
+ * Every Today card's visibility, computed once by the Today screen and provided through TodayCardsShownContext. The
+ * left and right column flags come from the same values (getTodayColumnsShown), so the columns match what renders.
  */
-export const useTodayColumnsShown = () => {
+export const useTodayCardsShown = () => {
   const dailyTheme = useTodayDailyThemeCardShown();
   const planner = useTodayPlannerCardShown();
   const moderator = useTodayModeratorCardShown();
   const twitarrTeam = useTodayTwitarrTeamCardShown();
   const communitySupport = useTodayCommunitySupportCardShown();
   const appUpdate = useTodayAppUpdateCardShown();
-  return {
-    left: !!dailyTheme || !!planner,
-    right: !!moderator || !!twitarrTeam || !!communitySupport || !!appUpdate,
-  };
+  return useMemo(
+    () => ({dailyTheme, planner, moderator, twitarrTeam, communitySupport, appUpdate}),
+    [dailyTheme, planner, moderator, twitarrTeam, communitySupport, appUpdate],
+  );
 };
+
+export type TodayCardsShown = ReturnType<typeof useTodayCardsShown>;

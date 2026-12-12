@@ -8,4 +8,5 @@ import {createContext, useContext} from 'react';
  */
 export const RailInsetContext = createContext<number>(0);
 
+/** The width the navigation rail takes beside the current screen, or 0 where there is no rail. */
 export const useRailInset = () => useContext(RailInsetContext);

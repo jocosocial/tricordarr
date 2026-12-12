@@ -5,7 +5,8 @@ import {TouchableRipple} from 'react-native-paper';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useRailAlertDot} from '#src/Hooks/UI/useRailAlertDot';
+import {usePrivilegedBadgeCounts} from '#src/Hooks/UI/usePrivilegedBadgeCounts';
+import {shouldShowRailAlertDot} from '#src/Libraries/Drawer/DrawerBadges';
 import {RAIL_ICON_SIZE, RAIL_ICON_SLOT_WIDTH, RAIL_ROW_HEIGHT, withAlpha} from '#src/Libraries/Layout/NavRail';
 
 const DOT_SIZE = 10;
@@ -23,7 +24,7 @@ interface NavigationRailHamburgerProps {
  */
 export const NavigationRailHamburger = ({onPress, expanded}: NavigationRailHamburgerProps) => {
   const {theme} = useAppTheme();
-  const showDot = useRailAlertDot();
+  const showDot = shouldShowRailAlertDot(usePrivilegedBadgeCounts());
   const styles = useMemo(
     () =>
       StyleSheet.create({

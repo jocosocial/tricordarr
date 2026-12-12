@@ -48,8 +48,8 @@ export const styleDefaults = {
   highlightBorderWidth: 2,
   // Responsive layout. See docs/Specifications/Layout.md. These are caps applied on medium/expanded
   // width classes only; compact (phones) is never constrained.
-  contentMaxWidth: 640, // reading column: chat, forum, Today, profile
-  contentMaxWidthWide: 840, // card lists: schedule, LFG
+  contentMaxWidth: 640, // reading column: chat, forum, Today (single column), profile (stacked)
+  contentMaxWidthWide: 840, // card lists (schedule, LFG) and two-column layouts (Today split, profile)
   gridMinItemWidth: 180, // performers / photostream cells
   imageMaxWidth: 480, // post images, photostream in single column
   messageBubbleMaxWidthRatio: 0.8, // of the reading column
@@ -79,6 +79,9 @@ export const createLayout = (widthClass: WidthClass) => {
 export type Layout = ReturnType<typeof createLayout>;
 
 /**
+ * The shared style objects for a theme, with the responsive entries (content column, bubble and image caps, card
+ * cover) resolved for a width class.
+ *
  * @param widthClass Responsive styles (content column, bubble and image caps) resolve against this.
  */
 export const createCommonStyles = (theme: AppTheme, widthClass: WidthClass = 'compact') => {
@@ -587,6 +590,10 @@ export type CommonStyles = ReturnType<typeof createCommonStyles>;
 const renderAndroidBackButton = ({canGoBack}: {canGoBack?: boolean}) =>
   canGoBack ? <DefaultHeaderBackButton /> : null;
 
+/**
+ * Publishes the app's styles: commonStyles and layout resolved for the theme and window width class, and the stack
+ * screenOptions, which follow the navigation chrome.
+ */
 export const StyleProvider = ({children}: PropsWithChildren) => {
   const {theme} = useAppTheme();
   const {widthClass} = useFormFactor();

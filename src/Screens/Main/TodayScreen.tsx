@@ -25,11 +25,13 @@ import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
-import {useTodayColumnsShown} from '#src/Hooks/Account/useTodayCardShown';
+import {TodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
+import {useTodayCardsShown} from '#src/Hooks/Account/useTodayCardShown';
 import {useShellLayout} from '#src/Hooks/Layout/useShellLayout';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useClientConfig} from '#src/Hooks/Server/useClientConfig';
 import {navChromeHasRailFooter} from '#src/Libraries/Layout/ShellLayout';
+import {getTodayColumnsShown, shouldSplitTodayColumns} from '#src/Libraries/Layout/TodayColumns';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useTimeZoneChangesQuery} from '#src/Queries/Admin/TimeZoneQueries';
 import {useAnnouncementsQuery} from '#src/Queries/Alert/AnnouncementQueries';
@@ -40,10 +42,22 @@ import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
 
 type Props = StackScreenProps<MainStackParamList, MainStackComponents.mainScreen>;
 
+/**
+ * The Today tab's root: the day's cards, with the drawer button and (on phones) the notifications and account menus in
+ * its header.
+ */
 export const TodayScreen = ({navigation}: Props) => {
   const {getLeftMainHeaderButtons} = useDrawer();
   const {contentColumn, navChrome} = useShellLayout();
-  const columnsShown = useTodayColumnsShown();
+  const cardsShown = useTodayCardsShown();
+  const columnsShown = getTodayColumnsShown(cardsShown);
+  // The wide column only while the cards actually split into two columns; a single stack reads better at the reading
+  // column's width.
+  const splitColumns = shouldSplitTodayColumns({
+    isExpanded: contentColumn === 'wide',
+    showLeft: columnsShown.left,
+    showRight: columnsShown.right,
+  });
   // These queries are disabled to prevent bombarding the server on app launch. Some will fire anyway such as themes or
   // announcements but typically have a higher than usual stale time.
   // The rest are here for pull-to-refetch.
@@ -125,37 +139,40 @@ export const TodayScreen = ({navigation}: Props) => {
     });
   }, [getLeftMainHeaderButtons, getRightMainHeaderButtons, getTitle, navigation]);
 
+  // Expanded widths split the cards below the banners into two columns (TodayCardColumns) when both have a card.
+  // Everything else stacks, in the order listed.
   return (
-    <AppView contentWidth={contentColumn === 'wide' ? 'wide' : 'reading'}>
+    <AppView contentWidth={splitColumns ? 'wide' : 'reading'}>
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <TodayCardsView>
-          <TodayHeaderCard />
-          <TodayTimezoneWarningCard />
-          <TodayAnnouncementCards />
-          <TodayPreRegistrationCard />
-          <TodayWelcomeAboardCard />
-          {/* Expanded widths split the cards below the banners into two columns when both have a card. Everything else stacks, in this order. */}
-          <TodayCardColumns
-            showLeft={columnsShown.left}
-            showRight={columnsShown.right}
-            left={
-              <>
-                <TodayDailyThemeCard />
-                <TodayPlannerCard refetchRef={refetchPlannerRef} />
-              </>
-            }
-            right={
-              <>
-                <TodayModeratorCard />
-                <TodayTwitarrTeamCard />
-                <TodayCommunitySupportCard />
-                <TodayAppUpdateCard />
-              </>
-            }
-          />
-        </TodayCardsView>
+        <TodayCardsShownContext.Provider value={cardsShown}>
+          <TodayCardsView>
+            <TodayHeaderCard />
+            <TodayTimezoneWarningCard />
+            <TodayAnnouncementCards />
+            <TodayPreRegistrationCard />
+            <TodayWelcomeAboardCard />
+            <TodayCardColumns
+              showLeft={columnsShown.left}
+              showRight={columnsShown.right}
+              left={
+                <>
+                  <TodayDailyThemeCard />
+                  <TodayPlannerCard refetchRef={refetchPlannerRef} />
+                </>
+              }
+              right={
+                <>
+                  <TodayModeratorCard />
+                  <TodayTwitarrTeamCard />
+                  <TodayCommunitySupportCard />
+                  <TodayAppUpdateCard />
+                </>
+              }
+            />
+          </TodayCardsView>
+        </TodayCardsShownContext.Provider>
       </ScrollingContentView>
     </AppView>
   );

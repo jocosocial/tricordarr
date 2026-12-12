@@ -3,8 +3,8 @@ import React from 'react';
 import {Text} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
+import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useTodayCommunitySupportCardShown} from '#src/Hooks/Account/useTodayCardShown';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {UserNotificationData} from '#src/Structs/ControllerStructs';
 
@@ -59,7 +59,7 @@ const TodayCommunitySupportCardInner = ({summary, onDismiss}: TodayCommunitySupp
  * the notification data the screen already loads, so it adds no queries.
  */
 export const TodayCommunitySupportCard = () => {
-  const shown = useTodayCommunitySupportCardShown();
+  const shown = useTodayCardsShownContext()?.communitySupport;
 
   if (!shown) {
     return null;

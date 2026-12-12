@@ -10,14 +10,9 @@ import {useLeaveMoreTabOnBottomBar} from '#src/Hooks/UI/useLeaveMoreTabOnBottomB
 import {navChromeHasBottomBar} from '#src/Libraries/Layout/ShellLayout';
 
 /**
- * The tab navigator's custom tab bar: the bottom bar on compact (and on a rotated phone) and the navigation rail on a
- * tablet. The navigator places the rail beside the scenes with `tabBarPosition: 'left'`, so this only chooses what to
- * draw (Layout.md 7.1). The rail reads the tabs from the props published below, not from its own props.
- *
- * Without a bottom bar there is no footer, so `footerHeight` is 0 for CallOverlay, the Lightbox snackbar and anything
- * else reading it (RootStackNavigator restores a stale height only on the bottom bar chrome). The tabs then live in
- * the rail's Main section, which reads them from the props published here. If the chrome flips to the bottom bar while
- * the hidden More tab is focused, it moves the user out of that tab (useLeaveMoreTabOnBottomBar).
+ * The tab navigator's custom tab bar. It draws the navigation chrome the window calls for (`useNavChrome`, Layout.md
+ * 7.1) and keeps the shell state that depends on it in step. The navigator lays the rail out beside the scenes
+ * (`tabBarPosition: 'left'`), so this only chooses what to draw.
  */
 export const AppTabBar = (props: BottomTabBarProps) => {
   const navChrome = useNavChrome();
@@ -26,21 +21,25 @@ export const AppTabBar = (props: BottomTabBarProps) => {
   const hasBottomBar = navChromeHasBottomBar(navChrome);
   const {navigation, state, descriptors} = props;
 
+  // The hidden More tab has no button on the bottom bar, so a flip to it while that tab is focused moves the user out.
   useLeaveMoreTabOnBottomBar({navigation, state});
 
+  // Without a bottom bar there is no footer, so footerHeight is 0 for CallOverlay, the Lightbox snackbar and anything
+  // else reading it (RootStackNavigator restores a stale height only on the bottom bar chrome).
   useEffect(() => {
     if (!hasBottomBar) {
       footerHeight.set(0);
     }
   }, [footerHeight, hasBottomBar]);
 
+  // The rail and its drawer data read the tabs from these published props, not from the rail's own props. Published
+  // only on the rail. A chrome flip to the bottom bar withdraws them, or the phone drawer would keep drawing the last
+  // More root as active from the rail's final state.
   useEffect(() => {
-    if (!hasBottomBar) {
-      setTabBarProps({navigation, state, descriptors});
-    }
+    setTabBarProps(hasBottomBar ? undefined : {navigation, state, descriptors});
   }, [hasBottomBar, navigation, state, descriptors, setTabBarProps]);
 
-  // Withdraw the props when the bar goes away (a chrome flip back to the bottom bar, or the navigator unmounting).
+  // Withdraw the props when the navigator unmounts.
   useEffect(() => () => setTabBarProps(undefined), [setTabBarProps]);
 
   switch (navChrome) {

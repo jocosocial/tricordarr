@@ -1,3 +1,4 @@
+import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
 import {StackActions} from '@react-navigation/native';
 import type {StackNavigationProp} from '@react-navigation/stack';
 
@@ -134,3 +135,10 @@ export const navigateToBoarding = (): void => {
     }),
   );
 };
+
+/**
+ * Emits `tabPress` for a tab route, as pressing its button does, so a screen that guards tab presses
+ * (useBlockTabPress) can still stop it. Returns false when a listener prevented the press.
+ */
+export const emitTabPress = (navigation: BottomTabBarProps['navigation'], target: string): boolean =>
+  !navigation.emit({type: 'tabPress', target, canPreventDefault: true}).defaultPrevented;

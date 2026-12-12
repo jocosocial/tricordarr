@@ -1,5 +1,5 @@
 import {Formik, type FormikHelpers, type FormikProps, useFormikContext} from 'formik';
-import React, {useEffect} from 'react';
+import React, {useEffect, useMemo} from 'react';
 import {ScrollView, type StyleProp, StyleSheet, type TextInputInstance, View, type ViewStyle} from 'react-native';
 import {useKeyboardState} from 'react-native-keyboard-controller';
 import {IconButton} from 'react-native-paper';
@@ -171,43 +171,47 @@ export const ContentPostForm = ({
   const bottomInset = useScreenBottomInset();
   const keyboardVisible = useKeyboardState(state => state.isVisible);
 
-  const styles = StyleSheet.create({
-    formOuterContainer: {
-      maxHeight: 300, // this number seemed good so I went with it
-      // Clears the home indicator on a tablet without a bottom bar. The keyboard covers that inset, and the
-      // surrounding KeyboardAvoidingView already rests the composer on the keyboard, so none while it shows.
-      paddingBottom: keyboardVisible ? 0 : bottomInset,
-    },
-    formContainer: {
-      ...commonStyles.flexColumn,
-    },
-    formView: {
-      ...commonStyles.flexRow,
-      ...commonStyles.marginVerticalSmall,
-    },
-    inputWrapperView: {
-      ...commonStyles.flex,
-      ...commonStyles.justifyCenter,
-      ...commonStyles.flexColumn,
-    },
-    input: {
-      ...commonStyles.roundedBorderLarge,
-      ...commonStyles.paddingHorizontal,
-      ...commonStyles.secondaryContainer,
-      ...commonStyles.onSecondaryContainer,
-      // Needed for iOS
-      ...commonStyles.paddingVerticalSmall,
-    },
-    lengthHintContainer: {
-      ...commonStyles.flexRow,
-      ...commonStyles.justifyCenter,
-      ...commonStyles.marginBottomSmall,
-    },
-    inputWrapperViewSide: {
-      ...commonStyles.flexColumn,
-      ...commonStyles.flexEnd,
-    },
-  });
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        formOuterContainer: {
+          maxHeight: 300, // this number seemed good so I went with it
+          // Clears the home indicator on a tablet without a bottom bar. The keyboard covers that inset, and the
+          // surrounding KeyboardAvoidingView already rests the composer on the keyboard, so none while it shows.
+          paddingBottom: keyboardVisible ? 0 : bottomInset,
+        },
+        formContainer: {
+          ...commonStyles.flexColumn,
+        },
+        formView: {
+          ...commonStyles.flexRow,
+          ...commonStyles.marginVerticalSmall,
+        },
+        inputWrapperView: {
+          ...commonStyles.flex,
+          ...commonStyles.justifyCenter,
+          ...commonStyles.flexColumn,
+        },
+        input: {
+          ...commonStyles.roundedBorderLarge,
+          ...commonStyles.paddingHorizontal,
+          ...commonStyles.secondaryContainer,
+          ...commonStyles.onSecondaryContainer,
+          // Needed for iOS
+          ...commonStyles.paddingVerticalSmall,
+        },
+        lengthHintContainer: {
+          ...commonStyles.flexRow,
+          ...commonStyles.justifyCenter,
+          ...commonStyles.marginBottomSmall,
+        },
+        inputWrapperViewSide: {
+          ...commonStyles.flexColumn,
+          ...commonStyles.flexEnd,
+        },
+      }),
+    [bottomInset, commonStyles, keyboardVisible],
+  );
 
   const handleInsertPress = () => {
     if (emojiPickerVisible || insertMenuVisible) {
@@ -225,6 +229,9 @@ export const ContentPostForm = ({
   // This uses the native TextInput rather than Paper since Paper's was way more
   // annoying to try and stylize for this use.
   // At least I used to until I switched to the MentionsInput.
+  //
+  // MentionTextFieldSuggestions sits above the input row, not inside it, so the suggestions get the composer's full
+  // width.
   return (
     <ContentColumnView>
       <Formik
@@ -246,7 +253,6 @@ export const ContentPostForm = ({
                     setEmojiVisible={setEmojiPickerVisible}
                     maxPhotos={maxPhotos}
                   />
-                  {/* Above the row, not inside it, so the suggestions get the composer's full width. */}
                   <MentionTextFieldSuggestions />
                   <View style={styles.formView}>
                     <View style={styles.inputWrapperViewSide}>

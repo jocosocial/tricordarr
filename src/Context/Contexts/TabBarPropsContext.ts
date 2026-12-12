@@ -5,7 +5,7 @@ import {createContext, useContext} from 'react';
 export type PublishedTabBarProps = Pick<BottomTabBarProps, 'navigation' | 'state' | 'descriptors'>;
 
 interface TabBarPropsContextType {
-  /** The tab navigator's current props. Undefined until it mounts, and always on the bottom bar chrome. */
+  /** The tab navigator's current props. Undefined until it mounts, and always on the bottom bar chrome (a flip to it withdraws them). */
   tabBarProps: PublishedTabBarProps | undefined;
   setTabBarProps: (props: PublishedTabBarProps | undefined) => void;
 }
@@ -20,4 +20,5 @@ export const TabBarPropsContext = createContext<TabBarPropsContextType>({
   setTabBarProps: () => {},
 });
 
+/** The tab navigator's published props, and the setter the tab bar publishes them with. */
 export const useTabBarProps = () => useContext(TabBarPropsContext);

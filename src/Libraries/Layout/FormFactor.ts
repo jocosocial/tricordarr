@@ -131,6 +131,7 @@ export const encodeFormFactorKey = (widthClass: WidthClass, isLandscape: boolean
   WIDTH_CLASSES.indexOf(clampWidthClass(widthClass, isTabletDevice)) * 2 +
   (isLandscape ? 1 : 0);
 
+/** Unpack a key from `encodeFormFactorKey` back into the width class, orientation and tablet flag. */
 export const decodeFormFactorKey = (key: number): FormFactorInputs => {
   const tabletOffset = WIDTH_CLASSES.length * 2;
   const isTabletDevice = key >= tabletOffset;

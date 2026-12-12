@@ -3,7 +3,12 @@ package com.tricordarr
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.hardware.display.DisplayManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.DisplayMetrics
+import android.view.Display
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
@@ -38,14 +43,28 @@ class MainActivity : ReactActivity() {
   }
 
   /**
+   * The smallest side of the physical display in dp, measured the way React Native measures `Dimensions.get('screen')`
+   * (DisplayMetricsHolder: `defaultDisplay.getRealMetrics`), so this and `isTabletDevice` in
+   * src/Libraries/Layout/TabletDevice.ts always agree. `configuration.smallestScreenWidthDp` is not used: it follows the
+   * app window, which shrinks in split screen and excludes the system bars, so a tablet near the line could be locked
+   * to portrait while JS still lays it out as a tablet.
+   */
+  @Suppress("DEPRECATION")
+  private fun smallestDisplaySideDp(): Float {
+    val metrics = DisplayMetrics()
+    windowManager.defaultDisplay.getRealMetrics(metrics)
+    return minOf(metrics.widthPixels, metrics.heightPixels) / metrics.density
+  }
+
+  /**
    * Phones are locked to portrait; tablets rotate freely. The manifest cannot split by device, so it is set here.
-   * 600dp is the smallest screen side of a tablet, the same line as ANDROID_TABLET_MIN_SMALLEST_SIDE in
-   * src/Libraries/Layout/TabletDevice.ts (keep them equal). smallestScreenWidthDp does not change on rotation, only
-   * when a foldable folds or unfolds, so a foldable counts as a tablet while unfolded.
+   * 600dp is the smallest display side of a tablet, the same line as ANDROID_TABLET_MIN_SMALLEST_SIDE in
+   * src/Libraries/Layout/TabletDevice.ts (keep them equal). The display does not change on rotation or in split
+   * screen, only when a foldable folds or unfolds, so a foldable counts as a tablet while unfolded.
    */
   private fun applyOrientationPolicy() {
     val target =
-        if (resources.configuration.smallestScreenWidthDp >= 600) {
+        if (smallestDisplaySideDp() >= 600f) {
           ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         } else {
           ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
@@ -56,9 +75,34 @@ class MainActivity : ReactActivity() {
     }
   }
 
+  /**
+   * Re-applies the orientation policy when the physical display changes (a foldable folding or unfolding, a resized
+   * display). A configuration change can arrive before the display reports its new size, so this is the reliable
+   * signal; onConfigurationChanged also re-applies, for the cases where the display is already current.
+   */
+  private val displayListener =
+      object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) {}
+
+        override fun onDisplayRemoved(displayId: Int) {}
+
+        override fun onDisplayChanged(displayId: Int) {
+          if (displayId == Display.DEFAULT_DISPLAY) {
+            applyOrientationPolicy()
+          }
+        }
+      }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     applyOrientationPolicy()
+    getSystemService(DisplayManager::class.java)
+        .registerDisplayListener(displayListener, Handler(Looper.getMainLooper()))
+  }
+
+  override fun onDestroy() {
+    getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
+    super.onDestroy()
   }
 
   /** The manifest's configChanges makes a fold or unfold arrive here instead of restarting the activity. */

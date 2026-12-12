@@ -13,6 +13,10 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {navChromeHasModalDrawer} from '#src/Libraries/Layout/ShellLayout';
 
+/**
+ * Owns the modal drawer's open state, the persisted rail expanded preference, and the left header buttons (drawer
+ * and back) the stacks use.
+ */
 export const DrawerProvider = ({children}: PropsWithChildren) => {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const {appConfig, updateAppConfig} = useConfig();

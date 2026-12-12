@@ -3,8 +3,8 @@ import React from 'react';
 import {Text} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
+import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useTodayModeratorCardShown} from '#src/Hooks/Account/useTodayCardShown';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {UserNotificationData} from '#src/Structs/ControllerStructs';
 
@@ -58,7 +58,7 @@ const TodayModeratorCardInner = ({moderatorData, onDismiss}: TodayModeratorCardI
  * notification data the screen already loads, so it adds no queries.
  */
 export const TodayModeratorCard = () => {
-  const shown = useTodayModeratorCardShown();
+  const shown = useTodayCardsShownContext()?.moderator;
 
   if (!shown) {
     return null;

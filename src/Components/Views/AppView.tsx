@@ -1,7 +1,7 @@
 import {BottomTabBarHeightContext} from '@react-navigation/bottom-tabs';
 import {HeaderHeightContext} from '@react-navigation/elements';
 import {useFocusEffect} from '@react-navigation/native';
-import React, {type PropsWithChildren, useCallback} from 'react';
+import React, {type PropsWithChildren, useCallback, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
@@ -87,18 +87,22 @@ export const AppView = ({
   const navChrome = useNavChrome();
   const bottomInset = getScreenBottomInset({navChrome, hasTabBar: !!tabBarHeight, safeAreaBottom: insets.bottom});
 
-  const styles = StyleSheet.create({
-    appView: {
-      ...commonStyles.background,
-      ...commonStyles.flex,
-      // This does not use commonStyles.safePaddingTop/safePaddingBottom etc because
-      // those insets changing trigger re-renders.
-      ...(!navHeaderHeight ? {paddingTop: insets.top} : undefined),
-      // Only phones get the painted strip. A tablet without a bottom bar runs content to the window edge and the
-      // content clears the inset itself (ScreenBottomInsetContext).
-      ...(bottomInset.padding ? {paddingBottom: bottomInset.padding} : undefined),
-    },
-  });
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        appView: {
+          ...commonStyles.background,
+          ...commonStyles.flex,
+          // This does not use commonStyles.safePaddingTop/safePaddingBottom etc because
+          // those insets changing trigger re-renders.
+          ...(!navHeaderHeight ? {paddingTop: insets.top} : undefined),
+          // Only phones get the painted strip. A tablet without a bottom bar runs content to the window edge and the
+          // content clears the inset itself (ScreenBottomInsetContext).
+          ...(bottomInset.padding ? {paddingBottom: bottomInset.padding} : undefined),
+        },
+      }),
+    [bottomInset.padding, commonStyles.background, commonStyles.flex, insets.top, navHeaderHeight],
+  );
 
   /**
    * Any time a screen is focused, set the header height. The value includes any

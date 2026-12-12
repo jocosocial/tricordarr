@@ -1,7 +1,7 @@
 import {CommonActions, type NavigationAction} from '@react-navigation/native';
 
 import {type DrawerTarget, drawerTargetMatchesRoot} from '#src/Libraries/Drawer/DrawerTargets';
-import {isStackAtRoot} from '#src/Libraries/Layout/NavRail';
+import {getRailTapAction, isStackAtRoot} from '#src/Libraries/Layout/NavRail';
 import {RootStackComponents} from '#src/Navigation/Stacks/Root/RootStackComponents';
 import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 
@@ -80,10 +80,11 @@ export type MoreTapAction = 'open' | 'scrollToTop' | 'popToTop';
  * root. Any other press opens the destination, resetting the More stack to exactly that screen.
  */
 export const getMoreTapAction = (status: MoreTabStatus, pressed: DrawerTarget): MoreTapAction => {
-  if (!status.focused || !drawerTargetMatchesRoot(pressed, status.root)) {
-    return 'open';
-  }
-  return status.atRoot ? 'scrollToTop' : 'popToTop';
+  const action = getRailTapAction({
+    isFocused: status.focused && drawerTargetMatchesRoot(pressed, status.root),
+    isAtRoot: status.atRoot,
+  });
+  return action === 'navigate' ? 'open' : action;
 };
 
 /**

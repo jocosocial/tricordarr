@@ -10,7 +10,7 @@ import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {useTodayPlannerCardShown} from '#src/Hooks/Account/useTodayCardShown';
+import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import useDateTime from '#src/Libraries/DateTime';
@@ -332,7 +332,7 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
  * pre-registration. Off season it shows the same time of day on the matching day of the cruise week.
  */
 export const TodayPlannerCard = ({refetchRef}: TodayPlannerCardProps) => {
-  const shown = useTodayPlannerCardShown();
+  const shown = useTodayCardsShownContext()?.planner;
 
   if (!shown) {
     return null;

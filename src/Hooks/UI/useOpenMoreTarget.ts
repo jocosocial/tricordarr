@@ -5,6 +5,7 @@ import {useTabBarProps} from '#src/Context/Contexts/TabBarPropsContext';
 import type {DrawerTarget} from '#src/Libraries/Drawer/DrawerTargets';
 import {getMoreTabStatus, getMoreTapAction, getOpenMoreActions} from '#src/Libraries/Drawer/MoreTab';
 import {createLogger} from '#src/Libraries/Logger';
+import {emitTabPress} from '#src/Libraries/Navigation';
 import {setParamsOnRoute} from '#src/Libraries/NavigationRef';
 
 const logger = createLogger('useOpenMoreTarget.ts');
@@ -32,8 +33,7 @@ export const useOpenMoreTarget = () => {
         logger.warn('The tab navigator has no More tab, cannot open', target.name);
         return;
       }
-      const event = navigation.emit({type: 'tabPress', target: status.routeKey, canPreventDefault: true});
-      if (event.defaultPrevented) {
+      if (!emitTabPress(navigation, status.routeKey)) {
         return;
       }
       switch (getMoreTapAction(status, target)) {

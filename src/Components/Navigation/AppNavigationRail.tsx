@@ -39,6 +39,35 @@ import {
   RAIL_SWIPE_FAIL_OFFSET_Y,
 } from '#src/Libraries/Layout/NavRail';
 
+interface RailDestinationRowProps {
+  item: DrawerItem;
+  expanded: boolean;
+  onItemPress: (item: DrawerItem) => void;
+}
+
+/**
+ * One drawer item as a rail row. Memoized with stable icon and press callbacks, so a rail re-render (the width, a
+ * badge elsewhere) skips rows whose item has not changed.
+ */
+const RailDestinationRow = React.memo(({item, expanded, onItemPress}: RailDestinationRowProps) => {
+  const renderIcon = useCallback(
+    (color: string) => <AppIcon icon={item.icon} color={color} size={RAIL_ICON_SIZE} />,
+    [item.icon],
+  );
+  const onPress = useCallback(() => onItemPress(item), [item, onItemPress]);
+  return (
+    <NavigationRailRow
+      label={item.label}
+      active={item.active}
+      expanded={expanded}
+      badge={item.badge}
+      renderIcon={renderIcon}
+      onPress={onPress}
+      testID={`navigationRail-${item.key}-button`}
+    />
+  );
+});
+
 /**
  * The tablet navigation rail (Layout.md section 7.1): a docked column beside the content, Home Assistant style. Collapsed
  * it is icons only; the hamburger docks it open to show labels and section titles on the bands, and the content reflows beside it
@@ -46,8 +75,9 @@ import {
  *
  * From the top: a header block the height of a stack header (hamburger, and the app title when open) whose hairline lines
  * up with the one under each screen header; a vertical-only scrolling list of every drawer destination (the Main tabs
- * first, then each section, a labelled hairline band between them); and a fixed footer with Settings, Notifications and Account. The right-edge hairline belongs to the part below the header, so
- * the header band is one unbroken horizontal bar.
+ * first, then each section, a labelled hairline band between them); and a fixed footer that holds Settings, Account and
+ * other persistent icons. The right-edge hairline belongs to the part below the header, so the header band is one
+ * unbroken horizontal bar.
  *
  * It is the tab navigator's custom tab bar in the slot `tabBarPosition: 'left'` gives it, a layout sibling of the
  * scenes. Its width animates to the target `useRailWidth()` also publishes through RailInsetContext. The tab navigator's
@@ -210,21 +240,10 @@ export const AppNavigationRail = () => {
       switch (entry.kind) {
         case 'band':
           return <NavigationRailSectionBand key={entry.key} title={entry.title} width={width} leftInset={leftInset} />;
-        case 'item': {
-          const item: DrawerItem = entry.item;
+        case 'item':
           return (
-            <NavigationRailRow
-              key={entry.key}
-              label={item.label}
-              active={item.active}
-              expanded={railExpanded}
-              badge={item.badge}
-              renderIcon={color => <AppIcon icon={item.icon} color={color} size={RAIL_ICON_SIZE} />}
-              onPress={() => onItemPress(item)}
-              testID={`navigationRail-${item.key}-button`}
-            />
+            <RailDestinationRow key={entry.key} item={entry.item} expanded={railExpanded} onItemPress={onItemPress} />
           );
-        }
       }
     },
     [leftInset, onItemPress, railExpanded, width],

@@ -5,6 +5,7 @@ import {TAB_ROOT_SCREENS, type TabBarItem} from '#src/Components/Navigation/TabB
 import type {PublishedTabBarProps} from '#src/Context/Contexts/TabBarPropsContext';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {getRailTapAction, isStackAtRoot} from '#src/Libraries/Layout/NavRail';
+import {emitTabPress} from '#src/Libraries/Navigation';
 
 /**
  * Returns the press handler for a tab item (a rail tab, or a Main row in the drawer), with tab semantics: already
@@ -23,8 +24,7 @@ export const useRailTabPress = (tabBarProps: Pick<PublishedTabBarProps, 'navigat
         return;
       }
       const {route} = item;
-      const event = navigation.emit({type: 'tabPress', target: route.key, canPreventDefault: true});
-      if (event.defaultPrevented) {
+      if (!emitTabPress(navigation, route.key)) {
         return;
       }
       const action = getRailTapAction({isFocused: item.focused, isAtRoot: isStackAtRoot(route.state)});

@@ -15,4 +15,5 @@ export interface ContentColumnContextType {
 
 export const ContentColumnContext = createContext<ContentColumnContextType>({isWithinContentColumn: false});
 
+/** The nearest content column: whether the width is already capped, and the claim offered by a capping AppView. */
 export const useContentColumn = () => useContext(ContentColumnContext);

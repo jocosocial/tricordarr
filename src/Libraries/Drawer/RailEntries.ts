@@ -14,7 +14,7 @@ export interface RailPinnedSpec {
   testID: string;
 }
 
-/** The items pinned in the rail's footer, top to bottom (above Notifications and Account). */
+/** The drawer items pinned in the rail's footer, top to bottom, above the footer's own menus. */
 export const RAIL_PINNED_ITEMS: RailPinnedSpec[] = [
   {key: 'help', testID: 'navigationRailHelp-button'},
   {key: 'settings', testID: 'navigationRailSettings-button'},

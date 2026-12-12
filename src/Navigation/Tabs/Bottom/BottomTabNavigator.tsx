@@ -20,12 +20,18 @@ import {ScheduleStackNavigator} from '#src/Navigation/Stacks/Schedule/ScheduleSt
 import {BottomTabComponents, type BottomTabParamList} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 
+// Created once at module scope: a navigator created during render is a new component type on every render.
+const Tab = createBottomTabNavigator<BottomTabParamList>();
+
+/**
+ * The five main tabs plus the hidden More tab, with their unread badges. Its tab bar draws the bottom bar or the tablet
+ * rail (AppTabBar), and it publishes the rail's width to the screens beside it (RailInsetContext).
+ */
 export const BottomTabNavigator = () => {
   const {data: userNotificationData} = useUserNotificationDataQuery({enabled: false});
   const {totalNewSeamail, totalNewLFG, totalNewPrivateEvent} = useUserNotificationData();
   // Set by a focused screen (useBlockTabPress) that needs to hold the user on it.
   const tabPressGuardRef = useRef<TabPressGuard | null>(null);
-  const Tab = createBottomTabNavigator<BottomTabParamList>();
   const navChrome = useNavChrome();
   const railWidth = useRailWidth();
 
