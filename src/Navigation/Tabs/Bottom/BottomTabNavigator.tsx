@@ -8,7 +8,7 @@ import {RailInsetContext} from '#src/Context/Contexts/RailInsetContext';
 import {type TabPressGuard, TabPressGuardContext} from '#src/Context/Contexts/TabPressGuardContext';
 import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDataContext';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
-import {RAIL_WIDTH} from '#src/Libraries/Layout/NavRail';
+import {useRailWidth} from '#src/Hooks/Layout/useRailWidth';
 import {navChromeHasBottomBar} from '#src/Libraries/Layout/ShellLayout';
 import {getBadgeDisplayValue} from '#src/Libraries/StringUtils';
 import {ChatStackNavigator} from '#src/Navigation/Stacks/Chat/ChatStackNavigator';
@@ -26,6 +26,7 @@ export const BottomTabNavigator = () => {
   const tabPressGuardRef = useRef<TabPressGuard | null>(null);
   const Tab = createBottomTabNavigator<BottomTabParamList>();
   const navChrome = useNavChrome();
+  const railWidth = useRailWidth();
 
   const getIcon = useCallback((routeName: string, focused: boolean) => {
     const icons = TAB_ICONS[routeName];
@@ -71,12 +72,13 @@ export const BottomTabNavigator = () => {
 
   // Without a bottom bar the tab bar goes to the left (tabBarPosition 'left'), which is how React Navigation both
   // lays the rail beside the scenes and reads BottomTabBarHeightContext as 0 (the drawer chrome draws no bar at all,
-  // so its left slot is empty). A rail makes everything inside a scene that much narrower than the window. Screens
+  // so its left slot is empty). A rail makes everything inside a scene that much narrower than the window, by its
+  // current (collapsed or docked) width. Screens
   // above the tabs on the root stack (setup, Lighter) are outside this provider and keep the full window: they are
   // deliberate exceptions with no rail (Layout.md 7.3).
   return (
     <TabPressGuardContext.Provider value={tabPressGuardRef}>
-      <RailInsetContext.Provider value={navChrome === 'rail' ? RAIL_WIDTH : 0}>
+      <RailInsetContext.Provider value={railWidth}>
         <Tab.Navigator
           initialRouteName={BottomTabComponents.homeTab}
           // firstRoute: Back from a non-Today tab root goes to Today instead of exiting.

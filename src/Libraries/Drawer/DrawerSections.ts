@@ -3,7 +3,7 @@ import {type NavChrome, navChromeShowsTabsInDrawer} from '#src/Libraries/Layout/
 import {appUrl} from '#src/Libraries/UrlParser';
 
 /**
- * The drawer's rows as data, so the modal drawer and the expanded rail overlay render the same sections with the same
+ * The drawer's rows as data, so the modal drawer and the docked rail render the same sections with the same
  * role gating. Every destination row opens through its URL (Layout.md section 7.4); the Main section's rows are the
  * five tabs and switch tabs instead (Layout.md section 7.1).
  */
@@ -52,7 +52,7 @@ export interface DrawerTabInput {
 export interface DrawerSectionInputs {
   /**
    * The navigation chrome. The Main section (the five tabs) is emitted wherever no bottom bar shows them: the drawer
-   * chrome and the rail overlay, never compact.
+   * chrome and the rail, never compact.
    */
   navChrome: NavChrome;
   /** The tabs, in navigator order. Empty until the tab navigator has mounted. */

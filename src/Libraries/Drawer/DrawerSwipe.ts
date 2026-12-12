@@ -30,7 +30,7 @@ interface DrawerOpenInputs {
 
 /**
  * Whether the modal drawer is actually open: it was asked to open and this chrome has a modal drawer at all. The rail
- * has none (its overlay is a separate surface), so a drawer opened before a chrome flip is closed by the flip.
+ * has none (its docked rail is not a drawer), so a drawer opened before a chrome flip is closed by the flip.
  */
 export const isModalDrawerOpen = ({drawerOpen, navChrome}: DrawerOpenInputs): boolean =>
   drawerOpen && navChromeHasModalDrawer(navChrome);

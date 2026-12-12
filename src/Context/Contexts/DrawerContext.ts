@@ -4,11 +4,13 @@ interface DrawerContextType {
   drawerOpen: boolean;
   setDrawerOpen: Dispatch<SetStateAction<boolean>>;
   /**
-   * Whether the tablet navigation rail is showing its 260pt overlay (Layout.md section 7). Transient shell state:
-   * always false on launch, never persisted. Only meaningful when the nav chrome is the rail.
+   * Whether the tablet navigation rail is docked open (Layout.md section 7). Persisted per device in the app config
+   * (`userPreferences.navRailExpanded`), collapsed by default. Only meaningful when the nav chrome is the rail.
    */
   railExpanded: boolean;
-  setRailExpanded: Dispatch<SetStateAction<boolean>>;
+  setRailExpanded: (expanded: boolean) => void;
+  /** Flips `railExpanded`: the rail hamburger. */
+  toggleRailExpanded: () => void;
   getLeftMainHeaderButtons: () => ReactNode;
   getLeftBackHeaderButtons: () => ReactNode;
 }

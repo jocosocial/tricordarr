@@ -6,6 +6,7 @@ import {Item} from 'react-navigation-header-buttons';
 import {HEADER_TOUCH_INSET} from '#src/Components/Buttons/MaterialHeaderButton';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppDrawer} from '#src/Components/Drawers/AppDrawer';
+import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {DrawerContext} from '#src/Context/Contexts/DrawerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -14,21 +15,32 @@ import {navChromeHasModalDrawer} from '#src/Libraries/Layout/ShellLayout';
 
 export const DrawerProvider = ({children}: PropsWithChildren) => {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
-  const [railExpanded, setRailExpanded] = React.useState(false);
+  const {appConfig, updateAppConfig} = useConfig();
+  const railExpanded = appConfig.userPreferences.navRailExpanded;
   const navChrome = useNavChrome();
   const {styleDefaults} = useStyles();
   const navigation = useNavigation();
 
-  // The modal drawer exists on every chrome but the rail, and the overlay rail only on the rail. A width class flip
-  // (rotation, Split View) while one is open closes it rather than leaving it stranded with no host.
+  // The modal drawer exists on every chrome but the rail. A width class flip (rotation, Split View) while it is open
+  // closes it rather than leaving it stranded with no host. The rail's expanded state is a persisted preference, so a
+  // flip leaves it alone.
   useEffect(() => {
     if (!navChromeHasModalDrawer(navChrome)) {
       setDrawerOpen(false);
     }
-    if (navChrome !== 'rail') {
-      setRailExpanded(false);
-    }
   }, [navChrome]);
+
+  /** Persists whether the rail is docked open. */
+  const setRailExpanded = useCallback(
+    (expanded: boolean) => updateAppConfig({userPreferences: {navRailExpanded: expanded}}),
+    [updateAppConfig],
+  );
+
+  /** Flips the persisted rail state. */
+  const toggleRailExpanded = useCallback(
+    () => updateAppConfig({userPreferences: {navRailExpanded: !railExpanded}}),
+    [updateAppConfig, railExpanded],
+  );
 
   /**
    * In the switch from NativeStack to Stack, the header buttons were rendering
@@ -81,6 +93,7 @@ export const DrawerProvider = ({children}: PropsWithChildren) => {
         setDrawerOpen,
         railExpanded,
         setRailExpanded,
+        toggleRailExpanded,
         getLeftMainHeaderButtons,
         getLeftBackHeaderButtons,
       }}>

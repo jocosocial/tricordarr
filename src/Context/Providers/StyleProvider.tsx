@@ -5,8 +5,10 @@ import {DefaultHeaderBackButton} from '#src/Components/Buttons/HeaderButtons/Def
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {StyleContext} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import type {WidthClass} from '#src/Libraries/Layout/FormFactor';
+import {getTabletPushOptions} from '#src/Libraries/Layout/Transitions';
 import {isAndroid, isIOS} from '#src/Libraries/Platform/Detection';
 import type {AppTheme} from '#src/Styles/Theme';
 
@@ -588,15 +590,33 @@ const renderAndroidBackButton = ({canGoBack}: {canGoBack?: boolean}) =>
 export const StyleProvider = ({children}: PropsWithChildren) => {
   const {theme} = useAppTheme();
   const {widthClass} = useFormFactor();
+  const navChrome = useNavChrome();
 
   const commonStyles = useMemo(() => createCommonStyles(theme, widthClass), [theme, widthClass]);
   const layout = useMemo(() => createLayout(widthClass), [widthClass]);
+
+  // On the rail chrome the stack headers and the rail share one surface color (an L-shaped chrome around the content),
+  // with a single hairline under the header that lines up with the one under the rail's own header. The default header
+  // shadow or elevation is dropped so the hairline is the only separator.
+  const railHeaderStyle = useMemo(
+    () =>
+      StyleSheet.create({
+        header: {
+          backgroundColor: theme.colors.elevation.level2,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: theme.colors.outlineVariant,
+        },
+      }).header,
+    [theme.colors.elevation.level2, theme.colors.outlineVariant],
+  );
 
   const screenOptions = useMemo(
     () => ({
       // headerStyle seems to only accept backgroundColor.
       // https://reactnavigation.org/docs/elements/#headerstyle
-      headerStyle: commonStyles.background,
+      headerStyle: navChrome === 'rail' ? railHeaderStyle : commonStyles.background,
+      ...(navChrome === 'rail' ? {headerShadowVisible: false} : {}),
+      ...getTabletPushOptions(navChrome),
       headerTitleStyle: commonStyles.background,
       headerTintColor: theme.colors.onBackground,
       // Inset the header button containers from the screen edges. This is the only edge spacing in the header: header
@@ -617,7 +637,7 @@ export const StyleProvider = ({children}: PropsWithChildren) => {
       // drawer screens. Screens that set headerLeft still override this.
       ...(isAndroid ? {headerLeft: renderAndroidBackButton} : {}),
     }),
-    [commonStyles, theme.colors.onBackground],
+    [commonStyles, theme.colors.onBackground, navChrome, railHeaderStyle],
   );
 
   const contextValue = useMemo(

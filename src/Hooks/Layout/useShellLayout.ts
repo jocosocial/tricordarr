@@ -5,8 +5,8 @@ import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {getShellLayout, type ShellLayoutState} from '#src/Libraries/Layout/ShellLayout';
 
 /**
- * Shell-level layout decisions derived from the form factor (see getShellLayout), plus the transient
- * `railExpanded` toggle from ShellProvider. Outside a ShellProvider the rail reads as collapsed.
+ * Shell-level layout decisions derived from the form factor (see getShellLayout), plus the persisted
+ * `railExpanded` toggle from the DrawerProvider. Outside a ShellProvider the rail reads as collapsed.
  */
 export const useShellLayout = (): ShellLayoutState => {
   const {widthClass, isTabletDevice} = useFormFactor();

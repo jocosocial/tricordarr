@@ -1,82 +1,179 @@
-import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
-import React, {useCallback, useMemo} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {useCallback, useEffect, useMemo} from 'react';
+import {ScrollView, StyleSheet, View} from 'react-native';
+import {Text} from 'react-native-paper';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
+import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {NavigationRailFooter} from '#src/Components/Navigation/NavigationRailFooter';
 import {NavigationRailHamburger} from '#src/Components/Navigation/NavigationRailHamburger';
-import {NavigationRailItem} from '#src/Components/Navigation/NavigationRailItem';
-import {NavigationRailOverlay} from '#src/Components/Navigation/NavigationRailOverlay';
-import {getTabBarItems, type TabBarItem} from '#src/Components/Navigation/TabBarItems';
+import {NavigationRailRow} from '#src/Components/Navigation/NavigationRailRow';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {useRailTabPress} from '#src/Hooks/UI/useRailTabPress';
-import {RAIL_WIDTH} from '#src/Libraries/Layout/NavRail';
+import {useRailWidth} from '#src/Hooks/Layout/useRailWidth';
+import {useStackHeaderHeight} from '#src/Hooks/Layout/useStackHeaderHeight';
+import {useDrawerItemPress} from '#src/Hooks/UI/useDrawerItemPress';
+import {useDrawerSections} from '#src/Hooks/UI/useDrawerSections';
+import type {DrawerItem} from '#src/Libraries/Drawer/DrawerSections';
+import {buildRailEntries, type RailEntry} from '#src/Libraries/Drawer/RailEntries';
+import {RAIL_ANIMATION_MS, RAIL_ICON_SIZE, RAIL_ROW_INSET} from '#src/Libraries/Layout/NavRail';
 
 /**
- * The tablet navigation rail (Layout.md section 7): an 80pt column of the hamburger and the five tabs, each with its
- * unread badge, rendered by the tab navigator's custom tab bar in the slot `tabBarPosition: 'left'` gives it. It is
- * a layout sibling of the scenes, so they are inset by its width and never lie under it. Always the starting state;
- * the hamburger opens NavigationRailOverlay over everything, which never reflows the content.
+ * The tablet navigation rail (Layout.md section 7): a docked column beside the content, Home Assistant style. Collapsed
+ * it is icons only; the hamburger docks it open to show labels and section headers, and the content reflows beside it
+ * (no overlay, no scrim). Open or closed is a persisted per-device preference, and navigating never changes it.
  *
- * Pinned to the window edge from the top inset to the bottom inset. It is a fixed column of five tabs and does not
- * scroll or bounce: dragging it must do nothing. Whatever overflows is clipped, not scrolled.
+ * From the top: a header block the height of a stack header (hamburger, and the app title when open) whose hairline lines
+ * up with the one under each screen header; a vertical-only scrolling list of every drawer destination (the Main tabs
+ * first, then each section, a divider between them); and a fixed footer with Notifications and Account.
  *
- * The tab navigator's AppTabBar zeroes `footerHeight` (no bottom bar) and publishes the tab props.
+ * It is the tab navigator's custom tab bar in the slot `tabBarPosition: 'left'` gives it, a layout sibling of the
+ * scenes. Its width animates to the target `useRailWidth()` also publishes through RailInsetContext. The tab navigator's
+ * AppTabBar zeroes `footerHeight` (no bottom bar) and publishes the tab props the rows use.
  */
-export const AppNavigationRail = (props: BottomTabBarProps) => {
+export const AppNavigationRail = () => {
   const {theme} = useAppTheme();
   const insets = useSafeAreaInsets();
-  const {railExpanded, setRailExpanded} = useDrawer();
-  const items = useMemo(() => getTabBarItems(props), [props]);
-  const onTabPress = useRailTabPress(props);
+  const headerHeight = useStackHeaderHeight();
+  const {railExpanded, toggleRailExpanded} = useDrawer();
+  const sections = useDrawerSections();
+  const onItemPress = useDrawerItemPress();
+  const entries = useMemo(() => buildRailEntries(sections, railExpanded), [sections, railExpanded]);
 
-  const toggleExpanded = useCallback(() => setRailExpanded(prev => !prev), [setRailExpanded]);
+  const targetWidth = useRailWidth();
+  const reducedMotion = useReducedMotion();
+  const width = useSharedValue(targetWidth);
+  useEffect(() => {
+    width.value = reducedMotion
+      ? targetWidth
+      : withTiming(targetWidth, {duration: RAIL_ANIMATION_MS, easing: Easing.out(Easing.cubic)});
+  }, [reducedMotion, targetWidth, width]);
+  const animatedWidth = useAnimatedStyle(() => ({width: width.value}));
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
         rail: {
-          width: RAIL_WIDTH,
-          paddingTop: insets.top,
-          paddingBottom: insets.bottom,
+          flex: 1,
+          paddingLeft: insets.left,
+          overflow: 'hidden',
           backgroundColor: theme.colors.elevation.level2,
           borderRightWidth: StyleSheet.hairlineWidth,
           borderRightColor: theme.colors.outlineVariant,
         },
-        hamburger: {
+        header: {
+          height: headerHeight,
+          paddingTop: insets.top,
+          flexDirection: 'row',
           alignItems: 'center',
-          paddingVertical: 12,
+          paddingLeft: RAIL_ROW_INSET,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: theme.colors.outlineVariant,
         },
-        items: {
+        title: {
+          marginLeft: 8,
+          color: theme.colors.onSurface,
+        },
+        list: {
           flex: 1,
-          paddingBottom: 8,
-          overflow: 'hidden',
+        },
+        listContent: {
+          paddingTop: RAIL_ROW_INSET * 2,
+        },
+        sectionHeader: {
+          marginHorizontal: RAIL_ROW_INSET * 3,
+          marginTop: 8,
+          marginBottom: RAIL_ROW_INSET,
+          color: theme.colors.onSurfaceVariant,
+        },
+        divider: {
+          height: StyleSheet.hairlineWidth,
+          marginHorizontal: RAIL_ROW_INSET * 2,
+          marginTop: RAIL_ROW_INSET,
+          marginBottom: RAIL_ROW_INSET * 2,
+          backgroundColor: theme.colors.outlineVariant,
+        },
+        footer: {
+          paddingTop: RAIL_ROW_INSET * 2,
+          paddingBottom: insets.bottom,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopColor: theme.colors.outlineVariant,
         },
       }),
-    [insets.bottom, insets.top, theme.colors.elevation.level2, theme.colors.outlineVariant],
+    [
+      headerHeight,
+      insets.bottom,
+      insets.left,
+      insets.top,
+      theme.colors.elevation.level2,
+      theme.colors.onSurface,
+      theme.colors.onSurfaceVariant,
+      theme.colors.outlineVariant,
+    ],
+  );
+
+  const renderEntry = useCallback(
+    (entry: RailEntry) => {
+      switch (entry.kind) {
+        case 'divider':
+          return <View key={entry.key} style={styles.divider} />;
+        case 'header':
+          return (
+            <Text key={entry.key} variant={'labelMedium'} style={styles.sectionHeader} numberOfLines={1}>
+              {entry.title}
+            </Text>
+          );
+        case 'item': {
+          const item: DrawerItem = entry.item;
+          return (
+            <NavigationRailRow
+              key={entry.key}
+              label={item.label}
+              active={item.active}
+              expanded={railExpanded}
+              badge={item.badge}
+              renderIcon={color => <AppIcon icon={item.icon} color={color} size={RAIL_ICON_SIZE} />}
+              onPress={() => onItemPress(item)}
+              testID={`navigationRail-${item.key}-button`}
+            />
+          );
+        }
+      }
+    },
+    [onItemPress, railExpanded, styles],
   );
 
   return (
-    <>
+    <Animated.View style={animatedWidth}>
       <View style={styles.rail}>
-        <View style={styles.hamburger}>
-          <NavigationRailHamburger onPress={toggleExpanded} expanded={railExpanded} />
+        <View style={styles.header}>
+          <NavigationRailHamburger onPress={toggleRailExpanded} expanded={railExpanded} />
+          {railExpanded && (
+            <Text variant={'titleMedium'} style={styles.title} numberOfLines={1}>
+              Tricordarr
+            </Text>
+          )}
         </View>
-        <View style={styles.items}>
-          {items.map((item: TabBarItem) => (
-            <NavigationRailItem
-              key={item.route.key}
-              label={item.label}
-              active={item.focused}
-              badge={item.badge}
-              renderIcon={item.renderIcon}
-              onPress={() => onTabPress(item)}
-              testID={`navigationRail${item.label.replace(/\W/g, '')}-button`}
-            />
-          ))}
+        <ScrollView
+          style={styles.list}
+          contentContainerStyle={styles.listContent}
+          scrollsToTop={false}
+          bounces={false}
+          overScrollMode={'never'}
+          showsVerticalScrollIndicator={false}
+          testID={'navigationRailList-scrollView'}>
+          {entries.map(renderEntry)}
+        </ScrollView>
+        <View style={styles.footer}>
+          <NavigationRailFooter expanded={railExpanded} />
         </View>
       </View>
-      {railExpanded && <NavigationRailOverlay />}
-    </>
+    </Animated.View>
   );
 };

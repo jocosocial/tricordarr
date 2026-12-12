@@ -5,7 +5,8 @@ import type {WidthClass} from '#src/Libraries/Layout/FormFactor';
  * - `bottomBar`: the bottom tab bar plus the modal drawer (every phone, and a tablet at a compact width).
  * - `drawer`: no bar and no rail. The header hamburger (and an edge swipe) opens the modal drawer, whose first section
  *   (Main) holds the tabs. Tablet experiment (Layout.md section 7).
- * - `rail`: the 80pt navigation rail and its 260pt overlay, with no modal drawer (Layout.md section 7).
+ * - `rail`: the docked navigation rail (56pt collapsed, 256pt expanded, reflowing the content) holding every drawer
+ *   destination, with no modal drawer (Layout.md section 7).
  */
 export type NavChrome = 'bottomBar' | 'drawer' | 'rail';
 
@@ -14,10 +15,11 @@ export type TabletNavChrome = Exclude<NavChrome, 'bottomBar'>;
 
 /**
  * THE switch for tablet navigation chrome: what a tablet device at a medium or expanded width gets instead of the
- * bottom bar. `'drawer'` is the current experiment. Set it to `'rail'` to restore the Phase 3 navigation rail; nothing
- * else needs to change. Phones and compact widths always use `bottomBar` whatever this says.
+ * bottom bar. `'rail'` is the docked Home Assistant style rail; `'drawer'` is the earlier experiment (header hamburger and
+ * a modal drawer). Changing it is the only edit needed. Phones and compact widths always use `bottomBar` whatever this
+ * says.
  */
-export const TABLET_NAV_CHROME: TabletNavChrome = 'drawer';
+export const TABLET_NAV_CHROME: TabletNavChrome = 'rail';
 
 export interface ShellLayout {
   navChrome: NavChrome;
@@ -70,8 +72,14 @@ export const navChromeShowsTabsInDrawer = (navChrome: NavChrome): boolean => nav
 export const navChromeAllowsDrawerSwipe = (navChrome: NavChrome): boolean => navChrome === 'drawer';
 
 /**
- * `getShellLayout` plus the transient shell state a screen can read. `railExpanded` is the user's hamburger toggle
- * (ShellProvider state), not a width decision, so it is not part of the pure function.
+ * Whether the rail's footer (Notifications, Account) replaces the Today header's two menus. Only the rail chrome has a
+ * footer; phones and the drawer chrome keep the menus in the header.
+ */
+export const navChromeHasRailFooter = (navChrome: NavChrome): boolean => navChrome === 'rail';
+
+/**
+ * `getShellLayout` plus the shell state a screen can read. `railExpanded` is the user's hamburger toggle (persisted per
+ * device in the app config), not a width decision, so it is not part of the pure function.
  */
 export interface ShellLayoutState extends ShellLayout {
   railExpanded: boolean;

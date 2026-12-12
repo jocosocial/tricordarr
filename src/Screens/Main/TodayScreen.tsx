@@ -28,6 +28,7 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useShellLayout} from '#src/Hooks/Layout/useShellLayout';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useClientConfig} from '#src/Hooks/Server/useClientConfig';
+import {navChromeHasRailFooter} from '#src/Libraries/Layout/ShellLayout';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useTimeZoneChangesQuery} from '#src/Queries/Admin/TimeZoneQueries';
 import {useAnnouncementsQuery} from '#src/Queries/Alert/AnnouncementQueries';
@@ -40,7 +41,7 @@ type Props = StackScreenProps<MainStackParamList, MainStackComponents.mainScreen
 
 export const TodayScreen = ({navigation}: Props) => {
   const {getLeftMainHeaderButtons} = useDrawer();
-  const {contentColumn} = useShellLayout();
+  const {contentColumn, navChrome} = useShellLayout();
   // These queries are disabled to prevent bombarding the server on app launch. Some will fire anyway such as themes or
   // announcements but typically have a higher than usual stale time.
   // The rest are here for pull-to-refetch.
@@ -97,7 +98,11 @@ export const TodayScreen = ({navigation}: Props) => {
     ]),
   });
 
+  // On the rail chrome the bell and account live in the rail's footer, so the header carries neither.
   const getRightMainHeaderButtons = useCallback(() => {
+    if (navChromeHasRailFooter(navChrome)) {
+      return null;
+    }
     return (
       <View>
         <MaterialHeaderButtons>
@@ -106,7 +111,7 @@ export const TodayScreen = ({navigation}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [isLoggedIn]);
+  }, [isLoggedIn, navChrome]);
 
   const getTitle = useCallback(() => <TodayHeaderTitle />, []);
 

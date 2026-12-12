@@ -4,6 +4,7 @@ import {
   navChromeAllowsDrawerSwipe,
   navChromeHasBottomBar,
   navChromeHasModalDrawer,
+  navChromeHasRailFooter,
   navChromeShowsTabsInDrawer,
   TABLET_NAV_CHROME,
 } from '#src/Libraries/Layout/ShellLayout';
@@ -11,8 +12,8 @@ import {
 const layout = (widthClass: WidthClass, isTabletDevice: boolean) => getShellLayout({widthClass, isTabletDevice});
 
 describe('TABLET_NAV_CHROME', () => {
-  it('is the drawer for the current experiment', () => {
-    expect(TABLET_NAV_CHROME).toBe('drawer');
+  it('is the docked rail', () => {
+    expect(TABLET_NAV_CHROME).toBe('rail');
   });
 });
 
@@ -60,6 +61,12 @@ describe('navChrome predicates', () => {
     expect(navChromeShowsTabsInDrawer('bottomBar')).toBe(false);
     expect(navChromeShowsTabsInDrawer('drawer')).toBe(true);
     expect(navChromeShowsTabsInDrawer('rail')).toBe(true);
+  });
+
+  it('puts the footer menus in the rail only, so the Today header keeps them elsewhere', () => {
+    expect(navChromeHasRailFooter('bottomBar')).toBe(false);
+    expect(navChromeHasRailFooter('drawer')).toBe(false);
+    expect(navChromeHasRailFooter('rail')).toBe(true);
   });
 
   it('allows the drawer edge swipe only on the drawer chrome', () => {

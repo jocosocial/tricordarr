@@ -6,20 +6,20 @@ import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRailAlertDot} from '#src/Hooks/UI/useRailAlertDot';
+import {RAIL_ICON_SIZE, RAIL_ICON_SLOT_WIDTH, RAIL_ROW_HEIGHT, withAlpha} from '#src/Libraries/Layout/NavRail';
 
-const BUTTON_SIZE = 48;
 const DOT_SIZE = 10;
 
 interface NavigationRailHamburgerProps {
   onPress: () => void;
-  /** Whether the overlay rail is open, for the accessibility label. */
+  /** Whether the rail is docked open, for the accessibility label. */
   expanded: boolean;
 }
 
 /**
- * The rail's hamburger. It sits at the top of the collapsed rail and of the overlay rail, so the same spot opens and
- * closes it. Shows an empty alert dot (no number) while any privileged badge (Community Support, Moderator Actions,
- * Server Admin) is non-zero; those rows keep their counts in the overlay.
+ * The rail's hamburger, in the top-left corner of its header block. It docks the rail open and closed. Shows an empty
+ * alert dot (no number) while any privileged badge (Community Support, Moderator Actions, Server Admin) is non-zero;
+ * those rows keep their counts in the rail.
  */
 export const NavigationRailHamburger = ({onPress, expanded}: NavigationRailHamburgerProps) => {
   const {theme} = useAppTheme();
@@ -28,9 +28,9 @@ export const NavigationRailHamburger = ({onPress, expanded}: NavigationRailHambu
     () =>
       StyleSheet.create({
         button: {
-          width: BUTTON_SIZE,
-          height: BUTTON_SIZE,
-          borderRadius: BUTTON_SIZE / 2,
+          width: RAIL_ICON_SLOT_WIDTH,
+          height: RAIL_ROW_HEIGHT,
+          borderRadius: 8,
           alignItems: 'center',
           justifyContent: 'center',
         },
@@ -43,10 +43,10 @@ export const NavigationRailHamburger = ({onPress, expanded}: NavigationRailHambu
           borderRadius: DOT_SIZE / 2,
           backgroundColor: theme.colors.error,
           borderWidth: 1.5,
-          borderColor: theme.colors.surface,
+          borderColor: theme.colors.elevation.level2,
         },
       }),
-    [theme.colors.error, theme.colors.surface],
+    [theme.colors.elevation.level2, theme.colors.error],
   );
 
   return (
@@ -56,10 +56,10 @@ export const NavigationRailHamburger = ({onPress, expanded}: NavigationRailHambu
       style={styles.button}
       testID={'navigationRailHamburger-button'}
       accessibilityRole={'button'}
-      accessibilityLabel={expanded ? 'Close navigation menu' : 'Open navigation menu'}>
+      accessibilityLabel={expanded ? 'Collapse navigation rail' : 'Expand navigation rail'}>
       <View>
-        <AppIcon icon={AppIcons.drawer} />
-        {showDot && <View style={styles.dot} testID={'navigationRailHamburgerDot-indicator'} />}
+        <AppIcon icon={AppIcons.drawer} size={RAIL_ICON_SIZE} color={withAlpha(theme.colors.onSurface, 0.6)} />
+        {showDot && !expanded && <View style={styles.dot} testID={'navigationRailHamburgerDot-indicator'} />}
       </View>
     </TouchableRipple>
   );

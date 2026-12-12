@@ -64,6 +64,8 @@ export interface UserPreferences {
   shareOpensSheet: boolean;
   seamailIncludeLfgs: boolean;
   seamailIncludePrivateEvents: boolean;
+  /** The tablet navigation rail is docked open (labels visible) rather than collapsed to icons. Per device. */
+  navRailExpanded: boolean;
 }
 
 /**
@@ -235,6 +237,7 @@ export const defaultAppConfig: AppConfig = {
     shareOpensSheet: false,
     seamailIncludeLfgs: true,
     seamailIncludePrivateEvents: true,
+    navRailExpanded: false,
   },
   markReadCancelPush: true,
   enableExperiments: false,

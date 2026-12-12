@@ -178,3 +178,25 @@ describe('resolveServerProfile', () => {
     expect(sparse).not.toHaveProperty('cruiseStartDateStr');
   });
 });
+
+describe('navRailExpanded', () => {
+  it('defaults to collapsed on a device that never chose', () => {
+    expect(defaultAppConfig.userPreferences.navRailExpanded).toBe(false);
+  });
+
+  it('persists a change through the preferences patch without touching its siblings', () => {
+    const next = applyAppConfigPatch(defaultAppConfig, {userPreferences: {navRailExpanded: true}});
+    expect(next.userPreferences.navRailExpanded).toBe(true);
+    expect(next.userPreferences.showScrollButton).toBe(defaultAppConfig.userPreferences.showScrollButton);
+  });
+
+  it('is filled in as collapsed for a stored config saved before it existed', async () => {
+    mockAsyncStore.set(
+      'APP_CONFIG_V4',
+      JSON.stringify({skipThumbnails: false, userPreferences: {showScrollButton: false}}),
+    );
+    const config = await getAppConfig();
+    expect(config.userPreferences.navRailExpanded).toBe(false);
+    expect(config.userPreferences.showScrollButton).toBe(false);
+  });
+});

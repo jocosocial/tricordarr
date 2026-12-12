@@ -1,21 +1,52 @@
 import {getPrivilegedBadgeCounts, shouldShowRailAlertDot} from '#src/Libraries/Drawer/DrawerBadges';
 import {
   getRailTapAction,
+  getRailWidth,
   isStackAtRoot,
+  RAIL_COLLAPSED_WIDTH,
+  RAIL_EXPANDED_ROW_WIDTH,
   RAIL_EXPANDED_WIDTH,
-  RAIL_WIDTH,
+  RAIL_ICON_SLOT_WIDTH,
   TABLET_DRAWER_WIDTH,
+  withAlpha,
 } from '#src/Libraries/Layout/NavRail';
 import type {UserNotificationData} from '#src/Structs/ControllerStructs';
 
 describe('rail geometry', () => {
-  it('is an 80pt rail that opens to a 260pt overlay', () => {
-    expect(RAIL_WIDTH).toBe(80);
-    expect(RAIL_EXPANDED_WIDTH).toBe(260);
+  it('is a 56pt rail that docks open to 256pt', () => {
+    expect(RAIL_COLLAPSED_WIDTH).toBe(56);
+    expect(RAIL_EXPANDED_WIDTH).toBe(256);
   });
 
-  it('opens the tablet drawer at the same 260pt size', () => {
+  it('has 48pt collapsed rows and 248pt expanded rows, with a 4pt gap each side', () => {
+    expect(RAIL_ICON_SLOT_WIDTH).toBe(48);
+    expect(RAIL_EXPANDED_ROW_WIDTH).toBe(248);
+  });
+
+  it('keeps the tablet drawer 260pt', () => {
     expect(TABLET_DRAWER_WIDTH).toBe(260);
+  });
+});
+
+describe('getRailWidth', () => {
+  it('is the collapsed or expanded width', () => {
+    expect(getRailWidth({expanded: false, leftInset: 0})).toBe(56);
+    expect(getRailWidth({expanded: true, leftInset: 0})).toBe(256);
+  });
+
+  it('adds the left safe-area inset so the content beside it is narrowed by the live width', () => {
+    expect(getRailWidth({expanded: false, leftInset: 20})).toBe(76);
+    expect(getRailWidth({expanded: true, leftInset: 20})).toBe(276);
+  });
+});
+
+describe('withAlpha', () => {
+  it('re-expresses an rgb color at the given opacity', () => {
+    expect(withAlpha('rgb(0, 101, 145)', 0.12)).toBe('rgba(0, 101, 145, 0.12)');
+  });
+
+  it('returns any other format unchanged', () => {
+    expect(withAlpha('#336699', 0.5)).toBe('#336699');
   });
 });
 

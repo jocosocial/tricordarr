@@ -10,9 +10,11 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useCanAddAccount} from '#src/Hooks/Account/useCanAddAccount';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {AppConstants} from '#src/Libraries/AppConstants';
+import {navigate, push} from '#src/Libraries/NavigationRef';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
+import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 
 // The avatar is small, so its touchable area is grown to the minimum touch target, centered on the avatar like the
@@ -27,43 +29,48 @@ const styles = StyleSheet.create({
 });
 
 /**
- * The account avatar in the Today header, opening the account menu (long press opens the account switcher).
+ * Opens a Settings screen on Today's stack. Goes through the global navigation ref rather than a stack hook so it works
+ * from the tablet rail, which sits outside every stack.
  */
-export const MainAccountMenu = () => {
+const openSettings = (screen: string) => {
+  navigate(BottomTabComponents.homeTab, {screen: MainStackComponents.mainSettingsScreen, params: {screen}});
+};
+
+interface MainAccountMenuProps {
+  /**
+   * Draws the control that opens the menu (its long press opens the account switcher), given the avatar and the
+   * handlers. Defaults to the Today header's avatar button. The tablet rail passes its own footer row.
+   */
+  renderAnchor?: (anchor: {
+    openMenu: () => void;
+    openSwitcher: () => void;
+    avatar: React.ReactElement;
+    username?: string;
+  }) => React.ReactElement;
+}
+
+/**
+ * The account menu (long press on its anchor opens the account switcher), anchored to the avatar in the Today header
+ * or to whatever `renderAnchor` draws (the rail footer).
+ */
+export const MainAccountMenu = ({renderAnchor}: MainAccountMenuProps) => {
   const {data: profilePublicData} = useUserProfileQuery();
   const {visible, openMenu, closeMenu} = useMenu();
-  const mainNavigation = useMainStack();
   const {isLoggedIn, accounts} = useSession();
   const canAddAccount = useCanAddAccount();
   const [switcherOpen, setSwitcherOpen] = useState(false);
 
-  const handleManage = () => {
-    mainNavigation.push(MainStackComponents.mainSettingsScreen, {
-      screen: SettingsStackScreenComponents.accountManagement,
-    });
-  };
+  const handleManage = () => openSettings(SettingsStackScreenComponents.accountManagement);
 
   const handleProfile = () => {
-    mainNavigation.push(CommonStackComponents.userSelfProfileScreen);
+    push(CommonStackComponents.userSelfProfileScreen);
   };
 
-  const handleSettings = () => {
-    mainNavigation.push(MainStackComponents.mainSettingsScreen, {
-      screen: SettingsStackScreenComponents.settings,
-    });
-  };
+  const handleSettings = () => openSettings(SettingsStackScreenComponents.settings);
 
-  const handleLogin = () => {
-    mainNavigation.push(MainStackComponents.mainSettingsScreen, {
-      screen: SettingsStackScreenComponents.login,
-    });
-  };
+  const handleLogin = () => openSettings(SettingsStackScreenComponents.login);
 
-  const handleRegister = () => {
-    mainNavigation.push(MainStackComponents.mainSettingsScreen, {
-      screen: SettingsStackScreenComponents.registerConductScreen,
-    });
-  };
+  const handleRegister = () => openSettings(SettingsStackScreenComponents.registerConductScreen);
 
   const handleSwitchAccount = () => {
     closeMenu();
@@ -71,8 +78,10 @@ export const MainAccountMenu = () => {
   };
 
   const handleHelp = () => {
-    mainNavigation.push(CommonStackComponents.todayHelpScreen);
+    push(CommonStackComponents.todayHelpScreen);
   };
+
+  const openSwitcher = () => setSwitcherOpen(true);
 
   const getAvatarImage = React.useCallback(
     () => <AvatarImage userHeader={profilePublicData?.header} small={true} />,
@@ -85,9 +94,18 @@ export const MainAccountMenu = () => {
       <AppMenu
         visible={visible}
         anchor={
-          <TouchableOpacity style={styles.anchor} onPress={openMenu} onLongPress={() => setSwitcherOpen(true)}>
-            {getAvatarImage()}
-          </TouchableOpacity>
+          renderAnchor ? (
+            renderAnchor({
+              openMenu,
+              openSwitcher,
+              avatar: getAvatarImage(),
+              username: profilePublicData?.header.username,
+            })
+          ) : (
+            <TouchableOpacity style={styles.anchor} onPress={openMenu} onLongPress={openSwitcher}>
+              {getAvatarImage()}
+            </TouchableOpacity>
+          )
         }
         onDismiss={closeMenu}>
         {isLoggedIn ? (
