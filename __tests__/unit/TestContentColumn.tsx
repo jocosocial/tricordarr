@@ -86,8 +86,8 @@ describe('content column nesting', () => {
         </ContentColumnView>
       </AppViewColumn>,
     );
-    // One capped View (the AppViewColumn's) and one with no style (the ContentColumnView's).
-    expect(styleIds(renderer)).toEqual(['reading', undefined]);
+    // The full-width gutter-tap wrapper, the capped View (the AppViewColumn's) and one with no style (the ContentColumnView's).
+    expect(styleIds(renderer)).toEqual([undefined, 'reading', undefined]);
   });
 
   it('lets a ContentColumnView cap inside a full-width AppViewColumn', () => {
@@ -99,11 +99,11 @@ describe('content column nesting', () => {
         </ContentColumnView>
       </AppViewColumn>,
     );
-    expect(styleIds(renderer)).toEqual(['full', 'capWide']);
+    expect(styleIds(renderer)).toEqual([undefined, 'full', 'capWide']);
   });
 
   it('uses the wide column for contentWidth wide', () => {
-    expect(styleIds(renderWith('medium', <AppViewColumn contentWidth={'wide'} />))).toEqual(['wide']);
+    expect(styleIds(renderWith('medium', <AppViewColumn contentWidth={'wide'} />))).toEqual([undefined, 'wide']);
   });
 
   it('is full width on compact', () => {
@@ -115,7 +115,7 @@ describe('content column nesting', () => {
         </ContentColumnView>
       </AppViewColumn>,
     );
-    expect(styleIds(renderer)).toEqual(['full', undefined]);
+    expect(styleIds(renderer)).toEqual([undefined, 'full', undefined]);
   });
 });
 
@@ -141,7 +141,7 @@ describe('claiming the column', () => {
         <Claimer />
       </AppViewColumn>,
     );
-    expect(styleIds(renderer)).toEqual(['full']);
+    expect(styleIds(renderer)).toEqual([undefined, 'full']);
     expect(seen?.contentWidth).toBe('wide');
   });
 
@@ -157,9 +157,9 @@ describe('claiming the column', () => {
     act(() => {
       renderer = create(element(true));
     });
-    expect(styleIds(renderer)).toEqual(['full']);
+    expect(styleIds(renderer)).toEqual([undefined, 'full']);
     act(() => renderer.update(element(false)));
-    expect(styleIds(renderer)).toEqual(['reading']);
+    expect(styleIds(renderer)).toEqual([undefined, 'reading']);
   });
 
   it('lets a sibling of the claimer cap itself, since the wrapper is now full width', () => {
@@ -172,7 +172,7 @@ describe('claiming the column', () => {
         </ContentColumnView>
       </AppViewColumn>,
     );
-    expect(styleIds(renderer)).toEqual(['full', 'cap']);
+    expect(styleIds(renderer)).toEqual([undefined, 'full', 'cap']);
   });
 
   it('offers no claim on compact, or inside a full-width AppViewColumn', () => {
@@ -222,6 +222,6 @@ describe('inside a contained surface', () => {
   });
 
   it('does not cap an AppViewColumn in a sheet', () => {
-    expect(styleIds(inSheet(<AppViewColumn contentWidth={'reading'} />))).toEqual(['full']);
+    expect(styleIds(inSheet(<AppViewColumn contentWidth={'reading'} />))).toEqual([undefined, 'full']);
   });
 });

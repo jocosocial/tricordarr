@@ -2,8 +2,11 @@ import React, {type PropsWithChildren, useCallback, useMemo, useState} from 'rea
 import {View} from 'react-native';
 
 import {ContentColumnContext, useContentColumn} from '#src/Context/Contexts/ContentColumnContext';
+import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useFormFactor, useIsWithinContainer} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useGutterTapCollapse} from '#src/Hooks/Layout/useGutterTapCollapse';
+import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {shouldApplyContentColumn} from '#src/Libraries/Layout/ContentColumn';
 
 interface AppViewColumnProps {
@@ -17,9 +20,13 @@ interface AppViewColumnProps {
  *
  * A scroll container inside can take the cap over (see ContentColumnContext.claimColumn). The wrapper View is
  * always rendered and only its style changes, from capped to full width, so nothing remounts.
+ *
+ * It is also the one place that sees every screen's gutter: a full-width outer View listens for taps (without taking
+ * the touch) and, while the docked rail is expanded, a tap in the empty strip left of the column collapses the rail
+ * (useGutterTapCollapse, Layout.md 7.8).
  */
 export const AppViewColumn = ({contentWidth, children}: PropsWithChildren<AppViewColumnProps>) => {
-  const {commonStyles} = useStyles();
+  const {commonStyles, layout} = useStyles();
   const {widthClass} = useFormFactor();
   const {isWithinContentColumn} = useContentColumn();
   const isWithinSheet = useIsWithinContainer();
@@ -30,6 +37,13 @@ export const AppViewColumn = ({contentWidth, children}: PropsWithChildren<AppVie
     isWithinSheet,
     isWithinSplitView: false,
     disabled: contentWidth === 'full',
+  });
+  const navChrome = useNavChrome();
+  const {railExpanded} = useDrawer();
+  const columnMaxWidth = contentWidth === 'wide' ? layout.contentMaxWidthWide : layout.contentMaxWidth;
+  const gutterTap = useGutterTapCollapse({
+    enabled: apply && navChrome === 'rail' && !!railExpanded,
+    columnMaxWidth,
   });
   const [claims, setClaims] = useState(0);
   const claimColumn = useCallback(() => {
@@ -59,7 +73,9 @@ export const AppViewColumn = ({contentWidth, children}: PropsWithChildren<AppVie
 
   return (
     <ContentColumnContext.Provider value={contextValue}>
-      <View style={style}>{children}</View>
+      <View style={commonStyles.flex} collapsable={false} {...gutterTap}>
+        <View style={style}>{children}</View>
+      </View>
     </ContentColumnContext.Provider>
   );
 };
