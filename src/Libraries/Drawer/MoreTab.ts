@@ -1,5 +1,8 @@
+import {CommonActions, type NavigationAction} from '@react-navigation/native';
+
 import {type DrawerTarget, drawerTargetMatchesRoot} from '#src/Libraries/Drawer/DrawerTargets';
 import {isStackAtRoot} from '#src/Libraries/Layout/NavRail';
+import {RootStackComponents} from '#src/Navigation/Stacks/Root/RootStackComponents';
 import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 
 /**
@@ -91,4 +94,42 @@ export const getMoreTapAction = (status: MoreTabStatus, pressed: DrawerTarget): 
 export const getMoreFlipTarget = (tabState: TabStateLike | undefined): DrawerTarget | undefined => {
   const status = getMoreTabStatus(tabState);
   return status.focused ? status.root : undefined;
+};
+
+/**
+ * The actions, in dispatch order, that open a destination in the More tab with its stack reset to exactly that screen
+ * (no Back to Today). With the stack mounted: reset it while it is still behind the focused tab, so the old screen never
+ * shows, then focus the tab. With the tab navigator known but the stack not mounted (tabs are lazy): open the tab with
+ * the destination as its only route. With no tab navigator state at all (the tabs have not rendered): address the tab
+ * through the root route that hosts them. Shared by the rail press (`useOpenMoreTarget`) and by deep links
+ * (`DrawerLinking`).
+ *
+ * @param status The More tab's status from `getMoreTabStatus`.
+ * @param tabStateKey The tab navigator's state key, if it has state.
+ * @param target The destination to open.
+ */
+export const getOpenMoreActions = (
+  status: MoreTabStatus,
+  tabStateKey: string | undefined,
+  target: DrawerTarget,
+): NavigationAction[] => {
+  const mountOpen = {screen: target.name, params: target.params, initial: true};
+  if (!tabStateKey) {
+    return [
+      CommonActions.navigate(RootStackComponents.rootContentScreen, {
+        screen: BottomTabComponents.moreTab,
+        params: mountOpen,
+      }),
+    ];
+  }
+  if (status.stackKey) {
+    return [
+      {
+        ...CommonActions.reset({index: 0, routes: [{name: target.name, params: target.params}]}),
+        target: status.stackKey,
+      },
+      {...CommonActions.navigate(BottomTabComponents.moreTab), target: tabStateKey},
+    ];
+  }
+  return [{...CommonActions.navigate(BottomTabComponents.moreTab, mountOpen), target: tabStateKey}];
 };

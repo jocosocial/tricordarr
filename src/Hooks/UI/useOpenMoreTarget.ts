@@ -1,12 +1,11 @@
-import {CommonActions, StackActions} from '@react-navigation/native';
+import {StackActions} from '@react-navigation/native';
 import {useCallback} from 'react';
 
 import {useTabBarProps} from '#src/Context/Contexts/TabBarPropsContext';
 import type {DrawerTarget} from '#src/Libraries/Drawer/DrawerTargets';
-import {getMoreTabStatus, getMoreTapAction} from '#src/Libraries/Drawer/MoreTab';
+import {getMoreTabStatus, getMoreTapAction, getOpenMoreActions} from '#src/Libraries/Drawer/MoreTab';
 import {createLogger} from '#src/Libraries/Logger';
 import {setParamsOnRoute} from '#src/Libraries/NavigationRef';
-import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 
 const logger = createLogger('useOpenMoreTarget.ts');
 
@@ -47,23 +46,8 @@ export const useOpenMoreTarget = () => {
           navigation.dispatch({...StackActions.popToTop(), target: status.stackKey});
           return;
         case 'open':
-          if (status.stackKey) {
-            // Reset first, while the stack is still behind the focused tab, so the old screen never shows.
-            navigation.dispatch({
-              ...CommonActions.reset({index: 0, routes: [{name: target.name, params: target.params}]}),
-              target: status.stackKey,
-            });
-            navigation.dispatch({...CommonActions.navigate(BottomTabComponents.moreTab), target: state.key});
-          } else {
-            // The stack has not mounted yet (tabs are lazy): it opens with the destination as its only route.
-            navigation.dispatch({
-              ...CommonActions.navigate(BottomTabComponents.moreTab, {
-                screen: target.name,
-                params: target.params,
-                initial: true,
-              }),
-              target: state.key,
-            });
+          for (const action of getOpenMoreActions(status, state.key, target)) {
+            navigation.dispatch(action);
           }
           return;
       }
