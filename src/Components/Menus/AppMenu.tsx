@@ -14,6 +14,7 @@ import {Menu, type MenuProps} from 'react-native-paper';
 
 import {MenuContextBridge, useMenuContextBridge} from '#src/Components/Menus/MenuContextBridge';
 import {MenuScrollIndicator} from '#src/Components/Views/MenuScrollIndicator';
+import {FormFactorWidthContext} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 
@@ -67,6 +68,8 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
   const bottomInset = useMenuBottomInset();
   const screenHeight = Dimensions.get('window').height;
   const [contentHeight, setContentHeight] = useState(0);
+  // Provided as FormFactorWidthContext so menu content classifies against the menu, not the window.
+  const [menuWidth, setMenuWidth] = useState<number | undefined>(undefined);
   const [scrollY, setScrollY] = useState(0);
   const [isAtBottom, setIsAtBottom] = useState(false);
   const scrollViewRef = useRef<ScrollViewInstance>(null);
@@ -215,31 +218,36 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
       {...menuProps}>
       <MenuContextBridge bridged={bridged}>
         <AppMenuScrollContext.Provider value={scrollContextValue}>
-          <View ref={containerRef} style={styles.scrollViewContainer}>
-            {renderHeader()}
-            <ScrollView
-              ref={scrollViewRef}
-              style={styles.scrollView}
-              keyboardShouldPersistTaps={menuProps.keyboardShouldPersistTaps || 'handled'}
-              scrollEnabled={isScrollable}
-              // Overscroll is off by default. Bouncing past either end exposes the plain Paper menu
-              // surface behind the content (Paper pads the menu by 8dp top and bottom). That shows
-              // as a seam next to rows or headers with their own background, e.g. the surfaceVariant
-              // headers in ScheduleEventFilterMenu, and made the padding flicker in and out.
-              bounces={bounces}
-              overScrollMode={bounces ? 'auto' : 'never'}
-              onContentSizeChange={(_, height) => {
-                setContentHeight(height);
-                requestAnimationFrame(() => applyAutoScroll(height));
-              }}
-              onScroll={handleScroll}
-              scrollEventThrottle={16}
-              scrollsToTop={false}>
-              {children}
-            </ScrollView>
-            <MenuScrollIndicator visible={showTopIndicator} onPress={scrollToTop} direction={'up'} />
-            <MenuScrollIndicator visible={showBottomIndicator} onPress={scrollToBottom} direction={'down'} />
-          </View>
+          <FormFactorWidthContext.Provider value={menuWidth}>
+            <View
+              ref={containerRef}
+              style={styles.scrollViewContainer}
+              onLayout={event => setMenuWidth(event.nativeEvent.layout.width)}>
+              {renderHeader()}
+              <ScrollView
+                ref={scrollViewRef}
+                style={styles.scrollView}
+                keyboardShouldPersistTaps={menuProps.keyboardShouldPersistTaps || 'handled'}
+                scrollEnabled={isScrollable}
+                // Overscroll is off by default. Bouncing past either end exposes the plain Paper menu
+                // surface behind the content (Paper pads the menu by 8dp top and bottom). That shows
+                // as a seam next to rows or headers with their own background, e.g. the surfaceVariant
+                // headers in ScheduleEventFilterMenu, and made the padding flicker in and out.
+                bounces={bounces}
+                overScrollMode={bounces ? 'auto' : 'never'}
+                onContentSizeChange={(_, height) => {
+                  setContentHeight(height);
+                  requestAnimationFrame(() => applyAutoScroll(height));
+                }}
+                onScroll={handleScroll}
+                scrollEventThrottle={16}
+                scrollsToTop={false}>
+                {children}
+              </ScrollView>
+              <MenuScrollIndicator visible={showTopIndicator} onPress={scrollToTop} direction={'up'} />
+              <MenuScrollIndicator visible={showBottomIndicator} onPress={scrollToBottom} direction={'down'} />
+            </View>
+          </FormFactorWidthContext.Provider>
         </AppMenuScrollContext.Provider>
       </MenuContextBridge>
     </Menu>
