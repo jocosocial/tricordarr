@@ -40,6 +40,27 @@ export const getDownloadFileName = (content: DownloadSheetContent): string => {
 };
 
 /**
+ * A file name that is not already taken, numbered the way Files does it: `report.html` becomes `report 2.html`, then
+ * `report 3.html`. A name that is free is returned unchanged.
+ *
+ * @param fileName Filename with extension.
+ * @param taken Names already in the destination folder.
+ */
+export const getAvailableFileName = (fileName: string, taken: ReadonlySet<string>): string => {
+  if (!taken.has(fileName)) {
+    return fileName;
+  }
+  const dot = fileName.lastIndexOf('.');
+  const base = dot > 0 ? fileName.slice(0, dot) : fileName;
+  const extension = dot > 0 ? fileName.slice(dot) : '';
+  let count = 2;
+  while (taken.has(`${base} ${count}${extension}`)) {
+    count += 1;
+  }
+  return `${base} ${count}${extension}`;
+};
+
+/**
  * User-facing title for the download sheet.
  */
 export const getDownloadSheetTitle = (content?: DownloadSheetContent): string => {

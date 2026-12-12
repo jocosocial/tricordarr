@@ -1,6 +1,7 @@
 import {Directory} from 'expo-file-system';
 import {StorageAccessFramework} from 'expo-file-system/legacy';
 
+import {getAvailableFileName, getDownloadFileName} from '#src/Libraries/Download';
 import {isAndroid} from '#src/Libraries/Platform/Detection';
 
 export type SaveToPickedDirectoryResult = 'saved' | 'cancelled';
@@ -15,7 +16,8 @@ interface SaveTextToPickedDirectoryParams {
 }
 
 /**
- * Prompts the user to pick a folder and writes a text file there.
+ * Prompts the user to pick a folder and writes a text file there. A name already in the folder is numbered, never
+ * overwritten.
  * Android uses the legacy Storage Access Framework because Directory.createFile
  * NPEs on SAF URIs from pickDirectoryAsync.
  */
@@ -36,7 +38,12 @@ export const saveTextToPickedDirectory = async ({
       await StorageAccessFramework.writeAsStringAsync(destUri, contents);
     } else {
       const directory = await Directory.pickDirectoryAsync();
-      const destFile = directory.createFile(baseName, mimeType);
+      // Unlike the Android call above, this does not add an extension from the mime type. Without one the file is
+      // saved as untyped "data" that no app offers to open. It also throws if the name is taken, and Android numbers a
+      // duplicate itself, so do the same here rather than failing or replacing the earlier file.
+      const takenNames = new Set(directory.list().map(item => item.name));
+      const fileName = getAvailableFileName(getDownloadFileName({baseName, mimeType, contents}), takenNames);
+      const destFile = directory.createFile(fileName, mimeType);
       await destFile.write(contents);
     }
     return 'saved';
