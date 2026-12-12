@@ -17,6 +17,8 @@ export type BottomTabParamList = {
   ScheduleTab: NavigatorScreenParams<ScheduleStackParamList>;
   ForumsTab: NavigatorScreenParams<ForumStackParamList>;
   LfgTab: NavigatorScreenParams<LfgStackParamList>;
+  // Hidden destination tab: hosts the drawer destinations on rail chrome (Layout.md 7.4). Never in the bottom bar.
+  MoreTab: NavigatorScreenParams<MainStackParamList>;
 };
 
 export enum BottomTabComponents {
@@ -25,6 +27,7 @@ export enum BottomTabComponents {
   forumsTab = 'ForumsTab',
   scheduleTab = 'ScheduleTab',
   lfgTab = 'LfgTab',
+  moreTab = 'MoreTab',
 }
 
 export const useBottomTabNavigator = () => useNavigation<BottomTabNavigationProp<BottomTabParamList>>();

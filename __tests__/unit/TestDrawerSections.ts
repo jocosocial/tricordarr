@@ -1,236 +1,151 @@
-import * as React from 'react';
-import {Linking} from 'react-native';
-
-import {AppDrawer} from '#src/Components/Drawers/AppDrawer';
+import {buildDrawerSections, type DrawerSectionInputs} from '#src/Libraries/Drawer/DrawerSections';
 import {appUrl} from '#src/Libraries/UrlParser';
 
-let mockHasTwitarrTeam = false;
-let mockHasShutternaut = false;
-let mockHasShutternautManager = false;
-let mockHasAccountManager = false;
-let mockHasHuntManager = false;
-
-jest.mock('react', () => ({
-  ...jest.requireActual('react'),
-  useCallback: (fn: unknown) => fn,
-  useEffect: jest.fn(),
-  useMemo: (fn: () => unknown) => fn(),
-}));
-
-jest.mock('@react-navigation/native', () => ({
-  useNavigation: () => ({addListener: jest.fn()}),
-}));
-
-jest.mock('react-native', () => ({
-  Linking: {openURL: jest.fn()},
-  ScrollView: 'ScrollView',
-  StyleSheet: {create: (styles: object) => styles},
-}));
-
-// The hook's real module pulls in Browser.ts (expo-web-browser); stand in a thin wrapper over Linking.
-jest.mock('#src/Hooks/UI/useOpenExternalUrl', () => ({
-  useOpenExternalUrl: () => (url: string) => {
-    jest.requireMock('react-native').Linking.openURL(url);
-  },
-}));
-
-jest.mock('react-native-device-info', () => ({getVersion: () => 'test'}));
-jest.mock('react-native-drawer-layout', () => ({Drawer: 'Drawer'}));
-jest.mock('react-native-paper', () => ({
-  Badge: 'Badge',
-  Drawer: {Item: 'DrawerItem', Section: 'DrawerSection'},
-}));
-
-jest.mock('#src/Context/Contexts/DrawerContext', () => ({
-  useDrawer: () => ({drawerOpen: false, setDrawerOpen: jest.fn()}),
-}));
-jest.mock('#src/Context/Contexts/OobeContext', () => ({useOobe: () => ({oobeCompleted: false})}));
-jest.mock('#src/Context/Contexts/PreRegistrationContext', () => ({
-  usePreRegistration: () => ({preRegistrationMode: false}),
-}));
-jest.mock('#src/Context/Contexts/PrivilegeContext', () => ({
-  usePrivilege: () => ({hasModerator: false, hasTwitarrTeam: mockHasTwitarrTeam, hasVerified: false}),
-}));
-jest.mock('#src/Context/Contexts/RoleContext', () => ({
-  useRoles: () => ({
-    hasShutternaut: mockHasShutternaut,
-    hasShutternautManager: mockHasShutternautManager,
-    hasAccountManager: mockHasAccountManager,
-    hasHuntManager: mockHasHuntManager,
-  }),
-}));
-jest.mock('#src/Context/Contexts/StyleContext', () => ({
-  useStyles: () => ({commonStyles: {background: {}}}),
-}));
-jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
-}));
-jest.mock('#src/Enums/Icons', () => ({AppIcons: {}}));
-jest.mock('#src/Queries/Alert/NotificationQueries', () => ({
-  useUserNotificationDataQuery: () => ({data: undefined}),
-}));
-jest.mock('#src/Queries/User/UserQueries', () => ({
-  useUserProfileQuery: () => ({data: undefined}),
-}));
-
-/** Find a drawer item by its label, or undefined if the drawer doesn't offer it. */
-const getDrawerItem = (label: string) => {
-  const drawer = AppDrawer({children: null});
-  let found: {onPress?: () => void} | undefined;
-  const visit = (node: React.ReactNode) => {
-    React.Children.forEach(node, child => {
-      if (!React.isValidElement<{children?: React.ReactNode; label?: string; onPress?: () => void}>(child)) {
-        return;
-      }
-      if (child.props.label === label) {
-        found = child.props;
-      }
-      visit(child.props.children);
-    });
-  };
-  visit(drawer.props.renderDrawerContent());
-  return found;
+const noRoles: DrawerSectionInputs = {
+  hasVerified: false,
+  hasTwitarrTeam: false,
+  hasModerator: false,
+  hasShutternaut: false,
+  hasShutternautManager: false,
+  hasAccountManager: false,
+  hasHuntManager: false,
+  hasPerformerSelfEditor: false,
+  canAccessCommunitySupport: false,
+  communitySupportBadge: 0,
+  moderatorBadge: 0,
+  serverAdminBadge: 0,
 };
 
-const getDrawerLabels = () => {
-  const drawer = AppDrawer({children: null});
-  const drawerContent = drawer.props.renderDrawerContent();
-  const labels: string[] = [];
+const items = (inputs: Partial<DrawerSectionInputs> = {}) =>
+  buildDrawerSections({...noRoles, ...inputs}).flatMap(section => section.items);
+const labels = (inputs: Partial<DrawerSectionInputs> = {}) => items(inputs).map(item => item.label);
+const find = (label: string, inputs: Partial<DrawerSectionInputs> = {}) =>
+  items(inputs).find(item => item.label === label);
 
-  const visit = (node: React.ReactNode) => {
-    React.Children.forEach(node, child => {
-      if (!React.isValidElement<{children?: React.ReactNode; label?: string}>(child)) {
-        return;
-      }
-      if (child.props.label) {
-        labels.push(child.props.label);
-      }
-      visit(child.props.children);
-    });
-  };
-
-  visit(drawerContent);
-  return labels;
-};
-
-describe('AppDrawer Shutternauts hub', () => {
-  beforeEach(() => {
-    mockHasTwitarrTeam = false;
-    mockHasShutternaut = false;
-    mockHasShutternautManager = false;
-    mockHasAccountManager = false;
-    mockHasHuntManager = false;
-    jest.mocked(Linking.openURL).mockClear();
+describe('drawer sections', () => {
+  it('lists the sections in order', () => {
+    expect(buildDrawerSections(noRoles).map(section => section.title)).toEqual([
+      'Community',
+      'Entertainment',
+      'Documentation',
+      'Special Roles',
+      'Advanced',
+    ]);
   });
 
-  it('deep links to the Shutternaut hub for Shutternauts', () => {
-    mockHasShutternaut = true;
+  it('names the signed-in user on the profile row', () => {
+    expect(find('Your Profile (sam)', {hasVerified: true, username: 'sam'})).toBeDefined();
+  });
 
-    getDrawerItem('Shutternauts')?.onPress?.();
-    expect(Linking.openURL).toHaveBeenCalledWith(appUrl('shutternauts'));
+  it('keeps verified-only rows from unverified users', () => {
+    expect(labels()).not.toContain('Directory');
+    expect(labels({hasVerified: true})).toContain('Directory');
+  });
+});
+
+describe('drawer Shutternauts hub', () => {
+  it('deep links to the Shutternaut hub for Shutternauts', () => {
+    expect(find('Shutternauts', {hasShutternaut: true})?.url).toBe(appUrl('shutternauts'));
   });
 
   it.each([
-    ['Shutternaut Managers', () => (mockHasShutternautManager = true)],
-    ['TwitarrTeam', () => (mockHasTwitarrTeam = true)],
+    ['Shutternaut Managers', {hasShutternautManager: true}],
+    ['TwitarrTeam', {hasTwitarrTeam: true}],
   ])('offers the hub to %s', (_label, grant) => {
-    grant();
-
-    expect(getDrawerLabels()).toContain('Shutternauts');
+    expect(labels(grant)).toContain('Shutternauts');
   });
 
   it('is not offered to users without a Shutternaut role or TwitarrTeam', () => {
-    expect(getDrawerLabels()).not.toContain('Shutternauts');
+    expect(labels()).not.toContain('Shutternauts');
   });
 
   it('replaces the individual Shutternaut drawer items', () => {
-    mockHasShutternautManager = true;
-    mockHasTwitarrTeam = true;
-
-    const labels = getDrawerLabels();
-    expect(labels).not.toContain('Shutternaut Calendar');
-    expect(labels).not.toContain('Manage Shutternauts');
-    expect(labels).not.toContain('Photographer Report');
+    const all = labels({hasShutternautManager: true, hasTwitarrTeam: true});
+    expect(all).not.toContain('Shutternaut Calendar');
+    expect(all).not.toContain('Manage Shutternauts');
+    expect(all).not.toContain('Photographer Report');
   });
 });
 
-describe('AppDrawer Server Admin access', () => {
-  beforeEach(() => {
-    mockHasTwitarrTeam = false;
-    mockHasShutternautManager = false;
-    mockHasAccountManager = false;
-    mockHasHuntManager = false;
-  });
-
+describe('drawer Server Admin access', () => {
   it('does not offer Server Admin to users without TwitarrTeam', () => {
-    expect(getDrawerLabels()).not.toContain('Server Admin');
+    expect(labels()).not.toContain('Server Admin');
   });
 
   it('offers Server Admin to TwitarrTeam', () => {
-    mockHasTwitarrTeam = true;
-
-    expect(getDrawerLabels()).toContain('Server Admin');
+    expect(labels({hasTwitarrTeam: true})).toContain('Server Admin');
   });
 
   it('no longer offers Server Admin to Account Managers, whose tools moved to Special Roles', () => {
-    mockHasAccountManager = true;
-
-    expect(getDrawerLabels()).not.toContain('Server Admin');
-  });
-});
-
-describe('AppDrawer registration code access', () => {
-  beforeEach(() => {
-    mockHasTwitarrTeam = false;
-    mockHasShutternautManager = false;
-    mockHasAccountManager = false;
-    mockHasHuntManager = false;
-  });
-
-  it('does not offer Registration Codes to users without the role or TwitarrTeam', () => {
-    expect(getDrawerLabels()).not.toContain('Registration Codes');
-  });
-
-  it('offers Registration Codes to Account Managers', () => {
-    mockHasAccountManager = true;
-
-    expect(getDrawerLabels()).toContain('Registration Codes');
-  });
-
-  it('offers Registration Codes to TwitarrTeam', () => {
-    mockHasTwitarrTeam = true;
-
-    expect(getDrawerLabels()).toContain('Registration Codes');
-  });
-});
-
-describe('AppDrawer puzzle hunt management access', () => {
-  beforeEach(() => {
-    mockHasTwitarrTeam = false;
-    mockHasShutternautManager = false;
-    mockHasAccountManager = false;
-    mockHasHuntManager = false;
-  });
-
-  it('does not offer Manage Puzzle Hunts to users without the manager role or TwitarrTeam', () => {
-    expect(getDrawerLabels()).not.toContain('Manage Puzzle Hunts');
-  });
-
-  it('offers Manage Puzzle Hunts to Hunt Managers', () => {
-    mockHasHuntManager = true;
-
-    expect(getDrawerLabels()).toContain('Manage Puzzle Hunts');
-  });
-
-  it('offers Manage Puzzle Hunts to TwitarrTeam', () => {
-    mockHasTwitarrTeam = true;
-
-    expect(getDrawerLabels()).toContain('Manage Puzzle Hunts');
+    expect(labels({hasAccountManager: true})).not.toContain('Server Admin');
   });
 
   it('does not offer Server Admin to Hunt Managers, whose hunt tools are no longer in it', () => {
-    mockHasHuntManager = true;
+    expect(labels({hasHuntManager: true})).not.toContain('Server Admin');
+  });
+});
 
-    expect(getDrawerLabels()).not.toContain('Server Admin');
+describe('drawer registration code access', () => {
+  it('does not offer Registration Codes without the role or TwitarrTeam', () => {
+    expect(labels()).not.toContain('Registration Codes');
+  });
+
+  it.each([{hasAccountManager: true}, {hasTwitarrTeam: true}])('offers Registration Codes to %o', grant => {
+    expect(labels(grant)).toContain('Registration Codes');
+  });
+});
+
+describe('drawer puzzle hunt management access', () => {
+  it('does not offer Manage Puzzle Hunts without the manager role or TwitarrTeam', () => {
+    expect(labels()).not.toContain('Manage Puzzle Hunts');
+  });
+
+  it.each([{hasHuntManager: true}, {hasTwitarrTeam: true}])('offers Manage Puzzle Hunts to %o', grant => {
+    expect(labels(grant)).toContain('Manage Puzzle Hunts');
+  });
+});
+
+describe('drawer privileged badges', () => {
+  it('carries the counts on the Community Support, Moderator Actions and Server Admin rows', () => {
+    const inputs = {
+      canAccessCommunitySupport: true,
+      hasModerator: true,
+      hasTwitarrTeam: true,
+      communitySupportBadge: 2,
+      moderatorBadge: 3,
+      serverAdminBadge: 4,
+    };
+    expect(find('Community Support', inputs)?.badge).toBe(2);
+    expect(find('Moderator Actions', inputs)?.badge).toBe(3);
+    expect(find('Server Admin', inputs)?.badge).toBe(4);
+  });
+});
+
+describe('drawer row kinds', () => {
+  it('keeps Lighter and the Twitarr Web UI out of the More tab', () => {
+    expect(find('Lighter')?.kind).toBe('link');
+    expect(find('Lighter')?.route).toBeUndefined();
+    expect(find('Twitarr Web UI')?.kind).toBe('site');
+    expect(find('Twitarr Web UI')?.route).toBeUndefined();
+  });
+
+  it('gives every other row a root route for the More tab and a URL for compact', () => {
+    const everyRole = {
+      hasVerified: true,
+      hasTwitarrTeam: true,
+      hasModerator: true,
+      hasPerformerSelfEditor: true,
+      canAccessCommunitySupport: true,
+    };
+    const destinations = items(everyRole).filter(item => item.kind === 'destination');
+    expect(destinations.length).toBeGreaterThan(20);
+    for (const item of destinations) {
+      expect(item.route?.name).toBeTruthy();
+      expect(item.url).toBeTruthy();
+    }
+  });
+
+  it('opens Settings through the nested settings stack', () => {
+    expect(find('Settings')?.route).toEqual({name: 'MainSettingsScreen', params: {screen: 'SettingsScreen'}});
   });
 });

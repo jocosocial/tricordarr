@@ -1,7 +1,9 @@
 import {CommonActions, createNavigationContainerRef, StackActions} from '@react-navigation/native';
 
+import type {DrawerRoute} from '#src/Libraries/Drawer/DrawerSections';
 import {createLogger} from '#src/Libraries/Logger';
-import type {RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
+import {RootStackComponents, type RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
+import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 
 const logger = createLogger('NavigationRef.ts');
 
@@ -139,4 +141,23 @@ const findRouteInState = (
     }
   }
   return undefined;
+};
+
+/**
+ * Open a drawer destination in the More tab, replacing whatever the More stack held. Dispatching a `state` param
+ * resets the stack, so switching between destinations never grows it. Does nothing before navigation is ready.
+ */
+export const openMoreDestination = (route: DrawerRoute): void => {
+  if (!navigationRef.isReady()) {
+    return;
+  }
+  navigationRef.dispatch(
+    CommonActions.navigate({
+      name: RootStackComponents.rootContentScreen,
+      params: {
+        screen: BottomTabComponents.moreTab,
+        params: {state: {routes: [{name: route.name, params: route.params}]}},
+      },
+    }),
+  );
 };
