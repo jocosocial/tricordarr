@@ -1,18 +1,47 @@
-import React, {type PropsWithChildren} from 'react';
+import React, {type PropsWithChildren, useMemo} from 'react';
 import {View} from 'react-native';
 
+import {ContentColumnContext, useContentColumn} from '#src/Context/Contexts/ContentColumnContext';
+import {useFormFactor, useIsWithinContainer} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {shouldApplyContentColumn} from '#src/Libraries/Layout/ContentColumn';
 
 interface ContentColumnViewProps {
   width?: 'reading' | 'wide';
 }
 
+const withinColumn = {isWithinContentColumn: true};
+
 /**
- * Centered, width-capped column. AppView already applies this to screen content; use this
- * directly where AppView cannot reach: inside a KeyboardAvoidingView, list headers, modal content.
- * A no-op on compact widths.
+ * Standalone centered, width-capped column for places `AppView` cannot reach: inside a KeyboardAvoidingView,
+ * list headers, modal content. It sizes to its content (no flex), so a composer inside it stays pinned where it was. It renders as a plain View when it would not cap: on phones, or inside
+ * anything that has already capped the width (a capped AppView, another ContentColumnView).
  */
 export const ContentColumnView = ({children, width = 'reading'}: PropsWithChildren<ContentColumnViewProps>) => {
   const {commonStyles} = useStyles();
-  return <View style={width === 'wide' ? commonStyles.contentColumnWide : commonStyles.contentColumn}>{children}</View>;
+  const {widthClass} = useFormFactor();
+  const {isWithinContentColumn} = useContentColumn();
+  const isWithinSheet = useIsWithinContainer();
+
+  const apply = shouldApplyContentColumn({
+    widthClass,
+    isWithinContentColumn,
+    isWithinSheet,
+    isWithinSplitView: false,
+    disabled: false,
+  });
+  const style = useMemo(
+    () => (width === 'wide' ? commonStyles.scrollContentColumnWide : commonStyles.scrollContentColumn),
+    [commonStyles, width],
+  );
+
+  if (!apply) {
+    return <View>{children}</View>;
+  }
+
+  return (
+    <ContentColumnContext.Provider value={withinColumn}>
+      <View style={style}>{children}</View>
+    </ContentColumnContext.Provider>
+  );
 };

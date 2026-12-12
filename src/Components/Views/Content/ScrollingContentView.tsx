@@ -1,4 +1,4 @@
-import React, {forwardRef, type PropsWithChildren, useCallback, useMemo, useState} from 'react';
+import React, {forwardRef, type PropsWithChildren, useCallback, useLayoutEffect, useMemo, useState} from 'react';
 import {
   type LayoutChangeEvent,
   type NativeScrollEvent,
@@ -12,8 +12,12 @@ import {
 } from 'react-native';
 import {KeyboardAwareScrollView, type KeyboardAwareScrollViewRef} from 'react-native-keyboard-controller';
 
+import {ContentColumnContext, useContentColumn} from '#src/Context/Contexts/ContentColumnContext';
 import {ScrollLockContext} from '#src/Context/Contexts/ScrollLockContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+
+// What a scroll container that took the cap over tells its children: capped, with nothing left to claim.
+const withinColumn = {isWithinContentColumn: true};
 
 interface ScrollingContentViewProps {
   isStack?: boolean;
@@ -39,12 +43,20 @@ interface ScrollingContentViewProps {
  * `automaticallyAdjustKeyboardInsets` was removed: stacking it back on top of
  * KeyboardAwareScrollView would double the scroll distance again.
  *
+ * On medium and expanded widths inside a capping AppView it takes the content column cap over: the cap goes
+ * on the scroll view's contentContainerStyle, so the scroll view itself spans the window and its scroll
+ * indicator sits at the window edge instead of the column edge. See ContentColumnContext.claimColumn.
+ *
  * It can be locked by a scroller nested inside it (see `useScrollLock`), so a drag that starts in the
  * nested scroller does not carry over to this one when the nested one runs out of content.
  */
 export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChildren<ScrollingContentViewProps>>(
   ({children, isStack = false, refreshControl, overScroll = false, onScroll, onLayout, style, bottomOffset}, ref) => {
     const {commonStyles, styleDefaults} = useStyles();
+    const column = useContentColumn();
+    const {claimColumn, contentWidth} = column;
+    // Claimed in a layout effect so AppView lets its wrapper go full width before the first paint.
+    useLayoutEffect(() => claimColumn?.(), [claimColumn]);
     const [scrollLocked, setScrollLocked] = useState(false);
     const lockScroll = useCallback(() => setScrollLocked(true), []);
     const unlockScroll = useCallback(() => setScrollLocked(false), []);
@@ -70,13 +82,22 @@ export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChil
         // Forgot Password and other form screens in this view have the same miss.
         keyboardShouldPersistTaps={'handled'}
         bottomOffset={bottomOffset ?? styleDefaults.marginSize}
+        contentContainerStyle={
+          claimColumn
+            ? contentWidth === 'wide'
+              ? commonStyles.scrollContentColumnWide
+              : commonStyles.scrollContentColumn
+            : undefined
+        }
         scrollEnabled={!scrollLocked}
         scrollsToTop={false}>
-        <ScrollLockContext.Provider value={scrollLock}>
-          <View style={styles.scrollView} onLayout={onLayout}>
-            {children}
-          </View>
-        </ScrollLockContext.Provider>
+        <ContentColumnContext.Provider value={claimColumn ? withinColumn : column}>
+          <ScrollLockContext.Provider value={scrollLock}>
+            <View style={styles.scrollView} onLayout={onLayout}>
+              {children}
+            </View>
+          </ScrollLockContext.Provider>
+        </ContentColumnContext.Provider>
       </KeyboardAwareScrollView>
     );
   },

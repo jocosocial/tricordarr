@@ -547,6 +547,40 @@ export const createCommonStyles = (theme: AppTheme, widthClass: WidthClass = 'co
       maxWidth: layout.contentMaxWidthWide,
       alignSelf: 'center',
     },
+    // The cap for a scroll view's contentContainerStyle and for ContentColumnView: no flex, which would shrink a
+    // scroll view's content to the viewport and make a pinned sibling take half the screen.
+    scrollContentColumn: {
+      width: '100%',
+      maxWidth: layout.contentMaxWidth,
+      alignSelf: 'center',
+    },
+    scrollContentColumnWide: {
+      width: '100%',
+      maxWidth: layout.contentMaxWidthWide,
+      alignSelf: 'center',
+    },
+    // Hairlines at the column edges so the column reads as a column against the wider background. An absolute,
+    // non-interactive overlay (see AppViewColumn); never rendered on compact, so the width is only ever real.
+    contentColumnBorders: {
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      alignSelf: 'center',
+      width: (layout.contentMaxWidth ?? 0) + 2,
+      borderLeftWidth: StyleSheet.hairlineWidth,
+      borderRightWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.colors.outlineVariant,
+    },
+    contentColumnBordersWide: {
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      alignSelf: 'center',
+      width: (layout.contentMaxWidthWide ?? 0) + 2,
+      borderLeftWidth: StyleSheet.hairlineWidth,
+      borderRightWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.colors.outlineVariant,
+    },
     contentColumnFull: {
       flex: 1,
       width: '100%',

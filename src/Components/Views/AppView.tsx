@@ -6,6 +6,7 @@ import {StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
+import {AppViewColumn} from '#src/Components/Views/Content/AppViewColumn';
 import {ConnectionDisruptedWarningView} from '#src/Components/Views/Warnings/ConnectionDisruptedWarningView';
 import {MinAccessLevelWarningView} from '#src/Components/Views/Warnings/MinAccessLevelWarningView';
 import {PreRegistrationWarningView} from '#src/Components/Views/Warnings/PreRegistrationWarningView';
@@ -112,16 +113,7 @@ export const AppView = ({
       {preRegistrationMode && !disablePreRegistrationWarning && <PreRegistrationWarningView />}
       {!disableMinAccessLevelWarning && <MinAccessLevelWarningView />}
       {disruptionDetected && <ConnectionDisruptedWarningView />}
-      <View
-        style={
-          contentWidth === 'wide'
-            ? commonStyles.contentColumnWide
-            : contentWidth === 'full'
-              ? commonStyles.contentColumnFull
-              : commonStyles.contentColumn
-        }>
-        {children}
-      </View>
+      <AppViewColumn contentWidth={contentWidth}>{children}</AppViewColumn>
       <UnsavedChangesWarningView isVisible={hasUnsavedWork} />
       {!disableSnackbar && (
         <AppSnackbar
