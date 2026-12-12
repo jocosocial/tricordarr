@@ -2,7 +2,7 @@
 
 Design record for [#556 Tablet Support](https://github.com/jocosocial/tricordarr/issues/556). Covers form-factor detection, re-usable responsive styles, the content column, and the phased plan. Web layouts are not in scope yet, but the design leaves room for them.
 
-**Status:** Approved for Phase 0–2. Phase 3 (shell chrome) is implemented per §7, pending on-device verification (see §7.5 for what differs from the original plan; the hidden More tab planned in §7.4 was dropped). After the first iPad trial the tablet chrome is an experiment: **no rail and no bottom bar, the five tabs live in the standard drawer** (§7.6). The rail is kept in the tree behind one switch, `TABLET_NAV_CHROME`. Phase 4 and web are later.
+**Status:** Approved for Phase 0–2. Phase 3 (shell chrome) is implemented per §7, pending on-device verification. The tablet chrome is now the **docked navigation rail** (§7.8): a Home Assistant style rail, 56pt collapsed and 256pt expanded, holding every drawer destination, with a Notifications and Account footer, and the content reflowing beside it. The earlier 80pt overlay rail (§7.1 to §7.5) was superseded, and the drawer experiment (§7.6) is kept behind the one switch, `TABLET_NAV_CHROME`. Phase 4 and web are later.
 
 ---
 
@@ -46,14 +46,17 @@ What Bluesky still does not do on native: a `medium`/`expanded` distinction (one
 | 1 | Primary signal | **Window width class** (Material size classes), measured at runtime. Device type (`DeviceInfo.isTablet()`, `Platform.isPad`) is secondary, for device-level quirks only. |
 | 2 | Column widths | `contentMaxWidth = 640` (reading), `contentMaxWidthWide = 840` (card lists). Starting constants; tune on device. |
 | 3 | Content column injection | **Default-on in `AppView`** with `contentWidth='full'` opt-out. Scroll containers that allow it cap via `contentContainerStyle`; a wrapping View is the fallback. Also provide a standalone `ContentColumnView` for use inside KAVs and list headers. |
-| 4 | Shell chrome | **Current (experiment): the tablet drawer.** On a tablet device at `medium`/`expanded` there is no rail and no bottom bar. The header hamburger (and a left-edge swipe) opens the standard modal drawer at 260pt as a front drawer over a scrim; its first section, Main, holds the five tabs, and the whole drawer is one scrolling list. Compact keeps the bottom bar and the existing drawer. **Kept, switched off:** the Phase 3 hybrid (80pt icon rail, hamburger toggles a 260pt overlay), placed via the tab navigator's custom `tabBar` (Bluesky's approach). One constant, `TABLET_NAV_CHROME` in `src/Libraries/Layout/ShellLayout.ts`, picks between them (§7.6). Wireframes of the rail: [Tablet Shell Chrome](https://claude.ai/artifact/2Wh1e2XMDomcmsJreJimWt) (the rail variant only; the drawer experiment has none). |
+| 4 | Shell chrome | **Current: the docked rail** (§7.8). On a tablet device at `medium`/`expanded` there is no bottom bar. A rail sits beside the content: 56pt of icons collapsed, 256pt with labels expanded, the hamburger in its header toggling between them. Compact keeps the bottom bar and the existing drawer. **Kept, switched off:** the drawer experiment (header hamburger, 260pt modal drawer, Main section holding the five tabs; §7.6). One constant, `TABLET_NAV_CHROME` in `src/Libraries/Layout/ShellLayout.ts`, picks between them. The original 80pt rail with a 260pt overlay and scrim was removed. Wireframes of that earlier rail: [Tablet Shell Chrome](https://claude.ai/artifact/2Wh1e2XMDomcmsJreJimWt) (superseded). |
 | 5 | Design record | This document. |
 | 6 | `medium` lower bound | **600** (Material). An iPad mini in portrait (744) is `medium`. Bluesky's single 800 cutoff is not followed. Between 600 and 720 the rail shows but the 640 cap does nothing, which is harmless. Still confirm on an iPad mini simulator before Phase 0 lands. |
-| 7 | Rail expansion | Applies only when `TABLET_NAV_CHROME` is `'rail'`. The 80pt rail is the starting state on every tablet width; the hamburger overlays a 260pt rail with the full drawer contents. Always an overlay with a scrim, never pushes content. Always starts collapsed; the state is not persisted. |
+| 7 | Rail expansion | Applies only when `TABLET_NAV_CHROME` is `'rail'`. The hamburger **docks** the rail open (56pt to 256pt, animated about 250ms, no animation under reduced motion) and the content reflows beside it: no overlay, no scrim. The state is a **persisted per-device preference** (`userPreferences.navRailExpanded` in the app config), collapsed by default. Navigating never collapses it. §7.8. |
 | 8 | FABs | Per-screen create FABs stay on tablet. `showFab` stays `true` and remains the single switch. |
-| 9 | Drawer destinations | **Behave as on compact.** Every drawer row, in the modal drawer and in the rail overlay, opens through its deep link and pushes onto Today's stack. No hidden "More" tab, and the rail shows no active state for a destination. See §7.4. |
+| 9 | Drawer destinations | **Behave as on compact.** Every drawer row, in the modal drawer and in the rail, opens through its deep link and pushes onto Today's stack. No hidden "More" tab, and the rail shows no active state for a destination (only the focused tab). See §7.4. |
 | 10 | Column borders | **Removed.** The hairline lines at the column edge showed on every screen and ran over the warning banners. The column is otherwise unchanged. §4.4. |
 | 11 | Bottom safe-area inset | **Content runs under it** where there is no bottom bar (tablet drawer and rail chromes), instead of an opaque padded strip. Scroll containers pad their content, bottom-pinned UI sits above it. Compact is unchanged. §7.7. |
+| 12 | Rail contents | **Every drawer destination**, as icon rows: the Main tabs first, then each drawer section, a thin divider between sections (section headers only when expanded). One vertical-only scroll view. Rows are 40pt tall, 48pt wide collapsed and 248pt expanded, with a 4pt margin. §7.8. |
+| 13 | Rail header, footer and chrome color | The rail's header block is exactly a stack header tall (hamburger; the app title when expanded) and its hairline lines up with the one under every screen header. A fixed footer holds Notifications and Account, which open the same menus the Today header has on other chromes (so the Today header drops them on the rail chrome). On the rail chrome the rail **and** the stack headers use `elevation.level2`, with no header shadow, one hairline under the header and one on the rail's right edge. Phones and the drawer chrome keep their headers. §7.8. |
+| 14 | Tablet push animation | On `drawer` and `rail` a pushed screen slides in a short way (60 to 80pt) while it fades in, instead of the full-width slide; back reverses it and the iOS back swipe still works. Switch: `TABLET_PUSH_ANIMATION` (`'slideFade' \| 'none'`) in `src/Libraries/Layout/Transitions.ts`. Phones are unchanged. §7.9. |
 
 ---
 
@@ -123,8 +126,8 @@ Shell-specific derived decisions, so screens consume decisions rather than thres
 
 ```ts
 interface ShellLayout {
-  navChrome: 'bottomBar' | 'drawer' | 'rail';          // see §7; a tablet gets TABLET_NAV_CHROME ('drawer' now), everything else 'bottomBar'
-  railExpanded: boolean;                               // user toggle via the hamburger; only meaningful when navChrome === 'rail'
+  navChrome: 'bottomBar' | 'drawer' | 'rail';          // see §7; a tablet gets TABLET_NAV_CHROME ('rail' now), everything else 'bottomBar'
+  railExpanded: boolean;                               // the persisted hamburger toggle (userPreferences.navRailExpanded); only meaningful when navChrome === 'rail'
   contentColumn: 'none' | 'reading' | 'wide';          // compact: none, medium: reading, expanded: wide
   showFab: boolean;                                    // false once the rail hosts create actions (§7.4)
   supportsSplitView: boolean;                          // Phase 4
@@ -273,7 +276,7 @@ Profile two-column, Today two-column card grid, Schedule/LFG two-column lists wi
 
 ### Phase 3 — Shell chrome (rail / drawer hybrid)
 
-See §7. Size: L. The rail was built, then replaced for now by the tablet drawer experiment (§7.6); the rail stays behind `TABLET_NAV_CHROME`.
+See §7. Size: L. The rail was built, replaced for a while by the tablet drawer experiment (§7.6), then rebuilt as the docked rail (§7.8). The drawer stays behind `TABLET_NAV_CHROME`.
 
 ### Phase 4 — Master / detail (spike first)
 
@@ -287,7 +290,7 @@ Seamail list + chat, Forum category + thread, LFG list + detail on `expanded`. B
 
 ## 7. Shell chrome: rail / drawer hybrid (Phase 3)
 
-**Current state.** Tablets run the drawer experiment (§7.6): no rail, no bottom bar, the five tabs in the standard drawer. Sections 7.1 to 7.5 describe the rail, which is kept in the tree and comes back by flipping `TABLET_NAV_CHROME` to `'rail'` in `src/Libraries/Layout/ShellLayout.ts`. Read them as the rail's design. §7.6 is what ships now and §7.7 is the bottom inset that both no-bottom-bar chromes share.
+**Current state.** Tablets run the docked rail (§7.8, and the push animation in §7.9). Sections 7.1 to 7.5 are the **earlier** 80pt overlay rail, kept as a design record: where they conflict with §7.8 (the 80pt width, the overlay and scrim, the transient state, the labelled icons, the pinned tabs) §7.8 wins. Their placement, tab-press, drawer-destination and inset reasoning still holds. §7.6 is the drawer chrome, still switchable, and §7.7 is the bottom inset that both no-bottom-bar chromes share.
 
 ### 7.1 Intent
 
@@ -367,15 +370,15 @@ The cost is that nothing in the rail says which destination is open. Revisit if 
 
 ### 7.6 The tablet drawer experiment (current)
 
-After trying the rail on an iPad Pro 11, the tablet chrome became an experiment: **no rail and no bottom bar**. The five tabs are reachable only through the standard drawer. This is what ships now; the rail (§7.1 to §7.5) is kept and switched off.
+After trying the 80pt overlay rail on an iPad Pro 11, the tablet chrome became an experiment: **no rail and no bottom bar**. The five tabs are reachable only through the standard drawer. It is now the alternative to the docked rail (§7.8) and is selected with `TABLET_NAV_CHROME = 'drawer'`.
 
-**The switch.** `TABLET_NAV_CHROME` in `src/Libraries/Layout/ShellLayout.ts`, typed `'drawer' | 'rail'`. It is read by one pure function, `getShellLayout`, which returns `navChrome: 'bottomBar' | 'drawer' | 'rail'`: a tablet device at `medium` or `expanded` gets `TABLET_NAV_CHROME`, everything else (every phone, a rotated phone, a tablet at a compact width such as 1/3 Split View) gets `'bottomBar'`. Nothing reads a width threshold. To switch back to the rail, change the constant to `'rail'` and nothing else: the rail, the overlay, `railExpanded`, `RailInsetContext` and `tabBarPosition: 'left'` all come back. `getShellLayout` takes an optional `tabletNavChrome` so tests cover both values.
+**The switch.** `TABLET_NAV_CHROME` in `src/Libraries/Layout/ShellLayout.ts`, typed `'drawer' | 'rail'`. It is read by one pure function, `getShellLayout`, which returns `navChrome: 'bottomBar' | 'drawer' | 'rail'`: a tablet device at `medium` or `expanded` gets `TABLET_NAV_CHROME`, everything else (every phone, a rotated phone, a tablet at a compact width such as 1/3 Split View) gets `'bottomBar'`. Nothing reads a width threshold. To switch between them, change the constant and nothing else. `getShellLayout` takes an optional `tabletNavChrome` so tests cover both values.
 
 | `navChrome` | Tabs | Modal drawer | Hamburger |
 |---|---|---|---|
 | `bottomBar` | Bottom tab bar | Yes, hamburger only, default width | Header |
 | `drawer` | Main section of the drawer | Yes, 260pt, front, over a scrim, edge swipe on | Header |
-| `rail` | 80pt rail | No (the overlay replaces it) | Top of the rail |
+| `rail` | Docked rail (56pt or 256pt) | No (the rail replaces it) | Top of the rail |
 
 **Behavior in `drawer` chrome.**
 
@@ -384,11 +387,11 @@ After trying the rail on an iPad Pro 11, the tablet chrome became an experiment:
 - `AppDrawer` renders `react-native-drawer-layout`'s `Drawer` with `drawerType='front'` at `TABLET_DRAWER_WIDTH` (260, the same as the rail's expanded size). `swipeEnabled` is true on the drawer chrome, so a drag from the left edge (`swipeEdgeWidth` 32, the library default) follows the finger and opens it however slowly, and a drag anywhere on the open drawer closes it. The drawer's pan is `activeOffsetX 5 / failOffsetY 5`: vertical movement fails it, so scrolling the list and swiping it away do not fight.
 - **The edge swipe stands down while the focused screen is not at a stack root** (`isNavStateAtStackRoot`, `useAtStackRoot`), because a deeper screen's stack back gesture owns the same edge. Those screens show a back button, not the hamburger, so nothing is lost. This was not in the brief; it is the same rule Bluesky uses (`!canGoBack`).
 - Swipe is on only for `drawer`: `navChromeAllowsDrawerSwipe`. Compact keeps the hamburger-only opening it has always had, and the rail has no modal drawer. `open` is `drawerOpen && navChromeHasModalDrawer(navChrome)`, so only `bottomBar` and `drawer` can open it, and a chrome flip while open closes it (`DrawerProvider` effect).
-- **Main section.** `buildDrawerSections` emits `Main` first, holding Today, Forums, Seamail, LFG and Schedule, when `navChromeShowsTabsInDrawer(navChrome)` (that is, `drawer` and `rail`, so the rail's overlay gets it too). It is **never** emitted on compact: the bottom bar already shows the tabs, so compact's drawer is exactly Community, Entertainment, Documentation, Special Roles, Advanced. The rows are the same `PaperDrawer.Item` as every other row, with the unread badge in `right` and the focused tab `active`. The Community... sections follow unchanged.
+- **Main section.** `buildDrawerSections` emits `Main` first, holding Today, Forums, Seamail, LFG and Schedule, when `navChromeShowsTabsInDrawer(navChrome)` (that is, `drawer` and `rail`, so the rail's first rows are the same tabs). It is **never** emitted on compact: the bottom bar already shows the tabs, so compact's drawer is exactly Community, Entertainment, Documentation, Special Roles, Advanced. The rows are the same `PaperDrawer.Item` as every other row, with the unread badge in `right` and the focused tab `active`. The Community... sections follow unchanged.
 - **Where the tabs come from.** The drawer sits above the navigators, so it cannot read the tab navigator. On a chrome with no bottom bar `AppTabBar` publishes its `navigation`, `state` and `descriptors` into `TabBarPropsContext` (`TabBarPropsProvider`, above `DrawerProvider`), and `useDrawerTabs` builds the rows and the press handler from them. Icons are `TAB_ICONS` (`TabBarItems.ts`), shared with the bottom bar.
 - **Tab press** (`useRailTabPress`, rule `getRailTapAction`): already focused at its stack's root asks that tab's root screen to scroll to top (`useScrollToTopIntent`); focused but deep pops that tab's stack to its root; otherwise it navigates to the tab. It emits `tabPress` first, so `useBlockTabPress` guards still apply. Then the drawer closes (`useDrawerItemPress`), since a scroll-to-top changes no navigation state to close it for us.
-- **One scrolling list.** `DrawerSectionList` is a single `ScrollView` holding Main and everything below to the version footer; nothing is pinned beside it. It pads the top and bottom safe-area insets inside the scroll content (the modal drawer passes `padTop`). The rail's overlay keeps its close button pinned above the list and shows the same list.
-- **The kept rail** differs from §7.1 in two ways. Its overlay no longer pins the five tabs above a divider, because Main in the list is that. And the 80pt rail body no longer scrolls: it is a plain `View` with `overflow: hidden`, not a `ScrollView`, so dragging it does nothing and it cannot bounce.
+- **One scrolling list.** `DrawerSectionList` is a single `ScrollView` holding Main and everything below to the version footer; nothing is pinned beside it. It pads the top and bottom safe-area insets inside the scroll content (the modal drawer passes `padTop`). The rail renders the same sections through `buildRailEntries` instead.
+- The docked rail (§7.8) supersedes the rail described in §7.1 to §7.5.
 
 ### 7.7 The bottom safe-area inset on chromes without a bottom bar
 
@@ -408,6 +411,30 @@ In the last case `AppView` provides the inset through `ScreenBottomInsetContext`
 - `AppSnackbar` already keeps Paper's own inset padding when nothing covers it, so it sits clear.
 
 Not changed: `useKeyboardVerticalOffset` (the heuristic, #741). Compact phones with the bottom bar are unchanged; the one visible difference in the compact drawer is that its list pads the safe-area insets inside its scroll content instead of around it.
+
+### 7.8 The docked rail (current)
+
+Modeled on Home Assistant's sidebar. Chosen with `TABLET_NAV_CHROME = 'rail'` (the default). It replaces the 80pt rail with its 260pt overlay: nothing overlays, and the expanded rail is part of the layout.
+
+**Geometry.** Collapsed 56pt wide, expanded 256pt, each plus the left safe-area inset (`getRailWidth` in `src/Libraries/Layout/NavRail.ts`). Rows are 40pt tall with a 4pt margin on each side and 4pt below: 48pt wide collapsed, 248pt expanded. Icons are 24pt, `onSurface` at 60% opacity. The active row is the primary color on a rounded rectangle of primary at 12% opacity; there is no pill under the icon and collapsed rows have no label. Badges sit on the icon's top-right corner collapsed and at the end of the row expanded. Every row has an `accessibilityLabel` equal to its label.
+
+**Contents.** `useDrawerSections` already builds the drawer's sections with role gating and, on a chrome with no bottom bar, the Main section of five tabs. `buildRailEntries` (`src/Libraries/Drawer/RailEntries.ts`) flattens them for the rail: Main first, a divider between sections, and section headers only when expanded. The list is a vertical `ScrollView` with no bounce. Row presses are `useDrawerItemPress`: tabs keep tab semantics (scroll to top, pop to top, navigate; `getRailTapAction`), every other row opens its deep link in Today's stack (§7.4). Pressing a row never collapses the rail.
+
+**Header.** The top block is exactly a stack header tall: the status bar inset plus `getDefaultHeaderHeight` from `@react-navigation/elements`, called with the same inputs the stack header uses (`useStackHeaderHeight`). The hamburger is in its top-left; expanded, the title "Tricordarr" sits beside it. A hairline under the block lines up with the hairline under each screen header, so the top reads as one continuous line. The privileged alert dot (any Community Support, Moderator or Server Admin badge non-zero) shows on the collapsed hamburger.
+
+**Footer.** Outside the scroll view, above the bottom inset: Notifications (a bell; the bell-badge icon and a dot while `totalNewCount` is non-zero; signed-in users only) then Account (the avatar, labelled with the username or "Account"; long press opens the account switcher). They are `NotificationsMenu` and `MainAccountMenu` with a `renderAnchor` prop, so the Today header and the rail footer share one menu body. Those menus navigate through the global `navigationRef` helpers (`push`, `navigate`), not stack hooks, because the rail sits outside every stack. On this chrome the Today header omits both menus (`navChromeHasRailFooter`).
+
+**Chrome color.** On the rail chrome `screenOptions` (`StyleProvider`, which reads `useNavChrome()`) gives every stack header `elevation.level2`, the rail's own color, with `headerShadowVisible: false` and a single hairline `outlineVariant` bottom border. The rail has a hairline on its right edge. Together they read as one L-shaped chrome around the content. Phones and the drawer chrome keep their existing headers.
+
+**Docking and persistence.** The hamburger flips `userPreferences.navRailExpanded` in the device-wide app config (`APP_CONFIG_V4`, via `updateAppConfig` in `DrawerProvider`), default `false`; a stored config from before this existed revives as collapsed. It is per device and does not depend on the account. The rail's width animates (Reanimated, about 250ms, none under reduced motion), and the scenes beside it reflow every frame.
+
+**Width accounting.** `useRailWidth` returns the settled width (target, not the animated value) and `BottomTabNavigator` publishes it through `RailInsetContext`, so `useAvailableWidth` (grid columns, anything computing pixels) follows the toggle. The width **class** (`FormFactorProvider`) is still the window's: it chooses the chrome, so it cannot also depend on the chrome without a cycle. Content columns are flex layouts capped by `maxWidth`, so they narrow with the scene on their own. The consequence is that an expanded rail on a narrow `medium` window can leave a scene narrower than the class implies.
+
+**No edge swipe.** The rail chrome has no modal drawer, so nothing opens by dragging from the screen edge (`navChromeAllowsDrawerSwipe` is `drawer` only).
+
+### 7.9 Tablet push animation
+
+`TABLET_PUSH_ANIMATION` in `src/Libraries/Layout/Transitions.ts`, `'slideFade' | 'none'`, currently `'slideFade'`. `getTabletPushOptions(navChrome)` returns stack screen options for `drawer` and `rail` and nothing for `bottomBar`, and `screenOptions` spreads it, so every stack gets it. `slideFade` is a custom `cardStyleInterpolator` (`forSlideFade`) with a 250ms `transitionSpec`: the incoming card translates from `getSlideDistance(width)` (8% of the screen width, held to 60 to 80pt) to 0 while its opacity goes 0 to 1, and the card it covers fades to 85%. It is driven by `progress`, so back reverses it and the iOS back swipe follows the finger. `none` sets `animation: 'none'`. Modal presentations are not touched (none exist today).
 
 ---
 
@@ -450,12 +477,17 @@ Not changed: `useKeyboardVerticalOffset` (the heuristic, #741). Compact phones w
 | `src/Context/Providers/LayoutProvider.tsx` | `headerHeight` / `footerHeight` shared values |
 | `src/Navigation/Tabs/Bottom/BottomTabNavigator.tsx` | Five tabs, custom `tabBar` |
 | `src/Components/Navigation/AppBottomTabBar.tsx` | Paper `BottomNavigation.Bar`, writes `footerHeight` |
-| `src/Libraries/Layout/ShellLayout.ts` | `getShellLayout`, `NavChrome`, and `TABLET_NAV_CHROME`, the switch between the tablet drawer and the rail |
+| `src/Libraries/Layout/ShellLayout.ts` | `getShellLayout`, `NavChrome`, and `TABLET_NAV_CHROME`, the switch between the tablet drawer and the rail, and `navChromeHasRailFooter` |
 | `src/Components/Navigation/AppTabBar.tsx` | The tab navigator's `tabBar`: bottom bar, rail or nothing by `navChrome`; publishes the tabs for the drawer |
 | `src/Libraries/Layout/BottomInset.ts`, `src/Context/Contexts/ScreenBottomInsetContext.ts` | The bottom safe-area inset rule (§7.7) |
 | `src/Libraries/Drawer/DrawerSwipe.ts` | Drawer open and edge-swipe gating (§7.6) |
-| `src/Components/Navigation/AppNavigationRail.tsx`, `NavigationRailOverlay.tsx` | The 80pt rail and the 260pt overlay |
-| `src/Libraries/Drawer/DrawerSections.ts` | Drawer rows as data, shared by the modal drawer and the overlay |
+| `src/Components/Navigation/AppNavigationRail.tsx` | The docked rail: header, scrolling destination list, footer, animated width (§7.8) |
+| `src/Components/Navigation/NavigationRailRow.tsx`, `NavigationRailHamburger.tsx`, `NavigationRailFooter.tsx` | A rail row, the header hamburger, and the Notifications / Account footer |
+| `src/Libraries/Layout/NavRail.ts` | Rail geometry, `getRailWidth`, `getRailTapAction`, `withAlpha` |
+| `src/Libraries/Drawer/RailEntries.ts` | `buildRailEntries`: the rail's rows, dividers and headers from the drawer sections |
+| `src/Hooks/Layout/useRailWidth.ts`, `useStackHeaderHeight.ts` | The rail's settled width (for `RailInsetContext`) and the stack header height its header block matches |
+| `src/Libraries/Layout/Transitions.ts` | `TABLET_PUSH_ANIMATION`, `forSlideFade`, `getTabletPushOptions` (§7.9) |
+| `src/Libraries/Drawer/DrawerSections.ts` | Drawer rows as data, shared by the modal drawer and the rail |
 | `src/Components/Drawers/AppDrawer.tsx`, `DrawerSectionList.tsx` | `react-native-drawer-layout` modal drawer and its single scrolling list |
 | `src/Components/Images/AppScaledImage.tsx` | Container-width image with aspect ratio |
 | `src/Components/Images/APIImage.tsx`, `AppImage.tsx` | `cardcover` / `image` / `avatar` / `scaledimage` modes |
