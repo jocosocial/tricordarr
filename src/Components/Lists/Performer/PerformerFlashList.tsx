@@ -7,6 +7,7 @@ import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useColumnWidth} from '#src/Hooks/Layout/useColumnWidth';
+import {useGridScrollAnchor} from '#src/Hooks/List/useGridScrollAnchor';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 interface PerformerFlashListProps {
@@ -20,7 +21,8 @@ interface PerformerFlashListProps {
 
 /**
  * Grid of performer cards, shared by the performer list and search screens. Always at least two
- * columns; wider content columns on a tablet fit more, a phone always has two. A column count change remounts the list.
+ * columns; wider content columns on a tablet fit more, a phone always has two. A column count change remounts the list
+ * and keeps the user's place (useGridScrollAnchor).
  */
 const PerformerFlashListInner = (
   {items, refreshControl, handleLoadNext, renderListHeader, onPress}: PerformerFlashListProps,
@@ -31,6 +33,7 @@ const PerformerFlashListInner = (
   const {isCompact} = useFormFactor();
   // Compact (every phone, at any width) keeps the two column phone grid; only wider classes fit more.
   const numColumns = isCompact ? 2 : Math.max(2, Math.floor(columnWidth / layout.gridMinItemWidth));
+  const {listKey, initialScrollIndex, onViewableItemsChanged, viewabilityConfig} = useGridScrollAnchor(numColumns);
 
   const styles = useMemo(
     () =>
@@ -66,7 +69,10 @@ const PerformerFlashListInner = (
 
   return (
     <AppFlashList<PerformerHeaderData>
-      key={`performers-${numColumns}`}
+      key={listKey}
+      initialScrollIndex={initialScrollIndex}
+      onViewableItemsChanged={onViewableItemsChanged}
+      viewabilityConfig={viewabilityConfig}
       ref={ref}
       renderItem={renderItem}
       data={items}

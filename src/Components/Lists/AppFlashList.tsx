@@ -1,4 +1,4 @@
-import {FlashList, type FlashListRef, type ListRenderItem} from '@shopify/flash-list';
+import {FlashList, type FlashListProps, type FlashListRef, type ListRenderItem} from '@shopify/flash-list';
 import React, {forwardRef, useCallback, useMemo, useRef, useState} from 'react';
 import {
   type NativeScrollEvent,
@@ -42,6 +42,9 @@ interface AppFlashListProps<TItem> {
   /** Anchor the scroll buttons above a bottom-right FAB. Set by screens that render one. */
   scrollButtonRaised?: boolean;
   masonry?: boolean;
+  /** Forwarded to FlashList; `useGridScrollAnchor` uses it to track the first visible item. */
+  onViewableItemsChanged?: FlashListProps<TItem>['onViewableItemsChanged'];
+  viewabilityConfig?: FlashListProps<TItem>['viewabilityConfig'];
 }
 
 const AppFlashListInner = <TItem,>(
@@ -67,6 +70,8 @@ const AppFlashListInner = <TItem,>(
     style,
     contentContainerStyle,
     masonry = false,
+    onViewableItemsChanged,
+    viewabilityConfig,
   }: AppFlashListProps<TItem>,
   ref: React.ForwardedRef<FlashListRef<TItem>>,
 ) => {
@@ -168,6 +173,8 @@ const AppFlashListInner = <TItem,>(
         maintainVisibleContentPosition={maintainVisibleContentPosition}
         // columnWrapperStyle is not supported in FlashList v2.
         masonry={masonry}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
       />
       {effectiveScrollButton && showScrollButtons && (
         <FloatingScrollButtonsView

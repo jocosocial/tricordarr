@@ -223,7 +223,7 @@ Trade-offs accepted:
 
 - Never call `useWindowDimensions` / `Dimensions.get` in screens or components. Use `useFormFactor()` or `useStyles().layout`. (Lightbox is the one existing exception.)
 - Never hardcode `maxWidth`. Use `commonStyles.contentColumn*` / `postImage` / `messageBubble`.
-- Grids compute `numColumns` from `layout.gridMinItemWidth` and remount with a `key` when it changes. One hook per grid (Bluesky: `useVideoGridColumns`) so items, placeholders, and page-size math share the same number.
+- Grids compute `numColumns` from `layout.gridMinItemWidth` and remount with a `key` when it changes, via `useGridScrollAnchor(numColumns)` (key, `initialScrollIndex`, viewability props) so the place is kept. One hook per grid (Bluesky: `useVideoGridColumns`) so items, placeholders, and page-size math share the same number.
 - Screens consume `useShellLayout()` decisions, never width thresholds.
 - Bottom sheets, dialogs, and menus provide `FormFactorWidthContext` with their measured width so content inside them classifies against the sheet, not the window.
 - Width does not imply pointer/hover. Keep every touch affordance (swipeables, long-press menus) available on tablet layouts.
@@ -392,7 +392,7 @@ How the tablet chrome got here, for context. None of the earlier designs is buil
 ## 8. Risks and verification
 
 - Recreating `commonStyles` on class change re-renders every `useStyles` consumer once; confirm no jank on rotation.
-- FlashList `numColumns` changes require a `key` remount, so grids lose scroll position on rotation.
+- FlashList `numColumns` changes require a `key` remount, which would reset grids to the top on rotation. Resolved: `useGridScrollAnchor` tracks the first visible item and passes its row as `initialScrollIndex` to the remounted list (pure rule in `src/Libraries/List/GridScrollAnchor.ts`). Verify on device: scroll Performers or Photostream, rotate and back.
 - Horizontal FlashList `contentContainerStyle` restrictions for the schedule header; the no-scroll branch may need a plain `ScrollView` or `View`.
 - iPad `scrollsToTop` quirk (`docs/Code Notes.md`): more scroll views visible at once in multi-column layouts.
 - Jest snapshot/render tests that mount `AppView` need `FormFactorProvider` in their wrappers.
