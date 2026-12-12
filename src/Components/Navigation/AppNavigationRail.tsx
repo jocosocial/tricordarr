@@ -17,6 +17,7 @@ import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {NavigationRailFooter} from '#src/Components/Navigation/NavigationRailFooter';
 import {NavigationRailHamburger} from '#src/Components/Navigation/NavigationRailHamburger';
 import {NavigationRailRow} from '#src/Components/Navigation/NavigationRailRow';
+import {NavigationRailSectionBand} from '#src/Components/Navigation/NavigationRailSectionBand';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useRailWidth} from '#src/Hooks/Layout/useRailWidth';
@@ -38,12 +39,12 @@ import {
 
 /**
  * The tablet navigation rail (Layout.md section 7): a docked column beside the content, Home Assistant style. Collapsed
- * it is icons only; the hamburger docks it open to show labels and section headers, and the content reflows beside it
+ * it is icons only; the hamburger docks it open to show labels and section titles on the bands, and the content reflows beside it
  * (no overlay, no scrim). Open or closed is a persisted per-device preference, and navigating never changes it.
  *
  * From the top: a header block the height of a stack header (hamburger, and the app title when open) whose hairline lines
  * up with the one under each screen header; a vertical-only scrolling list of every drawer destination (the Main tabs
- * first, then each section, a divider between them); and a fixed footer with Settings, Notifications and Account. The right-edge hairline belongs to the part below the header, so
+ * first, then each section, a labelled hairline band between them); and a fixed footer with Settings, Notifications and Account. The right-edge hairline belongs to the part below the header, so
  * the header band is one unbroken horizontal bar.
  *
  * It is the tab navigator's custom tab bar in the slot `tabBarPosition: 'left'` gives it, a layout sibling of the
@@ -64,7 +65,7 @@ export const AppNavigationRail = () => {
   const sections = useDrawerSections();
   const onItemPress = useDrawerItemPress();
   const pinnedItems = useMemo(() => findRailPinnedItems(sections), [sections]);
-  const entries = useMemo(() => buildRailEntries(sections, railExpanded), [sections, railExpanded]);
+  const entries = useMemo(() => buildRailEntries(sections), [sections]);
 
   const targetWidth = useRailWidth();
   const reducedMotion = useReducedMotion();
@@ -153,19 +154,6 @@ export const AppNavigationRail = () => {
         listContent: {
           paddingTop: RAIL_ROW_INSET * 2,
         },
-        sectionHeader: {
-          marginHorizontal: RAIL_ROW_INSET * 3,
-          marginTop: 8,
-          marginBottom: RAIL_ROW_INSET,
-          color: theme.colors.onSurfaceVariant,
-        },
-        divider: {
-          height: StyleSheet.hairlineWidth,
-          marginHorizontal: RAIL_ROW_INSET * 2,
-          marginTop: RAIL_ROW_INSET,
-          marginBottom: RAIL_ROW_INSET * 2,
-          backgroundColor: theme.colors.outlineVariant,
-        },
         footer: {
           paddingTop: RAIL_ROW_INSET * 2,
           paddingBottom: insets.bottom,
@@ -180,7 +168,6 @@ export const AppNavigationRail = () => {
       insets.top,
       theme.colors.elevation.level2,
       theme.colors.onSurface,
-      theme.colors.onSurfaceVariant,
       theme.colors.outlineVariant,
     ],
   );
@@ -188,14 +175,8 @@ export const AppNavigationRail = () => {
   const renderEntry = useCallback(
     (entry: RailEntry) => {
       switch (entry.kind) {
-        case 'divider':
-          return <View key={entry.key} style={styles.divider} />;
-        case 'header':
-          return (
-            <Text key={entry.key} variant={'labelMedium'} style={styles.sectionHeader} numberOfLines={1}>
-              {entry.title}
-            </Text>
-          );
+        case 'band':
+          return <NavigationRailSectionBand key={entry.key} title={entry.title} width={width} leftInset={leftInset} />;
         case 'item': {
           const item: DrawerItem = entry.item;
           return (
@@ -213,7 +194,7 @@ export const AppNavigationRail = () => {
         }
       }
     },
-    [onItemPress, railExpanded, styles],
+    [leftInset, onItemPress, railExpanded, width],
   );
 
   return (

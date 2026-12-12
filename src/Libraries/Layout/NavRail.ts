@@ -14,6 +14,12 @@ export const RAIL_ROW_INSET = 4;
 /** The height of a rail row (and the gap below it is `RAIL_ROW_INSET`). */
 export const RAIL_ROW_HEIGHT = 40;
 
+/**
+ * The height of the band between two rail sections (a hairline, labelled when expanded). It is the same in every rail
+ * state so no icon moves when the rail opens or closes.
+ */
+export const RAIL_SECTION_BAND_HEIGHT = 24;
+
 /** The width of a collapsed row, which is also the slot the icon sits centered in when expanded. */
 export const RAIL_ICON_SLOT_WIDTH = RAIL_COLLAPSED_WIDTH - RAIL_ROW_INSET * 2;
 

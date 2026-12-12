@@ -11,41 +11,29 @@ const sections: DrawerSection[] = [
 ];
 
 describe('buildRailEntries', () => {
-  it('lists every destination in order with a divider between sections, and no headers when collapsed', () => {
-    expect(
-      buildRailEntries(sections, false).map(entry => (entry.kind === 'item' ? entry.item.key : entry.kind)),
-    ).toEqual(['today', 'forums', 'divider', 'directory', 'divider', 'faq']);
-  });
-
-  it('adds a header at the top of each section when expanded', () => {
-    expect(
-      buildRailEntries(sections, true).map(entry =>
-        entry.kind === 'item' ? entry.item.key : entry.kind === 'header' ? `h:${entry.title}` : entry.kind,
-      ),
-    ).toEqual([
-      'h:Main',
+  it('lists every destination in order with a titled band between sections and none above the first', () => {
+    const entries = buildRailEntries(sections);
+    expect(entries.map(entry => (entry.kind === 'item' ? entry.item.key : `band:${entry.title}`))).toEqual([
       'today',
       'forums',
-      'divider',
-      'h:Community',
+      'band:Community',
       'directory',
-      'divider',
-      'h:Documentation',
+      'band:Documentation',
       'faq',
     ]);
   });
 
   it('skips sections with no rows, and has unique keys', () => {
-    const keys = buildRailEntries(sections, true).map(entry => entry.key);
+    const keys = buildRailEntries(sections).map(entry => entry.key);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(keys).not.toContain('header-Empty');
+    expect(keys).not.toContain('band-Empty');
   });
 
   it('leaves the pinned items out of the list and finds them in footer order', () => {
-    const keys = buildRailEntries(sections, true).map(entry => entry.key);
+    const keys = buildRailEntries(sections).map(entry => entry.key);
     expect(keys).not.toContain('settings');
     expect(keys).not.toContain('help');
-    expect(keys).not.toContain('header-Advanced');
+    expect(keys).not.toContain('band-Advanced');
     expect(findRailPinnedItems(sections).map(pinned => [pinned.item.key, pinned.testID])).toEqual([
       ['help', 'navigationRailHelp-button'],
       ['settings', 'navigationRailSettings-button'],
@@ -54,6 +42,6 @@ describe('buildRailEntries', () => {
   });
 
   it('is empty with no sections', () => {
-    expect(buildRailEntries([], true)).toEqual([]);
+    expect(buildRailEntries([])).toEqual([]);
   });
 });

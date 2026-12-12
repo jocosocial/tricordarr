@@ -1,13 +1,10 @@
 import type {DrawerItem, DrawerSection} from '#src/Libraries/Drawer/DrawerSections';
 
 /**
- * One line of the rail's scrolling list (Layout.md section 7.2): a destination, the thin divider between sections, or
- * (only when the rail is expanded) a section's header.
+ * One line of the rail's scrolling list (Layout.md section 7.8): a destination, or the fixed-height band between two
+ * sections (a hairline, labelled with the section's title that follows it). The band is the same in every rail state.
  */
-export type RailEntry =
-  | {kind: 'item'; key: string; item: DrawerItem}
-  | {kind: 'divider'; key: string}
-  | {kind: 'header'; key: string; title: string};
+export type RailEntry = {kind: 'item'; key: string; item: DrawerItem} | {kind: 'band'; key: string; title: string};
 
 /** A drawer item the rail pins in its footer instead of listing it in the scrolling list. */
 export interface RailPinnedSpec {
@@ -43,10 +40,11 @@ export const findRailPinnedItems = (sections: DrawerSection[]): RailPinnedItem[]
 
 /**
  * The rail's rows from the drawer's sections: every destination except the pinned footer items, the Main tabs first.
- * Sections with no rows are left out. A divider separates consecutive sections, and an expanded rail also titles each section with a header. Collapsed,
- * there is no room for a title so the divider alone marks the break.
+ * Sections with no rows are left out. A band, titled with the section it introduces, sits between consecutive sections;
+ * the first section has none above it. The list does not depend on whether the rail is expanded, so no row moves when
+ * it opens or closes.
  */
-export const buildRailEntries = (sections: DrawerSection[], expanded: boolean): RailEntry[] => {
+export const buildRailEntries = (sections: DrawerSection[]): RailEntry[] => {
   const entries: RailEntry[] = [];
   sections
     .map(section => ({
@@ -56,10 +54,7 @@ export const buildRailEntries = (sections: DrawerSection[], expanded: boolean): 
     .filter(section => section.items.length > 0)
     .forEach((section, index) => {
       if (index > 0) {
-        entries.push({kind: 'divider', key: `divider-${section.title}`});
-      }
-      if (expanded) {
-        entries.push({kind: 'header', key: `header-${section.title}`, title: section.title});
+        entries.push({kind: 'band', key: `band-${section.title}`, title: section.title});
       }
       section.items.forEach(item => entries.push({kind: 'item', key: item.key, item}));
     });
