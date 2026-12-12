@@ -617,7 +617,8 @@ export const StyleProvider = ({children}: PropsWithChildren) => {
       headerStyle: navChrome === 'rail' ? railHeaderStyle : commonStyles.background,
       ...(navChrome === 'rail' ? {headerShadowVisible: false} : {}),
       ...getTabletPushOptions(navChrome),
-      headerTitleStyle: commonStyles.background,
+      // Transparent so the title takes whatever color the header is (the rail chrome tints it).
+      headerTitleStyle: commonStyles.backgroundTransparent,
       headerTintColor: theme.colors.onBackground,
       // Inset the header button containers from the screen edges. This is the only edge spacing in the header: header
       // buttons are padded out to the minimum touch target with the icon centered, so the icon sits this plus
