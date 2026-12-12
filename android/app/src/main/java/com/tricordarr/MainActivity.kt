@@ -1,6 +1,9 @@
 package com.tricordarr
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
+import android.os.Bundle
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
@@ -32,5 +35,35 @@ class MainActivity : ReactActivity() {
   override fun onNewIntent(intent: Intent) {
     setIntent(intent)
     super.onNewIntent(intent)
+  }
+
+  /**
+   * Phones are locked to portrait; tablets rotate freely. The manifest cannot split by device, so it is set here.
+   * 600dp is the smallest screen side of a tablet, the same line as ANDROID_TABLET_MIN_SMALLEST_SIDE in
+   * src/Libraries/Layout/TabletDevice.ts (keep them equal). smallestScreenWidthDp does not change on rotation, only
+   * when a foldable folds or unfolds, so a foldable counts as a tablet while unfolded.
+   */
+  private fun applyOrientationPolicy() {
+    val target =
+        if (resources.configuration.smallestScreenWidthDp >= 600) {
+          ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        } else {
+          ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
+    // Only write on a change: setting requestedOrientation can itself trigger a configuration change.
+    if (requestedOrientation != target) {
+      requestedOrientation = target
+    }
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    applyOrientationPolicy()
+  }
+
+  /** The manifest's configChanges makes a fold or unfold arrive here instead of restarting the activity. */
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    applyOrientationPolicy()
   }
 }
