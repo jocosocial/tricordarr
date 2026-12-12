@@ -8,6 +8,8 @@ import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.bridge.Arguments
+import android.graphics.Rect
+import android.os.Build
 import android.util.Log
 import com.tricordarr.push.AccountStatus
 import com.tricordarr.push.CallServiceController
@@ -192,5 +194,27 @@ class NativeTricordarrModule(reactContext: ReactApplicationContext) : NativeTric
   // The name needs to match what gets registered in the JavaScript spec side.
   companion object {
     const val NAME = "NativeTricordarrModule"
+  }
+
+  // Rects are physical pixels of the decor view (JS multiplies dp by PixelRatio). API 29+; the system
+  // honors 200dp of height per edge, so JS sends one band no taller than that.
+  override fun setGestureExclusionRect(left: Double, top: Double, right: Double, bottom: Double) {
+    applyGestureExclusion(
+      listOf(Rect(left.toInt(), top.toInt(), right.toInt(), bottom.toInt())),
+    )
+  }
+
+  override fun clearGestureExclusionRect() {
+    applyGestureExclusion(emptyList())
+  }
+
+  private fun applyGestureExclusion(rects: List<Rect>) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+      return
+    }
+    val activity = reactApplicationContext.currentActivity ?: return
+    activity.runOnUiThread {
+      activity.window.decorView.systemGestureExclusionRects = rects
+    }
   }
 }

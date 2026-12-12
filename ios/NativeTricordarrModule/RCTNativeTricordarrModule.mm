@@ -108,4 +108,15 @@
   [NotificationLog clear];
 }
 
+- (void)setGestureExclusionRect:(double)left
+                            top:(double)top
+                          right:(double)right
+                         bottom:(double)bottom {
+  NSLog(@"setGestureExclusionRect is a no-op on iOS; only Android has a system Back gesture");
+}
+
+- (void)clearGestureExclusionRect {
+  NSLog(@"clearGestureExclusionRect is a no-op on iOS");
+}
+
 @end

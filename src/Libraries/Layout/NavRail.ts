@@ -122,6 +122,57 @@ export const getRailSnapDuration = ({fromWidth, toWidth, velocityX}: RailSnapDur
 };
 
 /**
+ * The tallest vertical run (dp) of one screen edge an app may exclude from Android's system Back gesture. The system
+ * honors at most 200dp of exclusion height per edge and ignores the rest, so the band stays within it.
+ */
+export const GESTURE_EXCLUSION_MAX_HEIGHT = 200;
+
+export interface RailGestureExclusionInputs {
+  /** The rail list's top edge in window coordinates, dp. */
+  listTop: number;
+  /** The rail list's height, dp. */
+  listHeight: number;
+  /** The settled rail width including the left safe-area inset, dp. The rail starts at the window's left edge. */
+  railWidth: number;
+  /** Physical pixels per dp (PixelRatio.get()). */
+  density: number;
+}
+
+/** A rectangle in physical pixels of the root decor view, the space `setSystemGestureExclusionRects` takes. */
+export interface PixelRect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/**
+ * The part of the rail reserved from Android's system Back gesture, in physical pixels: the vertical middle of the
+ * rail's scrolling list, at most GESTURE_EXCLUSION_MAX_HEIGHT dp tall, and the rail's full width. The middle is
+ * where a thumb rests when a tablet is held in landscape or portrait, so a swipe from the edge there opens or closes
+ * the rail, while the top (header, status bar) and bottom (footer, navigation bar) stay with the system. One 200dp
+ * band is the most the system honors per edge. Returns undefined when the list has no size yet.
+ */
+export const getRailGestureExclusionRect = ({
+  listTop,
+  listHeight,
+  railWidth,
+  density,
+}: RailGestureExclusionInputs): PixelRect | undefined => {
+  if (listHeight <= 0 || railWidth <= 0 || density <= 0) {
+    return undefined;
+  }
+  const bandHeight = Math.min(GESTURE_EXCLUSION_MAX_HEIGHT, listHeight);
+  const top = listTop + (listHeight - bandHeight) / 2;
+  return {
+    left: 0,
+    top: Math.round(top * density),
+    right: Math.round(railWidth * density),
+    bottom: Math.round((top + bandHeight) * density),
+  };
+};
+
+/**
  * A copy of an `rgb(r, g, b)` color at the given opacity, for the active row's tint. Any other color format is returned
  * unchanged.
  */

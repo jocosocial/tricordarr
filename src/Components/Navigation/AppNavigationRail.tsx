@@ -20,6 +20,7 @@ import {NavigationRailRow} from '#src/Components/Navigation/NavigationRailRow';
 import {NavigationRailSectionBand} from '#src/Components/Navigation/NavigationRailSectionBand';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useRailGestureExclusion} from '#src/Hooks/Layout/useRailGestureExclusion';
 import {useRailWidth} from '#src/Hooks/Layout/useRailWidth';
 import {useStackHeaderHeight} from '#src/Hooks/Layout/useStackHeaderHeight';
 import {useDrawerItemPress} from '#src/Hooks/UI/useDrawerItemPress';
@@ -69,6 +70,8 @@ export const AppNavigationRail = () => {
   const entries = useMemo(() => buildRailEntries(sections), [sections]);
 
   const targetWidth = useRailWidth();
+  // Reserves the middle of the list from Android's system Back gesture (see the hook).
+  const {listRef, onListLayout} = useRailGestureExclusion(targetWidth);
   const reducedMotion = useReducedMotion();
   const width = useSharedValue(targetWidth);
   // The settled width the persisted state asks for, readable from the drag's worklets, which cannot see React state.
@@ -241,6 +244,8 @@ export const AppNavigationRail = () => {
           </View>
           <View style={styles.body}>
             <ScrollView
+              ref={listRef}
+              onLayout={onListLayout}
               style={styles.list}
               contentContainerStyle={styles.listContent}
               scrollsToTop={false}

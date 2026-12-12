@@ -1,6 +1,8 @@
 import {getPrivilegedBadgeCounts, shouldShowRailAlertDot} from '#src/Libraries/Drawer/DrawerBadges';
 import {
   clampRailDragWidth,
+  GESTURE_EXCLUSION_MAX_HEIGHT,
+  getRailGestureExclusionRect,
   getRailSnapDuration,
   getRailSnapExpanded,
   getRailTapAction,
@@ -195,5 +197,36 @@ describe('getRailSnapDuration', () => {
   it('never goes below the minimum, and is 0 with nothing to travel', () => {
     expect(getRailSnapDuration({fromWidth: 250, toWidth: 256, velocityX: 0})).toBe(RAIL_SNAP_MIN_MS);
     expect(getRailSnapDuration({fromWidth: 256, toWidth: 256, velocityX: 0})).toBe(0);
+  });
+});
+
+describe('getRailGestureExclusionRect', () => {
+  it('is a 200dp band centered in a tall list, the rail wide, in pixels', () => {
+    expect(getRailGestureExclusionRect({listTop: 100, listHeight: 600, railWidth: 56, density: 2})).toEqual({
+      left: 0,
+      top: 600,
+      right: 112,
+      bottom: 1000,
+    });
+    expect(GESTURE_EXCLUSION_MAX_HEIGHT).toBe(200);
+  });
+
+  it('takes the whole list when it is shorter than 200dp', () => {
+    expect(getRailGestureExclusionRect({listTop: 50, listHeight: 120, railWidth: 256, density: 1})).toEqual({
+      left: 0,
+      top: 50,
+      right: 256,
+      bottom: 170,
+    });
+  });
+
+  it('includes the safe-area inset in the width the caller passes and rounds to whole pixels', () => {
+    const rect = getRailGestureExclusionRect({listTop: 0, listHeight: 301, railWidth: 80, density: 2.625});
+    expect(rect).toEqual({left: 0, top: Math.round(50.5 * 2.625), right: 210, bottom: Math.round(250.5 * 2.625)});
+  });
+
+  it('is undefined until the list has a size', () => {
+    expect(getRailGestureExclusionRect({listTop: 0, listHeight: 0, railWidth: 56, density: 2})).toBeUndefined();
+    expect(getRailGestureExclusionRect({listTop: 0, listHeight: 300, railWidth: 0, density: 2})).toBeUndefined();
   });
 });
