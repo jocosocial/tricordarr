@@ -17,6 +17,9 @@ interface DrawerSectionListProps {
   padTop?: boolean;
 }
 
+// Paper's Badge is `alignSelf: 'flex-end'`, which sits it low beside the row label; center it.
+const staticStyles = StyleSheet.create({badge: {alignSelf: 'center'}});
+
 /**
  * The drawer contents as one scrolling list: every section and row the user's roles allow (Main with the five tabs
  * first, where no bottom bar shows them), then the version footer. Rendered by the modal drawer and by the overlay
@@ -42,7 +45,7 @@ export const DrawerSectionList = ({padTop = false}: DrawerSectionListProps) => {
 
   const getBadge = React.useCallback((item: DrawerItem) => {
     const count = item.badge;
-    return count ? <Badge>{count}</Badge> : undefined;
+    return count ? <Badge style={staticStyles.badge}>{count}</Badge> : undefined;
   }, []);
 
   return (

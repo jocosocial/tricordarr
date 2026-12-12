@@ -35,7 +35,7 @@ const DOT_SIZE = 10;
 /**
  * One row of the navigation rail: a 24pt icon in a 48pt slot, then the label. Collapsed, the rail is only as wide as the
  * slot and clips the label, so the row reads as the bare icon (Home Assistant's sidebar). The active row is the primary
- * color on a rounded rectangle tinted with it. Used for destinations and for the footer's Notifications and Account.
+ * color on a rounded rectangle tinted with it. Used for destinations and for the footer's Settings, Notifications and Account. Paper's Badge sets `alignSelf: 'flex-end'`, so the trailing badge overrides it to center on the row.
  */
 export const NavigationRailRow = ({
   renderIcon,
@@ -82,6 +82,7 @@ export const NavigationRailRow = ({
         },
         trailingBadge: {
           position: 'absolute',
+          alignSelf: 'center',
           right: RAIL_ROW_INSET * 2,
         },
         dot: {

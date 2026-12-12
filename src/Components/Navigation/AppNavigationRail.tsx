@@ -21,7 +21,7 @@ import {useStackHeaderHeight} from '#src/Hooks/Layout/useStackHeaderHeight';
 import {useDrawerItemPress} from '#src/Hooks/UI/useDrawerItemPress';
 import {useDrawerSections} from '#src/Hooks/UI/useDrawerSections';
 import type {DrawerItem} from '#src/Libraries/Drawer/DrawerSections';
-import {buildRailEntries, type RailEntry} from '#src/Libraries/Drawer/RailEntries';
+import {buildRailEntries, findRailSettingsItem, type RailEntry} from '#src/Libraries/Drawer/RailEntries';
 import {RAIL_ANIMATION_MS, RAIL_ICON_SIZE, RAIL_ROW_INSET} from '#src/Libraries/Layout/NavRail';
 
 /**
@@ -31,7 +31,8 @@ import {RAIL_ANIMATION_MS, RAIL_ICON_SIZE, RAIL_ROW_INSET} from '#src/Libraries/
  *
  * From the top: a header block the height of a stack header (hamburger, and the app title when open) whose hairline lines
  * up with the one under each screen header; a vertical-only scrolling list of every drawer destination (the Main tabs
- * first, then each section, a divider between them); and a fixed footer with Notifications and Account.
+ * first, then each section, a divider between them); and a fixed footer with Settings, Notifications and Account. The right-edge hairline belongs to the part below the header, so
+ * the header band is one unbroken horizontal bar.
  *
  * It is the tab navigator's custom tab bar in the slot `tabBarPosition: 'left'` gives it, a layout sibling of the
  * scenes. Its width animates to the target `useRailWidth()` also publishes through RailInsetContext. The tab navigator's
@@ -44,6 +45,7 @@ export const AppNavigationRail = () => {
   const {railExpanded, toggleRailExpanded} = useDrawer();
   const sections = useDrawerSections();
   const onItemPress = useDrawerItemPress();
+  const settingsItem = useMemo(() => findRailSettingsItem(sections), [sections]);
   const entries = useMemo(() => buildRailEntries(sections, railExpanded), [sections, railExpanded]);
 
   const targetWidth = useRailWidth();
@@ -64,6 +66,9 @@ export const AppNavigationRail = () => {
           paddingLeft: insets.left,
           overflow: 'hidden',
           backgroundColor: theme.colors.elevation.level2,
+        },
+        body: {
+          flex: 1,
           borderRightWidth: StyleSheet.hairlineWidth,
           borderRightColor: theme.colors.outlineVariant,
         },
@@ -160,18 +165,20 @@ export const AppNavigationRail = () => {
             </Text>
           )}
         </View>
-        <ScrollView
-          style={styles.list}
-          contentContainerStyle={styles.listContent}
-          scrollsToTop={false}
-          bounces={false}
-          overScrollMode={'never'}
-          showsVerticalScrollIndicator={false}
-          testID={'navigationRailList-scrollView'}>
-          {entries.map(renderEntry)}
-        </ScrollView>
-        <View style={styles.footer}>
-          <NavigationRailFooter expanded={railExpanded} />
+        <View style={styles.body}>
+          <ScrollView
+            style={styles.list}
+            contentContainerStyle={styles.listContent}
+            scrollsToTop={false}
+            bounces={false}
+            overScrollMode={'never'}
+            showsVerticalScrollIndicator={false}
+            testID={'navigationRailList-scrollView'}>
+            {entries.map(renderEntry)}
+          </ScrollView>
+          <View style={styles.footer}>
+            <NavigationRailFooter expanded={railExpanded} settings={settingsItem} onSettingsPress={onItemPress} />
+          </View>
         </View>
       </View>
     </Animated.View>
