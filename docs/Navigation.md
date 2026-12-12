@@ -120,21 +120,44 @@ Anything that must outlive a switch belongs above `SessionBoundaryProvider`. The
 
 One root-level stack, `OobeStackNavigator`, serves first-run setup, boarding from pre-registration and Add Account. Which one is running is the `mode` route param (`OnboardingMode`). The banner and the account switcher push it over the app with `navigateToBoarding()` / `navigateToAddAccount()`, so backing out returns to where the user was. See [Accounts and Sessions](Accounts%20and%20Sessions.md), "The setup flow".
 
-## Tablet rail
+## Tablet chrome: drawer or rail
 
-On a tablet device at `medium` or `expanded` width (`useShellLayout().navChrome === 'rail'`) the bottom tab bar is replaced by a navigation rail. The design record is [Layout](Specifications/Layout.md), section 7. How it is wired:
+`getShellLayout` (`src/Libraries/Layout/ShellLayout.ts`, read through `useNavChrome()` / `useShellLayout().navChrome`) picks one of three chromes. The design record is [Layout](Specifications/Layout.md), section 7.
 
-- **One custom tab bar.** `AppTabBar` (`src/Components/Navigation/AppTabBar.tsx`) is the tab navigator's `tabBar`. It returns `AppBottomTabBar` or `AppNavigationRail`. Both read the same descriptors through `getTabBarItems` (`TabBarItems.ts`), so label, icon and badge cannot differ.
-- **The rail is a layout sibling, not an overlay.** `BottomTabNavigator` sets `tabBarPosition: 'left'` on rail chrome, so React Navigation lays the tab bar out as an 80pt column beside the scenes. Scenes are narrower than the window, headers included, and `BottomTabBarHeightContext` reads 0, so `AppView` pads the bottom safe area and the snackbar and `useMenuBottomInset` need no change. `RailInsetContext` carries the 80pt to `useAvailableWidth` for the few components that compute pixel widths. Always the collapsed width, since the expanded rail overlays.
-- **Overlay.** The hamburger (top of the rail) toggles `railExpanded` (`DrawerProvider` state, never persisted). `NavigationRailOverlay` renders absolutely over the whole tab navigator with a scrim: the five tabs pinned, a divider, then `DrawerSectionList`, the same sections the modal drawer shows (`buildDrawerSections`, `src/Libraries/Drawer/DrawerSections.ts`). It closes on scrim tap, item press, Android Back and any navigation state change.
-- **The modal drawer is compact only.** `AppDrawer` opens only when `drawerOpen && navChrome === 'bottomBar'`. `DrawerProvider` closes whichever of the two is open when the chrome flips. `getLeftMainHeaderButtons` returns nothing on rail chrome.
-- **`footerHeight` is 0 while the rail shows.** The rail sets it in an effect; `RootStackNavigator` does not restore a saved height on rail chrome.
-- **Tab presses.** `useRailTabPress`: focused at root scrolls to top (`useScrollToTopIntent` on the tab's root screen), focused but deep pops that stack to top, otherwise navigates.
+| `navChrome` | When | Tabs | Modal drawer |
+|---|---|---|---|
+| `bottomBar` | Every phone, a rotated phone, a tablet at a compact width | Bottom tab bar | Header hamburger only, default width, no Main section |
+| `drawer` | A tablet device at `medium`/`expanded`, **currently** | Main section of the drawer | Header hamburger or left-edge swipe, 260pt front drawer over a scrim |
+| `rail` | The same tablets when the switch below says `'rail'` | 80pt navigation rail | None (the rail's 260pt overlay replaces it) |
 
-### Drawer destinations on the rail
+### The switch
 
-There is no More tab. A drawer row in the overlay does what a row in the modal drawer does: `useDrawerItemPress` closes the overlay, then `openUrl(appUrl(...))` resolves the deep link with the normal `getStateFromPath`, so a destination (Directory, Photo Stream, Performers, Settings, Admin and so on) pushes onto Today's stack and Back returns to what was below it. The rail highlights the focused tab only, so Today stays highlighted while a destination is open, as in the bottom bar on compact. "Twitarr Web UI" opens its site URL and Lighter opens its root-stack screen. The reasoning is in [Layout](Specifications/Layout.md), section 7.4.
+One constant decides what a tablet gets: `TABLET_NAV_CHROME` in `src/Libraries/Layout/ShellLayout.ts`, `'drawer' | 'rail'`, currently `'drawer'`. **To bring the rail back, set it to `'rail'`.** That is the only change; the rail, its overlay, `railExpanded` and `RailInsetContext` are all still wired. Phones and compact widths ignore it.
 
-### Screens without the rail
+### The drawer chrome
 
-The rail lives in the tab navigator, so only the root stack's other screens lose it: `OobeStackNavigator` (setup, boarding, Add Account) and `LighterScreen`. Both are deliberate full-screen exceptions, and both sit outside `RailInsetContext` so they use the whole window. Anything new added to the root stack above the tabs will not have a rail.
+- **No tab bar.** `AppTabBar` (`src/Components/Navigation/AppTabBar.tsx`) is the tab navigator's `tabBar` and renders `null`. `BottomTabNavigator` sets `tabBarPosition: 'left'` on every chrome that is not `bottomBar`, so React Navigation reads `BottomTabBarHeightContext` as 0 (`AppView` pads nothing for a bar, `AppSnackbar` and `useMenuBottomInset` need no change). `AppTabBar` sets `footerHeight` to 0 while there is no bottom bar, and `RootStackNavigator` only restores a saved height on `bottomBar`.
+- **Hamburger and swipe.** `getLeftMainHeaderButtons` in `DrawerProvider` renders the header hamburger on every chrome except `rail`; it toggles `drawerOpen`. `AppDrawer` opens only when `drawerOpen` and the chrome has a modal drawer (`isModalDrawerOpen`: not `rail`), and `DrawerProvider` closes it if the chrome flips while open. Edge swipe (`swipeEnabled`) is on only for `drawer` (`navChromeAllowsDrawerSwipe`) and only while the focused screen is at the root of its stacks (`useAtStackRoot`, `isNavStateAtStackRoot` in `src/Libraries/Drawer/DrawerSwipe.ts`), so a deeper screen's back gesture keeps the edge. The drawer is `drawerType='front'`, 260pt (`TABLET_DRAWER_WIDTH`).
+- **The Main section.** `buildDrawerSections` (`src/Libraries/Drawer/DrawerSections.ts`) puts a `Main` section first, with Today, Forums, Seamail, LFG and Schedule as ordinary `PaperDrawer.Item` rows (badge in `right`, focused tab `active`), on `drawer` and `rail` chromes (the rail's overlay shows it too). **Never on compact**, whose bottom bar already shows the tabs.
+- **How the drawer sees the tabs.** It lives above the navigators, so on chromes without a bottom bar `AppTabBar` publishes the tab navigator's `navigation`, `state` and `descriptors` to `TabBarPropsContext` (`TabBarPropsProvider` in `ShellProvider`). `useDrawerTabs` turns them into Main rows and a press handler.
+- **Tab presses.** `useRailTabPress` (rule `getRailTapAction`): focused at its root scrolls to top (`useScrollToTopIntent` on the tab's root screen), focused but deep pops that stack to top, otherwise navigates. It emits `tabPress` first so `useBlockTabPress` guards still work. `useDrawerItemPress` then closes the drawer.
+- **One scrolling list.** `DrawerSectionList` is a single `ScrollView` (Main and everything below, to the version footer), used by the modal drawer and the rail overlay. The drawer's pan only activates on horizontal movement (`failOffsetY`), so vertical scrolling and swipe-to-close do not conflict.
+
+### The rail chrome
+
+- **One custom tab bar.** `AppTabBar` returns `AppBottomTabBar`, `AppNavigationRail` or `null`. The first two read the same descriptors through `getTabBarItems` (`TabBarItems.ts`), so label, icon and badge cannot differ.
+- **The rail is a layout sibling, not an overlay.** `tabBarPosition: 'left'` makes React Navigation lay the tab bar out as an 80pt column beside the scenes. Scenes are narrower than the window, headers included. `RailInsetContext` carries the 80pt to `useAvailableWidth` for the few components that compute pixel widths, and is 0 on any other chrome. The collapsed rail does not scroll or bounce (a plain `View`).
+- **Overlay.** The hamburger at the top of the rail toggles `railExpanded` (`DrawerProvider` state, never persisted). `NavigationRailOverlay` renders absolutely over the whole tab navigator with a scrim: a pinned close button and `DrawerSectionList`. It closes on scrim tap, item press, Android Back and any navigation state change.
+- **No modal drawer on the rail.** `getLeftMainHeaderButtons` returns nothing there.
+
+### Drawer destinations
+
+There is no More tab, on either chrome. A drawer row does what a row in the compact drawer does: `useDrawerItemPress` closes the drawer or overlay, then `openUrl(appUrl(...))` resolves the deep link with the normal `getStateFromPath`, so a destination (Directory, Photo Stream, Performers, Settings, Admin and so on) pushes onto Today's stack and Back returns to what was below it. The focused tab stays highlighted (Today), as in the bottom bar on compact. "Twitarr Web UI" opens its site URL and Lighter opens its root-stack screen. The reasoning is in [Layout](Specifications/Layout.md), section 7.4.
+
+### Screens without the tabs
+
+Only the root stack's other screens lose the tab navigator: `OobeStackNavigator` (setup, boarding, Add Account) and `LighterScreen`. Both are deliberate full-screen exceptions, and sit outside `RailInsetContext` so they use the whole window. Anything new added to the root stack above the tabs will not have a rail or the tab navigator's drawer tabs.
+
+### The bottom inset
+
+With no bottom bar (`drawer`, `rail`) `AppView` no longer pads the bottom safe-area inset with a painted strip; content runs to the window edge and clears the inset itself through `ScreenBottomInsetContext` (scroll containers pad their content, the composer, FABs and snackbar sit above it). Phones keep the strip outside the tabs. See [Layout](Specifications/Layout.md), section 7.7, and `getScreenBottomInset` in `src/Libraries/Layout/BottomInset.ts`.
