@@ -23,26 +23,55 @@ export interface TabBarItem {
 }
 
 /**
- * The tabs from the tab bar props, in navigator order. Label is the `tabBarLabel`, else the `title`, else the
- * route name.
+ * Tabs the tab navigator holds but no bar or rail ever lists: the More tab, which hosts the drawer destinations on
+ * tablet chromes and is reached through the drawer rows instead (Layout.md section 7.4).
+ */
+const HIDDEN_TAB_ROUTES: string[] = [BottomTabComponents.moreTab];
+
+/** Whether a tab route is one a bar or rail lists. */
+export const isTabRouteVisible = (routeName: string): boolean => !HIDDEN_TAB_ROUTES.includes(routeName);
+
+/**
+ * The tab navigator's state without the hidden tabs, for a bar that draws every route of the state it is given. The
+ * index is the focused visible tab, or 0 while a hidden tab has focus (the More tab on a chrome flip, for the one frame
+ * before it is left), so a bar never indexes a route it does not have.
+ */
+export const getVisibleTabState = <S extends {index: number; routes: {key: string; name: string}[]}>(state: S): S => {
+  const routes = state.routes.filter(route => isTabRouteVisible(route.name));
+  const focusedKey = state.routes[state.index]?.key;
+  return {
+    ...state,
+    routes,
+    index: Math.max(
+      0,
+      routes.findIndex(route => route.key === focusedKey),
+    ),
+  };
+};
+
+/**
+ * The tabs from the tab bar props, in navigator order, without the hidden More tab. Label is the `tabBarLabel`, else
+ * the `title`, else the route name.
  */
 export const getTabBarItems = ({state, descriptors}: Pick<BottomTabBarProps, 'state' | 'descriptors'>): TabBarItem[] =>
-  state.routes.map(route => {
-    const {options} = descriptors[route.key];
-    const label =
-      typeof options.tabBarLabel === 'string'
-        ? options.tabBarLabel
-        : typeof options.title === 'string'
-          ? options.title
-          : route.name;
-    return {
-      route,
-      label,
-      badge: options.tabBarBadge,
-      focused: state.routes[state.index]?.key === route.key,
-      renderIcon: (focused, color) => options.tabBarIcon?.({focused, color, size: 24}) ?? null,
-    };
-  });
+  state.routes
+    .filter(route => isTabRouteVisible(route.name))
+    .map(route => {
+      const {options} = descriptors[route.key];
+      const label =
+        typeof options.tabBarLabel === 'string'
+          ? options.tabBarLabel
+          : typeof options.title === 'string'
+            ? options.title
+            : route.name;
+      return {
+        route,
+        label,
+        badge: options.tabBarBadge,
+        focused: state.routes[state.index]?.key === route.key,
+        renderIcon: (focused, color) => options.tabBarIcon?.({focused, color, size: 24}) ?? null,
+      };
+    });
 
 /**
  * The icon of each tab, inactive and active, by route name. One list so the bottom bar and the drawer's Main section

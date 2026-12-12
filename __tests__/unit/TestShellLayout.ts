@@ -6,6 +6,7 @@ import {
   navChromeHasModalDrawer,
   navChromeHasRailFooter,
   navChromeShowsTabsInDrawer,
+  navChromeUsesMoreTab,
   TABLET_NAV_CHROME,
 } from '#src/Libraries/Layout/ShellLayout';
 
@@ -61,6 +62,12 @@ describe('navChrome predicates', () => {
     expect(navChromeShowsTabsInDrawer('bottomBar')).toBe(false);
     expect(navChromeShowsTabsInDrawer('drawer')).toBe(true);
     expect(navChromeShowsTabsInDrawer('rail')).toBe(true);
+  });
+
+  it('opens drawer destinations in the More tab on the tablet chromes, and keeps the push on compact', () => {
+    expect(navChromeUsesMoreTab('bottomBar')).toBe(false);
+    expect(navChromeUsesMoreTab('drawer')).toBe(true);
+    expect(navChromeUsesMoreTab('rail')).toBe(true);
   });
 
   it('puts the footer menus in the rail only, so the Today header keeps them elsewhere', () => {

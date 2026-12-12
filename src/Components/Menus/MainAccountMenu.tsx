@@ -8,8 +8,12 @@ import {AccountSwitcherSheet} from '#src/Components/Sheets/AccountSwitcherSheet'
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useCanAddAccount} from '#src/Hooks/Account/useCanAddAccount';
+import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenMoreTarget} from '#src/Hooks/UI/useOpenMoreTarget';
 import {AppConstants} from '#src/Libraries/AppConstants';
+import {DRAWER_TARGETS} from '#src/Libraries/Drawer/DrawerTargets';
+import {navChromeUsesMoreTab} from '#src/Libraries/Layout/ShellLayout';
 import {navigate, push} from '#src/Libraries/NavigationRef';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
@@ -51,7 +55,9 @@ interface MainAccountMenuProps {
 
 /**
  * The account menu (long press on its anchor opens the account switcher), anchored to the avatar in the Today header
- * or to whatever `renderAnchor` draws (the rail footer).
+ * or to whatever `renderAnchor` draws (the rail footer). Your Profile and Settings are drawer destinations, so on a
+ * tablet chrome they open in the More tab like the drawer rows do (and highlight them); every other item keeps its
+ * behavior.
  */
 export const MainAccountMenu = ({renderAnchor}: MainAccountMenuProps) => {
   const {data: profilePublicData} = useUserProfileQuery();
@@ -59,14 +65,26 @@ export const MainAccountMenu = ({renderAnchor}: MainAccountMenuProps) => {
   const {isLoggedIn, accounts} = useSession();
   const canAddAccount = useCanAddAccount();
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const usesMoreTab = navChromeUsesMoreTab(useNavChrome());
+  const openMoreTarget = useOpenMoreTarget();
 
   const handleManage = () => openSettings(SettingsStackScreenComponents.accountManagement);
 
   const handleProfile = () => {
-    push(CommonStackComponents.userSelfProfileScreen);
+    if (usesMoreTab) {
+      openMoreTarget(DRAWER_TARGETS.profile);
+    } else {
+      push(CommonStackComponents.userSelfProfileScreen);
+    }
   };
 
-  const handleSettings = () => openSettings(SettingsStackScreenComponents.settings);
+  const handleSettings = () => {
+    if (usesMoreTab) {
+      openMoreTarget(DRAWER_TARGETS.settings);
+    } else {
+      openSettings(SettingsStackScreenComponents.settings);
+    }
+  };
 
   const handleLogin = () => openSettings(SettingsStackScreenComponents.login);
 

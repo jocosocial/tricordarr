@@ -4,7 +4,7 @@ import {useMemo} from 'react';
 import {View} from 'react-native';
 import {BottomNavigation} from 'react-native-paper';
 
-import {getTabBarItems} from '#src/Components/Navigation/TabBarItems';
+import {getTabBarItems, getVisibleTabState} from '#src/Components/Navigation/TabBarItems';
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {createLogger} from '#src/Libraries/Logger';
@@ -30,6 +30,8 @@ export const AppBottomTabBar = (props: BottomTabBarProps) => {
   const {isTabletDevice} = useFormFactor();
 
   const items = useMemo(() => getTabBarItems(props), [props]);
+  // The hidden More tab is a route of the navigator but never a button of the bar.
+  const navigationState = useMemo(() => getVisibleTabState(props.state), [props.state]);
 
   // iPad's home indicator inset is small but Paper's bar pads it on top of its own bottom padding,
   // which leaves the bar visibly too tall. Clamp it on tablets; phones keep the full inset.
@@ -54,7 +56,7 @@ export const AppBottomTabBar = (props: BottomTabBarProps) => {
         footerHeight.set(height);
       }}>
       <BottomNavigation.Bar
-        navigationState={props.state}
+        navigationState={navigationState}
         safeAreaInsets={safeAreaInsets}
         keyboardHidesNavigationBar={false}
         onTabPress={({route, preventDefault}) => {

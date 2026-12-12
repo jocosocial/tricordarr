@@ -4,11 +4,13 @@ import {getTabBarItems, TAB_ICONS} from '#src/Components/Navigation/TabBarItems'
 import {useTabBarProps} from '#src/Context/Contexts/TabBarPropsContext';
 import {useRailTabPress} from '#src/Hooks/UI/useRailTabPress';
 import type {DrawerTabInput} from '#src/Libraries/Drawer/DrawerSections';
+import {getMoreTabStatus} from '#src/Libraries/Drawer/MoreTab';
 
 /**
- * The five tabs for the drawer's Main section, and the handler that presses one by route name. Both come from the
- * props the tab bar publishes (TabBarPropsContext), so they are empty on the bottom bar chrome and before the tab
- * navigator mounts.
+ * The five tabs for the drawer's Main section, and the handler that presses one by route name. Also `moreRoot`: the
+ * destination at the root of the More stack while the hidden More tab is focused, which draws its drawer row active.
+ * All come from the props the tab bar publishes (TabBarPropsContext), so they are empty on the bottom bar chrome and
+ * before the tab navigator mounts.
  */
 export const useDrawerTabs = () => {
   const {tabBarProps} = useTabBarProps();
@@ -30,6 +32,11 @@ export const useDrawerTabs = () => {
     [items],
   );
 
+  const moreRoot = useMemo(() => {
+    const status = getMoreTabStatus(tabBarProps?.state);
+    return status.focused ? status.root : undefined;
+  }, [tabBarProps?.state]);
+
   const pressTab = useCallback(
     (routeName: string) => {
       const item = items.find(candidate => candidate.route.name === routeName);
@@ -40,5 +47,5 @@ export const useDrawerTabs = () => {
     [items, onTabPress],
   );
 
-  return {tabs, pressTab};
+  return {tabs, pressTab, moreRoot};
 };

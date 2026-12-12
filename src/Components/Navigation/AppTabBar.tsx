@@ -6,6 +6,7 @@ import {AppNavigationRail} from '#src/Components/Navigation/AppNavigationRail';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {useTabBarProps} from '#src/Context/Contexts/TabBarPropsContext';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
+import {useLeaveMoreTabOnBottomBar} from '#src/Hooks/UI/useLeaveMoreTabOnBottomBar';
 import {navChromeHasBottomBar} from '#src/Libraries/Layout/ShellLayout';
 
 /**
@@ -16,7 +17,8 @@ import {navChromeHasBottomBar} from '#src/Libraries/Layout/ShellLayout';
  *
  * Without a bottom bar there is no footer, so `footerHeight` is 0 for CallOverlay, the Lightbox snackbar and anything
  * else reading it (RootStackNavigator restores a stale height only on the bottom bar chrome). The tabs then live in
- * the drawer's Main section, which reads them from the props published here.
+ * the drawer's Main section, which reads them from the props published here. If the chrome flips to the bottom bar while
+ * the hidden More tab is focused, it moves the user out of that tab (useLeaveMoreTabOnBottomBar).
  */
 export const AppTabBar = (props: BottomTabBarProps) => {
   const navChrome = useNavChrome();
@@ -24,6 +26,8 @@ export const AppTabBar = (props: BottomTabBarProps) => {
   const {setTabBarProps} = useTabBarProps();
   const hasBottomBar = navChromeHasBottomBar(navChrome);
   const {navigation, state, descriptors} = props;
+
+  useLeaveMoreTabOnBottomBar({navigation, state});
 
   useEffect(() => {
     if (!hasBottomBar) {

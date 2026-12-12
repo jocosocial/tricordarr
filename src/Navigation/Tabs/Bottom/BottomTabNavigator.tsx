@@ -15,6 +15,7 @@ import {ChatStackNavigator} from '#src/Navigation/Stacks/Chat/ChatStackNavigator
 import {ForumStackNavigator} from '#src/Navigation/Stacks/Forum/ForumStackNavigator';
 import {LfgStackNavigator} from '#src/Navigation/Stacks/Lfg/LfgStackNavigator';
 import {MainStackNavigator} from '#src/Navigation/Stacks/Main/MainStackNavigator';
+import {MoreStackNavigator} from '#src/Navigation/Stacks/More/MoreStackNavigator';
 import {ScheduleStackNavigator} from '#src/Navigation/Stacks/Schedule/ScheduleStackNavigator';
 import {BottomTabComponents, type BottomTabParamList} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
@@ -81,7 +82,8 @@ export const BottomTabNavigator = () => {
       <RailInsetContext.Provider value={railWidth}>
         <Tab.Navigator
           initialRouteName={BottomTabComponents.homeTab}
-          // firstRoute: Back from a non-Today tab root goes to Today instead of exiting.
+          // firstRoute: Back from a non-Today tab root goes to Today instead of exiting. That includes the hidden More
+          // tab (tablet chromes): Back at a destination's root goes to Today, and deeper screens pop first.
           backBehavior={'firstRoute'}
           tabBar={tabBar}
           screenListeners={{
@@ -138,6 +140,7 @@ export const BottomTabNavigator = () => {
               tabBarIcon: ({focused}) => getIcon(BottomTabComponents.scheduleTab, focused),
             }}
           />
+          <Tab.Screen name={BottomTabComponents.moreTab} component={MoreStackNavigator} options={{title: 'More'}} />
         </Tab.Navigator>
       </RailInsetContext.Provider>
     </TabPressGuardContext.Provider>

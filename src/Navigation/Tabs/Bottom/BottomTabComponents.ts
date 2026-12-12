@@ -5,6 +5,7 @@ import type {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComp
 import type {ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import type {LfgStackParamList} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import type {MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {MoreStackParamList} from '#src/Navigation/Stacks/More/MoreStackComponents';
 import type {ScheduleStackParamList} from '#src/Navigation/Stacks/Schedule/ScheduleStackComponents';
 
 /**
@@ -17,6 +18,7 @@ export type BottomTabParamList = {
   ScheduleTab: NavigatorScreenParams<ScheduleStackParamList>;
   ForumsTab: NavigatorScreenParams<ForumStackParamList>;
   LfgTab: NavigatorScreenParams<LfgStackParamList>;
+  MoreTab: NavigatorScreenParams<MoreStackParamList>;
 };
 
 export enum BottomTabComponents {
@@ -25,6 +27,8 @@ export enum BottomTabComponents {
   forumsTab = 'ForumsTab',
   scheduleTab = 'ScheduleTab',
   lfgTab = 'LfgTab',
+  /** Hidden: never in a tab bar or the rail's tab list. Hosts the drawer destinations on tablet chromes. */
+  moreTab = 'MoreTab',
 }
 
 export const useBottomTabNavigator = () => useNavigation<BottomTabNavigationProp<BottomTabParamList>>();

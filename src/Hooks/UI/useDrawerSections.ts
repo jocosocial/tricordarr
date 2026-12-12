@@ -23,13 +23,14 @@ export const useDrawerSections = (): DrawerSection[] => {
   const {data: profilePublicData} = useUserProfileQuery({enabled: oobeCompleted});
   const username = profilePublicData?.header.username;
   const navChrome = useNavChrome();
-  const {tabs} = useDrawerTabs();
+  const {tabs, moreRoot} = useDrawerTabs();
 
   return useMemo(
     () =>
       buildDrawerSections({
         navChrome,
         tabs,
+        moreRoot,
         hasVerified,
         hasTwitarrTeam,
         hasModerator,
@@ -47,6 +48,7 @@ export const useDrawerSections = (): DrawerSection[] => {
     [
       navChrome,
       tabs,
+      moreRoot,
       hasVerified,
       hasTwitarrTeam,
       hasModerator,

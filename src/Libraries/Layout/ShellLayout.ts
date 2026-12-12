@@ -66,6 +66,12 @@ export const navChromeHasBottomBar = (navChrome: NavChrome): boolean => navChrom
 export const navChromeShowsTabsInDrawer = (navChrome: NavChrome): boolean => navChrome !== 'bottomBar';
 
 /**
+ * Whether drawer destinations open in the hidden More tab (a top-level place with its own highlight) instead of being
+ * pushed onto Today's stack. Every chrome without a bottom bar; phones keep the push (Layout.md section 7.4).
+ */
+export const navChromeUsesMoreTab = (navChrome: NavChrome): boolean => navChrome !== 'bottomBar';
+
+/**
  * Whether dragging in from the left screen edge opens the modal drawer. Only the drawer chrome: phones keep the
  * hamburger-only behavior they have always had, and the rail has no modal drawer.
  */
