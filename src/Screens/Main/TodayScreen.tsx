@@ -25,6 +25,7 @@ import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
+import {useTodayColumnsShown} from '#src/Hooks/Account/useTodayCardShown';
 import {useShellLayout} from '#src/Hooks/Layout/useShellLayout';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useClientConfig} from '#src/Hooks/Server/useClientConfig';
@@ -42,6 +43,7 @@ type Props = StackScreenProps<MainStackParamList, MainStackComponents.mainScreen
 export const TodayScreen = ({navigation}: Props) => {
   const {getLeftMainHeaderButtons} = useDrawer();
   const {contentColumn, navChrome} = useShellLayout();
+  const columnsShown = useTodayColumnsShown();
   // These queries are disabled to prevent bombarding the server on app launch. Some will fire anyway such as themes or
   // announcements but typically have a higher than usual stale time.
   // The rest are here for pull-to-refetch.
@@ -134,8 +136,10 @@ export const TodayScreen = ({navigation}: Props) => {
           <TodayAnnouncementCards />
           <TodayPreRegistrationCard />
           <TodayWelcomeAboardCard />
-          {/* Expanded widths split the cards below the banners into two columns. Everything else stacks, in this order. */}
+          {/* Expanded widths split the cards below the banners into two columns when both have a card. Everything else stacks, in this order. */}
           <TodayCardColumns
+            showLeft={columnsShown.left}
+            showRight={columnsShown.right}
             left={
               <>
                 <TodayDailyThemeCard />

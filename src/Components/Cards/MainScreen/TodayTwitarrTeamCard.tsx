@@ -3,12 +3,9 @@ import React from 'react';
 import {Text} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
-import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
-import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useTodayCard} from '#src/Hooks/Account/useTodayCard';
+import {useTodayTwitarrTeamCardShown} from '#src/Hooks/Account/useTodayCardShown';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import type {UserNotificationData} from '#src/Structs/ControllerStructs';
 
 interface TodayTwitarrTeamCardInnerProps {
@@ -57,14 +54,16 @@ const TodayTwitarrTeamCardInner = ({moderatorData, onDismiss}: TodayTwitarrTeamC
  * notification data the screen already loads, so it adds no queries.
  */
 export const TodayTwitarrTeamCard = () => {
-  const {hasTwitarrTeam} = usePrivilege();
-  const {preRegistrationMode} = usePreRegistration();
-  const {visible, canDismiss, dismiss} = useTodayCard('twitarrTeam');
-  const {data} = useUserNotificationDataQuery();
+  const shown = useTodayTwitarrTeamCardShown();
 
-  if (preRegistrationMode || !hasTwitarrTeam || !visible || !data?.moderatorData) {
+  if (!shown) {
     return null;
   }
 
-  return <TodayTwitarrTeamCardInner moderatorData={data.moderatorData} onDismiss={canDismiss ? dismiss : undefined} />;
+  return (
+    <TodayTwitarrTeamCardInner
+      moderatorData={shown.moderatorData}
+      onDismiss={shown.canDismiss ? shown.dismiss : undefined}
+    />
+  );
 };

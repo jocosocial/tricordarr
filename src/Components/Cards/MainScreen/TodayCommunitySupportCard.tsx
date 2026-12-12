@@ -3,11 +3,9 @@ import React from 'react';
 import {Text} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
-import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useTodayCard} from '#src/Hooks/Account/useTodayCard';
+import {useTodayCommunitySupportCardShown} from '#src/Hooks/Account/useTodayCardShown';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import type {UserNotificationData} from '#src/Structs/ControllerStructs';
 
 interface TodayCommunitySupportCardInnerProps {
@@ -61,14 +59,13 @@ const TodayCommunitySupportCardInner = ({summary, onDismiss}: TodayCommunitySupp
  * the notification data the screen already loads, so it adds no queries.
  */
 export const TodayCommunitySupportCard = () => {
-  const {preRegistrationMode} = usePreRegistration();
-  const {visible, canDismiss, dismiss} = useTodayCard('communitySupport');
-  const {data} = useUserNotificationDataQuery();
+  const shown = useTodayCommunitySupportCardShown();
 
-  const summary = data?.communitySupportData;
-  if (preRegistrationMode || !visible || !summary) {
+  if (!shown) {
     return null;
   }
 
-  return <TodayCommunitySupportCardInner summary={summary} onDismiss={canDismiss ? dismiss : undefined} />;
+  return (
+    <TodayCommunitySupportCardInner summary={shown.summary} onDismiss={shown.canDismiss ? shown.dismiss : undefined} />
+  );
 };

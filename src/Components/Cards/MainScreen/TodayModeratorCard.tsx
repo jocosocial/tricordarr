@@ -3,12 +3,9 @@ import React from 'react';
 import {Text} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
-import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
-import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useTodayCard} from '#src/Hooks/Account/useTodayCard';
+import {useTodayModeratorCardShown} from '#src/Hooks/Account/useTodayCardShown';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import type {UserNotificationData} from '#src/Structs/ControllerStructs';
 
 interface TodayModeratorCardInnerProps {
@@ -61,14 +58,16 @@ const TodayModeratorCardInner = ({moderatorData, onDismiss}: TodayModeratorCardI
  * notification data the screen already loads, so it adds no queries.
  */
 export const TodayModeratorCard = () => {
-  const {hasModerator} = usePrivilege();
-  const {preRegistrationMode} = usePreRegistration();
-  const {visible, canDismiss, dismiss} = useTodayCard('moderator');
-  const {data} = useUserNotificationDataQuery();
+  const shown = useTodayModeratorCardShown();
 
-  if (preRegistrationMode || !hasModerator || !visible || !data?.moderatorData) {
+  if (!shown) {
     return null;
   }
 
-  return <TodayModeratorCardInner moderatorData={data.moderatorData} onDismiss={canDismiss ? dismiss : undefined} />;
+  return (
+    <TodayModeratorCardInner
+      moderatorData={shown.moderatorData}
+      onDismiss={shown.canDismiss ? shown.dismiss : undefined}
+    />
+  );
 };
