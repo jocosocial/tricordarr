@@ -24,7 +24,7 @@ import {useStackHeaderHeight} from '#src/Hooks/Layout/useStackHeaderHeight';
 import {useDrawerItemPress} from '#src/Hooks/UI/useDrawerItemPress';
 import {useDrawerSections} from '#src/Hooks/UI/useDrawerSections';
 import type {DrawerItem} from '#src/Libraries/Drawer/DrawerSections';
-import {buildRailEntries, findRailSettingsItem, type RailEntry} from '#src/Libraries/Drawer/RailEntries';
+import {buildRailEntries, findRailPinnedItems, type RailEntry} from '#src/Libraries/Drawer/RailEntries';
 import {
   clampRailDragWidth,
   getRailSnapExpanded,
@@ -63,7 +63,7 @@ export const AppNavigationRail = () => {
   const {railExpanded, toggleRailExpanded, setRailExpanded} = useDrawer();
   const sections = useDrawerSections();
   const onItemPress = useDrawerItemPress();
-  const settingsItem = useMemo(() => findRailSettingsItem(sections), [sections]);
+  const pinnedItems = useMemo(() => findRailPinnedItems(sections), [sections]);
   const entries = useMemo(() => buildRailEntries(sections, railExpanded), [sections, railExpanded]);
 
   const targetWidth = useRailWidth();
@@ -240,7 +240,7 @@ export const AppNavigationRail = () => {
               {entries.map(renderEntry)}
             </ScrollView>
             <View style={styles.footer}>
-              <NavigationRailFooter expanded={railExpanded} settings={settingsItem} onSettingsPress={onItemPress} />
+              <NavigationRailFooter expanded={railExpanded} pinned={pinnedItems} onPinnedPress={onItemPress} />
             </View>
           </View>
         </View>

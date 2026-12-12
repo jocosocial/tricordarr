@@ -7,23 +7,24 @@ import {NavigationRailRow} from '#src/Components/Navigation/NavigationRailRow';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import type {DrawerItem} from '#src/Libraries/Drawer/DrawerSections';
+import type {RailPinnedItem} from '#src/Libraries/Drawer/RailEntries';
 import {RAIL_ICON_SIZE} from '#src/Libraries/Layout/NavRail';
 
 interface NavigationRailFooterProps {
   /** Whether the rail is docked open, which shows the labels. */
   expanded: boolean;
-  /** The Settings drawer item, pinned above Notifications. Omitted draws no Settings row. */
-  settings?: DrawerItem;
-  /** Press handler for the Settings item (the drawer's). */
-  onSettingsPress: (item: DrawerItem) => void;
+  /** The drawer items pinned above Notifications (Help Manual, Settings), top to bottom. */
+  pinned: RailPinnedItem[];
+  /** Press handler for a pinned item (the drawer's). */
+  onPinnedPress: (item: DrawerItem) => void;
 }
 
 /**
- * The rail's fixed footer: Settings (a drawer destination, pinned here), Notifications (the bell, with a dot while anything is new) then the Account avatar. They open
+ * The rail's fixed footer: the pinned drawer destinations (Help Manual, Settings), Notifications (the bell, with a dot while anything is new) then the Account avatar. They open
  * the same menus as the Today header does on the other chromes, anchored to a rail row. The bell is for a signed-in
  * user only, as in the header; long-pressing the account row opens the account switcher.
  */
-export const NavigationRailFooter = ({expanded, settings, onSettingsPress}: NavigationRailFooterProps) => {
+export const NavigationRailFooter = ({expanded, pinned, onPinnedPress}: NavigationRailFooterProps) => {
   const {isLoggedIn} = useSession();
 
   const renderNotificationsAnchor = useCallback(
@@ -72,16 +73,17 @@ export const NavigationRailFooter = ({expanded, settings, onSettingsPress}: Navi
 
   return (
     <>
-      {settings && (
+      {pinned.map(({item, testID}) => (
         <NavigationRailRow
-          label={settings.label}
-          active={settings.active}
+          key={item.key}
+          label={item.label}
+          active={item.active}
           expanded={expanded}
-          renderIcon={color => <AppIcon icon={settings.icon} color={color} size={RAIL_ICON_SIZE} />}
-          onPress={() => onSettingsPress(settings)}
-          testID={'navigationRailSettings-button'}
+          renderIcon={color => <AppIcon icon={item.icon} color={color} size={RAIL_ICON_SIZE} />}
+          onPress={() => onPinnedPress(item)}
+          testID={testID}
         />
-      )}
+      ))}
       {isLoggedIn && <NotificationsMenu renderAnchor={renderNotificationsAnchor} />}
       <MainAccountMenu renderAnchor={renderAccountAnchor} />
     </>
