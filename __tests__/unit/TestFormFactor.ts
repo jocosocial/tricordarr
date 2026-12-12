@@ -73,6 +73,19 @@ describe('createFormFactor', () => {
   });
 });
 
+describe('createFormFactor on a non-tablet', () => {
+  it('is compact at any width and orientation: a phone at 932 wide', () => {
+    const phone = createFormFactor({widthClass: getWidthClass(932), isLandscape: true, isTabletDevice: false});
+    expect(phone).toMatchObject({widthClass: 'compact', isCompact: true, isExpanded: false, isTabletLayout: false});
+    expect(phone.select({compact: 'phone', expanded: 'tablet'})).toBe('phone');
+  });
+
+  it('is expanded for an iPad at 932 wide', () => {
+    const ipad = createFormFactor({widthClass: getWidthClass(932), isLandscape: true, isTabletDevice: true});
+    expect(ipad).toMatchObject({widthClass: 'expanded', isExpanded: true, isTabletLayout: true});
+  });
+});
+
 describe('withContainerWidth', () => {
   const window = createFormFactor({widthClass: 'expanded', isLandscape: true, isTabletDevice: true});
 
@@ -88,27 +101,53 @@ describe('withContainerWidth', () => {
     expect(sheet.isTabletDevice).toBe(true);
   });
 
-  it('can be wider than a phone', () => {
+  it('can be wider than a phone on a tablet', () => {
     expect(withContainerWidth(window, 700).widthClass).toBe('medium');
+  });
+
+  it('never classifies above compact on a non-tablet', () => {
+    const phone = createFormFactor({widthClass: 'expanded', isLandscape: true, isTabletDevice: false});
+    expect(withContainerWidth(phone, 900).widthClass).toBe('compact');
+    expect(withContainerWidth(phone, 700).isTabletLayout).toBe(false);
   });
 });
 
 describe('form factor key', () => {
-  it.each(['compact', 'medium', 'expanded'] as const)('round-trips %s in both orientations', widthClass => {
+  it.each(['compact', 'medium', 'expanded'] as const)('round-trips %s on a tablet in both orientations', widthClass => {
     for (const isLandscape of [false, true]) {
-      expect(decodeFormFactorKey(encodeFormFactorKey(widthClass, isLandscape))).toEqual({widthClass, isLandscape});
+      expect(decodeFormFactorKey(encodeFormFactorKey(widthClass, isLandscape, true))).toEqual({
+        widthClass,
+        isLandscape,
+        isTabletDevice: true,
+      });
     }
   });
 
-  it('is distinct for every class and orientation, and does not depend on pixel sizes', () => {
+  it('is distinct for every tablet class and orientation, and does not depend on pixel sizes', () => {
     const keys = new Set(
       (['compact', 'medium', 'expanded'] as const).flatMap(widthClass => [
-        encodeFormFactorKey(widthClass, false),
-        encodeFormFactorKey(widthClass, true),
+        encodeFormFactorKey(widthClass, false, true),
+        encodeFormFactorKey(widthClass, true, true),
       ]),
     );
     expect(keys.size).toBe(6);
     // Two widths in the same class are the same key, so a resize within a class is not a change.
-    expect(encodeFormFactorKey(getWidthClass(700), false)).toBe(encodeFormFactorKey(getWidthClass(800), false));
+    expect(encodeFormFactorKey(getWidthClass(700), false, true)).toBe(
+      encodeFormFactorKey(getWidthClass(800), false, true),
+    );
+  });
+
+  it('includes the tablet flag, so a foldable unfolding changes the key', () => {
+    expect(encodeFormFactorKey('expanded', true, false)).not.toBe(encodeFormFactorKey('expanded', true, true));
+    expect(encodeFormFactorKey('compact', false, false)).not.toBe(encodeFormFactorKey('compact', false, true));
+  });
+
+  it('clamps a non-tablet to compact, so a phone resizing across 600dp is not a change', () => {
+    expect(encodeFormFactorKey('expanded', true, false)).toBe(encodeFormFactorKey('compact', true, false));
+    expect(decodeFormFactorKey(encodeFormFactorKey('medium', false, false))).toEqual({
+      widthClass: 'compact',
+      isLandscape: false,
+      isTabletDevice: false,
+    });
   });
 });

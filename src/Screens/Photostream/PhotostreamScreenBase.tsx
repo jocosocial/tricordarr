@@ -12,6 +12,7 @@ import {PhotostreamListItem} from '#src/Components/Lists/Items/Photostream/Photo
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
 import {usePagination} from '#src/Hooks/List/usePagination';
@@ -50,7 +51,8 @@ export const PhotostreamScreenBase = ({
   const {layout} = useStyles();
   // Photostream cells carry a header and body, so they want more room than the generic grid minimum.
   // Compact stays a single column. A numColumns change remounts the list (see key below).
-  const numColumns = Math.max(1, Math.floor(width / (layout.gridMinItemWidth * 2)));
+  const {isCompact} = useFormFactor();
+  const numColumns = isCompact ? 1 : Math.max(1, Math.floor(width / (layout.gridMinItemWidth * 2)));
   const internalFlashListRef = useRef<FlashListRef<PhotostreamImageData>>(null);
   const flashListRef = externalFlashListRef || internalFlashListRef;
 

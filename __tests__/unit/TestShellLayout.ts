@@ -1,4 +1,4 @@
-import type {WidthClass} from '#src/Libraries/Layout/FormFactor';
+import {createFormFactor, type WidthClass} from '#src/Libraries/Layout/FormFactor';
 import {
   getShellLayout,
   navChromeHasBottomBar,
@@ -9,6 +9,11 @@ import {
 } from '#src/Libraries/Layout/ShellLayout';
 
 const layout = (widthClass: WidthClass, isTabletDevice: boolean) => getShellLayout({widthClass, isTabletDevice});
+// What the form factor hands the shell: a non-tablet is always compact.
+const formFactorLayout = (widthClass: WidthClass, isTabletDevice: boolean) => {
+  const formFactor = createFormFactor({widthClass, isLandscape: true, isTabletDevice});
+  return getShellLayout({widthClass: formFactor.widthClass, isTabletDevice});
+};
 
 describe('getShellLayout navChrome', () => {
   const chrome = (widthClass: WidthClass, isTabletDevice: boolean) => layout(widthClass, isTabletDevice).navChrome;
@@ -71,5 +76,23 @@ describe('getShellLayout supportsSplitView', () => {
     expect(layout('expanded', true).supportsSplitView).toBe(true);
     expect(layout('expanded', false).supportsSplitView).toBe(false);
     expect(layout('medium', true).supportsSplitView).toBe(false);
+  });
+});
+
+describe('shell layout from the clamped form factor', () => {
+  it('keeps a phone on the bottom bar with no content column, even at expanded window width', () => {
+    expect(formFactorLayout('expanded', false)).toEqual({
+      navChrome: 'bottomBar',
+      contentColumn: 'none',
+      supportsSplitView: false,
+    });
+  });
+
+  it('gives a tablet at expanded width the rail, wide column and split view', () => {
+    expect(formFactorLayout('expanded', true)).toEqual({
+      navChrome: 'rail',
+      contentColumn: 'wide',
+      supportsSplitView: true,
+    });
   });
 });

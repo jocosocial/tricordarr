@@ -4,6 +4,7 @@ import {type RefreshControlProps, StyleSheet, View} from 'react-native';
 
 import {PerformerHeaderCard} from '#src/Components/Cards/Performer/PerformerHeaderCard';
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useColumnWidth} from '#src/Hooks/Layout/useColumnWidth';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
@@ -19,7 +20,7 @@ interface PerformerFlashListProps {
 
 /**
  * Grid of performer cards, shared by the performer list and search screens. Always at least two
- * columns; wider content columns fit more. A column count change remounts the list.
+ * columns; wider content columns on a tablet fit more, a phone always has two. A column count change remounts the list.
  */
 const PerformerFlashListInner = (
   {items, refreshControl, handleLoadNext, renderListHeader, onPress}: PerformerFlashListProps,
@@ -27,7 +28,9 @@ const PerformerFlashListInner = (
 ) => {
   const {commonStyles, layout} = useStyles();
   const columnWidth = useColumnWidth('reading');
-  const numColumns = Math.max(2, Math.floor(columnWidth / layout.gridMinItemWidth));
+  const {isCompact} = useFormFactor();
+  // Compact (every phone, at any width) keeps the two column phone grid; only wider classes fit more.
+  const numColumns = isCompact ? 2 : Math.max(2, Math.floor(columnWidth / layout.gridMinItemWidth));
 
   const styles = useMemo(
     () =>

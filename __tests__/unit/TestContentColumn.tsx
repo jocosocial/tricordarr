@@ -51,7 +51,7 @@ const styles = {
 const layout = {contentMaxWidth: 640, contentMaxWidthWide: 840};
 
 const renderWith = (widthClass: WidthClass, children: React.ReactElement): ReactTestRenderer => {
-  const formFactor = {widthClass} as FormFactorContextType;
+  const formFactor = {widthClass, isTabletDevice: true} as FormFactorContextType;
   let renderer!: ReactTestRenderer;
   act(() => {
     renderer = create(
@@ -219,6 +219,24 @@ describe('inside a contained surface', () => {
     expect(seen).toBe('compact');
     inSheet(<Probe />, 700);
     expect(seen).toBe('medium');
+  });
+
+  it('never classifies a sheet above compact on a phone', () => {
+    let seen: string | undefined;
+    const Probe = () => {
+      seen = useFormFactor().widthClass;
+      return null;
+    };
+    act(() => {
+      create(
+        <FormFactorContext.Provider value={{widthClass: 'compact', isTabletDevice: false} as FormFactorContextType}>
+          <FormFactorWidthContext.Provider value={900}>
+            <Probe />
+          </FormFactorWidthContext.Provider>
+        </FormFactorContext.Provider>,
+      );
+    });
+    expect(seen).toBe('compact');
   });
 
   it('does not cap an AppViewColumn in a sheet', () => {

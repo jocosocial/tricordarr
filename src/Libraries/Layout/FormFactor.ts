@@ -61,7 +61,10 @@ export interface FormFactor {
    * while the window is narrow and portrait-shaped. A quirk flag only: do not lay out with it.
    */
   isLandscape: boolean;
-  /** DeviceInfo.isTablet(). Device-level quirks only; layout decisions use widthClass. */
+  /**
+   * The device is a tablet right now (see TabletDevice.ts): an iPad, or an Android screen at least 600dp on its smallest
+   * side, which includes an unfolded foldable. Layout decisions use widthClass, which is always compact when this is false.
+   */
   isTabletDevice: boolean;
   select: <T>(options: WidthClassOptions<T>) => T | undefined;
 }
@@ -73,26 +76,40 @@ export interface FormFactorInputs {
 }
 
 /**
+ * The width class a device may use. A device that is not a tablet is always `compact`, at any window width and
+ * orientation, so a phone keeps the phone layout when rotated. This is the one place that rule is applied.
+ */
+export const clampWidthClass = (widthClass: WidthClass, isTabletDevice: boolean): WidthClass =>
+  isTabletDevice ? widthClass : 'compact';
+
+/**
  * Build the form factor. It holds only what flips: the width class, orientation and device. Pixel widths
  * change on every resize and are not part of it (see useAvailableWidth), so consumers of this do not
- * re-render as a window is dragged.
+ * re-render as a window is dragged. The width class is clamped to compact on a non-tablet.
  */
-export const createFormFactor = ({widthClass, isLandscape, isTabletDevice}: FormFactorInputs): FormFactor => ({
-  widthClass,
-  isCompact: widthClass === 'compact',
-  isMedium: widthClass === 'medium',
-  isExpanded: widthClass === 'expanded',
-  isPhoneLayout: widthClass === 'compact',
-  isTabletLayout: widthClass !== 'compact',
+export const createFormFactor = ({
+  widthClass: rawWidthClass,
   isLandscape,
   isTabletDevice,
-  select: options => selectByWidthClass(widthClass, options),
-});
+}: FormFactorInputs): FormFactor => {
+  const widthClass = clampWidthClass(rawWidthClass, isTabletDevice);
+  return {
+    widthClass,
+    isCompact: widthClass === 'compact',
+    isMedium: widthClass === 'medium',
+    isExpanded: widthClass === 'expanded',
+    isPhoneLayout: widthClass === 'compact',
+    isTabletLayout: widthClass !== 'compact',
+    isLandscape,
+    isTabletDevice,
+    select: options => selectByWidthClass(widthClass, options),
+  };
+};
 
 /**
  * The form factor of a contained surface (a bottom sheet, menu or dialog) of the given width inside a window.
  * The width class follows the surface, so content classifies against the sheet it is in rather than the window.
- * Orientation and the device stay the window's.
+ * Orientation and the device stay the window's, so a container on a non-tablet never classifies above compact.
  */
 export const withContainerWidth = (windowFormFactor: FormFactor, containerWidth: number): FormFactor =>
   createFormFactor({
@@ -104,13 +121,19 @@ export const withContainerWidth = (windowFormFactor: FormFactor, containerWidth:
 const WIDTH_CLASSES: readonly WidthClass[] = ['compact', 'medium', 'expanded'];
 
 /**
- * Pack the width class and orientation into one small integer. It is the snapshot of the form factor's external
- * store, so React re-renders only when the class or orientation changes, not on every width or height change.
+ * Pack the width class, orientation and tablet flag into one small integer. It is the snapshot of the form factor's
+ * external store, so React re-renders only when one of them changes, not on every width or height change. The tablet
+ * flag is in it so a foldable folding or unfolding re-renders. The width class is clamped to compact on a non-tablet,
+ * so a phone resizing across 600dp is not a change.
  */
-export const encodeFormFactorKey = (widthClass: WidthClass, isLandscape: boolean): number =>
-  WIDTH_CLASSES.indexOf(widthClass) * 2 + (isLandscape ? 1 : 0);
+export const encodeFormFactorKey = (widthClass: WidthClass, isLandscape: boolean, isTabletDevice: boolean): number =>
+  (isTabletDevice ? WIDTH_CLASSES.length * 2 : 0) +
+  WIDTH_CLASSES.indexOf(clampWidthClass(widthClass, isTabletDevice)) * 2 +
+  (isLandscape ? 1 : 0);
 
-export const decodeFormFactorKey = (key: number): {widthClass: WidthClass; isLandscape: boolean} => ({
-  widthClass: WIDTH_CLASSES[Math.floor(key / 2)],
-  isLandscape: key % 2 === 1,
-});
+export const decodeFormFactorKey = (key: number): FormFactorInputs => {
+  const tabletOffset = WIDTH_CLASSES.length * 2;
+  const isTabletDevice = key >= tabletOffset;
+  const rest = key % tabletOffset;
+  return {widthClass: WIDTH_CLASSES[Math.floor(rest / 2)], isLandscape: rest % 2 === 1, isTabletDevice};
+};

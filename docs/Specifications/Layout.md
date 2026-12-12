@@ -43,7 +43,7 @@ What Bluesky still does not do on native: a `medium`/`expanded` distinction (one
 
 | # | Decision | Choice |
 |---|---|---|
-| 1 | Primary signal | **Window width class** (Material size classes), measured at runtime. Device type (`DeviceInfo.isTablet()`, `Platform.isPad`) is secondary, for device-level quirks only. |
+| 1 | Primary signal | **Window width class** (Material size classes), measured at runtime, **on a tablet**. A device that is not a tablet is always `compact` (Decision 16). |
 | 2 | Column widths | `contentMaxWidth = 640` (reading), `contentMaxWidthWide = 840` (card lists). Starting constants; tune on device. |
 | 3 | Content column injection | **Default-on in `AppView`** with `contentWidth='full'` opt-out. Scroll containers that allow it cap via `contentContainerStyle`; a wrapping View is the fallback. Also provide a standalone `ContentColumnView` for use inside KAVs and list headers. |
 | 4 | Shell chrome | **The docked rail** (§7.1). On a tablet device at `medium`/`expanded` there is no bottom bar and no modal drawer. A rail sits beside the content: 56pt of icons collapsed, 256pt with labels expanded, the hamburger in its header toggling between them. Compact (and any phone) keeps the bottom bar and the existing modal drawer. `NavChrome` is `'bottomBar' \| 'rail'`, decided by `getShellLayout` in `src/Libraries/Layout/ShellLayout.ts`. The tablet drawer chrome and the original 80pt overlay rail were dropped on user decision (§7.5). |
@@ -58,12 +58,13 @@ What Bluesky still does not do on native: a `medium`/`expanded` distinction (one
 | 13 | Rail header, footer and chrome color | The rail's header block is exactly a stack header tall (hamburger; the app title when expanded) and its hairline lines up with the one under every screen header. A fixed footer holds Notifications and Account, which open the same menus the Today header has on phones (so the Today header drops them on the rail chrome). On the rail chrome the rail **and** the stack headers use `elevation.level2`, with no header shadow, one hairline under the header and one on the rail's right edge. Phones keep their headers. §7.1. |
 | 14 | Tablet push animation | On the `rail` chrome a pushed screen slides in a short way (60 to 80pt) while it fades in, instead of the full-width slide; back reverses it and the iOS back swipe still works. Switch: `TABLET_PUSH_ANIMATION` (`'slideFade' \| 'none'`) in `src/Libraries/Layout/Transitions.ts`. Phones are unchanged. §7.4. |
 | 15 | Rail swipe | **On the rail chrome the rail itself is swipeable** (§7.1): dragging it right expands, left collapses, the width following the finger, snapping on release by position or fling and persisting like the hamburger. The content's left edge is deliberately not used, because the iOS stack back swipe owns it. |
+| 16 | Phones are always compact | **A non-tablet uses the phone layout at any window width and orientation.** Explicit user decision: a rotated phone (a Pro Max at 932) gets no content column, no card cover change, no extra grid columns, no Today two-column and none of the tablet variants of ScheduleHeader, MapScreen, UserProfileView or ShellSwitch; bottom sheets and menus cannot classify above `compact` on a phone either. Landscape on phones is unsupported (the phone layout is just stretched); there is no orientation lock yet (not decided). A **foldable unfolded to tablet size counts as a tablet**. "Tablet" is one rule (`isTabletDevice`, `src/Libraries/Layout/TabletDevice.ts`): iOS is the iPad idiom (`DeviceInfo.isTablet()`, fixed); Android is the smallest side of `Dimensions.get('screen')` being at least 600dp, re-evaluated on every Dimensions change so a foldable flips when it unfolds or folds. The clamp is applied once, in `createFormFactor` (`clampWidthClass`), which `withContainerWidth` also goes through. |
 
 ---
 
 ## 3. Form factor model
 
-Form factor is **platform × window width class**. Width is measured and reactive; platform is static.
+Form factor is **tablet or not × window width class**. Width is measured and reactive. A non-tablet is always `compact` (Decision 16); the tablet flag is reactive on Android, where a foldable can become one.
 
 ```ts
 type WidthClass = 'compact' | 'medium' | 'expanded';
@@ -74,20 +75,22 @@ type WidthClass = 'compact' | 'medium' | 'expanded';
 
 | Device / state | Width class |
 |---|---|
-| Every iPhone, portrait or landscape | compact (landscape Pro Max is 932 — see note) |
+| Every iPhone, portrait or landscape | compact, always (Decision 16) |
+| Android phone, portrait or landscape (smallest side under 600dp) | compact, always |
+| Foldable folded / unfolded to 600dp or more | compact / medium or expanded by window width |
 | iPad 1/3 Split View, Slide Over | compact |
 | iPad 1/2 Split View | compact or medium |
 | iPad mini / Air / 11" portrait (744–834) | medium |
 | iPad 13" portrait (1024), any iPad landscape | expanded |
 | Pixel Tablet, Galaxy Tab portrait | medium / expanded |
 
-Note on phone landscape: an iPhone Pro Max in landscape is 932pt wide and would classify as `expanded`. That is acceptable (a centered column in phone landscape is an improvement), but the shell chrome decision in §7 should additionally require `isTabletDevice` so a rotated phone never gets a navigation rail.
+Note on phone landscape: an iPhone Pro Max in landscape is 932pt wide, which `getWidthClass` alone would call `expanded`. It is not: `createFormFactor` clamps the class to `compact` whenever `isTabletDevice` is false, so a rotated phone shows the portrait phone layout stretched across the width (no centered column, no rail, no extra columns). Landscape on phones is unsupported by design; an orientation lock was not decided.
 
 Note on the `medium` lower bound (Decision 6): Material puts it at 600 and that is the choice. Bluesky's practical tablet cutoff is 800, which would make an iPad mini in portrait (744) a phone layout; here the mini gets the content column and the 80pt rail. The mini is still the device to check.
 
 Mapping to the names in the issue: `phone` ≡ `compact`; `tablet` ≡ `medium | expanded`; `web` is the platform axis (`isWeb` from `Detection.ts`), which later combines with `expanded` to produce desktop chrome.
 
-Width classes rather than `isTablet()` is what makes Split View and rotation correct for free.
+Width classes on top of the tablet flag, rather than `isTablet()` alone, is what makes Split View and rotation correct for free on a tablet.
 
 ---
 
@@ -97,9 +100,10 @@ Width classes rather than `isTablet()` is what makes Split View and rotation cor
 
 - `src/Context/Providers/FormFactorProvider.tsx`, `src/Context/Contexts/FormFactorContext.ts`.
 - Backed by a width-only subscription to `Dimensions` (`useSyncExternalStore`, as in Bluesky's `breakpoints.native.ts`), not `useWindowDimensions()`, so a height-only change such as the keyboard never re-evaluates the class. Orientation comes from the same store. The context value changes only when the class or orientation flips, not every pixel.
-- Classification is a pure function `getWidthClass(width)` in `src/Libraries/Layout/FormFactor.ts` so it can be unit-tested without React.
+- Classification is a pure function `getWidthClass(width)` in `src/Libraries/Layout/FormFactor.ts` so it can be unit-tested without React. `createFormFactor` then clamps the class to `compact` when the device is not a tablet (`clampWidthClass`), and `withContainerWidth` goes through it, so nothing downstream (`useShellLayout`, `createLayout` in `StyleProvider`, `select`, `ContentColumn`) can see a wider class on a phone.
+- "Is a tablet" is the pure `isTabletDevice` rule in `src/Libraries/Layout/TabletDevice.ts` (iPad idiom on iOS; smallest `screen` side >= 600dp on Android), read through `getIsTabletDevice()` in `WindowSize.ts`. `getCurrentNavChrome` (used outside React by the linking config) uses the same function and clamp.
 - **`FormFactorWidthContext`** (`number | undefined`): contained surfaces provide their measured width (`MeasuredBottomSheetView` inside each sheet, and `AppMenu`; `BottomSheetProvider` cannot, because it sits above every sheet and the width is only known once the sheet measures; there is no Paper Dialog or RN Modal in `src`, so no dialog or modal content needs it); `useFormFactor()` classifies against `containerWidth ?? windowWidth`. Without this a 640 column would center itself inside an 800-wide sheet. Bluesky: `BreakpointWidthContext`.
-- The context is flip-only: it carries no `width` or `height`, so a resize inside a class, or a height-only change like the keyboard, re-renders nothing. The store snapshot is a small int (class × orientation). All `Dimensions` access lives in `src/Libraries/Layout/WindowSize.ts`, used only by `FormFactorProvider` and `useAvailableWidth()`.
+- The context is flip-only: it carries no `width` or `height`, so a resize inside a class, or a height-only change like the keyboard, re-renders nothing. The store snapshot is a small int (class × orientation × tablet flag, with the class already clamped), so a foldable unfolding re-renders and a phone resizing does not. All `Dimensions` access lives in `src/Libraries/Layout/WindowSize.ts`, used only by `FormFactorProvider` and `useAvailableWidth()`.
 - Pixel consumers (column width for grids, the map) use `useAvailableWidth()` (`src/Hooks/Layout/useAvailableWidth.ts`): the container width if a `FormFactorWidthContext` is provided, else the window width from a width-only store. It re-renders on every width change, never on height-only changes. `useColumnWidth` and `PhotostreamScreenBase` use it.
 - `isLandscape` comes from `Dimensions.get('screen')`, so it describes the device, not the window. In Split View it can be true while the window is portrait-narrow. Nothing consumes it for layout; anything that later needs window orientation must derive it from the window.
 - Exposes:
@@ -113,7 +117,7 @@ interface FormFactorContextType {
   isPhoneLayout: boolean;      // compact
   isTabletLayout: boolean;     // medium | expanded
   isLandscape: boolean;        // device orientation (from the screen, not the window): a quirk flag, not for layout
-  isTabletDevice: boolean;     // DeviceInfo.isTablet() — device-level quirks only
+  isTabletDevice: boolean;     // iPad, or Android screen >= 600dp smallest side (incl. unfolded foldable). widthClass is always compact when false
   select: <T>(options: {compact?: T; medium?: T; expanded?: T; default?: T}) => T | undefined;
 }
 ```
@@ -230,13 +234,13 @@ Trade-offs accepted:
 
 | Bullet | Fix | Where |
 |---|---|---|
-| Today too wide / header image / cards | `contentColumn`; `cardcover` mode gets `aspectRatio` via `commonStyles.cardCover`; two-column card grid on `expanded` (Phase 2) | `AppView`, `AppImage`, `APIImage`, `TodayScreen` |
+| Today too wide / header image / cards | `contentColumn`; `cardcover` mode gets `aspectRatio` via `commonStyles.cardCover`; two-column card grid on `expanded` only while both columns have a card showing, else one full width column (Phase 2, `shouldSplitTodayColumns`) | `AppView`, `AppImage`, `APIImage`, `TodayScreen` |
 | Bottom tab spacing | Clamp `safeAreaInsets.bottom` passed to `BottomNavigation.Bar` on tablet devices (`min(inset, 8)`); verify `useKeyboardVerticalOffset` and `footerHeight` consumers | `AppBottomTabBar.tsx` |
 | Photostream 1:1 too wide | `medium`/`expanded`: grid via `AppFlashList numColumns` from `gridMinItemWidth`; `compact`: unchanged. Add `maxWidth`/`maxHeight` to `AppScaledImage` | `PhotostreamScreenBase`, `PhotostreamListItem`, `AppScaledImage` |
 | Seamail / Forum too wide | `contentColumn` + `commonStyles.messageBubble` + `commonStyles.postImage` | `AppView`, `MessageView.tsx`, `ContentPostImages.tsx` |
 | LFG / Schedule list wide | `contentWidth='wide'`. Two-column (`numColumns={2}`) is deferred: FlashList drops separators with multi-column and `TimeDivider` needs rework (see Phase 2) | `LfgListScreen`, `ScheduleDayScreen`, `ScheduleFlatListBase` |
 | Schedule day buttons left-justified | Measure content vs container; centered `flexRow` when it fits, horizontal list otherwise; hide `ScrollShadowView`s when not scrollable | `ScheduleHeaderView.tsx` |
-| Performer cards | `numColumns = max(2, floor(columnWidth / gridMinItemWidth))`; `key` remount on change | `PerformerFlashList.tsx` |
+| Performer cards | `numColumns = max(2, floor(columnWidth / gridMinItemWidth))`, fixed at 2 on `compact`; `key` remount on change | `PerformerFlashList.tsx` |
 | Deck map | Constrain image width to `min(columnWidth, (availableHeight − chrome) × aspectRatio)`, centered. Overlay and scroll math already derive from `onLayout`. Pinch-zoom is a separate enhancement | `MapScreen.tsx` |
 | User profile | `ShellSwitch`: `compact` keeps the stack; `medium+` renders avatar/byline column (~300) beside cards column (flex, ≤ 640) | `UserProfileView.tsx` |
 
@@ -271,7 +275,7 @@ Everything in §5 except Today two-column and profile two-column, plus `showFab`
 
 ### Phase 2 — Structural layouts
 
-Profile two-column, Today two-column card grid, Schedule/LFG two-column lists with divider rework. Size: M.
+Profile two-column, Today two-column card grid (the left column holds the daily theme and planner, the right the moderator, Twitarr Team, Community Support and app update cards; the screen asks the same `useToday*CardShown` hooks the cards decide with, and splits only when both columns have a card, so a normal user gets one full width column), Schedule/LFG two-column lists with divider rework. Size: M.
 
 **Deferred (intentionally skipped as too complex for the gain):** multi-column FlashList for the Schedule and LFG lists, and the `TimeDivider` / separator rework it requires (FlashList drops separators when `numColumns > 1`). Those lists stay single-column inside the `wide` content column. Revisit only if the wide column proves too sparse on device.
 
@@ -401,7 +405,8 @@ How the tablet chrome got here, for context. None of the earlier designs is buil
 
 | Target | States |
 |---|---|
-| iPhone (small + Pro Max) | portrait, landscape — must be visually unchanged in portrait |
+| iPhone (small + Pro Max) | portrait, landscape — landscape is the portrait phone layout stretched (Decision 16), no centered column |
+| Android foldable | folded (phone), unfolded (tablet layout, rail) |
 | iPad mini | portrait (744 — decides Decision 6), landscape |
 | iPad 11" | portrait (medium), landscape (expanded), 1/3 and 1/2 Split View, Slide Over |
 | iPad 13" | portrait (expanded), landscape |

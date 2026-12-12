@@ -248,6 +248,7 @@ Use `createLogger` rather than `console.log`
 Design record: `docs/Specifications/Layout.md`.
 
 - Never call `useWindowDimensions` / `Dimensions.get` in screens or components. Use `useFormFactor()` or `useStyles().layout`. (Lightbox is the one existing exception.)
+- Non-tablets (phones) are always `compact` at any width or orientation; a foldable unfolded to tablet size is a tablet. Use `useFormFactor()`, never device checks (`DeviceInfo.isTablet`, `Platform.isPad`) in screens.
 - Never hardcode `maxWidth`. Use `commonStyles.contentColumn*` / `postImage` / `messageBubble`.
 - `AppView` wraps content in a centered column by default. Opt out with `contentWidth='full'`; use `contentWidth='wide'` for card lists.
 - Grids compute `numColumns` from `layout.gridMinItemWidth` and remount with a `key` when it changes.
