@@ -139,7 +139,7 @@ const ForumThreadCreateScreenInner = ({route, navigation}: Props) => {
         behavior={'padding'}
         keyboardVerticalOffset={keyboardVerticalOffset}>
         <View style={commonStyles.flex}>
-          <ScrollingContentView isStack={true}>
+          <ScrollingContentView isStack={true} clearBottomInset={false}>
             <ForumCreateForm onSubmit={onForumSubmit} formRef={forumFormRef} onValidationChange={setForumFormValid} />
           </ScrollingContentView>
           <AppSnackbar ignoreBottomInset={true} />

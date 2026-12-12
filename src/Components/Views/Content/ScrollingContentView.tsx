@@ -13,6 +13,7 @@ import {
 import {KeyboardAwareScrollView, type KeyboardAwareScrollViewRef} from 'react-native-keyboard-controller';
 
 import {ContentColumnContext, useContentColumn} from '#src/Context/Contexts/ContentColumnContext';
+import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {ScrollLockContext} from '#src/Context/Contexts/ScrollLockContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 
@@ -30,6 +31,11 @@ interface ScrollingContentViewProps {
   style?: StyleProp<ViewStyle>;
   /** Extra clearance between the focused input's caret and the keyboard. Defaults to styleDefaults.marginSize. */
   bottomOffset?: number;
+  /**
+   * Pad the content's end by the bottom safe-area inset on a tablet without a bottom bar, so it rests clear of the
+   * home indicator and scrolls under it. Pass false where a composer pinned below this view already clears the inset.
+   */
+  clearBottomInset?: boolean;
 }
 
 /**
@@ -51,16 +57,46 @@ interface ScrollingContentViewProps {
  * nested scroller does not carry over to this one when the nested one runs out of content.
  */
 export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChildren<ScrollingContentViewProps>>(
-  ({children, isStack = false, refreshControl, overScroll = false, onScroll, onLayout, style, bottomOffset}, ref) => {
+  (
+    {
+      children,
+      isStack = false,
+      refreshControl,
+      overScroll = false,
+      onScroll,
+      onLayout,
+      style,
+      bottomOffset,
+      clearBottomInset = true,
+    },
+    ref,
+  ) => {
     const {commonStyles, styleDefaults} = useStyles();
     const column = useContentColumn();
     const {claimColumn, contentWidth} = column;
+    const screenBottomInset = useScreenBottomInset();
+    const bottomInset = clearBottomInset ? screenBottomInset : 0;
     // Claimed in a layout effect so AppView lets its wrapper go full width before the first paint.
     useLayoutEffect(() => claimColumn?.(), [claimColumn]);
     const [scrollLocked, setScrollLocked] = useState(false);
     const lockScroll = useCallback(() => setScrollLocked(true), []);
     const unlockScroll = useCallback(() => setScrollLocked(false), []);
     const scrollLock = useMemo(() => ({lockScroll, unlockScroll, canLock: true}), [lockScroll, unlockScroll]);
+
+    const contentContainerStyle = useMemo(() => {
+      const columnStyle = claimColumn
+        ? contentWidth === 'wide'
+          ? commonStyles.scrollContentColumnWide
+          : commonStyles.scrollContentColumn
+        : undefined;
+      return bottomInset ? {...columnStyle, paddingBottom: bottomInset} : columnStyle;
+    }, [
+      bottomInset,
+      claimColumn,
+      commonStyles.scrollContentColumn,
+      commonStyles.scrollContentColumnWide,
+      contentWidth,
+    ]);
 
     const styles = StyleSheet.create({
       scrollView: {
@@ -82,13 +118,7 @@ export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChil
         // Forgot Password and other form screens in this view have the same miss.
         keyboardShouldPersistTaps={'handled'}
         bottomOffset={bottomOffset ?? styleDefaults.marginSize}
-        contentContainerStyle={
-          claimColumn
-            ? contentWidth === 'wide'
-              ? commonStyles.scrollContentColumnWide
-              : commonStyles.scrollContentColumn
-            : undefined
-        }
+        contentContainerStyle={contentContainerStyle}
         scrollEnabled={!scrollLocked}
         scrollsToTop={false}>
         <ContentColumnContext.Provider value={claimColumn ? withinColumn : column}>

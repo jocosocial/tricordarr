@@ -14,8 +14,11 @@ import {UnsavedChangesWarningView} from '#src/Components/Views/Warnings/UnsavedC
 import {useErrorHandler} from '#src/Context/Contexts/ErrorHandlerContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
+import {ScreenBottomInsetContext} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
+import {getScreenBottomInset} from '#src/Libraries/Layout/BottomInset';
 import {createLogger} from '#src/Libraries/Logger';
 
 const logger = createLogger('AppView.tsx');
@@ -56,6 +59,10 @@ interface AppViewProps extends PropsWithChildren {
  *
  * Banners and warnings stay full-bleed; children are wrapped in a centered, width-capped
  * content column (see docs/Specifications/Layout.md).
+ *
+ * The bottom safe-area inset: under a tab bar nothing is needed, and a phone outside the tabs gets padding painted in
+ * the background. A tablet without a bottom bar has neither, so content flows under the home indicator and
+ * provides the inset through ScreenBottomInsetContext for scroll containers and bottom-pinned UI to clear.
  */
 export const AppView = ({
   children,
@@ -77,6 +84,8 @@ export const AppView = ({
   // screen; undefined tab bar height means we are not inside a tab navigator.
   const navHeaderHeight = React.useContext(HeaderHeightContext);
   const tabBarHeight = React.useContext(BottomTabBarHeightContext);
+  const navChrome = useNavChrome();
+  const bottomInset = getScreenBottomInset({navChrome, hasTabBar: !!tabBarHeight, safeAreaBottom: insets.bottom});
 
   const styles = StyleSheet.create({
     appView: {
@@ -85,7 +94,9 @@ export const AppView = ({
       // This does not use commonStyles.safePaddingTop/safePaddingBottom etc because
       // those insets changing trigger re-renders.
       ...(!navHeaderHeight ? {paddingTop: insets.top} : undefined),
-      ...(!tabBarHeight ? {paddingBottom: insets.bottom} : undefined),
+      // Only phones get the painted strip. A tablet without a bottom bar runs content to the window edge and the
+      // content clears the inset itself (ScreenBottomInsetContext).
+      ...(bottomInset.padding ? {paddingBottom: bottomInset.padding} : undefined),
     },
   });
 
@@ -113,7 +124,9 @@ export const AppView = ({
       {preRegistrationMode && !disablePreRegistrationWarning && <PreRegistrationWarningView />}
       {!disableMinAccessLevelWarning && <MinAccessLevelWarningView />}
       {disruptionDetected && <ConnectionDisruptedWarningView />}
-      <AppViewColumn contentWidth={contentWidth}>{children}</AppViewColumn>
+      <ScreenBottomInsetContext.Provider value={bottomInset.content}>
+        <AppViewColumn contentWidth={contentWidth}>{children}</AppViewColumn>
+      </ScreenBottomInsetContext.Provider>
       <UnsavedChangesWarningView isVisible={hasUnsavedWork} />
       {!disableSnackbar && (
         <AppSnackbar

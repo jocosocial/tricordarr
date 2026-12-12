@@ -1,10 +1,11 @@
 import React, {useEffect, useState} from 'react';
-import {ScrollView, View} from 'react-native';
+import {View} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
+import {AppScrollView} from '#src/Components/Views/Content/AppScrollView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {isAndroid} from '#src/Libraries/Platform/Detection';
 
@@ -40,7 +41,7 @@ export const AboutSettingsScreen = () => {
 
   return (
     <AppView>
-      <ScrollView>
+      <AppScrollView>
         <View>
           <ListSubheader>This App</ListSubheader>
           <DataFieldListItem title={'App Name'} description={DeviceInfo.getApplicationName()} />
@@ -53,7 +54,7 @@ export const AboutSettingsScreen = () => {
           <DataFieldListItem title={'Device ID'} description={DeviceInfo.getDeviceId()} />
           <DataFieldListItem title={'Manufacturer'} description={manufacturer} />
         </View>
-      </ScrollView>
+      </AppScrollView>
     </AppView>
   );
 };

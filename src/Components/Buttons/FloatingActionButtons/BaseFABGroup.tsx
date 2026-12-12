@@ -6,6 +6,7 @@ import {FAB} from 'react-native-paper';
 import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
+import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
@@ -36,6 +37,7 @@ export const BaseFABGroup = ({
   const {styleDefaults} = useStyles();
   const insets = useSafeAreaInsets();
   const {snackbarPayload} = useSnackbar();
+  const screenBottomInset = useScreenBottomInset();
 
   const onStateChange = ({open}: {open: boolean}) => setState({open});
 
@@ -61,8 +63,10 @@ export const BaseFABGroup = ({
       // This is all fucking stupid.
       // Paper's FAB.Group adds the bottom safe-area inset internally. When a tab
       // bar already consumed that inset, this negative margin cancels Paper's
-      // extra offset so the FAB sits above the tab bar.
-      marginBottom: -1 * insets.bottom,
+      // extra offset so the FAB sits above the tab bar. On a tablet without a bottom
+      // bar the screen runs under the inset (ScreenBottomInsetContext), so Paper's
+      // padding is what clears it and nothing is cancelled.
+      marginBottom: screenBottomInset ? 0 : -1 * insets.bottom,
       bottom: snackbarPayload ? styleDefaults.overScrollHeight * 0.75 : 0,
     },
   });

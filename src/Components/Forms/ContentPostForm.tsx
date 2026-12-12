@@ -1,6 +1,7 @@
 import {Formik, type FormikHelpers, type FormikProps, useFormikContext} from 'formik';
 import React, {useEffect} from 'react';
 import {ScrollView, type StyleProp, StyleSheet, type TextInputInstance, View, type ViewStyle} from 'react-native';
+import {useKeyboardState} from 'react-native-keyboard-controller';
 import {IconButton} from 'react-native-paper';
 import * as Yup from 'yup';
 
@@ -18,6 +19,7 @@ import {ContentPostLengthView} from '#src/Components/Views/Content/ContentPostLe
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {useImage} from '#src/Context/Contexts/ImageContext';
+import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
@@ -166,9 +168,15 @@ export const ContentPostForm = ({
     text: '',
   };
 
+  const bottomInset = useScreenBottomInset();
+  const keyboardVisible = useKeyboardState(state => state.isVisible);
+
   const styles = StyleSheet.create({
     formOuterContainer: {
       maxHeight: 300, // this number seemed good so I went with it
+      // Clears the home indicator on a tablet without a bottom bar. The keyboard covers that inset, and the
+      // surrounding KeyboardAvoidingView already rests the composer on the keyboard, so none while it shows.
+      paddingBottom: keyboardVisible ? 0 : bottomInset,
     },
     formContainer: {
       ...commonStyles.flexColumn,

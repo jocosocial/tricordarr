@@ -91,7 +91,7 @@ const ForumPostEditScreenInner = ({route, navigation}: Props) => {
         behavior={'padding'}
         keyboardVerticalOffset={keyboardVerticalOffset}>
         <View style={commonStyles.flex}>
-          <ScrollingContentView isStack={false} />
+          <ScrollingContentView isStack={false} clearBottomInset={false} />
           <AppSnackbar ignoreBottomInset={true} />
         </View>
         <ContentPostForm
