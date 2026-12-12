@@ -2,7 +2,7 @@
 
 Design record for [#556 Tablet Support](https://github.com/jocosocial/tricordarr/issues/556). Covers form-factor detection, re-usable responsive styles, the content column, and the phased plan. Web layouts are not in scope yet, but the design leaves room for them.
 
-**Status:** Approved for Phase 0–2. Phase 3 (shell chrome) is implemented per §7, pending on-device verification. The tablet chrome is now the **docked navigation rail** (§7.8): a Home Assistant style rail, 56pt collapsed and 256pt expanded, holding every drawer destination, with a Notifications and Account footer, and the content reflowing beside it. The earlier 80pt overlay rail (§7.1 to §7.5) was superseded, and the drawer experiment (§7.6) is kept behind the one switch, `TABLET_NAV_CHROME`. Phase 4 and web are later.
+**Status:** Approved for Phase 0–2. Phase 3 (shell chrome) is implemented per §7, pending on-device verification. The tablet chrome is now the **docked navigation rail** (§7.8): a Home Assistant style rail, 56pt collapsed and 256pt expanded, holding every drawer destination (each opens as a top-level place in a hidden More tab, §7.4), with a pinned footer of Help Manual, Settings, Notifications and Account, labelled section bands that keep icons still between states, a swipe that follows the finger, and the content reflowing beside it. The earlier 80pt overlay rail (§7.1 to §7.5) was superseded, and the drawer experiment (§7.6) is kept behind the one switch, `TABLET_NAV_CHROME`. Phase 4 and web are later.
 
 ---
 
