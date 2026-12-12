@@ -1,38 +1,27 @@
 import {AppIcons} from '#src/Enums/Icons';
 import {appUrl} from '#src/Libraries/UrlParser';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
-import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 
 /**
  * The drawer's rows as data, so the modal drawer (compact) and the expanded rail (medium, expanded) render the same
- * sections with the same role gating. Layout.md section 7.4.
+ * sections with the same role gating. Every row opens through its URL. Layout.md section 7.4.
  */
 
-/** A route in the More tab's stack: the root screen a destination opens. */
-export interface DrawerRoute {
-  name: string;
-  params?: object;
-}
-
 export type DrawerItemKind =
-  /** A screen in the More tab's stack. On compact it opens through its URL like every other deep link. */
+  /** A screen reached through its deep link, which pushes onto Today's stack. */
   | 'destination'
-  /** A root-stack screen that covers the shell (Lighter's fullscreen video). Opens through its URL; no active state. */
+  /** A root-stack screen that covers the shell (Lighter's fullscreen video). Opens through its URL. */
   | 'link'
-  /** The Twitarr Web UI. Opens through a fresh timestamped site URL; no active state. */
+  /** The Twitarr Web UI. Opens through a fresh timestamped site URL; */
   | 'site';
 
 export interface DrawerItem {
-  /** Stable identity, also the rail's active-state key. */
+  /** Stable identity. */
   key: string;
   label: string;
   icon: string;
   kind: DrawerItemKind;
   /** The deep link that opens it on compact (and for `link`). Absent for `site`, whose URL is built at press time. */
   url?: string;
-  /** The root screen it opens in the More tab. Only `destination` rows have one. */
-  route?: DrawerRoute;
   /** Count shown on the row. Omitted or zero shows nothing. */
   badge?: number;
 }
@@ -63,16 +52,14 @@ const destination = (
   key: string,
   label: string,
   icon: string,
-  routeName: string,
   urlParts: string[],
-  extra?: Pick<DrawerItem, 'badge'> & {routeParams?: object},
+  extra?: Pick<DrawerItem, 'badge'>,
 ): DrawerItem => ({
   key,
   label,
   icon,
   kind: 'destination',
   url: appUrl(...urlParts),
-  route: {name: routeName, params: extra?.routeParams},
   badge: extra?.badge,
 });
 
@@ -100,61 +87,21 @@ export const buildDrawerSections = (inputs: DrawerSectionInputs): DrawerSection[
       items: [
         ...gated(
           hasVerified,
-          destination(
-            'profile',
-            `Your Profile (${inputs.username ?? ''})`,
-            AppIcons.profile,
-            CommonStackComponents.userSelfProfileScreen,
-            ['profile'],
-          ),
+          destination('profile', `Your Profile (${inputs.username ?? ''})`, AppIcons.profile, ['profile']),
         ),
-        ...gated(
-          hasVerified,
-          destination('directory', 'Directory', AppIcons.group, MainStackComponents.userDirectoryScreen, ['users']),
-        ),
-        ...gated(
-          hasVerified,
-          destination('favorites', 'Favorite Users', AppIcons.userFavorite, CommonStackComponents.usersList, [
-            'favorites',
-          ]),
-        ),
-        destination('performers', 'Performers', AppIcons.performer, MainStackComponents.performerListScreen, [
-          'performers',
-        ]),
-        destination(
-          'quartermaster',
-          'Quartermastarr',
-          AppIcons.quartermaster,
-          MainStackComponents.quartermasterListScreen,
-          ['quartermaster'],
-        ),
+        ...gated(hasVerified, destination('directory', 'Directory', AppIcons.group, ['users'])),
+        ...gated(hasVerified, destination('favorites', 'Favorite Users', AppIcons.userFavorite, ['favorites'])),
+        destination('performers', 'Performers', AppIcons.performer, ['performers']),
+        destination('quartermaster', 'Quartermastarr', AppIcons.quartermaster, ['quartermaster']),
       ],
     },
     {
       title: 'Entertainment',
       items: [
-        ...gated(
-          hasVerified,
-          destination('photostream', 'Photo Stream', AppIcons.photostream, MainStackComponents.photostreamScreen, [
-            'photostream',
-          ]),
-        ),
-        ...gated(
-          hasVerified,
-          destination(
-            'microkaraoke',
-            'Micro Karaoke',
-            AppIcons.microKaraoke,
-            MainStackComponents.microKaraokeListScreen,
-            ['microkaraoke'],
-          ),
-        ),
-        destination('boardgames', 'Board Games', AppIcons.games, MainStackComponents.boardgameListScreen, [
-          'boardgames',
-        ]),
-        destination('karaoke', 'Karaoke', AppIcons.karaoke, MainStackComponents.karaokePerformanceListScreen, [
-          'karaoke',
-        ]),
+        ...gated(hasVerified, destination('photostream', 'Photo Stream', AppIcons.photostream, ['photostream'])),
+        ...gated(hasVerified, destination('microkaraoke', 'Micro Karaoke', AppIcons.microKaraoke, ['microkaraoke'])),
+        destination('boardgames', 'Board Games', AppIcons.games, ['boardgames']),
+        destination('karaoke', 'Karaoke', AppIcons.karaoke, ['karaoke']),
         {
           key: 'lighter',
           label: 'Lighter',
@@ -162,96 +109,55 @@ export const buildDrawerSections = (inputs: DrawerSectionInputs): DrawerSection[
           kind: 'link',
           url: appUrl('lighter'),
         },
-        destination('dailyThemes', 'Daily Themes', AppIcons.dailyTheme, CommonStackComponents.dailyThemesScreen, [
-          'dailyThemes',
-        ]),
-        destination('hunts', 'Puzzle Hunts', AppIcons.hunts, MainStackComponents.huntListScreen, ['hunts']),
+        destination('dailyThemes', 'Daily Themes', AppIcons.dailyTheme, ['dailyThemes']),
+        destination('hunts', 'Puzzle Hunts', AppIcons.hunts, ['hunts']),
       ],
     },
     {
       title: 'Documentation',
       items: [
-        destination('map', 'Deck Map', AppIcons.map, CommonStackComponents.mapScreen, ['map']),
-        destination('time', 'Time Zones', AppIcons.time, CommonStackComponents.mainTimeZoneScreen, ['time']),
-        destination('faq', 'JoCo Cruise FAQ', AppIcons.faq, MainStackComponents.faqScreen, ['faq']),
-        destination('codeOfConduct', 'Code of Conduct', AppIcons.codeofconduct, MainStackComponents.conductScreen, [
-          'codeOfConduct',
-        ]),
-        destination('help', 'Help Manual', AppIcons.help, CommonStackComponents.helpIndexScreen, ['help']),
+        destination('map', 'Deck Map', AppIcons.map, ['map']),
+        destination('time', 'Time Zones', AppIcons.time, ['time']),
+        destination('faq', 'JoCo Cruise FAQ', AppIcons.faq, ['faq']),
+        destination('codeOfConduct', 'Code of Conduct', AppIcons.codeofconduct, ['codeOfConduct']),
+        destination('help', 'Help Manual', AppIcons.help, ['help']),
       ],
     },
     {
       title: 'Special Roles',
       items: [
-        destination(
-          'eventFeedback',
-          'Shadow Event Host Form',
-          AppIcons.feedback,
-          CommonStackComponents.eventFeedbackSelectScreen,
-          ['eventfeedback'],
-        ),
+        destination('eventFeedback', 'Shadow Event Host Form', AppIcons.feedback, ['eventfeedback']),
         ...gated(
           hasPerformerSelfEditor || hasTwitarrTeam,
-          destination(
-            'performerSelf',
-            'Performer Profile',
-            AppIcons.performer,
-            CommonStackComponents.performerSelfScreen,
-            ['performer', 'shadow', 'self'],
-          ),
+          destination('performerSelf', 'Performer Profile', AppIcons.performer, ['performer', 'shadow', 'self']),
         ),
         ...gated(
           hasShutternaut || hasShutternautManager || hasTwitarrTeam,
-          destination(
-            'shutternauts',
-            'Shutternauts',
-            AppIcons.shutternaut,
-            CommonStackComponents.shutternautHomeScreen,
-            ['shutternauts'],
-          ),
+          destination('shutternauts', 'Shutternauts', AppIcons.shutternaut, ['shutternauts']),
         ),
         ...gated(
           hasAccountManager || hasTwitarrTeam,
-          destination(
-            'regCodes',
-            'Registration Codes',
-            AppIcons.registrationCode,
-            CommonStackComponents.regCodeManageScreen,
-            ['admin', 'regcodes'],
-          ),
+          destination('regCodes', 'Registration Codes', AppIcons.registrationCode, ['admin', 'regcodes']),
         ),
         ...gated(
           hasHuntManager || hasTwitarrTeam,
-          destination('huntManage', 'Manage Puzzle Hunts', AppIcons.hunts, CommonStackComponents.huntManageScreen, [
-            'admin',
-            'hunts',
-          ]),
+          destination('huntManage', 'Manage Puzzle Hunts', AppIcons.hunts, ['admin', 'hunts']),
         ),
         ...gated(
           canAccessCommunitySupport,
-          destination(
-            'communitySupport',
-            'Community Support',
-            AppIcons.communitySupport,
-            CommonStackComponents.communitySupportHomeScreen,
-            ['communitysupport'],
-            {badge: inputs.communitySupportBadge},
-          ),
+          destination('communitySupport', 'Community Support', AppIcons.communitySupport, ['communitysupport'], {
+            badge: inputs.communitySupportBadge,
+          }),
         ),
         ...gated(
           hasModerator,
-          destination(
-            'moderator',
-            'Moderator Actions',
-            AppIcons.moderator,
-            CommonStackComponents.moderatorHomeScreen,
-            ['moderator'],
-            {badge: inputs.moderatorBadge},
-          ),
+          destination('moderator', 'Moderator Actions', AppIcons.moderator, ['moderator'], {
+            badge: inputs.moderatorBadge,
+          }),
         ),
         ...gated(
           hasTwitarrTeam,
-          destination('admin', 'Server Admin', AppIcons.admin, CommonStackComponents.adminScreen, ['admin'], {
+          destination('admin', 'Server Admin', AppIcons.admin, ['admin'], {
             badge: inputs.serverAdminBadge,
           }),
         ),
@@ -260,55 +166,9 @@ export const buildDrawerSections = (inputs: DrawerSectionInputs): DrawerSection[
     {
       title: 'Advanced',
       items: [
-        destination('settings', 'Settings', AppIcons.settings, MainStackComponents.mainSettingsScreen, ['settings'], {
-          routeParams: {screen: SettingsStackScreenComponents.settings},
-        }),
+        destination('settings', 'Settings', AppIcons.settings, ['settings']),
         {key: 'site', label: 'Twitarr Web UI', icon: AppIcons.webview, kind: 'site'},
       ],
     },
   ];
 };
-
-/**
- * The rows that open a screen in the More tab, from the drawer sections with every role granted. The route to item
- * map the rail's active state reads, so it must not depend on the current user's roles.
- */
-const allDestinations = (): DrawerItem[] =>
-  buildDrawerSections({
-    hasVerified: true,
-    hasTwitarrTeam: true,
-    hasModerator: true,
-    hasShutternaut: true,
-    hasShutternautManager: true,
-    hasAccountManager: true,
-    hasHuntManager: true,
-    hasPerformerSelfEditor: true,
-    canAccessCommunitySupport: true,
-    communitySupportBadge: 0,
-    moderatorBadge: 0,
-    serverAdminBadge: 0,
-  })
-    .flatMap(section => section.items)
-    .filter(item => item.kind === 'destination');
-
-let routeNameToKey: Map<string, string> | undefined;
-
-/**
- * The drawer row a route name belongs to: the rail highlights it when that route is the root of the More stack. Only
- * root screens of drawer destinations map; any other route name returns undefined.
- */
-export const getDrawerItemKeyForRoute = (routeName: string | undefined): string | undefined => {
-  if (!routeName) {
-    return undefined;
-  }
-  if (!routeNameToKey) {
-    routeNameToKey = new Map(
-      allDestinations().flatMap((item): [string, string][] => (item.route ? [[item.route.name, item.key]] : [])),
-    );
-  }
-  return routeNameToKey.get(routeName);
-};
-
-/** Whether a route name is the root screen of a drawer destination, so deep links to it belong in the More tab. */
-export const isDrawerDestinationRoute = (routeName: string | undefined): boolean =>
-  getDrawerItemKeyForRoute(routeName) !== undefined;

@@ -11,10 +11,7 @@ import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useRailTabPress} from '#src/Hooks/UI/useRailTabPress';
-import {getDrawerItemKeyForRoute} from '#src/Libraries/Drawer/DrawerSections';
 import {RAIL_WIDTH} from '#src/Libraries/Layout/NavRail';
-import {getMoreRootRouteName} from '#src/Libraries/MoreTab';
-import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 
 /**
  * The tablet navigation rail (Layout.md section 7): an 80pt column of the hamburger and the five tabs, each with its
@@ -32,12 +29,6 @@ export const AppNavigationRail = (props: BottomTabBarProps) => {
   const {railExpanded, setRailExpanded} = useDrawer();
   const items = useMemo(() => getTabBarItems(props), [props]);
   const onTabPress = useRailTabPress(props);
-
-  // The More tab, when focused, shows a drawer destination; the rail highlights that row's drawer item (in the overlay)
-  // and no tab. Tabs are highlighted by their own `focused`.
-  const moreRoute = props.state.routes.find(route => route.name === BottomTabComponents.moreTab);
-  const moreFocused = props.state.routes[props.state.index]?.key === moreRoute?.key;
-  const activeDrawerKey = moreFocused ? getDrawerItemKeyForRoute(getMoreRootRouteName(moreRoute)) : undefined;
 
   // No bottom bar means no footer: CallOverlay, the Lightbox snackbar and anything else reading footerHeight sit on the
   // window edge. RootStackNavigator restores a stale height only if it saved one, which it skips while the rail shows.
@@ -96,7 +87,7 @@ export const AppNavigationRail = (props: BottomTabBarProps) => {
           ))}
         </ScrollView>
       </View>
-      {railExpanded && <NavigationRailOverlay {...props} items={items} activeDrawerKey={activeDrawerKey} />}
+      {railExpanded && <NavigationRailOverlay {...props} items={items} />}
     </>
   );
 };

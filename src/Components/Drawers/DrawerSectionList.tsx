@@ -7,16 +7,11 @@ import {useDrawerItemPress} from '#src/Hooks/UI/useDrawerItemPress';
 import {useDrawerSections} from '#src/Hooks/UI/useDrawerSections';
 import type {DrawerItem} from '#src/Libraries/Drawer/DrawerSections';
 
-interface DrawerSectionListProps {
-  /** The `key` of the row to show as active. Only the expanded rail has one; the modal drawer passes none. */
-  activeKey?: string;
-}
-
 /**
  * The scrolling drawer contents: every section and row the user's roles allow, then the version footer. Rendered by
  * the modal drawer on compact and by the overlay rail below its pinned tabs, so both show the same rows.
  */
-export const DrawerSectionList = ({activeKey}: DrawerSectionListProps) => {
+export const DrawerSectionList = () => {
   const sections = useDrawerSections();
   const onItemPress = useDrawerItemPress();
 
@@ -34,7 +29,6 @@ export const DrawerSectionList = ({activeKey}: DrawerSectionListProps) => {
               key={item.key}
               label={item.label}
               icon={item.icon}
-              active={item.key === activeKey}
               onPress={() => onItemPress(item)}
               right={item.badge ? () => getBadge(item) : undefined}
             />

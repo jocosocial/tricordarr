@@ -122,14 +122,13 @@ describe('drawer privileged badges', () => {
 });
 
 describe('drawer row kinds', () => {
-  it('keeps Lighter and the Twitarr Web UI out of the More tab', () => {
+  it('marks Lighter as a link and the Twitarr Web UI as a site', () => {
     expect(find('Lighter')?.kind).toBe('link');
-    expect(find('Lighter')?.route).toBeUndefined();
     expect(find('Twitarr Web UI')?.kind).toBe('site');
-    expect(find('Twitarr Web UI')?.route).toBeUndefined();
+    expect(find('Twitarr Web UI')?.url).toBeUndefined();
   });
 
-  it('gives every other row a root route for the More tab and a URL for compact', () => {
+  it('gives every destination a URL to open', () => {
     const everyRole = {
       hasVerified: true,
       hasTwitarrTeam: true,
@@ -140,12 +139,7 @@ describe('drawer row kinds', () => {
     const destinations = items(everyRole).filter(item => item.kind === 'destination');
     expect(destinations.length).toBeGreaterThan(20);
     for (const item of destinations) {
-      expect(item.route?.name).toBeTruthy();
       expect(item.url).toBeTruthy();
     }
-  });
-
-  it('opens Settings through the nested settings stack', () => {
-    expect(find('Settings')?.route).toEqual({name: 'MainSettingsScreen', params: {screen: 'SettingsScreen'}});
   });
 });

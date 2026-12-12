@@ -14,7 +14,6 @@ import {ChatStackNavigator} from '#src/Navigation/Stacks/Chat/ChatStackNavigator
 import {ForumStackNavigator} from '#src/Navigation/Stacks/Forum/ForumStackNavigator';
 import {LfgStackNavigator} from '#src/Navigation/Stacks/Lfg/LfgStackNavigator';
 import {MainStackNavigator} from '#src/Navigation/Stacks/Main/MainStackNavigator';
-import {MoreStackNavigator} from '#src/Navigation/Stacks/More/MoreStackNavigator';
 import {ScheduleStackNavigator} from '#src/Navigation/Stacks/Schedule/ScheduleStackNavigator';
 import {BottomTabComponents, type BottomTabParamList} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
@@ -131,15 +130,6 @@ export const BottomTabNavigator = () => {
             options={{
               title: 'Schedule',
               tabBarIcon: ({focused}) => getIcon(focused ? AppIcons.eventsActive : AppIcons.events),
-            }}
-          />
-          <Tab.Screen
-            name={BottomTabComponents.moreTab}
-            component={MoreStackNavigator}
-            options={{
-              // Never drawn by either chrome (see isVisibleTab). Hosts the drawer destinations on the rail.
-              title: 'More',
-              tabBarIcon: () => getIcon(AppIcons.drawer),
             }}
           />
         </Tab.Navigator>

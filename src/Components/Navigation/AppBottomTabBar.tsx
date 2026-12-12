@@ -4,7 +4,7 @@ import {useMemo} from 'react';
 import {View} from 'react-native';
 import {BottomNavigation} from 'react-native-paper';
 
-import {getTabBarItems, isVisibleTab} from '#src/Components/Navigation/TabBarItems';
+import {getTabBarItems} from '#src/Components/Navigation/TabBarItems';
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {createLogger} from '#src/Libraries/Logger';
@@ -29,20 +29,6 @@ export const AppBottomTabBar = (props: BottomTabBarProps) => {
   const {footerHeight} = useLayout();
   const {isTabletDevice} = useFormFactor();
 
-  // The More tab hosts the drawer destinations for rail chrome and has no entry here. If it is still focused after
-  // the chrome swapped back to the bottom bar, the first entry stands in as highlighted until the next tab press.
-  const navigationState = useMemo(() => {
-    const routes = props.state.routes.filter(route => isVisibleTab(route.name));
-    const focusedKey = props.state.routes[props.state.index]?.key;
-    return {
-      ...props.state,
-      routes,
-      index: Math.max(
-        0,
-        routes.findIndex(route => route.key === focusedKey),
-      ),
-    };
-  }, [props.state]);
   const items = useMemo(() => getTabBarItems(props), [props]);
 
   // iPad's home indicator inset is small but Paper's bar pads it on top of its own bottom padding,
@@ -68,7 +54,7 @@ export const AppBottomTabBar = (props: BottomTabBarProps) => {
         footerHeight.set(height);
       }}>
       <BottomNavigation.Bar
-        navigationState={navigationState}
+        navigationState={props.state}
         safeAreaInsets={safeAreaInsets}
         keyboardHidesNavigationBar={false}
         onTabPress={({route, preventDefault}) => {

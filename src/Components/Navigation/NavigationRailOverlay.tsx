@@ -16,8 +16,6 @@ import {navigationRef} from '#src/Libraries/NavigationRef';
 
 interface NavigationRailOverlayProps extends BottomTabBarProps {
   items: TabBarItem[];
-  /** The drawer row for the destination the More tab is showing, if any. */
-  activeDrawerKey?: string;
 }
 
 /** The unread count on a pinned tab row. */
@@ -29,7 +27,7 @@ const renderBadge = (badge: number | string | undefined) => <Badge>{badge}</Badg
  * selecting an item (each press handler collapses it), on Android Back, and on any navigation state change (a
  * notification tap, say). Absolutely positioned inside the tab navigator's row, so it covers the 80pt rail.
  */
-export const NavigationRailOverlay = ({items, activeDrawerKey, navigation, state}: NavigationRailOverlayProps) => {
+export const NavigationRailOverlay = ({items, navigation, state}: NavigationRailOverlayProps) => {
   const {theme} = useAppTheme();
   const insets = useSafeAreaInsets();
   const {railExpanded, setRailExpanded} = useDrawer();
@@ -120,7 +118,7 @@ export const NavigationRailOverlay = ({items, activeDrawerKey, navigation, state
         </View>
         <Divider style={styles.divider} />
         <View style={styles.list}>
-          <DrawerSectionList activeKey={activeDrawerKey} />
+          <DrawerSectionList />
         </View>
       </View>
     </>
