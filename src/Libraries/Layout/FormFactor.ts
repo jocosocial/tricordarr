@@ -46,3 +46,71 @@ export const selectByWidthClass = <T>(widthClass: WidthClass, options: WidthClas
   const match = candidates.find(candidate => candidate !== undefined);
   return match !== undefined ? match : options.default;
 };
+
+export interface FormFactor {
+  widthClass: WidthClass;
+  isCompact: boolean;
+  isMedium: boolean;
+  isExpanded: boolean;
+  /** compact */
+  isPhoneLayout: boolean;
+  /** medium | expanded */
+  isTabletLayout: boolean;
+  /**
+   * The device is held in landscape. Derived from the screen, not the window, so in Split View it can be true
+   * while the window is narrow and portrait-shaped. A quirk flag only: do not lay out with it.
+   */
+  isLandscape: boolean;
+  /** DeviceInfo.isTablet(). Device-level quirks only; layout decisions use widthClass. */
+  isTabletDevice: boolean;
+  select: <T>(options: WidthClassOptions<T>) => T | undefined;
+}
+
+export interface FormFactorInputs {
+  widthClass: WidthClass;
+  isLandscape: boolean;
+  isTabletDevice: boolean;
+}
+
+/**
+ * Build the form factor. It holds only what flips: the width class, orientation and device. Pixel widths
+ * change on every resize and are not part of it (see useAvailableWidth), so consumers of this do not
+ * re-render as a window is dragged.
+ */
+export const createFormFactor = ({widthClass, isLandscape, isTabletDevice}: FormFactorInputs): FormFactor => ({
+  widthClass,
+  isCompact: widthClass === 'compact',
+  isMedium: widthClass === 'medium',
+  isExpanded: widthClass === 'expanded',
+  isPhoneLayout: widthClass === 'compact',
+  isTabletLayout: widthClass !== 'compact',
+  isLandscape,
+  isTabletDevice,
+  select: options => selectByWidthClass(widthClass, options),
+});
+
+/**
+ * The form factor of a contained surface (a bottom sheet, menu or dialog) of the given width inside a window.
+ * The width class follows the surface, so content classifies against the sheet it is in rather than the window.
+ * Orientation and the device stay the window's.
+ */
+export const withContainerWidth = (windowFormFactor: FormFactor, containerWidth: number): FormFactor =>
+  createFormFactor({
+    widthClass: getWidthClass(containerWidth),
+    isLandscape: windowFormFactor.isLandscape,
+    isTabletDevice: windowFormFactor.isTabletDevice,
+  });
+
+const WIDTH_CLASSES: readonly WidthClass[] = ['compact', 'medium', 'expanded'];
+
+/**
+ * Pack the width class and orientation into one small integer. It is the snapshot of the form factor's external
+ * store, so React re-renders only when the class or orientation changes, not on every width or height change.
+ */
+export const encodeFormFactorKey = (widthClass: WidthClass, isLandscape: boolean): number =>
+  WIDTH_CLASSES.indexOf(widthClass) * 2 + (isLandscape ? 1 : 0);
+
+export const decodeFormFactorKey = (key: number): {widthClass: WidthClass; isLandscape: boolean} => ({
+  widthClass: WIDTH_CLASSES[Math.floor(key / 2)],
+  isLandscape: key % 2 === 1,
+});

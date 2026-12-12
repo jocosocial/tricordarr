@@ -12,8 +12,8 @@ import {PhotostreamListItem} from '#src/Components/Lists/Items/Photostream/Photo
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import type {PaginationQueryParams} from '#src/Queries/Pagination';
@@ -46,7 +46,7 @@ export const PhotostreamScreenBase = ({
     hasNextPage,
     isFetchingNextPage,
   });
-  const {width} = useFormFactor();
+  const width = useAvailableWidth();
   const {layout} = useStyles();
   // Photostream cells carry a header and body, so they want more room than the generic grid minimum.
   // Compact stays a single column. A numColumns change remounts the list (see key below).

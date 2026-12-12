@@ -1,5 +1,5 @@
-import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
 
 export type ContentColumnWidth = 'reading' | 'wide' | 'full';
 
@@ -8,7 +8,7 @@ export type ContentColumnWidth = 'reading' | 'wide' | 'full';
  * For components that must compute (grid column counts, map sizing) rather than just style.
  */
 export const useColumnWidth = (column: ContentColumnWidth = 'reading'): number => {
-  const {width} = useFormFactor();
+  const width = useAvailableWidth();
   const {layout} = useStyles();
   const max =
     column === 'reading' ? layout.contentMaxWidth : column === 'wide' ? layout.contentMaxWidthWide : undefined;
