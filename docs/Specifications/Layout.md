@@ -51,12 +51,13 @@ What Bluesky still does not do on native: a `medium`/`expanded` distinction (one
 | 6 | `medium` lower bound | **600** (Material). An iPad mini in portrait (744) is `medium`. Bluesky's single 800 cutoff is not followed. Between 600 and 720 the rail shows but the 640 cap does nothing, which is harmless. Still confirm on an iPad mini simulator before Phase 0 lands. |
 | 7 | Rail expansion | Applies only when `TABLET_NAV_CHROME` is `'rail'`. The hamburger **docks** the rail open (56pt to 256pt, animated about 250ms, no animation under reduced motion) and the content reflows beside it: no overlay, no scrim. The state is a **persisted per-device preference** (`userPreferences.navRailExpanded` in the app config), collapsed by default. Navigating never collapses it. §7.8. |
 | 8 | FABs | Per-screen create FABs stay on tablet. `showFab` stays `true` and remains the single switch. |
-| 9 | Drawer destinations | **Behave as on compact.** Every drawer row, in the modal drawer and in the rail, opens through its deep link and pushes onto Today's stack. No hidden "More" tab, and the rail shows no active state for a destination (only the focused tab). See §7.4. |
+| 9 | Drawer destinations | **A hidden More tab on the tablet chromes (`rail` and `drawer`); compact unchanged.** Each in-app drawer row is a top-level place, like a Home Assistant panel: pressing it resets the hidden More tab's stack to exactly that screen (no Back button to Today at the root; deeper pushes work inside it) and the row highlights while it is the More stack's root, with no main tab highlighted. Pressing the current root acts like a tab re-press. Compact (bottom bar) keeps the deep-link push onto Today's stack. This **supersedes** the earlier decision to drop the More tab (§7.4). |
 | 10 | Column borders | **Removed.** The hairline lines at the column edge showed on every screen and ran over the warning banners. The column is otherwise unchanged. §4.4. |
 | 11 | Bottom safe-area inset | **Content runs under it** where there is no bottom bar (tablet drawer and rail chromes), instead of an opaque padded strip. Scroll containers pad their content, bottom-pinned UI sits above it. Compact is unchanged. §7.7. |
 | 12 | Rail contents | **Every drawer destination**, as icon rows: the Main tabs first, then each drawer section, a thin divider between sections (section headers only when expanded). One vertical-only scroll view. Rows are 40pt tall, 48pt wide collapsed and 248pt expanded, with a 4pt margin. §7.8. |
 | 13 | Rail header, footer and chrome color | The rail's header block is exactly a stack header tall (hamburger; the app title when expanded) and its hairline lines up with the one under every screen header. A fixed footer holds Notifications and Account, which open the same menus the Today header has on other chromes (so the Today header drops them on the rail chrome). On the rail chrome the rail **and** the stack headers use `elevation.level2`, with no header shadow, one hairline under the header and one on the rail's right edge. Phones and the drawer chrome keep their headers. §7.8. |
 | 14 | Tablet push animation | On `drawer` and `rail` a pushed screen slides in a short way (60 to 80pt) while it fades in, instead of the full-width slide; back reverses it and the iOS back swipe still works. Switch: `TABLET_PUSH_ANIMATION` (`'slideFade' \| 'none'`) in `src/Libraries/Layout/Transitions.ts`. Phones are unchanged. §7.9. |
+| 15 | Rail swipe | **On the rail chrome the rail itself is swipeable** (§7.8): dragging it right expands, left collapses, the width following the finger, snapping on release by position or fling and persisting like the hamburger. The content's left edge is deliberately not used, because the iOS stack back swipe owns it. |
 
 ---
 
@@ -290,7 +291,7 @@ Seamail list + chat, Forum category + thread, LFG list + detail on `expanded`. B
 
 ## 7. Shell chrome: rail / drawer hybrid (Phase 3)
 
-**Current state.** Tablets run the docked rail (§7.8, and the push animation in §7.9). Sections 7.1 to 7.5 are the **earlier** 80pt overlay rail, kept as a design record: where they conflict with §7.8 (the 80pt width, the overlay and scrim, the transient state, the labelled icons, the pinned tabs) §7.8 wins. Their placement, tab-press, drawer-destination and inset reasoning still holds. §7.6 is the drawer chrome, still switchable, and §7.7 is the bottom inset that both no-bottom-bar chromes share.
+**Current state.** Tablets run the docked rail (§7.8, and the push animation in §7.9). Sections 7.1 to 7.5 are the **earlier** 80pt overlay rail, kept as a design record: where they conflict with §7.8 (the 80pt width, the overlay and scrim, the transient state, the labelled icons, the pinned tabs) §7.8 wins. Their placement, tab-press and inset reasoning still holds; their drawer-destination reasoning (the "More tab dropped" of §7.4) is superseded by the reinstated More tab described there. §7.6 is the drawer chrome, still switchable, and §7.7 is the bottom inset that both no-bottom-bar chromes share.
 
 ### 7.1 Intent
 
@@ -312,7 +313,7 @@ Wireframes for every state, with sizes and the width ruler, are in [Tablet Shell
 
 1. **Expanded contents.** *Resolved:* five tabs pinned, drawer sections below a divider, scrolling, shown only after the hamburger is tapped. The modal drawer is used only on `compact`. Bluesky has no native precedent; the drawer's section list should be extracted so the modal drawer and the rail render the same data. The expanded state is transient (always collapsed on launch), so it lives in `ShellProvider` state rather than a stored preference.
 2. **Badges.** The bottom bar shows unread badges per tab; the drawer shows moderator/TT badges. The rail needs both. Bluesky's `NavItem` takes `count` and `hasNew`; the same two props cover ours.
-3. **Active state.** *Resolved:* the rail highlights the focused tab only. A drawer destination opens in Today's stack, so Today stays highlighted, as it does in the bottom bar on compact; a destination row in the overlay never shows as active. The hidden More tab that would have given destinations their own active state was considered and dropped (§7.4).
+3. **Active state.** *Resolved (revised):* on the tablet chromes a drawer destination opens in the hidden More tab and its row is the highlighted one while it is the More stack's root; no main tab is highlighted then. Compact (bottom bar) is unchanged: a destination pushes onto Today's stack and Today stays highlighted. See §7.4.
 4. **Hamburger placement.** *Resolved:* `compact` keeps it in the header (today) and opens the modal drawer. With the rail chrome it sits at the top of the rail and toggles the rail between 80pt and 260pt; with the drawer chrome (§7.6) it stays in the header on every screen and opens the 260pt modal drawer. `getLeftMainHeaderButtons` in `DrawerProvider` changes per `navChrome`.
 5. **Rotation.** *Resolved by Bluesky's approach:* the drawer is rendered with `open={drawerOpen && navChromeHasModalDrawer(navChrome)}` (every chrome but the rail), swipe enabled only on the drawer chrome, and an effect closes it when the class flips while open. Tab state lives in the navigator and survives the chrome swap.
 6. **FABs.** *Resolved:* per-screen create FABs stay. Tricordarr FABs are screen-specific (new LFG, new seamail, new forum post), unlike Bluesky's single compose; `useShellLayout().showFab` stays `true` and is the single switch if this changes.
@@ -332,24 +333,33 @@ Wireframes for every state, with sizes and the width ruler, are in [Tablet Shell
 - **Checks before building:** both done, see §7.5.
 - Rail taps use tab semantics: already focused and at root → scroll-to-top intent (`useScrollToTopIntent`); focused but deep → `popToTop` on that tab's stack; otherwise `navigate(tab)`. Bluesky: `onNavigateTab` with `getTabState()`.
 
-### 7.4 Drawer destinations: the More tab was considered and dropped
+### 7.4 Drawer destinations: the hidden More tab (reinstated)
 
-Bluesky gives rail items real active state and back-stack behavior with four hidden `Tab.Screen`s, each a `SecondaryTabNavigator` over the shared `commonScreens()` registry, with the drawer's `onPress` handlers and the deep-link `getStateFromPath` routing into them. For Tricordarr's ~24 drawer rows the plan was one hidden "More" tab hosting a stack of the destination screens, with the rail highlighting the row for the stack's root route. It was built (Phase 3) and then removed.
+Bluesky gives rail items real active state and back-stack behavior with four hidden `Tab.Screen`s, each a `SecondaryTabNavigator` over the shared `commonScreens()` registry. For Tricordarr's ~24 drawer rows we use one hidden "More" tab hosting a stack of the destination screens. It was built (Phase 3), removed for simplicity, and is now **adopted deliberately** on user decision: each drawer destination is a top-level place, like a Home Assistant panel, with its own highlight and no Back to Today.
 
-**Decided: drawer destinations behave exactly as they do on compact.**
+**Scope.** The tablet chromes only (`navChromeUsesMoreTab`: `rail` and `drawer`). Compact (`bottomBar`) is exactly as before: a drawer row opens its deep link and pushes onto Today's stack, which stays highlighted.
 
-- Every row, in the modal drawer and in the rail's overlay, runs `openUrl(appUrl(...))` and the normal `getStateFromPath` resolves it. A destination pushes onto Today's stack (`HomeTab` > Main stack), and Back returns to whatever was below it there.
-- The rail shows no active state for a destination. The focused tab, Today, stays highlighted, as in the bottom bar on compact. Drawer rows are never drawn active.
-- The overlay closes when a row is pressed (and on any navigation state change), then the link opens. "Twitarr Web UI" opens a fresh timestamped site URL and Lighter opens its root-stack screen over the shell, as on compact.
-- The version footer stays at the bottom of the overlay.
+**The tab.** `MoreTab` (`BottomTabComponents.moreTab`) is a `Tab.Screen` in `BottomTabNavigator` over `MoreStackNavigator`, which hosts `MainDestinationScreens` (the drawer destinations that live beside Today in the Main stack, shared with `MainStackNavigator`) and `CommonScreens`, with the shared `screenOptions` (so the tablet slide-fade push and the tinted header apply). It is never listed: `getTabBarItems` and `getVisibleTabState` (`TabBarItems.ts`) leave it out, so the rail's Main section, the drawer's, and the phone bottom bar never show it. `backBehavior` stays `'firstRoute'`: on Android, Back inside a destination pops its stack first, and at a More root goes to Today.
 
-Why:
+**Mapping.** Each in-app `DrawerItem` carries a typed `target` (`DrawerTarget`: More stack route name plus params), from the pure table `DRAWER_TARGETS` in `src/Libraries/Drawer/DrawerTargets.ts`, keyed by item key and checked against `MoreStackParamList`. A unit test asserts that every destination for a fully privileged user has one and that it names the same screen the row's deep link resolves to. Rows are told apart by route (Performers vs Performer Profile, Puzzle Hunts vs Manage Puzzle Hunts, Your Profile) or by the params that define them (Favorite Users is `UsersListScreen` with `mode: 'favorite'`); `drawerTargetMatchesRoot` compares the route name and the params the target defines. Lighter and the Twitarr Web UI have no target and open as before; Lighter covers the shell and the web UI opens externally.
 
-- **Simplicity.** One hidden tab meant a second stack navigator, a shared screen registry (`MainDestinationScreens`), a route-to-row map, a `getStateFromPath` rewrite that depended on `navChrome`, and fallbacks for the More tab still being focused after a width flip back to the bottom bar.
-- **One home per destination.** With the More tab, a destination had two possible homes depending on how it was entered: the More stack from a drawer row or deep link, Today's stack from code that navigates to `HomeTab` directly (`NotificationsMenu`, for one). Back, scroll position and the highlight differed between them. Without the tab there is one home, the same on both chromes.
-- **Deep-link stack growth.** Each deep link to a destination lands in Today's stack on compact, so the rail behaves the same. The More tab avoided that growth only for drawer taps (by resetting its stack), not for links, and it would have meant a different back stack on a tablet than on a phone for the same link.
+**Pressing a row** (`useDrawerItemPress`, then `useOpenMoreTarget`; pure rule `getMoreTapAction`):
 
-The cost is that nothing in the rail says which destination is open. Revisit if that proves confusing on a device.
+- A destination that is not the More root, or the More tab is not focused: `tabPress` is emitted for the More tab first (so `useBlockTabPress` guards apply), the More stack is reset to `[target]`, and the tab is focused. If the tab has not mounted yet (tabs are lazy) it opens with the destination as its only route.
+- The destination that is already the root while More is focused acts like a tab re-press (mirrors `getRailTapAction`): at the root it sets `scrollToTopIntent` on that screen (a screen that does not consume it ignores it), deeper it pops to top.
+- On the drawer chrome the modal drawer closes first, as before.
+
+**Highlighting.** The source is the tab navigator's own state, which `AppTabBar` publishes through `TabBarPropsContext`: `getMoreTabStatus` reads the first route of the More stack (or, before the stack mounts, the `screen`/`params` it is about to open). `useDrawerTabs` exposes it as `moreRoot` only while the More tab is focused, `buildDrawerSections` sets `active` on the destination whose target matches, and the rail and the modal drawer both draw `active`. No main tab is focused then, so none highlights. The rail footer's Settings is the same `settings` item, so it highlights when Settings is the More root.
+
+**Account menu.** Your Profile and Settings in `MainAccountMenu` correspond to drawer destinations, so on a tablet chrome they go through `useOpenMoreTarget` too (and highlight). Manage Account, Login, Register, Switch Account, Help and every Notifications item keep their behavior.
+
+**Chrome flips.** Split View or rotation can change a tablet to `bottomBar` while the More tab is focused, where the bar has no button for it. `useLeaveMoreTabOnBottomBar` (run by `AppTabBar`) then focuses Today and **pushes the More root destination onto Today's stack**, so the screen they were on is still in front, with a Back button and Today highlighted beneath. Anything deeper in the More stack is dropped. The user is never stranded on a hidden tab. While it happens, `getVisibleTabState` keeps the bar from indexing a route it does not draw. Flipping back to a tablet chrome leaves the More stack as it was, with Today focused.
+
+**What does not change.** Deep links, notification taps and in-app pushes (a tapped username) resolve exactly as before, into the tab they always did (a destination link lands in Today's stack, on tablets too). The cost is that a destination has two possible homes: the More stack from a drawer row or the account menu, Today's stack from a link or code that navigates to `HomeTab` directly. Back, scroll position and the highlight differ between them; a link on a tablet therefore leaves Today highlighted. Revisit if that proves confusing.
+
+On the drawer chrome a More root takes the header hamburger (`MoreStackNavigator`), and the edge swipe works at a More root like at any stack root. The rail chrome has neither.
+
+The earlier reasons for dropping it, kept for the record: a second stack navigator, a shared screen registry, a route-to-row map, a chrome-dependent link rewrite and a stranded-tab fallback after a flip (the link rewrite is the one part not brought back, see above); two homes per destination; and deep-link stack growth.
 
 ### 7.5 As built: checks and differences
 
@@ -360,7 +370,7 @@ The cost is that nothing in the rail says which destination is open. Revisit if 
 **Differences from the plan above.**
 
 - Placement is in-flow (`tabBarPosition: 'left'`), not absolutely positioned (see check 1).
-- Drawer destinations are not a hidden More tab; they open in Today's stack as on compact (§7.4). Lighter opens through its URL onto the root stack, so it covers the shell, like "Twitarr Web UI".
+- Drawer destinations open in the hidden More tab on the tablet chromes (§7.4, which reinstates and supersedes the "dropped" decision). Lighter opens through its URL onto the root stack, so it covers the shell, like "Twitarr Web UI".
 - The overlay opens and closes without an animation.
 - The `safeAreaInsets.bottom` clamp stays in `AppBottomTabBar`, which now renders only on bottom bar chrome; the rail pads its own top and bottom insets.
 - The rail body does not scroll, and its overlay lists the tabs as the Main section of the shared list rather than pinned (§7.6).
@@ -418,7 +428,7 @@ Modeled on Home Assistant's sidebar. Chosen with `TABLET_NAV_CHROME = 'rail'` (t
 
 **Geometry.** Collapsed 56pt wide, expanded 256pt, each plus the left safe-area inset (`getRailWidth` in `src/Libraries/Layout/NavRail.ts`). Rows are 40pt tall with a 4pt margin on each side and 4pt below: 48pt wide collapsed, 248pt expanded. Icons are 24pt, `onSurface` at 60% opacity. The active row is the primary color on a rounded rectangle of primary at 12% opacity; there is no pill under the icon and collapsed rows have no label. Badges sit on the icon's top-right corner collapsed and at the end of the row expanded, vertically centered on it (Paper's Badge is `alignSelf: 'flex-end'`, overridden). Every row has an `accessibilityLabel` equal to its label.
 
-**Contents.** `useDrawerSections` already builds the drawer's sections with role gating and, on a chrome with no bottom bar, the Main section of five tabs. `buildRailEntries` (`src/Libraries/Drawer/RailEntries.ts`) flattens them for the rail: Main first, a divider between sections, and section headers only when expanded. The list is a vertical `ScrollView` with no bounce. Row presses are `useDrawerItemPress`: tabs keep tab semantics (scroll to top, pop to top, navigate; `getRailTapAction`), every other row opens its deep link in Today's stack (§7.4). Pressing a row never collapses the rail.
+**Contents.** `useDrawerSections` already builds the drawer's sections with role gating and, on a chrome with no bottom bar, the Main section of five tabs. `buildRailEntries` (`src/Libraries/Drawer/RailEntries.ts`) flattens them for the rail: Main first, a divider between sections, and section headers only when expanded. The list is a vertical `ScrollView` with no bounce. Row presses are `useDrawerItemPress`: tabs keep tab semantics (scroll to top, pop to top, navigate; `getRailTapAction`), a destination opens in the hidden More tab and highlights its row (§7.4), Lighter and the Twitarr Web UI open as before. Pressing a row never collapses the rail.
 
 **Header.** The top block is exactly a stack header tall: the status bar inset plus `getDefaultHeaderHeight` from `@react-navigation/elements`, called with the same inputs the stack header uses (`useStackHeaderHeight`). The hamburger is in its top-left; expanded, the title "Tricordarr" sits beside it. A hairline under the block lines up with the hairline under each screen header, so the top reads as one continuous line. The privileged alert dot (any Community Support, Moderator or Server Admin badge non-zero) shows on the collapsed hamburger.
 
@@ -430,7 +440,15 @@ Modeled on Home Assistant's sidebar. Chosen with `TABLET_NAV_CHROME = 'rail'` (t
 
 **Width accounting.** `useRailWidth` returns the settled width (target, not the animated value) and `BottomTabNavigator` publishes it through `RailInsetContext`, so `useAvailableWidth` (grid columns, anything computing pixels) follows the toggle. The width **class** (`FormFactorProvider`) is still the window's: it chooses the chrome, so it cannot also depend on the chrome without a cycle. Content columns are flex layouts capped by `maxWidth`, so they narrow with the scene on their own. The consequence is that an expanded rail on a narrow `medium` window can leave a scene narrower than the class implies.
 
-**No edge swipe.** The rail chrome has no modal drawer, so nothing opens by dragging from the screen edge (`navChromeAllowsDrawerSwipe` is `drawer` only).
+**Swiping the rail.** The rail itself is the gesture surface: a `react-native-gesture-handler` Pan (`Gesture.Pan()`) on the whole rail, header, list and footer. Dragging right expands, left collapses.
+
+- **Config.** `activeOffsetX` of 10pt either way and `failOffsetY` of 10pt (`RAIL_SWIPE_ACTIVE_OFFSET_X`, `RAIL_SWIPE_FAIL_OFFSET_Y`). The drag only takes over after 10pt sideways, and fails once it has moved 10pt vertically, so the list's vertical scrolling and taps on rows and the footer behave as before.
+- **Following the finger.** The rail's width is the existing Reanimated shared value, set on the UI thread: width at the start of the drag plus the finger's travel since the drag took over (so it does not jump by the activation distance), held between 56 and 256 plus the left safe-area inset (`clampRailDragWidth`). Labels are revealed by the width itself, as in the toggle animation (each row's label has a fixed width and the rail clips it), so they follow the finger with nothing extra. Section headers, the title and the trailing-badge placement still switch with `railExpanded` on release, as they do on a toggle.
+- **Snap.** On release `getRailSnapExpanded` decides: a fling faster than 500 pt/s (`RAIL_FLING_VELOCITY`) goes the way it was thrown, otherwise the rail goes to the end it is past the midpoint towards. A change calls `setRailExpanded`, the same persisted path as the hamburger, and the existing width animation (about 250ms) runs to the new target; a release back to the state it started in animates the width back itself. Under reduced motion the snap sets the width without animating.
+- **Settled value.** `RailInsetContext` and `useAvailableWidth` keep following the settled `useRailWidth()`, which only changes on release, never per frame.
+- **Why the rail and not the content edge.** The content's left edge belongs to the iOS stack back swipe (and to the drawer chrome's edge swipe, which stands down on deeper screens for that reason). Putting the open/close gesture there would fight it on every pushed screen. The pure rules live in `NavRail.ts` and are unit tested (`TestNavRail`).
+
+The rail chrome has no modal drawer, so nothing opens by dragging from the screen edge (`navChromeAllowsDrawerSwipe` is `drawer` only).
 
 ### 7.9 Tablet push animation
 
@@ -483,7 +501,10 @@ Modeled on Home Assistant's sidebar. Chosen with `TABLET_NAV_CHROME = 'rail'` (t
 | `src/Libraries/Drawer/DrawerSwipe.ts` | Drawer open and edge-swipe gating (§7.6) |
 | `src/Components/Navigation/AppNavigationRail.tsx` | The docked rail: header, scrolling destination list, footer, animated width (§7.8) |
 | `src/Components/Navigation/NavigationRailRow.tsx`, `NavigationRailHamburger.tsx`, `NavigationRailFooter.tsx` | A rail row, the header hamburger, and the Notifications / Account footer |
-| `src/Libraries/Layout/NavRail.ts` | Rail geometry, `getRailWidth`, `getRailTapAction`, `withAlpha` |
+| `src/Libraries/Layout/NavRail.ts` | Rail geometry, `getRailWidth`, `getRailTapAction`, the swipe rules (`clampRailDragWidth`, `getRailSnapExpanded`), `withAlpha` |
+| `src/Libraries/Drawer/DrawerTargets.ts`, `MoreTab.ts` | Drawer item to More stack route table and matching; reading the More tab's state, `getMoreTapAction`, the chrome-flip target (§7.4) |
+| `src/Navigation/Stacks/More/MoreStackNavigator.tsx`, `src/Navigation/Stacks/Main/MainDestinationScreens.tsx` | The hidden More tab's stack, and the destination screens it shares with the Main stack |
+| `src/Hooks/UI/useOpenMoreTarget.ts`, `useLeaveMoreTabOnBottomBar.ts` | Opening a destination in the More tab; leaving it when the chrome flips to the bottom bar |
 | `src/Libraries/Drawer/RailEntries.ts` | `buildRailEntries`: the rail's rows, dividers and headers from the drawer sections |
 | `src/Hooks/Layout/useRailWidth.ts`, `useStackHeaderHeight.ts` | The rail's settled width (for `RailInsetContext`) and the stack header height its header block matches |
 | `src/Libraries/Layout/Transitions.ts` | `TABLET_PUSH_ANIMATION`, `forSlideFade`, `getTabletPushOptions` (§7.9) |
