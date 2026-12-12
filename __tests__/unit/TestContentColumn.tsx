@@ -15,12 +15,6 @@ import {StyleContext} from '#src/Context/Contexts/StyleContext';
 import {type ContentColumnInputs, shouldApplyContentColumn} from '#src/Libraries/Layout/ContentColumn';
 import type {WidthClass} from '#src/Libraries/Layout/FormFactor';
 
-let mockWindowWidth = 2000;
-jest.mock('#src/Libraries/Layout/WindowSize', () => ({
-  getWindowWidth: () => mockWindowWidth,
-  subscribeToWindowSize: () => () => {},
-}));
-
 const base: ContentColumnInputs = {
   widthClass: 'medium',
   isWithinContentColumn: false,
@@ -50,16 +44,13 @@ const styles = {
   contentColumn: {testId: 'reading'},
   contentColumnWide: {testId: 'wide'},
   contentColumnFull: {testId: 'full'},
-  contentColumnBorders: {testId: 'borders'},
-  contentColumnBordersWide: {testId: 'bordersWide'},
   scrollContentColumn: {testId: 'cap'},
   scrollContentColumnWide: {testId: 'capWide'},
 };
 
 const layout = {contentMaxWidth: 640, contentMaxWidthWide: 840};
 
-const renderWith = (widthClass: WidthClass, children: React.ReactElement, width = 2000): ReactTestRenderer => {
-  mockWindowWidth = width;
+const renderWith = (widthClass: WidthClass, children: React.ReactElement): ReactTestRenderer => {
   const formFactor = {widthClass} as FormFactorContextType;
   let renderer!: ReactTestRenderer;
   act(() => {
@@ -72,11 +63,8 @@ const renderWith = (widthClass: WidthClass, children: React.ReactElement, width 
   return renderer;
 };
 
-const allStyleIds = (renderer: ReactTestRenderer) =>
+const styleIds = (renderer: ReactTestRenderer) =>
   renderer.root.findAllByType(View).map(view => (view.props.style as {testId?: string} | undefined)?.testId);
-
-// The columns, without the border overlay, which has its own tests.
-const styleIds = (renderer: ReactTestRenderer) => allStyleIds(renderer).filter(id => !id?.startsWith('borders'));
 
 describe('content column nesting', () => {
   it('caps a ContentColumnView on its own', () => {
@@ -205,26 +193,6 @@ describe('claiming the column', () => {
   });
 });
 
-describe('column borders', () => {
-  const column = (contentWidth: 'reading' | 'wide' | 'full') => <AppViewColumn contentWidth={contentWidth} />;
-
-  it('draws borders at the column edges on medium and expanded', () => {
-    expect(allStyleIds(renderWith('medium', column('reading')))).toEqual(['borders', 'reading']);
-    expect(allStyleIds(renderWith('expanded', column('wide')))).toEqual(['bordersWide', 'wide']);
-  });
-
-  it('draws none for contentWidth full, on compact, or when the window is not wider than the column', () => {
-    expect(allStyleIds(renderWith('expanded', column('full')))).toEqual(['full']);
-    expect(allStyleIds(renderWith('compact', column('reading')))).toEqual(['full']);
-    expect(allStyleIds(renderWith('medium', column('reading'), 642))).toEqual(['reading']);
-  });
-
-  it('draws none for a nested AppViewColumn, which does not cap', () => {
-    const renderer = renderWith('medium', <AppViewColumn contentWidth={'reading'}>{column('reading')}</AppViewColumn>);
-    expect(allStyleIds(renderer)).toEqual(['borders', 'reading', 'full']);
-  });
-});
-
 describe('inside a contained surface', () => {
   const inSheet = (children: React.ReactElement, sheetWidth = 700) =>
     renderWith(
@@ -238,7 +206,7 @@ describe('inside a contained surface', () => {
         <Text>hi</Text>
       </ContentColumnView>,
     );
-    expect(allStyleIds(renderer)).toEqual([undefined]);
+    expect(styleIds(renderer)).toEqual([undefined]);
   });
 
   it('classifies content against the sheet width', () => {
@@ -254,6 +222,6 @@ describe('inside a contained surface', () => {
   });
 
   it('does not cap an AppViewColumn in a sheet', () => {
-    expect(allStyleIds(inSheet(<AppViewColumn contentWidth={'reading'} />))).toEqual(['full']);
+    expect(styleIds(inSheet(<AppViewColumn contentWidth={'reading'} />))).toEqual(['full']);
   });
 });
