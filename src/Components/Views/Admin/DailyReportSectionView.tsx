@@ -21,8 +21,7 @@ interface DailyReportSectionViewProps {
 }
 
 /**
- * One text section of a daily report: a banded heading with who writes the section, then its text. Tapping a
- * section of a draft opens its editor.
+ * One text section of a daily report, under a banded heading that says who writes it.
  */
 export const DailyReportSectionView = ({section, text, editable, onPress}: DailyReportSectionViewProps) => {
   const {commonStyles} = useStyles();

@@ -1,6 +1,7 @@
-import {format} from 'date-fns';
+import moment from 'moment-timezone';
 
-import type {DailyReportData} from '#src/Structs/DailyReportStructs';
+import {DailyReportStatus} from '#src/Enums/DailyReportStatus';
+import type {DailyReportCreateData, DailyReportData, DailyReportUpdateData} from '#src/Structs/DailyReportStructs';
 
 /** Keys of the report's text sections, in the order of the contract's list. */
 export type DailyReportSectionKey =
@@ -77,16 +78,9 @@ export const getDailyReportSection = (key: DailyReportSectionKey): DailyReportSe
 export const getDailyReportSectionText = (report: DailyReportData, key: DailyReportSectionKey): string => report[key];
 
 /**
- * A readable reporting period with weekdays, e.g. "Mon 3/21, 5:00 PM - Tue 3/22, 5:00 PM". Shown in the
- * device's time zone, which follows ship time onboard.
- *
- * @param start ISO8601 start of the period.
- * @param end ISO8601 end of the period (exclusive).
+ * Returns the IANA time zone ID the ship is in at a moment. Matches `useTimeZone().tzAtTime`.
  */
-export const formatDailyReportPeriod = (start: string, end: string): string => {
-  const pattern = 'EEE M/d, h:mm a';
-  return `${format(new Date(start), pattern)} - ${format(new Date(end), pattern)}`;
-};
+export type ShipTimeZoneAtTime = (time?: Date) => string;
 
 /** A time of day as the form's time picker holds it. */
 export interface DailyReportTimeOfDay {
@@ -94,16 +88,130 @@ export interface DailyReportTimeOfDay {
   minutes: number;
 }
 
-/**
- * Combines a calendar date and a time of day into one moment, in the device's time zone (which follows ship time onboard).
- */
-export const combineDailyReportDateTime = (date: Date, time: DailyReportTimeOfDay): Date =>
-  new Date(date.getFullYear(), date.getMonth(), date.getDate(), time.hours, time.minutes, 0, 0);
+/** The time of day the server's default reporting period ends, in ship time. */
+export interface DailyReportCutoff {
+  hour: number;
+  minute: number;
+}
+
+/** The server's cutoff when the setting can't be read: 5:00 PM ship time. */
+export const DAILY_REPORT_DEFAULT_CUTOFF: DailyReportCutoff = {hour: 17, minute: 0};
 
 /**
- * Splits an ISO8601 moment into the calendar date and time of day the form's pickers hold, in the device's time zone.
+ * A readable reporting period with weekdays, in ship time, e.g. "Mon 3/21, 5:00 PM - Tue 3/22, 5:00 PM AST". Each end
+ * shows its own zone if the period spans a time zone change.
+ *
+ * @param start ISO8601 start of the period.
+ * @param end ISO8601 end of the period (exclusive).
+ * @param tzAtTime The ship's time zone at a moment.
  */
-export const splitDailyReportDateTime = (iso: string): {date: Date; time: DailyReportTimeOfDay} => {
-  const moment = new Date(iso);
-  return {date: moment, time: {hours: moment.getHours(), minutes: moment.getMinutes()}};
+export const formatDailyReportPeriod = (start: string, end: string, tzAtTime: ShipTimeZoneAtTime): string => {
+  const describe = (iso: string) => {
+    const instant = new Date(iso);
+    const shipMoment = moment(instant).tz(tzAtTime(instant));
+    return {text: shipMoment.format('ddd M/D, h:mm A'), zone: shipMoment.format('z')};
+  };
+  const from = describe(start);
+  const to = describe(end);
+  return from.zone === to.zone
+    ? `${from.text} - ${to.text} ${to.zone}`
+    : `${from.text} ${from.zone} - ${to.text} ${to.zone}`;
 };
+
+/**
+ * Combines the calendar day of a date picker and the time of day of a time picker into the moment that wall-clock
+ * reading is in ship time, whatever zone the device is in. A reading that doesn't exist (a clock change skips it)
+ * lands on the next valid minute.
+ *
+ * @param date Only its calendar day is used.
+ * @param time The ship's local time of day.
+ * @param tzAtTime The ship's time zone at a moment.
+ */
+export const combineDailyReportDateTime = (
+  date: Date,
+  time: DailyReportTimeOfDay,
+  tzAtTime: ShipTimeZoneAtTime,
+): Date => {
+  const wallClock = {
+    year: date.getFullYear(),
+    month: date.getMonth(),
+    date: date.getDate(),
+    hour: time.hours,
+    minute: time.minutes,
+  };
+  const inZone = (timeZoneID: string) => moment.tz(wallClock, timeZoneID).toDate();
+  // The ship's zone depends on the moment and the moment depends on the zone. Settle it by taking the zone at a first
+  // guess, then the zone at the guess's result.
+  const guess = inZone(tzAtTime(new Date(wallClock.year, wallClock.month, wallClock.date, time.hours, time.minutes)));
+  return inZone(tzAtTime(guess));
+};
+
+/**
+ * Splits an ISO8601 moment into the calendar day and time of day, in ship time, that the form's pickers hold. The
+ * returned date is a device-local date on that calendar day, so the date picker shows the right day.
+ *
+ * @param iso ISO8601 moment.
+ * @param tzAtTime The ship's time zone at a moment.
+ */
+export const splitDailyReportDateTime = (
+  iso: string,
+  tzAtTime: ShipTimeZoneAtTime,
+): {date: Date; time: DailyReportTimeOfDay} => {
+  const instant = new Date(iso);
+  const shipMoment = moment(instant).tz(tzAtTime(instant));
+  return {
+    date: new Date(shipMoment.year(), shipMoment.month(), shipMoment.date()),
+    time: {hours: shipMoment.hours(), minutes: shipMoment.minutes()},
+  };
+};
+
+/**
+ * The period the server drafts when none is given: the 24 hours ending at the most recent occurrence of the cutoff
+ * time, in ship time. It never ends in the future.
+ *
+ * @param now The current moment.
+ * @param cutoff The time of day the period ends, in ship time.
+ * @param tzAtTime The ship's time zone at a moment.
+ */
+export const getDefaultDailyReportWindow = (
+  now: Date,
+  cutoff: DailyReportCutoff,
+  tzAtTime: ShipTimeZoneAtTime,
+): {start: Date; end: Date} => {
+  const end = moment(now).tz(tzAtTime(now)).set({hour: cutoff.hour, minute: cutoff.minute, second: 0, millisecond: 0});
+  if (end.isAfter(now)) {
+    end.subtract(1, 'day');
+  }
+  return {start: end.clone().subtract(1, 'day').toDate(), end: end.toDate()};
+};
+
+/**
+ * Builds the body for drafting a report. No window means the server's default period, and a blank title means the
+ * server's default title.
+ */
+export const buildDailyReportCreateData = (title: string, window?: {start: Date; end: Date}): DailyReportCreateData => {
+  const trimmed = title.trim();
+  return {
+    ...(trimmed ? {title: trimmed} : {}),
+    ...(window ? {windowStart: window.start.toISOString(), windowEnd: window.end.toISOString()} : {}),
+  };
+};
+
+/**
+ * Builds the body for saving one text section. Only that section is sent.
+ */
+export const buildDailyReportSectionUpdate = (section: DailyReportSectionKey, text: string): DailyReportUpdateData => ({
+  [section]: text,
+});
+
+/** An entry of a report's actions menu. */
+export type DailyReportMenuItemKey = 'edit' | 'regenerate' | 'finalize' | 'reopen' | 'delete' | 'share' | 'help';
+
+/**
+ * The entries of a report's actions menu, in display order: the actions the report's status allows, then Share, then
+ * Help.
+ */
+export const getDailyReportMenuItems = (status: DailyReportStatus): DailyReportMenuItemKey[] =>
+  status === DailyReportStatus.draft
+    ? ['edit', 'regenerate', 'finalize', 'delete', 'share', 'help']
+    : ['reopen', 'share', 'help'];

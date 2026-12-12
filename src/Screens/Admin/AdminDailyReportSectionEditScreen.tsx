@@ -6,10 +6,13 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {AdminDailyReportSectionForm} from '#src/Components/Forms/Admin/AdminDailyReportSectionForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {
+  buildDailyReportSectionUpdate,
   DAILY_REPORT_DRAFTED_HINT,
   DAILY_REPORT_FREE_FORM_HINT,
   getDailyReportSection,
@@ -42,7 +45,8 @@ export const AdminDailyReportSectionEditScreen = (props: Props) => {
 const AdminDailyReportSectionEditScreenInner = ({navigation, route}: Props) => {
   const {reportID, section: sectionKey} = route.params;
   const section = getDailyReportSection(sectionKey);
-  const {data: report} = useDailyReportQuery(reportID);
+  const {data: report, refetch, isLoading} = useDailyReportQuery(reportID);
+  const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const updateMutation = useDailyReportUpdateMutation();
   const {setSnackbarPayload} = useSnackbar();
   const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminDailyReportsHelpScreen);
@@ -65,7 +69,7 @@ const AdminDailyReportSectionEditScreenInner = ({navigation, route}: Props) => {
     helpers: FormikHelpers<AdminDailyReportSectionFormValues>,
   ) => {
     try {
-      await updateMutation.mutateAsync({reportID, data: {[sectionKey]: values.text}});
+      await updateMutation.mutateAsync({reportID, data: buildDailyReportSectionUpdate(sectionKey, values.text)});
       setSnackbarPayload({message: 'Section saved.', messageType: 'success'});
       navigation.goBack();
     } catch {
@@ -75,11 +79,22 @@ const AdminDailyReportSectionEditScreenInner = ({navigation, route}: Props) => {
     }
   };
 
-  if (!initialValues) {
+  if (isLoading) {
     return (
       <AppView>
         <LoadingView />
       </AppView>
+    );
+  }
+
+  if (!initialValues) {
+    return (
+      <ErrorView
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        onRetry={onRefresh}
+        message={'This daily report could not be loaded. It may have been deleted.'}
+      />
     );
   }
 

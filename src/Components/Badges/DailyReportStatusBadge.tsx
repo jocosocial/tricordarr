@@ -11,7 +11,7 @@ interface DailyReportStatusBadgeProps {
 }
 
 /**
- * Pill showing whether a daily report is still a draft (yellow, the user note color) or final (green).
+ * Pill showing a daily report's status.
  */
 export const DailyReportStatusBadge = ({status}: DailyReportStatusBadgeProps) => {
   const {commonStyles} = useStyles();

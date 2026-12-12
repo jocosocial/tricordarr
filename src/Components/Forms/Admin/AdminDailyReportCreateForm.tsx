@@ -49,7 +49,7 @@ export const AdminDailyReportCreateForm = ({initialValues, onSubmit}: AdminDaily
             testID={'dailyReportCustomPeriod-switch'}
             label={'Custom reporting period'}
             helperText={
-              'Off uses the default: the 24 hours ending at the most recent daily cutoff time. A period can be up to 7 days.'
+              'Off uses the default: the 24 hours ending at the most recent daily cutoff time. A period can be up to 7 days. Times are ship time.'
             }
           />
           {values.customPeriod && (

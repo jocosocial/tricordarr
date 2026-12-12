@@ -5,6 +5,7 @@ import {Text} from 'react-native-paper';
 import {DailyReportStatusBadge} from '#src/Components/Badges/DailyReportStatusBadge';
 import {ListItem} from '#src/Components/Lists/ListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {formatDailyReportPeriod} from '#src/Libraries/DailyReport';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {DailyReportListData} from '#src/Structs/DailyReportStructs';
@@ -19,6 +20,7 @@ interface DailyReportListItemProps {
 const DailyReportListItemInternal = ({report}: DailyReportListItemProps) => {
   const navigation = useCommonStack();
   const {commonStyles} = useStyles();
+  const {tzAtTime} = useTimeZone();
 
   const styles = useMemo(
     () =>
@@ -46,14 +48,14 @@ const DailyReportListItemInternal = ({report}: DailyReportListItemProps) => {
     () => (
       <View>
         <Text variant={'bodyMedium'} style={styles.text} selectable={false}>
-          {formatDailyReportPeriod(report.windowStart, report.windowEnd)}
+          {formatDailyReportPeriod(report.windowStart, report.windowEnd, tzAtTime)}
         </Text>
         <Text variant={'bodyMedium'} style={styles.text} selectable={false}>
           By {report.author.username}
         </Text>
       </View>
     ),
-    [report.author.username, report.windowEnd, report.windowStart, styles.text],
+    [report.author.username, report.windowEnd, report.windowStart, styles.text, tzAtTime],
   );
 
   const getRight = useCallback(

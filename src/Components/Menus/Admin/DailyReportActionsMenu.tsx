@@ -9,6 +9,7 @@ import {DailyReportStatus} from '#src/Enums/DailyReportStatus';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {alertDeleteDailyReport, alertRegenerateDailyReport} from '#src/Libraries/Alerts/AdminAlerts';
+import {type DailyReportMenuItemKey, getDailyReportMenuItems} from '#src/Libraries/DailyReport';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useDailyReportDeleteMutation,
@@ -23,8 +24,7 @@ interface DailyReportActionsMenuProps {
 }
 
 /**
- * Three-dots menu for one daily report. A draft can be edited, regenerated, finalized or deleted; a final report can
- * only be reopened. Either can be exported as HTML.
+ * Three-dots menu for one daily report. Which entries it has, and their order, come from `getDailyReportMenuItems`.
  */
 export const DailyReportActionsMenu = ({report}: DailyReportActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
@@ -35,7 +35,8 @@ export const DailyReportActionsMenu = ({report}: DailyReportActionsMenuProps) =>
   const regenerateMutation = useDailyReportRegenerateMutation();
   const deleteMutation = useDailyReportDeleteMutation();
   const htmlMutation = useDailyReportHtmlMutation();
-  const isDraft = report.status === DailyReportStatus.draft;
+  // The writes all change the same report, so none may start while another is still on its way to the server.
+  const isWriting = updateMutation.isPending || regenerateMutation.isPending || deleteMutation.isPending;
 
   /**
    * Closes the menu, fetches the HTML export, then presents the download sheet. Awaits mutateAsync rather than
@@ -69,41 +70,62 @@ export const DailyReportActionsMenu = ({report}: DailyReportActionsMenuProps) =>
     [closeMenu, report.id, updateMutation],
   );
 
-  return (
-    <AppMenu visible={visible} onDismiss={closeMenu} anchor={<MenuAnchor title={'Actions'} onPress={openMenu} />}>
-      <Menu.Item
-        title={'Share HTML'}
-        leadingIcon={AppIcons.share}
-        onPress={snackbarTry(handleShare)}
-        disabled={htmlMutation.isPending}
-      />
-      {isDraft && (
-        <>
+  /**
+   * Builds the menu entry for a key.
+   */
+  const renderItem = (key: DailyReportMenuItemKey) => {
+    switch (key) {
+      case 'edit':
+        return (
           <Menu.Item
+            key={key}
             title={'Edit Title and Period'}
             leadingIcon={AppIcons.edit}
+            disabled={isWriting}
             onPress={() =>
               navigation.push(CommonStackComponents.adminDailyReportDetailsEditScreen, {reportID: report.id})
             }
           />
+        );
+      case 'regenerate':
+        return (
           <Menu.Item
+            key={key}
             title={'Regenerate Drafted Sections'}
             leadingIcon={AppIcons.reload}
-            disabled={regenerateMutation.isPending}
+            disabled={isWriting}
             onPress={() =>
               alertRegenerateDailyReport(() => regenerateMutation.mutate(report.id, {onSettled: closeMenu}), closeMenu)
             }
           />
+        );
+      case 'finalize':
+        return (
           <Menu.Item
+            key={key}
             title={'Mark Final'}
             leadingIcon={AppIcons.check}
-            disabled={updateMutation.isPending}
+            disabled={isWriting}
             onPress={() => handleSetStatus(DailyReportStatus.final)}
           />
+        );
+      case 'reopen':
+        return (
           <Menu.Item
+            key={key}
+            title={'Reopen for Editing'}
+            leadingIcon={AppIcons.edit}
+            disabled={isWriting}
+            onPress={() => handleSetStatus(DailyReportStatus.draft)}
+          />
+        );
+      case 'delete':
+        return (
+          <Menu.Item
+            key={key}
             title={'Delete'}
             leadingIcon={AppIcons.delete}
-            disabled={deleteMutation.isPending}
+            disabled={isWriting}
             onPress={() =>
               alertDeleteDailyReport(
                 () =>
@@ -118,21 +140,32 @@ export const DailyReportActionsMenu = ({report}: DailyReportActionsMenuProps) =>
               )
             }
           />
-        </>
-      )}
-      {!isDraft && (
-        <Menu.Item
-          title={'Reopen for Editing'}
-          leadingIcon={AppIcons.edit}
-          disabled={updateMutation.isPending}
-          onPress={() => handleSetStatus(DailyReportStatus.draft)}
-        />
-      )}
-      <Menu.Item
-        title={'Help'}
-        leadingIcon={AppIcons.help}
-        onPress={() => navigation.push(CommonStackComponents.adminDailyReportsHelpScreen)}
-      />
+        );
+      case 'share':
+        return (
+          <Menu.Item
+            key={key}
+            title={'Share HTML'}
+            leadingIcon={AppIcons.share}
+            onPress={snackbarTry(handleShare)}
+            disabled={htmlMutation.isPending}
+          />
+        );
+      case 'help':
+        return (
+          <Menu.Item
+            key={key}
+            title={'Help'}
+            leadingIcon={AppIcons.help}
+            onPress={() => navigation.push(CommonStackComponents.adminDailyReportsHelpScreen)}
+          />
+        );
+    }
+  };
+
+  return (
+    <AppMenu visible={visible} onDismiss={closeMenu} anchor={<MenuAnchor title={'Actions'} onPress={openMenu} />}>
+      {getDailyReportMenuItems(report.status).map(renderItem)}
     </AppMenu>
   );
 };

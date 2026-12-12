@@ -13,12 +13,14 @@ import {DailyReportActionsMenu} from '#src/Components/Menus/Admin/DailyReportAct
 import {DailyReportSectionView} from '#src/Components/Views/Admin/DailyReportSectionView';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {DailyReportStatus} from '#src/Enums/DailyReportStatus';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {DAILY_REPORT_SECTIONS, formatDailyReportPeriod, getDailyReportSectionText} from '#src/Libraries/DailyReport';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useDailyReportQuery} from '#src/Queries/Admin/DailyReportQueries';
@@ -29,8 +31,7 @@ import type {DailyReportLogLine} from '#src/Structs/DailyReportStructs';
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminDailyReportScreen>;
 
 /**
- * TwitarrTeam view of one daily report: its details and status, every text section, and the moderation and
- * administrative event appendices. Sections of a draft open their editor when tapped.
+ * TwitarrTeam view of one daily report: its details, its text sections, and the log appendices.
  */
 export const AdminDailyReportScreen = (props: Props) => {
   const {hasTwitarrTeam} = usePrivilege();
@@ -48,6 +49,7 @@ const AdminDailyReportScreenInner = ({navigation, route}: Props) => {
   const {commonStyles} = useStyles();
   const {data: report, refetch, isLoading} = useDailyReportQuery(reportID);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
+  const {tzAtTime} = useTimeZone();
 
   const styles = useMemo(
     () =>
@@ -77,11 +79,22 @@ const AdminDailyReportScreenInner = ({navigation, route}: Props) => {
     });
   }, [navigation, report]);
 
-  if (isLoading || !report) {
+  if (isLoading) {
     return (
       <AppView>
         <LoadingView refreshing={refreshing} onRefresh={onRefresh} />
       </AppView>
+    );
+  }
+
+  if (!report) {
+    return (
+      <ErrorView
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        onRetry={onRefresh}
+        message={'This daily report could not be loaded. It may have been deleted.'}
+      />
     );
   }
 
@@ -102,7 +115,7 @@ const AdminDailyReportScreenInner = ({navigation, route}: Props) => {
           <DataFieldListItem
             icon={AppIcons.time}
             title={'Reporting Period'}
-            description={formatDailyReportPeriod(report.windowStart, report.windowEnd)}
+            description={formatDailyReportPeriod(report.windowStart, report.windowEnd, tzAtTime)}
           />
           <DataFieldListItem icon={AppIcons.user} title={'Drafted By'} description={`@${report.author.username}`} />
           {report.lastEditor && (

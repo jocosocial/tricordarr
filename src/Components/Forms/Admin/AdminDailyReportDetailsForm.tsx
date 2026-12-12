@@ -41,7 +41,7 @@ export const AdminDailyReportDetailsForm = ({initialValues, onSubmit}: AdminDail
             label={'Title'}
             maxLength={DAILY_REPORT_MAX_TITLE_LENGTH}
             infoText={
-              'Changing the period does not redraft the report. Regenerate the drafted sections afterwards to measure the new period.'
+              'Times are ship time. Changing the period does not redraft the report. Regenerate the drafted sections afterwards to measure the new period.'
             }
           />
           <DatePickerField name={'startDate'} testID={'dailyReportStartDate-button'} label={'Start Date'} />
