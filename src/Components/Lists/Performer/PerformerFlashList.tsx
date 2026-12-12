@@ -5,6 +5,7 @@ import {type RefreshControlProps, StyleSheet, View} from 'react-native';
 import {PerformerHeaderCard} from '#src/Components/Cards/Performer/PerformerHeaderCard';
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useColumnWidth} from '#src/Hooks/Layout/useColumnWidth';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 interface PerformerFlashListProps {
@@ -17,13 +18,16 @@ interface PerformerFlashListProps {
 }
 
 /**
- * Two-column grid of performer cards, shared by the performer list and search screens.
+ * Grid of performer cards, shared by the performer list and search screens. Always at least two
+ * columns; wider content columns fit more. A column count change remounts the list.
  */
 const PerformerFlashListInner = (
   {items, refreshControl, handleLoadNext, renderListHeader, onPress}: PerformerFlashListProps,
   ref: React.ForwardedRef<FlashListRef<PerformerHeaderData>>,
 ) => {
-  const {commonStyles} = useStyles();
+  const {commonStyles, layout} = useStyles();
+  const columnWidth = useColumnWidth('reading');
+  const numColumns = Math.max(2, Math.floor(columnWidth / layout.gridMinItemWidth));
 
   const styles = useMemo(
     () =>
@@ -59,6 +63,7 @@ const PerformerFlashListInner = (
 
   return (
     <AppFlashList<PerformerHeaderData>
+      key={`performers-${numColumns}`}
       ref={ref}
       renderItem={renderItem}
       data={items}
@@ -67,7 +72,7 @@ const PerformerFlashListInner = (
       refreshControl={refreshControl}
       renderListHeader={renderListHeader}
       renderListFooter={renderListFooter}
-      numColumns={2}
+      numColumns={numColumns}
     />
   );
 };

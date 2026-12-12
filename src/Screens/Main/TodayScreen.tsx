@@ -20,9 +20,10 @@ import {NotificationsMenu} from '#src/Components/Menus/NotificationsMenu';
 import {TodayHeaderTitle} from '#src/Components/Navigation/TodayHeaderTitle';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {TodayCardsView} from '#src/Components/Views/Today/TodayCardsView';
+import {TodayCardColumns, TodayCardsView} from '#src/Components/Views/Today/TodayCardsView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
@@ -39,6 +40,7 @@ type Props = StackScreenProps<MainStackParamList, MainStackComponents.mainScreen
 
 export const TodayScreen = ({navigation}: Props) => {
   const {getLeftMainHeaderButtons} = useDrawer();
+  const {isExpanded} = useFormFactor();
   // These queries are disabled to prevent bombarding the server on app launch. Some will fire anyway such as themes or
   // announcements but typically have a higher than usual stale time.
   // The rest are here for pull-to-refetch.
@@ -117,7 +119,7 @@ export const TodayScreen = ({navigation}: Props) => {
   }, [getLeftMainHeaderButtons, getRightMainHeaderButtons, getTitle, navigation]);
 
   return (
-    <AppView>
+    <AppView contentWidth={isExpanded ? 'wide' : 'reading'}>
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
@@ -127,12 +129,23 @@ export const TodayScreen = ({navigation}: Props) => {
           <TodayAnnouncementCards />
           <TodayPreRegistrationCard />
           <TodayWelcomeAboardCard />
-          <TodayDailyThemeCard />
-          <TodayPlannerCard refetchRef={refetchPlannerRef} />
-          <TodayModeratorCard />
-          <TodayTwitarrTeamCard />
-          <TodayCommunitySupportCard />
-          <TodayAppUpdateCard />
+          {/* Expanded widths split the cards below the banners into two columns. Everything else stacks, in this order. */}
+          <TodayCardColumns
+            left={
+              <>
+                <TodayDailyThemeCard />
+                <TodayPlannerCard refetchRef={refetchPlannerRef} />
+              </>
+            }
+            right={
+              <>
+                <TodayModeratorCard />
+                <TodayTwitarrTeamCard />
+                <TodayCommunitySupportCard />
+                <TodayAppUpdateCard />
+              </>
+            }
+          />
         </TodayCardsView>
       </ScrollingContentView>
     </AppView>

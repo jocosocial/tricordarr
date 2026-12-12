@@ -19,6 +19,7 @@ import {CriticalErrorProvider} from '#src/Context/Providers/CriticalErrorProvide
 import {EnableUserNotificationProvider} from '#src/Context/Providers/EnableUserNotificationProvider';
 import {ErrorHandlerProvider} from '#src/Context/Providers/ErrorHandlerProvider';
 import {FilterProvider} from '#src/Context/Providers/FilterProvider';
+import {FormFactorProvider} from '#src/Context/Providers/FormFactorProvider';
 import {HelperProvider} from '#src/Context/Providers/HelperProvider';
 import {LoadingProvider} from '#src/Context/Providers/LoadingProvider';
 import {NavigationProvider} from '#src/Context/Providers/NavigationProvider';
@@ -84,37 +85,39 @@ function App(): React.JSX.Element {
               <PreRegistrationProvider>
                 <PermissionsProvider>
                   <ThemeProvider>
-                    <NavigationProvider>
-                      <KeyboardProvider>
-                        <StyleProvider>
-                          <ErrorHandlerProvider>
-                            <SnackbarProvider>
-                              <SessionBoundaryProvider>
-                                <SwiftarrQueryClientProvider>
-                                  <LoadingProvider>
-                                    <CriticalErrorProvider>
-                                      <TwitarrProvider>
-                                        <EnableUserNotificationProvider>
-                                          <FilterProvider>
-                                            <SignOutProvider>
-                                              <HelperProvider>
-                                                <ShellProvider>
-                                                  <TricordarrApp />
-                                                </ShellProvider>
-                                              </HelperProvider>
-                                            </SignOutProvider>
-                                          </FilterProvider>
-                                        </EnableUserNotificationProvider>
-                                      </TwitarrProvider>
-                                    </CriticalErrorProvider>
-                                  </LoadingProvider>
-                                </SwiftarrQueryClientProvider>
-                              </SessionBoundaryProvider>
-                            </SnackbarProvider>
-                          </ErrorHandlerProvider>
-                        </StyleProvider>
-                      </KeyboardProvider>
-                    </NavigationProvider>
+                    <FormFactorProvider>
+                      <NavigationProvider>
+                        <KeyboardProvider>
+                          <StyleProvider>
+                            <ErrorHandlerProvider>
+                              <SnackbarProvider>
+                                <SessionBoundaryProvider>
+                                  <SwiftarrQueryClientProvider>
+                                    <LoadingProvider>
+                                      <CriticalErrorProvider>
+                                        <TwitarrProvider>
+                                          <EnableUserNotificationProvider>
+                                            <FilterProvider>
+                                              <SignOutProvider>
+                                                <HelperProvider>
+                                                  <ShellProvider>
+                                                    <TricordarrApp />
+                                                  </ShellProvider>
+                                                </HelperProvider>
+                                              </SignOutProvider>
+                                            </FilterProvider>
+                                          </EnableUserNotificationProvider>
+                                        </TwitarrProvider>
+                                      </CriticalErrorProvider>
+                                    </LoadingProvider>
+                                  </SwiftarrQueryClientProvider>
+                                </SessionBoundaryProvider>
+                              </SnackbarProvider>
+                            </ErrorHandlerProvider>
+                          </StyleProvider>
+                        </KeyboardProvider>
+                      </NavigationProvider>
+                    </FormFactorProvider>
                   </ThemeProvider>
                 </PermissionsProvider>
               </PreRegistrationProvider>

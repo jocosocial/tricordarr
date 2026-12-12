@@ -33,6 +33,12 @@ interface AppViewProps extends PropsWithChildren {
    * moves with the composer instead of covering it.
    */
   disableSnackbar?: boolean;
+  /**
+   * Width of the centered content column on medium/expanded widths. 'reading' (default) suits
+   * text and chat, 'wide' suits card lists, 'full' opts out for screens that manage their own
+   * layout (map, pagers, grids). Always a no-op on compact widths.
+   */
+  contentWidth?: 'reading' | 'wide' | 'full';
 }
 
 /**
@@ -46,6 +52,9 @@ interface AppViewProps extends PropsWithChildren {
  * now per-surface: ScrollingContentView uses KeyboardAwareScrollView for forms,
  * and chat screens wrap ChatList and the composer in a local KeyboardAvoidingView
  * (see "Keyboard Avoidance" in docs/Code Notes.md).
+ *
+ * Banners and warnings stay full-bleed; children are wrapped in a centered, width-capped
+ * content column (see docs/Specifications/Layout.md).
  */
 export const AppView = ({
   children,
@@ -53,6 +62,7 @@ export const AppView = ({
   disableMinAccessLevelWarning = false,
   snackbarBottomOffset = 0,
   disableSnackbar = false,
+  contentWidth = 'reading',
 }: AppViewProps) => {
   const {commonStyles} = useStyles();
   const {disruptionDetected} = useSwiftarrQueryClient();
@@ -102,7 +112,16 @@ export const AppView = ({
       {preRegistrationMode && !disablePreRegistrationWarning && <PreRegistrationWarningView />}
       {!disableMinAccessLevelWarning && <MinAccessLevelWarningView />}
       {disruptionDetected && <ConnectionDisruptedWarningView />}
-      {children}
+      <View
+        style={
+          contentWidth === 'wide'
+            ? commonStyles.contentColumnWide
+            : contentWidth === 'full'
+              ? commonStyles.contentColumnFull
+              : commonStyles.contentColumn
+        }>
+        {children}
+      </View>
       <UnsavedChangesWarningView isVisible={hasUnsavedWork} />
       {!disableSnackbar && (
         <AppSnackbar

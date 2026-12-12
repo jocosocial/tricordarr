@@ -25,12 +25,17 @@ interface AppScaledImageProps {
   onLoad?: () => void;
   onError?: (event: OnErrorEvent) => void;
   onProgress?: (event: OnProgressEvent) => void;
+  /** Caps the rendered width and centers the image. Unset on phones, where images fill the width. */
+  maxWidth?: number;
+  /** Caps the rendered height by capping the width to maxHeight * aspect ratio. */
+  maxHeight?: number;
 }
 
 /**
  * @internal Do not use directly. Use {@link AppImage} or {@link APIImage} instead.
  *
- * Displays a remote image using FastImage at 100% width with proportional height.
+ * Displays a remote image using FastImage at 100% width with proportional height, optionally
+ * capped by maxWidth / maxHeight (centered) for wide layouts.
  * Uses FastImage.getSize to retrieve dimensions from the FastImage cache rather than
  * Image.getSize (which would use a different HTTP client and cause duplicate requests).
  *
@@ -45,7 +50,15 @@ interface AppScaledImageProps {
  * While dimensions are loading, renders a placeholder View with a reserved minimum height
  * to bound layout shift. This prevents scroll jumps when images load in a list.
  */
-export const AppScaledImage = ({image, style, onLoad, onError, onProgress}: AppScaledImageProps) => {
+export const AppScaledImage = ({
+  image,
+  style,
+  onLoad,
+  onError,
+  onProgress,
+  maxWidth,
+  maxHeight,
+}: AppScaledImageProps) => {
   const [imageSize, setImageSize] = useState<ImageDimensionProps>({width: undefined, height: undefined});
   const [cacheMiss, setCacheMiss] = useState(false);
   const {commonStyles} = useStyles();
@@ -104,12 +117,16 @@ export const AppScaledImage = ({image, style, onLoad, onError, onProgress}: AppS
   }
 
   // https://stackoverflow.com/questions/36436913/image-contain-resizemode-not-working-in-react-native
+  const aspectRatio = imageSize.width / imageSize.height;
+  const widthCap = Math.min(maxWidth ?? Infinity, maxHeight !== undefined ? maxHeight * aspectRatio : Infinity);
   const styles = StyleSheet.create({
     image: {
       flex: 1,
       height: undefined,
       width: undefined,
-      aspectRatio: imageSize.width / imageSize.height,
+      aspectRatio,
+      // An explicit 100% width is needed for alignSelf center to have something to center.
+      ...(Number.isFinite(widthCap) ? {width: '100%', maxWidth: widthCap, alignSelf: 'center'} : undefined),
     },
   });
 

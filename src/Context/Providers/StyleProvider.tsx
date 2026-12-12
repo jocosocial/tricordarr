@@ -2,9 +2,11 @@ import React, {type PropsWithChildren, useMemo} from 'react';
 import {Platform, StyleSheet} from 'react-native';
 
 import {DefaultHeaderBackButton} from '#src/Components/Buttons/HeaderButtons/DefaultHeaderBackButton';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {StyleContext} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppConstants} from '#src/Libraries/AppConstants';
+import type {WidthClass} from '#src/Libraries/Layout/FormFactor';
 import {isAndroid, isIOS} from '#src/Libraries/Platform/Detection';
 import type {AppTheme} from '#src/Styles/Theme';
 
@@ -42,12 +44,44 @@ export const styleDefaults = {
   swipeableButtonMinWidth: 68,
   // Border marking the current thing, such as a ship map location or the event being compared in Overlapping Events.
   highlightBorderWidth: 2,
+  // Responsive layout. See docs/Specifications/Layout.md. These are caps applied on medium/expanded
+  // width classes only; compact (phones) is never constrained.
+  contentMaxWidth: 640, // reading column: chat, forum, Today, profile
+  contentMaxWidthWide: 840, // card lists: schedule, LFG
+  gridMinItemWidth: 180, // performers / photostream cells
+  imageMaxWidth: 480, // post images, photostream in single column
+  messageBubbleMaxWidthRatio: 0.8, // of the reading column
+  cardCoverHeight: 195, // Paper's Card.Cover height. Kept on compact so phones are unchanged.
+  cardCoverAspectRatio: 16 / 6, // replaces the fixed height on medium/expanded
 };
 
 export type StyleDefaults = typeof styleDefaults;
 
-export const createCommonStyles = (theme: AppTheme) =>
-  StyleSheet.create({
+/**
+ * Resolved responsive layout numbers for components that must compute (grid column counts,
+ * map sizing) rather than just apply a style. Max widths are undefined on compact (no cap).
+ */
+export const createLayout = (widthClass: WidthClass) => {
+  const constrained = widthClass !== 'compact';
+  return {
+    contentMaxWidth: constrained ? styleDefaults.contentMaxWidth : undefined,
+    contentMaxWidthWide: constrained ? styleDefaults.contentMaxWidthWide : undefined,
+    gridMinItemWidth: styleDefaults.gridMinItemWidth,
+    imageMaxWidth: constrained ? styleDefaults.imageMaxWidth : undefined,
+    messageBubbleMaxWidth: constrained
+      ? styleDefaults.contentMaxWidth * styleDefaults.messageBubbleMaxWidthRatio
+      : undefined,
+  };
+};
+
+export type Layout = ReturnType<typeof createLayout>;
+
+/**
+ * @param widthClass Responsive styles (content column, bubble and image caps) resolve against this.
+ */
+export const createCommonStyles = (theme: AppTheme, widthClass: WidthClass = 'compact') => {
+  const layout = createLayout(widthClass);
+  return StyleSheet.create({
     margin: {
       margin: styleDefaults.marginSize,
     },
@@ -142,6 +176,9 @@ export const createCommonStyles = (theme: AppTheme) =>
     },
     alignItemsCenter: {
       alignItems: 'center',
+    },
+    alignItemsStart: {
+      alignItems: 'flex-start',
     },
     alignItemsEnd: {
       alignItems: 'flex-end',
@@ -497,7 +534,36 @@ export const createCommonStyles = (theme: AppTheme) =>
     textAlignRight: {
       textAlign: 'right',
     },
+    // Responsive layout. maxWidth is undefined on compact so phones are unchanged.
+    contentColumn: {
+      flex: 1,
+      width: '100%',
+      maxWidth: layout.contentMaxWidth,
+      alignSelf: 'center',
+    },
+    contentColumnWide: {
+      flex: 1,
+      width: '100%',
+      maxWidth: layout.contentMaxWidthWide,
+      alignSelf: 'center',
+    },
+    contentColumnFull: {
+      flex: 1,
+      width: '100%',
+    },
+    messageBubble: {
+      maxWidth: layout.messageBubbleMaxWidth,
+    },
+    postImage: {
+      maxWidth: layout.imageMaxWidth,
+    },
+    // height is explicitly undefined off-compact so it overrides Paper's fixed Card.Cover height.
+    cardCover:
+      widthClass === 'compact'
+        ? {width: '100%', height: styleDefaults.cardCoverHeight}
+        : {width: '100%', height: undefined, aspectRatio: styleDefaults.cardCoverAspectRatio},
   });
+};
 
 export type CommonStyles = ReturnType<typeof createCommonStyles>;
 
@@ -509,8 +575,10 @@ const renderAndroidBackButton = ({canGoBack}: {canGoBack?: boolean}) =>
 
 export const StyleProvider = ({children}: PropsWithChildren) => {
   const {theme} = useAppTheme();
+  const {widthClass} = useFormFactor();
 
-  const commonStyles = useMemo(() => createCommonStyles(theme), [theme]);
+  const commonStyles = useMemo(() => createCommonStyles(theme, widthClass), [theme, widthClass]);
+  const layout = useMemo(() => createLayout(widthClass), [widthClass]);
 
   const screenOptions = useMemo(
     () => ({
@@ -541,8 +609,8 @@ export const StyleProvider = ({children}: PropsWithChildren) => {
   );
 
   const contextValue = useMemo(
-    () => ({commonStyles, styleDefaults, rgbToTransparent, screenOptions}),
-    [commonStyles, screenOptions],
+    () => ({commonStyles, styleDefaults, rgbToTransparent, screenOptions, layout}),
+    [commonStyles, screenOptions, layout],
   );
 
   return <StyleContext.Provider value={contextValue}>{children}</StyleContext.Provider>;

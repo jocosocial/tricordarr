@@ -45,11 +45,15 @@ export const ContentPostImages = ({images, messageOnRight}: ContentPostImagesPro
       StyleSheet.create({
         container: {
           ...commonStyles.fullWidth,
+          // Stacked images are capped so they do not stretch across a wide column. A gallery is a sideways
+          // scroller and uses the full width, so it shows as much of the row as fits.
+          ...(galleryView ? undefined : commonStyles.postImage),
+          ...(messageOnRight ? commonStyles.flexEnd : commonStyles.flexStart),
           gap,
           marginTop: gap,
         },
       }),
-    [commonStyles, gap],
+    [commonStyles, gap, messageOnRight, galleryView],
   );
 
   if (images.length === 0) {

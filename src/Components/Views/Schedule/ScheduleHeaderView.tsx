@@ -1,12 +1,13 @@
 import {FlashList, type FlashListRef} from '@shopify/flash-list';
-import React, {type Dispatch, type SetStateAction, useCallback, useEffect, useMemo, useRef} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {type Dispatch, type SetStateAction, useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {type LayoutChangeEvent, StyleSheet, View} from 'react-native';
 import {type SharedValue, useSharedValue} from 'react-native-reanimated';
 
 import {ScheduleHeaderAllButton} from '#src/Components/Buttons/ScheduleHeaderAllButton';
 import {ScheduleHeaderDayButton} from '#src/Components/Buttons/ScheduleHeaderDayButton';
 import {ScrollShadowView, useScrollShadow} from '#src/Components/Views/Schedule/ScrollShadowView';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import type {CruiseDayData} from '#src/Types';
 
@@ -28,6 +29,7 @@ type HeaderItem = CruiseDayData | {cruiseDay: 0; isAllDays: true};
 
 export const ScheduleHeaderView = (props: ScheduleHeaderViewProps) => {
   const {commonStyles} = useStyles();
+  const {isTabletLayout} = useFormFactor();
   const {cruiseDays} = useCruise();
   const headerListRef = useRef<FlashListRef<HeaderItem>>(null);
   const hasCompletedInitialScroll = useRef(false);
@@ -41,6 +43,15 @@ export const ScheduleHeaderView = (props: ScheduleHeaderViewProps) => {
           position: 'relative',
           ...commonStyles.flexRow,
           ...commonStyles.paddingVerticalSmall,
+        },
+        centeredRow: {
+          ...commonStyles.flex,
+          ...commonStyles.flexRow,
+          ...commonStyles.justifyCenter,
+        },
+        centeredRowContent: {
+          ...commonStyles.flexRow,
+          ...commonStyles.paddingHorizontalSmall,
         },
       }),
     [commonStyles],
@@ -56,6 +67,27 @@ export const ScheduleHeaderView = (props: ScheduleHeaderViewProps) => {
     }
     return cruiseDays;
   }, [cruiseDays, props.enableAll]);
+
+  // On wider layouts the chips usually all fit, in which case they are centered in a plain row
+  // instead of left-justified in a scroller. The row is measured once per set of chips (their
+  // size does not depend on which view shows them) and the scroller is the fallback when the
+  // content is wider than the container. Phones always scroll, skipping the measurement.
+  const [containerWidth, setContainerWidth] = useState(0);
+  const [measuredContent, setMeasuredContent] = useState<{count: number; width: number} | undefined>(undefined);
+  const contentWidth = measuredContent?.count === headerItems.length ? measuredContent.width : undefined;
+  const useCenteredRow =
+    isTabletLayout && (contentWidth === undefined || (containerWidth > 0 && contentWidth <= containerWidth));
+
+  const handleContainerLayout = useCallback((event: LayoutChangeEvent) => {
+    setContainerWidth(event.nativeEvent.layout.width);
+  }, []);
+
+  const handleContentLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      setMeasuredContent({count: headerItems.length, width: event.nativeEvent.layout.width});
+    },
+    [headerItems.length],
+  );
 
   // Calculate selected day - must be before early return per Rules of Hooks
   const safeSelectedDay = props.selectedCruiseDay ?? 1;
@@ -149,7 +181,7 @@ export const ScheduleHeaderView = (props: ScheduleHeaderViewProps) => {
     });
 
     return () => cancelAnimationFrame(rafId);
-  }, [safeSelectedDay, cruiseDays, scrollHeaderToDay]);
+  }, [safeSelectedDay, cruiseDays, scrollHeaderToDay, useCenteredRow]);
 
   const renderItem = useCallback(
     ({item}: {item: HeaderItem}) => {
@@ -170,8 +202,22 @@ export const ScheduleHeaderView = (props: ScheduleHeaderViewProps) => {
     return null;
   }
 
+  if (useCenteredRow) {
+    return (
+      <View style={styles.view} onLayout={handleContainerLayout}>
+        <View style={styles.centeredRow}>
+          <View style={styles.centeredRowContent} onLayout={handleContentLayout}>
+            {headerItems.map(item => (
+              <React.Fragment key={item.cruiseDay}>{renderItem({item})}</React.Fragment>
+            ))}
+          </View>
+        </View>
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.view}>
+    <View style={styles.view} onLayout={handleContainerLayout}>
       <ScrollShadowView side={'left'} opacity={leftShadowOpacity} />
       <ScrollShadowView side={'right'} opacity={rightShadowOpacity} />
 

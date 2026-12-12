@@ -17,7 +17,7 @@
 ## Imports
 
 - Mark type-only imports with `type`, inline, one import per module: `import {type FezPostData, FezPostDataSchema} from
-  '...'`. A module whose names are all types is `import type {...}`. Lint-enforced and auto-fixed by `npm run lint:fix`
+'...'`. A module whose names are all types is `import type {...}`. Lint-enforced and auto-fixed by `npm run lint:fix`
   (`consistent-type-imports`, `no-import-type-side-effects`, `import/no-duplicates` with `prefer-inline`)
 - A zod schema (`FooSchema`) is a runtime value, never a `type` import
 
@@ -242,6 +242,16 @@ Use `createLogger` rather than `console.log`
   unknown enum value fails validation
 - Schemas validate the wire shape only: no transforms, defaults or preprocessing. Dates stay ISO8601 strings
 - See `docs/Code Notes.md`, "Swiftarr structs and validation"
+
+## Responsive Layout
+
+Design record: `docs/Specifications/Layout.md`.
+
+- Never call `useWindowDimensions` / `Dimensions.get` in screens or components. Use `useFormFactor()` or `useStyles().layout`. (Lightbox is the one existing exception.)
+- Never hardcode `maxWidth`. Use `commonStyles.contentColumn*` / `postImage` / `messageBubble`.
+- `AppView` wraps content in a centered column by default. Opt out with `contentWidth='full'`; use `contentWidth='wide'` for card lists.
+- Grids compute `numColumns` from `layout.gridMinItemWidth` and remount with a `key` when it changes.
+- Screens consume `useShellLayout()` decisions, never width thresholds.
 
 ## Hooks
 
