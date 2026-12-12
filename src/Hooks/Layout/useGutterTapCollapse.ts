@@ -1,4 +1,4 @@
-import React, {useCallback, useRef} from 'react';
+import {type ComponentRef, useCallback, useRef} from 'react';
 import type {GestureResponderEvent, View} from 'react-native';
 
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
@@ -28,7 +28,7 @@ export const useGutterTapCollapse = ({
   columnMaxWidth: number | undefined;
 }) => {
   const {setRailExpanded} = useDrawer();
-  const ref = useRef<React.ComponentRef<typeof View>>(null);
+  const ref = useRef<ComponentRef<typeof View>>(null);
   const start = useRef<TapStart | undefined>(undefined);
 
   /** Remembers where a single-finger touch began and measures the container, in the window's coordinates. */
