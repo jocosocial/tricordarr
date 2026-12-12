@@ -12,9 +12,6 @@ interface QuartermasterFilterContextType {
   /** The submitted search term. Empty when no search is applied. */
   quartermasterSearch: string;
   setQuartermasterSearch: (search: string) => void;
-  /** Clears Mine and search. The selected category is a tab, not a refinement, so it is kept. */
-  clearQuartermasterFilters: () => void;
-  anyQuartermasterFilterActive: boolean;
 }
 
 /**

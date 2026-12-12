@@ -1,16 +1,20 @@
 import type {FlashListRef} from '@shopify/flash-list';
 import React, {forwardRef, useCallback} from 'react';
 import {type RefreshControlProps, View} from 'react-native';
+import {ActivityIndicator} from 'react-native-paper';
 
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {EndResultsFooter} from '#src/Components/Lists/Footers/EndResultsFooter';
 import {LoadingNextFooter} from '#src/Components/Lists/Footers/LoadingNextFooter';
 import {NoResultsFooter} from '#src/Components/Lists/Footers/NoResultsFooter';
 import {QuartermasterListItem} from '#src/Components/Lists/Items/Quartermaster/QuartermasterListItem';
+import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
 interface QuartermasterFlashListProps {
   items: QuartermasterData[];
+  /** First load of this result set. Shows a spinner in place of the empty-list footer. */
+  isLoading?: boolean;
   refreshControl?: React.ReactElement<RefreshControlProps>;
   handleLoadNext?: () => void;
   hasNextPage?: boolean;
@@ -26,6 +30,7 @@ interface QuartermasterFlashListProps {
 const QuartermasterFlashListInner = (
   {
     items,
+    isLoading,
     refreshControl,
     handleLoadNext,
     hasNextPage,
@@ -40,6 +45,13 @@ const QuartermasterFlashListInner = (
   const keyExtractor = useCallback((item: QuartermasterData) => item.itemID, []);
 
   const renderListFooter = useCallback(() => {
+    if (isLoading) {
+      return (
+        <PaddedContentView padTop={true}>
+          <ActivityIndicator />
+        </PaddedContentView>
+      );
+    }
     if (isFetchingNextPage) {
       return <LoadingNextFooter />;
     }
@@ -50,7 +62,7 @@ const QuartermasterFlashListInner = (
       return <EndResultsFooter />;
     }
     return <View />;
-  }, [isFetchingNextPage, items.length, hasNextPage]);
+  }, [isLoading, isFetchingNextPage, items.length, hasNextPage]);
 
   return (
     <AppFlashList<QuartermasterData>
@@ -63,6 +75,9 @@ const QuartermasterFlashListInner = (
       renderListHeader={renderListHeader}
       renderListFooter={renderListFooter}
       scrollButtonRaised={scrollButtonRaised}
+      // FlashList v2 holds the first visible row in place when rows appear above it. Switching Have/Need, My Items
+      // or the search swaps the result set, so that would leave the list scrolled down by the inserted rows.
+      maintainVisibleContentPosition={{disabled: true}}
     />
   );
 };

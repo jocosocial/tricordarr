@@ -2,19 +2,21 @@ import type {StackScreenProps} from '@react-navigation/stack';
 import {formatDistanceToNow} from 'date-fns';
 import React, {useCallback, useEffect, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Chip, List, Text} from 'react-native-paper';
+import {Chip, Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
+import {ScaledImageCard} from '#src/Components/Cards/ScaledImageCard';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
-import {APIImage} from '#src/Components/Images/APIImage';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
+import {ListSection} from '#src/Components/Lists/ListSection';
 import {QuartermasterItemActionsMenu} from '#src/Components/Menus/Quartermaster/QuartermasterItemActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
+import {BaseWarningView} from '#src/Components/Views/Warnings/BaseWarningView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
@@ -73,9 +75,6 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
           ...commonStyles.flexRow,
           ...commonStyles.alignItemsCenter,
           ...commonStyles.gapSmall,
-        },
-        photo: {
-          ...commonStyles.marginVerticalSmall,
         },
       }),
     [commonStyles],
@@ -138,23 +137,24 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <PaddedContentView padTop={true}>
-          <View style={styles.header}>
-            <Chip compact={true}>{QuartermasterCategoryHelpers.getLabel(item.category)}</Chip>
+        <BaseWarningView
+          variant={'grey'}
+          message={QuartermasterCategoryHelpers.getBannerText(item.category)}
+          messageStyle={commonStyles.bold}
+        />
+        {(locked || restricted) && (
+          <PaddedContentView padTop={true}>
             {locked && (
-              <Chip compact={true} icon={AppIcons.locked}>
-                {ContentModerationStatusHelpers.getLabel(ContentModerationStatus.locked)}
-              </Chip>
+              <View style={styles.header}>
+                <Chip compact={true} icon={AppIcons.locked}>
+                  {ContentModerationStatusHelpers.getLabel(ContentModerationStatus.locked)}
+                </Chip>
+              </View>
             )}
-          </View>
-          {restricted && !locked && (
-            <Text variant={'labelMedium'}>{ContentModerationStatusHelpers.getLabel(item.moderationStatus)}</Text>
-          )}
-        </PaddedContentView>
-        {item.image && (
-          <View style={styles.photo}>
-            <APIImage path={item.image} mode={'scaledimage'} />
-          </View>
+            {restricted && !locked && (
+              <Text variant={'labelMedium'}>{ContentModerationStatusHelpers.getLabel(item.moderationStatus)}</Text>
+            )}
+          </PaddedContentView>
         )}
         <DataFieldListItem title={'Name'} description={item.itemName} />
         {item.itemDescription ? <DataFieldListItem title={'Description'} description={item.itemDescription} /> : null}
@@ -169,14 +169,21 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
         />
         {item.owner ? (
           <>
-            <List.Subheader>Posted by</List.Subheader>
-            <UserListItem
-              userHeader={item.owner}
-              onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: item.owner!.userID})}
-            />
+            <DataFieldListItem title={'Posted by'} />
+            <ListSection>
+              <UserListItem
+                userHeader={item.owner}
+                onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: item.owner!.userID})}
+              />
+            </ListSection>
           </>
         ) : (
           <DataFieldListItem title={'Posted by'} description={'Anonymous -- use the location to find them.'} />
+        )}
+        {item.image && (
+          <PaddedContentView padTop={true}>
+            <ScaledImageCard path={item.image} />
+          </PaddedContentView>
         )}
       </ScrollingContentView>
     </AppView>

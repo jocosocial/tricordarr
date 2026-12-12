@@ -386,6 +386,9 @@ export const createCommonStyles = (theme: AppTheme) =>
     twitarrNegative: {
       backgroundColor: theme.colors.twitarrNegativeButton,
     },
+    twitarrGrey: {
+      backgroundColor: theme.colors.twitarrGrey,
+    },
     twitarrBanner: {
       backgroundColor: theme.colors.twitarrYellow,
     },
