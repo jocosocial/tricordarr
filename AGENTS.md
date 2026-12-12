@@ -252,6 +252,8 @@ Design record: `docs/Specifications/Layout.md`.
 - `AppView` wraps content in a centered column by default. Opt out with `contentWidth='full'`; use `contentWidth='wide'` for card lists.
 - Grids compute `numColumns` from `layout.gridMinItemWidth` and remount with a `key` when it changes.
 - Screens consume `useShellLayout()` decisions, never width thresholds.
+- A fixed sibling of a `ScrollingContentView` (a composer, say) wraps itself in `ContentColumnView`. A scroll view takes the column cap over so its scroll bar sits at the window edge, which leaves its siblings uncapped. `ContentColumnView` renders as a plain View wherever the column is already capped.
+- Contained surfaces (bottom sheets, menus) provide their measured width as `FormFactorWidthContext`, so `useFormFactor()` inside them classifies against the surface, not the window.
 
 ## Hooks
 

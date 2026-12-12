@@ -46,9 +46,11 @@ What Bluesky still does not do on native: a `medium`/`expanded` distinction (one
 | 1 | Primary signal | **Window width class** (Material size classes), measured at runtime. Device type (`DeviceInfo.isTablet()`, `Platform.isPad`) is secondary, for device-level quirks only. |
 | 2 | Column widths | `contentMaxWidth = 640` (reading), `contentMaxWidthWide = 840` (card lists). Starting constants; tune on device. |
 | 3 | Content column injection | **Default-on in `AppView`** with `contentWidth='full'` opt-out. Scroll containers that allow it cap via `contentContainerStyle`; a wrapping View is the fallback. Also provide a standalone `ContentColumnView` for use inside KAVs and list headers. |
-| 4 | Shell chrome (rail/drawer) | Hybrid rail + drawer, placed via the tab navigator's custom `tabBar` (Bluesky's approach). See §7. Separate sub-item. |
+| 4 | Shell chrome (rail/drawer) | Hybrid rail + drawer, placed via the tab navigator's custom `tabBar` (Bluesky's approach). 80pt icon rail on `medium` and `expanded`; the hamburger at its top toggles it to a 260pt rail with the five tabs pinned and the full drawer contents scrolling below. See §7. Wireframes: [Tablet Shell Chrome](https://claude.ai/artifact/2Wh1e2XMDomcmsJreJimWt). Separate sub-item. |
 | 5 | Design record | This document. |
-| 6 | `medium` lower bound | Open: 600 (Material) vs ~744 (iPad mini portrait). Bluesky uses a single 800 cutoff. Validate on an iPad mini before Phase 0 lands. |
+| 6 | `medium` lower bound | **600** (Material). An iPad mini in portrait (744) is `medium`. Bluesky's single 800 cutoff is not followed. Between 600 and 720 the rail shows but the 640 cap does nothing, which is harmless. Still confirm on an iPad mini simulator before Phase 0 lands. |
+| 7 | Rail expansion | The 80pt rail is the starting state on every tablet width; the hamburger overlays a 260pt rail with the full drawer contents. Always an overlay with a scrim, never pushes content. Always starts collapsed; the state is not persisted. |
+| 8 | FABs | Per-screen create FABs stay on tablet. `showFab` stays `true` and remains the single switch. |
 
 ---
 
@@ -74,7 +76,7 @@ type WidthClass = 'compact' | 'medium' | 'expanded';
 
 Note on phone landscape: an iPhone Pro Max in landscape is 932pt wide and would classify as `expanded`. That is acceptable (a centered column in phone landscape is an improvement), but the shell chrome decision in §7 should additionally require `isTabletDevice` so a rotated phone never gets a navigation rail.
 
-Note on the `medium` lower bound (Decision 6): Material puts it at 600. Bluesky's practical tablet cutoff is 800, which makes an iPad mini in portrait (744) a phone layout. Under 600 it is `medium`, so a mini would get the content column and the condensed rail. Both are defensible; the mini is the device to check before fixing the number.
+Note on the `medium` lower bound (Decision 6): Material puts it at 600 and that is the choice. Bluesky's practical tablet cutoff is 800, which would make an iPad mini in portrait (744) a phone layout; here the mini gets the content column and the 80pt rail. The mini is still the device to check.
 
 Mapping to the names in the issue: `phone` ≡ `compact`; `tablet` ≡ `medium | expanded`; `web` is the platform axis (`isWeb` from `Detection.ts`), which later combines with `expanded` to produce desktop chrome.
 
@@ -87,9 +89,12 @@ Width classes rather than `isTablet()` is what makes Split View and rotation cor
 ### 4.1 `FormFactorProvider` / `useFormFactor()`
 
 - `src/Context/Providers/FormFactorProvider.tsx`, `src/Context/Contexts/FormFactorContext.ts`.
-- Backed by a width-only subscription to `Dimensions` (`useSyncExternalStore`, as in Bluesky's `breakpoints.native.ts`), not `useWindowDimensions()`, so a height-only change such as the keyboard never re-evaluates the class. Orientation is derived from the same event. The memoized context value changes only when the class or orientation flips, not every pixel.
+- Backed by a width-only subscription to `Dimensions` (`useSyncExternalStore`, as in Bluesky's `breakpoints.native.ts`), not `useWindowDimensions()`, so a height-only change such as the keyboard never re-evaluates the class. Orientation comes from the same store. The context value changes only when the class or orientation flips, not every pixel.
 - Classification is a pure function `getWidthClass(width)` in `src/Libraries/Layout/FormFactor.ts` so it can be unit-tested without React.
-- **`FormFactorWidthContext`** (`number | undefined`): contained surfaces (bottom sheets via `BottomSheetProvider`, dialogs, `AppMenu`) provide their measured width; `useFormFactor()` classifies against `containerWidth ?? windowWidth`. Without this a 640 column would center itself inside an 800-wide sheet. Bluesky: `BreakpointWidthContext`.
+- **`FormFactorWidthContext`** (`number | undefined`): contained surfaces provide their measured width (`MeasuredBottomSheetView` inside each sheet, and `AppMenu`; `BottomSheetProvider` cannot, because it sits above every sheet and the width is only known once the sheet measures; there is no Paper Dialog or RN Modal in `src`, so no dialog or modal content needs it); `useFormFactor()` classifies against `containerWidth ?? windowWidth`. Without this a 640 column would center itself inside an 800-wide sheet. Bluesky: `BreakpointWidthContext`.
+- The context is flip-only: it carries no `width` or `height`, so a resize inside a class, or a height-only change like the keyboard, re-renders nothing. The store snapshot is a small int (class × orientation). All `Dimensions` access lives in `src/Libraries/Layout/WindowSize.ts`, used only by `FormFactorProvider` and `useAvailableWidth()`.
+- Pixel consumers (column width for grids, the map, the border overlay) use `useAvailableWidth()` (`src/Hooks/Layout/useAvailableWidth.ts`): the container width if a `FormFactorWidthContext` is provided, else the window width from a width-only store. It re-renders on every width change, never on height-only changes. `useColumnWidth`, `PhotostreamScreenBase` and `AppViewColumn` use it.
+- `isLandscape` comes from `Dimensions.get('screen')`, so it describes the device, not the window. In Split View it can be true while the window is portrait-narrow. Nothing consumes it for layout; anything that later needs window orientation must derive it from the window.
 - Exposes:
 
 ```ts
@@ -100,10 +105,8 @@ interface FormFactorContextType {
   isExpanded: boolean;
   isPhoneLayout: boolean;      // compact
   isTabletLayout: boolean;     // medium | expanded
-  isLandscape: boolean;
+  isLandscape: boolean;        // device orientation (from the screen, not the window): a quirk flag, not for layout
   isTabletDevice: boolean;     // DeviceInfo.isTablet() — device-level quirks only
-  width: number;
-  height: number;
   select: <T>(options: {compact?: T; medium?: T; expanded?: T; default?: T}) => T | undefined;
 }
 ```
@@ -117,8 +120,9 @@ Shell-specific derived decisions, so screens consume decisions rather than thres
 
 ```ts
 interface ShellLayout {
-  navChrome: 'bottomBar' | 'rail' | 'railExpanded';   // see §7
-  contentColumn: 'none' | 'reading' | 'wide';
+  navChrome: 'bottomBar' | 'rail';                     // see §7
+  railExpanded: boolean;                               // user toggle via the hamburger; only meaningful when navChrome === 'rail'
+  contentColumn: 'none' | 'reading' | 'wide';          // compact: none, medium: reading, expanded: wide
   showFab: boolean;                                    // false once the rail hosts create actions (§7.4)
   supportsSplitView: boolean;                          // Phase 4
 }
@@ -156,6 +160,7 @@ New `commonStyles` entries, each a single merged object:
 | `contentColumn` | `{width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center'}`; `maxWidth` undefined on `compact` |
 | `contentColumnWide` | same with `contentMaxWidthWide` |
 | `contentColumnFull` | `{width: '100%'}` |
+| `scrollContentColumn`, `scrollContentColumnWide` | Same caps as `contentColumn` / `contentColumnWide` but without `flex: 1`. Used by `ScrollingContentView`'s `contentContainerStyle` and by `ContentColumnView`. `flex: 1` on a scroll view's content container can shrink the content to the viewport, and on a composer it made it take half the screen. The three `contentColumn*` styles stay for the `AppView` wrapper only. |
 | `messageBubble` | `{maxWidth: contentMaxWidth * messageBubbleMaxWidthRatio}` (undefined on compact) |
 | `postImage` | `{maxWidth: imageMaxWidth}` (undefined on compact) |
 | `cardCover` | `{width: '100%', aspectRatio: cardCoverAspectRatio}` |
@@ -182,7 +187,9 @@ Banners, warnings, and portals stay full-bleed. On `compact` everything below is
 | `AppFlashList`, `ConversationListV2` (LegendList), horizontal lists | `contentContainerStyle` only supports padding/background, so the list is wrapped in a `View` carrying `commonStyles.contentColumn*`. Gutters do not scroll on these screens. |
 | Non-scrolling children of `AppView` | Wrapped in a `View` carrying `commonStyles.contentColumn*`. |
 
-`AppView` reads `contentWidth` and provides it through `ContentColumnContext`; `ScrollingContentView` and the list wrappers read the context and apply the cap themselves. `AppView` only adds the wrapping View when its direct children are not one of those scroll containers (practically: when `contentWidth !== 'full'` and no descendant has claimed the column — see the guard below).
+`AppView` reads `contentWidth` and provides it through `ContentColumnContext`; `ScrollingContentView` and the list wrappers read the context and apply the cap themselves. `AppView` cannot know at render time whether a descendant scroll container will cap itself, because a parent renders before its children. So `AppView` always renders its wrapper `View` and only changes its style: capped by default, full width once a descendant claims the column. `ScrollingContentView` claims it from `useLayoutEffect` through a callback on `ContentColumnContext`, so `AppView` re-renders before paint (no flash, no remount, and the children do not re-render because their element identity is unchanged). With the claim, the scroll view is full width and its system scroll indicator sits at the window edge. Screens whose scroller cannot cap itself (FlashList, LegendList) never claim, so they keep the capped wrapper and a column-edge indicator.
+
+A claim leaves the scroll view's fixed siblings uncapped (on New Seamail the composer spanned the window while the form was centered). Two rules cover it: after a claim, `AppViewColumn`'s context reports `isWithinContentColumn = false` to siblings, and any fixed sibling (`ContentPostForm` already does) wraps itself in `ContentColumnView`.
 
 **Nested-centering guard.** `ContentColumnContext {isWithinContentColumn: boolean}` is provided by anything that applies a cap (`AppView`'s wrapper, `ScrollingContentView`, `ContentColumnView`, the list wrappers) and read by all of them through `shouldApplyContentColumn()`. A `ContentColumnView` placed inside an already-capped `AppView` therefore renders as a plain View. Bluesky: `ScrollbarOffsetContext`.
 
@@ -220,7 +227,7 @@ Trade-offs accepted:
 | Bottom tab spacing | Clamp `safeAreaInsets.bottom` passed to `BottomNavigation.Bar` on tablet devices (`min(inset, 8)`); verify `useKeyboardVerticalOffset` and `footerHeight` consumers | `AppBottomTabBar.tsx` |
 | Photostream 1:1 too wide | `medium`/`expanded`: grid via `AppFlashList numColumns` from `gridMinItemWidth`; `compact`: unchanged. Add `maxWidth`/`maxHeight` to `AppScaledImage` | `PhotostreamScreenBase`, `PhotostreamListItem`, `AppScaledImage` |
 | Seamail / Forum too wide | `contentColumn` + `commonStyles.messageBubble` + `commonStyles.postImage` | `AppView`, `MessageView.tsx`, `ContentPostImages.tsx` |
-| LFG / Schedule list wide | `contentWidth='wide'`; optional `numColumns={2}` later (FlashList drops separators with multi-column; `TimeDivider` needs rework) | `LfgListScreen`, `ScheduleDayScreen`, `ScheduleFlatListBase` |
+| LFG / Schedule list wide | `contentWidth='wide'`. Two-column (`numColumns={2}`) is deferred: FlashList drops separators with multi-column and `TimeDivider` needs rework (see Phase 2) | `LfgListScreen`, `ScheduleDayScreen`, `ScheduleFlatListBase` |
 | Schedule day buttons left-justified | Measure content vs container; centered `flexRow` when it fits, horizontal list otherwise; hide `ScrollShadowView`s when not scrollable | `ScheduleHeaderView.tsx` |
 | Performer cards | `numColumns = max(2, floor(columnWidth / gridMinItemWidth))`; `key` remount on change | `PerformerFlashList.tsx` |
 | Deck map | Constrain image width to `min(columnWidth, (availableHeight − chrome) × aspectRatio)`, centered. Overlay and scroll math already derive from `onLayout`. Pinch-zoom is a separate enhancement | `MapScreen.tsx` |
@@ -231,7 +238,7 @@ Not in the issue, surfaced by the Bluesky comparison:
 | Item | Fix | Where |
 |---|---|---|
 | Column borders | Hairline left/right borders at the column edge on `medium+` (§4.4) | `AppView` |
-| FABs | `BaseFAB` / `BaseFABGroup` read `useShellLayout().showFab`. Stays `true` until the rail (§7) hosts create actions; Bluesky hides its FAB on native tablets because compose moved into the sidebar. Tricordarr FABs are per-screen create actions, so the default is to keep them and revisit in Phase 3. | `BaseFAB.tsx`, `BaseFABGroup.tsx` |
+| FABs | `BaseFAB` / `BaseFABGroup` read `useShellLayout().showFab`. Stays `true` on tablet (Decision 8). Bluesky hides its FAB on native tablets because compose moved into the sidebar; Tricordarr FABs are per-screen create actions, so they stay. | `BaseFAB.tsx`, `BaseFABGroup.tsx` |
 | iPad `scrollsToTop` | Already `false` everywhere; keep. Root cause is iPadOS 26 header-tap behavior, [facebook/react-native#56061](https://github.com/facebook/react-native/issues/56061). | `docs/Code Notes.md` |
 
 ---
@@ -243,7 +250,7 @@ Not in the issue, surfaced by the Bluesky comparison:
 - `getWidthClass()` pure function; `FormFactorProvider` (width-only subscription), `FormFactorWidthContext`, `useFormFactor`, `useShellLayout`, `shouldApplyContentColumn()`.
 - `styleDefaults` and `commonStyles` additions; `createCommonStyles(theme, formFactor)`; `useStyles().layout`.
 - `ContentColumnContext`; `AppView contentWidth` + column borders; `ScrollingContentView` applies the cap via `contentContainerStyle`; `AppFlashList` / `ConversationListV2` wrapper variant; `ContentColumnView`; `ShellSwitch`.
-- `BottomSheetProvider` provides `FormFactorWidthContext`.
+- Sheets and `AppMenu` provide `FormFactorWidthContext` (`MeasuredBottomSheetView`, not `BottomSheetProvider`).
 - Unit tests for `getWidthClass`, `shouldApplyContentColumn`, and `select`.
 - Test wrappers updated to mount `FormFactorProvider`.
 - `AGENTS.md` rules (§4.6), link this spec from `docs/Code Notes.md`.
@@ -258,6 +265,8 @@ Everything in §5 except Today two-column and profile two-column, plus the colum
 ### Phase 2 — Structural layouts
 
 Profile two-column, Today two-column card grid, Schedule/LFG two-column lists with divider rework. Size: M.
+
+**Deferred (intentionally skipped as too complex for the gain):** multi-column FlashList for the Schedule and LFG lists, and the `TimeDivider` / separator rework it requires (FlashList drops separators when `numColumns > 1`). Those lists stay single-column inside the `wide` content column. Revisit only if the wide column proves too sparse on device.
 
 ### Phase 3 — Shell chrome (rail / drawer hybrid)
 
@@ -282,19 +291,23 @@ On wide layouts the bottom tab bar wastes vertical space and the hamburger drawe
 | Width | Chrome | Contents |
 |---|---|---|
 | `compact` | Bottom tab bar + modal drawer (today's behavior) | Tabs: Today, Forums, Seamail, LFG, Schedule. Drawer: everything else. |
-| `medium` | **Condensed rail** (icon + short label, ~80pt) | Hamburger, Today, Forums, Seamail, LFG, Schedule. Hamburger opens the modal drawer for the rest. |
-| `expanded` (+ `isTabletDevice`) | **Expanded rail / permanent drawer** (~240–280pt) | Open question: the condensed set with labels, or the full drawer contents (Community, Entertainment, Documentation, Special Roles, Advanced) with the five tabs pinned at top. |
+| `medium`, `expanded` (+ `isTabletDevice`) | **Condensed rail** (icon + short label, 80pt), always the starting state | Hamburger, Today, Forums, Seamail, LFG, Schedule. |
+| same, after tapping the hamburger | **Expanded rail** (260pt) | **Decided.** The five tabs pinned at top with labels, a divider, then the full drawer contents (Community, Entertainment, Documentation, Special Roles, Advanced) scrolling below. The hamburger collapses it again. Width class does not choose between the two; only the user does. |
+
+The modal drawer remains only on `compact`. On `medium` and `expanded` alike, the expanded rail overlays the content with a scrim and never reflows it, so the column and gutters do not change when it opens. The expanded state always starts collapsed on launch and is not persisted.
 
 Material 3 calls this Navigation Rail (condensed) and Navigation Drawer (expanded); Cephalopod's sidebar is the expanded form. Bluesky's native sidebar is the condensed form on every iPad (80pt, icon-only, 9 items + compose); their 240pt labelled variant has only shipped on web.
 
+Wireframes for every state, with sizes and the width ruler, are in [Tablet Shell Chrome](https://claude.ai/artifact/2Wh1e2XMDomcmsJreJimWt). Resulting content widths: an 80pt rail on a 744 window leaves 664 (12pt gutters, the cap barely shows; it first bites at a 720 window). On a 1180 window it leaves 1100 (230pt gutters). Content width is always measured against the collapsed rail.
+
 ### 7.2 Open questions for the sub-item
 
-1. **Expanded contents.** All drawer sections, or only the critical set plus a hamburger? Full contents is more discoverable; the critical set is calmer and keeps the drawer code path alive. A middle ground: critical set pinned, plus the drawer sections below a divider, scrolling. Bluesky has no native precedent here.
+1. **Expanded contents.** *Resolved:* five tabs pinned, drawer sections below a divider, scrolling, shown only after the hamburger is tapped. The modal drawer is used only on `compact`. Bluesky has no native precedent; the drawer's section list should be extracted so the modal drawer and the rail render the same data. The expanded state is transient (always collapsed on launch), so it lives in `ShellProvider` state rather than a stored preference.
 2. **Badges.** The bottom bar shows unread badges per tab; the drawer shows moderator/TT badges. The rail needs both. Bluesky's `NavItem` takes `count` and `hasNew`; the same two props cover ours.
 3. **Active state.** *Resolved by Bluesky's approach:* every rail destination becomes a tab (§7.4), so "current" is simply the focused tab route and there is no tab-vs-push distinction to draw.
-4. **Hamburger placement.** Top of the rail (Material) vs in the header (today). If it moves to the rail, `getLeftMainHeaderButtons` in `DrawerProvider` changes per form factor.
+4. **Hamburger placement.** *Resolved:* `compact` keeps it in the header (today) and opens the modal drawer. On `medium` and `expanded` it sits at the top of the rail and toggles the rail between 80pt and 260pt. `getLeftMainHeaderButtons` in `DrawerProvider` changes per `navChrome`.
 5. **Rotation.** *Resolved by Bluesky's approach:* the drawer is rendered with `open={drawerOpen && navChrome === 'bottomBar'}`, swipe disabled when a rail exists, and an effect closes it when the class flips while open. Tab state lives in the navigator and survives the chrome swap.
-6. **FABs.** Once the rail exists, do per-screen create FABs stay, or move into the rail as Bluesky did with compose? Tricordarr FABs are screen-specific (new LFG, new seamail, new forum post), so they probably stay; `useShellLayout().showFab` is the single switch either way.
+6. **FABs.** *Resolved:* per-screen create FABs stay. Tricordarr FABs are screen-specific (new LFG, new seamail, new forum post), unlike Bluesky's single compose; `useShellLayout().showFab` stays `true` and is the single switch if this changes.
 
 ### 7.3 Implementation notes
 
@@ -303,7 +316,7 @@ Material 3 calls this Navigation Rail (condensed) and Navigation Drawer (expande
 - The rail is absolutely positioned at the left window edge, spanning `insets.top`–`insets.bottom`, with `pointerEvents='box-none'` on the outer View and a `ScrollView` inside so long lists of destinations scroll. Bluesky anchors it to the left edge of the 600pt column (`left: 50%`, `translateX: -300` then `-100%`) rather than the window edge; decide which once the expanded width is settled.
 - **`footerHeight.set(0)`** in an effect whenever the rail is shown, so `CallOverlay`, the Lightbox snackbar, `RootStackNavigator` restore, and anything else reading `LayoutContext.footerHeight` adjusts without per-consumer changes. Bluesky does exactly this.
 - Remaining bottom-bar assumptions that still need a `navChrome` check: `AppView` bottom padding (`BottomTabBarHeightContext` will report the rail's height, which is wrong), `useKeyboardVerticalOffset`, and the `safeAreaInsets.bottom` clamp in `AppBottomTabBar`.
-- The shell decision (`useShellLayout().navChrome`) must require `isTabletDevice` for `rail`/`railExpanded` so a landscape phone keeps its bottom bar.
+- The shell decision (`useShellLayout().navChrome`) must require `isTabletDevice` for `rail` so a landscape phone keeps its bottom bar.
 - Rail taps use tab semantics: already focused and at root → scroll-to-top intent (`useScrollToTopIntent`); focused but deep → `popToTop` on that tab's stack; otherwise `navigate(tab)`. Bluesky: `onNavigateTab` with `getTabState()`.
 
 ### 7.4 Drawer destinations as hidden tabs (Bluesky pattern)
@@ -371,7 +384,7 @@ This is the bulk of the Phase 3 work and the reason it is sized L.
 | `src/Screens/Main/MapScreen.tsx` | Deck map image |
 | `src/Components/Views/UserProfileView.tsx` | Profile layout |
 | `src/Components/Buttons/FloatingActionButtons/BaseFAB.tsx`, `BaseFABGroup.tsx` | FABs; read `showFab` |
-| `src/Context/Providers/BottomSheetProvider.tsx` | Provides `FormFactorWidthContext` |
+| `MeasuredBottomSheetView`, `src/Components/Menus/AppMenu.tsx` | Provide `FormFactorWidthContext` with their measured width |
 
 ### Bluesky reference (`~/Projects/public/social-app`, as of `ea0aa7ceb`, 2026-11-01)
 
