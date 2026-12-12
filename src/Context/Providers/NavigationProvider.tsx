@@ -1,5 +1,5 @@
 import {useBackHandler} from '@react-native-community/hooks';
-import {getStateFromPath, type LinkingOptions, NavigationContainer} from '@react-navigation/native';
+import {getActionFromState, type LinkingOptions, NavigationContainer} from '@react-navigation/native';
 import React, {type PropsWithChildren, type ReactElement, useCallback, useMemo} from 'react';
 import {PaperProvider} from 'react-native-paper';
 import {HeaderButtonsProvider} from 'react-navigation-header-buttons/HeaderButtonsProvider';
@@ -10,6 +10,10 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {closeAllMenus} from '#src/Hooks/Menu/useMenu';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useServerUrl} from '#src/Hooks/Server/useServerUrl';
+import {
+  getActionFromStateWithDrawerRedirect,
+  getStateFromPathWithDrawerRedirect,
+} from '#src/Libraries/Drawer/DrawerLinking';
 import {navigationLinking} from '#src/Libraries/Linking';
 import {createLogger} from '#src/Libraries/Logger';
 import {navigationRef} from '#src/Libraries/NavigationRef';
@@ -49,7 +53,9 @@ export const NavigationProvider = ({children}: PropsWithChildren) => {
         return shouldRoute;
       },
       // The account marker on a notification link picks the session, it is not a route param.
-      getStateFromPath: (path, options) => getStateFromPath(stripLinkAccount(path), options),
+      // On a tablet chrome a link that is exactly a drawer destination opens in the More tab (Layout.md section 7.4).
+      getStateFromPath: (path, options) => getStateFromPathWithDrawerRedirect(stripLinkAccount(path), options),
+      getActionFromState: (state, options) => getActionFromStateWithDrawerRedirect(state, options, getActionFromState),
     }),
     [oobeCompleted, serverUrl, canonicalHostnames, currentAccountID],
   );
