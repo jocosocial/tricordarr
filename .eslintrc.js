@@ -201,6 +201,7 @@ module.exports = {
       files: [
         'src/Structs/ControllerStructs.tsx',
         'src/Structs/AdminControllerStructs.tsx',
+        'src/Structs/DailyReportStructs.tsx',
         'src/Structs/SocketStructs.ts',
         'src/Structs/*.generated.ts',
       ],

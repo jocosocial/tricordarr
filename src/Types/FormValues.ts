@@ -236,3 +236,25 @@ export interface CommunitySupportStatusFormValues {
   status: CommunitySupportReportStatus;
   note: string;
 }
+
+export interface AdminDailyReportCreateFormValues {
+  title: string;
+  /** False takes the server's default period (the 24 hours ending at the daily cutoff). */
+  customPeriod: boolean;
+  startDate: Date;
+  startTime: {hours: number; minutes: number};
+  endDate: Date;
+  endTime: {hours: number; minutes: number};
+}
+
+export interface AdminDailyReportDetailsFormValues {
+  title: string;
+  startDate: Date;
+  startTime: {hours: number; minutes: number};
+  endDate: Date;
+  endTime: {hours: number; minutes: number};
+}
+
+export interface AdminDailyReportSectionFormValues {
+  text: string;
+}
