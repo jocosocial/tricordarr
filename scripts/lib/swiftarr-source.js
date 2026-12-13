@@ -270,7 +270,7 @@ function stripDefaultValue(typeSrc) {
 }
 
 /**
- * Parse a stored property declaration line into `{name, swiftType}`, or null for anything else
+ * Parse a stored property declaration line into `{name, swiftType, hasDefault}`, or null for anything else
  * (static/lazy/computed properties, methods).
  */
 function parsePropertyLine(trimmed) {
@@ -283,11 +283,13 @@ function parsePropertyLine(trimmed) {
   if (!m) {
     return null;
   }
-  let typeSrc = stripDefaultValue(m[2]);
+  const typeSrc = stripDefaultValue(m[2]);
   if (typeSrc.includes('{')) {
     return null;
   }
-  return {name: m[1], swiftType: typeSrc};
+  // `hasDefault`: the declaration gives the property an initial value (`= nil`, `= []`), so a
+  // synthesized decoder treats its key as optional even when the type is not.
+  return {name: m[1], swiftType: typeSrc, hasDefault: splitAtDepth(m[2], '=') !== null};
 }
 
 /**

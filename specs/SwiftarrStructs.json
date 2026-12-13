@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jocosocial/swiftarr",
-    "ref": "2027.0"
+    "ref": "c171c471761132ce1606eb0a0d3798e88a45c30c"
   },
   "outputs": [
     {
@@ -36,6 +36,16 @@
     {
       "ts": "src/Structs/SocketStructs.generated.ts",
       "swift": [{"path": "Sources/swiftarr/Controllers/Structs/SocketStructs.swift"}]
+    },
+    {
+      "ts": "src/Structs/QueryStructs.generated.ts",
+      "query": true,
+      "swift": [{"path": "Sources/swiftarr/Controllers/Structs/QueryStructs.swift"}]
+    },
+    {
+      "ts": "src/Structs/SiteQueryStructs.generated.ts",
+      "query": true,
+      "swift": [{"path": "Sources/swiftarr/Site/SiteQueryStructs.swift"}]
     }
   ],
   "rename": {
@@ -48,20 +58,25 @@
     "CommunitySupportActionType": {"import": "#src/Enums/CommunitySupport", "swift": "Sources/swiftarr/Enumerations/CommunitySupportEnums.swift"},
     "CommunitySupportReportIntent": {"import": "#src/Enums/CommunitySupport", "swift": "Sources/swiftarr/Enumerations/CommunitySupportEnums.swift"},
     "CommunitySupportReportStatus": {"import": "#src/Enums/CommunitySupport", "swift": "Sources/swiftarr/Enumerations/CommunitySupportEnums.swift"},
+    "ClientAppPlatformFilter": {"import": "#src/Enums/ClientAppPlatform", "swift": "Sources/swiftarr/Controllers/Structs/QueryStructs.swift"},
     "ContentModerationStatus": {"import": "#src/Enums/ContentModerationStatus", "swift": "Sources/swiftarr/Enumerations/ReportType.swift"},
     "DailyReportStatus": {"import": "#src/Enums/DailyReportStatus", "swift": "Sources/swiftarr/Models/DailyReport.swift"},
     "DinnerTeam": {"import": "#src/Enums/DinnerTeam", "swift": "Sources/swiftarr/Enumerations/DinnerTeam.swift"},
+    "EditIntent": {"import": "#src/Enums/EditIntent", "swift": "Sources/swiftarr/Site/SiteController.swift"},
     "EventNotificationSetting": {"import": "#src/Enums/EventNotificationSetting", "swift": "Sources/swiftarr/Enumerations/EventNotificationSetting.swift"},
     "FezType": {"import": "#src/Enums/FezType", "swift": "Sources/swiftarr/Enumerations/FezType.swift"},
     "FezVisibility": {"import": "#src/Enums/FezVisibility", "swift": "Sources/swiftarr/Enumerations/FezVisibility.swift"},
+    "ForumListSort": {"import": "#src/Enums/ForumSortFilter", "swift": "Sources/swiftarr/Controllers/Structs/QueryStructs.swift"},
     "ForumSort": {"import": "#src/Enums/ForumSortFilter", "swift": "Sources/swiftarr/Enumerations/ForumSort.swift"},
     "LikeType": {"import": "#src/Enums/LikeType", "swift": "Sources/swiftarr/Enumerations/LikeType.swift"},
     "ModeratorActionType": {"import": "#src/Enums/ModeratorActionType", "swift": "Sources/swiftarr/Enumerations/ModeratorActionType.swift"},
     "QuartermasterCategory": {"import": "#src/Enums/QuartermasterCategory", "swift": "Sources/swiftarr/Enumerations/QuartermasterCategory.swift"},
     "ReportType": {"import": "#src/Enums/ReportType", "swift": "Sources/swiftarr/Enumerations/ReportType.swift"},
+    "SortDirection": {"import": "#src/Enums/ForumSortFilter", "name": "ForumSortDirection", "swift": "Sources/swiftarr/Controllers/Structs/QueryStructs.swift"},
     "SwiftarrClientApp": {"import": "#src/Enums/AppFeatures", "swift": "Sources/swiftarr/Enumerations/AppFeatures.swift", "fallback": "unknown"},
     "SwiftarrFeature": {"import": "#src/Enums/AppFeatures", "swift": "Sources/swiftarr/Enumerations/AppFeatures.swift", "fallback": "unknown"},
     "UserAccessLevel": {"import": "#src/Enums/UserAccessLevel", "swift": "Sources/swiftarr/Enumerations/UserAccessLevel.swift"},
+    "UserMatchSort": {"import": "#src/Enums/UserMatchSort", "swift": "Sources/swiftarr/Controllers/Structs/QueryStructs.swift"},
     "UserRoleType": {"import": "#src/Enums/UserRoleType", "swift": "Sources/swiftarr/Enumerations/UserRoleType.swift"}
   },
   "overrides": {

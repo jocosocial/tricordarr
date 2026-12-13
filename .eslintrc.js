@@ -203,6 +203,8 @@ module.exports = {
         'src/Structs/AdminControllerStructs.tsx',
         'src/Structs/DailyReportStructs.tsx',
         'src/Structs/SocketStructs.ts',
+        'src/Structs/QueryStructs.ts',
+        'src/Structs/SiteQueryStructs.ts',
         'src/Structs/*.generated.ts',
       ],
       rules: {

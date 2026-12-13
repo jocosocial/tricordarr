@@ -18,3 +18,13 @@ export enum ForumFilter {
   mute = 'mute',
   unread = 'unread',
 }
+
+/**
+ * Sort keys for forum lists that span categories (`ForumSearchQuery`, `ForumListQuery`). Unlike
+ * `ForumSort`, there is no `event` sort. Matches Swiftarr's `ForumListSort`.
+ */
+export enum ForumListSort {
+  create = 'create',
+  title = 'title',
+  update = 'update',
+}

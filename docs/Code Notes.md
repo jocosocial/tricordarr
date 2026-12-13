@@ -143,7 +143,7 @@ Do not call `Linking.openURL` directly (lint-enforced by `no-restricted-properti
 
 ## Swiftarr structs and validation
 
-The Swiftarr API structs are not written by hand. `scripts/generate-swiftarr-structs.js` reads Swiftarr's Swift DTO files (the struct files under `Sources/swiftarr/Controllers/Structs`, plus `ClientAppLink`) and writes `src/Structs/<File>.generated.ts`. Each Swift struct becomes a TS interface, with the Swift `///` docs as JSDoc, and a zod schema typed against it: `export const UserHeaderSchema: z.ZodType<UserHeader> = z.looseObject({...})`. Both come from the same parse, and the type annotation makes the compiler check that they agree.
+The Swiftarr API structs are not written by hand. `scripts/generate-swiftarr-structs.js` reads Swiftarr's Swift DTO files (the struct files under `Sources/swiftarr/Controllers/Structs`, plus `ClientAppLink`, and the query structs in `QueryStructs.swift` and `SiteQueryStructs.swift`) and writes `src/Structs/<File>.generated.ts`. Each Swift struct becomes a TS interface, with the Swift `///` docs as JSDoc, and a zod schema typed against it: `export const UserHeaderSchema: z.ZodType<UserHeader> = z.looseObject({...})`. Both come from the same parse, and the type annotation makes the compiler check that they agree.
 
 - Source: `specs/SwiftarrStructs.json` names the repo and ref (a SHA, branch or tag). Override them per run with `--repo=cohoe/swiftarr --ref=my-branch`, or read a local checkout with `--swiftarr-dir=../swiftarr`. The generated header records the resolved commit SHA. `--check` regenerates from that recorded SHA and fails if the committed files differ.
 - The ref must match the server the app talks to. A field Swiftarr adds on master is required in the schema, so a server running an older Swiftarr fails validation on that struct.
@@ -158,6 +158,15 @@ How lenient the schemas are, and why:
 - Strings are not format-checked (no `z.uuid()`, no `z.iso.datetime()`). The goal is catching a wrong shape, not re-validating the server.
 - Enums are strict. An unknown enum value means the client is out of date, and logging it is the point. Keep the TS enums complete.
 - No transforms or defaults. A transform makes a schema's input and output types differ, and cache reducers write parsed data back into the query cache, so the two must stay the same.
+
+### Query DTOs
+
+Swiftarr declares the URL query parameters each route accepts as small `Content` structs, and decodes them strictly (a malformed value is a 400). `QueryStructs.swift` holds the API routes' and `SiteQueryStructs.swift` the web UI pages'. They are generated like the other structs, into `QueryStructs.generated.ts` and `SiteQueryStructs.generated.ts` (outputs marked `"query": true` in `specs/SwiftarrStructs.json`), and re-exported by `src/Structs/QueryStructs.ts` and `SiteQueryStructs.ts`. Import `ForumSearchQuery` / `ForumSearchQuerySchema` from there.
+
+- A query schema describes the typed value, not the string a URL carries: `start` is a `number`, `favorite` a `boolean`, `type` a `FezType[]`. In a query output a `Date` is a `number` of seconds since 1970 (what the routes read), not an ISO8601 string.
+- Every field is optional. A Swift property with a default (`var type: [FezType] = []`) is optional too, since its key can be left out.
+- A URL gives every value as a string, and repeats the key for an array (`?type=a&type=b`). The schemas therefore cannot parse a query string directly, and must not (no transforms). The string-to-typed step is a separate hand-written layer that walks the schema's shape and mirrors Swiftarr's `QueryDecoding.swift` (booleans `true`/`1`/`on`/`false`/`0`, strict numbers, exact enum values, a repeated key for an array). Nothing uses it yet; `convertQueryValue` in `RouteDefinitions.ts` still guesses types from the text.
+- The enums these structs use are mapped in `specs/SwiftarrStructs.json` `enums` like any other. Swiftarr's `SortDirection` is TS `ForumSortDirection`.
 
 zod runs with its eval-based JIT off (`configureValidation()`, called from `index.js`), because Hermes doesn't support it the way V8 does.
 
