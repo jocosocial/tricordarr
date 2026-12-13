@@ -3,6 +3,7 @@ import React, {useEffect, useState} from 'react';
 
 import {ForumEmptyListView} from '#src/Components/Views/Forum/ForumEmptyListView';
 import {ForumThreadListView} from '#src/Components/Views/Forum/ForumThreadListView';
+import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useForumFilter} from '#src/Context/Contexts/ForumFilterContext';
 import {ForumSort} from '#src/Enums/ForumSortFilter';
@@ -72,7 +73,13 @@ export const ForumThreadsRelationsView = ({
 
   // Don't use the state list because it renders too quickly.
   if (data && data.pages[0].forumThreads.length === 0) {
-    return <ForumEmptyListView refreshing={refreshing} onRefresh={onRefresh} />;
+    // Keep the category's title, as the populated list does, so an empty list still says what it is limited to.
+    return (
+      <>
+        {title && <ListTitleView title={title} subtitle={'0 forums'} />}
+        <ForumEmptyListView refreshing={refreshing} onRefresh={onRefresh} />
+      </>
+    );
   }
 
   return (
