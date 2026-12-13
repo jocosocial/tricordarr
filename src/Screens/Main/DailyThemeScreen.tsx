@@ -13,7 +13,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useDailyThemeForDay} from '#src/Hooks/UI/useDailyTheme';
+import {useDailyThemeData} from '#src/Hooks/UI/useDailyTheme';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {DailyThemeData} from '#src/Structs/ControllerStructs';
 
@@ -23,7 +23,7 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.dailyT
  * The details of the theme for one cruise day. Resolves the theme from the daily theme list cache by day.
  */
 export const DailyThemeScreen = (props: Props) => {
-  const {data, error, refetch} = useDailyThemeForDay(props.route.params.cruiseDay);
+  const {data, error, refetch} = useDailyThemeData(props.route.params.cruiseDay);
   return (
     <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this theme.'}>
       {dailyTheme => <DailyThemeScreenInner {...props} dailyTheme={dailyTheme} refetch={refetch} />}

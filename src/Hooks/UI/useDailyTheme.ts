@@ -52,7 +52,7 @@ const getThemeForDay = (
  * style theme a day without one gets. Undefined until the list loads. For screens that take only a `cruiseDay`
  * route param, since Swiftarr has no fetch-by-ID endpoint for a theme and the generated ones have no ID of their own.
  */
-export const useDailyThemeForDay = (
+export const useDailyThemeData = (
   cruiseDay: number,
 ): {data: DailyThemeData | undefined; error: unknown; refetch: () => Promise<unknown>} => {
   const {data, error, refetch} = useDailyThemeQuery();
