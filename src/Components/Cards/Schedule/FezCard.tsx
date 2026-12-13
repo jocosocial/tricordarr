@@ -17,6 +17,7 @@ import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {isUserInFez} from '#src/Libraries/FezMembership';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -56,6 +57,7 @@ const FezCardInternal = ({
   const {currentUserID} = useSession();
   const isMember = isUserInFez(fez, currentUserID);
   const commonNavigation = useCommonStack();
+  const {primeReportPreview} = useModerationCacheReducer();
   const {visible: menuVisible, openMenu, closeMenu} = useMenu();
   const {primeFezDetail} = useFezCacheReducer();
   const participantLabel = getParticipantLabel(fez);
@@ -81,13 +83,13 @@ const FezCardInternal = ({
         <AppIcon
           color={theme.colors.constantWhite}
           icon={AppIcons.report}
-          onPress={() =>
+          onPress={() => {
+            primeReportPreview(ReportContentType.fez, fez.fezID, {kind: 'fez', data: fez});
             commonNavigation.push(CommonStackComponents.reportScreen, {
               contentType: ReportContentType.fez,
               contentID: fez.fezID,
-              content: {kind: 'fez', data: fez},
-            })
-          }
+            });
+          }}
         />
       );
     }

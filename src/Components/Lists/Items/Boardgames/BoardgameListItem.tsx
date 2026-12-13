@@ -78,9 +78,9 @@ const BoardgameListItemInternal = ({boardgame}: BoardgameListItemProps) => {
   const onPress = useCallback(
     () =>
       navigation.push(MainStackComponents.boardgameScreen, {
-        boardgame: boardgame,
+        boardgameID: boardgame.gameID,
       }),
-    [navigation, boardgame],
+    [navigation, boardgame.gameID],
   );
 
   const players = getPlayers(boardgame);

@@ -100,7 +100,7 @@ export const FezChatDetailsScreen = ({route, navigation}: Props) => {
           {manageUsers && (
             <FezParticipantAddItem
               onPress={() => {
-                navigation.push(CommonStackComponents.seamailAddParticipantScreen, {fez: fezData});
+                navigation.push(CommonStackComponents.seamailAddParticipantScreen, {fezID: fezData.fezID});
               }}
             />
           )}

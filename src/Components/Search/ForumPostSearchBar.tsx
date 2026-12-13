@@ -13,11 +13,13 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useSafePagination} from '#src/Hooks/List/useSafePagination';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumPostSearchQuery} from '#src/Queries/Forum/ForumPostSearchQueries';
-import type {CategoryData, ForumData, ForumListData, PostData} from '#src/Structs/ControllerStructs';
+import type {PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostSearchBarProps {
-  category?: CategoryData;
-  forum?: ForumListData | ForumData;
+  /** Limits the search to one category. */
+  categoryID?: string;
+  /** Limits the search to one thread. */
+  forumID?: string;
 }
 
 export const ForumPostSearchBar = (props: ForumPostSearchBarProps) => {
@@ -26,8 +28,8 @@ export const ForumPostSearchBar = (props: ForumPostSearchBarProps) => {
   const {data, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, isFetching} = useForumPostSearchQuery(
     {
       search: searchQuery,
-      ...(props.category ? {category: props.category.categoryID} : undefined),
-      ...(props.forum ? {forum: props.forum.forumID} : undefined),
+      ...(props.categoryID ? {category: props.categoryID} : undefined),
+      ...(props.forumID ? {forum: props.forumID} : undefined),
     },
     {
       enabled: queryEnable,

@@ -18,7 +18,7 @@ export const ForumThreadSearchPostsItem = ({navigation, forum}: ForumThreadSearc
       iconName={AppIcons.postSearch}
       onPress={() => {
         navigation.push(CommonStackComponents.forumPostSearchScreen, {
-          forum: forum,
+          forumID: forum.forumID,
         });
       }}
     />

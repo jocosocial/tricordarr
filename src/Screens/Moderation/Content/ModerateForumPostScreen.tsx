@@ -22,6 +22,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
 import {alertDeleteModeratedContent} from '#src/Libraries/Alerts/ModerationAlerts';
 import {postDataFromDetail} from '#src/Libraries/Moderation/Content';
 import {ShareContentType} from '#src/Libraries/Sharing';
@@ -41,6 +42,7 @@ type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.
 const ModerateForumPostScreenInner = ({route}: Props) => {
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openUserContent = useOpenUserContent();
   const {setSnackbarPayload} = useSnackbar();
   const {commonStyles} = useStyles();
   const {data, refetch, isLoading} = useForumPostModerationQuery(id);
@@ -149,7 +151,7 @@ const ModerateForumPostScreenInner = ({route}: Props) => {
           <NavigationListItem
             title={'All Forum Posts'}
             description={'View all forum posts by this user.'}
-            onPress={() => navigation.push(CommonStackComponents.forumPostUserScreen, {user: data.forumPost.author})}
+            onPress={() => openUserContent(CommonStackComponents.forumPostUserScreen, data.forumPost.author)}
           />
         </ModerationContentAuthorSectionView>
       </ScrollingContentView>

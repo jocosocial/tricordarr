@@ -123,7 +123,8 @@ const ForumThreadListInternal = ({
   const onPress = () => {
     forumNavigation.push(CommonStackComponents.forumThreadScreen, {
       forumID: forumListData.forumID,
-      forumListData: forumListData,
+      initialReadCount: forumListData.readCount,
+      initialPostCount: forumListData.postCount,
     });
   };
 

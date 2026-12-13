@@ -24,7 +24,7 @@ export const DailyThemeCard = (props: DailyThemeCardProps) => {
 
   const onPress = () => {
     commonNavigation.push(CommonStackComponents.dailyThemeScreen, {
-      dailyTheme: props.dailyTheme,
+      cruiseDay: props.dailyTheme.cruiseDay,
     });
   };
 

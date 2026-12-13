@@ -70,7 +70,7 @@ const AdminDailyThemesScreenInner = ({navigation}: Props) => {
             key={theme.themeID}
             title={`Day ${theme.cruiseDay}: ${theme.title}`}
             description={theme.info}
-            onPress={() => navigation.push(CommonStackComponents.adminDailyThemeEditScreen, {dailyTheme: theme})}
+            onPress={() => navigation.push(CommonStackComponents.adminDailyThemeEditScreen, {themeID: theme.themeID})}
           />
         ))}
       </ScrollingContentView>

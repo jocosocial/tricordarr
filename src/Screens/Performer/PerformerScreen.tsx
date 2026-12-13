@@ -44,7 +44,7 @@ const PerformerScreenInner = ({route, navigation}: Props) => {
               iconName={AppIcons.edit}
               onPress={() =>
                 navigation.push(CommonStackComponents.performerEditScreen, {
-                  performerData: data,
+                  performerID: route.params.id,
                   eventID: eventID,
                 })
               }

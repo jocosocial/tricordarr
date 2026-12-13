@@ -28,7 +28,7 @@ export const ForumCategoryScreenSearchMenu = (props: ForumCategoryScreenSearchMe
         onPress={() => {
           closeMenu();
           navigation.push(CommonStackComponents.forumPostSearchScreen, {
-            category: props.category,
+            categoryID: props.category.categoryID,
           });
         }}
       />
@@ -39,7 +39,7 @@ export const ForumCategoryScreenSearchMenu = (props: ForumCategoryScreenSearchMe
         onPress={() => {
           closeMenu();
           navigation.push(CommonStackComponents.forumThreadSearchScreen, {
-            category: props.category,
+            categoryID: props.category.categoryID,
           });
         }}
       />

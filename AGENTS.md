@@ -249,6 +249,16 @@ Use `createLogger` rather than `console.log`
 - Schemas validate the wire shape only: no transforms, defaults or preprocessing. Dates stay ISO8601 strings
 - See `docs/Code Notes.md`, "Swiftarr structs and validation"
 
+## Route Params
+
+- Every route param is a primitive that can live in a URL (string, number, boolean, string enum). Never an object or an
+  array of objects: pass the ID and let the screen load it by that ID with `LoadGateView`
+- A caller holding the object seeds the query cache before navigating, through the domain's cache reducer
+  (`primeHeader`, `primeFezDetail`, `primeEventDetail`, `primeAnnouncement`, `primeReportPreview`), marked stale so
+  the screen still refetches. Cache writes live in reducers only; never add a standalone writer hook
+- Several user IDs go in one param as `joinUserIDs(...)` (`src/Libraries/Users/UserIDList.ts`)
+- Secrets (tokens) never go in a param: hold them in memory (`src/Libraries/Account/PendingSignIn.ts`)
+
 ## Responsive Layout
 
 Design record: `docs/Specifications/Layout.md`.

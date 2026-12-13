@@ -21,6 +21,7 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
 import {alertDeleteModeratedContent} from '#src/Libraries/Alerts/ModerationAlerts';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
@@ -40,6 +41,7 @@ type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.
 const ModerateForumThreadScreenInner = ({route}: Props) => {
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openUserContent = useOpenUserContent();
   const {setSnackbarPayload} = useSnackbar();
   const {data, refetch, isLoading} = useForumModerationQuery(id);
   const {data: categories} = useForumCategoriesQuery();
@@ -140,7 +142,7 @@ const ModerateForumThreadScreenInner = ({route}: Props) => {
           <NavigationListItem
             title={'All Forum Threads'}
             description={'View all forums by this user.'}
-            onPress={() => navigation.push(CommonStackComponents.forumThreadUserScreen, {user: data.creator})}
+            onPress={() => openUserContent(CommonStackComponents.forumThreadUserScreen, data.creator)}
           />
         </ModerationContentAuthorSectionView>
       </ScrollingContentView>

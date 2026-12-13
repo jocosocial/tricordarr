@@ -8,6 +8,7 @@ import {AdminDailyThemeForm} from '#src/Components/Forms/Admin/AdminDailyThemeFo
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {alertDeleteDailyTheme} from '#src/Libraries/Alerts/AdminAlerts';
@@ -17,9 +18,11 @@ import {
   useDeleteDailyThemeMutation,
   useEditDailyThemeMutation,
 } from '#src/Queries/Admin/DailyThemeMutations';
+import {useDailyThemeQuery} from '#src/Queries/Alert/DailyThemeQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {DailyThemeUploadData} from '#src/Structs/AdminControllerStructs';
+import type {DailyThemeData} from '#src/Structs/ControllerStructs';
 import type {AdminDailyThemeFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminDailyThemeEditScreen>;
@@ -29,14 +32,33 @@ export const AdminDailyThemeEditScreen = (props: Props) => {
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasTHO}>
-        <AdminDailyThemeEditScreenInner {...props} />
+        <AdminDailyThemeEditLoader {...props} />
       </NoAccessScreen>
     </LoggedInScreen>
   );
 };
 
-const AdminDailyThemeEditScreenInner = ({route, navigation}: Props) => {
-  const theme = route.params.dailyTheme;
+/**
+ * Finds the theme being edited by ID in the daily theme list cache, as Swiftarr has no endpoint for one theme.
+ * Creating one has nothing to find.
+ */
+const AdminDailyThemeEditLoader = (props: Props) => {
+  const themeID = props.route.params.themeID;
+  const {data, error, refetch} = useDailyThemeQuery();
+  const theme = data?.find(candidate => candidate.themeID === themeID);
+  if (themeID === undefined) {
+    return <AdminDailyThemeEditScreenInner {...props} theme={undefined} />;
+  }
+  // The list loaded but has no such theme, for example one deleted since the link was made.
+  const loadError = error ?? (data !== undefined && theme === undefined ? new Error('Theme not found.') : null);
+  return (
+    <LoadGateView data={theme} error={loadError} refetch={refetch} errorMessage={'Unable to load this theme.'}>
+      {loaded => <AdminDailyThemeEditScreenInner {...props} theme={loaded} />}
+    </LoadGateView>
+  );
+};
+
+const AdminDailyThemeEditScreenInner = ({navigation, theme}: Props & {theme: DailyThemeData | undefined}) => {
   const createMutation = useCreateDailyThemeMutation();
   const editMutation = useEditDailyThemeMutation();
   const deleteMutation = useDeleteDailyThemeMutation();

@@ -13,6 +13,7 @@ import {ScheduleFlatList} from '#src/Components/Lists/Schedule/ScheduleFlatList'
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScheduleOverlapTimelineView} from '#src/Components/Views/Schedule/ScheduleOverlapTimelineView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useFeature} from '#src/Context/Contexts/FeatureContext';
@@ -25,6 +26,7 @@ import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {ScheduleOverlapViewMode} from '#src/Enums/ScheduleOverlapViewMode';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
@@ -34,14 +36,54 @@ import {
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useEventsQuery} from '#src/Queries/Events/EventQueries';
+import {useEventQuery, useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.scheduleOverlapScreen>;
 
-export const ScheduleOverlapScreen = ({navigation, route}: Props) => {
-  const {eventData} = route.params;
+/**
+ * Shows what overlaps one event, LFG or private event. Loads the item by ID, from the cache the caller seeded, then
+ * hands it to the timeline.
+ */
+export const ScheduleOverlapScreen = (props: Props) => {
+  return props.route.params.fezID !== undefined ? (
+    <ScheduleOverlapFezLoader {...props} fezID={props.route.params.fezID} />
+  ) : (
+    <ScheduleOverlapEventLoader {...props} eventID={props.route.params.eventID ?? ''} />
+  );
+};
+
+/**
+ * Loads the LFG or private event the overlap view is for.
+ */
+const ScheduleOverlapFezLoader = ({fezID, ...props}: Props & {fezID: string}) => {
+  const {fezData, error, refetch} = useFezData({fezID});
+  return (
+    <LoadGateView data={fezData} error={error} refetch={refetch} errorMessage={'Unable to load this item.'}>
+      {eventData => <ScheduleOverlapScreenInner {...props} eventData={eventData} />}
+    </LoadGateView>
+  );
+};
+
+/**
+ * Loads the official or shadow event the overlap view is for.
+ */
+const ScheduleOverlapEventLoader = ({eventID, ...props}: Props & {eventID: string}) => {
+  const {data, error, refetch} = useEventQuery({eventID});
+  return (
+    <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this event.'}>
+      {eventData => <ScheduleOverlapScreenInner {...props} eventData={eventData} />}
+    </LoadGateView>
+  );
+};
+
+const ScheduleOverlapScreenInner = ({
+  navigation,
+  eventData,
+}: Props & {
+  eventData: EventData | FezData;
+}) => {
   const {commonStyles} = useStyles();
   const {appConfig} = useConfig();
   const {theme} = useAppTheme();

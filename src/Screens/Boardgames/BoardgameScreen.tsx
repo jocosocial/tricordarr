@@ -48,7 +48,7 @@ export const BoardgameScreen = (props: Props) => {
 
 const BoardgameScreenInner = ({navigation, route}: Props) => {
   const {isLoggedIn} = useSession();
-  const {data, isFetching, isLoading, refetch} = useBoardgameQuery({boardgameID: route.params.boardgame.gameID});
+  const {data, isFetching, isLoading, refetch} = useBoardgameQuery({boardgameID: route.params.boardgameID});
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
   const favoriteMutation = useBoardgameFavoriteMutation();
   const {getPlayers, getPlayingTime} = useBoardgameData();
@@ -144,7 +144,7 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
               buttonText={'Expansions'}
               onPress={() =>
                 navigation.push(MainStackComponents.boardgameExpansionsScreen, {
-                  boardgameID: route.params.boardgame.gameID,
+                  boardgameID: route.params.boardgameID,
                 })
               }
             />

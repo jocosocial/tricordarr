@@ -43,8 +43,8 @@ export const useEditAnnouncementMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
-    onSuccess: () => {
-      getAnnouncementCacheKeys()
+    onSuccess: (_data, {announcementID}) => {
+      getAnnouncementCacheKeys(announcementID)
         .concat(getNotificationCacheKeys())
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
@@ -65,8 +65,8 @@ export const useDeleteAnnouncementMutation = () => {
 
   return useTokenAuthMutation(mutationFn, {
     // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
-    onSuccess: () => {
-      getAnnouncementCacheKeys()
+    onSuccess: (_data, announcementID) => {
+      getAnnouncementCacheKeys(announcementID)
         .concat(getNotificationCacheKeys())
         .forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },

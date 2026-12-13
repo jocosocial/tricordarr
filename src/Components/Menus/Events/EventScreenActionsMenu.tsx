@@ -67,7 +67,7 @@ export const EventScreenActionsMenu = (props: EventScreenActionsMenuProps) => {
         leadingIcon={AppIcons.calendarMultiple}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.scheduleOverlapScreen, {eventData: props.event});
+          commonNavigation.push(CommonStackComponents.scheduleOverlapScreen, {eventID: props.event.eventID});
         }}
       />
       {isLoggedIn && (

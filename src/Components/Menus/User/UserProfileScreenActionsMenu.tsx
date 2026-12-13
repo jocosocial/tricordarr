@@ -11,6 +11,7 @@ import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {alertBlock, alertMute} from '#src/Libraries/Alerts/UserAlerts';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
@@ -32,6 +33,7 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
   const {hasTwitarrTeam, hasModerator} = usePrivilege();
   const {hasAccountManager} = useRoles();
   const commonNavigation = useCommonStack();
+  const {primeReportPreview} = useModerationCacheReducer();
 
   const handleModerate = () => {
     closeMenu();
@@ -43,10 +45,10 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
   };
   const handleReport = () => {
     closeMenu();
+    primeReportPreview(ReportContentType.users, profile.header.userID, {kind: 'user', data: profile.header});
     commonNavigation.push(CommonStackComponents.reportScreen, {
       contentType: ReportContentType.users,
       contentID: profile.header.userID,
-      content: {kind: 'user', data: profile.header},
     });
   };
   const handleRegCode = () => {

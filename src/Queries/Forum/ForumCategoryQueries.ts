@@ -5,8 +5,11 @@ import {FORUM_CATEGORIES_ENDPOINT, getForumCategoryEndpoint} from '#src/Queries/
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {type CategoryData, CategoryDataSchema} from '#src/Structs/ControllerStructs';
 
-export const useForumCategoriesQuery = () => {
-  return useTokenAuthQuery<CategoryData[]>(FORUM_CATEGORIES_ENDPOINT, {schema: z.array(CategoryDataSchema)});
+export const useForumCategoriesQuery = (options: {enabled?: boolean} = {}) => {
+  return useTokenAuthQuery<CategoryData[]>(FORUM_CATEGORIES_ENDPOINT, {
+    ...options,
+    schema: z.array(CategoryDataSchema),
+  });
 };
 
 export interface ForumCategoryQueryParams {

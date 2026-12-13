@@ -5,7 +5,6 @@ import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {SettingsStackParamList} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
-import type {BoardgameData} from '#src/Structs/ControllerStructs';
 import type {Optional, WithScrollToTopIntent} from '#src/Types/RouteParams';
 
 export type MainStackParamList = CommonStackParamList & {
@@ -29,7 +28,7 @@ export type MainStackParamList = CommonStackParamList & {
   };
   BoardgameListScreen: undefined;
   BoardgameScreen: {
-    boardgame: BoardgameData;
+    boardgameID: string;
   };
   BoardgameRecommendScreen: undefined;
   BoardgameSearchScreen: undefined;

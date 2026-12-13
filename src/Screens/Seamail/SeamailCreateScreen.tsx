@@ -11,6 +11,7 @@ import {SeamailCreateForm} from '#src/Components/Forms/SeamailCreateForm';
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {InitialUsersGate} from '#src/Components/Views/Static/InitialUsersGate';
 import {PostAsUserWarningView} from '#src/Components/Views/Warnings/PostAsUserWarningView';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
@@ -27,19 +28,24 @@ import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/
 import {useFezCreateMutation} from '#src/Queries/Fez/FezMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import type {FezContentData, PostContentData} from '#src/Structs/ControllerStructs';
+import type {FezContentData, PostContentData, UserHeader} from '#src/Structs/ControllerStructs';
 import type {SeamailFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.seamailCreateScreen>;
 
 const logger = createLogger('SeamailCreateScreen.tsx');
 
+/**
+ * Seamail composer. Prefilled participants arrive as `initialUserIDs` and are resolved from the user header cache.
+ */
 export const SeamailCreateScreen = (props: Props) => {
   return (
     <PreRegistrationScreen helpScreen={CommonStackComponents.seamailCreateHelpScreen}>
       <DisabledFeatureScreen feature={SwiftarrFeature.seamail} urlPath={'/seamail/create'}>
         <ElevationProvider initialElevation={props.route.params?.asPrivilegedUser}>
-          <SeamailCreateScreenInner {...props} />
+          <InitialUsersGate userIDs={props.route.params?.initialUserIDs}>
+            {initialUsers => <SeamailCreateScreenInner {...props} initialUsers={initialUsers} />}
+          </InitialUsersGate>
         </ElevationProvider>
       </DisabledFeatureScreen>
     </PreRegistrationScreen>
@@ -47,7 +53,7 @@ export const SeamailCreateScreen = (props: Props) => {
 };
 
 // Chips: https://github.com/callstack/react-native-paper/issues/801
-const SeamailCreateScreenInner = ({navigation, route}: Props) => {
+const SeamailCreateScreenInner = ({navigation, route, initialUsers}: Props & {initialUsers: UserHeader[]}) => {
   const seamailCreateFormRef = useRef<FormikProps<SeamailFormValues>>(null);
   const seamailPostFormRef = useRef<FormikProps<PostContentData>>(null);
   const fezMutation = useFezCreateMutation();
@@ -60,7 +66,7 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
   const initialFormValues: SeamailFormValues = {
     fezType: FezType.open,
     info: '',
-    initialUsers: route.params?.initialUserHeaders || [],
+    initialUsers,
     maxCapacity: 0,
     minCapacity: 0,
     title: route.params?.initialTitle ?? '',

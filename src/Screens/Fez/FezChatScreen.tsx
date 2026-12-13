@@ -42,12 +42,14 @@ import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVertical
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
+import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
 import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
 import {getFezInitialScrollIndex} from '#src/Libraries/ChatList/InitialScroll';
 import {createLogger} from '#src/Libraries/Logger';
 import {openFezParentScreen} from '#src/Libraries/Navigation';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
+import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
 import {
   CommonStackComponents,
   type CommonStackParamList,
@@ -152,6 +154,7 @@ const FezChatScreenInner = ({route}: Props) => {
   const {setSnackbarPayload} = useSnackbar();
   const {openFezSocket, dispatchFezSockets, closeFezSocket} = useSocket();
   const navigation = useCommonStack();
+  const {primeHeaders} = useUserCacheReducer();
   const {appendPost: appendPostToCache} = useFezCacheReducer();
   const {currentUserID} = useSession();
   const dispatchScrollToTop = useScrollToTopIntent();
@@ -215,18 +218,19 @@ const FezChatScreenInner = ({route}: Props) => {
             <Item
               title={'Create Event'}
               iconName={AppIcons.eventCreate}
-              onPress={() =>
+              onPress={() => {
+                primeHeaders(participants);
                 navigation.push(CommonStackComponents.personalEventCreateScreen, {
-                  initialUserHeaders: participants,
-                })
-              }
+                  initialUserIDs: joinHeaderUserIDs(participants),
+                });
+              }}
             />
           )}
           <FezChatScreenActionsMenu fezID={route.params.fezID} onRefresh={onMenuReload} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [fez, onMenuReload, navigation, route.params.fezID]);
+  }, [fez, onMenuReload, navigation, route.params.fezID, primeHeaders]);
 
   const fezSocketMessageHandler = useCallback(
     (event: WebSocketMessageEvent) => {

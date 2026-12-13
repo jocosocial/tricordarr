@@ -7,29 +7,15 @@ import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import type {ReportContentType} from '#src/Enums/ReportContentType';
 import type {UserRoleType} from '#src/Enums/UserRoleType';
 import type {DailyReportSectionKey} from '#src/Libraries/DailyReport';
-import type {ReportContent} from '#src/Libraries/Moderation/ReportContent';
 import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import type {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
-import type {
-  AnnouncementData,
-  CategoryData,
-  DailyThemeData,
-  EventData,
-  FezData,
-  ForumData,
-  ForumListData,
-  PerformerData,
-  ProfilePublicData,
-  TokenStringData,
-  UserHeader,
-} from '#src/Structs/ControllerStructs';
 import type {
   NoDrawerParams,
   OnboardingMode,
   Optional,
   ScheduleDayParams,
   WithElevation,
-  WithInitialUserHeaders,
+  WithInitialUserIDs,
   WithIntent,
   WithScrollToTopIntent,
 } from '#src/Types/RouteParams';
@@ -44,7 +30,7 @@ export type CommonStackParamList = {
     userID?: string;
   }>;
   UserPrivateNoteScreen: {
-    user: ProfilePublicData;
+    userID: string;
   };
   UserRegCodeScreen: {
     userID: string;
@@ -80,14 +66,14 @@ export type CommonStackParamList = {
     username: string;
     // The server the account was created on; defaults to the active session's.
     serverUrl?: string;
-    // A fresh registration that has not been signed in yet. Acknowledging the key signs it in.
-    pendingSignIn?: {token: TokenStringData; siteCookie: string | null; mode?: OnboardingMode};
+    // A fresh registration that has not been signed in yet. Acknowledging the key signs it in. The token itself is
+    // held in memory (`stashPendingSignIn`), never in the param, so it can't end up in a URL.
+    pendingSignInID?: string;
+    mode?: OnboardingMode;
   };
   ReportScreen: {
     contentType: ReportContentType;
     contentID: string | number;
-    // Previewed on the report screen so the reporter can confirm what they are reporting.
-    content?: ReportContent;
   };
   ReportHelpScreen: undefined;
   ModeratorHomeScreen: undefined;
@@ -156,10 +142,10 @@ export type CommonStackParamList = {
   };
   EasterEggScreen: undefined;
   ForumThreadUserScreen: {
-    user: UserHeader;
+    userID: string;
   };
   ForumPostUserScreen: {
-    user: UserHeader;
+    userID: string;
   };
   EventScreen: {
     eventID: string;
@@ -172,7 +158,7 @@ export type CommonStackParamList = {
     eventID: string;
   }>;
   PhotostreamUserScreen: WithScrollToTopIntent<{
-    user: UserHeader;
+    userID: string;
   }>;
   PersonalEventScreen: {
     eventID: string;
@@ -181,14 +167,21 @@ export type CommonStackParamList = {
     categoryID: string;
   }>;
   ForumThreadSearchScreen: Optional<{
-    category?: CategoryData;
+    /** Limits the search to one category. */
+    categoryID?: string;
   }>;
   ForumThreadCreateScreen: {
     categoryId: string;
   };
   ForumThreadScreen: WithElevation<{
     forumID: string;
-    forumListData?: ForumListData;
+    /**
+     * How far the user had read when the thread was opened from a list entry (its `readCount` and `postCount`).
+     * A snapshot taken at navigation, because the thread fetch moves the server's read marker. Omitted when the
+     * thread did not come from a list; the screen then takes the read state from its own fetch.
+     */
+    initialReadCount?: number;
+    initialPostCount?: number;
     /**
      * Original title from the moderation API. Public `/forum/{id}` masks
      * quarantined threads as "Forum Title is under moderator review".
@@ -218,7 +211,7 @@ export type CommonStackParamList = {
     forUser?: string;
   }>;
   SeamailCreateScreen?: WithElevation<
-    WithInitialUserHeaders<{
+    WithInitialUserIDs<{
       /** Prefills the seamail subject. */
       initialTitle?: string;
     }>
@@ -241,7 +234,7 @@ export type CommonStackParamList = {
     fezID: string;
   };
   SeamailAddParticipantScreen: {
-    fez: FezData;
+    fezID: string;
   };
   SeamailEditScreen: WithIntent<
     {
@@ -286,12 +279,12 @@ export type CommonStackParamList = {
     'moderate'
   >;
   PersonalEventCreateScreen: Optional<
-    WithInitialUserHeaders<{
+    WithInitialUserIDs<{
       cruiseDay?: number;
     }>
   >;
   LfgCreateScreen: Optional<
-    WithInitialUserHeaders<{
+    WithInitialUserIDs<{
       cruiseDay?: number;
       title?: string;
       info?: string;
@@ -327,8 +320,10 @@ export type CommonStackParamList = {
   ScheduleImportHelpScreen: undefined;
   ScheduleOverlapHelpScreen: undefined;
   ForumPostSearchScreen: Optional<{
-    category?: CategoryData;
-    forum?: ForumListData | ForumData;
+    /** Limits the search to one category. */
+    categoryID?: string;
+    /** Limits the search to one thread. */
+    forumID?: string;
   }>;
   SeamailHelpScreen: undefined;
   SeamailListHelpScreen: undefined;
@@ -380,7 +375,7 @@ export type CommonStackParamList = {
     eventID?: string;
   };
   PerformerEditScreen: {
-    performerData: PerformerData;
+    performerID: string;
     eventID?: string;
   };
   PerformerSelfScreen: undefined;
@@ -389,8 +384,11 @@ export type CommonStackParamList = {
   ScheduleDayPlannerScreen: {
     cruiseDay?: number;
   };
+  // Exactly one of eventID (an official or shadow event) and fezID (an LFG or private event) names the item
+  // whose overlapping items are shown.
   ScheduleOverlapScreen: {
-    eventData: EventData | FezData;
+    eventID?: string;
+    fezID?: string;
   };
   PreRegistrationHelpScreen: undefined;
   HelpIndexScreen: undefined;
@@ -411,13 +409,14 @@ export type CommonStackParamList = {
   DailyThemeHelpScreen: undefined;
   DailyThemesScreen: undefined;
   DailyThemeScreen: {
-    dailyTheme: DailyThemeData;
+    cruiseDay: number;
   };
   EasterEggHelpScreen: undefined;
   TodayHelpScreen: undefined;
   LoggingHelpScreen: undefined;
   KrakenTalkCreateScreen?: {
-    initialUserHeader?: UserHeader;
+    /** The user to call at once. Omitted to pick one. */
+    initialUserID?: string;
   };
   KrakenTalkActiveCallScreen?: {
     callID: string;
@@ -429,11 +428,13 @@ export type CommonStackParamList = {
   RegistrationCodeHelpScreen: undefined;
   AdminAnnouncementsScreen: undefined;
   AdminAnnouncementEditScreen: {
-    announcement?: AnnouncementData;
+    /** The announcement to edit. Omitted to create one. */
+    announcementID?: number;
   };
   AdminDailyThemesScreen: undefined;
   AdminDailyThemeEditScreen: {
-    dailyTheme?: DailyThemeData;
+    /** The theme to edit. Omitted to create one. */
+    themeID?: string;
   };
   AdminServerSettingsScreen: undefined;
   AdminServerSettingsHelpScreen: undefined;

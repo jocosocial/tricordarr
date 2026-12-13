@@ -16,6 +16,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useOnboardingCommit} from '#src/Hooks/Onboarding/useOnboardingCommit';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {useBlockTabPress} from '#src/Hooks/Util/useBlockTabPress';
+import {clearPendingSignIn, getPendingSignIn} from '#src/Libraries/Account/PendingSignIn';
 import {createLogger} from '#src/Libraries/Logger';
 import {saveImageToCameraRoll} from '#src/Libraries/Storage/ImageStorage';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -41,10 +42,10 @@ export const RecoveryKeyScreen = ({navigation, route}: Props) => {
   const [footerHeight, setFooterHeight] = useState(0);
   const recoveryKey = route.params.recoveryKey;
   const username = route.params.username;
-  const pendingSignIn = route.params.pendingSignIn;
+  const {pendingSignInID, mode} = route.params;
   const {serverUrl: sessionServerUrl} = useSwiftarrQueryClient();
   const serverUrl = route.params.serverUrl ?? sessionServerUrl;
-  const {commitSignIn} = useOnboardingCommit(pendingSignIn?.mode);
+  const {commitSignIn} = useOnboardingCommit(mode);
   // The sign-in remounts the session scope, taking this screen with it.
   const mounted = useRef(true);
   useEffect(() => {
@@ -82,10 +83,12 @@ export const RecoveryKeyScreen = ({navigation, route}: Props) => {
   }, [navigation, showAcknowledgeReminder]);
 
   const onAcknowledge = async () => {
+    const pendingSignIn = getPendingSignIn(pendingSignInID);
     if (pendingSignIn) {
       setSigningIn(true);
       try {
         await commitSignIn(serverUrl, pendingSignIn.token, pendingSignIn.siteCookie);
+        clearPendingSignIn(pendingSignInID);
       } catch (error) {
         logger.error('Failed to sign in after registration', error);
       }
@@ -154,7 +157,7 @@ export const RecoveryKeyScreen = ({navigation, route}: Props) => {
   );
 
   return (
-    <AppView disablePreRegistrationWarning={!!pendingSignIn?.mode} snackbarBottomOffset={footerHeight}>
+    <AppView disablePreRegistrationWarning={!!mode} snackbarBottomOffset={footerHeight}>
       <ScrollingContentView isStack={true}>
         <View ref={screenshotRef} collapsable={false} style={styles.capture}>
           <PaddedContentView padTop={true}>
