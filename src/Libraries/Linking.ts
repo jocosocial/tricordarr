@@ -33,6 +33,32 @@ const tabLinkConfig = <T extends {}>(config: PathConfig<T>): any => config;
 const uuidPath = (path: string): string => path.replace(/:(\w+)/g, ':$1([0-9a-fA-F-]{36})');
 
 /**
+ * The web UI's report pages, `/forum/report/:id` and the like, all open ReportScreen. The first path segment is
+ * the kind of content, which `parse` turns into the screen's `contentType`. Not in RouteDefinitions.ts because
+ * several paths share one screen and the segment is the screen's param.
+ */
+const reportContentTypeByPath: Record<string, ReportContentType> = {
+  forum: ReportContentType.forum,
+  forumpost: ReportContentType.forumPost,
+  lfg: ReportContentType.fez,
+  'lfg/post': ReportContentType.fezPost,
+  photostream: ReportContentType.photostreamImage,
+  quartermaster: ReportContentType.quartermasterItem,
+  profile: ReportContentType.users,
+};
+
+const reportLinkConfig: PathConfig<any> = {
+  path: `:contentType(${Object.keys(reportContentTypeByPath).join('|')})/report/:contentID`,
+  parse: {
+    contentType: (value: string) => reportContentTypeByPath[value],
+  },
+  stringify: {
+    contentType: (value: ReportContentType) =>
+      Object.keys(reportContentTypeByPath).find(key => reportContentTypeByPath[key] === value) as string,
+  },
+};
+
+/**
  * Deep link screens of the Today tab, as written. `splitDestinationLinkScreens` moves each drawer destination's root
  * path out of here into that destination's hidden tab (Layout.md section 7.2), so `/photostream` opens the Photo Stream
  * tab rather than a screen pushed onto Today.
@@ -88,11 +114,13 @@ const homeLinkScreens: PathConfigMap<MainStackParamList> = {
     alias: ['profile/:username((?!edit(?:/|$))[^/]+)'],
   },
   UsersListScreen: {
-    path: getPath(CommonStackComponents.usersList),
-    // The web UI's blocked users page. The constant segment becomes the list's mode.
-    alias: [':mode(blocks)'],
+    // The web UI's blocked users page. The constant segment becomes the list's mode. Favorites has its own screen.
+    path: ':mode(blocks)',
     parse: {
       mode: (value: string) => (value === 'blocks' ? 'block' : value),
+    },
+    stringify: {
+      mode: (value: string) => (value === 'block' ? 'blocks' : value),
     },
   },
   UserFavoritesScreen: getPath(CommonStackComponents.userFavoritesScreen),
@@ -179,32 +207,6 @@ const {home: homeTabLinkScreens, destinations: destinationLinkConfigs} = splitDe
  *
  * All paths are sourced from RouteDefinitions.ts via getPath() to ensure consistency.
  */
-/**
- * The web UI's report pages, `/forum/report/:id` and the like, all open ReportScreen. The first path segment is
- * the kind of content, which `parse` turns into the screen's `contentType`. Not in RouteDefinitions.ts because
- * several paths share one screen and the segment is the screen's param.
- */
-const reportContentTypeByPath: Record<string, ReportContentType> = {
-  forum: ReportContentType.forum,
-  forumpost: ReportContentType.forumPost,
-  lfg: ReportContentType.fez,
-  'lfg/post': ReportContentType.fezPost,
-  photostream: ReportContentType.photostreamImage,
-  quartermaster: ReportContentType.quartermasterItem,
-  profile: ReportContentType.users,
-};
-
-const reportLinkConfig: PathConfig<any> = {
-  path: `:contentType(${Object.keys(reportContentTypeByPath).join('|')})/report/:contentID`,
-  parse: {
-    contentType: (value: string) => reportContentTypeByPath[value],
-  },
-  stringify: {
-    contentType: (value: ReportContentType) =>
-      Object.keys(reportContentTypeByPath).find(key => reportContentTypeByPath[key] === value) as string,
-  },
-};
-
 const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
   screens: {
     OobeStackNavigator: {

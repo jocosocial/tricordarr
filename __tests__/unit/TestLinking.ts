@@ -99,7 +99,6 @@ describe('incoming link routes', () => {
     [`/profile/username/edit/${uuid}`, 'ModerateChangeUsernameScreen'],
     [`/boardgames/${uuid}/createfez`, 'BoardgameCreateLfgScreen'],
     ['/blocks', 'UsersListScreen'],
-    ['/favorites', 'UsersListScreen'],
     ['/moderator/seamail', 'SeamailListScreen'],
     ['/communitysupport/seamail', 'SeamailListScreen'],
     [`/forum/${uuid}/edit`, 'ForumThreadEditScreen'],
