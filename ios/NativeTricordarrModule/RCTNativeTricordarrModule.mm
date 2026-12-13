@@ -108,6 +108,10 @@
   [NotificationLog clear];
 }
 
+// Android-only: they reserve part of the tablet rail from Android's edge Back gesture (see
+// NativeTricordarrModule.kt and docs/Specifications/Layout.md section 7.1). iOS has no system Back
+// gesture on that edge, so these exist only because every spec method must be implemented on both
+// platforms.
 - (void)setGestureExclusionRect:(double)left
                             top:(double)top
                           right:(double)right

@@ -196,6 +196,14 @@ class NativeTricordarrModule(reactContext: ReactApplicationContext) : NativeTric
     const val NAME = "NativeTricordarrModule"
   }
 
+  // Tablet navigation rail support (docs/Specifications/Layout.md section 7.1, "Reserved from Android's
+  // Back gesture"). With gesture navigation Android claims roughly the left 24-32dp of the screen for
+  // the system Back swipe, and on a tablet the rail sits exactly there, so a swipe that starts at the
+  // edge to drag the rail open or closed would go Back instead. Excluding a band of the rail from the
+  // system gesture gives that swipe to the app. Nothing in React Native or our dependencies exposes
+  // View.setSystemGestureExclusionRects, hence these methods. Called from
+  // src/Hooks/Layout/useRailGestureExclusion.ts; iOS has no edge Back gesture and no-ops them.
+  //
   // Rects are physical pixels of the decor view (JS multiplies dp by PixelRatio). API 29+; the system
   // honors 200dp of height per edge, so JS sends one band no taller than that.
   override fun setGestureExclusionRect(left: Double, top: Double, right: Double, bottom: Double) {
@@ -204,10 +212,16 @@ class NativeTricordarrModule(reactContext: ReactApplicationContext) : NativeTric
     )
   }
 
+  // Hands the whole edge back to the system Back gesture: while a full-screen root-stack screen
+  // (Lighter, setup) covers the rail, and when the rail unmounts. The exclusion is window-wide, so
+  // leaving it set would steal Back from screens that have no rail.
   override fun clearGestureExclusionRect() {
     applyGestureExclusion(emptyList())
   }
 
+  // Exclusion rects belong to a view, and the activity's decor view covers the whole window. Below
+  // API 29 the call does not exist (and there is no gesture navigation to compete with); with no
+  // activity there is no window to apply it to. View properties must be set on the UI thread.
   private fun applyGestureExclusion(rects: List<Rect>) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
       return

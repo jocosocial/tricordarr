@@ -31,14 +31,10 @@ export const NavigationRailFooter = ({expanded, pinned, onPinnedPress}: Navigati
       <NavigationRailRow
         label={'Notifications'}
         expanded={expanded}
+        // The plain bell in every state: the row's dot (in the error color) is the "something new" signal, the
+        // same way the collapsed hamburger shows privileged alerts. bell-badge would draw a second dot under it.
         dot={anyNew}
-        renderIcon={color => (
-          <AppIcon
-            icon={anyNew ? AppIcons.notificationShow : AppIcons.notificationNone}
-            color={color}
-            size={RAIL_ICON_SIZE}
-          />
-        )}
+        renderIcon={color => <AppIcon icon={AppIcons.notificationNone} color={color} size={RAIL_ICON_SIZE} />}
         onPress={openMenu}
         testID={'navigationRailNotifications-button'}
       />
