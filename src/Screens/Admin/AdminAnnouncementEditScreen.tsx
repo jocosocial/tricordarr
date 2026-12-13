@@ -8,6 +8,7 @@ import {AdminAnnouncementForm} from '#src/Components/Forms/Admin/AdminAnnounceme
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
@@ -19,8 +20,10 @@ import {
   useDeleteAnnouncementMutation,
   useEditAnnouncementMutation,
 } from '#src/Queries/Admin/AnnouncementMutations';
+import {useAnnouncementQuery} from '#src/Queries/Alert/AnnouncementQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
+import type {AnnouncementData} from '#src/Structs/ControllerStructs';
 import type {AdminAnnouncementFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminAnnouncementEditScreen>;
@@ -30,14 +33,32 @@ export const AdminAnnouncementEditScreen = (props: Props) => {
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasTwitarrTeam}>
-        <AdminAnnouncementEditScreenInner {...props} />
+        <AdminAnnouncementEditLoader {...props} />
       </NoAccessScreen>
     </LoggedInScreen>
   );
 };
 
-const AdminAnnouncementEditScreenInner = ({route, navigation}: Props) => {
-  const announcement = route.params.announcement;
+/**
+ * Loads the announcement being edited by ID, from the cache the list seeded. Creating one has nothing to load.
+ */
+const AdminAnnouncementEditLoader = (props: Props) => {
+  const announcementID = props.route.params.announcementID;
+  const {data, error, refetch} = useAnnouncementQuery(announcementID);
+  if (announcementID === undefined) {
+    return <AdminAnnouncementEditScreenInner {...props} announcement={undefined} />;
+  }
+  return (
+    <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this announcement.'}>
+      {announcement => <AdminAnnouncementEditScreenInner {...props} announcement={announcement} />}
+    </LoadGateView>
+  );
+};
+
+const AdminAnnouncementEditScreenInner = ({
+  navigation,
+  announcement,
+}: Props & {announcement: AnnouncementData | undefined}) => {
   const createMutation = useCreateAnnouncementMutation();
   const editMutation = useEditAnnouncementMutation();
   const deleteMutation = useDeleteAnnouncementMutation();

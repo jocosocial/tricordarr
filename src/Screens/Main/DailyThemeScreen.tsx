@@ -10,15 +10,32 @@ import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useDailyThemeForDay} from '#src/Hooks/UI/useDailyTheme';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useDailyThemeQuery} from '#src/Queries/Alert/DailyThemeQueries';
+import type {DailyThemeData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.dailyThemeScreen>;
 
-export const DailyThemeScreen = ({route, navigation}: Props) => {
-  const {refetch} = useDailyThemeQuery();
+/**
+ * The details of the theme for one cruise day. Resolves the theme from the daily theme list cache by day.
+ */
+export const DailyThemeScreen = (props: Props) => {
+  const {data, error, refetch} = useDailyThemeForDay(props.route.params.cruiseDay);
+  return (
+    <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this theme.'}>
+      {dailyTheme => <DailyThemeScreenInner {...props} dailyTheme={dailyTheme} refetch={refetch} />}
+    </LoadGateView>
+  );
+};
+
+const DailyThemeScreenInner = ({
+  navigation,
+  dailyTheme,
+  refetch,
+}: Props & {dailyTheme: DailyThemeData; refetch: () => Promise<unknown>}) => {
   const {commonStyles} = useStyles();
   const [refreshing, setRefreshing] = useState(false);
   const styles = StyleSheet.create({
@@ -59,11 +76,11 @@ export const DailyThemeScreen = ({route, navigation}: Props) => {
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <ListSection>
-          <DataFieldListItem description={route.params.dailyTheme.title} title={'Title'} />
-          <DataFieldListItem description={route.params.dailyTheme.info} title={'Info'} />
-          {route.params.dailyTheme.image && (
+          <DataFieldListItem description={dailyTheme.title} title={'Title'} />
+          <DataFieldListItem description={dailyTheme.info} title={'Info'} />
+          {dailyTheme.image && (
             <View style={styles.imageView}>
-              <APIImage path={route.params.dailyTheme.image} />
+              <APIImage path={dailyTheme.image} />
             </View>
           )}
         </ListSection>

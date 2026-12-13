@@ -10,7 +10,7 @@ import type {DailyReportSectionKey} from '#src/Libraries/DailyReport';
 import type {ReportContent} from '#src/Libraries/Moderation/ReportContent';
 import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import type {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
-import type {AnnouncementData, DailyThemeData, PerformerData, TokenStringData} from '#src/Structs/ControllerStructs';
+import type {TokenStringData} from '#src/Structs/ControllerStructs';
 import type {
   NoDrawerParams,
   OnboardingMode,
@@ -377,7 +377,7 @@ export type CommonStackParamList = {
     eventID?: string;
   };
   PerformerEditScreen: {
-    performerData: PerformerData;
+    performerID: string;
     eventID?: string;
   };
   PerformerSelfScreen: undefined;
@@ -411,7 +411,7 @@ export type CommonStackParamList = {
   DailyThemeHelpScreen: undefined;
   DailyThemesScreen: undefined;
   DailyThemeScreen: {
-    dailyTheme: DailyThemeData;
+    cruiseDay: number;
   };
   EasterEggHelpScreen: undefined;
   TodayHelpScreen: undefined;
@@ -430,11 +430,13 @@ export type CommonStackParamList = {
   RegistrationCodeHelpScreen: undefined;
   AdminAnnouncementsScreen: undefined;
   AdminAnnouncementEditScreen: {
-    announcement?: AnnouncementData;
+    /** The announcement to edit. Omitted to create one. */
+    announcementID?: number;
   };
   AdminDailyThemesScreen: undefined;
   AdminDailyThemeEditScreen: {
-    dailyTheme?: DailyThemeData;
+    /** The theme to edit. Omitted to create one. */
+    themeID?: string;
   };
   AdminServerSettingsScreen: undefined;
   AdminServerSettingsHelpScreen: undefined;
