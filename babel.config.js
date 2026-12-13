@@ -11,6 +11,7 @@ module.exports = api => {
           '#assets': './assets',
           '#specs': './specs',
           '#scripts': './scripts',
+          '#spike': './spike',
         },
       },
     ],

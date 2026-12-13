@@ -3,7 +3,9 @@
   "extends": "./node_modules/@react-native/typescript-config/tsconfig.json",
   "include": [
     "**/*.ts",
-    "**/*.tsx"
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
   ],
   "exclude": [
     "**/node_modules",
@@ -27,6 +29,9 @@
       ],
       "#scripts/*": [
         "./scripts/*"
+      ],
+      "#spike/*": [
+        "./spike/*"
       ],
       // RN 0.88 gives Libraries/* no types (exports map `types: null`), so the codegen
       // EventEmitter import in specs/ resolves to `any`. Point it at the generated declaration.

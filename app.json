@@ -6,8 +6,12 @@
     }
   },
   "owner": "grantcohoe",
+  "scheme": "tricordarr",
+  "experiments": {"typedRoutes": true},
   "plugins": [
     "expo-web-browser",
-    "expo-video"
+    "expo-video",
+    "expo-router",
+    "expo-status-bar"
   ]
 }
