@@ -436,7 +436,7 @@ How the tablet chrome got here, for context. None of the earlier designs is buil
 | `src/Components/Navigation/AppNavigationRail.tsx` | The docked rail: header, scrolling destination list, footer, animated width (§7.1) |
 | `src/Components/Navigation/NavigationRailRow.tsx`, `NavigationRailHamburger.tsx`, `NavigationRailFooter.tsx` | A rail row, the header hamburger, and the Notifications / Account footer |
 | `src/Libraries/Layout/NavRail.ts` | Rail geometry, `getRailWidth`, `getRailTapAction`, the swipe rules (`clampRailDragWidth`, `getRailSnapExpanded`), `withAlpha` |
-| `src/Libraries/Drawer/Destinations.ts` | The destination table, tab names, the focused destination, `getDestinationTapAction`, and the link config split (§7.2) |
+| `src/Libraries/Drawer/Destinations.ts` | The destination table and its child screens, tab names, the focused destination, `getDestinationTapAction`, and the link config split (§7.2) |
 | `src/Navigation/Stacks/Destination/DestinationStackNavigator.tsx`, `src/Navigation/Stacks/Main/MainDestinationScreens.tsx` | The stack inside every destination tab, and the destination screens it shares with the Main stack |
 | `src/Hooks/UI/useOpenDestination.ts` | Opening a destination's tab with tab semantics |
 | `src/Libraries/Drawer/RailEntries.ts` | `buildRailEntries`: the rail's rows, dividers and headers from the drawer sections |

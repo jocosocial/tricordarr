@@ -199,6 +199,9 @@ const homeLinkScreens: PathConfigMap<MainStackParamList> = {
 
 const {home: homeTabLinkScreens, destinations: destinationLinkConfigs} = splitDestinationLinkScreens(homeLinkScreens);
 
+// The destination tabs' stacks differ in their param lists, so their configs are loosely typed like the other tabs'.
+const destinationTabLinkConfigs: Record<string, ReturnType<typeof tabLinkConfig>> = destinationLinkConfigs;
+
 /**
  * Route map of all routes necessary for deep linking. initialRouteName's should probably
  * be based on a StackScreenComponent enum value. The actual tabs will vary and should loosely
@@ -220,7 +223,7 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
           initialRouteName: MainStackComponents.mainScreen,
           screens: homeTabLinkScreens,
         }),
-        ...destinationLinkConfigs,
+        ...destinationTabLinkConfigs,
         SeamailTab: tabLinkConfig<ChatStackParamList>({
           initialRouteName: ChatStackScreenComponents.seamailListScreen,
           screens: {
