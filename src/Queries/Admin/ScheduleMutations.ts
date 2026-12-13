@@ -10,6 +10,7 @@ import {
 import {EVENT_LIST_ENDPOINT, getEventCacheKeys} from '#src/Queries/Events/EventCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import type {EventsUpdateData, EventUpdateDifferenceData} from '#src/Structs/AdminControllerStructs';
+import type {ScheduleChangeApplyQuery} from '#src/Structs/QueryStructs';
 
 export const useScheduleUploadMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
@@ -40,16 +41,11 @@ export const useScheduleApplyMutation = () => {
   const {removeEvent, updateEvent} = useEventCacheReducer();
 
   const mutationFn = async ({forumPosts, processDeletes}: ScheduleApplyProps) => {
-    const params = new URLSearchParams();
-    if (forumPosts) {
-      params.set('forumPosts', 'true');
-    }
-    if (processDeletes) {
-      params.set('processDeletes', 'true');
-    }
-    const query = params.toString();
-    const url = query ? `/admin/schedule/update/apply?${params.toString()}` : '/admin/schedule/update/apply';
-    return await apiPost(url);
+    const params: ScheduleChangeApplyQuery = {
+      ...(forumPosts && {forumPosts: true}),
+      ...(processDeletes && {processDeletes: true}),
+    };
+    return await apiPost('/admin/schedule/update/apply', undefined, {params});
   };
 
   return useTokenAuthMutation(mutationFn, {

@@ -9,6 +9,7 @@ import {
   type PhotostreamLocationData,
   PhotostreamLocationDataSchema,
 } from '#src/Structs/ControllerStructs';
+import type {PhotostreamQuery} from '#src/Structs/QueryStructs';
 
 interface PhotostreamQueryOptions {
   eventID?: string;
@@ -17,7 +18,7 @@ interface PhotostreamQueryOptions {
 }
 
 export const usePhotostreamQuery = ({eventID, locationName, byUser}: PhotostreamQueryOptions = {}) => {
-  const queryParams = {
+  const queryParams: PhotostreamQuery = {
     ...(eventID && {eventID: eventID}),
     ...(locationName && {locationName: locationName}),
     ...(byUser && {byUser: byUser}),

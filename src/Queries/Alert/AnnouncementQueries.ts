@@ -3,12 +3,13 @@ import {z} from 'zod';
 import {ANNOUNCEMENTS_ENDPOINT, getAnnouncementEndpoint} from '#src/Queries/Alert/NotificationCacheKeys';
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {type AnnouncementData, AnnouncementDataSchema} from '#src/Structs/ControllerStructs';
+import type {AnnouncementsQuery} from '#src/Structs/QueryStructs';
 
 export const useAnnouncementsQuery = (options = {}, includeInactives = false) => {
   return useTokenAuthQuery<AnnouncementData[]>(
     ANNOUNCEMENTS_ENDPOINT,
     {...options, schema: z.array(AnnouncementDataSchema)},
-    includeInactives ? {inactives: 'true'} : undefined,
+    includeInactives ? ({inactives: true} satisfies AnnouncementsQuery) : undefined,
   );
 };
 

@@ -1,25 +1,10 @@
 import {FORUM_SEARCH_ENDPOINT} from '#src/Queries/Forum/ForumCacheKeys';
 import {useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
 import {type ForumSearchData, ForumSearchDataSchema} from '#src/Structs/ControllerStructs';
+import type {ForumSearchQuery} from '#src/Structs/QueryStructs';
 
-export interface ForumSearchQueryParams {
-  search?: string;
-  category?: string;
-  creatorself?: boolean;
-  creator?: string;
-  creatorid?: string;
-  favorite?: boolean;
-  mute?: boolean;
-  searchposts?: string;
-  unread?: boolean;
-  posted?: boolean;
-  start?: number;
-  limit?: number;
-  sort?: 'create' | 'update' | 'title';
-}
-
-export const useForumSearchQuery = (queryParams?: ForumSearchQueryParams, options = {}) => {
-  return useTokenAuthPaginationQuery<ForumSearchData, ForumSearchQueryParams>(
+export const useForumSearchQuery = (queryParams?: ForumSearchQuery, options = {}) => {
+  return useTokenAuthPaginationQuery<ForumSearchData, ForumSearchQuery>(
     FORUM_SEARCH_ENDPOINT,
     {...options, schema: ForumSearchDataSchema},
     queryParams,

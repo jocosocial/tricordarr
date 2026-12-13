@@ -19,6 +19,7 @@ import {
   type UserHeader,
   UserHeaderSchema,
 } from '#src/Structs/ControllerStructs';
+import type {UserMatchQuery} from '#src/Structs/QueryStructs';
 
 export const useUsersProfileQuery = (userID: string, options?: TokenAuthQueryOptionsType<ProfilePublicData>) => {
   return useTokenAuthQuery<ProfilePublicData>(getUserProfileEndpoint(userID), {
@@ -88,17 +89,18 @@ export const useUserMatchQuery = ({
   autoSearchLength = 2,
   options,
 }: UserMatchQueryProps) => {
-  return useTokenAuthQuery<UserHeader[]>(
+  const queryParams: UserMatchQuery = {
+    ...(favorers !== undefined && {favorers: favorers}),
+    ...(sort !== undefined && {sort: sort}),
+  };
+  return useTokenAuthQuery<UserHeader[], UserMatchQuery>(
     getUserMatchEndpoint(searchQuery),
     {
       schema: z.array(UserHeaderSchema),
       ...(autoSearchLength !== undefined ? {enabled: searchQuery.length >= autoSearchLength} : {}),
       ...options,
     },
-    {
-      ...(favorers !== undefined && {favorers: favorers}),
-      ...(sort !== undefined && {sort: sort}),
-    },
+    queryParams,
   );
 };
 

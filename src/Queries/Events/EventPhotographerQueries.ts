@@ -4,11 +4,7 @@ import {
   type ShutternautScheduleReportResponseData,
   ShutternautScheduleReportResponseDataSchema,
 } from '#src/Structs/ControllerStructs';
-
-export interface EventPhotographerReportQueryParams {
-  /// Embarkation day is day 1 (Event indexing, not Fez/LFG indexing). Omit for the whole cruise.
-  cruiseday?: number;
-}
+import type {PhotographerReportQuery} from '#src/Structs/QueryStructs';
 
 /**
  * Paginated photography-coverage report from `GET /api/v3/events/photographerreport`.
@@ -21,10 +17,10 @@ export interface EventPhotographerReportQueryParams {
  * @param options Standard pagination query options.
  */
 export const useEventPhotographerReportQuery = (
-  queryParams?: EventPhotographerReportQueryParams,
+  queryParams?: PhotographerReportQuery,
   options: TokenAuthPaginationQueryOptionsTypeV2<ShutternautScheduleReportResponseData> = {refetchOnMount: 'always'},
 ) => {
-  return useTokenAuthPaginationQuery<ShutternautScheduleReportResponseData, EventPhotographerReportQueryParams>(
+  return useTokenAuthPaginationQuery<ShutternautScheduleReportResponseData, PhotographerReportQuery>(
     EVENT_PHOTOGRAPHER_REPORT_ENDPOINT,
     {...options, schema: ShutternautScheduleReportResponseDataSchema},
     queryParams,

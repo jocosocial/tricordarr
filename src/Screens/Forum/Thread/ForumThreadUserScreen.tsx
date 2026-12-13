@@ -55,7 +55,7 @@ const ForumThreadUserScreenInner = ({route, navigation}: Props) => {
     fetchNextPage,
     isFetching,
   } = useForumSearchQuery({
-    creatorid: route.params.userID,
+    creatorid: [route.params.userID],
   });
   const [forumListData, setForumListData] = useState<ForumListData[]>([]);
   const {refreshing, setRefreshing, onRefresh} = useRefresh({

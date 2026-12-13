@@ -12,6 +12,7 @@ import {
   type BoardgameResponseData,
   BoardgameResponseDataSchema,
 } from '#src/Structs/ControllerStructs';
+import type {BoardgameListQuery} from '#src/Structs/QueryStructs';
 
 interface BoardgamesQueryOptions {
   search?: string;
@@ -35,13 +36,14 @@ interface BoardgameRecommendQueryOptions {
  * while logged out (see BoardgameListScreen's Favorites toggle).
  */
 export const useBoardgamesQuery = ({search, favorite, options}: BoardgamesQueryOptions) => {
-  return useOpenPaginationQuery<BoardgameResponseData>(
+  const queryParams: BoardgameListQuery = {
+    ...(favorite && {favorite: favorite}),
+    ...(search && {search: search}),
+  };
+  return useOpenPaginationQuery<BoardgameResponseData, BoardgameListQuery>(
     BOARDGAME_LIST_ENDPOINT,
     {...options, schema: BoardgameResponseDataSchema},
-    {
-      ...(favorite && {favorite: favorite}),
-      ...(search && {search: search}),
-    },
+    queryParams,
   );
 };
 

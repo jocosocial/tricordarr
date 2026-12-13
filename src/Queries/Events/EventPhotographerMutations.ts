@@ -3,6 +3,7 @@ import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {EVENT_PHOTOGRAPHER_REPORT_DOWNLOAD_ENDPOINT} from '#src/Queries/Events/EventCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import type {EventData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {PhotographerReportDownloadQuery} from '#src/Structs/QueryStructs';
 
 interface EventPhotographerMutationProps {
   /** The full event as the caller holds it: the reducer needs it to move the event between lists. */
@@ -88,7 +89,7 @@ export const useEventPhotographerReportDownloadMutation = () => {
     const response = await ServerQueryClient.get<string>(EVENT_PHOTOGRAPHER_REPORT_DOWNLOAD_ENDPOINT, {
       responseType: 'text',
       headers: {Accept: 'text/csv'},
-      params: cruiseDay ? {cruiseday: cruiseDay} : undefined,
+      params: cruiseDay ? ({cruiseday: cruiseDay} satisfies PhotographerReportDownloadQuery) : undefined,
     });
     return response.data;
   };

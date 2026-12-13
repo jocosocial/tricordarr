@@ -1,9 +1,9 @@
 import {z} from 'zod';
 
-import type {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 import {FORUM_CATEGORIES_ENDPOINT, getForumCategoryEndpoint} from '#src/Queries/Forum/ForumCacheKeys';
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {type CategoryData, CategoryDataSchema} from '#src/Structs/ControllerStructs';
+import type {ForumCategoryForumsQuery} from '#src/Structs/QueryStructs';
 
 export const useForumCategoriesQuery = (options: {enabled?: boolean} = {}) => {
   return useTokenAuthQuery<CategoryData[]>(FORUM_CATEGORIES_ENDPOINT, {
@@ -12,18 +12,9 @@ export const useForumCategoriesQuery = (options: {enabled?: boolean} = {}) => {
   });
 };
 
-export interface ForumCategoryQueryParams {
-  sort?: ForumSort;
-  start?: number;
-  limit?: number;
-  afterdate?: string; // mutually exclusive
-  beforedate?: string; // mutually exclusive
-  order?: ForumSortDirection;
-}
-
 /** Fetches paginated threads for the specified forum category. */
-export const useForumCategoryQuery = (categoryId: string, queryParams: ForumCategoryQueryParams = {}) => {
-  return useTokenAuthPaginationQuery<CategoryData, ForumCategoryQueryParams>(
+export const useForumCategoryQuery = (categoryId: string, queryParams: ForumCategoryForumsQuery = {}) => {
+  return useTokenAuthPaginationQuery<CategoryData, ForumCategoryForumsQuery>(
     getForumCategoryEndpoint(categoryId),
     {schema: CategoryDataSchema},
     queryParams,

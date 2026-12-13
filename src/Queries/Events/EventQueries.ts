@@ -3,6 +3,7 @@ import {z} from 'zod';
 import {EVENT_LIST_ENDPOINT, getEventEndpoint} from '#src/Queries/Events/EventCacheKeys';
 import {useOpenQuery} from '#src/Queries/OpenQuery';
 import {type EventData, EventDataSchema} from '#src/Structs/ControllerStructs';
+import type {EventsQuery} from '#src/Structs/QueryStructs';
 
 type EventsQueryOpenOptions = Omit<Parameters<typeof useOpenQuery<EventData[]>>[1], 'schema'>;
 
@@ -42,21 +43,18 @@ export const useEventsQuery = ({
   hasPhotographer,
   options,
 }: EventsQueryOptions) => {
-  return useOpenQuery<EventData[]>(
-    EVENT_LIST_ENDPOINT,
-    {...options, schema: z.array(EventDataSchema)},
-    {
-      ...(cruiseDay !== undefined && {cruiseday: cruiseDay}),
-      ...(day && {day: day}),
-      ...(date && {date: date.toISOString()}),
-      ...(time && {time: time.toISOString()}),
-      ...(eventType && {type: eventType}),
-      ...(search && {search: search}),
-      ...(location && {location: location}),
-      ...(dayplanner && {dayplanner: true}),
-      ...(hasPhotographer !== undefined && {hasPhotographer: hasPhotographer}),
-    },
-  );
+  const queryParams: EventsQuery = {
+    ...(cruiseDay !== undefined && {cruiseday: cruiseDay}),
+    ...(day && {day: day}),
+    ...(date && {date: date.toISOString()}),
+    ...(time && {time: time.toISOString()}),
+    ...(eventType && {type: eventType}),
+    ...(search && {search: search}),
+    ...(location && {location: location}),
+    ...(dayplanner && {dayplanner: true}),
+    ...(hasPhotographer !== undefined && {hasPhotographer: hasPhotographer}),
+  };
+  return useOpenQuery<EventData[]>(EVENT_LIST_ENDPOINT, {...options, schema: z.array(EventDataSchema)}, queryParams);
 };
 
 /**
