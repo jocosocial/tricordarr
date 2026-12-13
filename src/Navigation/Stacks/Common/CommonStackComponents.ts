@@ -264,7 +264,7 @@ export type CommonStackParamList = {
   };
   LfgEditScreen: WithIntent<
     {
-      fez: FezData;
+      fezID: string;
     },
     'moderate'
   >;
@@ -280,7 +280,7 @@ export type CommonStackParamList = {
   ShareSettingsScreen: undefined;
   PersonalEventEditScreen: WithIntent<
     {
-      personalEvent: FezData;
+      fezID: string;
     },
     'moderate'
   >;

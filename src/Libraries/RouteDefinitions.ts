@@ -100,6 +100,7 @@ export const allRoutes: RouteDefinition[] = [
   {screen: LfgStackComponents.lfgListScreen, path: 'lfg/:endpoint?'},
   {screen: LfgStackComponents.lfgCreateScreen, path: 'lfg/create'},
   {screen: CommonStackComponents.lfgChatScreen, path: 'lfg/:fezID/chat'},
+  {screen: CommonStackComponents.lfgEditScreen, path: 'lfg/:fezID/update'},
   {screen: CommonStackComponents.lfgParticipationScreen, path: 'lfg/:fezID/members'},
   {screen: CommonStackComponents.lfgHelpScreen, path: 'lfg/faq'},
   {screen: CommonStackComponents.lfgScreen, path: 'lfg/:fezID'},
@@ -111,6 +112,7 @@ export const allRoutes: RouteDefinition[] = [
   {screen: CommonStackComponents.scheduleDayPlannerScreen, path: 'dayplanner'},
   {screen: CommonStackComponents.shutternautCalendarScreen, path: 'dayplanner/shutternauts'},
   {screen: CommonStackComponents.personalEventScreen, path: 'privateevent/:eventID'},
+  {screen: CommonStackComponents.personalEventEditScreen, path: 'privateevent/:fezID/update'},
   {screen: CommonStackComponents.eventFeedbackFormScreen, path: 'eventfeedback/form/:eventUID'},
   {screen: CommonStackComponents.eventFeedbackSelectScreen, path: 'eventfeedback'},
   {screen: CommonStackComponents.personalEventCreateScreen, path: 'privateevent/create'},
@@ -174,6 +176,7 @@ export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
     CommonStackComponents.eventScreen,
     CommonStackComponents.personalEventScreen,
     CommonStackComponents.personalEventCreateScreen,
+    CommonStackComponents.personalEventEditScreen,
     CommonStackComponents.eventFeedbackSelectScreen,
     CommonStackComponents.eventFeedbackFormScreen,
     CommonStackComponents.shutternautCalendarScreen,
@@ -184,6 +187,7 @@ export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
     // LFG routes
     CommonStackComponents.lfgChatScreen,
     CommonStackComponents.lfgScreen,
+    CommonStackComponents.lfgEditScreen,
     CommonStackComponents.lfgParticipationScreen,
     // Seamail routes
     CommonStackComponents.seamailChatScreen,

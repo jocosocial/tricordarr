@@ -13,34 +13,35 @@ import {FezEditScreenBase} from '#src/Screens/Fez/FezEditScreenBase';
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.personalEventEditScreen>;
 
 export const PersonalEventEditScreen = (props: Props) => {
-  const fez = props.route.params.personalEvent;
   const {currentUserID} = useSession();
-  const isOwner = fez.owner.userID === currentUserID;
-  // Only the owner may change visibility. Moderators reach this screen too, but the server refuses
-  // a visibility change from anyone but the owner. On a personalEvent, making it unlisted is a
-  // one-way conversion into a privateEvent.
-  const showVisibility = isOwner;
-  // Adding participants to a personalEvent converts it into a privateEvent. An existing
-  // privateEvent manages its participants from the participation screen instead. In
-  // pre-registration mode the form shows the field disabled.
-  const showParticipants = isOwner && fez.fezType === FezType.personalEvent;
   return (
     <PreRegistrationScreen helpScreen={CommonStackComponents.personalEventHelpScreen} allowed={true}>
-      <DisabledFeatureScreen feature={SwiftarrFeature.personalevents} urlPath={`/privateevent/${fez.fezID}/update`}>
+      <DisabledFeatureScreen
+        feature={SwiftarrFeature.personalevents}
+        urlPath={`/privateevent/${props.route.params.fezID}/update`}>
         <FezEditScreenBase
-          fez={fez}
+          fezID={props.route.params.fezID}
           intent={props.route.params.intent}
           helpScreen={CommonStackComponents.personalEventHelpScreen}
           screenTitle={'Edit Private Event'}
-          renderForm={({onSubmit, initialValues}) => (
-            <PersonalEventForm
-              onSubmit={onSubmit}
-              initialValues={initialValues}
-              create={false}
-              showVisibility={showVisibility}
-              showParticipants={showParticipants}
-            />
-          )}
+          renderForm={({fez, onSubmit, initialValues}) => {
+            const isOwner = fez.owner.userID === currentUserID;
+            return (
+              <PersonalEventForm
+                onSubmit={onSubmit}
+                initialValues={initialValues}
+                create={false}
+                // Only the owner may change visibility. Moderators reach this screen too, but the server
+                // refuses a visibility change from anyone but the owner. On a personalEvent, making it
+                // unlisted is a one-way conversion into a privateEvent.
+                showVisibility={isOwner}
+                // Adding participants to a personalEvent converts it into a privateEvent. An existing
+                // privateEvent manages its participants from the participation screen instead. In
+                // pre-registration mode the form shows the field disabled.
+                showParticipants={isOwner && fez.fezType === FezType.personalEvent}
+              />
+            );
+          }}
         />
       </DisabledFeatureScreen>
     </PreRegistrationScreen>

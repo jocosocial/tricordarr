@@ -195,6 +195,11 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
             LfgScreen: uuidPath(getPath(CommonStackComponents.lfgScreen)),
             LfgChatScreen: uuidPath(getPath(CommonStackComponents.lfgChatScreen)),
             LfgHelpScreen: getPath(CommonStackComponents.lfgHelpScreen),
+            LfgEditScreen: {
+              path: uuidPath(getPath(CommonStackComponents.lfgEditScreen)),
+              // The web UI serves the same edit page at /lfg/:id/edit.
+              alias: ['lfg/:fezID([0-9a-fA-F-]{36})/edit'],
+            },
             LfgParticipationScreen: uuidPath(getPath(CommonStackComponents.lfgParticipationScreen)),
           },
         }),
@@ -204,6 +209,7 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
             ScheduleDayScreen: getPath(CommonStackComponents.scheduleDayScreen),
             EventScreen: uuidPath(getPath(CommonStackComponents.eventScreen)),
             PersonalEventCreateScreen: getPath(CommonStackComponents.personalEventCreateScreen),
+            PersonalEventEditScreen: uuidPath(getPath(CommonStackComponents.personalEventEditScreen)),
             PersonalEventScreen: uuidPath(getPath(CommonStackComponents.personalEventScreen)),
             ScheduleDayPlannerScreen: getPath(CommonStackComponents.scheduleDayPlannerScreen),
             ShutternautCalendarScreen: getPath(CommonStackComponents.shutternautCalendarScreen),

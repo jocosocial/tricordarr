@@ -102,14 +102,14 @@ const ModerateLfgScreenInner = ({route}: Props) => {
   const onEdit = () => {
     if (isLfg) {
       navigation.push(CommonStackComponents.lfgEditScreen, {
-        fez,
+        fezID: fez.fezID,
         intent: 'moderate',
       });
       return;
     }
     if (isPrivateEvent) {
       navigation.push(CommonStackComponents.personalEventEditScreen, {
-        personalEvent: fez,
+        fezID: fez.fezID,
         intent: 'moderate',
       });
       return;

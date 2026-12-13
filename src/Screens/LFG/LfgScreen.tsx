@@ -82,7 +82,7 @@ const LfgScreenInner = ({navigation, route}: Props) => {
               iconName={AppIcons.edit}
               onPress={() =>
                 navigation.push(CommonStackComponents.lfgEditScreen, {
-                  fez: lfg,
+                  fezID: lfg.fezID,
                 })
               }
             />
