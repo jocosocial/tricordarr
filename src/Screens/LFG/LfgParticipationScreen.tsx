@@ -12,6 +12,7 @@ import {ListSection} from '#src/Components/Lists/ListSection';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
@@ -44,6 +45,7 @@ export const LfgParticipationScreen = (props: Props) => {
 const LfgParticipationScreenInner = ({navigation, route}: Props) => {
   const {
     fezData: lfg,
+    error,
     refetch,
     isFetching,
     isParticipant,
@@ -131,6 +133,18 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
   }, [getNavButtons, navigation]);
 
   if (!lfg || !lfg.members) {
+    // A group the user can't see fails to load, and one they aren't in comes back without its members. Either would
+    // otherwise load forever, which a link to this screen can reach.
+    if (lfg || error) {
+      return (
+        <ErrorView
+          message={lfg ? 'Only participants can see who is in this group.' : 'Unable to load this group.'}
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          onRetry={lfg ? undefined : onRefresh}
+        />
+      );
+    }
     return (
       <AppView>
         <LoadingView />
