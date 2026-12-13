@@ -30,7 +30,7 @@ export const AppBottomTabBar = (props: BottomTabBarProps) => {
   const {isTabletDevice} = useFormFactor();
 
   const items = useMemo(() => getTabBarItems(props), [props]);
-  // The hidden More tab is a route of the navigator but never a button of the bar.
+  // The hidden destination tabs are routes of the navigator but never buttons of the bar.
   const navigationState = useMemo(() => getVisibleTabState(props.state), [props.state]);
 
   // iPad's home indicator inset is small but Paper's bar pads it on top of its own bottom padding,

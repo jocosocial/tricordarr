@@ -47,12 +47,6 @@ export const navChromeHasBottomBar = (navChrome: NavChrome): boolean => navChrom
 export const navChromeShowsTabsInDrawer = (navChrome: NavChrome): boolean => navChrome !== 'bottomBar';
 
 /**
- * Whether drawer destinations open in the hidden More tab (a top-level place with its own highlight) instead of being
- * pushed onto Today's stack. Only the rail; phones keep the push (Layout.md section 7.2).
- */
-export const navChromeUsesMoreTab = (navChrome: NavChrome): boolean => navChrome !== 'bottomBar';
-
-/**
  * Whether the rail's footer (Notifications, Account) replaces the Today header's two menus. Only the rail chrome has a
  * footer; phones keep the menus in the header.
  */

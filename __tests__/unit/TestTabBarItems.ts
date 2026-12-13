@@ -3,22 +3,24 @@ import {getVisibleTabState, isTabRouteVisible} from '#src/Components/Navigation/
 const routes = [
   {key: 'home-1', name: 'HomeTab'},
   {key: 'forums-1', name: 'ForumsTab'},
-  {key: 'more-1', name: 'MoreTab'},
+  {key: 'photostream-1', name: 'PhotostreamDestination'},
+  {key: 'settings-1', name: 'SettingsDestination'},
 ];
 
 describe('hidden tabs', () => {
-  it('never lists the More tab', () => {
-    expect(isTabRouteVisible('MoreTab')).toBe(false);
+  it('never lists a destination tab', () => {
+    expect(isTabRouteVisible('PhotostreamDestination')).toBe(false);
+    expect(isTabRouteVisible('SettingsDestination')).toBe(false);
     expect(isTabRouteVisible('HomeTab')).toBe(true);
   });
 
-  it('drops the More tab from the state a bottom bar draws and keeps the focused tab', () => {
+  it('drops the destination tabs from the state a bottom bar draws and keeps the focused tab', () => {
     const state = getVisibleTabState({index: 1, routes});
     expect(state.routes.map(route => route.name)).toEqual(['HomeTab', 'ForumsTab']);
     expect(state.index).toBe(1);
   });
 
-  it('falls back to the first tab while the More tab has focus, so the bar never indexes a missing route', () => {
-    expect(getVisibleTabState({index: 2, routes}).index).toBe(0);
+  it('draws no tab active while a destination has focus', () => {
+    expect(getVisibleTabState({index: 2, routes}).index).toBe(-1);
   });
 });

@@ -41,7 +41,7 @@ describe('incoming link routes', () => {
     ['/hunts', 'HuntListScreen'],
     ['/directory', 'UserDirectoryScreen'],
     ['/users', 'UserDirectoryScreen'],
-    ['/favorites', 'UsersListScreen'],
+    ['/favorites', 'UserFavoritesScreen'],
     ['/forums', 'ForumCategoriesScreen'],
     [`/forums/${uuid}`, 'ForumCategoryScreen'],
     ['/seamail', 'SeamailListScreen'],

@@ -3,6 +3,7 @@ import type {NavigationRoute, ParamListBase} from '@react-navigation/native';
 import type {ReactNode} from 'react';
 
 import {AppIcons} from '#src/Enums/Icons';
+import {getDestinationForTab} from '#src/Libraries/Drawer/Destinations';
 import {ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ForumStackComponents} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
@@ -23,18 +24,14 @@ export interface TabBarItem {
 }
 
 /**
- * Tabs the tab navigator holds but no bar or rail ever lists: the More tab, which hosts the drawer destinations on
- * tablet chromes and is reached through the drawer rows instead (Layout.md section 7.2).
+ * Whether a tab route is one a bar or rail lists. The hidden destination tabs are not: they are reached through the
+ * drawer rows (Layout.md section 7.2).
  */
-const HIDDEN_TAB_ROUTES: string[] = [BottomTabComponents.moreTab];
-
-/** Whether a tab route is one a bar or rail lists. */
-export const isTabRouteVisible = (routeName: string): boolean => !HIDDEN_TAB_ROUTES.includes(routeName);
+export const isTabRouteVisible = (routeName: string): boolean => getDestinationForTab(routeName) === undefined;
 
 /**
  * The tab navigator's state without the hidden tabs, for a bar that draws every route of the state it is given. The
- * index is the focused visible tab, or 0 while a hidden tab has focus (the More tab on a chrome flip, for the one frame
- * before it is left), so a bar never indexes a route it does not have.
+ * index is the focused visible tab, or -1 while a destination tab has focus, so no tab is drawn active.
  */
 export const getVisibleTabState = <S extends {index: number; routes: {key: string; name: string}[]}>(state: S): S => {
   const routes = state.routes.filter(route => isTabRouteVisible(route.name));
@@ -42,15 +39,12 @@ export const getVisibleTabState = <S extends {index: number; routes: {key: strin
   return {
     ...state,
     routes,
-    index: Math.max(
-      0,
-      routes.findIndex(route => route.key === focusedKey),
-    ),
+    index: routes.findIndex(route => route.key === focusedKey),
   };
 };
 
 /**
- * The tabs from the tab bar props, in navigator order, without the hidden More tab. Label is the `tabBarLabel`, else
+ * The tabs from the tab bar props, in navigator order, without the hidden destination tabs. Label is the `tabBarLabel`, else
  * the `title`, else the route name.
  */
 export const getTabBarItems = ({state, descriptors}: Pick<BottomTabBarProps, 'state' | 'descriptors'>): TabBarItem[] =>

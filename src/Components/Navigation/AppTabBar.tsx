@@ -6,7 +6,6 @@ import {AppNavigationRail} from '#src/Components/Navigation/AppNavigationRail';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {useTabBarProps} from '#src/Context/Contexts/TabBarPropsContext';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
-import {useLeaveMoreTabOnBottomBar} from '#src/Hooks/UI/useLeaveMoreTabOnBottomBar';
 import {navChromeHasBottomBar} from '#src/Libraries/Layout/ShellLayout';
 
 /**
@@ -21,9 +20,6 @@ export const AppTabBar = (props: BottomTabBarProps) => {
   const hasBottomBar = navChromeHasBottomBar(navChrome);
   const {navigation, state, descriptors} = props;
 
-  // The hidden More tab has no button on the bottom bar, so a flip to it while that tab is focused moves the user out.
-  useLeaveMoreTabOnBottomBar({navigation, state});
-
   // Without a bottom bar there is no footer, so footerHeight is 0 for CallOverlay, the Lightbox snackbar and anything
   // else reading it (RootStackNavigator restores a stale height only on the bottom bar chrome).
   useEffect(() => {
@@ -32,12 +28,11 @@ export const AppTabBar = (props: BottomTabBarProps) => {
     }
   }, [footerHeight, hasBottomBar]);
 
-  // The rail and its drawer data read the tabs from these published props, not from the rail's own props. Published
-  // only on the rail. A chrome flip to the bottom bar withdraws them, or the phone drawer would keep drawing the last
-  // More root as active from the rail's final state.
+  // The rail and the drawer read the tabs from these published props, not from the rail's own props: the Main section,
+  // the active destination row, and the destination press handler (useOpenDestination), on every chrome.
   useEffect(() => {
-    setTabBarProps(hasBottomBar ? undefined : {navigation, state, descriptors});
-  }, [hasBottomBar, navigation, state, descriptors, setTabBarProps]);
+    setTabBarProps({navigation, state, descriptors});
+  }, [navigation, state, descriptors, setTabBarProps]);
 
   // Withdraw the props when the navigator unmounts.
   useEffect(() => () => setTabBarProps(undefined), [setTabBarProps]);

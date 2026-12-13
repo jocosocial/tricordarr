@@ -1,16 +1,18 @@
 import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import {type NavigatorScreenParams, useNavigation} from '@react-navigation/native';
 
+import type {DestinationTabName} from '#src/Libraries/Drawer/Destinations';
 import type {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
+import type {DestinationStackParamList} from '#src/Navigation/Stacks/Destination/DestinationStackComponents';
 import type {ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import type {LfgStackParamList} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import type {MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
-import type {MoreStackParamList} from '#src/Navigation/Stacks/More/MoreStackComponents';
 import type {ScheduleStackParamList} from '#src/Navigation/Stacks/Schedule/ScheduleStackComponents';
 
 /**
  * This is where we define the root tabs and associate each one with its relevant
- * navigation param list.
+ * navigation param list. Besides the five main tabs there is one hidden tab per drawer destination
+ * (`PhotostreamDestination` and the rest, Layout.md section 7.2), never listed in a tab bar.
  */
 export type BottomTabParamList = {
   HomeTab: NavigatorScreenParams<MainStackParamList>;
@@ -18,8 +20,7 @@ export type BottomTabParamList = {
   ScheduleTab: NavigatorScreenParams<ScheduleStackParamList>;
   ForumsTab: NavigatorScreenParams<ForumStackParamList>;
   LfgTab: NavigatorScreenParams<LfgStackParamList>;
-  MoreTab: NavigatorScreenParams<MoreStackParamList>;
-};
+} & Record<DestinationTabName, NavigatorScreenParams<DestinationStackParamList>>;
 
 export enum BottomTabComponents {
   homeTab = 'HomeTab',
@@ -27,8 +28,6 @@ export enum BottomTabComponents {
   forumsTab = 'ForumsTab',
   scheduleTab = 'ScheduleTab',
   lfgTab = 'LfgTab',
-  /** Hidden: never in a tab bar or the rail's tab list. Hosts the drawer destinations on tablet chromes. */
-  moreTab = 'MoreTab',
 }
 
 export const useBottomTabNavigator = () => useNavigation<BottomTabNavigationProp<BottomTabParamList>>();

@@ -1,20 +1,16 @@
 import {AppIcons} from '#src/Enums/Icons';
-import {DRAWER_TARGETS, type DrawerTarget, drawerTargetMatchesRoot} from '#src/Libraries/Drawer/DrawerTargets';
+import {type DestinationKey, isDestinationKey} from '#src/Libraries/Drawer/Destinations';
 import {type NavChrome, navChromeShowsTabsInDrawer} from '#src/Libraries/Layout/ShellLayout';
 import {appUrl} from '#src/Libraries/UrlParser';
 
 /**
  * The drawer's rows as data, so the modal drawer and the docked rail render the same sections with the same
- * role gating. Every destination row has its deep link, which compact opens (a push onto Today's stack), and a typed
- * target in the hidden More tab, which the rail opens instead (Layout.md section 7.2); the Main section's rows
- * are the five tabs and switch tabs instead (Layout.md section 7.1).
+ * role gating. Every in-app destination row opens its hidden destination tab (Layout.md section 7.2); the Main
+ * section's rows are the five tabs and switch tabs instead (Layout.md section 7.1).
  */
 
 export type DrawerItemKind =
-  /**
-   * A screen reached through its deep link, which pushes onto Today's stack on compact, or through its `target` in
-   * the More tab on a tablet chrome.
-   */
+  /** A top-level place with a hidden tab of its own (`destination`), such as Photo Stream. */
   | 'destination'
   /** A root-stack screen that covers the shell (Lighter's fullscreen video). Opens through its URL. */
   | 'link'
@@ -29,15 +25,18 @@ export interface DrawerItem {
   label: string;
   icon: string;
   kind: DrawerItemKind;
-  /** The deep link that opens it on compact (and for `link`). Absent for `site`, whose URL is built at press time. */
+  /**
+   * The deep link that opens it (`link`, and a `destination` before the tab navigator is ready). Absent for `site`,
+   * whose URL is built at press time.
+   */
   url?: string;
-  /** `destination` rows: the More tab route a tablet chrome opens, and highlights while it is the More stack's root. */
-  target?: DrawerTarget;
+  /** `destination` rows: the destination whose hidden tab the row opens, and is drawn active while it is focused. */
+  destination?: DestinationKey;
   /** Count shown on the row. Omitted or zero shows nothing. */
   badge?: number;
   /** `tab` rows: the tab navigator's route name, which the press handler looks the tab up by. */
   tabRoute?: string;
-  /** The row to draw active: the focused tab (`tab`), or the destination at the root of the focused More tab. */
+  /** The row to draw active: the focused tab (`tab`), or the destination whose tab is focused. */
   active?: boolean;
 }
 
@@ -64,11 +63,8 @@ export interface DrawerSectionInputs {
   navChrome: NavChrome;
   /** The tabs, in navigator order. Empty until the tab navigator has mounted. */
   tabs: DrawerTabInput[];
-  /**
-   * The destination at the root of the More stack while the More tab is focused, which draws that destination's row
-   * active. Undefined otherwise (a tab is focused, or the chrome has no More tab).
-   */
-  moreRoot?: DrawerTarget;
+  /** The destination whose hidden tab is focused, which draws its row active. Undefined while a main tab is. */
+  activeDestination?: DestinationKey;
   hasVerified: boolean;
   hasTwitarrTeam: boolean;
   hasModerator: boolean;
@@ -86,19 +82,19 @@ export interface DrawerSectionInputs {
 }
 
 /**
- * Builds destination rows for a user: each carries its deep link and its target in the More tab (from DRAWER_TARGETS by
- * key), and is active while that target is the More stack's root (`moreRoot`).
+ * Builds destination rows for a user: each carries its deep link and its destination (the row key, when it is one), and
+ * is active while that destination's tab is focused (`activeDestination`).
  */
 const makeDestination =
-  (moreRoot: DrawerTarget | undefined) =>
+  (activeDestination: DestinationKey | undefined) =>
   (key: string, label: string, icon: string, urlParts: string[], extra?: Pick<DrawerItem, 'badge'>): DrawerItem => ({
     key,
     label,
     icon,
     kind: 'destination',
     url: appUrl(...urlParts),
-    target: DRAWER_TARGETS[key],
-    active: drawerTargetMatchesRoot(DRAWER_TARGETS[key], moreRoot),
+    destination: isDestinationKey(key) ? key : undefined,
+    active: activeDestination !== undefined && key === activeDestination,
     badge: extra?.badge,
   });
 
@@ -134,7 +130,7 @@ export const buildDrawerSections = (inputs: DrawerSectionInputs): DrawerSection[
     canAccessCommunitySupport,
   } = inputs;
   const gated = (show: boolean, item: DrawerItem): DrawerItem[] => (show ? [item] : []);
-  const destination = makeDestination(inputs.moreRoot);
+  const destination = makeDestination(inputs.activeDestination);
 
   const main: DrawerSection[] =
     navChromeShowsTabsInDrawer(inputs.navChrome) && inputs.tabs.length > 0
