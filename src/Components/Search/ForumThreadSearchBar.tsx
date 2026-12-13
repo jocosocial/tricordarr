@@ -15,10 +15,11 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useSafePagination} from '#src/Hooks/List/useSafePagination';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumSearchQuery} from '#src/Queries/Forum/ForumThreadSearchQueries';
-import type {CategoryData, ForumListData} from '#src/Structs/ControllerStructs';
+import type {ForumListData} from '#src/Structs/ControllerStructs';
 
 interface Props {
-  category?: CategoryData;
+  /** Limits the search to one category. */
+  categoryID?: string;
 }
 
 export const ForumThreadSearchBar = (props: Props) => {
@@ -39,7 +40,7 @@ export const ForumThreadSearchBar = (props: Props) => {
     {
       search: searchQuery,
       sort: forumSortOrder !== ForumSort.event ? forumSortOrder : undefined,
-      category: props.category?.categoryID,
+      category: props.categoryID,
     },
     {
       enabled: enable,

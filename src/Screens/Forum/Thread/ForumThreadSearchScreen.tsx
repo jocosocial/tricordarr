@@ -5,6 +5,7 @@ import {ForumThreadSearchBar} from '#src/Components/Search/ForumThreadSearchBar'
 import {AppView} from '#src/Components/Views/AppView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useForumCategoryTitle} from '#src/Hooks/Forum/useForumCategoryTitle';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -22,10 +23,12 @@ export const ForumThreadSearchScreen = (props: Props) => {
 };
 
 const ForumThreadSearchScreenInner = ({route}: Props) => {
+  const categoryID = route.params?.categoryID;
+  const categoryTitle = useForumCategoryTitle(categoryID);
   return (
     <AppView>
-      {route.params?.category && <ListTitleView title={route.params.category.title} />}
-      <ForumThreadSearchBar category={route.params?.category} />
+      {categoryTitle && <ListTitleView title={categoryTitle} />}
+      <ForumThreadSearchBar categoryID={categoryID} />
     </AppView>
   );
 };

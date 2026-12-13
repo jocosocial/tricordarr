@@ -1,9 +1,9 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import React from 'react';
+import React, {useMemo} from 'react';
 
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
-import {getForumThreadReadState} from '#src/Libraries/ChatList/InitialScroll';
+import {type ForumReadState, getForumThreadReadState} from '#src/Libraries/ChatList/InitialScroll';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumThreadQuery} from '#src/Queries/Forum/ForumThreadQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -41,7 +41,14 @@ const ForumThreadScreenInner = ({route}: Props) => {
     hasNextPage,
     hasPreviousPage,
   } = useForumThreadQuery(route.params.forumID);
-  const listReadState = route.params.forumListData;
+  const {initialReadCount, initialPostCount} = route.params;
+  const listReadState = useMemo(
+    (): ForumReadState | undefined =>
+      initialReadCount !== undefined && initialPostCount !== undefined
+        ? {readCount: initialReadCount, postCount: initialPostCount}
+        : undefined,
+    [initialReadCount, initialPostCount],
+  );
   // Only a fetch made since this screen mounted counts: a thread restored from the persisted cache
   // carries the read count from an earlier visit. Frozen, because each later fetch moves the server's
   // read marker and would move the New divider with it.

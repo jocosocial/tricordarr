@@ -12,12 +12,9 @@ import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import type {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
 import type {
   AnnouncementData,
-  CategoryData,
   DailyThemeData,
   EventData,
   FezData,
-  ForumData,
-  ForumListData,
   PerformerData,
   TokenStringData,
 } from '#src/Structs/ControllerStructs';
@@ -179,14 +176,21 @@ export type CommonStackParamList = {
     categoryID: string;
   }>;
   ForumThreadSearchScreen: Optional<{
-    category?: CategoryData;
+    /** Limits the search to one category. */
+    categoryID?: string;
   }>;
   ForumThreadCreateScreen: {
     categoryId: string;
   };
   ForumThreadScreen: WithElevation<{
     forumID: string;
-    forumListData?: ForumListData;
+    /**
+     * How far the user had read when the thread was opened from a list entry (its `readCount` and `postCount`).
+     * A snapshot taken at navigation, because the thread fetch moves the server's read marker. Omitted when the
+     * thread did not come from a list; the screen then takes the read state from its own fetch.
+     */
+    initialReadCount?: number;
+    initialPostCount?: number;
     /**
      * Original title from the moderation API. Public `/forum/{id}` masks
      * quarantined threads as "Forum Title is under moderator review".
@@ -325,8 +329,10 @@ export type CommonStackParamList = {
   ScheduleImportHelpScreen: undefined;
   ScheduleOverlapHelpScreen: undefined;
   ForumPostSearchScreen: Optional<{
-    category?: CategoryData;
-    forum?: ForumListData | ForumData;
+    /** Limits the search to one category. */
+    categoryID?: string;
+    /** Limits the search to one thread. */
+    forumID?: string;
   }>;
   SeamailHelpScreen: undefined;
   SeamailListHelpScreen: undefined;
