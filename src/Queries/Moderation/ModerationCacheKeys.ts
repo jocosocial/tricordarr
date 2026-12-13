@@ -9,6 +9,13 @@ import {getQuartermasterModerationEndpoint} from '#src/Queries/Quartermaster/Qua
  * reaches them through the reducers (`useForumCacheReducer`, `useFezCacheReducer`, and so on).
  */
 
+/**
+ * Cache key prefix of the client-only preview of the content being reported. Not an endpoint: the report screen's
+ * caller seeds it, because there is no reporter-visible fetch-by-ID for every kind of content (a fez post, a
+ * photostream image). It is never dehydrated, so it does not outlive the app session.
+ */
+export const REPORT_PREVIEW_ENDPOINT = 'client:report-preview';
+
 /** Endpoint, and so cache key prefix, of the list of all user reports. */
 export const MODERATION_REPORTS_ENDPOINT = '/mod/reports';
 

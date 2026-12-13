@@ -15,6 +15,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {ReportContentPreview} from '#src/Components/Views/Report/ReportContentPreview';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useReportPreview} from '#src/Hooks/Moderation/useReportPreview';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useReportMutation} from '#src/Queries/Moderation/ModerationMutations';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -35,6 +36,8 @@ export const ReportScreen = (props: Props) => {
 
 const ReportScreenInner = ({route, navigation}: Props) => {
   const reportMutation = useReportMutation();
+  // Seeded by whoever opened the screen, so the reporter can confirm what they are reporting.
+  const content = useReportPreview(route.params.contentType, route.params.contentID);
   const {setSnackbarPayload} = useSnackbar();
 
   const getNavButtons = useCallback(() => {
@@ -91,16 +94,16 @@ const ReportScreenInner = ({route, navigation}: Props) => {
         </PaddedContentView>
         <PaddedContentView>
           <Text>
-            {route.params.content
+            {content
               ? 'The content you are reporting is attached and shown below. You can add additional information here.'
               : 'The content you are reporting is attached. You can add additional information here.'}
           </Text>
         </PaddedContentView>
         <ReportContentForm onSubmit={onSubmit} />
-        {route.params.content && (
+        {content && (
           <ListSection>
             <ListSubheader>Content</ListSubheader>
-            <ReportContentPreview content={route.params.content} />
+            <ReportContentPreview content={content} />
           </ListSection>
         )}
       </ScrollingContentView>

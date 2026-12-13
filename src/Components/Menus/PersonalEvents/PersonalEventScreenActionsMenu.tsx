@@ -13,6 +13,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useSeedReportPreview} from '#src/Hooks/Moderation/useReportPreview';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -28,6 +29,7 @@ export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActions
   const {currentUserID} = useSession();
   const navigation = useScheduleStackNavigation();
   const commonNavigation = useCommonStack();
+  const seedReportPreview = useSeedReportPreview();
   const {hasModerator} = usePrivilege();
   const {confirmCancel, confirmDelete} = useFezAlert(props.event);
   const {preRegistrationMode} = usePreRegistration();
@@ -77,10 +79,10 @@ export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActions
           title={'Report'}
           onPress={() => {
             closeMenu();
+            seedReportPreview(ReportContentType.fez, props.event.fezID, {kind: 'fez', data: props.event});
             navigation.push(CommonStackComponents.reportScreen, {
               contentType: ReportContentType.fez,
               contentID: props.event.fezID,
-              content: {kind: 'fez', data: props.event},
             });
           }}
         />

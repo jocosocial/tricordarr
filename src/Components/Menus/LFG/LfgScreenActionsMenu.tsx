@@ -13,6 +13,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useSeedReportPreview} from '#src/Hooks/Moderation/useReportPreview';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -24,6 +25,7 @@ export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const navigation = useLFGStackNavigation();
   const commonNavigation = useCommonStack();
+  const seedReportPreview = useSeedReportPreview();
   const {hasModerator} = usePrivilege();
   const {currentUserID} = useSession();
   const {confirmCancel} = useFezAlert(fezData);
@@ -95,10 +97,10 @@ export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
           title={'Report'}
           onPress={() => {
             closeMenu();
+            seedReportPreview(ReportContentType.fez, fezData.fezID, {kind: 'fez', data: fezData});
             commonNavigation.push(CommonStackComponents.reportScreen, {
               contentType: ReportContentType.fez,
               contentID: fezData.fezID,
-              content: {kind: 'fez', data: fezData},
             });
           }}
         />

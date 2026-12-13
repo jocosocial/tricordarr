@@ -18,6 +18,7 @@ import {isHttpClientError, isResponseValidationError, shouldRetryQuery} from '#s
 import {withValidatedData} from '#src/Libraries/Network/Validation';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import {CLIENT_HEALTH_ENDPOINT} from '#src/Queries/Client/ClientCacheKeys';
+import {REPORT_PREVIEW_ENDPOINT} from '#src/Queries/Moderation/ModerationCacheKeys';
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('SwiftarrQueryClientProvider.tsx');
@@ -341,7 +342,7 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
     }
 
     // Endpoints that should not be dehydrated (aka cached).
-    const noDehydrateEndpoints = [CLIENT_HEALTH_ENDPOINT];
+    const noDehydrateEndpoints = [CLIENT_HEALTH_ENDPOINT, REPORT_PREVIEW_ENDPOINT];
     // The .meta is arbitrary but our convention is to use .noDehydrate=true for queries that should not be cached.
     // https://github.com/TanStack/query/discussions/3568
     // Query key structure: [endpoint, queryParams, ...queryKeyExtraData]

@@ -9,6 +9,7 @@ import {PrivilegedMenuGroup} from '#src/Components/Menus/PrivilegedMenuGroup';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useSeedReportPreview} from '#src/Hooks/Moderation/useReportPreview';
 import {useQuartermasterDelete} from '#src/Hooks/Quartermaster/useQuartermasterDelete';
 import {useQuartermasterViewer} from '#src/Hooks/Quartermaster/useQuartermasterViewer';
 import {canModifyQuartermasterItem, isOwnQuartermasterItem} from '#src/Libraries/Quartermaster/QuartermasterAccess';
@@ -27,6 +28,7 @@ interface QuartermasterItemActionsMenuProps {
 export const QuartermasterItemActionsMenu = ({item}: QuartermasterItemActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const navigation = useCommonStack();
+  const seedReportPreview = useSeedReportPreview();
   const viewer = useQuartermasterViewer();
   const {confirmAndDelete, isPending: isDeleting} = useQuartermasterDelete();
 
@@ -39,10 +41,10 @@ export const QuartermasterItemActionsMenu = ({item}: QuartermasterItemActionsMen
   };
 
   const handleReport = () => {
+    seedReportPreview(ReportContentType.quartermasterItem, item.itemID, {kind: 'quartermaster', data: item});
     navigation.push(CommonStackComponents.reportScreen, {
       contentType: ReportContentType.quartermasterItem,
       contentID: item.itemID,
-      content: {kind: 'quartermaster', data: item},
     });
   };
 

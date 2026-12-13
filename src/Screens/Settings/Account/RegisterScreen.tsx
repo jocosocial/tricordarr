@@ -11,6 +11,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
+import {stashPendingSignIn} from '#src/Libraries/Account/PendingSignIn';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
@@ -66,7 +67,8 @@ export const RegisterScreen = () => {
           recoveryKey: userCreateResponse.data.recoveryKey,
           username: userCreateResponse.data.username,
           serverUrl,
-          pendingSignIn: {token: response.data, siteCookie, mode},
+          pendingSignInID: stashPendingSignIn({token: response.data, siteCookie}),
+          mode,
         });
       } catch {
         // The mutations' own onError already showed the failure.

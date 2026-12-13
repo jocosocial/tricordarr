@@ -8,6 +8,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
+import {useSeedReportPreview} from '#src/Hooks/Moderation/useReportPreview';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {PhotostreamImageData} from '#src/Structs/ControllerStructs';
 
@@ -26,13 +27,14 @@ export const PhotostreamImageActionsMenu = ({visible, closeMenu, anchor, image}:
   const bridged = useMenuContextBridge();
   const bottomInset = useMenuBottomInset();
   const commonNavigation = useCommonStack();
+  const seedReportPreview = useSeedReportPreview();
 
   const handleReport = () => {
     closeMenu();
+    seedReportPreview(ReportContentType.photostreamImage, image.postID, {kind: 'photostream', data: image});
     commonNavigation.push(CommonStackComponents.reportScreen, {
       contentType: ReportContentType.photostreamImage,
       contentID: image.postID,
-      content: {kind: 'photostream', data: image},
     });
   };
 

@@ -7,10 +7,8 @@ import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import type {ReportContentType} from '#src/Enums/ReportContentType';
 import type {UserRoleType} from '#src/Enums/UserRoleType';
 import type {DailyReportSectionKey} from '#src/Libraries/DailyReport';
-import type {ReportContent} from '#src/Libraries/Moderation/ReportContent';
 import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import type {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
-import type {TokenStringData} from '#src/Structs/ControllerStructs';
 import type {
   NoDrawerParams,
   OnboardingMode,
@@ -68,14 +66,14 @@ export type CommonStackParamList = {
     username: string;
     // The server the account was created on; defaults to the active session's.
     serverUrl?: string;
-    // A fresh registration that has not been signed in yet. Acknowledging the key signs it in.
-    pendingSignIn?: {token: TokenStringData; siteCookie: string | null; mode?: OnboardingMode};
+    // A fresh registration that has not been signed in yet. Acknowledging the key signs it in. The token itself is
+    // held in memory (`stashPendingSignIn`), never in the param, so it can't end up in a URL.
+    pendingSignInID?: string;
+    mode?: OnboardingMode;
   };
   ReportScreen: {
     contentType: ReportContentType;
     contentID: string | number;
-    // Previewed on the report screen so the reporter can confirm what they are reporting.
-    content?: ReportContent;
   };
   ReportHelpScreen: undefined;
   ModeratorHomeScreen: undefined;
