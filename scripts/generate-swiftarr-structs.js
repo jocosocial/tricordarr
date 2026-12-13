@@ -104,7 +104,7 @@ function paramSchemaName(param) {
  * Builds the TS and zod text for every struct in every configured output.
  *
  * An output with `"query": true` holds URL query DTOs. Their values are typed (number, boolean,
- * enum), not the strings a URL carries, and a `Date` is a number of seconds since 1970.
+ * enum), not the strings a URL carries. A `Date` is an ISO8601 string, as everywhere else.
  */
 class Generator {
   constructor(config, parsedByPath, enumSwift) {
@@ -195,10 +195,6 @@ class Generator {
       };
     }
     const name = core.split('.').pop();
-    if (ctx.query && name === 'Date') {
-      // Query DTOs take a `Date` as seconds since 1970 (fractions allowed), not an ISO8601 string.
-      return {ts: 'number', zod: 'z.number()', lazy: false};
-    }
     const primitive = SWIFT_TO_TS_PRIMITIVES[name];
     if (primitive) {
       return {ts: primitive, zod: ZOD_PRIMITIVES[primitive], lazy: false};

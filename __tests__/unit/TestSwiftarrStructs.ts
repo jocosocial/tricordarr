@@ -239,12 +239,11 @@ describe('generate-swiftarr-structs query outputs', () => {
     return {gen, text: gen.renderOutput(gen.outputs[0], '// header')};
   };
 
-  it('types a Date as seconds since 1970 instead of an ISO string', () => {
+  it('types a Date as a string, as in non-query outputs', () => {
     const {gen, text} = renderQuery(true);
     expect(gen.errors).toEqual([]);
-    expect(text).toContain('before?: number;');
-    expect(text).toContain('before: z.number().optional(),');
-    expect(renderQuery(false).text).toContain('before?: string;');
+    expect(text).toContain('before?: string;');
+    expect(text).toContain('before: z.string().optional(),');
   });
 
   it('makes a defaulted property optional, since its key may be left out of the URL', () => {
