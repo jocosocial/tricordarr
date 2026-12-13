@@ -48,6 +48,12 @@ updates:
       # babel-jest must stay on the same major as jest (excluded from Expo's pins, kept at 29).
       - dependency-name: "babel-jest"
         update-types: ["version-update:semver-major"]
+      # jest, @types/jest and babel-jest move together, and @react-native/jest-preset
+      # must support the jest major. Upgrade them by hand as one change.
+      - dependency-name: "jest"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/jest"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "react-native-pager-view"
       - dependency-name: "react-native-keyboard-controller"
       - dependency-name: "react-native-reanimated"
@@ -56,6 +62,14 @@ updates:
       - dependency-name: "react-native-screens"
       - dependency-name: "react-native-svg"
       - dependency-name: "@react-native-community/slider"
+      # cookie-manager 7 drops the legacy bridge and rejects cookie values containing `;`.
+      # Verify cookie set/clear on a real iOS and Android device before taking it.
+      - dependency-name: "@preeternal/react-native-cookie-manager"
+        update-types: ["version-update:semver-major"]
+      # vector-icons 14 leaves a nested v13 `common` under the markdown-display package
+      # (two copies of a native-linked package). Fix that and check icons on a device first.
+      - dependency-name: "@react-native-vector-icons/material-design-icons"
+        update-types: ["version-update:semver-major"]
       # babel-preset-expo declares an optional peer of @babel/runtime ^7.20.0,
       # so 8.x fails npm resolution. Revisit when Expo widens that range.
       - dependency-name: "@babel/runtime"
