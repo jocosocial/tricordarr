@@ -9,6 +9,7 @@ export interface AdminAccess {
   canEditSettings: boolean;
   canViewRollup: boolean;
   canManageSchedule: boolean;
+  canManageDailyReports: boolean;
   canReloadNotifications: boolean;
   canAssignDiscordRegCodes: boolean;
   canManageRoles: boolean;
@@ -36,6 +37,7 @@ export const useAdminAccess = (): AdminAccess => {
       canEditSettings: hasAdmin,
       canViewRollup: hasTwitarrTeam,
       canManageSchedule: hasTwitarrTeam,
+      canManageDailyReports: hasTwitarrTeam,
       canReloadNotifications: hasTwitarrTeam,
       canAssignDiscordRegCodes: hasTwitarrTeam,
       canManageRoles: hasTHO,

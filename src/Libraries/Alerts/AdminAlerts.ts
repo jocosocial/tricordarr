@@ -21,6 +21,30 @@ export const alertDeleteDailyTheme = (onConfirm: () => void, onCancel?: () => vo
 };
 
 /**
+ * Confirms deleting a daily report.
+ */
+export const alertDeleteDailyReport = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert('Delete Daily Report', 'Delete this daily report? It will no longer appear in the list.', [
+    {text: 'Close', style: 'cancel', onPress: onCancel},
+    {text: 'Delete', style: 'destructive', onPress: onConfirm},
+  ]);
+};
+
+/**
+ * Confirms regenerating a daily report's server-drafted sections.
+ */
+export const alertRegenerateDailyReport = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert(
+    'Regenerate Report',
+    'The report period will be measured again and the server-drafted sections rewritten. Anything you changed in those sections is replaced. Sections you write yourself are not touched. Continue?',
+    [
+      {text: 'Close', style: 'cancel', onPress: onCancel},
+      {text: 'Regenerate', style: 'destructive', onPress: onConfirm},
+    ],
+  );
+};
+
+/**
  * Confirms applying a schedule update.
  */
 export const alertApplySchedule = (onConfirm: () => void, onCancel?: () => void): void => {

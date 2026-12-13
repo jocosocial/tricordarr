@@ -5,7 +5,15 @@ import {Divider, Text} from 'react-native-paper';
 import {FlexCenteredContentView} from '#src/Components/Views/Content/FlexCenteredContentView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 
-export const NoResultsFooter = () => {
+interface NoResultsFooterProps {
+  /** What to say when the list is empty. Defaults to "No Results". */
+  text?: string;
+}
+
+/**
+ * Footer shown under an empty list.
+ */
+export const NoResultsFooter = ({text = 'No Results'}: NoResultsFooterProps) => {
   const {commonStyles} = useStyles();
 
   const styles = StyleSheet.create({
@@ -23,7 +31,7 @@ export const NoResultsFooter = () => {
       <Divider bold={true} />
       <View style={styles.innerContainer}>
         <FlexCenteredContentView>
-          <Text variant={'labelMedium'}>No Results</Text>
+          <Text variant={'labelMedium'}>{text}</Text>
         </FlexCenteredContentView>
       </View>
     </View>

@@ -51,6 +51,8 @@ interface SettingsFormValues {
   maxImageSize: string;
   maxForumPostImages: string;
   photostreamUploadRateLimit: string;
+  dailyReportEndHour: string;
+  dailyReportEndMinute: string;
   forumAutoQuarantineThreshold: string;
   postAutoQuarantineThreshold: string;
   userAutoQuarantineThreshold: string;
@@ -70,6 +72,12 @@ const validationSchema = Yup.object().shape({
   maxImageSize: IntegerValidation,
   maxForumPostImages: IntegerValidation,
   photostreamUploadRateLimit: IntegerValidation,
+  dailyReportEndHour: IntegerValidation.test('hour-range', 'Must be between 0 and 23.', value => Number(value) <= 23),
+  dailyReportEndMinute: IntegerValidation.test(
+    'minute-range',
+    'Must be between 0 and 59.',
+    value => Number(value) <= 59,
+  ),
   forumAutoQuarantineThreshold: IntegerValidation,
   postAutoQuarantineThreshold: IntegerValidation,
   userAutoQuarantineThreshold: IntegerValidation,
@@ -86,6 +94,8 @@ const toFormValues = (data: SettingsAdminData): SettingsFormValues => ({
   maxImageSize: String(data.maxImageSize),
   maxForumPostImages: String(data.maxForumPostImages),
   photostreamUploadRateLimit: String(data.photostreamUploadRateLimit),
+  dailyReportEndHour: String(data.dailyReportEndHour),
+  dailyReportEndMinute: String(data.dailyReportEndMinute),
   forumAutoQuarantineThreshold: String(data.forumAutoQuarantineThreshold),
   postAutoQuarantineThreshold: String(data.postAutoQuarantineThreshold),
   userAutoQuarantineThreshold: String(data.userAutoQuarantineThreshold),
@@ -135,6 +145,8 @@ const AdminServerSettingsScreenInner = () => {
       maxImageSize: Number(values.maxImageSize),
       maxForumPostImages: Number(values.maxForumPostImages),
       photostreamUploadRateLimit: Number(values.photostreamUploadRateLimit),
+      dailyReportEndHour: Number(values.dailyReportEndHour),
+      dailyReportEndMinute: Number(values.dailyReportEndMinute),
       forumAutoQuarantineThreshold: Number(values.forumAutoQuarantineThreshold),
       postAutoQuarantineThreshold: Number(values.postAutoQuarantineThreshold),
       userAutoQuarantineThreshold: Number(values.userAutoQuarantineThreshold),
@@ -262,6 +274,21 @@ const AdminServerSettingsScreenInner = () => {
                 label={'Photostream Upload Rate Limit (seconds)'}
                 keyboardType={'number-pad'}
                 infoText={'0 disables the limit.'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'dailyReportEndHour'}
+                testID={'dailyReportEndHour-field'}
+                label={'Daily Report Cutoff Hour (0-23, ship time)'}
+                keyboardType={'number-pad'}
+                infoText={'The default daily report period is the 24 hours ending at this time. 17 is 5 PM.'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'dailyReportEndMinute'}
+                testID={'dailyReportEndMinute-field'}
+                label={'Daily Report Cutoff Minute (0-59)'}
+                keyboardType={'number-pad'}
                 disabled={!canEditSettings}
               />
               <TextField
