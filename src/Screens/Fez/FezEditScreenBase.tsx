@@ -6,6 +6,7 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {FezCanceledView} from '#src/Components/Views/Static/FezCanceledView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
@@ -14,6 +15,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {getScheduleItemStartEndTime} from '#src/Libraries/DateTime';
 import {type HelpScreenComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -44,7 +46,20 @@ interface FezEditScreenBaseProps {
  * there, so the screen can be opened from a link as well as from another screen.
  */
 export const FezEditScreenBase = ({fezID, ...props}: FezEditScreenBaseProps) => {
-  const {fezData, isLoading} = useFezData({fezID});
+  const {fezData, error, isLoading, refetch} = useFezData({fezID});
+  const {refreshing, onRefresh} = useRefresh({refresh: refetch});
+
+  // A failed load, such as a link to a fez the user can't see, would otherwise spin forever.
+  if (!fezData && error) {
+    return (
+      <ErrorView
+        message={'Unable to load this item.'}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        onRetry={onRefresh}
+      />
+    );
+  }
 
   if (isLoading || !fezData) {
     return (

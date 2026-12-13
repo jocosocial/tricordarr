@@ -32,7 +32,7 @@ const PersonalEventCreateScreenInner = ({route}: Props) => {
   const {getInitialValues, personalEventRequiresPrivate} = useFezForm();
   const {preRegistrationMode} = usePreRegistration();
   const initialValues = getInitialValues({
-    cruiseDay: route.params.cruiseDay,
+    cruiseDay: route.params?.cruiseDay,
     fezType: FezType.personalEvent,
     duration: '30',
     minCapacity: '0',

@@ -178,9 +178,9 @@ export type CommonStackParamList = {
   ForumCategoryScreen: WithScrollToTopIntent<{
     categoryID: string;
   }>;
-  ForumThreadSearchScreen: {
+  ForumThreadSearchScreen: Optional<{
     category?: CategoryData;
-  };
+  }>;
   ForumThreadCreateScreen: {
     categoryId: string;
   };
@@ -213,9 +213,9 @@ export type CommonStackParamList = {
       }
     >
   >;
-  SeamailSearchScreen: {
+  SeamailSearchScreen: Optional<{
     forUser?: string;
-  };
+  }>;
   SeamailCreateScreen?: WithElevation<
     WithInitialUserHeaders<{
       /** Prefills the seamail subject. */
@@ -284,16 +284,20 @@ export type CommonStackParamList = {
     },
     'moderate'
   >;
-  PersonalEventCreateScreen: WithInitialUserHeaders<{
-    cruiseDay?: number;
-  }>;
-  LfgCreateScreen: WithInitialUserHeaders<{
-    cruiseDay?: number;
-    title?: string;
-    info?: string;
-    fezType?: FezType;
-    maxCapacity?: number;
-  }>;
+  PersonalEventCreateScreen: Optional<
+    WithInitialUserHeaders<{
+      cruiseDay?: number;
+    }>
+  >;
+  LfgCreateScreen: Optional<
+    WithInitialUserHeaders<{
+      cruiseDay?: number;
+      title?: string;
+      info?: string;
+      fezType?: FezType;
+      maxCapacity?: number;
+    }>
+  >;
   UserProfileHelpScreen: undefined;
   UserProfilesHelpScreen: undefined;
   UserProfileSelfHelpScreen: undefined;
@@ -320,10 +324,10 @@ export type CommonStackParamList = {
   ScheduleDayPlannerHelpScreen: undefined;
   ScheduleImportHelpScreen: undefined;
   ScheduleOverlapHelpScreen: undefined;
-  ForumPostSearchScreen: {
+  ForumPostSearchScreen: Optional<{
     category?: CategoryData;
     forum?: ForumListData | ForumData;
-  };
+  }>;
   SeamailHelpScreen: undefined;
   SeamailListHelpScreen: undefined;
   SeamailSearchHelpScreen: undefined;

@@ -24,8 +24,8 @@ export const ForumThreadSearchScreen = (props: Props) => {
 const ForumThreadSearchScreenInner = ({route}: Props) => {
   return (
     <AppView>
-      {route.params.category && <ListTitleView title={route.params.category.title} />}
-      <ForumThreadSearchBar category={route.params.category} />
+      {route.params?.category && <ListTitleView title={route.params.category.title} />}
+      <ForumThreadSearchBar category={route.params?.category} />
     </AppView>
   );
 };

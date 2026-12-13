@@ -38,9 +38,9 @@ const ForumPostSearchScreenInner = ({route}: Props) => {
 
   return (
     <AppView>
-      {route.params.category && <ListTitleView title={route.params.category.title} />}
-      {route.params.forum && <ListTitleView title={route.params.forum.title} />}
-      <ForumPostSearchBar category={route.params.category} forum={route.params.forum} />
+      {route.params?.category && <ListTitleView title={route.params.category.title} />}
+      {route.params?.forum && <ListTitleView title={route.params.forum.title} />}
+      <ForumPostSearchBar category={route.params?.category} forum={route.params?.forum} />
     </AppView>
   );
 };
