@@ -1,6 +1,7 @@
 import {useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
 
+import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import type {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import type {UserRoleType} from '#src/Enums/UserRoleType';
 import {cancelQueriesWithData} from '#src/Libraries/CacheReduction';
@@ -30,6 +31,7 @@ import {getUserModerationEndpoint} from '#src/Queries/Moderation/ModerationCache
 import {
   getRelationListQueryKey,
   getUserCacheKeys,
+  getUserHeaderEndpoint,
   getUserKeywordEndpoint,
   getUserProfileEndpoint,
   USER_PROFILE_ENDPOINT,
@@ -58,6 +60,23 @@ import type {KeywordAction, KeywordType} from '#src/Types';
  */
 export const useUserCacheReducer = () => {
   const queryClient = useQueryClient();
+  const {queryKeyExtraData} = useSwiftarrQueryClient();
+
+  /**
+   * Seed the `/users/{userID}` header cache from a header the caller already has, so a screen that takes only a
+   * `userID` route param renders at once. Keeps an existing entry, and marks the cache stale so the screen
+   * still refetches normally.
+   */
+  const primeHeader = useCallback(
+    (header: UserHeader) => {
+      queryClient.setQueryData<UserHeader>(
+        [getUserHeaderEndpoint(header.userID), undefined, ...queryKeyExtraData],
+        oldData => oldData ?? header,
+        {updatedAt: 0},
+      );
+    },
+    [queryClient, queryKeyExtraData],
+  );
 
   /** Insert `header` into one relation list, at its username-sorted position. */
   const addRelation = useCallback(
@@ -252,6 +271,7 @@ export const useUserCacheReducer = () => {
   );
 
   return {
+    primeHeader,
     addRelation,
     removeRelation,
     updateFavorite,

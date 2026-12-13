@@ -25,6 +25,7 @@ import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerati
 import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useQuartermasterViewer} from '#src/Hooks/Quartermaster/useQuartermasterViewer';
+import {usePrimeUserHeaders} from '#src/Hooks/User/usePrimeUserHeaders';
 import {
   canInteractWithQuartermasterItem,
   canMessageQuartermasterOwner,
@@ -62,6 +63,7 @@ export const QuartermasterItemScreen = (props: Props) => {
  * button for the owner and the actions menu (Edit/Delete for your own items) are in the header.
  */
 const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
+  const primeUserHeaders = usePrimeUserHeaders();
   const {itemID} = route.params;
   const {commonStyles} = useStyles();
   const viewer = useQuartermasterViewer();
@@ -99,7 +101,7 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
               iconName={AppIcons.seamail}
               onPress={() =>
                 navigation.push(CommonStackComponents.seamailCreateScreen, {
-                  initialUserHeaders: [item.owner!],
+                  initialUserIDs: primeUserHeaders([item.owner!]),
                   initialTitle: getQuartermasterSeamailSubject(item),
                 })
               }
@@ -109,7 +111,7 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [item, canMessage, navigation]);
+  }, [item, canMessage, navigation, primeUserHeaders]);
 
   useEffect(() => {
     navigation.setOptions({headerRight: getNavButtons});

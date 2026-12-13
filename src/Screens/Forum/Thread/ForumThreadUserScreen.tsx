@@ -12,6 +12,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
@@ -19,9 +20,10 @@ import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumSearchQuery} from '#src/Queries/Forum/ForumThreadSearchQueries';
+import {useUsersHeaderQuery} from '#src/Queries/Users/UsersQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import type {ForumListData} from '#src/Structs/ControllerStructs';
+import type {ForumListData, UserHeader} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadUserScreen>;
 
@@ -30,14 +32,26 @@ export const ForumThreadUserScreen = (props: Props) => {
     <PreRegistrationScreen helpScreen={CommonStackComponents.forumHelpScreen}>
       <DisabledFeatureScreen
         feature={SwiftarrFeature.forums}
-        urlPath={`/forumpost/search?creatorid=${props.route.params.user.userID}`}>
-        <ForumThreadUserScreenInner {...props} />
+        urlPath={`/forumpost/search?creatorid=${props.route.params.userID}`}>
+        <ForumThreadUserLoader {...props} />
       </DisabledFeatureScreen>
     </PreRegistrationScreen>
   );
 };
 
-const ForumThreadUserScreenInner = ({route, navigation}: Props) => {
+/**
+ * Loads the user's header by ID, from the cache the caller seeded, then renders the list of their forums.
+ */
+const ForumThreadUserLoader = (props: Props) => {
+  const {data, error, refetch} = useUsersHeaderQuery(props.route.params.userID);
+  return (
+    <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this user.'}>
+      {user => <ForumThreadUserScreenInner {...props} user={user} />}
+    </LoadGateView>
+  );
+};
+
+const ForumThreadUserScreenInner = ({route, navigation, user}: Props & {user: UserHeader}) => {
   const {
     data,
     refetch,
@@ -49,7 +63,7 @@ const ForumThreadUserScreenInner = ({route, navigation}: Props) => {
     fetchNextPage,
     isFetching,
   } = useForumSearchQuery({
-    creatorid: route.params.user.userID,
+    creatorid: route.params.userID,
   });
   const [forumListData, setForumListData] = useState<ForumListData[]>([]);
   const {refreshing, setRefreshing, onRefresh} = useRefresh({
@@ -117,7 +131,7 @@ const ForumThreadUserScreenInner = ({route, navigation}: Props) => {
 
   return (
     <AppView>
-      <ListTitleView title={getUserBylineString(route.params.user, false, true, 'Forums by')} />
+      <ListTitleView title={getUserBylineString(user, false, true, 'Forums by')} />
       <ForumThreadList
         forumListData={forumListData}
         handleLoadNext={handleLoadNext}

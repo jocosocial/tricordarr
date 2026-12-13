@@ -18,6 +18,7 @@ import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/Moder
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
 import {alertDeleteModeratedContent} from '#src/Libraries/Alerts/ModerationAlerts';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
@@ -35,6 +36,7 @@ type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.
 const ModeratePhotostreamScreenInner = ({route}: Props) => {
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openUserContent = useOpenUserContent();
   const {setSnackbarPayload} = useSnackbar();
   const {data, refetch, isLoading} = usePhotostreamModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
@@ -99,7 +101,7 @@ const ModeratePhotostreamScreenInner = ({route}: Props) => {
           <NavigationListItem
             title={'All Photostream'}
             description={'View all photostream photos by this user.'}
-            onPress={() => navigation.push(CommonStackComponents.photostreamUserScreen, {user: data.photo.author})}
+            onPress={() => openUserContent(CommonStackComponents.photostreamUserScreen, data.photo.author)}
           />
         </ModerationContentAuthorSectionView>
       </ScrollingContentView>

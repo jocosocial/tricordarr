@@ -7,7 +7,8 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
+import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserContentCardProps {
@@ -21,7 +22,7 @@ interface UserContentCardProps {
  */
 export const UserContentCard = ({user}: UserContentCardProps) => {
   const {commonStyles} = useStyles();
-  const commonNavigation = useCommonStack();
+  const openUserContent = useOpenUserContent();
   const {hasModerator} = usePrivilege();
   const {preRegistrationMode} = usePreRegistration();
   const linkStyle = preRegistrationMode ? commonStyles.disabled : undefined;
@@ -38,14 +39,14 @@ export const UserContentCard = ({user}: UserContentCardProps) => {
             left={() => getIcon(AppIcons.forum)}
             disabled={preRegistrationMode}
             style={linkStyle}
-            onPress={() => commonNavigation.push(CommonStackComponents.forumThreadUserScreen, {user: user.header})}
+            onPress={() => openUserContent(CommonStackComponents.forumThreadUserScreen, user.header)}
           />
           <List.Item
             title={'Photostream'}
             left={() => getIcon(AppIcons.photostream)}
             disabled={preRegistrationMode}
             style={linkStyle}
-            onPress={() => commonNavigation.push(CommonStackComponents.photostreamUserScreen, {user: user.header})}
+            onPress={() => openUserContent(CommonStackComponents.photostreamUserScreen, user.header)}
           />
           {hasModerator && (
             <List.Item
@@ -53,7 +54,7 @@ export const UserContentCard = ({user}: UserContentCardProps) => {
               left={() => getIcon(AppIcons.moderator)}
               disabled={preRegistrationMode}
               style={linkStyle}
-              onPress={() => commonNavigation.push(CommonStackComponents.forumPostUserScreen, {user: user.header})}
+              onPress={() => openUserContent(CommonStackComponents.forumPostUserScreen, user.header)}
             />
           )}
         </ListSection>

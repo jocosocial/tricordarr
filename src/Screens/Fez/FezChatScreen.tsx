@@ -42,6 +42,7 @@ import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVertical
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
+import {usePrimeUserHeaders} from '#src/Hooks/User/usePrimeUserHeaders';
 import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
 import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
 import {getFezInitialScrollIndex} from '#src/Libraries/ChatList/InitialScroll';
@@ -152,6 +153,7 @@ const FezChatScreenInner = ({route}: Props) => {
   const {setSnackbarPayload} = useSnackbar();
   const {openFezSocket, dispatchFezSockets, closeFezSocket} = useSocket();
   const navigation = useCommonStack();
+  const primeUserHeaders = usePrimeUserHeaders();
   const {appendPost: appendPostToCache} = useFezCacheReducer();
   const {currentUserID} = useSession();
   const dispatchScrollToTop = useScrollToTopIntent();
@@ -217,7 +219,7 @@ const FezChatScreenInner = ({route}: Props) => {
               iconName={AppIcons.eventCreate}
               onPress={() =>
                 navigation.push(CommonStackComponents.personalEventCreateScreen, {
-                  initialUserHeaders: participants,
+                  initialUserIDs: primeUserHeaders(participants),
                 })
               }
             />
@@ -226,7 +228,7 @@ const FezChatScreenInner = ({route}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [fez, onMenuReload, navigation, route.params.fezID]);
+  }, [fez, onMenuReload, navigation, route.params.fezID, primeUserHeaders]);
 
   const fezSocketMessageHandler = useCallback(
     (event: WebSocketMessageEvent) => {

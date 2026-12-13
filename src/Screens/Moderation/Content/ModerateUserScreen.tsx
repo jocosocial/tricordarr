@@ -18,6 +18,7 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
   CommonStackComponents,
@@ -33,6 +34,7 @@ type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.
 const ModerateUserScreenInner = ({route}: Props) => {
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openUserContent = useOpenUserContent();
   const {data, refetch, isLoading} = useUserModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const actions = useModerationContentActions(getUserModerationCacheKeys(id));
@@ -83,17 +85,17 @@ const ModerateUserScreenInner = ({route}: Props) => {
           <NavigationListItem
             title={'All Forum Threads'}
             description={'View all forums by this user.'}
-            onPress={() => navigation.push(CommonStackComponents.forumThreadUserScreen, {user: data.header})}
+            onPress={() => openUserContent(CommonStackComponents.forumThreadUserScreen, data.header)}
           />
           <NavigationListItem
             title={'All Photostream'}
             description={'View all photostream photos by this user.'}
-            onPress={() => navigation.push(CommonStackComponents.photostreamUserScreen, {user: data.header})}
+            onPress={() => openUserContent(CommonStackComponents.photostreamUserScreen, data.header)}
           />
           <NavigationListItem
             title={'All Forum Posts'}
             description={'View all forum posts by this user.'}
-            onPress={() => navigation.push(CommonStackComponents.forumPostUserScreen, {user: data.header})}
+            onPress={() => openUserContent(CommonStackComponents.forumPostUserScreen, data.header)}
           />
         </ModerationContentAuthorSectionView>
       </ScrollingContentView>

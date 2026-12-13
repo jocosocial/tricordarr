@@ -6,6 +6,7 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
+import {usePrimeUserHeaders} from '#src/Hooks/User/usePrimeUserHeaders';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
@@ -28,6 +29,7 @@ export const UserListSelectionHeaderButtons = (props: UserListSelectionHeaderBut
   const muteMutation = useUserMuteMutation();
   const blockMutation = useUserBlockMutation();
   const {preRegistrationMode} = usePreRegistration();
+  const primeUserHeaders = usePrimeUserHeaders();
   // Guards only the Remove button: Seamail/Event are pure navigation, not mutations. Without this
   // a fast repeat tap re-fires the batch remove. See #533.
   const [busy, setBusy] = useState(false);
@@ -60,13 +62,13 @@ export const UserListSelectionHeaderButtons = (props: UserListSelectionHeaderBut
 
   const handleSeamail = () => {
     commonNavigation.push(CommonStackComponents.seamailCreateScreen, {
-      initialUserHeaders: resolveUserHeaders(),
+      initialUserIDs: primeUserHeaders(resolveUserHeaders()),
     });
   };
 
   const handleEvent = () => {
     commonNavigation.push(CommonStackComponents.personalEventCreateScreen, {
-      initialUserHeaders: resolveUserHeaders(),
+      initialUserIDs: primeUserHeaders(resolveUserHeaders()),
     });
   };
 

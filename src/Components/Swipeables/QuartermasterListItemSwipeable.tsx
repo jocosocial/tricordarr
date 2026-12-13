@@ -9,6 +9,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useQuartermasterDelete} from '#src/Hooks/Quartermaster/useQuartermasterDelete';
 import {useQuartermasterViewer} from '#src/Hooks/Quartermaster/useQuartermasterViewer';
+import {usePrimeUserHeaders} from '#src/Hooks/User/usePrimeUserHeaders';
 import {
   canMessageQuartermasterOwner,
   canModifyQuartermasterItem,
@@ -45,6 +46,7 @@ export const QuartermasterListItemSwipeable = ({
     [theme.colors],
   );
   const navigation = useCommonStack();
+  const primeUserHeaders = usePrimeUserHeaders();
   const viewer = useQuartermasterViewer();
   const {confirmAndDelete, isPending: isDeleting} = useQuartermasterDelete();
 
@@ -71,12 +73,12 @@ export const QuartermasterListItemSwipeable = ({
         return;
       }
       navigation.push(CommonStackComponents.seamailCreateScreen, {
-        initialUserHeaders: [item.owner],
+        initialUserIDs: primeUserHeaders([item.owner]),
         initialTitle: getQuartermasterSeamailSubject(item),
       });
       swipeable.close();
     },
-    [navigation, item],
+    [navigation, item, primeUserHeaders],
   );
 
   const renderRightPanel = (

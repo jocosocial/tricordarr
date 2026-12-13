@@ -12,6 +12,9 @@ export const USER_WHOAMI_ENDPOINT = '/user/whoami';
 /** Endpoint of another user's `ProfilePublicData`. Also holds the viewer's `isFavorite` and `note` for them. */
 export const getUserProfileEndpoint = (userID: string): string => `/users/${userID}/profile`;
 
+/** Endpoint of a user's `UserHeader`. */
+export const getUserHeaderEndpoint = (userID: string): string => `/users/${userID}`;
+
 /** Endpoint of the exact-username lookup, which returns a `UserHeader`. */
 export const getUserFindEndpoint = (username: string): string => `${USER_FIND_ENDPOINT_PREFIX}${username}`;
 

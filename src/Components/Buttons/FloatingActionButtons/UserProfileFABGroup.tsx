@@ -3,6 +3,7 @@ import * as React from 'react';
 import {BaseFABGroup} from '#src/Components/Buttons/FloatingActionButtons/BaseFABGroup';
 import {FabGroupAction} from '#src/Components/Buttons/FloatingActionButtons/FABGroupAction';
 import {AppIcons} from '#src/Enums/Icons';
+import {usePrimeUserHeaders} from '#src/Hooks/User/usePrimeUserHeaders';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
@@ -13,6 +14,7 @@ interface UserProfileFABGroupProps {
 
 export const UserProfileFABGroup = ({profile, showLabel}: UserProfileFABGroupProps) => {
   const commonNavigation = useCommonStack();
+  const primeUserHeaders = usePrimeUserHeaders();
 
   const actions = [
     FabGroupAction({
@@ -20,7 +22,7 @@ export const UserProfileFABGroup = ({profile, showLabel}: UserProfileFABGroupPro
       label: 'Seamail',
       onPress: () =>
         commonNavigation.push(CommonStackComponents.seamailCreateScreen, {
-          initialUserHeaders: [profile.header],
+          initialUserIDs: primeUserHeaders([profile.header]),
         }),
       testID: 'userProfileSeamail-fab',
     }),
@@ -29,7 +31,7 @@ export const UserProfileFABGroup = ({profile, showLabel}: UserProfileFABGroupPro
       label: 'Call',
       onPress: () =>
         commonNavigation.push(CommonStackComponents.krakenTalkCreateScreen, {
-          initialUserHeader: profile.header,
+          initialUserID: primeUserHeaders([profile.header]),
         }),
       testID: 'userProfileCall-fab',
     }),
@@ -38,7 +40,7 @@ export const UserProfileFABGroup = ({profile, showLabel}: UserProfileFABGroupPro
       label: 'Private Event',
       onPress: () =>
         commonNavigation.push(CommonStackComponents.personalEventCreateScreen, {
-          initialUserHeaders: [profile.header],
+          initialUserIDs: primeUserHeaders([profile.header]),
         }),
       testID: 'userProfileEvent-fab',
     }),
@@ -47,7 +49,7 @@ export const UserProfileFABGroup = ({profile, showLabel}: UserProfileFABGroupPro
       label: 'Private Note',
       onPress: () =>
         commonNavigation.push(CommonStackComponents.userPrivateNoteScreen, {
-          user: profile,
+          userID: profile.header.userID,
         }),
       testID: 'userProfileNote-fab',
     }),

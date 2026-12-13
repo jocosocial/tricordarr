@@ -144,7 +144,8 @@ const UserProfileScreenBaseInner = ({data, refetch, isLoading}: Props) => {
               onPress={
                 preRegistrationMode
                   ? undefined
-                  : () => commonNavigation.push(CommonStackComponents.userPrivateNoteScreen, {user: data})
+                  : () =>
+                      commonNavigation.push(CommonStackComponents.userPrivateNoteScreen, {userID: data.header.userID})
               }
               onLongPress={() => {
                 if (data.note !== undefined) {

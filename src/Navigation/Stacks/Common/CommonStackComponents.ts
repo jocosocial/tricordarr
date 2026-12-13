@@ -19,9 +19,7 @@ import type {
   ForumData,
   ForumListData,
   PerformerData,
-  ProfilePublicData,
   TokenStringData,
-  UserHeader,
 } from '#src/Structs/ControllerStructs';
 import type {
   NoDrawerParams,
@@ -29,7 +27,7 @@ import type {
   Optional,
   ScheduleDayParams,
   WithElevation,
-  WithInitialUserHeaders,
+  WithInitialUserIDs,
   WithIntent,
   WithScrollToTopIntent,
 } from '#src/Types/RouteParams';
@@ -44,7 +42,7 @@ export type CommonStackParamList = {
     userID?: string;
   }>;
   UserPrivateNoteScreen: {
-    user: ProfilePublicData;
+    userID: string;
   };
   UserRegCodeScreen: {
     userID: string;
@@ -156,10 +154,10 @@ export type CommonStackParamList = {
   };
   EasterEggScreen: undefined;
   ForumThreadUserScreen: {
-    user: UserHeader;
+    userID: string;
   };
   ForumPostUserScreen: {
-    user: UserHeader;
+    userID: string;
   };
   EventScreen: {
     eventID: string;
@@ -172,7 +170,7 @@ export type CommonStackParamList = {
     eventID: string;
   }>;
   PhotostreamUserScreen: WithScrollToTopIntent<{
-    user: UserHeader;
+    userID: string;
   }>;
   PersonalEventScreen: {
     eventID: string;
@@ -218,7 +216,7 @@ export type CommonStackParamList = {
     forUser?: string;
   }>;
   SeamailCreateScreen?: WithElevation<
-    WithInitialUserHeaders<{
+    WithInitialUserIDs<{
       /** Prefills the seamail subject. */
       initialTitle?: string;
     }>
@@ -286,12 +284,12 @@ export type CommonStackParamList = {
     'moderate'
   >;
   PersonalEventCreateScreen: Optional<
-    WithInitialUserHeaders<{
+    WithInitialUserIDs<{
       cruiseDay?: number;
     }>
   >;
   LfgCreateScreen: Optional<
-    WithInitialUserHeaders<{
+    WithInitialUserIDs<{
       cruiseDay?: number;
       title?: string;
       info?: string;
@@ -417,7 +415,8 @@ export type CommonStackParamList = {
   TodayHelpScreen: undefined;
   LoggingHelpScreen: undefined;
   KrakenTalkCreateScreen?: {
-    initialUserHeader?: UserHeader;
+    /** The user to call at once. Omitted to pick one. */
+    initialUserID?: string;
   };
   KrakenTalkActiveCallScreen?: {
     callID: string;
