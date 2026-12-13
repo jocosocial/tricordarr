@@ -7,6 +7,7 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
+import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -26,6 +27,7 @@ interface PersonalEventCardActionsMenuItemsProps {
 export const PersonalEventCardActionsMenuItems = ({eventData, closeMenu}: PersonalEventCardActionsMenuItemsProps) => {
   const {currentUserID} = useSession();
   const navigation = useCommonStack();
+  const {primeFezDetail} = useFezCacheReducer();
   const {confirmDelete} = useFezAlert(eventData);
   const {preRegistrationMode} = usePreRegistration();
 
@@ -34,7 +36,10 @@ export const PersonalEventCardActionsMenuItems = ({eventData, closeMenu}: Person
       <Menu.Item
         leadingIcon={AppIcons.calendarMultiple}
         title={'Overlapping'}
-        onPress={() => navigation.push(CommonStackComponents.scheduleOverlapScreen, {eventData: eventData})}
+        onPress={() => {
+          primeFezDetail(eventData);
+          navigation.push(CommonStackComponents.scheduleOverlapScreen, {fezID: eventData.fezID});
+        }}
       />
       {eventData.owner.userID === currentUserID && (
         <>

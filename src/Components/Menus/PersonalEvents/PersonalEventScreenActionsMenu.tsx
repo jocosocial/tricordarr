@@ -42,7 +42,7 @@ export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActions
         leadingIcon={AppIcons.calendarMultiple}
         onPress={() => {
           closeMenu();
-          navigation.push(CommonStackComponents.scheduleOverlapScreen, {eventData: props.event});
+          navigation.push(CommonStackComponents.scheduleOverlapScreen, {fezID: props.event.fezID});
         }}
       />
       <Divider bold={true} />

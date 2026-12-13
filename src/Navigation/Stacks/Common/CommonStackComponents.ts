@@ -10,14 +10,7 @@ import type {DailyReportSectionKey} from '#src/Libraries/DailyReport';
 import type {ReportContent} from '#src/Libraries/Moderation/ReportContent';
 import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import type {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
-import type {
-  AnnouncementData,
-  DailyThemeData,
-  EventData,
-  FezData,
-  PerformerData,
-  TokenStringData,
-} from '#src/Structs/ControllerStructs';
+import type {AnnouncementData, DailyThemeData, PerformerData, TokenStringData} from '#src/Structs/ControllerStructs';
 import type {
   NoDrawerParams,
   OnboardingMode,
@@ -243,7 +236,7 @@ export type CommonStackParamList = {
     fezID: string;
   };
   SeamailAddParticipantScreen: {
-    fez: FezData;
+    fezID: string;
   };
   SeamailEditScreen: WithIntent<
     {
@@ -393,8 +386,11 @@ export type CommonStackParamList = {
   ScheduleDayPlannerScreen: {
     cruiseDay?: number;
   };
+  // Exactly one of eventID (an official or shadow event) and fezID (an LFG or private event) names the item
+  // whose overlapping items are shown.
   ScheduleOverlapScreen: {
-    eventData: EventData | FezData;
+    eventID?: string;
+    fezID?: string;
   };
   PreRegistrationHelpScreen: undefined;
   HelpIndexScreen: undefined;

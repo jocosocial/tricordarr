@@ -65,7 +65,7 @@ export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
         leadingIcon={AppIcons.calendarMultiple}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.scheduleOverlapScreen, {eventData: fezData});
+          commonNavigation.push(CommonStackComponents.scheduleOverlapScreen, {fezID: fezData.fezID});
         }}
       />
       <Divider bold={true} />

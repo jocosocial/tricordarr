@@ -14,6 +14,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {EventType} from '#src/Enums/EventType';
 import {AppIcons} from '#src/Enums/Icons';
+import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {ShareContentType} from '#src/Libraries/Sharing';
@@ -33,6 +34,7 @@ interface EventCardActionsMenuItemsProps {
  */
 export const EventCardActionsMenuItems = ({eventData, closeMenu}: EventCardActionsMenuItemsProps) => {
   const commonNavigation = useCommonStack();
+  const {primeEventDetail} = useEventCacheReducer();
   const {hasShutternaut, hasShutternautManager} = useRoles();
   const {hasTwitarrTeam} = usePrivilege();
   const isShadow = eventData.eventType === EventType.shadow;
@@ -51,7 +53,10 @@ export const EventCardActionsMenuItems = ({eventData, closeMenu}: EventCardActio
       <Menu.Item
         title={'Overlapping'}
         leadingIcon={AppIcons.calendarMultiple}
-        onPress={() => commonNavigation.push(CommonStackComponents.scheduleOverlapScreen, {eventData: eventData})}
+        onPress={() => {
+          primeEventDetail(eventData);
+          commonNavigation.push(CommonStackComponents.scheduleOverlapScreen, {eventID: eventData.eventID});
+        }}
       />
       <Menu.Item
         title={'Photostream'}

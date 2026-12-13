@@ -4,6 +4,7 @@ import {Divider, Menu} from 'react-native-paper';
 import {ShareMenuItem} from '#src/Components/Menus/Items/ShareMenuItem';
 import {MenuContextBridge, useMenuContextBridge} from '#src/Components/Menus/MenuContextBridge';
 import {AppIcons} from '#src/Enums/Icons';
+import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -22,6 +23,7 @@ interface FezCardActionsMenuItemsProps {
  */
 export const FezCardActionsMenuItems = ({fezData, closeMenu}: FezCardActionsMenuItemsProps) => {
   const commonNavigation = useCommonStack();
+  const {primeFezDetail} = useFezCacheReducer();
 
   return (
     <>
@@ -30,7 +32,8 @@ export const FezCardActionsMenuItems = ({fezData, closeMenu}: FezCardActionsMenu
         leadingIcon={AppIcons.calendarMultiple}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.scheduleOverlapScreen, {eventData: fezData});
+          primeFezDetail(fezData);
+          commonNavigation.push(CommonStackComponents.scheduleOverlapScreen, {fezID: fezData.fezID});
         }}
       />
       <Divider bold={true} />
