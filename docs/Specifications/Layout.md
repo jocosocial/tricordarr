@@ -346,11 +346,11 @@ Each in-app drawer destination (Directory, Photo Stream, Deck Map, Settings and 
 
 **Account menu.** Your Profile and Settings in `MainAccountMenu` are destinations and open their tabs. Manage Account, Login, Register and the notification items still open Settings sub-pages on Today's stack.
 
-**Deep links.** No custom linking code. `splitDestinationLinkScreens` moves each destination's root path out of the Today tab's link config into its own tab's config, so the linking config resolves `/photostream` into `PhotostreamDestination` and `/settings/pushnotifications` into the Settings tab's nested stack. A warm link to a destination focuses its tab and pops back to the destination's root, because React Navigation's default `getActionFromState` navigates with `pop: true`. Links to specific content (a thread, a profile by id) still resolve into their main tab's stack. The in-app link opener (`LinkingProvider.openAppUrl`) still pushes a pushable route onto the current stack, so Back returns to the post that held the link.
+**Deep links.** No custom linking code. `splitDestinationLinkScreens` moves each destination's root path out of the Today tab's link config into its own tab's config, so the linking config resolves `/photostream` into `PhotostreamDestination` and `/settings/pushnotifications` into the Settings tab's nested stack. A warm link to a destination focuses its tab and pops back to the destination's root, because React Navigation's default `getActionFromState` navigates with `pop: true`. Links to specific content (a thread, a profile by id) still resolve into their main tab's stack. The in-app link opener (`LinkingProvider.openAppUrl`) still pushes a pushable route onto the current stack, so Back returns to the post that held the link. That is deliberate: a content link such as a map location opens on top of what the user was reading, on every chrome.
 
 **Chrome flips** need nothing: the state is the same on both chromes, so rotating or resizing Split View keeps the user where they are.
 
-**Memory.** Each visited destination keeps its stack mounted. This is the trade for per-destination history; it has not yet been profiled on a release build on a real device. The fallback, if it proves too costly, is one stack that saves and restores each destination's routes.
+**Memory.** Each visited destination keeps its stack mounted. This is the accepted trade for per-destination history; it was not profiled. If it ever proves too costly, the fallback is one stack that saves and restores each destination's routes.
 
 ### 7.3 The bottom safe-area inset on the rail chrome
 
