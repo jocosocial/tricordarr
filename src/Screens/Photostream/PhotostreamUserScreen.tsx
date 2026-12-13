@@ -6,7 +6,6 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {PhotostreamActionsMenu} from '#src/Components/Menus/Photostream/PhotostreamActionsMenu';
 import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
-import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePhotostreamUserQuery} from '#src/Queries/Photostream/PhotostreamQueries';
@@ -15,7 +14,6 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {PhotostreamScreenBase} from '#src/Screens/Photostream/PhotostreamScreenBase';
-import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.photostreamUserScreen>;
 
@@ -24,7 +22,7 @@ export const PhotostreamUserScreen = (props: Props) => {
     <LoggedInScreen>
       <PreRegistrationScreen helpScreen={CommonStackComponents.photostreamHelpScreen}>
         <DisabledFeatureScreen feature={SwiftarrFeature.photostream}>
-          <PhotostreamUserLoader {...props} />
+          <PhotostreamUserScreenInner {...props} />
         </DisabledFeatureScreen>
       </PreRegistrationScreen>
     </LoggedInScreen>
@@ -32,18 +30,11 @@ export const PhotostreamUserScreen = (props: Props) => {
 };
 
 /**
- * Loads the user's header by ID, from the cache the caller seeded, then renders their photos.
+ * A user's photos. The images load from the `userID` alone; the user's header, from the cache the caller seeded,
+ * only supplies the title, which appears once it is available.
  */
-const PhotostreamUserLoader = (props: Props) => {
-  const {data, error, refetch} = useUsersHeaderQuery(props.route.params.userID);
-  return (
-    <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this user.'}>
-      {user => <PhotostreamUserScreenInner {...props} user={user} />}
-    </LoadGateView>
-  );
-};
-
-const PhotostreamUserScreenInner = ({navigation, route, user}: Props & {user: UserHeader}) => {
+const PhotostreamUserScreenInner = ({navigation, route}: Props) => {
+  const {data: user} = useUsersHeaderQuery(route.params.userID);
   const queryResult = usePhotostreamUserQuery(route.params.userID);
   const {scrollToTopIntent} = route.params;
 
@@ -63,7 +54,7 @@ const PhotostreamUserScreenInner = ({navigation, route, user}: Props & {user: Us
     });
   }, [getNavButtons, navigation]);
 
-  const titleView = <ListTitleView title={getUserBylineString(user, false, true, 'Photos by')} />;
+  const titleView = user ? <ListTitleView title={getUserBylineString(user, false, true, 'Photos by')} /> : undefined;
 
   return (
     <PhotostreamScreenBase queryResult={queryResult} titleView={titleView} scrollToTopIntent={scrollToTopIntent} />

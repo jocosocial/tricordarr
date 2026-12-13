@@ -1,7 +1,6 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 
-import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUsersHeaderQuery} from '#src/Queries/Users/UsersQueries';
@@ -24,19 +23,16 @@ export const ForumPostUserScreen = (props: Props) => {
 };
 
 /**
- * Loads the user's header by ID, from the cache the caller seeded, then renders the list of their posts.
+ * The list of a user's posts. The list loads from the `userID` alone; the user's header, from the cache the caller
+ * seeded, only supplies the title, which appears once it is available.
  */
 const ForumPostUserScreenInner = ({route}: Props) => {
-  const {data, error, refetch} = useUsersHeaderQuery(route.params.userID);
+  const {data: user} = useUsersHeaderQuery(route.params.userID);
   return (
-    <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this user.'}>
-      {user => (
-        <ForumPostScreenBase
-          refreshOnUserNotification={true}
-          queryParams={{creatorid: user.userID}}
-          title={`Posts by @${user.username}`}
-        />
-      )}
-    </LoadGateView>
+    <ForumPostScreenBase
+      refreshOnUserNotification={true}
+      queryParams={{creatorid: route.params.userID}}
+      title={user ? `Posts by @${user.username}` : undefined}
+    />
   );
 };
