@@ -92,6 +92,7 @@ export const allRoutes: RouteDefinition[] = [
   {screen: SettingsStackScreenComponents.changePassword, path: 'resetPassword'},
   {screen: SettingsStackScreenComponents.registerConductScreen, path: 'conductAgree'},
   {screen: SettingsStackScreenComponents.registerScreen, path: 'createAccount'},
+  {screen: SettingsStackScreenComponents.createAltAccount, path: 'createAltAccount'},
 
   // ==================== User Routes ====================
   {screen: CommonStackComponents.userProfileScreen, path: 'user/:userID'},

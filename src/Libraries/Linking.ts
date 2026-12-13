@@ -96,6 +96,7 @@ const homeLinkScreens: PathConfigMap<MainStackParamList> = {
       RegisterConductScreen: getPath(SettingsStackScreenComponents.registerConductScreen),
       RegisterScreen: getPath(SettingsStackScreenComponents.registerScreen),
       ChangeUsernameScreen: getPath(SettingsStackScreenComponents.changeUsername),
+      CreateAltAccountScreen: getPath(SettingsStackScreenComponents.createAltAccount),
       NotificationLogScreen: getPath(CommonStackComponents.notificationLogScreen),
     },
   },

@@ -9,6 +9,8 @@ import {AppConstants} from '#src/Libraries/AppConstants';
 import {createUserOnServer} from '#src/Queries/ServerAuth';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {
+  type AddedUserData,
+  AddedUserDataSchema,
   type ErrorResponse,
   type KeywordData,
   KeywordDataSchema,
@@ -123,4 +125,26 @@ export const useUserCreateMutation = (options = {}) => {
     );
 
   return useTokenAuthMutation(userCreateHandler, options);
+};
+
+interface UserAddMutationProps {
+  username: string;
+  password: string;
+}
+
+/**
+ * Create an alternate account owned by the current user (POST /user/add). Swiftarr returns the new
+ * user's id and username but does not log it in; the caller signs in with the same credentials.
+ */
+export const useUserAddMutation = (options = {}) => {
+  const {apiPost} = useSwiftarrQueryClient();
+
+  const userAddHandler = async ({username, password}: UserAddMutationProps) =>
+    await apiPost<AddedUserData, UserAddMutationProps>(
+      '/user/add',
+      {username, password},
+      {schema: AddedUserDataSchema},
+    );
+
+  return useTokenAuthMutation(userAddHandler, options);
 };

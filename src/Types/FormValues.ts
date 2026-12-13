@@ -27,6 +27,12 @@ export interface UserRegistrationFormValues {
   verification: string;
 }
 
+export interface AltAccountCreateFormValues {
+  username: string;
+  password: string;
+  passwordVerify: string;
+}
+
 export interface UserCreateFormValues extends UserRegistrationFormValues {
   /** Consent record checkbox, sent to the server as `agreeToTerms`. */
   agreedToConduct: boolean;

@@ -1,0 +1,9 @@
+# Returns to Today from wherever the app is (an open drawer, Settings > Accounts), by deep link. `back`
+# does not reliably dismiss the drawer or pop screens on iOS.
+appId: ${APP_ID}
+---
+- openLink: "tricordarr://home"
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd

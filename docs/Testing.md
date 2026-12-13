@@ -81,6 +81,8 @@ also lists the variables it reads in its header comment; keep the two in sync.
 | `TWITARR_CREATE_USER`, `TWITARR_PASSWORD`, `TWITARR_REG_CODE` | `OOBE/Register.yaml` | Account to create, and the registration code. Each Register run uses up one registration code; see `docs/Device Farm/Local Swiftarr Database.md`. |
 | `TWITARR_USER`, `TWITARR_PASSWORD` | `Accounts/Logout.yaml`, `Accounts/AddSwitchRemove.yaml` | The signed-in account (they start with `OOBE/Login.yaml`). |
 | `TWITARR_USER2`, `TWITARR_PASSWORD2` | `Accounts/AddSwitchRemove.yaml` | A second existing account to add, switch to and remove. It must already exist on the server, so the flow can repeat without using registration codes. |
+| `TWITARR_USER`, `TWITARR_PASSWORD` | `Accounts/CreateAltAccount.yaml` | The parent account the alt is created under. Swiftarr allows 6 alts per parent by default, and each run uses one. |
+| `TWITARR_ALT_USER`, `TWITARR_ALT_PASSWORD` | `Accounts/CreateAltAccount.yaml` | The alt to create. The username must be unused on the server, so pass a fresh one each run. |
 
 `OOBE/Anonymous.yaml` and `Navigation/DrawerDestinations.yaml` need only `APP_ID` (plus the optional ones above; the latter expects a signed-in app and runs on the phone bottom bar and the tablet rail). Note that `SetupApp.yaml` launches
 with `clearState: true`, so every run wipes the app's data. For running flows on Device Farm devices, see

@@ -104,7 +104,12 @@ export const MainAccountMenu = ({renderAnchor}: MainAccountMenuProps) => {
               username: profilePublicData?.header.username,
             })
           ) : (
-            <TouchableOpacity style={styles.anchor} onPress={openMenu} onLongPress={openSwitcher}>
+            <TouchableOpacity
+              style={styles.anchor}
+              onPress={openMenu}
+              onLongPress={openSwitcher}
+              testID={'mainAccountMenu-button'}
+              accessibilityLabel={'Account menu'}>
               {getAvatarImage()}
             </TouchableOpacity>
           )

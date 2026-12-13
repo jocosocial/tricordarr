@@ -58,15 +58,48 @@ export const alertRemoveAnonymousSession = (label: string, onConfirm: () => void
 };
 
 /**
- * Offers to log in as an alt account the user just created on the site.
+ * What to do with an alt account that was just created.
  */
-export const alertLoginAsAlt = (onConfirm: () => void, onCancel?: () => void): void => {
+export type AltAccountChoice = 'switch' | 'add' | 'later';
+
+/**
+ * Asks what to do with an alt account that was just created on the server: add it to this device
+ * and switch to it, add it and stay on the current account, or leave it for later. Resolves
+ * 'later' when the alert is dismissed without a choice.
+ */
+export const alertAltAccountCreated = (username: string): Promise<AltAccountChoice> =>
+  new Promise(resolve => {
+    Alert.alert(
+      'Alt Account Created',
+      `${username} was created. Add it to this device so you can switch to it without logging in again?`,
+      [
+        {text: 'Add & Switch', onPress: () => resolve('switch')},
+        {text: 'Add', onPress: () => resolve('add')},
+        {text: 'Not Now', style: 'cancel', onPress: () => resolve('later')},
+      ],
+      {cancelable: true, onDismiss: () => resolve('later')},
+    );
+  });
+
+/**
+ * Explains that an alt account was created but this device is at its account limit, so it was not
+ * added.
+ */
+export const alertAltAccountDeviceFull = (username: string, limitMessage: string): void => {
+  Alert.alert('Alt Account Created', `${username} was created, but it was not added to this device. ${limitMessage}`);
+};
+
+/**
+ * Tells the user an alt account was created but could not be logged in to here, and offers the
+ * login form for it.
+ */
+export const alertAltAccountLoginFailed = (username: string, onLogin: () => void): void => {
   Alert.alert(
-    'Alt Account',
-    'If you created an alt account, you can log in to it now. It is added beside this account.',
+    'Alt Account Created',
+    `${username} was created, but logging in to it failed. You can log in to it now.`,
     [
-      {text: 'Not Now', style: 'cancel', onPress: onCancel},
-      {text: 'Log In', onPress: onConfirm},
+      {text: 'Not Now', style: 'cancel'},
+      {text: 'Log In', onPress: onLogin},
     ],
   );
 };

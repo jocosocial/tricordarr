@@ -17,6 +17,7 @@ export type SettingsStackParamList = CommonStackParamList & {
   OobeSettingsScreen: undefined;
   ChangePasswordScreen: undefined;
   ChangeUsernameScreen: undefined;
+  CreateAltAccountScreen: undefined;
   AccountManagementScreen: undefined;
   // serverUrl and username pre-fill the form (add account, sign a revoked account back in).
   LoginScreen: {serverUrl?: string; username?: string} | undefined;
@@ -57,6 +58,7 @@ export enum SettingsStackScreenComponents {
   oobeSettings = 'OobeSettingsScreen',
   changePassword = 'ChangePasswordScreen',
   changeUsername = 'ChangeUsernameScreen',
+  createAltAccount = 'CreateAltAccountScreen',
   login = 'LoginScreen',
   accountManagement = 'AccountManagementScreen',
   featureSettingsScreen = 'FeatureSettingsScreen',

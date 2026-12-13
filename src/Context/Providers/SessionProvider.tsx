@@ -272,8 +272,12 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
     [store, runSwitch, dispatchStamped, seedServerProfile],
   );
 
-  const signIn = useCallback(
-    async (serverUrl: string, token: TokenStringData, options?: SignInOptions): Promise<Account> => {
+  /**
+   * Shared first half of signIn and addAccount: enforce the account cap, read whoami, build the
+   * account record and store its site cookie.
+   */
+  const prepareAccount = useCallback(
+    async (serverUrl: string, token: TokenStringData, options?: SignInOptions) => {
       const normalized = normalizeServerUrl(serverUrl);
       // Backstop for the entry points that already hide adding an account at the cap. Signing in to
       // an account the device already holds is always allowed.
@@ -295,14 +299,8 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       }
 
       seedServerProfile(normalized);
-      const current = store.getState();
-
-      // Block switches for the instant the scope remounts, same as the explicit switches.
-      pendingRef.current = normalized;
-      setPendingAccountID(normalized);
-      const before = new Set(current.sessions.map(s => s.sessionID));
       const now = new Date().toISOString();
-      const existing = current.accounts.find(a => a.serverUrl === normalized && a.userID === token.userID);
+      const existing = store.getState().accounts.find(a => a.serverUrl === normalized && a.userID === token.userID);
       const account: Account = {
         accountID: existing?.accountID ?? uuidv4(),
         serverUrl: normalized,
@@ -324,6 +322,19 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
           logger.error('Failed to store site cookie:', error);
         }
       }
+      return {normalized, account, now};
+    },
+    [store, seedServerProfile],
+  );
+
+  const signIn = useCallback(
+    async (serverUrl: string, token: TokenStringData, options?: SignInOptions): Promise<Account> => {
+      const {normalized, account, now} = await prepareAccount(serverUrl, token, options);
+
+      // Block switches for the instant the scope remounts, same as the explicit switches.
+      pendingRef.current = normalized;
+      setPendingAccountID(normalized);
+      const before = new Set(store.getState().sessions.map(s => s.sessionID));
       store.dispatch({
         type: 'account-signed-in',
         account,
@@ -340,7 +351,18 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       const stored = store.getState().accounts.find(a => a.serverUrl === normalized && a.userID === token.userID);
       return stored ?? account;
     },
-    [store, trackFreshSession, seedServerProfile],
+    [store, trackFreshSession, prepareAccount],
+  );
+
+  const addAccount = useCallback(
+    async (serverUrl: string, token: TokenStringData, options?: SignInOptions): Promise<Account> => {
+      const {normalized, account, now} = await prepareAccount(serverUrl, token, options);
+      // No pending switch and no fresh-session tracking: the active session does not change.
+      store.dispatch({type: 'account-signed-in', account, token, newSessionID: uuidv4(), activate: false, now});
+      const stored = store.getState().accounts.find(a => a.serverUrl === normalized && a.userID === token.userID);
+      return stored ?? account;
+    },
+    [store, prepareAccount],
   );
 
   const signOut = useCallback(
@@ -477,6 +499,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       freshServerSessionID,
       clearFreshServerSession,
       signIn,
+      addAccount,
       signOut,
       switchToAccount,
       switchToSession,
@@ -508,6 +531,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       freshServerSessionID,
       clearFreshServerSession,
       signIn,
+      addAccount,
       signOut,
       switchToAccount,
       switchToSession,

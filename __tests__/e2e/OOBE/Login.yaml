@@ -7,17 +7,16 @@ appId: ${APP_ID}
 - tapOn:
     id: "oobeLogIn-button"
 # The keyboard covers the fields and buttons below the one being typed in, and an element that is not on
-# screen cannot be tapped, so close it after each entry.
+# screen cannot be tapped, so close it after each entry. It is closed by tapping the intro text rather than
+# with hideKeyboard: on iOS hideKeyboard taps the screen, and that tap can land on Forgot Username.
 - tapOn:
     id: "loginUsername-input"
 - inputText: ${TWITARR_USER}
-- hideKeyboard:
-    optional: true
+- tapOn: "Logging in to .*"
 - tapOn:
     id: "loginPassword-input"
 - inputText: ${TWITARR_PASSWORD}
-- hideKeyboard:
-    optional: true
+- tapOn: "Logging in to .*"
 - tapOn:
     id: "loginSubmit-button"
 # iOS offers to save the password to the keychain.

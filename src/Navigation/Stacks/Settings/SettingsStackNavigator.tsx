@@ -14,6 +14,7 @@ import {AccountManagementScreen} from '#src/Screens/Settings/Account/AccountMana
 import {AccountsSettingsScreen} from '#src/Screens/Settings/Account/AccountsSettingsScreen';
 import {ChangePasswordScreen} from '#src/Screens/Settings/Account/ChangePasswordScreen';
 import {ChangeUsernameScreen} from '#src/Screens/Settings/Account/ChangeUsernameScreen';
+import {CreateAltAccountScreen} from '#src/Screens/Settings/Account/CreateAltAccountScreen';
 import {LoginScreen} from '#src/Screens/Settings/Account/LoginScreen';
 import {RecoveryKeyScreen} from '#src/Screens/Settings/Account/RecoveryKeyScreen';
 import {RegisterConductScreen} from '#src/Screens/Settings/Account/RegisterConductScreen';
@@ -105,6 +106,11 @@ export const SettingsStackNavigator = () => {
         name={SettingsStackScreenComponents.changeUsername}
         component={ChangeUsernameScreen}
         options={{title: 'Change Username'}}
+      />
+      <Stack.Screen
+        name={SettingsStackScreenComponents.createAltAccount}
+        component={CreateAltAccountScreen}
+        options={{title: 'Create Alt Account'}}
       />
       <Stack.Screen
         name={SettingsStackScreenComponents.changePassword}
