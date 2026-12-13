@@ -6,16 +6,14 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {FezCanceledView} from '#src/Components/Views/Static/FezCanceledView';
-import {LoadingView} from '#src/Components/Views/Static/LoadingView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
-import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {getScheduleItemStartEndTime} from '#src/Libraries/DateTime';
 import {type HelpScreenComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -46,30 +44,13 @@ interface FezEditScreenBaseProps {
  * there, so the screen can be opened from a link as well as from another screen.
  */
 export const FezEditScreenBase = ({fezID, ...props}: FezEditScreenBaseProps) => {
-  const {fezData, error, isLoading, refetch} = useFezData({fezID});
-  const {refreshing, onRefresh} = useRefresh({refresh: refetch});
+  const {fezData, error, refetch} = useFezData({fezID});
 
-  // A failed load, such as a link to a fez the user can't see, would otherwise spin forever.
-  if (!fezData && error) {
-    return (
-      <ErrorView
-        message={'Unable to load this item.'}
-        refreshing={refreshing}
-        onRefresh={onRefresh}
-        onRetry={onRefresh}
-      />
-    );
-  }
-
-  if (isLoading || !fezData) {
-    return (
-      <AppView>
-        <LoadingView />
-      </AppView>
-    );
-  }
-
-  return <FezEditScreenBaseInner fez={fezData} {...props} />;
+  return (
+    <LoadGateView data={fezData} error={error} refetch={refetch} errorMessage={'Unable to load this item.'}>
+      {fez => <FezEditScreenBaseInner fez={fez} {...props} />}
+    </LoadGateView>
+  );
 };
 
 interface FezEditScreenBaseInnerProps extends Omit<FezEditScreenBaseProps, 'fezID'> {

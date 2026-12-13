@@ -1,6 +1,6 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import type {FormikHelpers} from 'formik';
-import React from 'react';
+import React, {useMemo} from 'react';
 import {View} from 'react-native';
 import {replaceTriggerValues} from 'react-native-controlled-mentions';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
@@ -9,35 +9,67 @@ import {ContentPostForm} from '#src/Components/Forms/ContentPostForm';
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {createLogger} from '#src/Libraries/Logger';
+import {postDataFromDetail} from '#src/Libraries/Moderation/Content';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumPostUpdateMutation} from '#src/Queries/Forum/ForumPostMutations';
+import {useForumPostQuery} from '#src/Queries/Forum/ForumPostQueries';
+import {useForumPostModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import type {ImageUploadData, PostContentData} from '#src/Structs/ControllerStructs';
+import type {ImageUploadData, PostContentData, PostDetailData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('ForumPostEditScreen.tsx');
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumPostEditScreen>;
 
+/**
+ * Edit screen for a forum post. Loads the post by ID, so it can open from a link as well as from another screen.
+ * A moderator edit loads the moderation payload instead, because it works for a deleted post.
+ */
 export const ForumPostEditScreen = (props: Props) => {
+  const Loader = props.route.params.intent === 'moderate' ? ForumPostEditModerationLoader : ForumPostEditLoader;
   return (
     <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadHelpScreen}>
-      <DisabledFeatureScreen
-        feature={SwiftarrFeature.forums}
-        urlPath={`/forumpost/edit/${props.route.params.postData.postID}`}>
-        <ForumPostEditScreenInner {...props} />
+      <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={`/forumpost/edit/${props.route.params.postID}`}>
+        <Loader {...props} />
       </DisabledFeatureScreen>
     </PreRegistrationScreen>
   );
 };
 
-const ForumPostEditScreenInner = ({route, navigation}: Props) => {
+/**
+ * Loads the post and renders the edit form.
+ */
+const ForumPostEditLoader = (props: Props) => {
+  const {data, error, refetch} = useForumPostQuery(props.route.params.postID);
+  return (
+    <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this post.'}>
+      {detail => <ForumPostEditScreenInner {...props} postDetail={detail} />}
+    </LoadGateView>
+  );
+};
+
+/**
+ * Loads the post's moderation payload and renders the edit form.
+ */
+const ForumPostEditModerationLoader = (props: Props) => {
+  const {data, error, refetch} = useForumPostModerationQuery(props.route.params.postID);
+  return (
+    <LoadGateView data={data?.forumPost} error={error} refetch={refetch} errorMessage={'Unable to load this post.'}>
+      {detail => <ForumPostEditScreenInner {...props} postDetail={detail} />}
+    </LoadGateView>
+  );
+};
+
+const ForumPostEditScreenInner = ({route, navigation, postDetail}: Props & {postDetail: PostDetailData}) => {
+  const postData = useMemo(() => postDataFromDetail(postDetail), [postDetail]);
   const postUpdateMutation = useForumPostUpdateMutation();
   const {maxForumPostImages} = useClientSettings();
   const {data: profilePublicData} = useUserProfileQuery();
@@ -55,12 +87,12 @@ const ForumPostEditScreenInner = ({route, navigation}: Props) => {
     values.text = replaceTriggerValues(values.text, ({name}) => `@${name}`);
     try {
       await postUpdateMutation.mutateAsync({
-        postID: route.params.postData.postID.toString(),
+        postID: postDetail.postID.toString(),
         postContentData: values,
-        forumID: route.params.forumID,
+        forumID: postDetail.forumID,
         moderation:
           route.params.intent === 'moderate' && profilePublicData
-            ? {previousPost: route.params.postData, editor: profilePublicData.header}
+            ? {previousPost: postData, editor: profilePublicData.header}
             : undefined,
       });
       navigation.goBack();
@@ -72,9 +104,9 @@ const ForumPostEditScreenInner = ({route, navigation}: Props) => {
   };
 
   const initialValues: PostContentData = {
-    text: route.params.postData.text,
+    text: postData.text,
     images:
-      route.params.postData.images?.map((fileName: string): ImageUploadData => {
+      postData.images?.map((fileName: string): ImageUploadData => {
         return {filename: fileName};
       }) || [],
     postAsModerator: false,

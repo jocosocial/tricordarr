@@ -140,7 +140,7 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
             onPress={() => {
               closeMenu();
               commonNavigation.push(CommonStackComponents.forumThreadEditScreen, {
-                forumData: forumData,
+                forumID: forumData.forumID,
               });
             }}
           />

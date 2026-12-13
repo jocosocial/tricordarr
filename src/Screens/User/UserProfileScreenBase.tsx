@@ -160,7 +160,7 @@ const UserProfileScreenBaseInner = ({data, refetch, isLoading}: Props) => {
           </PaddedContentView>
         )}
       </ScrollingContentView>
-      {isSelf ? <UserProfileSelfFAB profile={data} /> : <UserProfileFABGroup profile={data} />}
+      {isSelf ? <UserProfileSelfFAB /> : <UserProfileFABGroup profile={data} />}
     </AppView>
   );
 };

@@ -18,9 +18,7 @@ import type {
   ForumData,
   ForumListData,
   PerformerData,
-  PostData,
   ProfilePublicData,
-  QuartermasterData,
   TokenStringData,
   UserHeader,
 } from '#src/Structs/ControllerStructs';
@@ -40,9 +38,10 @@ export type CommonStackParamList = {
     userID: string;
   };
   UserSelfProfileScreen: undefined;
-  EditUserProfileScreen: {
-    user: ProfilePublicData;
-  };
+  EditUserProfileScreen: Optional<{
+    /** Another user's profile to edit, as a moderator. Omitted to edit your own. */
+    userID?: string;
+  }>;
   UserPrivateNoteScreen: {
     user: ProfilePublicData;
   };
@@ -125,7 +124,6 @@ export type CommonStackParamList = {
   };
   ModerateChangeUsernameScreen: {
     userID: string;
-    username: string;
   };
   ModerateUserScreen: {
     id: string;
@@ -145,9 +143,12 @@ export type CommonStackParamList = {
   QuartermasterCreateScreen: Optional<{
     category?: QuartermasterCategory;
   }>;
-  QuartermasterEditScreen: {
-    item: QuartermasterData;
-  };
+  QuartermasterEditScreen: WithIntent<
+    {
+      itemID: string;
+    },
+    'moderate'
+  >;
   ModerateMicroKaraokeSongsScreen: undefined;
   ModerateMicroKaraokeSongScreen: {
     id: string;
@@ -201,8 +202,7 @@ export type CommonStackParamList = {
   }>;
   ForumPostEditScreen: WithIntent<
     {
-      postData: PostData;
-      forumID?: string;
+      postID: string;
     },
     'moderate'
   >;
@@ -271,7 +271,7 @@ export type CommonStackParamList = {
   LfgSettingsScreen: undefined;
   ForumThreadEditScreen: WithIntent<
     {
-      forumData: ForumData;
+      forumID: string;
     },
     'moderate'
   >;

@@ -37,7 +37,7 @@ export type MainStackParamList = CommonStackParamList & {
     boardgameID: string;
   };
   BoardgameCreateLfgScreen: {
-    boardgame: BoardgameData;
+    boardgameID: string;
   };
   KaraokePerformanceListScreen: undefined;
   KaraokeSearchScreen: undefined;

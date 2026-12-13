@@ -100,10 +100,7 @@ const ModerateProfileScreenInner = ({route}: Props) => {
   const publicProfile = profilePublicDataFromUpload(data.profile);
 
   const onEdit = () => {
-    if (!publicProfile) {
-      return;
-    }
-    navigation.push(CommonStackComponents.userProfileEditScreen, {user: publicProfile});
+    navigation.push(CommonStackComponents.userProfileEditScreen, {userID: id});
   };
 
   const onViewInContext = () => {

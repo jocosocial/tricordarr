@@ -1,6 +1,7 @@
 import type {PathConfig, PathConfigMap} from '@react-navigation/core';
 import type {LinkingOptions} from '@react-navigation/native';
 
+import {ReportContentType} from '#src/Enums/ReportContentType';
 import {getPath} from '#src/Libraries/RouteDefinitions';
 import {appLinkPrefix, universalLinkHosts} from '#src/Libraries/UrlParser';
 import {type ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
@@ -38,6 +39,32 @@ const uuidPath = (path: string): string => path.replace(/:(\w+)/g, ':$1([0-9a-fA
  *
  * All paths are sourced from RouteDefinitions.ts via getPath() to ensure consistency.
  */
+/**
+ * The web UI's report pages, `/forum/report/:id` and the like, all open ReportScreen. The first path segment is
+ * the kind of content, which `parse` turns into the screen's `contentType`. Not in RouteDefinitions.ts because
+ * several paths share one screen and the segment is the screen's param.
+ */
+const reportContentTypeByPath: Record<string, ReportContentType> = {
+  forum: ReportContentType.forum,
+  forumpost: ReportContentType.forumPost,
+  lfg: ReportContentType.fez,
+  'lfg/post': ReportContentType.fezPost,
+  photostream: ReportContentType.photostreamImage,
+  quartermaster: ReportContentType.quartermasterItem,
+  profile: ReportContentType.users,
+};
+
+const reportLinkConfig: PathConfig<any> = {
+  path: `:contentType(${Object.keys(reportContentTypeByPath).join('|')})/report/:contentID`,
+  parse: {
+    contentType: (value: string) => reportContentTypeByPath[value],
+  },
+  stringify: {
+    contentType: (value: ReportContentType) =>
+      Object.keys(reportContentTypeByPath).find(key => reportContentTypeByPath[key] === value) as string,
+  },
+};
+
 const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
   screens: {
     OobeStackNavigator: {
@@ -78,16 +105,35 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
                 PushNotificationSettingsScreen: getPath(SettingsStackScreenComponents.pushNotificationSettings),
                 BackgroundConnectionSettingsScreen: getPath(SettingsStackScreenComponents.backgroundConnectionSettings),
                 LoginScreen: getPath(SettingsStackScreenComponents.login),
+                ChangePasswordScreen: getPath(SettingsStackScreenComponents.changePassword),
+                RegisterConductScreen: getPath(SettingsStackScreenComponents.registerConductScreen),
+                RegisterScreen: getPath(SettingsStackScreenComponents.registerScreen),
+                ChangeUsernameScreen: getPath(SettingsStackScreenComponents.changeUsername),
+                NotificationLogScreen: getPath(CommonStackComponents.notificationLogScreen),
               },
             },
             UserProfileScreen: uuidPath(getPath(CommonStackComponents.userProfileScreen)),
+            UsernameLookupScreen: getPath(CommonStackComponents.usernameLookupScreen),
             UserSelfProfileScreen: getPath(CommonStackComponents.userSelfProfileScreen),
+            EditUserProfileScreen: {
+              path: getPath(CommonStackComponents.userProfileEditScreen),
+              // A moderator's edit of another user's profile.
+              alias: ['profile/edit/:userID([0-9a-fA-F-]{36})'],
+            },
+            ModerateChangeUsernameScreen: uuidPath(getPath(CommonStackComponents.moderateChangeUsernameScreen)),
             UsernameProfileScreen: {
               path: getPath(CommonStackComponents.usernameProfileScreen),
               // The web UI also serves a profile at /profile/:username, beside /profile/edit.
               alias: ['profile/:username((?!edit(?:/|$))[^/]+)'],
             },
-            UsersListScreen: getPath(CommonStackComponents.usersList),
+            UsersListScreen: {
+              path: getPath(CommonStackComponents.usersList),
+              // The web UI's blocked users page. The constant segment becomes the list's mode.
+              alias: [':mode(blocks)'],
+              parse: {
+                mode: (value: string) => (value === 'blocks' ? 'block' : value),
+              },
+            },
             MapScreen: getPath(CommonStackComponents.mapScreen),
             // The web UI calls this page /directory.
             UserDirectoryScreen: {
@@ -113,12 +159,17 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
                 mine: (value?: string) => value === 'true',
               },
             },
+            QuartermasterEditScreen: uuidPath(getPath(CommonStackComponents.quartermasterEditScreen)),
+            ReportScreen: reportLinkConfig,
             QuartermasterCreateScreen: getPath(CommonStackComponents.quartermasterCreateScreen),
             AlertKeywordsScreen: getPath(CommonStackComponents.alertKeywords),
             MuteKeywordsScreen: getPath(CommonStackComponents.muteKeywords),
             QuartermasterItemScreen: uuidPath(getPath(CommonStackComponents.quartermasterItemScreen)),
             MainTimeZoneScreen: getPath(CommonStackComponents.mainTimeZoneScreen),
             BoardgameListScreen: getPath(MainStackComponents.boardgameListScreen),
+            BoardgameRecommendScreen: getPath(MainStackComponents.boardgameRecommendScreen),
+            BoardgameCreateLfgScreen: uuidPath(getPath(MainStackComponents.boardgameCreateLfgScreen)),
+            BoardgameExpansionsScreen: uuidPath(getPath(MainStackComponents.boardgameExpansionsScreen)),
             HuntListScreen: getPath(MainStackComponents.huntListScreen),
             HuntScreen: uuidPath(getPath(CommonStackComponents.huntScreen)),
             HuntPuzzleScreen: uuidPath(getPath(CommonStackComponents.huntPuzzleScreen)),
@@ -159,7 +210,14 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
         SeamailTab: tabLinkConfig<ChatStackParamList>({
           initialRouteName: ChatStackScreenComponents.seamailListScreen,
           screens: {
-            SeamailListScreen: getPath(ChatStackScreenComponents.seamailListScreen),
+            SeamailListScreen: {
+              path: getPath(ChatStackScreenComponents.seamailListScreen),
+              // The web UI's pages for the seamail of a privileged account. The constant segment names the account.
+              alias: [':asPrivilegedUser(moderator|communitysupport)/seamail'],
+              parse: {
+                asPrivilegedUser: (value: string) => (value === 'communitysupport' ? 'CommunitySupport' : value),
+              },
+            },
             SeamailCreateScreen: getPath(CommonStackComponents.seamailCreateScreen),
             SeamailSearchScreen: getPath(ChatStackScreenComponents.seamailSearchScreen),
             SeamailEditScreen: uuidPath(getPath(CommonStackComponents.seamailEditScreen)),
@@ -224,10 +282,17 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
             ForumPostMentionScreen: getPath(CommonStackComponents.forumPostMentionScreen),
             ForumThreadCreateScreen: uuidPath(getPath(CommonStackComponents.forumThreadCreateScreen)),
             ForumThreadSearchScreen: getPath(CommonStackComponents.forumThreadSearchScreen),
+            ForumThreadEditScreen: uuidPath(getPath(CommonStackComponents.forumThreadEditScreen)),
+            // Post IDs are numbers.
+            ForumPostEditScreen: getPath(CommonStackComponents.forumPostEditScreen).replace(
+              ':postID',
+              ':postID([0-9]+)',
+            ),
             ForumFavoritesScreen: getPath(ForumStackComponents.forumFavoritesScreen),
             ForumMutesScreen: getPath(ForumStackComponents.forumMutesScreen),
             ForumOwnedScreen: getPath(ForumStackComponents.forumOwnedScreen),
             ForumRecentScreen: getPath(ForumStackComponents.forumRecentScreen),
+            ForumUnreadScreen: getPath(ForumStackComponents.forumUnreadScreen),
             ForumPostSearchScreen: getPath(CommonStackComponents.forumPostSearchScreen),
             ForumPostFavoriteScreen: getPath(ForumStackComponents.forumPostFavoriteScreen),
             ForumPostSelfScreen: getPath(ForumStackComponents.forumPostSelfScreen),

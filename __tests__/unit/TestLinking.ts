@@ -86,10 +86,35 @@ describe('incoming link routes', () => {
     ['/quartermaster/about', 'QuartermasterListScreen'],
     [`/quartermaster/${uuid}`, 'QuartermasterItemScreen'],
     ['/quartermaster/create', 'QuartermasterCreateScreen'],
-    [`/quartermaster/${uuid}/edit`, 'SiteUILinkScreen'],
     ['/clients?platform=ios', 'SiteUILinkScreen'],
     ['/lfg/owned', 'LfgListScreen'],
     ['/lfg/create', 'LfgCreateScreen'],
+    ['/forgotUsername', 'UsernameLookupScreen'],
+    ['/resetPassword', 'ChangePasswordScreen'],
+    ['/conductAgree', 'RegisterConductScreen'],
+    ['/createAccount', 'RegisterScreen'],
+    ['/profile/edit', 'EditUserProfileScreen'],
+    [`/profile/edit/${uuid}`, 'EditUserProfileScreen'],
+    ['/profile/username/edit', 'ChangeUsernameScreen'],
+    [`/profile/username/edit/${uuid}`, 'ModerateChangeUsernameScreen'],
+    [`/boardgames/${uuid}/createfez`, 'BoardgameCreateLfgScreen'],
+    ['/blocks', 'UsersListScreen'],
+    ['/favorites', 'UsersListScreen'],
+    ['/moderator/seamail', 'SeamailListScreen'],
+    ['/communitysupport/seamail', 'SeamailListScreen'],
+    [`/forum/${uuid}/edit`, 'ForumThreadEditScreen'],
+    ['/forumpost/edit/123', 'ForumPostEditScreen'],
+    [`/quartermaster/${uuid}/edit`, 'QuartermasterEditScreen'],
+    [`/forum/report/${uuid}`, 'ReportScreen'],
+    [`/forumpost/report/123`, 'ReportScreen'],
+    [`/lfg/report/${uuid}`, 'ReportScreen'],
+    [`/lfg/post/report/${uuid}`, 'ReportScreen'],
+    [`/photostream/report/${uuid}`, 'ReportScreen'],
+    [`/quartermaster/report/${uuid}`, 'ReportScreen'],
+    [`/profile/report/${uuid}`, 'ReportScreen'],
+    ['/boardgames/guide', 'BoardgameRecommendScreen'],
+    [`/boardgames/${uuid}/expansions`, 'BoardgameExpansionsScreen'],
+    ['/notifications', 'NotificationLogScreen'],
     [`/lfg/${uuid}/update`, 'LfgEditScreen'],
     [`/lfg/${uuid}/edit`, 'LfgEditScreen'],
     [`/privateevent/${uuid}/update`, 'PersonalEventEditScreen'],
@@ -110,7 +135,6 @@ describe('incoming link routes', () => {
     [`/lfg/${uuid}/members`, 'LfgParticipationScreen'],
     ['/seamail/create', 'SeamailCreateScreen'],
     ['/profile/sam', 'UsernameProfileScreen'],
-    ['/profile/edit', 'SiteUILinkScreen'],
     [`/karaoke/logperformance/${uuid}`, 'KaraokeLogPerformanceScreen'],
     ['/admin/dailythemes', 'DailyThemesScreen'],
     ['/eventfeedback/form/ABC123', 'EventFeedbackFormScreen'],
@@ -129,6 +153,49 @@ describe('incoming link routes', () => {
   it('passes a known LFG endpoint through as a param', () => {
     const state = JSON.stringify(getStateFromPath('/lfg/joined', navigationLinking.config));
     expect(state).toContain('"endpoint":"joined"');
+  });
+
+  it.each([
+    ['/forum/report/', 'forum'],
+    ['/forumpost/report/', 'forum/post'],
+    ['/lfg/report/', 'fez'],
+    ['/lfg/post/report/', 'fez/post'],
+    ['/photostream/report/', 'photostream'],
+    ['/quartermaster/report/', 'quartermaster'],
+    ['/profile/report/', 'users'],
+  ])('%s opens the report screen for %s content', (prefix, contentType) => {
+    const state = JSON.stringify(getStateFromPath(`${prefix}${uuid}`, navigationLinking.config));
+    expect(state).toContain(`"contentType":"${contentType}"`);
+    expect(state).toContain(`"contentID":"${uuid}"`);
+  });
+
+  it.each([
+    ['/blocks', '"mode":"block"'],
+    ['/moderator/seamail', '"asPrivilegedUser":"moderator"'],
+    ['/communitysupport/seamail', '"asPrivilegedUser":"CommunitySupport"'],
+    [`/profile/edit/${uuid}`, `"userID":"${uuid}"`],
+  ])('%s carries its constant as a route param', (path, expected) => {
+    const state = JSON.stringify(getStateFromPath(path, navigationLinking.config));
+    expect(state).toContain(expected);
+  });
+
+  it('opens the favorites list without a mode', () => {
+    const state = JSON.stringify(getStateFromPath('/favorites', navigationLinking.config));
+    expect(state).not.toContain('"mode"');
+  });
+
+  it.each([
+    ['unread', 'ForumUnreadScreen'],
+    ['favorites', 'ForumFavoritesScreen'],
+    ['owned', 'ForumOwnedScreen'],
+    ['mutes', 'ForumMutesScreen'],
+    ['recent', 'ForumRecentScreen'],
+  ])('/forum/%s opens %s, limited to the category in ?cat=', (webPath, screen) => {
+    expect(screenForPath(`/forum/${webPath}?cat=${uuid}`)).toBe(screen);
+    expect(JSON.stringify(getStateFromPath(`/forum/${webPath}?cat=${uuid}`, navigationLinking.config))).toContain(
+      `"cat":"${uuid}"`,
+    );
+    expect(screenForPath(`/forum/${webPath}`)).toBe(screen);
   });
 
   it('maps the old /lfg/open link onto the all list', () => {
