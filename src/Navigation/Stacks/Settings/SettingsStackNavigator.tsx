@@ -1,6 +1,8 @@
+import {useNavigationState, useRoute} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
 import React from 'react';
 
+import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
@@ -40,9 +42,19 @@ import {PushNotificationSettingsScreen} from '#src/Screens/Settings/Notification
 import {SettingsScreen} from '#src/Screens/Settings/SettingsScreen';
 import {SocketSettingsScreen} from '#src/Screens/Settings/SocketSettingsScreen';
 
+/**
+ * The Settings pages, a stack nested in the screen that hosts it (the Settings destination tab, or another stack it was
+ * pushed onto).
+ */
 export const SettingsStackNavigator = () => {
   const {screenOptions} = useStyles();
   const Stack = createStackNavigator<SettingsStackParamList>();
+  const {getLeftMainHeaderButtons} = useDrawer();
+  // At the root of the Settings destination tab there is no screen behind Settings for a back button to return to, so
+  // its first page takes the header hamburger, like every other destination root (DestinationStackNavigator). Pushed
+  // onto another stack, React Navigation gives it that stack's back button instead.
+  const route = useRoute();
+  const isTabRoot = useNavigationState(state => state?.routes[0]?.key) === route.key;
 
   // We don't put the title in the various Screens because we define it in the NavigationListItem
   // so we're always consistent between setting name and header title.
@@ -51,7 +63,7 @@ export const SettingsStackNavigator = () => {
       <Stack.Screen
         name={SettingsStackScreenComponents.settings}
         component={SettingsScreen}
-        options={{title: 'Settings'}}
+        options={{title: 'Settings', ...(isTabRoot ? {headerLeft: getLeftMainHeaderButtons} : undefined)}}
       />
       <Stack.Screen
         name={SettingsStackScreenComponents.backgroundConnectionSettings}

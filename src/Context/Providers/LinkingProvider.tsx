@@ -5,7 +5,6 @@ import {LinkingContext} from '#src/Context/Contexts/LinkingContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
-import {getDrawerRedirectForLinkRoute, openDrawerTargetFromLink} from '#src/Libraries/Drawer/DrawerLinking';
 import {createLogger} from '#src/Libraries/Logger';
 import {isNavigationReady, push} from '#src/Libraries/NavigationRef';
 import {isEmulator, isIOS} from '#src/Libraries/Platform/Detection';
@@ -54,13 +53,6 @@ export const LinkingProvider = ({children}: PropsWithChildren) => {
           // Check if the route is pushable (CommonStackComponent available in all stacks)
           const route = findRouteByScreen(parsed.screen);
           const isPushable = route && pushableRoutes.some(r => r.screen === route.screen);
-
-          // On a tablet chrome a link to a drawer destination opens it in the More tab, as the rail does.
-          const drawerTarget = isPushable ? getDrawerRedirectForLinkRoute(parsed.screen, parsed.params) : null;
-          if (drawerTarget && openDrawerTargetFromLink(drawerTarget)) {
-            logger.debug('Opening in the More tab', drawerTarget.name);
-            return;
-          }
 
           if (isPushable) {
             logger.debug('Push navigating to', parsed.screen, parsed.params);

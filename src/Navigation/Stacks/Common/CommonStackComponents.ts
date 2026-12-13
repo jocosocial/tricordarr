@@ -301,6 +301,7 @@ export type CommonStackParamList = {
   UsersListScreen: {
     mode?: UserRelationMode;
   };
+  UserFavoritesScreen: undefined;
   SearchUsersScreen: {
     mode: UserRelationMode;
   };
@@ -593,6 +594,7 @@ export enum CommonStackComponents {
   userProfilesHelpScreen = 'UserProfilesHelpScreen',
   userProfileSelfHelpScreen = 'UserProfileSelfHelpScreen',
   usersList = 'UsersListScreen',
+  userFavoritesScreen = 'UserFavoritesScreen',
   searchUsers = 'SearchUsersScreen',
   userDirectoryHelpScreen = 'UserDirectoryHelpScreen',
   forumSettingsScreen = 'ForumSettingsScreen',

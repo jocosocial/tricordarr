@@ -19,7 +19,7 @@ export const UserDirectoryScreenActionsMenu = () => {
       <Menu.Item
         title={'Favorite Users'}
         leadingIcon={AppIcons.userFavorite}
-        onPress={() => commonNavigation.push(CommonStackComponents.usersList, {mode: 'favorite'})}
+        onPress={() => commonNavigation.push(CommonStackComponents.userFavoritesScreen)}
       />
       <Menu.Item
         title={'Muted Users'}

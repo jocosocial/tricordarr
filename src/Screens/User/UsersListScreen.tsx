@@ -1,4 +1,4 @@
-import type {StackScreenProps} from '@react-navigation/stack';
+import type {StackNavigationProp, StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
@@ -36,12 +36,30 @@ import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.usersList>;
 
-export const UsersListScreen = (props: Props) => {
-  const mode = props.route.params?.mode ?? 'favorite';
+/** The user's mutes or blocks (`mode`). Favorites have their own route, `UserFavoritesScreen`. */
+export const UsersListScreen = (props: Props) => (
+  <UsersListScreenBase navigation={props.navigation} mode={props.route.params?.mode ?? 'favorite'} />
+);
+
+/**
+ * The user's favorite users. A route of its own, not a mode of `UsersListScreen`, because it is a drawer destination and
+ * destinations are told apart by route name.
+ */
+export const UserFavoritesScreen = (
+  props: StackScreenProps<CommonStackParamList, CommonStackComponents.userFavoritesScreen>,
+) => <UsersListScreenBase navigation={props.navigation} mode={'favorite'} />;
+
+interface BaseProps {
+  navigation: StackNavigationProp<CommonStackParamList>;
+  mode: UserRelationMode;
+}
+
+/** The shared list behind both user-relation routes, with its checkpoints. */
+const UsersListScreenBase = ({navigation, mode}: BaseProps) => {
   const screen = (
     <DisabledFeatureScreen feature={SwiftarrFeature.users} urlPath={USER_RELATION_URL_PATHS[mode]}>
       <SelectionProvider>
-        <UsersListScreenInner {...props} mode={mode} />
+        <UsersListScreenInner navigation={navigation} mode={mode} />
       </SelectionProvider>
     </DisabledFeatureScreen>
   );
@@ -57,7 +75,7 @@ export const UsersListScreen = (props: Props) => {
   );
 };
 
-const UsersListScreenInner = ({navigation, mode}: Props & {mode: UserRelationMode}) => {
+const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
   const {preRegistrationMode} = usePreRegistration();
   const {hasModerator} = usePrivilege();
   const {selectedItems, enableSelection} = useSelection();

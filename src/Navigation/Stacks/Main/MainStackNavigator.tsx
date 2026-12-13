@@ -10,7 +10,7 @@ import {TodayScreen} from '#src/Screens/Main/TodayScreen';
 export const MainStack = createStackNavigator<MainStackParamList>();
 
 /**
- * Today's stack: the Today screen, the drawer destination screens (shared with the More tab's stack) and the common
+ * Today's stack: the Today screen, the drawer destination screens (shared with the destination tabs' stacks) and the common
  * screens.
  */
 export const MainStackNavigator = () => {

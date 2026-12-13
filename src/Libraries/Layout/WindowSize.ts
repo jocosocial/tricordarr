@@ -23,7 +23,7 @@ const isIPad = DeviceInfo.isTablet();
 
 /**
  * Whether the device is a tablet right now (the rule is in TabletDevice.ts). On Android it follows the screen size, so
- * a foldable flips when it unfolds or folds. Read by the form factor store and by code outside React.
+ * a foldable flips when it unfolds or folds. Read by the form factor store.
  */
 export const getIsTabletDevice = (): boolean => {
   const {width, height} = Dimensions.get('screen');

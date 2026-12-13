@@ -9,13 +9,14 @@ import {type TabPressGuard, TabPressGuardContext} from '#src/Context/Contexts/Ta
 import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDataContext';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {useRailWidth} from '#src/Hooks/Layout/useRailWidth';
+import {DESTINATION_KEYS, getDestinationTabName} from '#src/Libraries/Drawer/Destinations';
 import {navChromeHasBottomBar} from '#src/Libraries/Layout/ShellLayout';
 import {getBadgeDisplayValue} from '#src/Libraries/StringUtils';
 import {ChatStackNavigator} from '#src/Navigation/Stacks/Chat/ChatStackNavigator';
+import {DestinationStackNavigator} from '#src/Navigation/Stacks/Destination/DestinationStackNavigator';
 import {ForumStackNavigator} from '#src/Navigation/Stacks/Forum/ForumStackNavigator';
 import {LfgStackNavigator} from '#src/Navigation/Stacks/Lfg/LfgStackNavigator';
 import {MainStackNavigator} from '#src/Navigation/Stacks/Main/MainStackNavigator';
-import {MoreStackNavigator} from '#src/Navigation/Stacks/More/MoreStackNavigator';
 import {ScheduleStackNavigator} from '#src/Navigation/Stacks/Schedule/ScheduleStackNavigator';
 import {BottomTabComponents, type BottomTabParamList} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
@@ -24,7 +25,7 @@ import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueri
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
 /**
- * The five main tabs plus the hidden More tab, with their unread badges. Its tab bar draws the bottom bar or the tablet
+ * The five main tabs, with their unread badges, plus one hidden tab per drawer destination (Layout.md section 7.2). Its tab bar draws the bottom bar or the tablet
  * rail (AppTabBar), and it publishes the rail's width to the screens beside it (RailInsetContext).
  */
 export const BottomTabNavigator = () => {
@@ -87,8 +88,8 @@ export const BottomTabNavigator = () => {
       <RailInsetContext.Provider value={railWidth}>
         <Tab.Navigator
           initialRouteName={BottomTabComponents.homeTab}
-          // firstRoute: Back from a non-Today tab root goes to Today instead of exiting. That includes the hidden More
-          // tab (tablet chromes): Back at a destination's root goes to Today, and deeper screens pop first.
+          // firstRoute: Back from a non-Today tab root goes to Today instead of exiting. That includes the hidden
+          // destination tabs: Back at a destination's root goes to Today, and deeper screens pop first.
           backBehavior={'firstRoute'}
           tabBar={tabBar}
           screenListeners={{
@@ -145,7 +146,9 @@ export const BottomTabNavigator = () => {
               tabBarIcon: ({focused}) => getIcon(BottomTabComponents.scheduleTab, focused),
             }}
           />
-          <Tab.Screen name={BottomTabComponents.moreTab} component={MoreStackNavigator} options={{title: 'More'}} />
+          {DESTINATION_KEYS.map(key => (
+            <Tab.Screen key={key} name={getDestinationTabName(key)} component={DestinationStackNavigator} />
+          ))}
         </Tab.Navigator>
       </RailInsetContext.Provider>
     </TabPressGuardContext.Provider>

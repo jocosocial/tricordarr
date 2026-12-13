@@ -8,17 +8,13 @@ import {AccountSwitcherSheet} from '#src/Components/Sheets/AccountSwitcherSheet'
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useCanAddAccount} from '#src/Hooks/Account/useCanAddAccount';
-import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {useOpenMoreTarget} from '#src/Hooks/UI/useOpenMoreTarget';
+import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {AppConstants} from '#src/Libraries/AppConstants';
-import {DRAWER_TARGETS} from '#src/Libraries/Drawer/DrawerTargets';
-import {navChromeUsesMoreTab} from '#src/Libraries/Layout/ShellLayout';
-import {navigate, push} from '#src/Libraries/NavigationRef';
+import {navigateToSettingsScreen} from '#src/Libraries/Navigation';
+import {push} from '#src/Libraries/NavigationRef';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
-import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 
 // The avatar is small, so its touchable area is grown to the minimum touch target, centered on the avatar like the
@@ -31,14 +27,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
-
-/**
- * Opens a Settings screen on Today's stack. Goes through the global navigation ref rather than a stack hook so it works
- * from the tablet rail, which sits outside every stack.
- */
-const openSettings = (screen: string) => {
-  navigate(BottomTabComponents.homeTab, {screen: MainStackComponents.mainSettingsScreen, params: {screen}});
-};
 
 interface MainAccountMenuProps {
   /**
@@ -55,9 +43,9 @@ interface MainAccountMenuProps {
 
 /**
  * The account menu (long press on its anchor opens the account switcher), anchored to the avatar in the Today header
- * or to whatever `renderAnchor` draws (the rail footer). Your Profile and Settings are drawer destinations, so on a
- * tablet chrome they open in the More tab like the drawer rows do (and highlight them); every other item keeps its
- * behavior.
+ * or to whatever `renderAnchor` draws (the rail footer). Your Profile and Settings are drawer destinations, so they
+ * open in their tabs like the drawer rows do (and highlight them); Manage Account, Login and Register open their
+ * Settings pages in the Settings tab.
  */
 export const MainAccountMenu = ({renderAnchor}: MainAccountMenuProps) => {
   const {data: profilePublicData} = useUserProfileQuery();
@@ -65,30 +53,26 @@ export const MainAccountMenu = ({renderAnchor}: MainAccountMenuProps) => {
   const {isLoggedIn, accounts} = useSession();
   const canAddAccount = useCanAddAccount();
   const [switcherOpen, setSwitcherOpen] = useState(false);
-  const usesMoreTab = navChromeUsesMoreTab(useNavChrome());
-  const openMoreTarget = useOpenMoreTarget();
+  const openDestination = useOpenDestination();
 
-  const handleManage = () => openSettings(SettingsStackScreenComponents.accountManagement);
+  const handleManage = () => navigateToSettingsScreen(SettingsStackScreenComponents.accountManagement);
 
+  // Falls back to Today's stack if the tab navigator has not published its props.
   const handleProfile = () => {
-    if (usesMoreTab) {
-      openMoreTarget(DRAWER_TARGETS.profile);
-    } else {
+    if (!openDestination('profile')) {
       push(CommonStackComponents.userSelfProfileScreen);
     }
   };
 
   const handleSettings = () => {
-    if (usesMoreTab) {
-      openMoreTarget(DRAWER_TARGETS.settings);
-    } else {
-      openSettings(SettingsStackScreenComponents.settings);
+    if (!openDestination('settings')) {
+      navigateToSettingsScreen(SettingsStackScreenComponents.settings);
     }
   };
 
-  const handleLogin = () => openSettings(SettingsStackScreenComponents.login);
+  const handleLogin = () => navigateToSettingsScreen(SettingsStackScreenComponents.login);
 
-  const handleRegister = () => openSettings(SettingsStackScreenComponents.registerConductScreen);
+  const handleRegister = () => navigateToSettingsScreen(SettingsStackScreenComponents.registerConductScreen);
 
   const handleSwitchAccount = () => {
     closeMenu();

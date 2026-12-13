@@ -5,15 +5,15 @@ import {createContext, useContext} from 'react';
 export type PublishedTabBarProps = Pick<BottomTabBarProps, 'navigation' | 'state' | 'descriptors'>;
 
 interface TabBarPropsContextType {
-  /** The tab navigator's current props. Undefined until it mounts, and always on the bottom bar chrome (a flip to it withdraws them). */
+  /** The tab navigator's current props. Undefined until it mounts. */
   tabBarProps: PublishedTabBarProps | undefined;
   setTabBarProps: (props: PublishedTabBarProps | undefined) => void;
 }
 
 /**
- * The drawer lives above the navigators, so it cannot read the tab navigator's state or descriptors. On chromes with
- * no bottom bar the tab bar publishes them here for the Main section. Kept apart from DrawerContext so a tab change
- * does not re-render every drawer consumer.
+ * The drawer lives above the navigators, so it cannot read the tab navigator's state or descriptors. The tab bar
+ * publishes them here for the drawer's Main section, its active destination row and opening destinations. Kept apart
+ * from DrawerContext so a tab change does not re-render every drawer consumer.
  */
 export const TabBarPropsContext = createContext<TabBarPropsContextType>({
   tabBarProps: undefined,
