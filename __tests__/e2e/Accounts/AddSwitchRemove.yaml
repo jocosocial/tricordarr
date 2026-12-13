@@ -1,0 +1,83 @@
+# Adds a second account to the device, switches back to the first, then removes the second.
+#
+# Starts by signing in as the first account, then uses Settings > Accounts > Add Account to log in as a
+# second one. Both accounts must already exist on the server (this flow does not register, so it can be
+# repeated without using up registration codes).
+#
+# Env (pass with `-e NAME=value`; see docs/Testing.md, "Flow environment variables"):
+#   APP_ID, METRO_URL, SERVER_URL
+#   TWITARR_USER, TWITARR_PASSWORD     The first account.
+#   TWITARR_USER2, TWITARR_PASSWORD2   The second account.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: ../OOBE/Login.yaml
+
+# Add the second account. Add Account reopens the server step with the current server filled in.
+- runFlow:
+    file: subflows/OpenAccounts.yaml
+- tapOn: "Add Account"
+- waitForAnimationToEnd
+- tapOn:
+    id: "oobeNext-button"
+- tapOn:
+    id: "oobeLogIn-button"
+# The keyboard covers the fields below the one being typed in; close it after each entry.
+- tapOn:
+    id: "loginUsername-input"
+- inputText: ${TWITARR_USER2}
+- hideKeyboard:
+    optional: true
+- tapOn:
+    id: "loginPassword-input"
+- inputText: ${TWITARR_PASSWORD2}
+- hideKeyboard:
+    optional: true
+- tapOn:
+    id: "loginSubmit-button"
+# iOS offers to save the password to the keychain.
+- tapOn:
+    text: "Not Now"
+    optional: true
+- tapOn:
+    id: "oobeDone-button"
+- waitForAnimationToEnd
+- tapOn:
+    id: "drawerToggle-button"
+- assertVisible: "Your Profile \\(${TWITARR_USER2}\\)"
+- back
+
+# Both accounts are listed; the second is the active one.
+- runFlow:
+    file: subflows/OpenAccounts.yaml
+- assertVisible: ${TWITARR_USER}
+- assertVisible: ${TWITARR_USER2}
+
+# Switch back to the first account.
+- tapOn: ${TWITARR_USER}
+- waitForAnimationToEnd:
+    timeout: 8000
+# Accounts and Settings are pushed screens without the drawer button, so go back to Today first.
+- back
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "drawerToggle-button"
+- assertVisible: "Your Profile \\(${TWITARR_USER}\\)"
+- back
+
+# Remove the second account.
+- runFlow:
+    file: subflows/OpenAccounts.yaml
+# Every row has the same menu button id and the list is in the order the accounts were added, so the
+# second account is the second button.
+- tapOn:
+    id: "accountMenu-button"
+    index: 1
+- tapOn: "Remove"
+# The confirm alert's button reads "REMOVE" on Android.
+- tapOn: "(?i)remove"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: ${TWITARR_USER2}
+- assertVisible: ${TWITARR_USER}

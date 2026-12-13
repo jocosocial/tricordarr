@@ -6,22 +6,41 @@ appId: ${APP_ID}
     file: subflows/ServerSetup.yaml
 - tapOn:
     id: "oobeCreateAccount-button"
-# The code of conduct comes before the registration form. I Agree sits in a fixed footer and
-# enables once the document loads.
+# The code of conduct comes before the registration form. I Agree is the last item of the scrolling
+# document, so it only exists on screen after scrolling to the bottom, and it enables once the
+# document loads.
+- scrollUntilVisible:
+    element:
+      id: "oobeIAgree-button"
+    direction: DOWN
+    timeout: 60000
 - tapOn:
     id: "oobeIAgree-button"
 - tapOn:
     id: "registerVerification-input"
+# The keyboard covers the fields below the one being typed in, and a field that is not on screen cannot be
+# tapped, so close it after each entry.
 - inputText: ${TWITARR_REG_CODE}
+- hideKeyboard:
+    optional: true
 - tapOn:
     id: "registerUsername-input"
 - inputText: ${TWITARR_CREATE_USER}
+- hideKeyboard:
+    optional: true
 - tapOn:
     id: "registerPassword-input"
 - inputText: ${TWITARR_PASSWORD}
+- hideKeyboard:
+    optional: true
 - tapOn:
     id: "registerPasswordVerify-input"
 - inputText: ${TWITARR_PASSWORD}
+- hideKeyboard:
+    optional: true
+# Create stays disabled until the Code of Conduct consent checkbox is ticked.
+- tapOn:
+    id: "registerConduct-checkbox"
 - scroll
 - tapOn:
     id: "registerSubmit-button"

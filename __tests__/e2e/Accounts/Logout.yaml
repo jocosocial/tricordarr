@@ -1,0 +1,29 @@
+# Signs in, then signs the account out of the device from Settings > Accounts.
+#
+# Env (pass with `-e NAME=value`; see docs/Testing.md, "Flow environment variables"):
+#   APP_ID, METRO_URL, SERVER_URL, TWITARR_USER, TWITARR_PASSWORD
+appId: ${APP_ID}
+---
+- runFlow:
+    file: ../OOBE/Login.yaml
+# Signed in: the drawer names the account.
+- tapOn:
+    id: "drawerToggle-button"
+- assertVisible: "Your Profile \\(${TWITARR_USER}\\)"
+- back
+- runFlow:
+    file: subflows/OpenAccounts.yaml
+- tapOn:
+    id: "accountMenu-button"
+- tapOn: "Sign Out"
+# The confirm alert repeats the words "Sign Out" in its title and on its button (uppercase on Android),
+# so take the second match, the button.
+- tapOn:
+    text: "(?i)sign out"
+    index: 1
+- waitForAnimationToEnd:
+    timeout: 5000
+# Signed out: the app is back on Today and the drawer no longer names an account.
+- tapOn:
+    id: "drawerToggle-button"
+- assertNotVisible: "Your Profile \\(.*\\)"
