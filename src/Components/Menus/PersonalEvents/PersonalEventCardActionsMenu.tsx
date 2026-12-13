@@ -43,7 +43,7 @@ export const PersonalEventCardActionsMenuItems = ({eventData, closeMenu}: Person
             title={'Edit'}
             onPress={() =>
               navigation.push(CommonStackComponents.personalEventEditScreen, {
-                personalEvent: eventData,
+                fezID: eventData.fezID,
               })
             }
           />

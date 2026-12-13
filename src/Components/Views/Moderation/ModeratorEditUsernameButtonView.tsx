@@ -26,7 +26,7 @@ export const ModeratorEditUsernameButtonView = ({userID, username, disabled}: Mo
     if (!username) {
       return;
     }
-    navigation.push(CommonStackComponents.moderateChangeUsernameScreen, {userID, username});
+    navigation.push(CommonStackComponents.moderateChangeUsernameScreen, {userID});
   };
 
   return (

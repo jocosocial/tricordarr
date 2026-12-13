@@ -91,7 +91,9 @@ const ReportScreenInner = ({route, navigation}: Props) => {
         </PaddedContentView>
         <PaddedContentView>
           <Text>
-            The content you are reporting is attached and shown below. You can add additional information here.
+            {route.params.content
+              ? 'The content you are reporting is attached and shown below. You can add additional information here.'
+              : 'The content you are reporting is attached. You can add additional information here.'}
           </Text>
         </PaddedContentView>
         <ReportContentForm onSubmit={onSubmit} />

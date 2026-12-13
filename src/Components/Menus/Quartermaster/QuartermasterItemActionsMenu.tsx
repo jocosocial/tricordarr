@@ -35,7 +35,7 @@ export const QuartermasterItemActionsMenu = ({item}: QuartermasterItemActionsMen
   const canModify = isOwn && canModifyQuartermasterItem(item, viewer);
 
   const handleEdit = () => {
-    navigation.push(CommonStackComponents.quartermasterEditScreen, {item});
+    navigation.push(CommonStackComponents.quartermasterEditScreen, {itemID: item.itemID});
   };
 
   const handleReport = () => {

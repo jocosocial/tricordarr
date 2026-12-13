@@ -1,6 +1,7 @@
 import {getActionFromState, getStateFromPath} from '@react-navigation/core';
 
 import {
+  DESTINATION_CHILD_SCREENS,
   DESTINATION_KEYS,
   DESTINATION_SCREENS,
   getDestinationForTab,
@@ -123,6 +124,44 @@ describe('deep links', () => {
     expect(tab?.state?.routes[0].state?.routes.map(route => route.name)).toEqual(['PushNotificationSettingsScreen']);
   });
 
+  it.each([
+    ['/boardgames/guide', 'BoardgamesDestination', 'BoardgameListScreen', 'BoardgameRecommendScreen'],
+    [
+      '/boardgames/00000000-0000-0000-0000-000000000000/expansions',
+      'BoardgamesDestination',
+      'BoardgameListScreen',
+      'BoardgameExpansionsScreen',
+    ],
+    ['/karaoke/search', 'KaraokeDestination', 'KaraokePerformanceListScreen', 'KaraokeSearchScreen'],
+    [
+      '/quartermaster/00000000-0000-0000-0000-000000000000',
+      'QuartermasterDestination',
+      'QuartermasterListScreen',
+      'QuartermasterItemScreen',
+    ],
+    ['/quartermaster/create', 'QuartermasterDestination', 'QuartermasterListScreen', 'QuartermasterCreateScreen'],
+    [
+      '/performer/00000000-0000-0000-0000-000000000000',
+      'PerformersDestination',
+      'PerformerListScreen',
+      'PerformerScreen',
+    ],
+    ['/hunt/00000000-0000-0000-0000-000000000000', 'HuntsDestination', 'HuntListScreen', 'HuntScreen'],
+    [
+      '/communitysupport/reports',
+      'CommunitySupportDestination',
+      'CommunitySupportHomeScreen',
+      'CommunitySupportReportsScreen',
+    ],
+    ['/moderator/log', 'ModeratorDestination', 'ModeratorHomeScreen', 'ModeratorLogScreen'],
+    ['/blocks', 'DirectoryDestination', 'UserDirectoryScreen', 'UsersListScreen'],
+    ['/profile/edit', 'ProfileDestination', 'UserSelfProfileScreen', 'EditUserProfileScreen'],
+  ])('opens %s in its destination tab with the root beneath it', (path, tabName, rootName, childName) => {
+    const tab = resolve(path)?.routes[0].state?.routes[0];
+    expect(tab?.name).toBe(tabName);
+    expect(tab?.state?.routes.map(route => route.name)).toEqual([rootName, childName]);
+  });
+
   it('keeps links to specific content on the Today tab', () => {
     const tab = resolve('/user/00000000-0000-0000-0000-000000000000')?.routes[0].state?.routes[0];
     expect(tab?.name).toBe('HomeTab');
@@ -138,14 +177,34 @@ describe('deep links', () => {
     expect(tabParams?.params?.pop).toBe(true);
   });
 
-  it('moves only destination roots out of the Today screens', () => {
+  it('moves destination roots and their child screens out of the Today screens', () => {
     const {home, destinations} = splitDestinationLinkScreens({
       MainScreen: 'today',
       PhotostreamScreen: 'photostream',
+      KaraokePerformanceListScreen: 'karaoke',
       KaraokeSearchScreen: 'karaoke/search',
+      UserProfileScreen: 'user/:userID',
     });
-    expect(home).toEqual({MainScreen: 'today', KaraokeSearchScreen: 'karaoke/search'});
-    expect(destinations).toEqual({PhotostreamDestination: {screens: {PhotostreamScreen: 'photostream'}}});
+    expect(home).toEqual({MainScreen: 'today', UserProfileScreen: 'user/:userID'});
+    expect(destinations).toEqual({
+      PhotostreamDestination: {initialRouteName: 'PhotostreamScreen', screens: {PhotostreamScreen: 'photostream'}},
+      KaraokeDestination: {
+        initialRouteName: 'KaraokePerformanceListScreen',
+        screens: {KaraokePerformanceListScreen: 'karaoke', KaraokeSearchScreen: 'karaoke/search'},
+      },
+    });
+  });
+
+  it('leaves a child screen on the Today tab when its destination root is not linkable', () => {
+    const {home, destinations} = splitDestinationLinkScreens({KaraokeSearchScreen: 'karaoke/search'});
+    expect(home).toEqual({KaraokeSearchScreen: 'karaoke/search'});
+    expect(destinations).toEqual({});
+  });
+
+  it('never gives one child screen to two destinations', () => {
+    const children = Object.values(DESTINATION_CHILD_SCREENS).flat();
+    expect(new Set(children).size).toBe(children.length);
+    expect(children.filter(child => (Object.values(DESTINATION_SCREENS) as string[]).includes(child))).toEqual([]);
   });
 });
 

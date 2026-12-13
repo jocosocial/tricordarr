@@ -66,7 +66,7 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
   const onCreate = useCallback(() => {
     if (data) {
       navigation.push(MainStackComponents.boardgameCreateLfgScreen, {
-        boardgame: data,
+        boardgameID: data.gameID,
       });
     }
   }, [data, navigation]);

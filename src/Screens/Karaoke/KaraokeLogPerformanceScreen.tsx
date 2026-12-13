@@ -28,7 +28,7 @@ export const KaraokeLogPerformanceScreen = (props: Props) => {
     <MaintenanceModeScreen>
       <LoggedInScreen>
         <PreRegistrationScreen helpScreen={CommonStackComponents.karaokeHelpScreen}>
-          <DisabledFeatureScreen feature={SwiftarrFeature.karaoke} urlPath={'/karaoke/log'}>
+          <DisabledFeatureScreen feature={SwiftarrFeature.karaoke} urlPath={'/karaoke/logperformance'}>
             <KaraokeLogPerformanceScreenInner {...props} />
           </DisabledFeatureScreen>
         </PreRegistrationScreen>

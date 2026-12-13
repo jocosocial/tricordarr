@@ -109,7 +109,10 @@ const ModerateQuartermasterScreenInner = ({route}: Props) => {
   };
 
   const onEdit = () => {
-    navigation.push(CommonStackComponents.quartermasterEditScreen, {item});
+    navigation.push(CommonStackComponents.quartermasterEditScreen, {
+      itemID: item.itemID,
+      intent: 'moderate',
+    });
   };
 
   return (

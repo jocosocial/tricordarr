@@ -48,7 +48,7 @@ export const allRoutes: RouteDefinition[] = [
   {screen: MainStackComponents.karaokePerformanceListScreen, path: 'karaoke'},
   {screen: MainStackComponents.karaokeSearchScreen, path: 'karaoke/search'},
   {screen: MainStackComponents.karaokeFavoritesListScreen, path: 'karaoke/favorites'},
-  {screen: MainStackComponents.karaokeLogPerformanceScreen, path: 'karaoke/log/:songID'},
+  {screen: MainStackComponents.karaokeLogPerformanceScreen, path: 'karaoke/logperformance/:songID'},
   {screen: MainStackComponents.performerListScreen, path: 'performers'},
   {screen: CommonStackComponents.performerSelfScreen, path: 'performer/shadow/self'},
   {screen: CommonStackComponents.performerScreen, path: 'performer/:id'},
@@ -58,13 +58,25 @@ export const allRoutes: RouteDefinition[] = [
   {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster/need'},
   {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster/owned'},
   {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster/about'},
+  {screen: CommonStackComponents.quartermasterCreateScreen, path: 'quartermaster/create'},
+  {screen: CommonStackComponents.quartermasterEditScreen, path: 'quartermaster/:itemID/edit'},
   {screen: CommonStackComponents.quartermasterItemScreen, path: 'quartermaster/:itemID'},
+  {screen: CommonStackComponents.alertKeywords, path: 'alertwords'},
+  {screen: CommonStackComponents.muteKeywords, path: 'mutewords'},
   {screen: CommonStackComponents.mainTimeZoneScreen, path: 'time'},
   {screen: MainStackComponents.boardgameListScreen, path: 'boardgames'},
+  {screen: MainStackComponents.boardgameRecommendScreen, path: 'boardgames/guide'},
+  {screen: MainStackComponents.boardgameExpansionsScreen, path: 'boardgames/:boardgameID/expansions'},
+  {screen: MainStackComponents.boardgameCreateLfgScreen, path: 'boardgames/:boardgameID/createfez'},
+  {screen: CommonStackComponents.notificationLogScreen, path: 'notifications'},
   {screen: MainStackComponents.huntListScreen, path: 'hunts'},
   {screen: CommonStackComponents.huntScreen, path: 'hunt/:huntID'},
   {screen: CommonStackComponents.huntPuzzleScreen, path: 'puzzle/:puzzleID'},
   {screen: CommonStackComponents.userSelfProfileScreen, path: 'profile'},
+  {screen: CommonStackComponents.userProfileEditScreen, path: 'profile/edit'},
+  {screen: CommonStackComponents.userProfileEditScreen, path: 'profile/edit/:userID'},
+  {screen: CommonStackComponents.moderateChangeUsernameScreen, path: 'profile/username/edit/:userID'},
+  {screen: SettingsStackScreenComponents.changeUsername, path: 'profile/username/edit'},
 
   // ==================== Settings Routes ====================
   {screen: SettingsStackScreenComponents.settings, path: 'settings'},
@@ -74,6 +86,12 @@ export const allRoutes: RouteDefinition[] = [
     path: 'settings/backgroundconnection',
   },
   {screen: SettingsStackScreenComponents.login, path: 'login'},
+  // The web UI's account pages, opened in the Settings stack rather than the setup flow, so they act on the
+  // active session's server.
+  {screen: CommonStackComponents.usernameLookupScreen, path: 'forgotUsername'},
+  {screen: SettingsStackScreenComponents.changePassword, path: 'resetPassword'},
+  {screen: SettingsStackScreenComponents.registerConductScreen, path: 'conductAgree'},
+  {screen: SettingsStackScreenComponents.registerScreen, path: 'createAccount'},
 
   // ==================== User Routes ====================
   {screen: CommonStackComponents.userProfileScreen, path: 'user/:userID'},
@@ -83,6 +101,9 @@ export const allRoutes: RouteDefinition[] = [
 
   // ==================== Seamail Tab Routes ====================
   {screen: ChatStackScreenComponents.seamailListScreen, path: 'seamail'},
+  {screen: CommonStackComponents.seamailCreateScreen, path: 'seamail/create'},
+  {screen: ChatStackScreenComponents.seamailSearchScreen, path: 'seamail/search'},
+  {screen: CommonStackComponents.seamailEditScreen, path: 'seamail/:fezID/edit'},
   {screen: CommonStackComponents.seamailChatScreen, path: 'seamail/:fezID'},
   {screen: CommonStackComponents.privateEventChatScreen, path: 'privateevent/:fezID/chat'},
   {
@@ -92,7 +113,10 @@ export const allRoutes: RouteDefinition[] = [
 
   // ==================== LFG Tab Routes ====================
   {screen: LfgStackComponents.lfgListScreen, path: 'lfg/:endpoint?'},
+  {screen: LfgStackComponents.lfgCreateScreen, path: 'lfg/create'},
   {screen: CommonStackComponents.lfgChatScreen, path: 'lfg/:fezID/chat'},
+  {screen: CommonStackComponents.lfgEditScreen, path: 'lfg/:fezID/update'},
+  {screen: CommonStackComponents.lfgParticipationScreen, path: 'lfg/:fezID/members'},
   {screen: CommonStackComponents.lfgHelpScreen, path: 'lfg/faq'},
   {screen: CommonStackComponents.lfgScreen, path: 'lfg/:fezID'},
 
@@ -103,13 +127,27 @@ export const allRoutes: RouteDefinition[] = [
   {screen: CommonStackComponents.scheduleDayPlannerScreen, path: 'dayplanner'},
   {screen: CommonStackComponents.shutternautCalendarScreen, path: 'dayplanner/shutternauts'},
   {screen: CommonStackComponents.personalEventScreen, path: 'privateevent/:eventID'},
+  {screen: CommonStackComponents.personalEventEditScreen, path: 'privateevent/:fezID/update'},
   {screen: CommonStackComponents.eventFeedbackFormScreen, path: 'eventfeedback/form/:eventUID'},
   {screen: CommonStackComponents.eventFeedbackSelectScreen, path: 'eventfeedback'},
+  {screen: CommonStackComponents.personalEventCreateScreen, path: 'privateevent/create'},
 
   // ==================== Forum Tab Routes ====================
   {screen: ForumStackComponents.forumCategoriesScreen, path: 'forums'},
   {screen: CommonStackComponents.forumCategoryScreen, path: 'forums/:categoryID'},
   {screen: CommonStackComponents.forumPostMentionScreen, path: 'forumpost/mentions'},
+  {screen: CommonStackComponents.forumThreadCreateScreen, path: 'forums/:categoryId/createForum'},
+  {screen: CommonStackComponents.forumThreadSearchScreen, path: 'forum/search'},
+  {screen: CommonStackComponents.forumThreadEditScreen, path: 'forum/:forumID/edit'},
+  {screen: CommonStackComponents.forumPostEditScreen, path: 'forumpost/edit/:postID'},
+  {screen: ForumStackComponents.forumFavoritesScreen, path: 'forum/favorites'},
+  {screen: ForumStackComponents.forumMutesScreen, path: 'forum/mutes'},
+  {screen: ForumStackComponents.forumOwnedScreen, path: 'forum/owned'},
+  {screen: ForumStackComponents.forumRecentScreen, path: 'forum/recent'},
+  {screen: ForumStackComponents.forumUnreadScreen, path: 'forum/unread'},
+  {screen: CommonStackComponents.forumPostSearchScreen, path: 'forumpost/search'},
+  {screen: ForumStackComponents.forumPostFavoriteScreen, path: 'forumpost/favorite'},
+  {screen: ForumStackComponents.forumPostSelfScreen, path: 'forumpost/owned'},
   {screen: CommonStackComponents.forumThreadPostScreen, path: 'forum/containingpost/:postID'},
   {screen: CommonStackComponents.forumThreadScreen, path: 'forum/:forumID'},
 
@@ -149,9 +187,16 @@ export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
     CommonStackComponents.forumThreadPostScreen,
     CommonStackComponents.forumThreadScreen,
     CommonStackComponents.forumPostMentionScreen,
+    CommonStackComponents.forumThreadCreateScreen,
+    CommonStackComponents.forumThreadSearchScreen,
+    CommonStackComponents.forumThreadEditScreen,
+    CommonStackComponents.forumPostEditScreen,
+    CommonStackComponents.forumPostSearchScreen,
     // Event routes
     CommonStackComponents.eventScreen,
     CommonStackComponents.personalEventScreen,
+    CommonStackComponents.personalEventCreateScreen,
+    CommonStackComponents.personalEventEditScreen,
     CommonStackComponents.eventFeedbackSelectScreen,
     CommonStackComponents.eventFeedbackFormScreen,
     CommonStackComponents.shutternautCalendarScreen,
@@ -162,11 +207,18 @@ export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
     // LFG routes
     CommonStackComponents.lfgChatScreen,
     CommonStackComponents.lfgScreen,
+    CommonStackComponents.lfgEditScreen,
+    CommonStackComponents.lfgParticipationScreen,
     // Seamail routes
     CommonStackComponents.seamailChatScreen,
     CommonStackComponents.privateEventChatScreen,
+    CommonStackComponents.seamailCreateScreen,
+    CommonStackComponents.seamailEditScreen,
     // User routes
     CommonStackComponents.userProfileScreen,
+    CommonStackComponents.usernameLookupScreen,
+    CommonStackComponents.userProfileEditScreen,
+    CommonStackComponents.moderateChangeUsernameScreen,
     CommonStackComponents.usernameProfileScreen,
     CommonStackComponents.mapScreen,
     // Performer routes
@@ -174,6 +226,10 @@ export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
     CommonStackComponents.performerSelfScreen,
     // Quartermastarr routes
     CommonStackComponents.quartermasterItemScreen,
+    CommonStackComponents.quartermasterCreateScreen,
+    CommonStackComponents.quartermasterEditScreen,
+    CommonStackComponents.alertKeywords,
+    CommonStackComponents.muteKeywords,
     // Community Support routes
     CommonStackComponents.communitySupportHomeScreen,
     CommonStackComponents.communitySupportReportsScreen,

@@ -8,7 +8,7 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {SeamailEditForm} from '#src/Components/Forms/SeamailEditForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {LoadingView} from '#src/Components/Views/Static/LoadingView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
@@ -32,7 +32,7 @@ export const SeamailEditScreen = (props: Props) => {
 };
 
 const SeamailEditScreenInner = ({route, navigation}: Props) => {
-  const {fezData, isLoading} = useFezData({fezID: route.params.fezID});
+  const {fezData, error, refetch} = useFezData({fezID: route.params.fezID});
   const updateMutation = useFezUpdateMutation();
   const {data: profilePublicData} = useUserProfileQuery();
 
@@ -90,19 +90,16 @@ const SeamailEditScreenInner = ({route, navigation}: Props) => {
     );
   };
 
-  if (isLoading || !fezData) {
-    return (
-      <AppView>
-        <LoadingView />
-      </AppView>
-    );
-  }
-
+  // A seamail the user isn't in fails to load, which a link to this screen can reach.
   return (
-    <AppView>
-      <ScrollingContentView isStack={true}>
-        <SeamailEditForm fez={fezData} onSubmit={onSubmit} />
-      </ScrollingContentView>
-    </AppView>
+    <LoadGateView data={fezData} error={error} refetch={refetch} errorMessage={'Unable to load this seamail.'}>
+      {fez => (
+        <AppView>
+          <ScrollingContentView isStack={true}>
+            <SeamailEditForm fez={fez} onSubmit={onSubmit} />
+          </ScrollingContentView>
+        </AppView>
+      )}
+    </LoadGateView>
   );
 };

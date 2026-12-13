@@ -59,10 +59,10 @@ export const BoardgameListItemSwipeable = (props: BoardgameListItemSwipeableProp
     (swipeable: SwipeableMethods) => {
       swipeable.close();
       navigation.push(MainStackComponents.boardgameCreateLfgScreen, {
-        boardgame: props.boardgame,
+        boardgameID: props.boardgame.gameID,
       });
     },
-    [navigation, props.boardgame],
+    [navigation, props.boardgame.gameID],
   );
 
   /** Favorite and LFG. */

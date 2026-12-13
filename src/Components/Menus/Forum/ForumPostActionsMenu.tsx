@@ -89,8 +89,7 @@ export const ForumPostActionsMenu = ({
               onPress={() => {
                 closeMenu();
                 commonNavigation.push(CommonStackComponents.forumPostEditScreen, {
-                  postData: forumPost,
-                  forumID: forumData?.forumID,
+                  postID: forumPost.postID.toString(),
                 });
               }}
             />

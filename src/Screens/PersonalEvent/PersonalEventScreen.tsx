@@ -73,7 +73,7 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
                   iconName={AppIcons.edit}
                   onPress={() =>
                     navigation.push(CommonStackComponents.personalEventEditScreen, {
-                      personalEvent: eventData,
+                      fezID: eventData.fezID,
                     })
                   }
                 />

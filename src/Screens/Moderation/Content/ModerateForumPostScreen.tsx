@@ -108,8 +108,7 @@ const ModerateForumPostScreenInner = ({route}: Props) => {
 
   const onEdit = () => {
     navigation.push(CommonStackComponents.forumPostEditScreen, {
-      postData,
-      forumID: data.forumPost.forumID,
+      postID: data.forumPost.postID.toString(),
       intent: 'moderate',
     });
   };

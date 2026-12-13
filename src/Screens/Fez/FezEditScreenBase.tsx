@@ -7,10 +7,12 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {FezCanceledView} from '#src/Components/Views/Static/FezCanceledView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
+import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {getScheduleItemStartEndTime} from '#src/Libraries/DateTime';
@@ -23,19 +25,42 @@ import type {FezData} from '#src/Structs/ControllerStructs';
 import type {FezFormValues} from '#src/Types/FormValues';
 
 export interface FezEditScreenBaseFormProps {
+  /** The loaded fez, for forms that vary with its owner or type. */
+  fez: FezData;
   onSubmit: (values: FezFormValues, helpers: FormikHelpers<FezFormValues>) => void | Promise<void>;
   initialValues: FezFormValues;
 }
 
 interface FezEditScreenBaseProps {
-  fez: FezData;
+  fezID: string;
   renderForm: (props: FezEditScreenBaseFormProps) => React.ReactNode;
   helpScreen?: HelpScreenComponents;
   screenTitle?: string;
   intent?: 'moderate';
 }
 
-export const FezEditScreenBase = ({fez, renderForm, helpScreen, screenTitle, intent}: FezEditScreenBaseProps) => {
+/**
+ * Shared edit screen for a fez (LFG or private event). Loads the fez by ID, from the query cache when it is
+ * there, so the screen can be opened from a link as well as from another screen.
+ */
+export const FezEditScreenBase = ({fezID, ...props}: FezEditScreenBaseProps) => {
+  const {fezData, error, refetch} = useFezData({fezID});
+
+  return (
+    <LoadGateView data={fezData} error={error} refetch={refetch} errorMessage={'Unable to load this item.'}>
+      {fez => <FezEditScreenBaseInner fez={fez} {...props} />}
+    </LoadGateView>
+  );
+};
+
+interface FezEditScreenBaseInnerProps extends Omit<FezEditScreenBaseProps, 'fezID'> {
+  fez: FezData;
+}
+
+/**
+ * The edit form and submit handling for a loaded fez.
+ */
+const FezEditScreenBaseInner = ({fez, renderForm, helpScreen, screenTitle, intent}: FezEditScreenBaseInnerProps) => {
   const navigation = useCommonStack();
   const updateMutation = useFezUpdateMutation();
   const participantMutation = useFezParticipantMutation();
@@ -131,7 +156,7 @@ export const FezEditScreenBase = ({fez, renderForm, helpScreen, screenTitle, int
       <TimezoneWarningView />
       <ScrollingContentView isStack={true}>
         {fez.cancelled && <FezCanceledView update={true} fezType={fez.fezType} />}
-        {renderForm({onSubmit, initialValues})}
+        {renderForm({fez, onSubmit, initialValues})}
       </ScrollingContentView>
     </AppView>
   );

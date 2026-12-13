@@ -13,6 +13,7 @@ import {ForumThreadFavoritesScreen} from '#src/Screens/Forum/Thread/ForumThreadF
 import {ForumThreadMutesScreen} from '#src/Screens/Forum/Thread/ForumThreadMutesScreen';
 import {ForumThreadOwnedScreen} from '#src/Screens/Forum/Thread/ForumThreadOwnedScreen';
 import {ForumThreadRecentScreen} from '#src/Screens/Forum/Thread/ForumThreadRecentScreen';
+import {ForumThreadUnreadScreen} from '#src/Screens/Forum/Thread/ForumThreadUnreadScreen';
 
 export const ForumStackNavigator = () => {
   const {screenOptions} = useStyles();
@@ -60,6 +61,11 @@ export const ForumStackNavigator = () => {
         name={ForumStackComponents.forumRecentScreen}
         component={ForumThreadRecentScreen}
         options={{title: 'Recently Viewed'}}
+      />
+      <Stack.Screen
+        name={ForumStackComponents.forumUnreadScreen}
+        component={ForumThreadUnreadScreen}
+        options={{title: 'Unread Forums'}}
       />
       <Stack.Screen
         name={ForumStackComponents.forumPostAlertwordScreen}

@@ -22,7 +22,6 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import {alertDeleteModeratedContent} from '#src/Libraries/Alerts/ModerationAlerts';
-import {forumDataFromModeration} from '#src/Libraries/Moderation/Content';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
   CommonStackComponents,
@@ -94,7 +93,7 @@ const ModerateForumThreadScreenInner = ({route}: Props) => {
 
   const onEdit = () => {
     navigation.push(CommonStackComponents.forumThreadEditScreen, {
-      forumData: forumDataFromModeration(data),
+      forumID: data.forumID,
       intent: 'moderate',
     });
   };

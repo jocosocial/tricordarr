@@ -19,9 +19,7 @@ import type {
   ForumData,
   ForumListData,
   PerformerData,
-  PostData,
   ProfilePublicData,
-  QuartermasterData,
   TokenStringData,
   UserHeader,
 } from '#src/Structs/ControllerStructs';
@@ -41,9 +39,10 @@ export type CommonStackParamList = {
     userID: string;
   };
   UserSelfProfileScreen: undefined;
-  EditUserProfileScreen: {
-    user: ProfilePublicData;
-  };
+  EditUserProfileScreen: Optional<{
+    /** Another user's profile to edit, as a moderator. Omitted to edit your own. */
+    userID?: string;
+  }>;
   UserPrivateNoteScreen: {
     user: ProfilePublicData;
   };
@@ -126,7 +125,6 @@ export type CommonStackParamList = {
   };
   ModerateChangeUsernameScreen: {
     userID: string;
-    username: string;
   };
   ModerateUserScreen: {
     id: string;
@@ -146,9 +144,12 @@ export type CommonStackParamList = {
   QuartermasterCreateScreen: Optional<{
     category?: QuartermasterCategory;
   }>;
-  QuartermasterEditScreen: {
-    item: QuartermasterData;
-  };
+  QuartermasterEditScreen: WithIntent<
+    {
+      itemID: string;
+    },
+    'moderate'
+  >;
   ModerateMicroKaraokeSongsScreen: undefined;
   ModerateMicroKaraokeSongScreen: {
     id: string;
@@ -179,9 +180,9 @@ export type CommonStackParamList = {
   ForumCategoryScreen: WithScrollToTopIntent<{
     categoryID: string;
   }>;
-  ForumThreadSearchScreen: {
+  ForumThreadSearchScreen: Optional<{
     category?: CategoryData;
-  };
+  }>;
   ForumThreadCreateScreen: {
     categoryId: string;
   };
@@ -202,8 +203,7 @@ export type CommonStackParamList = {
   }>;
   ForumPostEditScreen: WithIntent<
     {
-      postData: PostData;
-      forumID?: string;
+      postID: string;
     },
     'moderate'
   >;
@@ -214,9 +214,9 @@ export type CommonStackParamList = {
       }
     >
   >;
-  SeamailSearchScreen: {
+  SeamailSearchScreen: Optional<{
     forUser?: string;
-  };
+  }>;
   SeamailCreateScreen?: WithElevation<
     WithInitialUserHeaders<{
       /** Prefills the seamail subject. */
@@ -265,14 +265,14 @@ export type CommonStackParamList = {
   };
   LfgEditScreen: WithIntent<
     {
-      fez: FezData;
+      fezID: string;
     },
     'moderate'
   >;
   LfgSettingsScreen: undefined;
   ForumThreadEditScreen: WithIntent<
     {
-      forumData: ForumData;
+      forumID: string;
     },
     'moderate'
   >;
@@ -281,20 +281,24 @@ export type CommonStackParamList = {
   ShareSettingsScreen: undefined;
   PersonalEventEditScreen: WithIntent<
     {
-      personalEvent: FezData;
+      fezID: string;
     },
     'moderate'
   >;
-  PersonalEventCreateScreen: WithInitialUserHeaders<{
-    cruiseDay?: number;
-  }>;
-  LfgCreateScreen: WithInitialUserHeaders<{
-    cruiseDay?: number;
-    title?: string;
-    info?: string;
-    fezType?: FezType;
-    maxCapacity?: number;
-  }>;
+  PersonalEventCreateScreen: Optional<
+    WithInitialUserHeaders<{
+      cruiseDay?: number;
+    }>
+  >;
+  LfgCreateScreen: Optional<
+    WithInitialUserHeaders<{
+      cruiseDay?: number;
+      title?: string;
+      info?: string;
+      fezType?: FezType;
+      maxCapacity?: number;
+    }>
+  >;
   UserProfileHelpScreen: undefined;
   UserProfilesHelpScreen: undefined;
   UserProfileSelfHelpScreen: undefined;
@@ -322,10 +326,10 @@ export type CommonStackParamList = {
   ScheduleDayPlannerHelpScreen: undefined;
   ScheduleImportHelpScreen: undefined;
   ScheduleOverlapHelpScreen: undefined;
-  ForumPostSearchScreen: {
+  ForumPostSearchScreen: Optional<{
     category?: CategoryData;
     forum?: ForumListData | ForumData;
-  };
+  }>;
   SeamailHelpScreen: undefined;
   SeamailListHelpScreen: undefined;
   SeamailSearchHelpScreen: undefined;
