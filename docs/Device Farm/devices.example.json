@@ -1,0 +1,23 @@
+{
+  "defaults": {
+    "android": "android-primary",
+    "ios": "ios-primary"
+  },
+  "devices": {
+    "android-primary": {
+      "name": "Pixel 8",
+      "platform": "android",
+      "type": "hardware",
+      "id": "adb-<SERIAL>-<SUFFIX>._adb-tls-connect._tcp",
+      "expoDevice": "Pixel_8",
+      "notes": "Wireless adb. Wake with KEYCODE_WAKEUP before driving."
+    },
+    "ios-primary": {
+      "name": "iPhone 18 Pro - iOS 27.2",
+      "platform": "ios",
+      "type": "simulator",
+      "id": "<SIMULATOR-UUID>",
+      "notes": "Simulator UUIDs differ per machine."
+    }
+  }
+}

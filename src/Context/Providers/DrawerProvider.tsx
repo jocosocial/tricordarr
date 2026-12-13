@@ -71,7 +71,12 @@ export const DrawerProvider = ({children}: PropsWithChildren) => {
     return (
       <View style={styles.container}>
         <MaterialHeaderButtons left>
-          <Item title={'Drawer'} iconName={AppIcons.drawer} onPress={() => setDrawerOpen(prevOpen => !prevOpen)} />
+          <Item
+            title={'Drawer'}
+            iconName={AppIcons.drawer}
+            testID={'drawerToggle-button'}
+            onPress={() => setDrawerOpen(prevOpen => !prevOpen)}
+          />
         </MaterialHeaderButtons>
       </View>
     );
