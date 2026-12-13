@@ -49,10 +49,11 @@ const getThemeForDay = (
 
 /**
  * The cruise's "Theme of the Day" for the currently viewed cruise day. Unrelated to the app's
- * UI color theme (see ThemeProvider/ThemeContext) -- this is cruise content, not app styling.
+ * UI color theme (see ThemeProvider/ThemeContext) -- this is cruise content, not app styling. Pass `enabled` false to
+ * skip loading the themes (pre-registration).
  */
-export const useDailyTheme = (): DailyThemeData | undefined => {
-  const {data: dailyThemeData} = useDailyThemeQuery();
+export const useDailyTheme = (enabled: boolean = true): DailyThemeData | undefined => {
+  const {data: dailyThemeData} = useDailyThemeQuery({enabled});
   const {cruiseLength, adjustedCruiseDayIndex} = useCruise();
   const [dailyTheme, setDailyTheme] = useState<DailyThemeData>();
 

@@ -96,7 +96,7 @@ export const allRoutes: RouteDefinition[] = [
   // ==================== User Routes ====================
   {screen: CommonStackComponents.userProfileScreen, path: 'user/:userID'},
   {screen: CommonStackComponents.usernameProfileScreen, path: 'username/:username'},
-  {screen: CommonStackComponents.usersList, path: 'favorites'},
+  {screen: CommonStackComponents.userFavoritesScreen, path: 'favorites'},
   {screen: CommonStackComponents.mapScreen, path: 'map/:deckNumber?'},
 
   // ==================== Seamail Tab Routes ====================

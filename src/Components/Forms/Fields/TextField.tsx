@@ -35,6 +35,8 @@ export interface TextFieldProps {
   onChangeText?: (value: string) => void;
   innerTextStyle?: StyleProp<TextStyle>;
   infoText?: string;
+  /** Hint text shown while the field is empty. */
+  placeholder?: string;
   onBlur?: (e?: FocusEvent) => void;
   disabled?: boolean;
   onSelectionChange?: (event: TextInputSelectionChangeEvent) => void;
@@ -130,6 +132,7 @@ export const TextField = ({
   onChangeText,
   innerTextStyle,
   infoText,
+  placeholder,
   onBlur,
   disabled,
   onSelectionChange,
@@ -222,6 +225,7 @@ export const TextField = ({
         keyboardType={keyboardType}
         textColor={isFieldDisabled ? theme.colors.onSurfaceDisabled : theme.colors.onBackground} // @TODO this isnt working
         label={label}
+        placeholder={placeholder}
         mode={mode}
         multiline={multiline}
         onChangeText={onChangeText || handleValueChange}

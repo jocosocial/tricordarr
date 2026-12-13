@@ -24,6 +24,16 @@
       "swift": [{"path": "Sources/swiftarr/Controllers/Structs/CommunitySupportStructs.swift"}]
     },
     {
+      "ts": "src/Structs/DailyReportStructs.generated.ts",
+      "swift": [
+        {"path": "Sources/swiftarr/Controllers/Structs/DailyReportStructs.swift"},
+        {
+          "path": "Sources/swiftarr/Helpers/DailyReportBuilder.swift",
+          "include": ["LabeledCount", "DailyReportLogLine", "DailyReportStats", "CommunitySupportStats"]
+        }
+      ]
+    },
+    {
       "ts": "src/Structs/SocketStructs.generated.ts",
       "swift": [{"path": "Sources/swiftarr/Controllers/Structs/SocketStructs.swift"}]
     }
@@ -39,6 +49,7 @@
     "CommunitySupportReportIntent": {"import": "#src/Enums/CommunitySupport", "swift": "Sources/swiftarr/Enumerations/CommunitySupportEnums.swift"},
     "CommunitySupportReportStatus": {"import": "#src/Enums/CommunitySupport", "swift": "Sources/swiftarr/Enumerations/CommunitySupportEnums.swift"},
     "ContentModerationStatus": {"import": "#src/Enums/ContentModerationStatus", "swift": "Sources/swiftarr/Enumerations/ReportType.swift"},
+    "DailyReportStatus": {"import": "#src/Enums/DailyReportStatus", "swift": "Sources/swiftarr/Models/DailyReport.swift"},
     "DinnerTeam": {"import": "#src/Enums/DinnerTeam", "swift": "Sources/swiftarr/Enumerations/DinnerTeam.swift"},
     "EventNotificationSetting": {"import": "#src/Enums/EventNotificationSetting", "swift": "Sources/swiftarr/Enumerations/EventNotificationSetting.swift"},
     "FezType": {"import": "#src/Enums/FezType", "swift": "Sources/swiftarr/Enumerations/FezType.swift"},

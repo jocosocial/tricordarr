@@ -1,12 +1,17 @@
 import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
 import {CommonActions} from '@react-navigation/native';
+import {useMemo} from 'react';
 import {View} from 'react-native';
 import {BottomNavigation} from 'react-native-paper';
 
+import {getTabBarItems, getVisibleTabState} from '#src/Components/Navigation/TabBarItems';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {createLogger} from '#src/Libraries/Logger';
 
 const logger = createLogger('AppBottomTabBar.tsx');
+
+const TABLET_MAX_BOTTOM_INSET = 8;
 
 /**
  * Holy fuck what a regression this was.
@@ -22,6 +27,19 @@ const logger = createLogger('AppBottomTabBar.tsx');
  */
 export const AppBottomTabBar = (props: BottomTabBarProps) => {
   const {footerHeight} = useLayout();
+  const {isTabletDevice} = useFormFactor();
+
+  const items = useMemo(() => getTabBarItems(props), [props]);
+  // The hidden destination tabs are routes of the navigator but never buttons of the bar.
+  const navigationState = useMemo(() => getVisibleTabState(props.state), [props.state]);
+
+  // iPad's home indicator inset is small but Paper's bar pads it on top of its own bottom padding,
+  // which leaves the bar visibly too tall. Clamp it on tablets; phones keep the full inset.
+  const safeAreaInsets = useMemo(
+    () =>
+      isTabletDevice ? {...props.insets, bottom: Math.min(props.insets.bottom, TABLET_MAX_BOTTOM_INSET)} : props.insets,
+    [isTabletDevice, props.insets],
+  );
 
   // keyboardHidesNavigationBar defaults to true on Android. Paper then pulls the bar out of the
   // layout (position absolute) only after keyboardDidShow and puts it back only after
@@ -38,8 +56,8 @@ export const AppBottomTabBar = (props: BottomTabBarProps) => {
         footerHeight.set(height);
       }}>
       <BottomNavigation.Bar
-        navigationState={props.state}
-        safeAreaInsets={props.insets}
+        navigationState={navigationState}
+        safeAreaInsets={safeAreaInsets}
         keyboardHidesNavigationBar={false}
         onTabPress={({route, preventDefault}) => {
           const event = props.navigation.emit({
@@ -58,27 +76,10 @@ export const AppBottomTabBar = (props: BottomTabBarProps) => {
           }
         }}
         renderIcon={({route, focused, color}) =>
-          props.descriptors[route.key].options.tabBarIcon?.({
-            focused,
-            color,
-            size: 24,
-          }) || null
+          items.find(item => item.route.key === route.key)?.renderIcon(focused, color)
         }
-        getLabelText={({route}) => {
-          const {options} = props.descriptors[route.key];
-          const label =
-            typeof options.tabBarLabel === 'string'
-              ? options.tabBarLabel
-              : typeof options.title === 'string'
-                ? options.title
-                : route.name;
-
-          return label;
-        }}
-        getBadge={({route}) => {
-          const {options} = props.descriptors[route.key];
-          return options.tabBarBadge;
-        }}
+        getLabelText={({route}) => items.find(item => item.route.key === route.key)?.label ?? route.name}
+        getBadge={({route}) => items.find(item => item.route.key === route.key)?.badge}
       />
     </View>
   );

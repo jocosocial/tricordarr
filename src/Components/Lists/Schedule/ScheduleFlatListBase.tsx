@@ -6,6 +6,7 @@ import {SpaceDivider} from '#src/Components/Lists/Dividers/SpaceDivider';
 import {TimeDivider} from '#src/Components/Lists/Dividers/TimeDivider';
 import {LoadingNextFooter} from '#src/Components/Lists/Footers/LoadingNextFooter';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
+import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {getDayMarker, getTimeMarker} from '#src/Libraries/DateTime';
 import {getScheduleListTimeSeparatorID} from '#src/Libraries/Schedule';
@@ -58,8 +59,10 @@ export const ScheduleFlatListBase = <TItem extends FezData | EventData>({
   const {appConfig} = useConfig();
   const timeZoneLabelMode = appConfig.schedule.timeZoneLabelMode;
 
+  const bottomInset = useScreenBottomInset();
   const contentStyle = {
     ...commonStyles.paddingHorizontalSmall,
+    paddingBottom: bottomInset,
   };
 
   /**

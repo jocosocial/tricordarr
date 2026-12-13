@@ -280,7 +280,7 @@ export const DayPlannerPagerView = ({variant}: DayPlannerPagerViewProps) => {
   }, [getNavButtons, navigation]);
 
   return (
-    <AppView>
+    <AppView contentWidth={'full'}>
       <TimezoneWarningView />
       <ScheduleHeaderView
         selectedCruiseDay={selectedCruiseDay}

@@ -5,7 +5,7 @@ import FastImage, {
   type OnLoadEvent,
   type OnProgressEvent,
 } from '@d11/react-native-fast-image';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {type StyleProp, StyleSheet, View} from 'react-native';
 import {ActivityIndicator} from 'react-native-paper';
 
@@ -25,12 +25,17 @@ interface AppScaledImageProps {
   onLoad?: () => void;
   onError?: (event: OnErrorEvent) => void;
   onProgress?: (event: OnProgressEvent) => void;
+  /** Caps the rendered width and centers the image. Unset on phones, where images fill the width. */
+  maxWidth?: number;
+  /** Caps the rendered height by capping the width to maxHeight * aspect ratio. */
+  maxHeight?: number;
 }
 
 /**
  * @internal Do not use directly. Use {@link AppImage} or {@link APIImage} instead.
  *
- * Displays a remote image using FastImage at 100% width with proportional height.
+ * Displays a remote image using FastImage at 100% width with proportional height, optionally
+ * capped by maxWidth / maxHeight (centered) for wide layouts.
  * Uses FastImage.getSize to retrieve dimensions from the FastImage cache rather than
  * Image.getSize (which would use a different HTTP client and cause duplicate requests).
  *
@@ -45,7 +50,15 @@ interface AppScaledImageProps {
  * While dimensions are loading, renders a placeholder View with a reserved minimum height
  * to bound layout shift. This prevents scroll jumps when images load in a list.
  */
-export const AppScaledImage = ({image, style, onLoad, onError, onProgress}: AppScaledImageProps) => {
+export const AppScaledImage = ({
+  image,
+  style,
+  onLoad,
+  onError,
+  onProgress,
+  maxWidth,
+  maxHeight,
+}: AppScaledImageProps) => {
   const [imageSize, setImageSize] = useState<ImageDimensionProps>({width: undefined, height: undefined});
   const [cacheMiss, setCacheMiss] = useState(false);
   const {commonStyles} = useStyles();
@@ -75,21 +88,39 @@ export const AppScaledImage = ({image, style, onLoad, onError, onProgress}: AppS
   );
 
   // 0 / 0 by default is NaN which produces very funky not helpful errors.
-  if (!imageSize.width || !imageSize.height || !image.uri) {
-    const placeholderStyles = StyleSheet.create({
-      placeholder: {
-        height: IMAGE_PLACEHOLDER_HEIGHT,
-        width: '100%',
-        backgroundColor: theme.colors.surfaceVariant,
-        borderRadius: 8,
-        ...commonStyles.justifyCenter,
-        ...commonStyles.alignItemsCenter,
-        ...commonStyles.marginVerticalSmall,
-      },
-    });
+  const hasSize = !!imageSize.width && !!imageSize.height && !!image.uri;
+  // https://stackoverflow.com/questions/36436913/image-contain-resizemode-not-working-in-react-native
+  const aspectRatio = hasSize ? (imageSize.width ?? 1) / (imageSize.height ?? 1) : 1;
+  const widthCap = Math.min(maxWidth ?? Infinity, maxHeight !== undefined ? maxHeight * aspectRatio : Infinity);
 
+  // Built before the early return below so the hook is not conditional.
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        placeholder: {
+          height: IMAGE_PLACEHOLDER_HEIGHT,
+          width: '100%',
+          backgroundColor: theme.colors.surfaceVariant,
+          borderRadius: 8,
+          ...commonStyles.justifyCenter,
+          ...commonStyles.alignItemsCenter,
+          ...commonStyles.marginVerticalSmall,
+        },
+        image: {
+          flex: 1,
+          height: undefined,
+          width: undefined,
+          aspectRatio,
+          // An explicit 100% width is needed for alignSelf center to have something to center.
+          ...(Number.isFinite(widthCap) ? {width: '100%', maxWidth: widthCap, alignSelf: 'center'} : undefined),
+        },
+      }),
+    [aspectRatio, commonStyles, theme.colors.surfaceVariant, widthCap],
+  );
+
+  if (!hasSize) {
     return (
-      <View style={placeholderStyles.placeholder}>
+      <View style={styles.placeholder}>
         <ActivityIndicator />
         {cacheMiss && image.uri && (
           <FastImage
@@ -102,16 +133,6 @@ export const AppScaledImage = ({image, style, onLoad, onError, onProgress}: AppS
       </View>
     );
   }
-
-  // https://stackoverflow.com/questions/36436913/image-contain-resizemode-not-working-in-react-native
-  const styles = StyleSheet.create({
-    image: {
-      flex: 1,
-      height: undefined,
-      width: undefined,
-      aspectRatio: imageSize.width / imageSize.height,
-    },
-  });
 
   return (
     <FastImage

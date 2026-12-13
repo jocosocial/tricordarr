@@ -226,7 +226,7 @@ const LfgListScreenInner = ({
    * (see above) I think the consistency is more better with true.
    */
   return (
-    <AppView>
+    <AppView contentWidth={'wide'}>
       <TimezoneWarningView />
       {endpoint !== 'former' && (
         <ScheduleHeaderView

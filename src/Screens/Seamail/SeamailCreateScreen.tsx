@@ -159,7 +159,7 @@ const SeamailCreateScreenInner = ({navigation, route}: Props) => {
         behavior={'padding'}
         keyboardVerticalOffset={keyboardVerticalOffset}>
         <View style={commonStyles.flex}>
-          <ScrollingContentView isStack={true}>
+          <ScrollingContentView isStack={true} clearBottomInset={false}>
             <SeamailCreateForm
               formRef={seamailCreateFormRef}
               onSubmit={onFezSubmit}

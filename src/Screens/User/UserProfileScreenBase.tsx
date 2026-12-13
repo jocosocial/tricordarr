@@ -130,7 +130,7 @@ const UserProfileScreenBaseInner = ({data, refetch, isLoading}: Props) => {
   }
 
   return (
-    <AppView>
+    <AppView contentWidth={'wide'}>
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>

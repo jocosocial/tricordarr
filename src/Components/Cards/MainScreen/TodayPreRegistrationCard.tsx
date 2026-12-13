@@ -65,7 +65,7 @@ const TodayPreRegistrationCardInner = ({onDismiss}: TodayPreRegistrationCardInne
           <PreRegistrationListItem
             title={'Favorite Users'}
             iconName={AppIcons.userFavorite}
-            onPress={() => mainNavigation.push(CommonStackComponents.usersList, {mode: 'favorite'})}
+            onPress={() => mainNavigation.push(CommonStackComponents.userFavoritesScreen)}
           />
         )}
 

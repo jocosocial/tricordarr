@@ -143,3 +143,26 @@ export const getHuntAdminCacheKeys = (huntID?: string): QueryKey[] => {
   }
   return keys;
 };
+
+/** Endpoint, and so cache key prefix, of the list of daily reports. */
+export const ADMIN_DAILY_REPORTS_ENDPOINT = '/admin/dailyreport';
+
+/** Endpoint of one daily report. */
+export const getAdminDailyReportEndpoint = (reportID: string): string => `${ADMIN_DAILY_REPORTS_ENDPOINT}/${reportID}`;
+
+/** Endpoint of the standalone HTML export of one daily report. */
+export const getAdminDailyReportHtmlEndpoint = (reportID: string): string =>
+  `${getAdminDailyReportEndpoint(reportID)}/html`;
+
+/**
+ * Keys of the daily report list and, when known, one report.
+ *
+ * @param reportID When set, also includes that report's detail query.
+ */
+export const getDailyReportCacheKeys = (reportID?: string): QueryKey[] => {
+  const keys: QueryKey[] = [[ADMIN_DAILY_REPORTS_ENDPOINT]];
+  if (reportID) {
+    keys.push([getAdminDailyReportEndpoint(reportID)]);
+  }
+  return keys;
+};

@@ -1,16 +1,18 @@
-import {FlashList, type FlashListRef, type ListRenderItem} from '@shopify/flash-list';
-import React, {forwardRef, useCallback, useRef, useState} from 'react';
+import {FlashList, type FlashListProps, type FlashListRef, type ListRenderItem} from '@shopify/flash-list';
+import React, {forwardRef, useCallback, useMemo, useRef, useState} from 'react';
 import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   type RefreshControlProps,
   type StyleProp,
+  StyleSheet,
   View,
   type ViewStyle,
 } from 'react-native';
 
 import {FloatingScrollButtonsView} from '#src/Components/Buttons/FloatingScrollButtonsView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
+import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import type {MaintainVisibleContentPosition} from '#src/Types/Lists';
@@ -40,6 +42,9 @@ interface AppFlashListProps<TItem> {
   /** Anchor the scroll buttons above a bottom-right FAB. Set by screens that render one. */
   scrollButtonRaised?: boolean;
   masonry?: boolean;
+  /** Forwarded to FlashList; `useGridScrollAnchor` uses it to track the first visible item. */
+  onViewableItemsChanged?: FlashListProps<TItem>['onViewableItemsChanged'];
+  viewabilityConfig?: FlashListProps<TItem>['viewabilityConfig'];
 }
 
 const AppFlashListInner = <TItem,>(
@@ -65,11 +70,22 @@ const AppFlashListInner = <TItem,>(
     style,
     contentContainerStyle,
     masonry = false,
+    onViewableItemsChanged,
+    viewabilityConfig,
   }: AppFlashListProps<TItem>,
   ref: React.ForwardedRef<FlashListRef<TItem>>,
 ) => {
   const {commonStyles, styleDefaults} = useStyles();
   const {appConfig} = useConfig();
+  // The last row rests clear of the bottom inset and scrolls under it (see ScreenBottomInsetContext).
+  const bottomInset = useScreenBottomInset();
+  const listContentStyle = useMemo(() => {
+    if (!bottomInset) {
+      return contentContainerStyle;
+    }
+    const flattened = StyleSheet.flatten(contentContainerStyle) ?? {};
+    return {...flattened, paddingBottom: (Number(flattened.paddingBottom) || 0) + bottomInset};
+  }, [bottomInset, contentContainerStyle]);
   /**
    * The scroll buttons need a handle on the list even when the caller passes no ref, so the list
    * always holds its own ref and mirrors it to the forwarded one (object or callback).
@@ -153,13 +169,16 @@ const AppFlashListInner = <TItem,>(
         onEndReached={handleLoadNext}
         extraData={extraData}
         style={style}
-        contentContainerStyle={contentContainerStyle}
+        contentContainerStyle={listContentStyle}
         maintainVisibleContentPosition={maintainVisibleContentPosition}
         // columnWrapperStyle is not supported in FlashList v2.
         masonry={masonry}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
       />
       {effectiveScrollButton && showScrollButtons && (
         <FloatingScrollButtonsView
+          bottomInset={bottomInset}
           small={scrollButtonSmall}
           raised={scrollButtonRaised}
           actions={[

@@ -207,6 +207,12 @@ export const HelpManualScreen = () => {
             onPress={() => commonNavigation.push(CommonStackComponents.eventFeedbackHelpScreen, {})}
           />
           <DataFieldListItem
+            title={'Daily Reports'}
+            description={'Draft, edit, and export the daily report for JoCo Cruise Operations.'}
+            icon={AppIcons.communitySupportReport}
+            onPress={() => commonNavigation.push(CommonStackComponents.adminDailyReportsHelpScreen)}
+          />
+          <DataFieldListItem
             title={'Registration Codes'}
             description={'Look up codes, unlock password recovery, and allocate Discord codes.'}
             icon={AppIcons.registrationCode}

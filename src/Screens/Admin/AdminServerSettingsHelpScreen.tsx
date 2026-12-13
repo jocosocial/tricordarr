@@ -50,6 +50,10 @@ export const AdminServerSettingsHelpScreen = () => {
           <HelpTopicView title={'Photostream Upload Rate Limit'}>
             Minimum seconds a user must wait between Photostream uploads. 0 disables the limit.
           </HelpTopicView>
+          <HelpTopicView title={'Daily Report Cutoff'}>
+            The time of day, in ship time, that the default daily report period ends. The period is the 24 hours before
+            it. 17 hours and 0 minutes is 5:00 PM.
+          </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Reporting'}>
           <HelpTopicView title={'Forum Auto-Quarantine Threshold'}>

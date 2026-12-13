@@ -78,6 +78,14 @@ export interface Spec extends TurboModule {
    * Clears the native-side notification log (iOS only).
    */
   clearNotificationLog(): void;
+  /**
+   * Android: excludes one rectangle from the system Back gesture (View.setSystemGestureExclusionRects on the
+   * activity's decor view, API 29+). Values are physical pixels in the decor view's coordinates. The system honors
+   * 200dp of height per edge. iOS: no-op.
+   */
+  setGestureExclusionRect(left: number, top: number, right: number, bottom: number): void;
+  /** Android: removes the exclusion set by setGestureExclusionRect. iOS: no-op. */
+  clearGestureExclusionRect(): void;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('NativeTricordarrModule');

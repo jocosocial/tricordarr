@@ -11,10 +11,12 @@ import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDat
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useBackgroundConnectionStatus} from '#src/Hooks/Server/useBackgroundConnectionStatus';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {navigateToSettingsScreen} from '#src/Libraries/Navigation';
+import {navigate, push} from '#src/Libraries/NavigationRef';
+import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
-import {BottomTabComponents, useBottomTabNavigator} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
+import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 
 const backgroundConnectionStatusLabels = {
@@ -31,13 +33,23 @@ const renderBackgroundConnectionStatusIcon =
   (color: string) =>
   ({size}: {size: number}) => <MaterialCommunityIcons name={AppIcons.connection} size={size} color={color} />;
 
-/** Header menu summarizing unread notification counts, with a shortcut to each destination. */
-export const NotificationsMenu = () => {
+interface NotificationsMenuProps {
+  /**
+   * Draws the control that opens the menu, given what it needs. Defaults to the header bell button. The tablet rail
+   * passes its own footer row. Navigation inside the menu goes through the global navigation ref, so the menu works
+   * from anywhere, not just from a screen's header.
+   */
+  renderAnchor?: (anchor: {openMenu: () => void; anyNew: boolean}) => React.ReactElement;
+}
+
+/**
+ * Menu summarizing unread notification counts, with a shortcut to each destination. Anchored to the Today header's bell
+ * button, or to whatever `renderAnchor` draws (the rail footer).
+ */
+export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const {preRegistrationMode} = usePreRegistration();
   const {data} = useUserNotificationDataQuery({enabled: !preRegistrationMode});
-  const bottomTabNavigator = useBottomTabNavigator();
-  const commonNavigation = useCommonStack();
   const {totalNewCount} = useUserNotificationData();
   const {theme} = useAppTheme();
   const backgroundConnectionStatus = useBackgroundConnectionStatus();
@@ -55,11 +67,15 @@ export const NotificationsMenu = () => {
       visible={visible}
       onDismiss={closeMenu}
       anchor={
-        <Item
-          title={'Notifications'}
-          iconName={anyNew ? AppIcons.notificationShow : AppIcons.notificationNone}
-          onPress={openMenu}
-        />
+        renderAnchor ? (
+          renderAnchor({openMenu, anyNew})
+        ) : (
+          <Item
+            title={'Notifications'}
+            iconName={anyNew ? AppIcons.notificationShow : AppIcons.notificationNone}
+            onPress={openMenu}
+          />
+        )
       }>
       {!anyNew && <Menu.Item leadingIcon={AppIcons.notificationNone} title={'No new notifications'} />}
       {!!data?.newAnnouncementCount && (
@@ -69,7 +85,7 @@ export const NotificationsMenu = () => {
             titleNumberOfLines={0}
             leadingIcon={AppIcons.notificationShow}
             onPress={() =>
-              bottomTabNavigator.navigate(BottomTabComponents.homeTab, {
+              navigate(BottomTabComponents.homeTab, {
                 screen: MainStackComponents.mainScreen,
               })
             }
@@ -83,7 +99,7 @@ export const NotificationsMenu = () => {
             title={`${data?.newForumMentionCount} new forum ${pluralize('mention', data?.newForumMentionCount)}`}
             titleNumberOfLines={0}
             leadingIcon={AppIcons.forum}
-            onPress={() => commonNavigation.push(CommonStackComponents.forumPostMentionScreen)}
+            onPress={() => push(CommonStackComponents.forumPostMentionScreen)}
           />
           <Divider bold={true} />
         </>
@@ -94,9 +110,7 @@ export const NotificationsMenu = () => {
             title={`${data.moderatorData.newModeratorForumMentionCount} new @moderator forum ${pluralize('mention', data.moderatorData.newModeratorForumMentionCount)}`}
             titleNumberOfLines={0}
             leadingIcon={AppIcons.moderator}
-            onPress={() =>
-              commonNavigation.push(CommonStackComponents.forumPostMentionScreen, {asPrivilegedUser: 'moderator'})
-            }
+            onPress={() => push(CommonStackComponents.forumPostMentionScreen, {asPrivilegedUser: 'moderator'})}
           />
           <Divider bold={true} />
         </>
@@ -107,9 +121,7 @@ export const NotificationsMenu = () => {
             title={`${data.moderatorData.newTTForumMentionCount} new @TwitarrTeam forum ${pluralize('mention', data.moderatorData.newTTForumMentionCount)}`}
             titleNumberOfLines={0}
             leadingIcon={AppIcons.twitarrteam}
-            onPress={() =>
-              commonNavigation.push(CommonStackComponents.forumPostMentionScreen, {asPrivilegedUser: 'TwitarrTeam'})
-            }
+            onPress={() => push(CommonStackComponents.forumPostMentionScreen, {asPrivilegedUser: 'TwitarrTeam'})}
           />
           <Divider bold={true} />
         </>
@@ -121,7 +133,7 @@ export const NotificationsMenu = () => {
             titleNumberOfLines={0}
             leadingIcon={AppIcons.communitySupport}
             onPress={() =>
-              commonNavigation.push(CommonStackComponents.forumPostMentionScreen, {
+              push(CommonStackComponents.forumPostMentionScreen, {
                 asPrivilegedUser: 'CommunitySupport',
               })
             }
@@ -134,9 +146,7 @@ export const NotificationsMenu = () => {
           title={`Added to ${data?.addedToSeamailCount} new ${pluralize('seamail', data?.addedToSeamailCount)}`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.seamail}
-          onPress={() =>
-            commonNavigation.push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})
-          }
+          onPress={() => push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})}
         />
       )}
       {!!data?.newSeamailMessageCount && (
@@ -144,9 +154,7 @@ export const NotificationsMenu = () => {
           title={`${data?.newSeamailMessageCount} new seamail ${pluralize('message', data?.newSeamailMessageCount)}`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.seamail}
-          onPress={() =>
-            commonNavigation.push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})
-          }
+          onPress={() => push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})}
         />
       )}
       {!!data?.moderatorData?.newModeratorSeamailMessageCount && (
@@ -155,7 +163,7 @@ export const NotificationsMenu = () => {
           titleNumberOfLines={0}
           leadingIcon={AppIcons.moderator}
           onPress={() =>
-            commonNavigation.push(CommonStackComponents.seamailListScreen, {
+            push(CommonStackComponents.seamailListScreen, {
               onlyNew: true,
               asPrivilegedUser: 'moderator',
               noDrawer: true,
@@ -169,7 +177,7 @@ export const NotificationsMenu = () => {
           titleNumberOfLines={0}
           leadingIcon={AppIcons.twitarrteam}
           onPress={() =>
-            commonNavigation.push(CommonStackComponents.seamailListScreen, {
+            push(CommonStackComponents.seamailListScreen, {
               onlyNew: true,
               asPrivilegedUser: 'TwitarrTeam',
               noDrawer: true,
@@ -183,7 +191,7 @@ export const NotificationsMenu = () => {
           titleNumberOfLines={0}
           leadingIcon={AppIcons.communitySupport}
           onPress={() =>
-            commonNavigation.push(CommonStackComponents.seamailListScreen, {
+            push(CommonStackComponents.seamailListScreen, {
               onlyNew: true,
               asPrivilegedUser: 'CommunitySupport',
               noDrawer: true,
@@ -196,9 +204,7 @@ export const NotificationsMenu = () => {
           title={`Added to ${data?.addedToLFGCount} new ${pluralize('LFG', data?.addedToLFGCount)}`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.lfg}
-          onPress={() =>
-            commonNavigation.push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})
-          }
+          onPress={() => push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})}
         />
       )}
       {!!data?.newFezMessageCount && (
@@ -206,9 +212,7 @@ export const NotificationsMenu = () => {
           title={`${data?.newFezMessageCount} new ${pluralize('LFG', data?.newFezMessageCount)} messages`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.lfg}
-          onPress={() =>
-            commonNavigation.push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})
-          }
+          onPress={() => push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})}
         />
       )}
       {!!data?.addedToPrivateEventCount && (
@@ -216,9 +220,7 @@ export const NotificationsMenu = () => {
           title={`Added to ${data?.addedToPrivateEventCount} new private ${pluralize('event', data?.addedToPrivateEventCount)}`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.personalEvent}
-          onPress={() =>
-            commonNavigation.push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})
-          }
+          onPress={() => push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})}
         />
       )}
       {!!data?.newPrivateEventMessageCount && (
@@ -226,9 +228,7 @@ export const NotificationsMenu = () => {
           title={`${data?.newPrivateEventMessageCount} new private event ${pluralize('message', data?.newPrivateEventMessageCount)}`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.personalEvent}
-          onPress={() =>
-            commonNavigation.push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})
-          }
+          onPress={() => push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})}
         />
       )}
       <Divider bold={true} />
@@ -236,33 +236,18 @@ export const NotificationsMenu = () => {
         <Menu.Item
           title={backgroundConnectionStatusLabels[backgroundConnectionStatus]}
           leadingIcon={renderBackgroundConnectionStatusIcon(backgroundConnectionStatusColor)}
-          onPress={() =>
-            bottomTabNavigator.navigate(BottomTabComponents.homeTab, {
-              screen: MainStackComponents.mainSettingsScreen,
-              params: {
-                screen: SettingsStackScreenComponents.backgroundConnectionSettings,
-              },
-            })
-          }
+          onPress={() => navigateToSettingsScreen(SettingsStackScreenComponents.backgroundConnectionSettings)}
         />
       )}
       <Menu.Item
         title={'Notification Log'}
         leadingIcon={AppIcons.logView}
-        onPress={() => commonNavigation.push(CommonStackComponents.notificationLogScreen)}
+        onPress={() => push(CommonStackComponents.notificationLogScreen)}
       />
       <Menu.Item
         title={'Notification Settings'}
         leadingIcon={AppIcons.settings}
-        onPress={() =>
-          bottomTabNavigator.navigate(BottomTabComponents.homeTab, {
-            screen: MainStackComponents.mainSettingsScreen,
-            params: {
-              screen: SettingsStackScreenComponents.pushNotificationSettings,
-              params: {},
-            },
-          })
-        }
+        onPress={() => navigateToSettingsScreen(SettingsStackScreenComponents.pushNotificationSettings, {})}
       />
     </AppMenu>
   );

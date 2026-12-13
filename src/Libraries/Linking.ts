@@ -2,6 +2,7 @@ import type {PathConfig, PathConfigMap} from '@react-navigation/core';
 import type {LinkingOptions} from '@react-navigation/native';
 
 import {ReportContentType} from '#src/Enums/ReportContentType';
+import {splitDestinationLinkScreens} from '#src/Libraries/Drawer/Destinations';
 import {getPath} from '#src/Libraries/RouteDefinitions';
 import {appLinkPrefix, universalLinkHosts} from '#src/Libraries/UrlParser';
 import {type ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
@@ -30,6 +31,145 @@ const tabLinkConfig = <T extends {}>(config: PathConfig<T>): any => config;
  * the word as its ID, instead of falling through to SiteUILinkScreen.
  */
 const uuidPath = (path: string): string => path.replace(/:(\w+)/g, ':$1([0-9a-fA-F-]{36})');
+
+/**
+ * Deep link screens of the Today tab, as written. `splitDestinationLinkScreens` moves each drawer destination's root
+ * path out of here into that destination's hidden tab (Layout.md section 7.2), so `/photostream` opens the Photo Stream
+ * tab rather than a screen pushed onto Today.
+ */
+const homeLinkScreens: PathConfigMap<MainStackParamList> = {
+  MainScreen: getPath(MainStackComponents.mainScreen),
+  HelpIndexScreen: getPath(CommonStackComponents.helpIndexScreen),
+  AdminScreen: getPath(CommonStackComponents.adminScreen),
+  RegCodeManageScreen: getPath(CommonStackComponents.regCodeManageScreen),
+  UserRegCodeScreen: uuidPath(getPath(CommonStackComponents.userRegCodeScreen)),
+  HuntManageScreen: getPath(CommonStackComponents.huntManageScreen),
+  ShutternautHomeScreen: getPath(CommonStackComponents.shutternautHomeScreen),
+  ShutternautManageScreen: getPath(CommonStackComponents.shutternautManageScreen),
+  EventFeedbackSelectScreen: getPath(CommonStackComponents.eventFeedbackSelectScreen),
+  EventFeedbackFormScreen: {
+    // /eventfeedback/form/submitted is the web UI's confirmation page, not an event.
+    path: getPath(CommonStackComponents.eventFeedbackFormScreen).replace(
+      ':eventUID',
+      ':eventUID((?!submitted(?:/|$))[^/]+)',
+    ),
+  },
+  AboutTricordarrScreen: getPath(CommonStackComponents.aboutTricordarrScreen),
+  AboutTwitarrScreen: getPath(CommonStackComponents.aboutTwitarrScreen),
+  PrivacyScreen: getPath(CommonStackComponents.privacyScreen),
+  FaqScreen: getPath(MainStackComponents.faqScreen),
+  SiteUIScreen: getPath(CommonStackComponents.siteUIScreen),
+  SiteUILinkScreen: '*', // Catch-all wildcard - special case, not in RouteDefinitions
+  MainSettingsScreen: {
+    screens: {
+      SettingsScreen: getPath(SettingsStackScreenComponents.settings),
+      PushNotificationSettingsScreen: getPath(SettingsStackScreenComponents.pushNotificationSettings),
+      BackgroundConnectionSettingsScreen: getPath(SettingsStackScreenComponents.backgroundConnectionSettings),
+      LoginScreen: getPath(SettingsStackScreenComponents.login),
+      ChangePasswordScreen: getPath(SettingsStackScreenComponents.changePassword),
+      RegisterConductScreen: getPath(SettingsStackScreenComponents.registerConductScreen),
+      RegisterScreen: getPath(SettingsStackScreenComponents.registerScreen),
+      ChangeUsernameScreen: getPath(SettingsStackScreenComponents.changeUsername),
+      NotificationLogScreen: getPath(CommonStackComponents.notificationLogScreen),
+    },
+  },
+  UserProfileScreen: uuidPath(getPath(CommonStackComponents.userProfileScreen)),
+  UsernameLookupScreen: getPath(CommonStackComponents.usernameLookupScreen),
+  UserSelfProfileScreen: getPath(CommonStackComponents.userSelfProfileScreen),
+  EditUserProfileScreen: {
+    path: getPath(CommonStackComponents.userProfileEditScreen),
+    // A moderator's edit of another user's profile.
+    alias: ['profile/edit/:userID([0-9a-fA-F-]{36})'],
+  },
+  ModerateChangeUsernameScreen: uuidPath(getPath(CommonStackComponents.moderateChangeUsernameScreen)),
+  UsernameProfileScreen: {
+    path: getPath(CommonStackComponents.usernameProfileScreen),
+    // The web UI also serves a profile at /profile/:username, beside /profile/edit.
+    alias: ['profile/:username((?!edit(?:/|$))[^/]+)'],
+  },
+  UsersListScreen: {
+    path: getPath(CommonStackComponents.usersList),
+    // The web UI's blocked users page. The constant segment becomes the list's mode.
+    alias: [':mode(blocks)'],
+    parse: {
+      mode: (value: string) => (value === 'blocks' ? 'block' : value),
+    },
+  },
+  UserFavoritesScreen: getPath(CommonStackComponents.userFavoritesScreen),
+  MapScreen: getPath(CommonStackComponents.mapScreen),
+  // The web UI calls this page /directory.
+  UserDirectoryScreen: {
+    path: getPath(MainStackComponents.userDirectoryScreen),
+    alias: ['directory'],
+  },
+  MainConductScreen: getPath(MainStackComponents.conductScreen),
+  DailyThemesScreen: {
+    path: getPath(CommonStackComponents.dailyThemesScreen),
+    // The web UI keeps the daily themes under the admin pages.
+    alias: ['admin/dailythemes'],
+  },
+  PhotostreamScreen: getPath(MainStackComponents.photostreamScreen),
+  MicroKaraokeListScreen: getPath(MainStackComponents.microKaraokeListScreen),
+  PerformerListScreen: getPath(MainStackComponents.performerListScreen),
+  PerformerSelfScreen: getPath(CommonStackComponents.performerSelfScreen),
+  PerformerScreen: uuidPath(getPath(CommonStackComponents.performerScreen)),
+  QuartermasterListScreen: {
+    path: getPath(MainStackComponents.quartermasterListScreen),
+    alias: ['quartermaster/need', 'quartermaster/owned', 'quartermaster/about'],
+    parse: {
+      // Query-string values arrive as strings.
+      mine: (value?: string) => value === 'true',
+    },
+  },
+  QuartermasterEditScreen: uuidPath(getPath(CommonStackComponents.quartermasterEditScreen)),
+  ReportScreen: reportLinkConfig,
+  QuartermasterCreateScreen: getPath(CommonStackComponents.quartermasterCreateScreen),
+  AlertKeywordsScreen: getPath(CommonStackComponents.alertKeywords),
+  MuteKeywordsScreen: getPath(CommonStackComponents.muteKeywords),
+  QuartermasterItemScreen: uuidPath(getPath(CommonStackComponents.quartermasterItemScreen)),
+  MainTimeZoneScreen: getPath(CommonStackComponents.mainTimeZoneScreen),
+  BoardgameListScreen: getPath(MainStackComponents.boardgameListScreen),
+  BoardgameRecommendScreen: getPath(MainStackComponents.boardgameRecommendScreen),
+  BoardgameCreateLfgScreen: uuidPath(getPath(MainStackComponents.boardgameCreateLfgScreen)),
+  BoardgameExpansionsScreen: uuidPath(getPath(MainStackComponents.boardgameExpansionsScreen)),
+  HuntListScreen: getPath(MainStackComponents.huntListScreen),
+  HuntScreen: uuidPath(getPath(CommonStackComponents.huntScreen)),
+  HuntPuzzleScreen: uuidPath(getPath(CommonStackComponents.huntPuzzleScreen)),
+  KaraokePerformanceListScreen: getPath(MainStackComponents.karaokePerformanceListScreen),
+  KaraokeSearchScreen: getPath(MainStackComponents.karaokeSearchScreen),
+  KaraokeFavoritesListScreen: getPath(MainStackComponents.karaokeFavoritesListScreen),
+  KaraokeLogPerformanceScreen: getPath(MainStackComponents.karaokeLogPerformanceScreen),
+  CommunitySupportHomeScreen: getPath(CommonStackComponents.communitySupportHomeScreen),
+  CommunitySupportReportsScreen: getPath(CommonStackComponents.communitySupportReportsScreen),
+  CommunitySupportReportScreen: uuidPath(getPath(CommonStackComponents.communitySupportReportScreen)),
+  CommunitySupportReportCreateScreen: getPath(CommonStackComponents.communitySupportReportCreateScreen),
+  CommunitySupportActionLogScreen: getPath(CommonStackComponents.communitySupportActionLogScreen),
+  ModeratorHomeScreen: getPath(CommonStackComponents.moderatorHomeScreen),
+  ModeratorReportsScreen: {
+    path: 'reports/:closed?',
+    parse: {
+      closed: (value?: string) => value === 'closed' || value === 'true',
+    },
+    stringify: {
+      closed: (value?: boolean) => (value ? 'closed' : undefined) as string,
+    },
+  },
+  ModeratorLogScreen: getPath(CommonStackComponents.moderatorLogScreen),
+  ModeratorGuideScreen: getPath(CommonStackComponents.moderatorGuideScreen),
+  ModerateForumPostScreen: getPath(CommonStackComponents.moderateForumPostScreen),
+  ModerateForumThreadScreen: getPath(CommonStackComponents.moderateForumThreadScreen),
+  ModerateLfgScreen: getPath(CommonStackComponents.moderateLfgScreen),
+  ModerateFezPostScreen: getPath(CommonStackComponents.moderateFezPostScreen),
+  ModerateProfileScreen: getPath(CommonStackComponents.moderateProfileScreen),
+  ModerateUserScreen: getPath(CommonStackComponents.moderateUserScreen),
+  ModeratePhotostreamScreen: getPath(CommonStackComponents.moderatePhotostreamScreen),
+  ModeratePrivateEventScreen: getPath(CommonStackComponents.moderatePrivateEventScreen),
+  ModerateQuartermasterScreen: getPath(CommonStackComponents.moderateQuartermasterScreen),
+  ModerateMicroKaraokeSongsScreen: getPath(CommonStackComponents.moderateMicroKaraokeSongsScreen),
+  ModerateMicroKaraokeSongScreen: getPath(CommonStackComponents.moderateMicroKaraokeSongScreen),
+};
+
+const {home: homeTabLinkScreens, destinations: destinationLinkConfigs} = splitDestinationLinkScreens(homeLinkScreens);
 
 /**
  * Route map of all routes necessary for deep linking. initialRouteName's should probably
@@ -76,137 +216,9 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
       screens: {
         HomeTab: tabLinkConfig<MainStackParamList>({
           initialRouteName: MainStackComponents.mainScreen,
-          screens: {
-            MainScreen: getPath(MainStackComponents.mainScreen),
-            HelpIndexScreen: getPath(CommonStackComponents.helpIndexScreen),
-            AdminScreen: getPath(CommonStackComponents.adminScreen),
-            RegCodeManageScreen: getPath(CommonStackComponents.regCodeManageScreen),
-            UserRegCodeScreen: uuidPath(getPath(CommonStackComponents.userRegCodeScreen)),
-            HuntManageScreen: getPath(CommonStackComponents.huntManageScreen),
-            ShutternautHomeScreen: getPath(CommonStackComponents.shutternautHomeScreen),
-            ShutternautManageScreen: getPath(CommonStackComponents.shutternautManageScreen),
-            EventFeedbackSelectScreen: getPath(CommonStackComponents.eventFeedbackSelectScreen),
-            EventFeedbackFormScreen: {
-              // /eventfeedback/form/submitted is the web UI's confirmation page, not an event.
-              path: getPath(CommonStackComponents.eventFeedbackFormScreen).replace(
-                ':eventUID',
-                ':eventUID((?!submitted(?:/|$))[^/]+)',
-              ),
-            },
-            AboutTricordarrScreen: getPath(CommonStackComponents.aboutTricordarrScreen),
-            AboutTwitarrScreen: getPath(CommonStackComponents.aboutTwitarrScreen),
-            PrivacyScreen: getPath(CommonStackComponents.privacyScreen),
-            FaqScreen: getPath(MainStackComponents.faqScreen),
-            SiteUIScreen: getPath(CommonStackComponents.siteUIScreen),
-            SiteUILinkScreen: '*', // Catch-all wildcard - special case, not in RouteDefinitions
-            MainSettingsScreen: {
-              screens: {
-                SettingsScreen: getPath(SettingsStackScreenComponents.settings),
-                PushNotificationSettingsScreen: getPath(SettingsStackScreenComponents.pushNotificationSettings),
-                BackgroundConnectionSettingsScreen: getPath(SettingsStackScreenComponents.backgroundConnectionSettings),
-                LoginScreen: getPath(SettingsStackScreenComponents.login),
-                ChangePasswordScreen: getPath(SettingsStackScreenComponents.changePassword),
-                RegisterConductScreen: getPath(SettingsStackScreenComponents.registerConductScreen),
-                RegisterScreen: getPath(SettingsStackScreenComponents.registerScreen),
-                ChangeUsernameScreen: getPath(SettingsStackScreenComponents.changeUsername),
-                NotificationLogScreen: getPath(CommonStackComponents.notificationLogScreen),
-              },
-            },
-            UserProfileScreen: uuidPath(getPath(CommonStackComponents.userProfileScreen)),
-            UsernameLookupScreen: getPath(CommonStackComponents.usernameLookupScreen),
-            UserSelfProfileScreen: getPath(CommonStackComponents.userSelfProfileScreen),
-            EditUserProfileScreen: {
-              path: getPath(CommonStackComponents.userProfileEditScreen),
-              // A moderator's edit of another user's profile.
-              alias: ['profile/edit/:userID([0-9a-fA-F-]{36})'],
-            },
-            ModerateChangeUsernameScreen: uuidPath(getPath(CommonStackComponents.moderateChangeUsernameScreen)),
-            UsernameProfileScreen: {
-              path: getPath(CommonStackComponents.usernameProfileScreen),
-              // The web UI also serves a profile at /profile/:username, beside /profile/edit.
-              alias: ['profile/:username((?!edit(?:/|$))[^/]+)'],
-            },
-            UsersListScreen: {
-              path: getPath(CommonStackComponents.usersList),
-              // The web UI's blocked users page. The constant segment becomes the list's mode.
-              alias: [':mode(blocks)'],
-              parse: {
-                mode: (value: string) => (value === 'blocks' ? 'block' : value),
-              },
-            },
-            MapScreen: getPath(CommonStackComponents.mapScreen),
-            // The web UI calls this page /directory.
-            UserDirectoryScreen: {
-              path: getPath(MainStackComponents.userDirectoryScreen),
-              alias: ['directory'],
-            },
-            MainConductScreen: getPath(MainStackComponents.conductScreen),
-            DailyThemesScreen: {
-              path: getPath(CommonStackComponents.dailyThemesScreen),
-              // The web UI keeps the daily themes under the admin pages.
-              alias: ['admin/dailythemes'],
-            },
-            PhotostreamScreen: getPath(MainStackComponents.photostreamScreen),
-            MicroKaraokeListScreen: getPath(MainStackComponents.microKaraokeListScreen),
-            PerformerListScreen: getPath(MainStackComponents.performerListScreen),
-            PerformerSelfScreen: getPath(CommonStackComponents.performerSelfScreen),
-            PerformerScreen: uuidPath(getPath(CommonStackComponents.performerScreen)),
-            QuartermasterListScreen: {
-              path: getPath(MainStackComponents.quartermasterListScreen),
-              alias: ['quartermaster/need', 'quartermaster/owned', 'quartermaster/about'],
-              parse: {
-                // Query-string values arrive as strings.
-                mine: (value?: string) => value === 'true',
-              },
-            },
-            QuartermasterEditScreen: uuidPath(getPath(CommonStackComponents.quartermasterEditScreen)),
-            ReportScreen: reportLinkConfig,
-            QuartermasterCreateScreen: getPath(CommonStackComponents.quartermasterCreateScreen),
-            AlertKeywordsScreen: getPath(CommonStackComponents.alertKeywords),
-            MuteKeywordsScreen: getPath(CommonStackComponents.muteKeywords),
-            QuartermasterItemScreen: uuidPath(getPath(CommonStackComponents.quartermasterItemScreen)),
-            MainTimeZoneScreen: getPath(CommonStackComponents.mainTimeZoneScreen),
-            BoardgameListScreen: getPath(MainStackComponents.boardgameListScreen),
-            BoardgameRecommendScreen: getPath(MainStackComponents.boardgameRecommendScreen),
-            BoardgameCreateLfgScreen: uuidPath(getPath(MainStackComponents.boardgameCreateLfgScreen)),
-            BoardgameExpansionsScreen: uuidPath(getPath(MainStackComponents.boardgameExpansionsScreen)),
-            HuntListScreen: getPath(MainStackComponents.huntListScreen),
-            HuntScreen: uuidPath(getPath(CommonStackComponents.huntScreen)),
-            HuntPuzzleScreen: uuidPath(getPath(CommonStackComponents.huntPuzzleScreen)),
-            KaraokePerformanceListScreen: getPath(MainStackComponents.karaokePerformanceListScreen),
-            KaraokeSearchScreen: getPath(MainStackComponents.karaokeSearchScreen),
-            KaraokeFavoritesListScreen: getPath(MainStackComponents.karaokeFavoritesListScreen),
-            KaraokeLogPerformanceScreen: getPath(MainStackComponents.karaokeLogPerformanceScreen),
-            CommunitySupportHomeScreen: getPath(CommonStackComponents.communitySupportHomeScreen),
-            CommunitySupportReportsScreen: getPath(CommonStackComponents.communitySupportReportsScreen),
-            CommunitySupportReportScreen: uuidPath(getPath(CommonStackComponents.communitySupportReportScreen)),
-            CommunitySupportReportCreateScreen: getPath(CommonStackComponents.communitySupportReportCreateScreen),
-            CommunitySupportActionLogScreen: getPath(CommonStackComponents.communitySupportActionLogScreen),
-            ModeratorHomeScreen: getPath(CommonStackComponents.moderatorHomeScreen),
-            ModeratorReportsScreen: {
-              path: 'reports/:closed?',
-              parse: {
-                closed: (value?: string) => value === 'closed' || value === 'true',
-              },
-              stringify: {
-                closed: (value?: boolean) => (value ? 'closed' : undefined) as string,
-              },
-            },
-            ModeratorLogScreen: getPath(CommonStackComponents.moderatorLogScreen),
-            ModeratorGuideScreen: getPath(CommonStackComponents.moderatorGuideScreen),
-            ModerateForumPostScreen: getPath(CommonStackComponents.moderateForumPostScreen),
-            ModerateForumThreadScreen: getPath(CommonStackComponents.moderateForumThreadScreen),
-            ModerateLfgScreen: getPath(CommonStackComponents.moderateLfgScreen),
-            ModerateFezPostScreen: getPath(CommonStackComponents.moderateFezPostScreen),
-            ModerateProfileScreen: getPath(CommonStackComponents.moderateProfileScreen),
-            ModerateUserScreen: getPath(CommonStackComponents.moderateUserScreen),
-            ModeratePhotostreamScreen: getPath(CommonStackComponents.moderatePhotostreamScreen),
-            ModeratePrivateEventScreen: getPath(CommonStackComponents.moderatePrivateEventScreen),
-            ModerateQuartermasterScreen: getPath(CommonStackComponents.moderateQuartermasterScreen),
-            ModerateMicroKaraokeSongsScreen: getPath(CommonStackComponents.moderateMicroKaraokeSongsScreen),
-            ModerateMicroKaraokeSongScreen: getPath(CommonStackComponents.moderateMicroKaraokeSongScreen),
-          },
+          screens: homeTabLinkScreens,
         }),
+        ...destinationLinkConfigs,
         SeamailTab: tabLinkConfig<ChatStackParamList>({
           initialRouteName: ChatStackScreenComponents.seamailListScreen,
           screens: {

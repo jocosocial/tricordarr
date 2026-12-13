@@ -13,6 +13,12 @@ import {AdminAnnouncementEditScreen} from '#src/Screens/Admin/AdminAnnouncementE
 import {AdminAnnouncementsScreen} from '#src/Screens/Admin/AdminAnnouncementsScreen';
 import {AdminBoardgamesScreen} from '#src/Screens/Admin/AdminBoardgamesScreen';
 import {AdminBulkUserScreen} from '#src/Screens/Admin/AdminBulkUserScreen';
+import {AdminDailyReportCreateScreen} from '#src/Screens/Admin/AdminDailyReportCreateScreen';
+import {AdminDailyReportDetailsEditScreen} from '#src/Screens/Admin/AdminDailyReportDetailsEditScreen';
+import {AdminDailyReportScreen} from '#src/Screens/Admin/AdminDailyReportScreen';
+import {AdminDailyReportSectionEditScreen} from '#src/Screens/Admin/AdminDailyReportSectionEditScreen';
+import {AdminDailyReportsHelpScreen} from '#src/Screens/Admin/AdminDailyReportsHelpScreen';
+import {AdminDailyReportsScreen} from '#src/Screens/Admin/AdminDailyReportsScreen';
 import {AdminDailyThemeEditScreen} from '#src/Screens/Admin/AdminDailyThemeEditScreen';
 import {AdminDailyThemesScreen} from '#src/Screens/Admin/AdminDailyThemesScreen';
 import {AdminDiscordRegCodeScreen} from '#src/Screens/Admin/AdminDiscordRegCodeScreen';
@@ -211,7 +217,7 @@ import {UserProfileSelfHelpScreen} from '#src/Screens/User/UserProfileSelfHelpSc
 import {UserProfilesHelpScreen} from '#src/Screens/User/UserProfilesHelpScreen';
 import {UserRegCodeScreen} from '#src/Screens/User/UserRegCodeScreen';
 import {UserSelfProfileScreen} from '#src/Screens/User/UserSelfProfileScreen';
-import {UsersListScreen} from '#src/Screens/User/UsersListScreen';
+import {UserFavoritesScreen, UsersListScreen} from '#src/Screens/User/UsersListScreen';
 
 /**
  * Route identity for chat screens (seamail, LFG, private event), so each chat gets its own screen
@@ -697,6 +703,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         options={({route}: {route: RouteProp<CommonStackParamList, 'UsersListScreen'>}) => ({
           title: USER_RELATION_SCREEN_TITLES[route.params?.mode ?? 'favorite'],
         })}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.userFavoritesScreen}
+        component={UserFavoritesScreen}
+        options={{title: USER_RELATION_SCREEN_TITLES.favorite}}
       />
       <Stack.Screen
         name={CommonStackComponents.searchUsers}
@@ -1254,6 +1265,36 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         name={CommonStackComponents.adminEventFeedbackReportScreen}
         component={AdminEventFeedbackReportScreen}
         options={{title: 'Feedback Report'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminDailyReportsScreen}
+        component={AdminDailyReportsScreen}
+        options={{title: 'Daily Reports'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminDailyReportScreen}
+        component={AdminDailyReportScreen}
+        options={{title: 'Daily Report'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminDailyReportCreateScreen}
+        component={AdminDailyReportCreateScreen}
+        options={{title: 'New Daily Report'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminDailyReportDetailsEditScreen}
+        component={AdminDailyReportDetailsEditScreen}
+        options={{title: 'Report Title and Period'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminDailyReportSectionEditScreen}
+        component={AdminDailyReportSectionEditScreen}
+        options={{title: 'Edit Section'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminDailyReportsHelpScreen}
+        component={AdminDailyReportsHelpScreen}
+        options={{title: 'Daily Reports Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.eventFeedbackSelectScreen}

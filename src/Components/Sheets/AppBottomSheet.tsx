@@ -5,10 +5,8 @@ import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
-import {
-  BottomSheetSnackbarContainer,
-  MeasuredBottomSheetView,
-} from '#src/Components/Sheets/BottomSheetSnackbarContainer';
+import {BottomSheetSnackbarContainer} from '#src/Components/Sheets/BottomSheetSnackbarContainer';
+import {MeasuredBottomSheetView} from '#src/Components/Sheets/MeasuredBottomSheetView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {styleDefaults} from '#src/Context/Providers/StyleProvider';

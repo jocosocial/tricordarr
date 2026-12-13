@@ -93,6 +93,13 @@ const AdminScreenInner = () => {
                 description={'Print room signs, view host reports, and download CSV.'}
                 navComponent={CommonStackComponents.adminEventFeedbackScreen}
               />
+              {access.canManageDailyReports && (
+                <NavigationListItem
+                  title={'Daily Reports'}
+                  description={'Draft, edit, and export the daily report for JoCo Cruise Operations.'}
+                  navComponent={CommonStackComponents.adminDailyReportsScreen}
+                />
+              )}
             </ListSection>
           </>
         )}

@@ -76,6 +76,8 @@ interface APIImageV2Props {
    * Size for avatar mode. Defaults to styleDefaults.avatarSize.
    */
   size?: number;
+  /** scaledimage mode only: caps the width and centers the image. See AppScaledImage. */
+  maxWidth?: number;
   /**
    * Load from this server instead of the active session's. Image URLs carry no credentials, so
    * this is how another account's avatar (on its own server) can be shown.
@@ -100,6 +102,7 @@ export const APIImage = ({
   staticSize,
   onPress,
   size,
+  maxWidth,
   serverUrl: serverUrlOverride,
 }: APIImageV2Props) => {
   const [viewerImages, setViewerImages] = useState<AppImageMetaData[]>([]);
@@ -145,8 +148,7 @@ export const APIImage = ({
           ...commonStyles.alignItemsCenter,
         },
         cardCover: {
-          height: 195,
-          ...commonStyles.fullWidth,
+          ...commonStyles.cardCover,
           ...commonStyles.roundedBorderCard,
           overflow: 'hidden',
         },
@@ -414,7 +416,13 @@ export const APIImage = ({
             <AppFramedImage image={imageSource} fit={fit} onLoad={onLoad} onError={onError} onImageSize={onImageSize} />
           )}
           {mode === 'scaledimage' && imageSource && (
-            <AppScaledImage image={imageSource} style={style as FastImageStyle} onLoad={onLoad} onError={onError} />
+            <AppScaledImage
+              image={imageSource}
+              style={style as FastImageStyle}
+              maxWidth={maxWidth}
+              onLoad={onLoad}
+              onError={onError}
+            />
           )}
           {showLoadingOverlay && (
             <View style={styles.imageLoadingOverlay} pointerEvents={'none'}>

@@ -66,6 +66,30 @@ maestro test -e APP_ID=com.tricordarr __tests__/e2e/Forum/ForumPostReply.yaml
 maestro --device emulator-5554 test -e APP_ID=com.tricordarr <flow>.yaml
 ```
 
+Flow environment variables
+--------------------------
+
+Pass these with `-e NAME=value` (CLI) or the `env` argument of the Maestro MCP `run` tool. Each flow
+also lists the variables it reads in its header comment; keep the two in sync.
+
+| Variable | Used by | Meaning |
+| -------- | ------- | ------- |
+| `APP_ID` | every flow | Required. `com.grantcohoe.tricordarr` (iOS) or `com.tricordarr` (Android). |
+| `METRO_URL` | `SetupApp.yaml` | Optional. Metro as the device sees it. Empty means `http://localhost:8081` on iOS and `http://10.0.2.2:8081` on Android (emulator only). Use `http://localhost:8081` on Android hardware with `adb reverse tcp:8081 tcp:8081`. |
+| `SERVER_URL` | `OOBE/subflows/ServerSetup.yaml` | Optional. Full server URL entered under "Other". Empty means the Emulator preset (simulators and Android emulators only). |
+| `TWITARR_USER`, `TWITARR_PASSWORD` | `OOBE/Login.yaml` | Account to sign in with. |
+| `TWITARR_CREATE_USER`, `TWITARR_PASSWORD`, `TWITARR_REG_CODE` | `OOBE/Register.yaml` | Account to create, and the registration code. Each Register run uses up one registration code; see `docs/Device Farm/Local Swiftarr Database.md`. |
+| `TWITARR_USER`, `TWITARR_PASSWORD` | `Accounts/Logout.yaml`, `Accounts/AddSwitchRemove.yaml` | The signed-in account (they start with `OOBE/Login.yaml`). |
+| `TWITARR_USER2`, `TWITARR_PASSWORD2` | `Accounts/AddSwitchRemove.yaml` | A second existing account to add, switch to and remove. It must already exist on the server, so the flow can repeat without using registration codes. |
+
+`OOBE/Anonymous.yaml` and `Navigation/DrawerDestinations.yaml` need only `APP_ID` (plus the optional ones above; the latter expects a signed-in app and runs on the phone bottom bar and the tablet rail). Note that `SetupApp.yaml` launches
+with `clearState: true`, so every run wipes the app's data. For running flows on Device Farm devices, see
+`docs/Device Farm/Server Selection.md`.
+
+On Android hardware, typing is unreliable with Gboard as the active keyboard (it can rewrite hyphens as spaces
+when Maestro types key by key). Switch the device to Maestro's own input method first; see
+`docs/Device Farm/Device Configuration.md`.
+
 Two things that will save you time. On Android, use an AVD built from a **non-Play**
 system image (`google_apis`, not `google_apis_playstore`); Play images set
 `ro.adb.secure=1` and pop an "Allow USB debugging" dialog that nothing can dismiss

@@ -6,6 +6,7 @@ import type {FezType} from '#src/Enums/FezType';
 import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import type {ReportContentType} from '#src/Enums/ReportContentType';
 import type {UserRoleType} from '#src/Enums/UserRoleType';
+import type {DailyReportSectionKey} from '#src/Libraries/DailyReport';
 import type {ReportContent} from '#src/Libraries/Moderation/ReportContent';
 import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import type {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
@@ -304,6 +305,7 @@ export type CommonStackParamList = {
   UsersListScreen: {
     mode?: UserRelationMode;
   };
+  UserFavoritesScreen: undefined;
   SearchUsersScreen: {
     mode: UserRelationMode;
   };
@@ -486,6 +488,19 @@ export type CommonStackParamList = {
   AdminEventFeedbackReportScreen: {
     feedbackID: string;
   };
+  AdminDailyReportsScreen: undefined;
+  AdminDailyReportScreen: {
+    reportID: string;
+  };
+  AdminDailyReportCreateScreen: undefined;
+  AdminDailyReportDetailsEditScreen: {
+    reportID: string;
+  };
+  AdminDailyReportSectionEditScreen: {
+    reportID: string;
+    section: DailyReportSectionKey;
+  };
+  AdminDailyReportsHelpScreen: undefined;
   EventFeedbackHelpScreen:
     | {
         mode?: 'admin';
@@ -583,6 +598,7 @@ export enum CommonStackComponents {
   userProfilesHelpScreen = 'UserProfilesHelpScreen',
   userProfileSelfHelpScreen = 'UserProfileSelfHelpScreen',
   usersList = 'UsersListScreen',
+  userFavoritesScreen = 'UserFavoritesScreen',
   searchUsers = 'SearchUsersScreen',
   userDirectoryHelpScreen = 'UserDirectoryHelpScreen',
   forumSettingsScreen = 'ForumSettingsScreen',
@@ -699,6 +715,12 @@ export enum CommonStackComponents {
   adminEventFeedbackReportsScreen = 'AdminEventFeedbackReportsScreen',
   adminEventFeedbackStatsScreen = 'AdminEventFeedbackStatsScreen',
   adminEventFeedbackReportScreen = 'AdminEventFeedbackReportScreen',
+  adminDailyReportsScreen = 'AdminDailyReportsScreen',
+  adminDailyReportScreen = 'AdminDailyReportScreen',
+  adminDailyReportCreateScreen = 'AdminDailyReportCreateScreen',
+  adminDailyReportDetailsEditScreen = 'AdminDailyReportDetailsEditScreen',
+  adminDailyReportSectionEditScreen = 'AdminDailyReportSectionEditScreen',
+  adminDailyReportsHelpScreen = 'AdminDailyReportsHelpScreen',
   eventFeedbackHelpScreen = 'EventFeedbackHelpScreen',
   notificationLogScreen = 'NotificationLogScreen',
   notificationLogHelpScreen = 'NotificationLogHelpScreen',
@@ -770,6 +792,7 @@ export type HelpScreenComponents =
   | CommonStackComponents.huntManageHelpScreen
   | CommonStackComponents.huntHelpScreen
   | CommonStackComponents.eventFeedbackHelpScreen
+  | CommonStackComponents.adminDailyReportsHelpScreen
   | CommonStackComponents.loggingHelpScreen
   | CommonStackComponents.notificationLogHelpScreen;
 

@@ -78,7 +78,7 @@ export const MessageView = ({
           ...commonStyles.roundedBorderLarge,
           ...(messageOnRight ? commonStyles.primaryContainer : commonStyles.secondaryContainer),
           ...(messageOnRight ? commonStyles.flexEnd : commonStyles.flexStart),
-          ...(fullWidth ? commonStyles.fullWidth : undefined),
+          ...(fullWidth ? commonStyles.fullWidth : commonStyles.messageBubble),
         },
         messageText: {
           ...(messageOnRight ? commonStyles.primaryContainer : commonStyles.secondaryContainer),

@@ -5,6 +5,9 @@ Many of these have been moved to [cursorrules](../.cursorrules)
 Query cache, cache reducers, optimistic updates, mutation in-flight state and invalidation now
 live in [Cache and State](<Cache and State.md>).
 
+Responsive and tablet layout (width classes, content column, responsive styles) is specified in
+[Layout](Specifications/Layout.md).
+
 ## iPad `scrollsToTop`
 
 On iPad, tapping the navigation header is treated as a status-bar tap. That fires `scrollToTop` on every `UIScrollView` still in the native hierarchy with the default `scrollsToTop={true}` — including off-screen overlays and inactive tabs. Set `scrollsToTop={false}` on:

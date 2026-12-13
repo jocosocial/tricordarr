@@ -50,8 +50,6 @@
 	<string>We need access to your camera to take photos.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Tricordarr needs to access devices on your local network to connect to the Twitarr server aboard the ship.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>We need access to your microphone for voice calls with other users.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -98,8 +96,12 @@
 	<string></string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
-		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
