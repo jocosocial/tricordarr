@@ -1,0 +1,60 @@
+# Opens a drawer destination the way a user does on the current chrome: its row in the tablet rail,
+# or its row in the phone's modal drawer (by way of Today when the current screen has no drawer toggle).
+#
+# Env: RAIL_ID (the rail row's testID, e.g. navigationRailSettings-button), LABEL (the drawer row's text),
+# SCROLL (UP or DOWN: which way to scroll the drawer to the row. The drawer keeps its scroll position, so a
+# row near the top needs UP after an earlier visit to Settings at the bottom).
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      visible:
+        id: "navigationRail-view"
+    commands:
+      - tapOn:
+          id: ${RAIL_ID}
+- runFlow:
+    when:
+      notVisible:
+        id: "navigationRail-view"
+    commands:
+      # The phone's drawer toggle is only on a tab's root screen. From a pushed screen, go to Today through the
+      # bottom bar first (tab labels bundle icon glyphs with the text, hence the wildcards).
+      - runFlow:
+          when:
+            notVisible:
+              id: "drawerToggle-button"
+          commands:
+            - tapOn: '(?s).*Today.*'
+            - waitForAnimationToEnd
+      - tapOn:
+          id: "drawerToggle-button"
+      - waitForAnimationToEnd
+      # The drawer is long; centre the row so the tap cannot land under the navigation bar.
+      - retry:
+          maxRetries: 3
+          commands:
+            # Maestro takes no variable for `direction`, so each one is its own branch.
+            - runFlow:
+                when:
+                  true: ${SCROLL == 'UP'}
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        text: ${LABEL}
+                      direction: UP
+                      timeout: 20000
+                      centerElement: true
+            - runFlow:
+                when:
+                  true: ${SCROLL != 'UP'}
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        text: ${LABEL}
+                      direction: DOWN
+                      timeout: 20000
+                      centerElement: true
+            - waitForAnimationToEnd
+            - tapOn: ${LABEL}
+- waitForAnimationToEnd

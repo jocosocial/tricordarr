@@ -82,7 +82,7 @@ also lists the variables it reads in its header comment; keep the two in sync.
 | `TWITARR_USER`, `TWITARR_PASSWORD` | `Accounts/Logout.yaml`, `Accounts/AddSwitchRemove.yaml` | The signed-in account (they start with `OOBE/Login.yaml`). |
 | `TWITARR_USER2`, `TWITARR_PASSWORD2` | `Accounts/AddSwitchRemove.yaml` | A second existing account to add, switch to and remove. It must already exist on the server, so the flow can repeat without using registration codes. |
 
-`OOBE/Anonymous.yaml` needs only `APP_ID` (plus the optional ones above). Note that `SetupApp.yaml` launches
+`OOBE/Anonymous.yaml` and `Navigation/DrawerDestinations.yaml` need only `APP_ID` (plus the optional ones above; the latter expects a signed-in app and runs on the phone bottom bar and the tablet rail). Note that `SetupApp.yaml` launches
 with `clearState: true`, so every run wipes the app's data. For running flows on Device Farm devices, see
 `docs/Device Farm/Server Selection.md`.
 

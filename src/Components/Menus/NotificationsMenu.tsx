@@ -11,6 +11,7 @@ import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDat
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useBackgroundConnectionStatus} from '#src/Hooks/Server/useBackgroundConnectionStatus';
+import {navigateToSettingsScreen} from '#src/Libraries/Navigation';
 import {navigate, push} from '#src/Libraries/NavigationRef';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
@@ -235,14 +236,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
         <Menu.Item
           title={backgroundConnectionStatusLabels[backgroundConnectionStatus]}
           leadingIcon={renderBackgroundConnectionStatusIcon(backgroundConnectionStatusColor)}
-          onPress={() =>
-            navigate(BottomTabComponents.homeTab, {
-              screen: MainStackComponents.mainSettingsScreen,
-              params: {
-                screen: SettingsStackScreenComponents.backgroundConnectionSettings,
-              },
-            })
-          }
+          onPress={() => navigateToSettingsScreen(SettingsStackScreenComponents.backgroundConnectionSettings)}
         />
       )}
       <Menu.Item
@@ -253,15 +247,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
       <Menu.Item
         title={'Notification Settings'}
         leadingIcon={AppIcons.settings}
-        onPress={() =>
-          navigate(BottomTabComponents.homeTab, {
-            screen: MainStackComponents.mainSettingsScreen,
-            params: {
-              screen: SettingsStackScreenComponents.pushNotificationSettings,
-              params: {},
-            },
-          })
-        }
+        onPress={() => navigateToSettingsScreen(SettingsStackScreenComponents.pushNotificationSettings, {})}
       />
     </AppMenu>
   );

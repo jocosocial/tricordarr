@@ -1,16 +1,19 @@
 import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
-import {StackActions} from '@react-navigation/native';
+import {CommonActions, StackActions} from '@react-navigation/native';
 import type {StackNavigationProp} from '@react-navigation/stack';
 
 import {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {getDestinationTabName} from '#src/Libraries/Drawer/Destinations';
 import {navigationRef} from '#src/Libraries/NavigationRef';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {OobeStackComponents} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {RootStackComponents} from '#src/Navigation/Stacks/Root/RootStackComponents';
-import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
-import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
+import {
+  type SettingsStackParamList,
+  SettingsStackScreenComponents,
+} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
 /**
@@ -85,24 +88,37 @@ export const openFezChatScreen = (
 };
 
 /**
- * Open the login form from code outside any stack (a snackbar action, an account switcher). Pass the
- * server and username to pre-fill them, e.g. to sign a revoked account back in.
+ * Open a Settings screen in the Settings destination tab (Layout.md section 7.2), from anywhere: a menu, a sheet, a
+ * snackbar action, the rail. The Settings root is kept below it, so Back lands on Settings, and the Settings row is the
+ * one drawn active. If the screen is already in the Settings stack it pops back to it instead of opening a second copy.
+ *
+ * @param screen The Settings stack screen to show, such as `SettingsStackScreenComponents.login`.
+ * @param params That screen's params.
  */
-export const navigateToLogin = (params?: {serverUrl?: string; username?: string}): void => {
+export const navigateToSettingsScreen = (screen: keyof SettingsStackParamList, params?: object): void => {
   if (!navigationRef.isReady()) {
     return;
   }
-  navigationRef.navigate(RootStackComponents.rootContentScreen, {
-    screen: BottomTabComponents.homeTab,
-    params: {
-      screen: MainStackComponents.mainSettingsScreen,
+  // Dispatched as a plain action: the nested params are built from a screen name chosen at runtime, which the typed
+  // navigate() overloads cannot check.
+  navigationRef.dispatch(
+    CommonActions.navigate(RootStackComponents.rootContentScreen, {
+      screen: getDestinationTabName('settings'),
       params: {
-        screen: SettingsStackScreenComponents.login,
-        params,
+        screen: MainStackComponents.mainSettingsScreen,
+        pop: true,
+        params: {screen, params, initial: false, pop: true},
       },
-    },
-  });
+    }),
+  );
 };
+
+/**
+ * Open the login form from code outside any stack (a snackbar action, an account switcher). Pass the
+ * server and username to pre-fill them, e.g. to sign a revoked account back in.
+ */
+export const navigateToLogin = (params?: {serverUrl?: string; username?: string}): void =>
+  navigateToSettingsScreen(SettingsStackScreenComponents.login, params);
 
 /**
  * Open the setup flow to add an account (pick a server, conduct, then log in / create / proceed),
