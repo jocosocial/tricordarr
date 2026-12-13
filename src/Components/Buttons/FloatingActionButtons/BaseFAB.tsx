@@ -4,6 +4,7 @@ import {FAB} from 'react-native-paper';
 import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
+import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
@@ -33,6 +34,7 @@ export const BaseFAB = ({
   const {asPrivilegedUser} = useElevation();
   const {commonStyles, styleDefaults} = useStyles();
   const {snackbarPayload} = useSnackbar();
+  const screenBottomInset = useScreenBottomInset();
 
   const colorInternal = color
     ? color
@@ -48,7 +50,8 @@ export const BaseFAB = ({
         : asPrivilegedUser
           ? theme.colors.errorContainer
           : theme.colors.inverseSurface,
-      bottom: snackbarPayload ? styleDefaults.overScrollHeight * 0.75 : 0,
+      // Above the bottom safe-area inset when the screen runs under it (tablet without a bottom bar).
+      bottom: (snackbarPayload ? styleDefaults.overScrollHeight * 0.75 : 0) + screenBottomInset,
     },
   });
 

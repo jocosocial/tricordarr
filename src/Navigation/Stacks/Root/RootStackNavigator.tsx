@@ -9,6 +9,7 @@ import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {createLogger} from '#src/Libraries/Logger';
 import {consumeStashedNavigationState, navigationRef} from '#src/Libraries/NavigationRef';
 import {OobeStackNavigator} from '#src/Navigation/Stacks/Oobe/OobeStackNavigator';
@@ -32,6 +33,7 @@ export const RootStackNavigator = () => {
   const {setSnackbarPayload} = useSnackbar();
   const {footerHeight} = useLayout();
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const navChrome = useNavChrome();
   // Store the last known footer height so we can restore it when navigating back
   const lastKnownFooterHeightRef = useRef<number>(0);
   // Track the previous root-level route so we only clear the snackbar on root route changes
@@ -51,8 +53,9 @@ export const RootStackNavigator = () => {
         logger.debug('Navigating away from RootContentScreen, clearing footerHeight');
         footerHeight.set(0);
       } else {
-        // Navigating back to RootContentScreen - restore height
-        if (lastKnownFooterHeightRef.current > 0) {
+        // Navigating back to RootContentScreen - restore height. A rail has no footer, so a height saved while the
+        // bottom bar showed (before a rotation) is stale and the rail keeps it at 0.
+        if (lastKnownFooterHeightRef.current > 0 && navChrome === 'bottomBar') {
           logger.debug('Restoring footerHeight to', lastKnownFooterHeightRef.current);
           footerHeight.set(lastKnownFooterHeightRef.current);
         }
@@ -60,7 +63,7 @@ export const RootStackNavigator = () => {
     });
 
     return unsubscribe;
-  }, [navigation, footerHeight]);
+  }, [navigation, footerHeight, navChrome]);
 
   // A flow that switched sessions mid-stack (Settings > Server URL) stashed
   // its navigation state before the SessionBoundaryProvider remount reset it. Put it back once the container

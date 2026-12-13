@@ -12,6 +12,10 @@ import {PhotostreamListItem} from '#src/Components/Lists/Items/Photostream/Photo
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
+import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
+import {useGridScrollAnchor} from '#src/Hooks/List/useGridScrollAnchor';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import type {PaginationQueryParams} from '#src/Queries/Pagination';
@@ -44,6 +48,13 @@ export const PhotostreamScreenBase = ({
     hasNextPage,
     isFetchingNextPage,
   });
+  const width = useAvailableWidth();
+  const {layout} = useStyles();
+  // Photostream cells carry a header and body, so they want more room than the generic grid minimum.
+  // Compact stays a single column. A numColumns change remounts the list; useGridScrollAnchor keeps the place.
+  const {isCompact} = useFormFactor();
+  const numColumns = isCompact ? 1 : Math.max(1, Math.floor(width / (layout.gridMinItemWidth * 2)));
+  const {listKey, initialScrollIndex, onViewableItemsChanged, viewabilityConfig} = useGridScrollAnchor(numColumns);
   const internalFlashListRef = useRef<FlashListRef<PhotostreamImageData>>(null);
   const flashListRef = externalFlashListRef || internalFlashListRef;
 
@@ -76,10 +87,15 @@ export const PhotostreamScreenBase = ({
   }
 
   return (
-    <AppView>
+    <AppView contentWidth={numColumns > 1 ? 'full' : 'reading'}>
       {titleView}
       <AppFlashList
+        key={listKey}
+        initialScrollIndex={initialScrollIndex}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
         ref={flashListRef}
+        numColumns={numColumns}
         renderItem={renderItem}
         data={streamList}
         onScrollThreshold={onScrollThreshold}

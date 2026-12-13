@@ -1,11 +1,12 @@
 import {BottomTabBarHeightContext} from '@react-navigation/bottom-tabs';
 import {HeaderHeightContext} from '@react-navigation/elements';
 import {useFocusEffect} from '@react-navigation/native';
-import React, {type PropsWithChildren, useCallback} from 'react';
+import React, {type PropsWithChildren, useCallback, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
+import {AppViewColumn} from '#src/Components/Views/Content/AppViewColumn';
 import {ConnectionDisruptedWarningView} from '#src/Components/Views/Warnings/ConnectionDisruptedWarningView';
 import {MinAccessLevelWarningView} from '#src/Components/Views/Warnings/MinAccessLevelWarningView';
 import {PreRegistrationWarningView} from '#src/Components/Views/Warnings/PreRegistrationWarningView';
@@ -13,8 +14,11 @@ import {UnsavedChangesWarningView} from '#src/Components/Views/Warnings/UnsavedC
 import {useErrorHandler} from '#src/Context/Contexts/ErrorHandlerContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
+import {ScreenBottomInsetContext} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
+import {getScreenBottomInset} from '#src/Libraries/Layout/BottomInset';
 import {createLogger} from '#src/Libraries/Logger';
 
 const logger = createLogger('AppView.tsx');
@@ -33,6 +37,12 @@ interface AppViewProps extends PropsWithChildren {
    * moves with the composer instead of covering it.
    */
   disableSnackbar?: boolean;
+  /**
+   * Width of the centered content column on medium/expanded widths. 'reading' (default) suits
+   * text and chat, 'wide' suits card lists, 'full' opts out for screens that manage their own
+   * layout (map, pagers, grids). Always a no-op on compact widths.
+   */
+  contentWidth?: 'reading' | 'wide' | 'full';
 }
 
 /**
@@ -46,6 +56,13 @@ interface AppViewProps extends PropsWithChildren {
  * now per-surface: ScrollingContentView uses KeyboardAwareScrollView for forms,
  * and chat screens wrap ChatList and the composer in a local KeyboardAvoidingView
  * (see "Keyboard Avoidance" in docs/Code Notes.md).
+ *
+ * Banners and warnings stay full-bleed; children are wrapped in a centered, width-capped
+ * content column (see docs/Specifications/Layout.md).
+ *
+ * The bottom safe-area inset: under a tab bar nothing is needed, and a phone outside the tabs gets padding painted in
+ * the background. A tablet without a bottom bar has neither, so content flows under the home indicator and
+ * provides the inset through ScreenBottomInsetContext for scroll containers and bottom-pinned UI to clear.
  */
 export const AppView = ({
   children,
@@ -53,6 +70,7 @@ export const AppView = ({
   disableMinAccessLevelWarning = false,
   snackbarBottomOffset = 0,
   disableSnackbar = false,
+  contentWidth = 'reading',
 }: AppViewProps) => {
   const {commonStyles} = useStyles();
   const {disruptionDetected} = useSwiftarrQueryClient();
@@ -66,17 +84,25 @@ export const AppView = ({
   // screen; undefined tab bar height means we are not inside a tab navigator.
   const navHeaderHeight = React.useContext(HeaderHeightContext);
   const tabBarHeight = React.useContext(BottomTabBarHeightContext);
+  const navChrome = useNavChrome();
+  const bottomInset = getScreenBottomInset({navChrome, hasTabBar: !!tabBarHeight, safeAreaBottom: insets.bottom});
 
-  const styles = StyleSheet.create({
-    appView: {
-      ...commonStyles.background,
-      ...commonStyles.flex,
-      // This does not use commonStyles.safePaddingTop/safePaddingBottom etc because
-      // those insets changing trigger re-renders.
-      ...(!navHeaderHeight ? {paddingTop: insets.top} : undefined),
-      ...(!tabBarHeight ? {paddingBottom: insets.bottom} : undefined),
-    },
-  });
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        appView: {
+          ...commonStyles.background,
+          ...commonStyles.flex,
+          // This does not use commonStyles.safePaddingTop/safePaddingBottom etc because
+          // those insets changing trigger re-renders.
+          ...(!navHeaderHeight ? {paddingTop: insets.top} : undefined),
+          // Only phones get the painted strip. A tablet without a bottom bar runs content to the window edge and the
+          // content clears the inset itself (ScreenBottomInsetContext).
+          ...(bottomInset.padding ? {paddingBottom: bottomInset.padding} : undefined),
+        },
+      }),
+    [bottomInset.padding, commonStyles.background, commonStyles.flex, insets.top, navHeaderHeight],
+  );
 
   /**
    * Any time a screen is focused, set the header height. The value includes any
@@ -102,7 +128,9 @@ export const AppView = ({
       {preRegistrationMode && !disablePreRegistrationWarning && <PreRegistrationWarningView />}
       {!disableMinAccessLevelWarning && <MinAccessLevelWarningView />}
       {disruptionDetected && <ConnectionDisruptedWarningView />}
-      {children}
+      <ScreenBottomInsetContext.Provider value={bottomInset.content}>
+        <AppViewColumn contentWidth={contentWidth}>{children}</AppViewColumn>
+      </ScreenBottomInsetContext.Provider>
       <UnsavedChangesWarningView isVisible={hasUnsavedWork} />
       {!disableSnackbar && (
         <AppSnackbar

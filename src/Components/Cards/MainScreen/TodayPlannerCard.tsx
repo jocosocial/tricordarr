@@ -8,13 +8,9 @@ import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerT
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
-import {useFeature} from '#src/Context/Contexts/FeatureContext';
-import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
-import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {useTodayCard} from '#src/Hooks/Account/useTodayCard';
+import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import useDateTime from '#src/Libraries/DateTime';
@@ -336,14 +332,11 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
  * pre-registration. Off season it shows the same time of day on the matching day of the cruise week.
  */
 export const TodayPlannerCard = ({refetchRef}: TodayPlannerCardProps) => {
-  const {isLoggedIn} = useSession();
-  const {preRegistrationMode} = usePreRegistration();
-  const {getIsDisabled} = useFeature();
-  const {visible, canDismiss, dismiss} = useTodayCard('dayPlanner');
+  const shown = useTodayCardsShownContext()?.planner;
 
-  if (!isLoggedIn || preRegistrationMode || getIsDisabled(SwiftarrFeature.personalevents) || !visible) {
+  if (!shown) {
     return null;
   }
 
-  return <TodayPlannerCardInner refetchRef={refetchRef} onDismiss={canDismiss ? dismiss : undefined} />;
+  return <TodayPlannerCardInner refetchRef={refetchRef} onDismiss={shown.canDismiss ? shown.dismiss : undefined} />;
 };

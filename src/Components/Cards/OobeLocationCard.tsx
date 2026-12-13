@@ -67,6 +67,11 @@ export const OobeLocationCard = ({
           // One elevation tint up from the screen behind it, so the card reads as distinct.
           backgroundColor: theme.colors.elevation.level1,
           borderRadius: cardRadius,
+        },
+        // Paper's Card is a Surface, which warns (and drops its shadow) if given overflow hidden,
+        // so the clip lives on a plain inner View instead.
+        cardClip: {
+          borderRadius: cardRadius,
           overflow: 'hidden',
         },
         borderOverlay: {
@@ -125,21 +130,23 @@ export const OobeLocationCard = ({
 
   return (
     <Card elevation={0} style={styles.card} onPress={onPress} disabled={disabled} testID={testID}>
-      <Card.Title
-        title={title}
-        titleVariant={'bodyLarge'}
-        titleStyle={commonStyles.bold}
-        style={styles.titleContainer}
-        right={getRight}
-        rightStyle={styles.rightIcon}
-      />
-      <Card.Content style={commonStyles.marginBottom}>
-        <Text>{description}</Text>
-      </Card.Content>
-      <View style={styles.imageClip}>
-        <AppImage image={image} mode={'cardcover'} style={styles.image} disableTouch={true} />
+      <View style={styles.cardClip}>
+        <Card.Title
+          title={title}
+          titleVariant={'bodyLarge'}
+          titleStyle={commonStyles.bold}
+          style={styles.titleContainer}
+          right={getRight}
+          rightStyle={styles.rightIcon}
+        />
+        <Card.Content style={commonStyles.marginBottom}>
+          <Text>{description}</Text>
+        </Card.Content>
+        <View style={styles.imageClip}>
+          <AppImage image={image} mode={'cardcover'} style={styles.image} disableTouch={true} />
+        </View>
+        <View style={styles.borderOverlay} pointerEvents={'none'} />
       </View>
-      <View style={styles.borderOverlay} pointerEvents={'none'} />
     </Card>
   );
 };

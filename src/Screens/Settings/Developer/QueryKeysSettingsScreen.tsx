@@ -1,10 +1,10 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import {FlashList} from '@shopify/flash-list';
 import {type Query, useQueryClient} from '@tanstack/react-query';
 import React, {useCallback, useEffect, useState} from 'react';
 import {Divider} from 'react-native-paper';
 
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
+import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {QueryCacheListItem} from '#src/Components/Lists/Items/Settings/QueryCacheListItem';
 import {AppView} from '#src/Components/Views/AppView';
 import {
@@ -41,11 +41,12 @@ export const QueryKeysSettingsScreen = ({navigation}: Props) => {
 
   return (
     <AppView>
-      <FlashList
+      <AppFlashList
         renderItem={renderItem}
         data={contents}
         refreshControl={<AppRefreshControl onRefresh={refresh} refreshing={refreshing} />}
-        ItemSeparatorComponent={itemSeparator}
+        renderItemSeparator={itemSeparator}
+        enableScrollButton={false}
       />
     </AppView>
   );

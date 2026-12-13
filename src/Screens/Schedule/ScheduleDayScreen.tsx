@@ -292,7 +292,7 @@ const ScheduleDayScreenActual = ({
   ]);
 
   return (
-    <AppView>
+    <AppView contentWidth={'wide'}>
       <TimezoneWarningView />
       <ScheduleHeaderView
         selectedCruiseDay={selectedCruiseDay}

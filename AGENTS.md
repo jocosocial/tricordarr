@@ -17,7 +17,7 @@
 ## Imports
 
 - Mark type-only imports with `type`, inline, one import per module: `import {type FezPostData, FezPostDataSchema} from
-  '...'`. A module whose names are all types is `import type {...}`. Lint-enforced and auto-fixed by `npm run lint:fix`
+'...'`. A module whose names are all types is `import type {...}`. Lint-enforced and auto-fixed by `npm run lint:fix`
   (`consistent-type-imports`, `no-import-type-side-effects`, `import/no-duplicates` with `prefer-inline`)
 - A zod schema (`FooSchema`) is a runtime value, never a `type` import
 
@@ -33,7 +33,8 @@
 - Hooks: `src/Hooks`
   - Hooks live in a domain/purpose subdirectory, never loose at the top level. Generic: `Util` (ref/callback/state
     helpers), `List` (pagination, refresh, scroll, FlashList), `Menu`, `UI`, `Image`, `Time`, `Server`, `Account`,
-    `Onboarding`. Entity domains: `Admin`, `ChatList`, `Elevation`, `Events`, `Fez`, `Forum`, `Hunt`, `Keyboard`,
+    `Onboarding`, `Layout` (form factor, widths and insets: what size and shape the shell and content are). Navigation
+    and drawer behavior (presses, the More tab) goes in `UI`, even when only the rail uses it. Entity domains: `Admin`, `ChatList`, `Elevation`, `Events`, `Fez`, `Forum`, `Hunt`, `Keyboard`,
     `Moderation`, `Performer`, `Photostream`, `Quartermaster`, `User`. Put a new hook in the closest existing folder
     (import as `#src/Hooks/<Folder>/useX`); add a folder only when no existing one fits
 - Context: `src/Context`
@@ -68,7 +69,9 @@
 - Build Today screen cards on `TodayCard` (`src/Components/Cards/TodayCard.tsx`). It owns the compact title row, the dismiss
   button position, and content padding. Do not assemble `Card.Title` / `Card.Content` by hand for a Today card
 - `TodayCardsView` (`src/Components/Views/Today/TodayCardsView.tsx`) is the only owner of spacing between and around
-  Today cards. Every card is its direct child. NEVER wrap a Today card in a `PaddedContentView` or a spacing `View`
+  Today cards. Every card is its direct child. NEVER wrap a Today card in a `PaddedContentView` or a spacing `View`.
+  The one exception is `TodayCardColumns`, in the same file, which splits cards into two columns on expanded widths
+  with the same gap; cards inside it are its `left` / `right` children
 - A Today card is one file in `src/Components/Cards/MainScreen`: an exported outer component that decides whether the
   card shows and returns `null` when it doesn't, and an inner component that renders it. Hooks the card only needs
   when shown (queries) go in the inner one
@@ -167,6 +170,10 @@ LoggedInScreen
   - Rewording or re-wrapping a comment to satisfy a lint rule is allowed and is not removal. E.g. `jest/no-commented-out-tests` flags any comment line that starts like `it (` or `test (`, so re-wrap the line so it starts with a different word. Keep the meaning; don't disable the rule
 - New or altered functions must have docstrings. Omitting props is OK.
 - A component docstring says what the component is for, in a sentence or two. Do not enumerate its cases, branches, or literal strings; that restates the implementation and goes stale
+- Docstrings and comments do not list every child item of a container (each footer icon, each menu entry, each card).
+  Name at least one accurate, concrete example and summarize the rest: "holds Settings, Account and other persistent
+  icons". "etc." and "and similar" are fine as long as the named examples are real. A full list goes out of date the
+  next time an item is added, or forces an unrelated doc edit
 - Avoid inline JSX comments (`{/* ... */}` inside the returned markup). Put the comment in the component body, above the logic or variable it explains
 
 ## Floating Promises
@@ -242,6 +249,19 @@ Use `createLogger` rather than `console.log`
   unknown enum value fails validation
 - Schemas validate the wire shape only: no transforms, defaults or preprocessing. Dates stay ISO8601 strings
 - See `docs/Code Notes.md`, "Swiftarr structs and validation"
+
+## Responsive Layout
+
+Design record: `docs/Specifications/Layout.md`.
+
+- Never call `useWindowDimensions` / `Dimensions.get` in screens or components. Use `useFormFactor()` or `useStyles().layout`. (Lightbox is the one existing exception.)
+- Non-tablets (phones) are always `compact` at any width or orientation; a foldable unfolded to tablet size is a tablet. Phones are locked to portrait (iOS `Info.plist`, Android `MainActivity`); tablets rotate. Use `useFormFactor()`, never device checks (`DeviceInfo.isTablet`, `Platform.isPad`) in screens.
+- Never hardcode `maxWidth`. Use `commonStyles.contentColumn*` / `postImage` / `messageBubble`.
+- `AppView` wraps content in a centered column by default. Opt out with `contentWidth='full'`; use `contentWidth='wide'` for card lists.
+- Grids compute `numColumns` from `layout.gridMinItemWidth` and remount with a `key` when it changes. A grid takes its `key`, `initialScrollIndex`, `onViewableItemsChanged` and `viewabilityConfig` from `useGridScrollAnchor(numColumns)` (`src/Hooks/List`) so the remount keeps the user's place.
+- Screens consume `useShellLayout()` decisions, never width thresholds.
+- A fixed sibling of a `ScrollingContentView` (a composer, say) wraps itself in `ContentColumnView`. A scroll view takes the column cap over so its scroll bar sits at the window edge, which leaves its siblings uncapped. `ContentColumnView` renders as a plain View wherever the column is already capped.
+- Contained surfaces (bottom sheets, menus) wrap their content in `FormFactorWidthProvider` with their measured width, so `useFormFactor()` and the responsive `useStyles()` entries inside them follow the surface, not the window. The shell hooks (`useNavChrome`, `useShellLayout`) always read the window.
 
 ## Hooks
 

@@ -46,6 +46,10 @@ export const AppImage = ({
   onPress,
 }: AppImageProps) => {
   const {commonStyles} = useStyles();
+  // A caller that sets its own height takes the cover off the default aspect ratio. Left in, the
+  // ratio derives the width from that height instead of filling the card.
+  const flatCover = StyleSheet.flatten([commonStyles.cardCover, style]) as RNImageStyle;
+  const cardCoverStyle = flatCover.height === undefined ? flatCover : {...flatCover, aspectRatio: undefined};
   const {openLightbox} = useLightboxControls();
   const thumbRef = useAnimatedRef<View>();
   const {toLightboxImage, getSourceURI} = useAppImage();
@@ -69,7 +73,7 @@ export const AppImage = ({
   return (
     <TouchableOpacity activeOpacity={1} onPress={onPress || handlePress} disabled={disableTouch}>
       <View ref={thumbRef} collapsable={false}>
-        {mode === 'cardcover' && <Card.Cover style={style as RNImageStyle} source={imageSource} />}
+        {mode === 'cardcover' && <Card.Cover style={cardCoverStyle} source={imageSource} />}
         {mode === 'image' && (
           <Image
             resizeMode={'cover'}

@@ -1,19 +1,50 @@
 import {useNavigation} from '@react-navigation/native';
-import React, {type PropsWithChildren, useCallback} from 'react';
+import React, {type PropsWithChildren, useCallback, useEffect} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
 
 import {HEADER_TOUCH_INSET} from '#src/Components/Buttons/MaterialHeaderButton';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppDrawer} from '#src/Components/Drawers/AppDrawer';
+import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {DrawerContext} from '#src/Context/Contexts/DrawerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
+import {navChromeHasModalDrawer} from '#src/Libraries/Layout/ShellLayout';
 
+/**
+ * Owns the modal drawer's open state, the persisted rail expanded preference, and the left header buttons (drawer
+ * and back) the stacks use.
+ */
 export const DrawerProvider = ({children}: PropsWithChildren) => {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const {appConfig, updateAppConfig} = useConfig();
+  const railExpanded = appConfig.userPreferences.navRailExpanded;
+  const navChrome = useNavChrome();
   const {styleDefaults} = useStyles();
   const navigation = useNavigation();
+
+  // The modal drawer exists on the bottom bar chrome only. A width class flip to the rail (rotation, Split View) while
+  // it is open closes it rather than leaving it stranded with no host. The rail's expanded state is a persisted preference, so a
+  // flip leaves it alone.
+  useEffect(() => {
+    if (!navChromeHasModalDrawer(navChrome)) {
+      setDrawerOpen(false);
+    }
+  }, [navChrome]);
+
+  /** Persists whether the rail is docked open. */
+  const setRailExpanded = useCallback(
+    (expanded: boolean) => updateAppConfig({userPreferences: {navRailExpanded: expanded}}),
+    [updateAppConfig],
+  );
+
+  /** Flips the persisted rail state. */
+  const toggleRailExpanded = useCallback(
+    () => updateAppConfig({userPreferences: {navRailExpanded: !railExpanded}}),
+    [updateAppConfig, railExpanded],
+  );
 
   /**
    * In the switch from NativeStack to Stack, the header buttons were rendering
@@ -29,9 +60,14 @@ export const DrawerProvider = ({children}: PropsWithChildren) => {
   });
 
   /**
-   * Reminder to future self: this is what provides the hamburger menu at the root of the stacks.
+   * Reminder to future self: this is what provides the hamburger menu at the root of the stacks. It opens the modal
+   * drawer on the bottom bar chrome. On the rail chrome the hamburger lives at the top of the rail instead, so the
+   * header gets nothing.
    */
   const getLeftMainHeaderButtons = useCallback(() => {
+    if (!navChromeHasModalDrawer(navChrome)) {
+      return null;
+    }
     return (
       <View style={styles.container}>
         <MaterialHeaderButtons left>
@@ -39,7 +75,7 @@ export const DrawerProvider = ({children}: PropsWithChildren) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [setDrawerOpen, styles]);
+  }, [navChrome, setDrawerOpen, styles]);
 
   /**
    * Dedupe with HeaderBackButton.tsx.
@@ -55,7 +91,16 @@ export const DrawerProvider = ({children}: PropsWithChildren) => {
   }, [styles, navigation]);
 
   return (
-    <DrawerContext.Provider value={{drawerOpen, setDrawerOpen, getLeftMainHeaderButtons, getLeftBackHeaderButtons}}>
+    <DrawerContext.Provider
+      value={{
+        drawerOpen,
+        setDrawerOpen,
+        railExpanded,
+        setRailExpanded,
+        toggleRailExpanded,
+        getLeftMainHeaderButtons,
+        getLeftBackHeaderButtons,
+      }}>
       <AppDrawer>{children}</AppDrawer>
     </DrawerContext.Provider>
   );
