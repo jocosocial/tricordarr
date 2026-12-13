@@ -1,0 +1,26 @@
+# Opens Settings > Accounts from any root screen, through the drawer.
+#
+# The drawer toggle is used rather than the header avatar: in a dev build the floating Tools button can
+# sit on top of the avatar (SetupApp.yaml hides it). Settings is at the bottom of a long drawer, so scroll
+# it to the centre before tapping or the tap can land under the navigation bar.
+appId: ${APP_ID}
+---
+- tapOn:
+    id: "drawerToggle-button"
+- waitForAnimationToEnd
+# Right after sign-in the app is still refreshing and the drawer layout can shift under the tap, so retry
+# the scroll and tap as a pair.
+- retry:
+    maxRetries: 3
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Settings"
+          direction: DOWN
+          timeout: 20000
+          centerElement: true
+      - waitForAnimationToEnd
+      - tapOn: "Settings"
+- waitForAnimationToEnd
+- tapOn: "Accounts"
+- waitForAnimationToEnd

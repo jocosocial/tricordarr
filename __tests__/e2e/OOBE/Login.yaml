@@ -6,12 +6,18 @@ appId: ${APP_ID}
     file: subflows/ServerSetup.yaml
 - tapOn:
     id: "oobeLogIn-button"
+# The keyboard covers the fields and buttons below the one being typed in, and an element that is not on
+# screen cannot be tapped, so close it after each entry.
 - tapOn:
     id: "loginUsername-input"
 - inputText: ${TWITARR_USER}
+- hideKeyboard:
+    optional: true
 - tapOn:
     id: "loginPassword-input"
 - inputText: ${TWITARR_PASSWORD}
+- hideKeyboard:
+    optional: true
 - tapOn:
     id: "loginSubmit-button"
 # iOS offers to save the password to the keychain.
