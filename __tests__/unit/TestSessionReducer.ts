@@ -739,3 +739,73 @@ describe('stale server profile writes', () => {
     expect(after).toBe(state);
   });
 });
+
+describe('adding an account without switching', () => {
+  const addWithoutSwitch = (state: SessionState, id: string, userID: string, sessionID: string, now: number) =>
+    sessionReducer(state, {
+      type: 'account-signed-in',
+      account: makeAccount(id, userID),
+      token: token(userID),
+      newSessionID: sessionID,
+      activate: false,
+      now: t(now),
+    });
+
+  it('stores the account, token and session but leaves the current session alone', () => {
+    const base = signIn(loaded(), 'a1', 'u1', 's1', 1);
+    const state = addWithoutSwitch(base, 'a2', 'u2', 's2', 2);
+    expect(state.accounts.map(a => a.accountID).sort()).toEqual(['a1', 'a2']);
+    expect(state.tokens.a2).toEqual(token('u2'));
+    expect(state.sessions.map(s => s.sessionID).sort()).toEqual(['s1', 's2']);
+    expect(state.currentSessionID).toBe('s1');
+    expect(selectCurrentSession(state)?.accountID).toBe('a1');
+  });
+
+  it('does not remove an anonymous current session on the same server', () => {
+    const anon = sessionReducer(loaded(), {
+      type: 'switched-to-server',
+      serverUrl: SERVER,
+      newSessionID: 'anon',
+      now: t(1),
+    });
+    const state = addWithoutSwitch(anon, 'a2', 'u2', 's2', 2);
+    expect(state.currentSessionID).toBe('anon');
+    expect(state.sessions.map(s => s.sessionID).sort()).toEqual(['anon', 's2']);
+    expect(state.accounts).toHaveLength(1);
+  });
+
+  it('re-adding an existing account keeps its accountID and settings', () => {
+    let state = signIn(loaded(), 'a1', 'u1', 's1', 1);
+    state = sessionReducer(state, {type: 'account-settings-updated', accountID: 'a1', patch: {enableEasterEgg: true}});
+    state = addWithoutSwitch(state, 'fresh-id', 'u1', 'fresh-session', 2);
+    expect(state.accounts).toHaveLength(1);
+    expect(state.accounts[0]).toMatchObject({accountID: 'a1', enableEasterEgg: true});
+    expect(state.sessions).toHaveLength(1);
+    expect(state.currentSessionID).toBe('s1');
+  });
+
+  it('writes the token to secure storage and does not move the last session pointer', async () => {
+    mockAsyncStore.clear();
+    mockSecureStore.clear();
+    const store = new SessionStore();
+    store.dispatch({type: 'loaded', accounts: [], sessions: [], serverProfiles: [], tokens: {}, lastSessionID: null});
+    store.dispatch({
+      type: 'account-signed-in',
+      account: makeAccount('a1', 'u1'),
+      token: token('u1'),
+      newSessionID: 's1',
+      now: t(1),
+    });
+    store.dispatch({
+      type: 'account-signed-in',
+      account: makeAccount('a2', 'u2'),
+      token: token('u2'),
+      newSessionID: 's2',
+      activate: false,
+      now: t(2),
+    });
+    await store.flush();
+    expect(mockSecureStore.has('ACCOUNT_TOKEN_V1_a2')).toBe(true);
+    expect(mockSecureStore.get('LAST_SESSION_ID_V1')).toBe('s1');
+  });
+});

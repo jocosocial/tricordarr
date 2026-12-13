@@ -32,6 +32,7 @@ Because the scope unmounts, anything that must outlive the old session happens i
 ## Flows
 
 - **Login / Register**: take an explicit `serverUrl` (the route param, else the active session's), never `appConfig.serverUrl`. `POST /auth/login` on that server, site login for the webview cookie, then `signIn`, which reads whoami, upserts the account, finds or creates its session and switches. Logging in never signs anyone else out. Forgot Password/Username act on that same explicit server.
+- **Create Alt Account** (Manage Account > Create Alt Account, `CreateAltAccountScreen`): `POST /user/add` as the signed-in account, which creates the alt on the server but does not log it in. The app then asks: **Add & Switch** (`signIn`, like any login), **Add** (`addAccount`) or **Not Now** (nothing on the device; log in later). `addAccount` is `signIn` without the switch: the `account-signed-in` action with `activate: false` stores the account, its token and its session and leaves the current session, anonymous or not, alone. Both choices log in with the password just entered and fetch the alt's site cookie with `fetchSiteCookie`, which does not install it: installing it would replace the current account's webview session. The cookie is stored with the account and `AccountCookieSync` installs it on a switch. At `MAX_ACCOUNTS` the choice is skipped and the alt is only created.
 - **Switch**: dispatch, the scope remounts, `PushNotificationService` re-syncs the push provider's accounts, `AccountCookieSync` puts that account's webview cookie back, `AccountIdentitySync` keeps the account row current, `EffectiveConfigProvider` re-mirrors config to native, the caller toasts "Signed in as username".
 - **Sign out (this device)** clears the token and the account's cookie and cache, keeps the row, and switches to the next most recently used signed-in account, else the anonymous session for the server. **Sign out all devices** also calls `/auth/logout`. **Remove** deletes the account, token, cookie, preferences and sessions (with cache files).
 - **Server change**: `switchToServer` finds or creates the anonymous session for the server.
@@ -95,7 +96,7 @@ Storage from before the account model (`SESSIONS_DATA_V1`, `APP_CONFIG_V2`) is n
 
 ## UI
 
-Settings > Accounts (`AccountsSettingsScreen`): accounts with avatar, `username`, server, status badge ("Signed out", "Signed out remotely"), a check on the current one, a menu for Sign Out / Remove; Add Account (the setup flow in `addAccount` mode). Long-pressing the avatar in the Today header (or Switch Account in its menu) opens the quick-switch sheet. `SessionDetailsScreen` is a developer screen.
+Settings > Accounts (`AccountsSettingsScreen`): accounts with avatar, `username`, server, status badge ("Signed out", "Signed out remotely"), a check on the current one, a menu for Sign Out / Remove; Add Account (the setup flow in `addAccount` mode). Manage Account (`AccountManagementScreen`, from the Today header avatar menu) has Create Alt Account. Long-pressing the avatar in the Today header (or Switch Account in its menu) opens the quick-switch sheet. `SessionDetailsScreen` is a developer screen.
 
 ## Tests
 

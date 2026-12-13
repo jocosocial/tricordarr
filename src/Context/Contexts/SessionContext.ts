@@ -72,6 +72,12 @@ export interface SessionContextType {
    * creates its session and switches to it.
    */
   signIn: (serverUrl: string, token: TokenStringData, options?: SignInOptions) => Promise<Account>;
+  /**
+   * Record a login like `signIn` but stay on the current session: the account, its token and its
+   * session are stored and the account appears in the account lists, nothing switches. Switching
+   * to it later needs no password.
+   */
+  addAccount: (serverUrl: string, token: TokenStringData, options?: SignInOptions) => Promise<Account>;
   /** Clear one account's token (the current one by default) and keep its row. */
   signOut: (accountID?: string) => Promise<void>;
   switchToAccount: (accountID: string, options?: SwitchOptions) => Promise<SwitchResult>;
@@ -130,6 +136,9 @@ export const SessionContext = createContext<SessionContextType>({
   freshServerSessionID: null,
   clearFreshServerSession: () => {},
   signIn: async () => {
+    throw new Error('SessionProvider not initialized');
+  },
+  addAccount: async () => {
     throw new Error('SessionProvider not initialized');
   },
   signOut: async () => {},

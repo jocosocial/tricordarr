@@ -1,0 +1,19 @@
+# Opens Create Alt Account from Today through the header avatar menu: Manage Account > Create Alt Account.
+appId: ${APP_ID}
+---
+# Right after sign-in the app is still refreshing and a tap on the avatar can be lost, so retry opening the
+# menu and picking the item as a pair.
+- retry:
+    maxRetries: 3
+    commands:
+      - waitForAnimationToEnd
+      - tapOn:
+          id: "mainAccountMenu-button"
+      - tapOn: "Manage Account"
+- waitForAnimationToEnd
+# The list item's accessible text starts with its icon glyph, so match the title at the end.
+- tapOn: ".*Create Alt Account"
+- extendedWaitUntil:
+    visible:
+      id: "altAccountUsername-input"
+    timeout: 10000

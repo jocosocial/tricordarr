@@ -1,0 +1,74 @@
+# Creates an alt account from Manage Account, adds it to the device and switches to it, then switches back.
+#
+# Starts by signing in as the parent account. The alt username must be unused on the server, and each
+# parent account can only have a limited number of alts (6 by default), so pass a fresh name per run.
+#
+# Env (pass with `-e NAME=value`; see docs/Testing.md, "Flow environment variables"):
+#   APP_ID, METRO_URL, SERVER_URL
+#   TWITARR_USER, TWITARR_PASSWORD             The parent account.
+#   TWITARR_ALT_USER, TWITARR_ALT_PASSWORD     The alt account to create.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: ../OOBE/Login.yaml
+- runFlow:
+    file: subflows/OpenCreateAltAccount.yaml
+
+# The keyboard covers the fields below the one being typed in. Close it by tapping the intro text:
+# hideKeyboard taps the screen on iOS and can land on a control.
+- tapOn:
+    id: "altAccountUsername-input"
+- inputText: ${TWITARR_ALT_USER}
+- tapOn: "An alt account is .*"
+# iOS covers a new-password field with a "Use Strong Password?" AutoFill sheet that swallows typing. It is
+# system UI with no text or id Maestro can see, so close it by its X button's position and tap the field
+# again. The tap is harmless when no sheet is up (Android, or iOS without AutoFill).
+- tapOn:
+    id: "altAccountPassword-input"
+- tapOn:
+    point: "91%,58%"
+    optional: true
+- tapOn:
+    id: "altAccountPassword-input"
+- inputText: ${TWITARR_ALT_PASSWORD}
+- tapOn: "An alt account is .*"
+- tapOn:
+    id: "altAccountPasswordVerify-input"
+- tapOn:
+    point: "91%,58%"
+    optional: true
+- tapOn:
+    id: "altAccountPasswordVerify-input"
+- inputText: ${TWITARR_ALT_PASSWORD}
+- tapOn: "An alt account is .*"
+- tapOn:
+    id: "altAccountSubmit-button"
+
+# The server created the alt; choose to add it and switch to it.
+- extendedWaitUntil:
+    visible: "Alt Account Created"
+    timeout: 15000
+- tapOn: "Add & Switch"
+# iOS offers to save the password to the keychain.
+- tapOn:
+    text: "Not Now"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- tapOn:
+    id: "drawerToggle-button"
+- assertVisible: "Your Profile \\(${TWITARR_ALT_USER}\\)"
+- runFlow: subflows/GoToToday.yaml
+
+# Both accounts are listed (each row reads "username, server"); switch back to the parent.
+- runFlow:
+    file: subflows/OpenAccounts.yaml
+- assertVisible: "${TWITARR_USER}, .*"
+- assertVisible: "${TWITARR_ALT_USER}, .*"
+- tapOn: "${TWITARR_USER}, .*"
+- waitForAnimationToEnd:
+    timeout: 8000
+- runFlow: subflows/GoToToday.yaml
+- tapOn:
+    id: "drawerToggle-button"
+- assertVisible: "Your Profile \\(${TWITARR_USER}\\)"

@@ -57,7 +57,6 @@
     "/clients": "The client app directory. No native screen.",
     "/clients/faq": "The client app FAQ. No native screen.",
     "/communitysupport/reports/download": "File download or print view, not a page the app renders.",
-    "/createAltAccount": "No native screen for creating an alt account.",
     "/dayplanner/:username/jocoDayPlanner.ics": "Calendar feed for calendar apps, not a page the app renders.",
     "/dayplanner/subscribe": "Explains how to subscribe a calendar app to the day planner. No native screen.",
     "/eventfeedback/form/submitted": "The web form's confirmation page. The app shows its own after submitting feedback.",
