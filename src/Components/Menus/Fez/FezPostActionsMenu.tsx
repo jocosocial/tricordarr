@@ -8,7 +8,7 @@ import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
-import {useSeedReportPreview} from '#src/Hooks/Moderation/useReportPreview';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -30,12 +30,12 @@ export const FezPostActionsMenu = ({visible, closeMenu, anchor, fezPost, fez}: F
   const bridged = useMenuContextBridge();
   const bottomInset = useMenuBottomInset();
   const commonNavigation = useCommonStack();
-  const seedReportPreview = useSeedReportPreview();
+  const {primeReportPreview} = useModerationCacheReducer();
   const {hasModerator} = usePrivilege();
 
   const handleReport = () => {
     closeMenu();
-    seedReportPreview(ReportContentType.fezPost, fezPost.postID, {kind: 'fezPost', data: fezPost});
+    primeReportPreview(ReportContentType.fezPost, fezPost.postID, {kind: 'fezPost', data: fezPost});
     commonNavigation.push(CommonStackComponents.reportScreen, {
       contentType: ReportContentType.fezPost,
       contentID: fezPost.postID,

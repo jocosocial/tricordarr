@@ -21,7 +21,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {useSeedReportPreview} from '#src/Hooks/Moderation/useReportPreview';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {getShareLink, ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumRelationMutation} from '#src/Queries/Forum/ForumThreadRelationMutations';
@@ -41,7 +41,7 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
   const {currentUserID} = useSession();
   const {serverUrl} = useSwiftarrQueryClient();
   const commonNavigation = useCommonStack();
-  const seedReportPreview = useSeedReportPreview();
+  const {primeReportPreview} = useModerationCacheReducer();
   const relationMutation = useForumRelationMutation();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -156,7 +156,7 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
             title={'Report'}
             onPress={() => {
               closeMenu();
-              seedReportPreview(ReportContentType.forum, forumData.forumID, {kind: 'forum', data: forumData});
+              primeReportPreview(ReportContentType.forum, forumData.forumID, {kind: 'forum', data: forumData});
               commonNavigation.push(CommonStackComponents.reportScreen, {
                 contentType: ReportContentType.forum,
                 contentID: forumData.forumID,

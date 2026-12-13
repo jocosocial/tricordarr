@@ -16,6 +16,16 @@ import {getQuartermasterModerationEndpoint} from '#src/Queries/Quartermaster/Qua
  */
 export const REPORT_PREVIEW_ENDPOINT = 'client:report-preview';
 
+/**
+ * Full query key of the report preview for one piece of content. Shaped like a `useTokenAuthQuery` key,
+ * `[endpoint, params, ...queryKeyExtraData]`, so the session check when persisting applies to it.
+ */
+export const getReportPreviewQueryKey = (
+  contentType: string,
+  contentID: string | number,
+  queryKeyExtraData: readonly unknown[],
+): QueryKey => [REPORT_PREVIEW_ENDPOINT, {contentType, contentID: String(contentID)}, ...queryKeyExtraData];
+
 /** Endpoint, and so cache key prefix, of the list of all user reports. */
 export const MODERATION_REPORTS_ENDPOINT = '/mod/reports';
 

@@ -12,7 +12,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {usePrimeAnnouncement} from '#src/Hooks/Admin/usePrimeAnnouncement';
+import {useAnnouncementCacheReducer} from '#src/Hooks/Admin/useAnnouncementCacheReducer';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useAnnouncementsQuery} from '#src/Queries/Alert/AnnouncementQueries';
@@ -37,7 +37,7 @@ export const AdminAnnouncementsScreen = (props: Props) => {
  */
 const AdminAnnouncementsScreenInner = ({navigation}: Props) => {
   const {data, refetch, isLoading} = useAnnouncementsQuery({}, true);
-  const primeAnnouncement = usePrimeAnnouncement();
+  const {primeAnnouncement} = useAnnouncementCacheReducer();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const {commonStyles} = useStyles();
   const getNavButtons = useAdminHeaderButtons(CommonStackComponents.announcementHelpScreen);

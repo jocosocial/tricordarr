@@ -25,7 +25,7 @@ import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerati
 import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useQuartermasterViewer} from '#src/Hooks/Quartermaster/useQuartermasterViewer';
-import {usePrimeUserHeaders} from '#src/Hooks/User/usePrimeUserHeaders';
+import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {
   canInteractWithQuartermasterItem,
   canMessageQuartermasterOwner,
@@ -33,6 +33,7 @@ import {
   isRestrictedQuartermasterItem,
 } from '#src/Libraries/Quartermaster/QuartermasterAccess';
 import {guessDeckNumber} from '#src/Libraries/Ship';
+import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useQuartermasterItemQuery} from '#src/Queries/Quartermaster/QuartermasterQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -63,7 +64,7 @@ export const QuartermasterItemScreen = (props: Props) => {
  * button for the owner and the actions menu (Edit/Delete for your own items) are in the header.
  */
 const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
-  const primeUserHeaders = usePrimeUserHeaders();
+  const {primeHeaders} = useUserCacheReducer();
   const {itemID} = route.params;
   const {commonStyles} = useStyles();
   const viewer = useQuartermasterViewer();
@@ -99,19 +100,20 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
             <Item
               title={'Send Seamail'}
               iconName={AppIcons.seamail}
-              onPress={() =>
+              onPress={() => {
+                primeHeaders([item.owner!]);
                 navigation.push(CommonStackComponents.seamailCreateScreen, {
-                  initialUserIDs: primeUserHeaders([item.owner!]),
+                  initialUserIDs: joinHeaderUserIDs([item.owner!]),
                   initialTitle: getQuartermasterSeamailSubject(item),
-                })
-              }
+                });
+              }}
             />
           )}
           <QuartermasterItemActionsMenu item={item} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [item, canMessage, navigation, primeUserHeaders]);
+  }, [item, canMessage, navigation, primeHeaders]);
 
   useEffect(() => {
     navigation.setOptions({headerRight: getNavButtons});

@@ -10,7 +10,7 @@ import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
-import {useSeedReportPreview} from '#src/Hooks/Moderation/useReportPreview';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
@@ -28,7 +28,7 @@ interface PersonalEventCardActionsMenuItemsProps {
 export const PersonalEventCardActionsMenuItems = ({eventData, closeMenu}: PersonalEventCardActionsMenuItemsProps) => {
   const {currentUserID} = useSession();
   const navigation = useCommonStack();
-  const seedReportPreview = useSeedReportPreview();
+  const {primeReportPreview} = useModerationCacheReducer();
   const {primeFezDetail} = useFezCacheReducer();
   const {confirmDelete} = useFezAlert(eventData);
   const {preRegistrationMode} = usePreRegistration();
@@ -71,7 +71,7 @@ export const PersonalEventCardActionsMenuItems = ({eventData, closeMenu}: Person
           leadingIcon={AppIcons.report}
           title={'Report'}
           onPress={() => {
-            seedReportPreview(ReportContentType.fez, eventData.fezID, {kind: 'fez', data: eventData});
+            primeReportPreview(ReportContentType.fez, eventData.fezID, {kind: 'fez', data: eventData});
             navigation.push(CommonStackComponents.reportScreen, {
               contentType: ReportContentType.fez,
               contentID: eventData.fezID,

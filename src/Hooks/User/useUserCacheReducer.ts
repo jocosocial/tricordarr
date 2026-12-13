@@ -78,6 +78,9 @@ export const useUserCacheReducer = () => {
     [queryClient, queryKeyExtraData],
   );
 
+  /** Seed several headers at once with `primeHeader`, for a screen prefilled with the users. */
+  const primeHeaders = useCallback((headers: UserHeader[]) => headers.forEach(primeHeader), [primeHeader]);
+
   /** Insert `header` into one relation list, at its username-sorted position. */
   const addRelation = useCallback(
     (mode: UserRelationMode, header: UserHeader) => {
@@ -272,6 +275,7 @@ export const useUserCacheReducer = () => {
 
   return {
     primeHeader,
+    primeHeaders,
     addRelation,
     removeRelation,
     updateFavorite,

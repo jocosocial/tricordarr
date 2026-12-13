@@ -6,14 +6,17 @@ import {getAnnouncementEndpoint} from '#src/Queries/Alert/NotificationCacheKeys'
 import type {AnnouncementData} from '#src/Structs/ControllerStructs';
 
 /**
- * Returns a function that seeds the single-announcement cache from a list entry the caller holds, so the edit
- * screen, which takes only an `announcementID` route param, renders at once. Marked stale, so the screen still
- * refetches normally.
+ * Hook that exposes discrete actions for the announcement caches.
  */
-export const usePrimeAnnouncement = () => {
+export const useAnnouncementCacheReducer = () => {
   const queryClient = useQueryClient();
   const {queryKeyExtraData} = useSwiftarrQueryClient();
-  return useCallback(
+
+  /**
+   * Store an announcement from the admin list in the single-announcement cache, so the edit screen, which takes
+   * only an `announcementID` route param, renders at once. Marked stale, so the screen still refetches.
+   */
+  const primeAnnouncement = useCallback(
     (announcement: AnnouncementData) => {
       queryClient.setQueryData<AnnouncementData>(
         [getAnnouncementEndpoint(announcement.id), undefined, ...queryKeyExtraData],
@@ -23,4 +26,6 @@ export const usePrimeAnnouncement = () => {
     },
     [queryClient, queryKeyExtraData],
   );
+
+  return {primeAnnouncement};
 };

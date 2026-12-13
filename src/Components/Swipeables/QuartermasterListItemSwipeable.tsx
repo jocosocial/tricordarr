@@ -9,13 +9,14 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useQuartermasterDelete} from '#src/Hooks/Quartermaster/useQuartermasterDelete';
 import {useQuartermasterViewer} from '#src/Hooks/Quartermaster/useQuartermasterViewer';
-import {usePrimeUserHeaders} from '#src/Hooks/User/usePrimeUserHeaders';
+import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {
   canMessageQuartermasterOwner,
   canModifyQuartermasterItem,
   getQuartermasterSeamailSubject,
   isOwnQuartermasterItem,
 } from '#src/Libraries/Quartermaster/QuartermasterAccess';
+import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
@@ -46,7 +47,7 @@ export const QuartermasterListItemSwipeable = ({
     [theme.colors],
   );
   const navigation = useCommonStack();
-  const primeUserHeaders = usePrimeUserHeaders();
+  const {primeHeaders} = useUserCacheReducer();
   const viewer = useQuartermasterViewer();
   const {confirmAndDelete, isPending: isDeleting} = useQuartermasterDelete();
 
@@ -72,13 +73,14 @@ export const QuartermasterListItemSwipeable = ({
       if (!item.owner) {
         return;
       }
+      primeHeaders([item.owner]);
       navigation.push(CommonStackComponents.seamailCreateScreen, {
-        initialUserIDs: primeUserHeaders([item.owner]),
+        initialUserIDs: joinHeaderUserIDs([item.owner]),
         initialTitle: getQuartermasterSeamailSubject(item),
       });
       swipeable.close();
     },
-    [navigation, item, primeUserHeaders],
+    [navigation, item, primeHeaders],
   );
 
   const renderRightPanel = (

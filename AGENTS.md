@@ -253,8 +253,9 @@ Use `createLogger` rather than `console.log`
 
 - Every route param is a primitive that can live in a URL (string, number, boolean, string enum). Never an object or an
   array of objects: pass the ID and let the screen load it by that ID with `LoadGateView`
-- A caller holding the object seeds the query cache under the screen's real key before navigating (`primeHeader`,
-  `primeFezDetail`, `primeEventDetail`, `usePrimeUserHeaders`), marked stale so the screen still refetches
+- A caller holding the object seeds the query cache before navigating, through the domain's cache reducer
+  (`primeHeader`, `primeFezDetail`, `primeEventDetail`, `primeAnnouncement`, `primeReportPreview`), marked stale so
+  the screen still refetches. Cache writes live in reducers only; never add a standalone writer hook
 - Several user IDs go in one param as `joinUserIDs(...)` (`src/Libraries/Users/UserIDList.ts`)
 - Secrets (tokens) never go in a param: hold them in memory (`src/Libraries/Account/PendingSignIn.ts`)
 

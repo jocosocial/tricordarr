@@ -8,7 +8,8 @@ import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {usePrimeUserHeaders} from '#src/Hooks/User/usePrimeUserHeaders';
+import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
+import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
@@ -26,7 +27,7 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
   const {theme} = useAppTheme();
   const {preRegistrationMode} = usePreRegistration();
   const commonNavigation = useCommonStack();
-  const primeUserHeaders = usePrimeUserHeaders();
+  const {primeHeaders} = useUserCacheReducer();
   const favoriteMutation = useUserFavoriteMutation();
   const muteMutation = useUserMuteMutation();
   const blockMutation = useUserBlockMutation();
@@ -78,12 +79,13 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
    */
   const handleSeamail = useCallback(
     (swipeable: SwipeableMethods) => {
+      primeHeaders([userHeader]);
       commonNavigation.push(CommonStackComponents.seamailCreateScreen, {
-        initialUserIDs: primeUserHeaders([userHeader]),
+        initialUserIDs: joinHeaderUserIDs([userHeader]),
       });
       swipeable.close();
     },
-    [commonNavigation, userHeader, primeUserHeaders],
+    [commonNavigation, userHeader, primeHeaders],
   );
 
   /**
@@ -92,12 +94,13 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
    */
   const handleCall = useCallback(
     (swipeable: SwipeableMethods) => {
+      primeHeaders([userHeader]);
       commonNavigation.push(CommonStackComponents.krakenTalkCreateScreen, {
-        initialUserID: primeUserHeaders([userHeader]),
+        initialUserID: userHeader.userID,
       });
       swipeable.close();
     },
-    [commonNavigation, userHeader, primeUserHeaders],
+    [commonNavigation, userHeader, primeHeaders],
   );
 
   /**
@@ -106,12 +109,13 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
    */
   const handleScheduleEvent = useCallback(
     (swipeable: SwipeableMethods) => {
+      primeHeaders([userHeader]);
       commonNavigation.push(CommonStackComponents.personalEventCreateScreen, {
-        initialUserIDs: primeUserHeaders([userHeader]),
+        initialUserIDs: joinHeaderUserIDs([userHeader]),
       });
       swipeable.close();
     },
-    [commonNavigation, userHeader, primeUserHeaders],
+    [commonNavigation, userHeader, primeHeaders],
   );
 
   /**
