@@ -70,7 +70,7 @@ is stale.
 `__tests__/unit/TestSiteRouteCoverage.ts` checks each listed page against the link config. A page must open a native screen,
 or be listed with a reason in `specs/SiteRouteFallThroughs.json` as one the site UI is meant to handle. So:
 
-- A page Swiftarr adds or renames fails the test until it is mapped in `Linking.ts` / `RouteDefinitions.ts`, or added to the
+- A page Swiftarr adds or renames fails the test until it is given an entry in the route table (`RouteTable.ts`), or added to the
   fall-through list.
 - Mapping a page that is on the fall-through list fails the test until its entry is removed.
 

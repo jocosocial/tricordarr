@@ -28,7 +28,7 @@ type PathValue = string | number | boolean;
 type PathQuery = Record<string, PathValue | PathValue[] | undefined>;
 
 /**
- * Fill a screen's path pattern (`forum/:forumID`) from `RouteDefinitions` with its path params. Values are
+ * Fill a screen's path pattern (`forum/:forumID`) from the route table (`getPath`) with its path params. Values are
  * percent-encoded, so an ID or username with a reserved character stays one segment. An optional param left out drops
  * its segment (`lfg/:endpoint?` gives `/lfg`). Throws for a required param that is missing, which is a bug in a
  * builder below.
@@ -92,7 +92,7 @@ const lfgEndpointSegment = (endpoint?: LfgListEndpoint): string | undefined => {
 
 /**
  * The paths of the app's screens, typed per screen, so a call site names a screen and its params and never
- * concatenates a string. Every path comes from `RouteDefinitions`, so it is written once and a link from outside the
+ * concatenates a string. Every path comes from the route table, so it is written once and a link from outside the
  * app, `resolveInAppLink` and a builder here agree on it. Hand one to `useOpenPath` (or `openPath` outside a
  * component); a unit test resolves each back to its screen and params.
  *
