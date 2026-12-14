@@ -22,3 +22,12 @@ export const AccountStorageKeys = {
   // Raw swiftarr_session webview cookie value, so it can be put back when switching to the account.
   cookie: (accountID: string) => `ACCOUNT_COOKIE_V1_${accountID}`,
 } as const;
+
+/**
+ * Per-session composer draft keys (AsyncStorage). One key per draft holds its text and metadata;
+ * the photos live in files, see ComposerDraftImageStorage.
+ */
+export const ComposerDraftStorageKeys = {
+  draft: (sessionID: string, draftID: string) => `COMPOSER_DRAFT_V1_${sessionID}_${draftID}`,
+  sessionPrefix: (sessionID: string) => `COMPOSER_DRAFT_V1_${sessionID}_`,
+} as const;

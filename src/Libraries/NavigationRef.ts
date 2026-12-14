@@ -105,6 +105,11 @@ export const findRoute = (predicate: (route: WalkableRoute) => boolean): Walkabl
  * update a list screen in another tab. No-op (with a warning) if navigation
  * is not ready; the caller is responsible for resolving `routeKey` first.
  *
+ * The action is targeted at the navigator that holds the route. React Navigation 7
+ * offers an action to child navigators only when it names a `target`; without one it
+ * only bubbles up from the focused navigator, so a route in another tab's stack is
+ * never reached and the dispatch logs "was not handled by any navigator".
+ *
  * @param routeKey `route.key` from {@link findRoute} or getState().
  * @param params Params to merge onto that route (e.g. `{scrollToTopIntent}`).
  */
@@ -113,10 +118,31 @@ export const setParamsOnRoute = (routeKey: string, params: object): void => {
     logger.warn('Navigation not ready, cannot setParamsOnRoute');
     return;
   }
+  const target = findNavigatorKeyOfRoute(navigationRef.getRootState(), routeKey);
   navigationRef.dispatch({
     ...CommonActions.setParams(params),
     source: routeKey,
+    ...(target ? {target} : {}),
   });
+};
+
+/**
+ * Key of the navigator whose state directly holds the route with `routeKey`, searching the nested tree.
+ */
+const findNavigatorKeyOfRoute = (state: WalkableState | undefined, routeKey: string): string | undefined => {
+  if (!state?.routes) {
+    return undefined;
+  }
+  for (const route of state.routes) {
+    if (route.key === routeKey) {
+      return state.key;
+    }
+    const nested = findNavigatorKeyOfRoute(route.state, routeKey);
+    if (nested) {
+      return nested;
+    }
+  }
+  return undefined;
 };
 
 /**

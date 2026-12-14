@@ -6,6 +6,7 @@ import {IconButton} from 'react-native-paper';
 import * as Yup from 'yup';
 
 import {SubmitIconButton} from '#src/Components/Buttons/IconButtons/SubmitIconButton';
+import {ContentPostDraftSync} from '#src/Components/Forms/ContentPostDraftSync';
 import {EmojiPickerField} from '#src/Components/Forms/Fields/EmojiPickerField';
 import {
   MentionTextField,
@@ -25,6 +26,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useContentImageAttachment} from '#src/Hooks/Image/useContentImageAttachment';
 import {createLogger} from '#src/Libraries/Logger';
+import type {ComposerDraftTarget} from '#src/Libraries/Storage/ComposerDraftStorage';
 import {saveImageQueryToLocal} from '#src/Libraries/Storage/ImageStorage';
 import type {PostContentData} from '#src/Structs/ControllerStructs';
 
@@ -100,6 +102,12 @@ interface ContentPostFormProps {
   disabled?: boolean;
   /** Receives the text input, so callers can focus it after writing into the form. */
   inputRef?: React.MutableRefObject<TextInputInstance | null>;
+  /**
+   * Keeps the unsent text and photos as a draft for this thread or chat, restored when the composer next opens
+   * empty. Leave unset for a composer with nothing to attach a draft to (a new thread, an edit). The draft is
+   * deleted by the mutation that posts it, not by this form.
+   */
+  draftTarget?: ComposerDraftTarget;
 }
 
 // https://formik.org/docs/guides/react-native
@@ -115,6 +123,7 @@ export const ContentPostForm = ({
   initialValues,
   disabled = false,
   inputRef,
+  draftTarget,
 }: ContentPostFormProps) => {
   const {commonStyles} = useStyles();
   const {asPrivilegedUser} = useElevation();
@@ -242,6 +251,7 @@ export const ContentPostForm = ({
         {({handleSubmit, values, isSubmitting, dirty, isValid}) => (
           <View style={styles.formOuterContainer}>
             <ElevationPrivilegeSync />
+            {draftTarget && <ContentPostDraftSync target={draftTarget} maxPhotos={maxPhotos} />}
             <ScrollView keyboardShouldPersistTaps={'always'} bounces={false} scrollsToTop={false}>
               <MentionTextFieldProvider name={'text'} enableMentions={enableMentions} inputRef={inputRef}>
                 <View style={styles.formContainer}>

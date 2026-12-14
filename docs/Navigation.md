@@ -106,7 +106,7 @@ Screens, headers, and `Alert.alert` callbacks in those parents should keep using
 
 ## Scroll-to-top
 
-`useScrollToTopIntent` dispatches `setParams` via `navigationRef` so it can find `lfgListScreen` (and similar) in another tab. The target route may not be in the caller's navigator, so stack hooks are not enough.
+`useScrollToTopIntent` dispatches `setParams` via `navigationRef` so it can find `lfgListScreen` (and similar) in another tab. The target route may not be in the caller's navigator, so stack hooks are not enough. `setParamsOnRoute` sets the action's `target` to the navigator that holds the route: React Navigation 7 passes an action down to child navigators only when it has a `target`, so without one a route in another tab's stack is never reached ("was not handled by any navigator").
 
 ## Session switches remount the root navigator
 

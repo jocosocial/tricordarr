@@ -272,6 +272,7 @@ export type CommonStackParamList = {
   AppearanceSettingsScreen: undefined;
   ImageSettingsScreen: undefined;
   ShareSettingsScreen: undefined;
+  DraftsSettingsScreen: undefined;
   PersonalEventEditScreen: WithIntent<
     {
       fezID: string;
@@ -592,6 +593,7 @@ export enum CommonStackComponents {
   appearanceSettingsScreen = 'AppearanceSettingsScreen',
   imageSettingsScreen = 'ImageSettingsScreen',
   shareSettingsScreen = 'ShareSettingsScreen',
+  draftsSettingsScreen = 'DraftsSettingsScreen',
   personalEventScreen = 'PersonalEventScreen',
   personalEventEditScreen = 'PersonalEventEditScreen',
   personalEventCreateScreen = 'PersonalEventCreateScreen',

@@ -191,6 +191,7 @@ import {ChatSettingsScreen} from '#src/Screens/Settings/ChatSettingsScreen';
 import {ConfigServerUrlScreen} from '#src/Screens/Settings/Config/ConfigServerUrlScreen';
 import {TimeSettingsScreen} from '#src/Screens/Settings/Config/TimeSettingsScreen';
 import {AlertKeywordsScreen} from '#src/Screens/Settings/Content/AlertKeywordsSettingsScreen';
+import {DraftsSettingsScreen} from '#src/Screens/Settings/Content/DraftsSettingsScreen';
 import {ForumSettingsScreen} from '#src/Screens/Settings/Content/ForumSettingsScreen';
 import {ImageSettingsScreen} from '#src/Screens/Settings/Content/ImageSettingsScreen';
 import {MuteKeywordsScreen} from '#src/Screens/Settings/Content/MuteKeywordsSettingsScreen';
@@ -661,6 +662,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         name={CommonStackComponents.imageSettingsScreen}
         component={ImageSettingsScreen}
         options={{title: 'Image Settings'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.draftsSettingsScreen}
+        component={DraftsSettingsScreen}
+        options={{title: 'Drafts'}}
       />
       <Stack.Screen
         name={CommonStackComponents.shareSettingsScreen}

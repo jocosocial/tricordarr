@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import type {SessionState} from '#src/Context/State/SessionState';
 import {createLogger} from '#src/Libraries/Logger';
 import {AccountStorageKeys, StorageKeys} from '#src/Libraries/Storage';
+import {ComposerDraftStorage} from '#src/Libraries/Storage/ComposerDraftStorage';
 import {getQueryCacheKey, queryCacheStorage} from '#src/Libraries/Storage/QueryCacheStorage';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
 
@@ -25,8 +26,8 @@ const EMPTY_STATE: SessionState = {
  * makes exact.
  *
  * Also owns the cleanup that must follow state changes: deleting a removed session's cache file,
- * and clearing the cache of an account that just signed out or was revoked so a signed-out user's
- * data does not stay on disk.
+ * and clearing the cache and composer drafts of an account that just signed out or was revoked so a
+ * signed-out user's data does not stay on disk.
  *
  * `prev` null writes everything, as when seeding storage from a whole state.
  */
@@ -81,6 +82,8 @@ export const persistSessionState = async (prev: SessionState | null, next: Sessi
     } catch (error) {
       logger.error('Failed to delete query cache for session', sessionID, error);
     }
+    // Unsent composer drafts are the session's data too: a signed-out user's text and photos must not stay on disk.
+    writes.push(ComposerDraftStorage.removeAllForSession(sessionID));
   });
 
   await Promise.all(writes);
