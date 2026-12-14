@@ -25,8 +25,10 @@ import {EventNotificationSettingHelpers} from '#src/Helpers/Enums/EventNotificat
 import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {alertClearAuthRateLimits} from '#src/Libraries/Alerts/AdminAlerts';
 import {IntegerValidation} from '#src/Libraries/ValidationSchema';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useClearAuthRateLimitsMutation} from '#src/Queries/Admin/AuthRateLimitMutations';
 import {useAdminSettingsUpdateMutation} from '#src/Queries/Admin/SettingsMutations';
 import {useAdminSettingsQuery} from '#src/Queries/Admin/SettingsQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -53,6 +55,11 @@ interface SettingsFormValues {
   photostreamUploadRateLimit: string;
   dailyReportEndHour: string;
   dailyReportEndMinute: string;
+  authRateLimitEnabled: boolean;
+  authRateLimitLoginFailures: string;
+  authRateLimitUsernameFailures: string;
+  authRateLimitIPFailures: string;
+  authRateLimitRecoveryFailures: string;
   forumAutoQuarantineThreshold: string;
   postAutoQuarantineThreshold: string;
   userAutoQuarantineThreshold: string;
@@ -78,6 +85,10 @@ const validationSchema = Yup.object().shape({
     'Must be between 0 and 59.',
     value => Number(value) <= 59,
   ),
+  authRateLimitLoginFailures: IntegerValidation,
+  authRateLimitUsernameFailures: IntegerValidation,
+  authRateLimitIPFailures: IntegerValidation,
+  authRateLimitRecoveryFailures: IntegerValidation,
   forumAutoQuarantineThreshold: IntegerValidation,
   postAutoQuarantineThreshold: IntegerValidation,
   userAutoQuarantineThreshold: IntegerValidation,
@@ -96,6 +107,11 @@ const toFormValues = (data: SettingsAdminData): SettingsFormValues => ({
   photostreamUploadRateLimit: String(data.photostreamUploadRateLimit),
   dailyReportEndHour: String(data.dailyReportEndHour),
   dailyReportEndMinute: String(data.dailyReportEndMinute),
+  authRateLimitEnabled: data.authRateLimitEnabled,
+  authRateLimitLoginFailures: String(data.authRateLimitLoginFailures),
+  authRateLimitUsernameFailures: String(data.authRateLimitUsernameFailures),
+  authRateLimitIPFailures: String(data.authRateLimitIPFailures),
+  authRateLimitRecoveryFailures: String(data.authRateLimitRecoveryFailures),
   forumAutoQuarantineThreshold: String(data.forumAutoQuarantineThreshold),
   postAutoQuarantineThreshold: String(data.postAutoQuarantineThreshold),
   userAutoQuarantineThreshold: String(data.userAutoQuarantineThreshold),
@@ -123,7 +139,8 @@ const AdminServerSettingsScreenInner = () => {
   const {data, refetch, isLoading} = useAdminSettingsQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const mutation = useAdminSettingsUpdateMutation();
-  const {canEditSettings} = useAdminAccess();
+  const clearMutation = useClearAuthRateLimitsMutation();
+  const {canEditSettings, canClearAuthRateLimits} = useAdminAccess();
   const {setSnackbarPayload} = useSnackbar();
   const {commonStyles} = useStyles();
   const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminServerSettingsHelpScreen);
@@ -147,6 +164,11 @@ const AdminServerSettingsScreenInner = () => {
       photostreamUploadRateLimit: Number(values.photostreamUploadRateLimit),
       dailyReportEndHour: Number(values.dailyReportEndHour),
       dailyReportEndMinute: Number(values.dailyReportEndMinute),
+      authRateLimitEnabled: values.authRateLimitEnabled,
+      authRateLimitLoginFailures: Number(values.authRateLimitLoginFailures),
+      authRateLimitUsernameFailures: Number(values.authRateLimitUsernameFailures),
+      authRateLimitIPFailures: Number(values.authRateLimitIPFailures),
+      authRateLimitRecoveryFailures: Number(values.authRateLimitRecoveryFailures),
       forumAutoQuarantineThreshold: Number(values.forumAutoQuarantineThreshold),
       postAutoQuarantineThreshold: Number(values.postAutoQuarantineThreshold),
       userAutoQuarantineThreshold: Number(values.userAutoQuarantineThreshold),
@@ -168,6 +190,15 @@ const AdminServerSettingsScreenInner = () => {
     });
   };
 
+  const onClearLockouts = () =>
+    alertClearAuthRateLimits(() =>
+      clearMutation.mutate(undefined, {
+        onSuccess: result => {
+          setSnackbarPayload({message: `Cleared ${result.clearedCount} login lockouts.`, messageType: 'success'});
+        },
+      }),
+    );
+
   if (isLoading && !data) {
     return (
       <AppView>
@@ -178,7 +209,9 @@ const AdminServerSettingsScreenInner = () => {
   if (!data) {
     return (
       <AppView>
-        <ScrollingContentView refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+        <ScrollingContentView
+          isStack={true}
+          refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
           <PaddedContentView padTop={true}>
             <Text style={commonStyles.onBackground}>Unable to load server settings. Pull to retry.</Text>
           </PaddedContentView>
@@ -190,7 +223,9 @@ const AdminServerSettingsScreenInner = () => {
   return (
     <AppView>
       <ServerSettingsReadOnlyWarningView />
-      <ScrollingContentView refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+      <ScrollingContentView
+        isStack={true}
+        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <Formik
           initialValues={toFormValues(data)}
           onSubmit={onSubmit}
@@ -291,6 +326,44 @@ const AdminServerSettingsScreenInner = () => {
                 keyboardType={'number-pad'}
                 disabled={!canEditSettings}
               />
+              <BooleanField
+                name={'authRateLimitEnabled'}
+                testID={'authRateLimitEnabled-switch'}
+                label={'Login Rate Limiting'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'authRateLimitLoginFailures'}
+                testID={'authRateLimitLogin-field'}
+                label={'Failed Logins per User per IP (15 min)'}
+                keyboardType={'number-pad'}
+                infoText={'0 disables this limit.'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'authRateLimitUsernameFailures'}
+                testID={'authRateLimitUsername-field'}
+                label={'Failed Logins per User, All IPs (1 hr)'}
+                keyboardType={'number-pad'}
+                infoText={'0 disables this limit.'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'authRateLimitIPFailures'}
+                testID={'authRateLimitIP-field'}
+                label={'Failed Auth Attempts per IP (15 min)'}
+                keyboardType={'number-pad'}
+                infoText={'0 disables this limit.'}
+                disabled={!canEditSettings}
+              />
+              <TextField
+                name={'authRateLimitRecoveryFailures'}
+                testID={'authRateLimitRecovery-field'}
+                label={'Failed Recoveries / Username Lookups (1 hr)'}
+                keyboardType={'number-pad'}
+                infoText={'0 disables this limit.'}
+                disabled={!canEditSettings}
+              />
               <TextField
                 name={'forumAutoQuarantineThreshold'}
                 testID={'forumQuarantine-field'}
@@ -355,6 +428,21 @@ const AdminServerSettingsScreenInner = () => {
             </FormView>
           )}
         </Formik>
+        {canClearAuthRateLimits && (
+          <PaddedContentView>
+            <Text style={commonStyles.onBackground}>
+              Lets everyone currently locked out of logging in, recovering a password, looking up a username, or
+              creating an account try again right away.
+            </Text>
+            <PrimaryActionButton
+              testID={'authRateLimitClear-button'}
+              buttonText={'Clear Login Rate Limit Lockouts'}
+              onPress={onClearLockouts}
+              disabled={clearMutation.isPending}
+              isLoading={clearMutation.isPending}
+            />
+          </PaddedContentView>
+        )}
       </ScrollingContentView>
     </AppView>
   );

@@ -16,7 +16,7 @@ export const AdminServerSettingsHelpScreen = () => {
         <HelpChapterTitleView title={'General'}>
           <HelpTopicView>
             These options control site-wide limits, notifications, and access. TwitarrTeam can view them. Only the admin
-            account can save changes.
+            account can save changes, but TwitarrTeam can clear login lockouts.
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Access'}>
@@ -53,6 +53,32 @@ export const AdminServerSettingsHelpScreen = () => {
           <HelpTopicView title={'Daily Report Cutoff'}>
             The time of day, in ship time, that the default daily report period ends. The period is the 24 hours before
             it. 17 hours and 0 minutes is 5:00 PM.
+          </HelpTopicView>
+        </HelpChapterTitleView>
+        <HelpChapterTitleView title={'Login Rate Limits'}>
+          <HelpTopicView title={'Login Rate Limiting'}>
+            Slows down repeated failed logins, password changes, password recoveries, username lookups, and registration
+            code attempts. Someone over a limit waits a short time and then can try again. They are not locked out for
+            good.
+          </HelpTopicView>
+          <HelpTopicView title={'Failed Logins per User per IP'}>
+            Failed logins or password changes allowed for one username from one client IP in 15 minutes. 0 disables this
+            limit.
+          </HelpTopicView>
+          <HelpTopicView title={'Failed Logins per User, All IPs'}>
+            Failed logins or password changes allowed for one username from all IPs combined in an hour. 0 disables this
+            limit.
+          </HelpTopicView>
+          <HelpTopicView title={'Failed Auth Attempts per IP'}>
+            Failed attempts of any kind allowed from one client IP in 15 minutes. 0 disables this limit.
+          </HelpTopicView>
+          <HelpTopicView title={'Failed Recoveries / Username Lookups'}>
+            Failed password recoveries allowed per username, and failed username lookups per registration code, in an
+            hour. 0 disables this limit.
+          </HelpTopicView>
+          <HelpTopicView title={'Clear Login Rate Limit Lockouts'}>
+            Lets everyone who is currently locked out try again right away. It affects every user and cannot be undone.
+            TwitarrTeam and above can use it.
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Reporting'}>
