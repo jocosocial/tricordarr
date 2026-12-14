@@ -1244,7 +1244,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       <Stack.Screen
         name={CommonStackComponents.adminPerformerLinkScreen}
         component={AdminPerformerLinkScreen}
-        options={{title: 'Performer Link Spreadsheet'}}
+        options={{title: 'Performer Links'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminPerformersHelpScreen}
