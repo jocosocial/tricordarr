@@ -169,9 +169,8 @@ const AdminScreenInner = () => {
               />
               <NavigationListItem
                 title={'Performers'}
-                description={'Manage performers and link them to their events.'}
-                navComponent={CommonStackComponents.siteUIScreen}
-                params={{resource: 'performer/root', admin: true}}
+                description={'Import performers in bulk and link them to their events.'}
+                navComponent={CommonStackComponents.adminPerformersScreen}
               />
               {access.canBulkUser && (
                 <>

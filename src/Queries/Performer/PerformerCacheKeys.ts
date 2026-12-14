@@ -1,3 +1,5 @@
+import type {QueryKey} from '@tanstack/react-query';
+
 /** The two performer lists Swiftarr serves. */
 export type PerformerType = 'official' | 'shadow';
 
@@ -9,6 +11,9 @@ export const PERFORMER_SHADOW_ENDPOINT = '/performer/shadow';
 
 /** Both performer list endpoints. */
 export const PERFORMER_LIST_ENDPOINTS: readonly string[] = [PERFORMER_OFFICIAL_ENDPOINT, PERFORMER_SHADOW_ENDPOINT];
+
+/** Keys of both performer lists, for a change that can touch either (a bulk import). */
+export const getPerformerListCacheKeys = (): QueryKey[] => PERFORMER_LIST_ENDPOINTS.map(endpoint => [endpoint]);
 
 /** Endpoint, and so cache key prefix, of a performer list. */
 export const getPerformerListEndpoint = (performerType: PerformerType): string => `/performer/${performerType}`;
