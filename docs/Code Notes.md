@@ -119,6 +119,24 @@ helper text are not tappable. `ContentPostForm` is a composer, not a form column
 `MentionTextField` is an input primitive that keeps a `style` prop for the composer and `PersonField` that wrap it.
 Settings > Developers > Form Gallery renders each field in a `FormView` and a `FormSection` for checking spacing.
 
+## Composer drafts
+
+`ContentPostForm` takes an optional `draftTarget` (a forum thread or a fez) and then mounts `ContentPostDraftSync`, which
+restores the draft into an untouched composer and saves changes back. One draft per thread or chat, keyed by
+`ComposerDraftIDs`; the thread and chat reply composers are the only users.
+
+- **Storage** (`src/Libraries/Storage/ComposerDraftStorage.ts`): one AsyncStorage key per draft per session
+  (`ComposerDraftStorageKeys`) holding the text, the target (title and type, so the Drafts screen can list and open it)
+  and `createdAt`/`updatedAt`. Operations on one draft run in order, so a slow save cannot land after a delete.
+- **Photos are files**, not part of that value: base64 is too big for AsyncStorage (Android caps a row near 2MB). They live
+  in `Paths.document/composer-drafts/<sessionID>/<draftID>/`, written through a temp file and a move
+  (`ComposerDraftImageStorage`). Text is debounced; photos are written when the `images` array changes.
+- **Scope is the session.** `persistSessionState` deletes a session's drafts with its query cache, so signing out or
+  removing an account takes its drafts too.
+- **Posting deletes the draft in the mutation hook's `onSuccess`** (`useFezPostMutation`, `useForumPostCreateMutation`),
+  not in the screen, so it still happens when the user left the screen while the request was in flight.
+- **Drafts screen:** Settings > Content > Drafts (`DraftsSettingsScreen`) lists them via `useComposerDrafts`.
+
 ## Floating promises
 
 `@typescript-eslint/no-floating-promises` is an error in `src/**` and `App.tsx`. A promise nobody awaits, returns or catches turns its rejection into an unhandled-rejection LogBox error whose stack shows only the rejection tracker, not the call site (the expo-file-system 58 `File.write` startup error was one). Every promise-returning call has to say which of these it is:

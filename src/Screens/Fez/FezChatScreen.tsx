@@ -509,7 +509,12 @@ const FezChatScreenInner = ({route}: Props) => {
           )}
           <AppSnackbar ignoreBottomInset={true} />
         </View>
-        <ContentPostForm onSubmit={onSubmit} enablePhotos={!FezTypeHelpers.isSeamailType(fez.fezType)} maxPhotos={1} />
+        <ContentPostForm
+          onSubmit={onSubmit}
+          enablePhotos={!FezTypeHelpers.isSeamailType(fez.fezType)}
+          maxPhotos={1}
+          draftTarget={{kind: 'fez', fezID: route.params.fezID, fezType: fez.fezType, title: fez.title}}
+        />
       </KeyboardAvoidingView>
     </AppView>
   );

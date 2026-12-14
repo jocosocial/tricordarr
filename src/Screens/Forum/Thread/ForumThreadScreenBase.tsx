@@ -381,6 +381,7 @@ const ForumThreadScreenBaseInner = ({
               enableMentions={true}
               maxLength={2000}
               maxPhotos={maxForumPostImages}
+              draftTarget={forumData ? {kind: 'forum', forumID: forumData.forumID, title: forumData.title} : undefined}
             />
           )}
         </KeyboardAvoidingView>

@@ -1,5 +1,7 @@
+import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
+import {ComposerDraftIDs, ComposerDraftStorage} from '#src/Libraries/Storage/ComposerDraftStorage';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {type FezPostData, FezPostDataSchema, type PostContentData} from '#src/Structs/ControllerStructs';
 
@@ -14,12 +16,15 @@ interface FezPostMutationProps {
 
 /**
  * Posts in a chat. onMutate marks the chat read in the cache for a member (the server does the same), with
- * no rollback; onSuccess appends the returned post, which is idempotent against the socket echo.
+ * no rollback; onSuccess appends the returned post, which is idempotent against the socket echo, and drops the
+ * chat's composer draft (here rather than in the screen, so it happens even if the user has left meanwhile).
  * POST /api/v3/fez/:id/post
  */
 export const useFezPostMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
   const {appendPost, markRead} = useFezCacheReducer();
+  const {currentSession} = useSession();
+  const sessionID = currentSession?.sessionID;
 
   const queryHandler = async ({fezID, postContentData}: FezPostMutationProps) => {
     return await apiPost<FezPostData, PostContentData>(`/fez/${fezID}/post`, postContentData, {
@@ -33,7 +38,12 @@ export const useFezPostMutation = () => {
         markRead(fezID);
       }
     },
-    onSuccess: (response, {fezID}) => appendPost(fezID, response.data),
+    onSuccess: (response, {fezID}) => {
+      appendPost(fezID, response.data);
+      if (sessionID) {
+        void ComposerDraftStorage.remove(sessionID, ComposerDraftIDs.fez(fezID));
+      }
+    },
   });
 };
 

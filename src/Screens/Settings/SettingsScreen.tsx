@@ -78,6 +78,11 @@ export const SettingsScreen = ({navigation}: Props) => {
           <ListSection>
             <ListSubheader>Content</ListSubheader>
             <NavigationListItem
+              title={'Drafts'}
+              description={'Unsent forum posts and chat messages saved on this device.'}
+              navComponent={CommonStackComponents.draftsSettingsScreen}
+            />
+            <NavigationListItem
               title={'Chat Settings'}
               description={'Settings for Seamail and KrakenTalk.'}
               navComponent={CommonStackComponents.chatSettingsScreen}

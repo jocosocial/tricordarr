@@ -1,5 +1,7 @@
+import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
+import {ComposerDraftIDs, ComposerDraftStorage} from '#src/Libraries/Storage/ComposerDraftStorage';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {type PostContentData, type PostData, PostDataSchema, type UserHeader} from '#src/Structs/ControllerStructs';
 
@@ -38,19 +40,27 @@ interface ForumPostCreateMutationProps {
 
 /**
  * Posts in a forum thread. onSuccess appends the returned post to the cached thread and updates the list
- * rows' post counts and last poster.
+ * rows' post counts and last poster, and the thread's composer draft is dropped (here rather than in the screen,
+ * so it happens even if the user has left meanwhile).
  * POST /api/v3/forum/:id/create
  */
 export const useForumPostCreateMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
   const {appendPost} = useForumCacheReducer();
+  const {currentSession} = useSession();
+  const sessionID = currentSession?.sessionID;
 
   const createQueryHandler = async ({forumID, postData}: ForumPostCreateMutationProps) => {
     return await apiPost<PostData, PostContentData>(`/forum/${forumID}/create`, postData, {schema: PostDataSchema});
   };
 
   return useTokenAuthMutation(createQueryHandler, {
-    onSuccess: (response, {forumID, categoryID}) => appendPost(forumID, categoryID, response.data),
+    onSuccess: (response, {forumID, categoryID}) => {
+      appendPost(forumID, categoryID, response.data);
+      if (sessionID) {
+        void ComposerDraftStorage.remove(sessionID, ComposerDraftIDs.forum(forumID));
+      }
+    },
   });
 };
 

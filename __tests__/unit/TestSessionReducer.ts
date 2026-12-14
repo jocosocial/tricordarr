@@ -1,6 +1,7 @@
 const mockAsyncStore = new Map<string, string>();
 const mockSecureStore = new Map<string, string>();
 const mockRemovedCacheKeys: string[] = [];
+const mockRemovedDraftSessions: string[] = [];
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
@@ -25,6 +26,13 @@ jest.mock('expo-secure-store', () => ({
   }),
 }));
 
+jest.mock('#src/Libraries/Storage/ComposerDraftStorage', () => ({
+  ComposerDraftStorage: {
+    removeAllForSession: jest.fn(async (sessionID: string) => {
+      mockRemovedDraftSessions.push(sessionID);
+    }),
+  },
+}));
 jest.mock('#src/Libraries/Storage/QueryCacheStorage', () => ({
   getQueryCacheKey: (sessionID: string) => `query-cache-${sessionID}`,
   queryCacheStorage: {
@@ -613,6 +621,7 @@ describe('session persistence', () => {
     mockAsyncStore.clear();
     mockSecureStore.clear();
     mockRemovedCacheKeys.length = 0;
+    mockRemovedDraftSessions.length = 0;
   });
 
   const seed = async () => {
@@ -661,6 +670,7 @@ describe('session persistence', () => {
     await store.flush();
     expect(mockSecureStore.has('ACCOUNT_TOKEN_V1_a1')).toBe(false);
     expect(mockRemovedCacheKeys).toEqual(['query-cache-s1']);
+    expect(mockRemovedDraftSessions).toEqual(['s1']);
     expect(mockSecureStore.has('ACCOUNT_TOKEN_V1_a2')).toBe(true);
   });
 
@@ -670,6 +680,7 @@ describe('session persistence', () => {
     await store.flush();
     expect(mockSecureStore.has('ACCOUNT_TOKEN_V1_a1')).toBe(false);
     expect(mockRemovedCacheKeys).toEqual(['query-cache-s1']);
+    expect(mockRemovedDraftSessions).toEqual(['s1']);
     const loadedBack = await SessionStorage.loadAll();
     expect(loadedBack?.accounts.find(a => a.accountID === 'a1')?.status).toBe('signedOut');
   });
