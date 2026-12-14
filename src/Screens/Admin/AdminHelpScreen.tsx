@@ -34,6 +34,12 @@ export const AdminHelpScreen = () => {
             onPress={() => commonNavigation.push(CommonStackComponents.eventFeedbackHelpScreen, {mode: 'admin'})}
           />
           <DataFieldListItem
+            title={'Client Apps'}
+            description={'The suggested client apps shown on the website and printed posters.'}
+            icon={AppIcons.webview}
+            onPress={() => commonNavigation.push(CommonStackComponents.adminClientAppsHelpScreen)}
+          />
+          <DataFieldListItem
             title={'Server Settings'}
             description={'Limits, notifications, Wi-Fi, and related server options.'}
             icon={AppIcons.settings}

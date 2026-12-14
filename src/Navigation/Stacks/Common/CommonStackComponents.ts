@@ -382,6 +382,12 @@ export type CommonStackParamList = {
     /** The theme to edit. Omitted to create one. */
     themeID?: string;
   };
+  AdminClientAppsScreen: undefined;
+  AdminClientAppsHelpScreen: undefined;
+  AdminClientAppEditScreen: {
+    /** The client app to edit. Omitted to create one. */
+    clientAppID?: string;
+  };
   AdminServerSettingsScreen: undefined;
   AdminServerSettingsHelpScreen: undefined;
   AdminFeaturesScreen: undefined;
@@ -635,6 +641,9 @@ export enum CommonStackComponents {
   adminAnnouncementEditScreen = 'AdminAnnouncementEditScreen',
   adminDailyThemesScreen = 'AdminDailyThemesScreen',
   adminDailyThemeEditScreen = 'AdminDailyThemeEditScreen',
+  adminClientAppsScreen = 'AdminClientAppsScreen',
+  adminClientAppsHelpScreen = 'AdminClientAppsHelpScreen',
+  adminClientAppEditScreen = 'AdminClientAppEditScreen',
   adminServerSettingsScreen = 'AdminServerSettingsScreen',
   adminFeaturesScreen = 'AdminFeaturesScreen',
   adminRollupScreen = 'AdminRollupScreen',
@@ -737,6 +746,7 @@ export type HelpScreenComponents =
   | CommonStackComponents.announcementHelpScreen
   | CommonStackComponents.registrationCodeHelpScreen
   | CommonStackComponents.adminServerSettingsHelpScreen
+  | CommonStackComponents.adminClientAppsHelpScreen
   | CommonStackComponents.huntManageHelpScreen
   | CommonStackComponents.huntHelpScreen
   | CommonStackComponents.eventFeedbackHelpScreen

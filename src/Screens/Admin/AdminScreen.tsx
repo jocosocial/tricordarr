@@ -125,6 +125,13 @@ const AdminScreenInner = () => {
                 description={'Enable or disable features per client. Disabling for All Clients turns the API off.'}
                 navComponent={CommonStackComponents.adminFeaturesScreen}
               />
+              {access.canManageClientApps && (
+                <NavigationListItem
+                  title={'Client Apps'}
+                  description={'Manage the list of suggested client apps.'}
+                  navComponent={CommonStackComponents.adminClientAppsScreen}
+                />
+              )}
               {access.canAssignDiscordRegCodes && (
                 <NavigationListItem
                   title={'Assign Reg Code'}

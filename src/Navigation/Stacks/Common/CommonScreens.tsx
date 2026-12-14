@@ -14,6 +14,9 @@ import {AdminAnnouncementEditScreen} from '#src/Screens/Admin/AdminAnnouncementE
 import {AdminAnnouncementsScreen} from '#src/Screens/Admin/AdminAnnouncementsScreen';
 import {AdminBoardgamesScreen} from '#src/Screens/Admin/AdminBoardgamesScreen';
 import {AdminBulkUserScreen} from '#src/Screens/Admin/AdminBulkUserScreen';
+import {AdminClientAppEditScreen} from '#src/Screens/Admin/AdminClientAppEditScreen';
+import {AdminClientAppsHelpScreen} from '#src/Screens/Admin/AdminClientAppsHelpScreen';
+import {AdminClientAppsScreen} from '#src/Screens/Admin/AdminClientAppsScreen';
 import {AdminDailyReportCreateScreen} from '#src/Screens/Admin/AdminDailyReportCreateScreen';
 import {AdminDailyReportDetailsEditScreen} from '#src/Screens/Admin/AdminDailyReportDetailsEditScreen';
 import {AdminDailyReportScreen} from '#src/Screens/Admin/AdminDailyReportScreen';
@@ -1150,6 +1153,21 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.adminDailyThemeEditScreen}
         component={AdminDailyThemeEditScreen}
         options={{title: 'Daily Theme'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminClientAppsScreen}
+        component={AdminClientAppsScreen}
+        options={{title: 'Client Apps'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminClientAppEditScreen}
+        component={AdminClientAppEditScreen}
+        options={{title: 'Client App'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminClientAppsHelpScreen}
+        component={AdminClientAppsHelpScreen}
+        options={{title: 'Client Apps Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminServerSettingsScreen}

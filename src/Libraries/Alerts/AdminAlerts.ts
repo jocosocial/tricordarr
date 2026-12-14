@@ -21,6 +21,16 @@ export const alertDeleteDailyTheme = (onConfirm: () => void, onCancel?: () => vo
 };
 
 /**
+ * Confirms deleting a client app.
+ */
+export const alertDeleteClientApp = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert('Delete Client App', 'Delete this client app? It will no longer be listed. This cannot be undone.', [
+    {text: 'Close', style: 'cancel', onPress: onCancel},
+    {text: 'Delete', style: 'destructive', onPress: onConfirm},
+  ]);
+};
+
+/**
  * Confirms deleting a daily report.
  */
 export const alertDeleteDailyReport = (onConfirm: () => void, onCancel?: () => void): void => {
