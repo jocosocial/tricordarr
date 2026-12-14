@@ -21,6 +21,7 @@ import {AdminDailyReportSectionEditScreen} from '#src/Screens/Admin/AdminDailyRe
 import {AdminDailyReportsHelpScreen} from '#src/Screens/Admin/AdminDailyReportsHelpScreen';
 import {AdminDailyReportsScreen} from '#src/Screens/Admin/AdminDailyReportsScreen';
 import {AdminDailyThemeEditScreen} from '#src/Screens/Admin/AdminDailyThemeEditScreen';
+import {AdminDailyThemeScheduleScreen} from '#src/Screens/Admin/AdminDailyThemeScheduleScreen';
 import {AdminDailyThemesScreen} from '#src/Screens/Admin/AdminDailyThemesScreen';
 import {AdminDiscordRegCodeScreen} from '#src/Screens/Admin/AdminDiscordRegCodeScreen';
 import {AdminEventFeedbackReportScreen} from '#src/Screens/Admin/AdminEventFeedbackReportScreen';
@@ -1145,6 +1146,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.adminDailyThemesScreen}
         component={AdminDailyThemesScreen}
         options={{title: 'Daily Themes'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminDailyThemeScheduleScreen}
+        component={AdminDailyThemeScheduleScreen}
+        options={{title: 'Load From Schedule'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminDailyThemeEditScreen}

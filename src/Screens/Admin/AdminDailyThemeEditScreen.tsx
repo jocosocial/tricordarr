@@ -28,10 +28,10 @@ import type {AdminDailyThemeFormValues} from '#src/Types/FormValues';
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminDailyThemeEditScreen>;
 
 export const AdminDailyThemeEditScreen = (props: Props) => {
-  const {hasTHO} = usePrivilege();
+  const {hasTwitarrTeam} = usePrivilege();
   return (
     <LoggedInScreen>
-      <NoAccessScreen hasAccess={hasTHO}>
+      <NoAccessScreen hasAccess={hasTwitarrTeam}>
         <AdminDailyThemeEditLoader {...props} />
       </NoAccessScreen>
     </LoggedInScreen>

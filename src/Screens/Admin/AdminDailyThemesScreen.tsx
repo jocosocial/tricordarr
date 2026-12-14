@@ -6,6 +6,7 @@ import {BaseFAB} from '#src/Components/Buttons/FloatingActionButtons/BaseFAB';
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
+import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
@@ -22,10 +23,10 @@ import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminDailyThemesScreen>;
 
 export const AdminDailyThemesScreen = (props: Props) => {
-  const {hasTHO} = usePrivilege();
+  const {hasTwitarrTeam} = usePrivilege();
   return (
     <LoggedInScreen>
-      <NoAccessScreen hasAccess={hasTHO}>
+      <NoAccessScreen hasAccess={hasTwitarrTeam}>
         <AdminDailyThemesScreenInner {...props} />
       </NoAccessScreen>
     </LoggedInScreen>
@@ -58,6 +59,11 @@ const AdminDailyThemesScreenInner = ({navigation}: Props) => {
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <ListSection>
+          <NavigationListItem
+            title={'Load From Schedule'}
+            description={'Compare the themes with "Theme:" events in the schedule and apply the differences.'}
+            navComponent={CommonStackComponents.adminDailyThemeScheduleScreen}
+          />
           <ListSubheader>Daily Themes</ListSubheader>
         </ListSection>
         {!data?.length && (
