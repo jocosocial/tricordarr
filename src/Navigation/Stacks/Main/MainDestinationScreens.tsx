@@ -142,5 +142,6 @@ export const MainDestinationScreens = (Stack: {Screen: React.ComponentType<any>}
       />
     </>,
     ownRoot,
+    'main',
   );
 };

@@ -18,7 +18,6 @@ export type OobeStackParamList = CommonStackParamList & {
   OobeSessionScreen: {mode: OnboardingMode};
   OobePermissionsScreen: undefined;
   OobePreregistrationScreen: undefined;
-  OobeScheduleDayScreen: undefined;
 };
 
 export enum OobeStackComponents {
@@ -33,7 +32,6 @@ export enum OobeStackComponents {
   oobeSessionScreen = 'OobeSessionScreen',
   oobePermissionsScreen = 'OobePermissionsScreen',
   oobePreregistrationScreen = 'OobePreregistrationScreen',
-  oobeScheduleDayScreen = 'OobeScheduleDayScreen',
 }
 
 export const useOobeStack = () => useNavigation<StackNavigationProp<OobeStackParamList>>();
