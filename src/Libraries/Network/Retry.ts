@@ -19,6 +19,13 @@ export const isHttpNotFoundError = (error: Error | null): boolean => {
 };
 
 /**
+ * True when the error is an Axios HTTP 409 response. Network failures and other statuses are not.
+ */
+export const isHttpConflictError = (error: Error | null): boolean => {
+  return isAxiosError(error) && error.response?.status === HttpStatusCode.Conflict;
+};
+
+/**
  * True when the server answered but the body didn't match the endpoint's schema.
  */
 export const isResponseValidationError = (error: Error | null): boolean => {

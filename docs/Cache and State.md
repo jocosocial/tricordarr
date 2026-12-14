@@ -187,6 +187,14 @@ Two failure shapes, two different fixes:
 
 See also "Optimistic Cache Updates (local-first reducer pattern)" below: that pattern adds a step _before_ the mutation starts, but doesn't remove the requirement here to disable the control while it's in flight.
 
+### Idempotency keys on post creation
+
+A write that times out on the ship network may still have landed, and tapping Send again on the kept text would then post a duplicate. Swiftarr guards against this for exactly two endpoints, `POST /forum/:forumID/create` and `POST /fez/:fezID/post`, through an optional UUID `idempotencyKey` field in the `PostContentData` JSON body (no header). `useForumPostCreateMutation` and `useFezPostMutation` send it, through `useIdempotencyKey` (`src/Hooks/Util/useIdempotencyKey.ts`) and the pure tracker in `src/Libraries/Network/IdempotencyKey.ts`.
+
+The key follows the content, not the form. The same parent with the same content (text, images and the `postAs*` flags) always gets the same key; any change gets a new one, so edited text never collides with the earlier attempt. The key is cleared on success, so the next post is new, and on a 409. Every other failure (timeout, network error, 5xx) keeps it, because those are the cases where the first attempt may have landed. The server answers 201 for a new key, 200 with the existing post for the same key and the same parent and text (the app handles that like any success, and `appendPost` already tolerates a post it has seen), and 409 for the same key with different content or when the original post was deleted.
+
+Forum create, fez create and post edit decode the field but ignore it, so they do not send one. The key is held in memory for the life of the screen and is not saved with the composer draft: leaving after a failed send and coming back gets a new key. Mutations still never retry automatically (`retry: 0`); the key only makes the user's own re-send safe.
+
 ### Callbacks passed to `mutate()` die with the component
 
 TanStack Query runs the callbacks passed to `mutate(variables, {onSuccess, onError, onSettled})` only while the component that called it is still mounted. If it unmounts first, the request still completes and the data is thrown away, with no error. Callbacks given to the hook itself (`useMutation({onSuccess})`, including `useTokenAuthMutation`'s error snackbar) aren't affected.
