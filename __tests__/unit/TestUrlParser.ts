@@ -13,6 +13,7 @@ import {
   extractPathFromTricordarrUrl,
   findLinkCandidates,
   isForeignAppLink,
+  isOobeLink,
   isTwitarrUrl,
   isUniversalLink,
   joinUrl,
@@ -155,6 +156,16 @@ describe('isForeignAppLink', () => {
   });
 });
 
+describe('isOobeLink', () => {
+  it('is true only for the setup link', () => {
+    expect(isOobeLink(`${appLinkPrefix}oobe`)).toBe(true);
+    expect(isOobeLink(`${appLinkPrefix}oobe?x=1`)).toBe(true);
+    expect(isOobeLink(`${appLinkPrefix}oobeish`)).toBe(false);
+    expect(isOobeLink(`${appLinkPrefix}forum/abc`)).toBe(false);
+    expect(isOobeLink('https://twitarr.com/oobe')).toBe(false);
+  });
+});
+
 describe('shouldRouteIncomingLink', () => {
   const canonicalHostnames = ['twitarr.com'];
   const serverUrl = 'https://start.twitarr.com';
@@ -173,8 +184,13 @@ describe('shouldRouteIncomingLink', () => {
     expect(shouldRouteIncomingLink('https://beta.twitarr.com/forums', true, serverUrl, canonicalHostnames)).toBe(false);
   });
 
-  it('always routes the app scheme, including during OOBE', () => {
+  it('routes only the setup link during OOBE', () => {
     expect(shouldRouteIncomingLink(`${appLinkPrefix}oobe`, false, serverUrl, canonicalHostnames)).toBe(true);
+    expect(shouldRouteIncomingLink(`${appLinkPrefix}forum/abc`, false, serverUrl, canonicalHostnames)).toBe(false);
+  });
+
+  it('routes the app scheme once OOBE is done', () => {
+    expect(shouldRouteIncomingLink(`${appLinkPrefix}forum/abc`, true, serverUrl, canonicalHostnames)).toBe(true);
   });
 });
 

@@ -116,6 +116,16 @@ A flow that switches mid-stack and wants to keep its place (Settings > Server UR
 
 Anything that must outlive a switch belongs above `SessionBoundaryProvider`. The setup flow is the example: its commit step creates the session, which remounts the navigators, so `OobeProvider.resumeMode` tells the fresh `OobeStackNavigator` to start at the session step, and in which mode. Prefer that (flow position as state above the scope) over stashing navigation state for anything new.
 
+## Link table
+
+`specs/LinkTable.json` is the golden table of how every URL the app accepts resolves: one row per URL with the tab, the route stack, the focused screen, its params, and whether tapping the link inside the app pushes in place (`push`) or goes through the linking config (`linking`). It is written in paths, route names and params only, so the same rows can be run against another router. `__tests__/unit/TestLinkTable.ts` checks every row against `getStateFromPath(…, navigationLinking.config)` (with the account marker removed first, as `NavigationProvider` does) and `resolveInAppLink`, and fails if a route in `allRoutes` or a screen in the linking config has no row.
+
+Add a row when you add a route or an alias. The values were generated from current behavior and reviewed by hand; a row that records behavior that looks wrong carries a `knownIssue` saying why, so fixing the bug means editing the row. `SiteUILinkScreen` is the web view that unmatched URLs fall through to, and a row with no `screen` matches nothing.
+
+## Links that arrive before setup is done
+
+While first-run setup is incomplete (`oobeCompleted` is false) `NavigationProvider`'s linking filter routes only `tricordarr://oobe`: any other link's state would replace the setup route or open a screen with no session behind it. `AccountLinkHandler` sees every link that arrives, cold start or warm, and holds an app-scheme one with `stashSetupLink` (`src/Libraries/Notifications/AccountLink.ts`, one slot, newest wins, valid for an hour). Once `oobeCompleted` is true and the setup flow is no longer resuming, it opens the link in the first session with `linkTo`, so the screen is pushed over the tab the link maps to. Universal links that arrive during setup are still dropped, because which server they belong to is not known until setup ends.
+
 ## The setup flow
 
 One root-level stack, `OobeStackNavigator`, serves first-run setup, boarding from pre-registration and Add Account. Which one is running is the `mode` route param (`OnboardingMode`). The banner and the account switcher push it over the app with `navigateToBoarding()` / `navigateToAddAccount()`, so backing out returns to where the user was. See [Accounts and Sessions](Accounts%20and%20Sessions.md), "The setup flow".

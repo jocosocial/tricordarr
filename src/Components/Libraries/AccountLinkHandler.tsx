@@ -11,12 +11,14 @@ import {navigationRef} from '#src/Libraries/NavigationRef';
 import {
   clearAccountLink,
   consumeAccountLink,
+  consumeSetupLink,
   getLinkAccountID,
   isOtherAccountLink,
   stashAccountLink,
+  stashSetupLink,
   stripLinkAccount,
 } from '#src/Libraries/Notifications/AccountLink';
-import {extractPathFromTricordarrUrl} from '#src/Libraries/UrlParser';
+import {extractPathFromTricordarrUrl, isOobeLink} from '#src/Libraries/UrlParser';
 
 const logger = createLogger('AccountLinkHandler.tsx');
 
@@ -31,7 +33,8 @@ const NAVIGATION_READY_INTERVAL_MS = 50;
  * High level functional component that opens a link in the session it was meant for. For a
  * notification tap, NavigationProvider's linking filter drops a link addressed to another account;
  * this switches to that account. For a universal link, ForeignLinkHandler holds the link until the
- * user lands on its server. Either way the link opens once the new session has mounted.
+ * user lands on its server. A link that arrives before first-run setup is done is held for the first
+ * session setup creates. Either way the link opens once the new session has mounted.
  */
 export const AccountLinkHandler = () => {
   const {accounts, currentAccount, currentSession} = useSession();
@@ -51,7 +54,18 @@ export const AccountLinkHandler = () => {
 
   const handleUrl = useCallback(
     (url: string | null | undefined) => {
-      if (!url || !oobeCompleted || !isOtherAccountLink(url, currentAccountID)) {
+      if (!url) {
+        return;
+      }
+      if (!oobeCompleted) {
+        // NavigationProvider's filter drops every link but the setup link itself while setup runs.
+        if (extractPathFromTricordarrUrl(url) !== undefined && !isOobeLink(url)) {
+          logger.info('Holding link until setup is done', url);
+          stashSetupLink(stripLinkAccount(url));
+        }
+        return;
+      }
+      if (!isOtherAccountLink(url, currentAccountID)) {
         return;
       }
       const account = accounts.find(a => a.accountID === getLinkAccountID(url));
@@ -101,12 +115,15 @@ export const AccountLinkHandler = () => {
   // this component, so wait for it before navigating. The held link is taken exactly once, so the
   // retry timer below must survive anything but the session (or the component) changing. While the
   // setup flow is still running (resumeMode), the link waits: opening it now would navigate
-  // underneath the flow.
+  // underneath the flow. A link held for the end of setup likewise waits until oobeCompleted.
   useEffect(() => {
-    if (resumeMode) {
+    if (resumeMode || !oobeCompleted) {
       return;
     }
-    const url = consumeAccountLink({accountID: currentAccountID, serverUrl: currentServerUrl});
+    // Both slots are emptied here. A link held for this very switch is the more specific, so it wins.
+    const switchUrl = consumeAccountLink({accountID: currentAccountID, serverUrl: currentServerUrl});
+    const setupUrl = consumeSetupLink();
+    const url = switchUrl ?? setupUrl;
     const path = url ? extractPathFromTricordarrUrl(url) : undefined;
     if (path === undefined) {
       return;
@@ -125,7 +142,7 @@ export const AccountLinkHandler = () => {
     };
     open();
     return () => clearTimeout(timer);
-  }, [currentAccountID, currentServerUrl, resumeMode]);
+  }, [currentAccountID, currentServerUrl, resumeMode, oobeCompleted]);
 
   // Void is not a valid React component.
   return null;

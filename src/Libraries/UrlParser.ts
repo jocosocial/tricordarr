@@ -138,9 +138,20 @@ export const findLinkCandidates = (
 };
 
 /**
+ * True for the app-scheme link that opens the setup flow (`tricordarr://oobe`), the only link
+ * that means anything while setup is running.
+ */
+export const isOobeLink = (url: string): boolean => {
+  const path = extractPathFromTricordarrUrl(url);
+  return path !== undefined && /^oobe(?:[/?#]|$)/.test(path);
+};
+
+/**
  * Decide whether React Navigation should route a link it received from the OS.
- * Universal Links are dropped before OOBE finishes, since their initial state would otherwise
- * replace the OOBE route, and when they belong to another server. App-scheme links always pass.
+ * Before OOBE finishes only the setup link itself is routed: any other link's state would replace the
+ * OOBE route or open a screen with no session behind it. AccountLinkHandler holds app-scheme links
+ * dropped here and opens them once setup is done; universal links are dropped. After OOBE, links
+ * that belong to another server are dropped.
  */
 export const shouldRouteIncomingLink = (
   url: string,
@@ -148,8 +159,8 @@ export const shouldRouteIncomingLink = (
   serverUrl: string,
   canonicalHostnames: string[],
 ): boolean => {
-  if (!isUniversalLink(url)) {
-    return true;
+  if (!oobeCompleted) {
+    return isOobeLink(url);
   }
-  return oobeCompleted && !isForeignAppLink(url, serverUrl, canonicalHostnames);
+  return !isForeignAppLink(url, serverUrl, canonicalHostnames);
 };
