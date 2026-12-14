@@ -8,7 +8,6 @@ import {
   safeDecodeQuery,
   splitQueryString,
 } from '#src/Libraries/Network/QueryDecoding';
-import {parseDeepLinkUrl} from '#src/Libraries/RouteDefinitions';
 import {FezJoinedQuerySchema, QuartermasterListQuerySchema} from '#src/Structs/QueryStructs';
 
 describe('splitQueryString', () => {
@@ -65,18 +64,5 @@ describe('queryFieldParser', () => {
     expect(parseMine('true')).toBe(true);
     expect(parseMine('nope')).toBeUndefined();
     expect(parseMine(undefined)).toBeUndefined();
-  });
-});
-
-describe('parseDeepLinkUrl with a query DTO', () => {
-  it('decodes a route query through its schema and drops a malformed value', () => {
-    expect(parseDeepLinkUrl('quartermaster?category=need&mine=1&search=123&start=abc')).toEqual({
-      screen: 'QuartermasterListScreen',
-      params: {category: 'need', mine: true, search: '123'},
-    });
-  });
-
-  it('still guesses the type of a query on a route with no DTO', () => {
-    expect(parseDeepLinkUrl('seamail?onlyNew=true')?.params).toEqual({onlyNew: true});
   });
 });

@@ -5,10 +5,10 @@ import {LinkingContext} from '#src/Context/Contexts/LinkingContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {resolveInAppLink} from '#src/Libraries/InAppLink';
 import {createLogger} from '#src/Libraries/Logger';
 import {isNavigationReady, push} from '#src/Libraries/NavigationRef';
 import {isEmulator, isIOS} from '#src/Libraries/Platform/Detection';
-import {findRouteByScreen, parseDeepLinkUrl, pushableRoutes} from '#src/Libraries/RouteDefinitions';
 import {appUrl, extractPathFromTricordarrUrl, extractPathFromWebUrl, isTwitarrUrl} from '#src/Libraries/UrlParser';
 
 const logger = createLogger('LinkingProvider.tsx');
@@ -48,13 +48,11 @@ export const LinkingProvider = ({children}: PropsWithChildren) => {
       // Try to use push navigation for better back button behavior
       const path = extractPathFromTricordarrUrl(finalUrl);
       if (path && isNavigationReady()) {
-        const parsed = parseDeepLinkUrl(path);
+        // Resolved by React Navigation's own matcher so it agrees with links from outside the app.
+        const parsed = resolveInAppLink(path);
         if (parsed) {
-          // Check if the route is pushable (CommonStackComponent available in all stacks)
-          const route = findRouteByScreen(parsed.screen);
-          const isPushable = route && pushableRoutes.some(r => r.screen === route.screen);
-
-          if (isPushable) {
+          // Pushable: a CommonStackComponent available in all stacks
+          if (parsed.pushable) {
             logger.debug('Push navigating to', parsed.screen, parsed.params);
             push(parsed.screen, parsed.params);
             return;

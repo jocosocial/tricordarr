@@ -1,6 +1,3 @@
-import type {z} from 'zod';
-
-import {decodeQueryField, splitQueryString} from '#src/Libraries/Network/QueryDecoding';
 import {ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ForumStackComponents} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
@@ -9,7 +6,6 @@ import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponen
 import {OobeStackComponents} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {RootStackComponents} from '#src/Navigation/Stacks/Root/RootStackComponents';
 import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
-import {QuartermasterListQuerySchema} from '#src/Structs/QueryStructs';
 
 /**
  * Unified route definition used for both deep linking config and URL parsing.
@@ -19,11 +15,6 @@ export interface RouteDefinition {
   screen: string;
   /** The URL path pattern, e.g., 'forum/:forumID' */
   path: string;
-  /**
-   * Schema of the Swiftarr query DTO this route's query string follows. When set, `parseDeepLinkUrl`
-   * decodes the query through it (typed, strict) instead of guessing each value's type.
-   */
-  query?: z.ZodType;
 }
 
 /**
@@ -61,24 +52,12 @@ export const allRoutes: RouteDefinition[] = [
   {screen: MainStackComponents.performerListScreen, path: 'performers'},
   {screen: CommonStackComponents.performerSelfScreen, path: 'performer/shadow/self'},
   {screen: CommonStackComponents.performerScreen, path: 'performer/:id'},
-  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster', query: QuartermasterListQuerySchema},
+  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster'},
   // The website's Need / Owned / About pages. They open the board; category and mine can be
   // requested with query params (quartermaster?category=need&mine=true).
-  {
-    screen: MainStackComponents.quartermasterListScreen,
-    path: 'quartermaster/need',
-    query: QuartermasterListQuerySchema,
-  },
-  {
-    screen: MainStackComponents.quartermasterListScreen,
-    path: 'quartermaster/owned',
-    query: QuartermasterListQuerySchema,
-  },
-  {
-    screen: MainStackComponents.quartermasterListScreen,
-    path: 'quartermaster/about',
-    query: QuartermasterListQuerySchema,
-  },
+  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster/need'},
+  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster/owned'},
+  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster/about'},
   {screen: CommonStackComponents.quartermasterCreateScreen, path: 'quartermaster/create'},
   {screen: CommonStackComponents.quartermasterEditScreen, path: 'quartermaster/:itemID/edit'},
   {screen: CommonStackComponents.quartermasterItemScreen, path: 'quartermaster/:itemID'},
@@ -299,17 +278,6 @@ export const getPath = (screen: string): string => {
 };
 
 /**
- * Extract parameter names from a path pattern.
- * e.g., 'forum/:forumID' -> ['forumID']
- * e.g., 'lfg/:fezID/chat' -> ['fezID']
- * e.g., 'map/:deckNumber?' -> ['deckNumber']
- */
-export const extractParamNames = (path: string): string[] => {
-  const matches = path.match(/:[^/?]+/g) || [];
-  return matches.map(m => m.replace(/^:/, '').replace(/\?$/, ''));
-};
-
-/**
  * Convert a path pattern to a regex for URL matching.
  * e.g., 'forum/:forumID' -> /^forum\/([^/]+)$/
  * e.g., 'map/:deckNumber?' -> /^map(?:\/([^/]+))?$/
@@ -338,178 +306,4 @@ export const pathToRegex = (path: string): RegExp => {
     .join('');
 
   return new RegExp(`^${regexStr}$`);
-};
-
-/**
- * Find a route definition by screen name.
- */
-export const findRouteByScreen = (screen: string): RouteDefinition | undefined => {
-  return allRoutes.find(r => r.screen === screen);
-};
-
-/**
- * Find a route definition by path pattern.
- */
-export const findRouteByPath = (path: string): RouteDefinition | undefined => {
-  return allRoutes.find(r => r.path === path);
-};
-
-interface ParsedRoute {
-  screen: string;
-  params?: Record<string, string | number | boolean>;
-}
-
-/**
- * Check if a path pattern contains any path parameters (e.g., :param).
- */
-const hasPathParams = (path: string): boolean => {
-  return /:[^/?]+/.test(path);
-};
-
-/**
- * Pre-computed route matchers for literal routes (no path parameters).
- * These are checked first to ensure literal paths like 'lfg/joined' match before
- * parameterized patterns like 'lfg/:fezID'.
- * Generated from allRoutes to include all literal routes, not just pushable ones.
- */
-const literalRouteMatchers = allRoutes
-  .filter(route => !hasPathParams(route.path))
-  .map(route => ({
-    screen: route.screen,
-    pattern: pathToRegex(route.path),
-    paramNames: extractParamNames(route.path),
-    query: route.query,
-  }));
-
-/**
- * Pre-computed route matchers for parameterized routes.
- * Generated from the pushable route definitions (routes that support push navigation).
- */
-const routeMatchers = pushableRoutes.map(route => ({
-  screen: route.screen,
-  pattern: pathToRegex(route.path),
-  paramNames: extractParamNames(route.path),
-  query: route.query,
-}));
-
-/**
- * Convert a query string value to appropriate type (boolean, number, or string).
- */
-const convertQueryValue = (value: string): string | number | boolean => {
-  // Convert "true" or "false" to boolean
-  if (value === 'true') {
-    return true;
-  }
-  if (value === 'false') {
-    return false;
-  }
-  // Try to convert to number if it's a valid number string
-  const numValue = Number(value);
-  if (!isNaN(numValue) && isFinite(numValue) && value.trim() !== '') {
-    return numValue;
-  }
-  // Return as string
-  return value;
-};
-
-/**
- * Parse query string parameters from a URL path.
- *
- * With a `schema` (the route's Swiftarr query DTO), each key it declares is decoded to its typed
- * value, and one that can't be read as that type is dropped, as the route would have rejected it.
- * Any other key has its type guessed from the text.
- */
-const parseQueryParams = (queryString: string, schema?: z.ZodType): Record<string, string | number | boolean> => {
-  const params: Record<string, string | number | boolean> = {};
-  if (!queryString) {
-    return params;
-  }
-
-  for (const [key, raw] of Object.entries(splitQueryString(queryString))) {
-    if (raw === undefined) {
-      continue;
-    }
-    if (schema && isDeclaredQueryKey(schema, key)) {
-      try {
-        params[key] = decodeQueryField(schema, key, raw) as string | number | boolean;
-      } catch {
-        // Malformed for its declared type: leave it out.
-      }
-    } else {
-      params[key] = convertQueryValue(Array.isArray(raw) ? raw[raw.length - 1] : raw);
-    }
-  }
-  return params;
-};
-
-/**
- * Whether a query DTO schema declares `key` among its fields.
- */
-const isDeclaredQueryKey = (schema: z.ZodType, key: string): boolean => {
-  const shape = (schema as unknown as {_zod: {def: {shape?: Record<string, unknown>}}})._zod.def.shape;
-  return !!shape && key in shape;
-};
-
-/**
- * Parse a deep link URL path into a screen name and params.
- * Returns undefined if no matching route is found.
- *
- * @param urlPath - The path portion of the URL (without the scheme), e.g., "forum/abc123" or "seamail?onlyNew=true"
- */
-export const parseDeepLinkUrl = (urlPath: string): ParsedRoute | undefined => {
-  // Remove leading slash if present
-  const pathWithQuery = urlPath.startsWith('/') ? urlPath.substring(1) : urlPath;
-
-  // Split path and query string
-  const [path, queryString] = pathWithQuery.split('?');
-  const cleanPath = path;
-
-  // Helper function to match a route and return parsed result
-  const tryMatch = (matcher: {
-    screen: string;
-    pattern: RegExp;
-    paramNames: string[];
-    query?: z.ZodType;
-  }): ParsedRoute | undefined => {
-    const match = cleanPath.match(matcher.pattern);
-    if (match) {
-      const queryParams = queryString ? parseQueryParams(queryString, matcher.query) : {};
-      const params: Record<string, string | number | boolean> = {};
-      // Extract path parameters
-      matcher.paramNames.forEach((paramName, index) => {
-        const value = match[index + 1];
-        if (value !== undefined) {
-          params[paramName] = value;
-        }
-      });
-
-      // Merge query parameters (query params override path params if there's a conflict)
-      Object.assign(params, queryParams);
-
-      return {
-        screen: matcher.screen,
-        params: Object.keys(params).length > 0 ? params : undefined,
-      };
-    }
-    return undefined;
-  };
-
-  // Check literal routes first (e.g., 'lfg/joined', 'lfg/faq')
-  // This ensures literal paths match before parameterized patterns
-  for (const matcher of literalRouteMatchers) {
-    const result = tryMatch(matcher);
-    if (result) {
-      return result;
-    }
-  }
-
-  // Fall back to parameterized routes from pushableRoutes
-  for (const matcher of routeMatchers) {
-    const result = tryMatch(matcher);
-    if (result) {
-      return result;
-    }
-  }
-
-  return undefined;
 };
