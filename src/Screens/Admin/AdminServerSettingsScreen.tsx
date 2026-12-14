@@ -194,7 +194,11 @@ const AdminServerSettingsScreenInner = () => {
     alertClearAuthRateLimits(() =>
       clearMutation.mutate(undefined, {
         onSuccess: result => {
-          setSnackbarPayload({message: `Cleared ${result.clearedCount} login lockouts.`, messageType: 'success'});
+          const count = result.clearedCount;
+          setSnackbarPayload({
+            message: `Cleared ${count} login ${count === 1 ? 'lockout' : 'lockouts'}.`,
+            messageType: 'success',
+          });
         },
       }),
     );
@@ -429,19 +433,23 @@ const AdminServerSettingsScreenInner = () => {
           )}
         </Formik>
         {canClearAuthRateLimits && (
-          <PaddedContentView>
-            <Text style={commonStyles.onBackground}>
-              Lets everyone currently locked out of logging in, recovering a password, looking up a username, or
-              creating an account try again right away.
-            </Text>
-            <PrimaryActionButton
-              testID={'authRateLimitClear-button'}
-              buttonText={'Clear Login Rate Limit Lockouts'}
-              onPress={onClearLockouts}
-              disabled={clearMutation.isPending}
-              isLoading={clearMutation.isPending}
-            />
-          </PaddedContentView>
+          <>
+            <PaddedContentView>
+              <Text style={commonStyles.onBackground}>
+                Lets everyone currently locked out of logging in, recovering a password, looking up a username, or
+                creating an account try again right away.
+              </Text>
+            </PaddedContentView>
+            <PaddedContentView>
+              <PrimaryActionButton
+                testID={'authRateLimitClear-button'}
+                buttonText={'Clear Login Rate Limit Lockouts'}
+                onPress={onClearLockouts}
+                disabled={clearMutation.isPending}
+                isLoading={clearMutation.isPending}
+              />
+            </PaddedContentView>
+          </>
         )}
       </ScrollingContentView>
     </AppView>
