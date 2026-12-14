@@ -475,6 +475,8 @@ export const ROUTES = {
   AdminServerSettingsHelpScreen: shared('HomeTab', {path: 'admin/serversettings/help'}),
   AdminFeaturesScreen: child('admin', {path: 'admin/features'}),
   AdminRollupScreen: child('admin', {path: 'admin/rollup'}),
+  AdminAuditLogScreen: child('admin', {path: 'admin/auditlog'}),
+  AdminAuditLogHelpScreen: shared('HomeTab', {path: 'admin/auditlog/help'}),
   AdminTimeZonesScreen: child('admin', {path: 'admin/timezonechanges'}),
   AdminScheduleScreen: child('admin', {path: 'admin/schedule'}),
   AdminScheduleVerifyScreen: child('admin', {path: 'admin/scheduleverify'}),
