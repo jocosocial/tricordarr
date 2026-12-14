@@ -4,11 +4,8 @@ import type {ReactNode} from 'react';
 
 import {AppIcons} from '#src/Enums/Icons';
 import {getDestinationForTab} from '#src/Libraries/Drawer/Destinations';
-import {ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ForumStackComponents} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
-import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
-import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {RouteSpec} from '#src/Navigation/RouteTable/RouteSpec';
+import {ROUTES} from '#src/Navigation/RouteTable/RouteTable';
 import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 
 /**
@@ -81,12 +78,11 @@ export const TAB_ICONS: Record<string, {inactive: string; active: string}> = {
 
 /**
  * The root screen of each tab's stack, which a rail tap on the focused tab asks to scroll to the top
- * (`useScrollToTopIntent`). A root that does not consume the intent ignores it.
+ * (`useScrollToTopIntent`). A root that does not consume the intent ignores it. Derived from the `tabRoot` entries of
+ * the route table.
  */
-export const TAB_ROOT_SCREENS: Record<string, string> = {
-  [BottomTabComponents.homeTab]: MainStackComponents.mainScreen,
-  [BottomTabComponents.forumsTab]: ForumStackComponents.forumCategoriesScreen,
-  [BottomTabComponents.seamailTab]: ChatStackScreenComponents.seamailListScreen,
-  [BottomTabComponents.lfgTab]: LfgStackComponents.lfgListScreen,
-  [BottomTabComponents.scheduleTab]: CommonStackComponents.scheduleDayScreen,
-};
+export const TAB_ROOT_SCREENS: Record<string, string> = Object.fromEntries(
+  (Object.entries(ROUTES) as [string, RouteSpec][]).flatMap(([screen, spec]) =>
+    spec.place.kind === 'tabRoot' ? [[spec.place.tab, screen]] : [],
+  ),
+);

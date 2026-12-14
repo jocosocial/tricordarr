@@ -1365,5 +1365,6 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       />
     </>,
     ownRoot,
+    'common',
   );
 };
