@@ -386,6 +386,8 @@ export type CommonStackParamList = {
   AdminServerSettingsHelpScreen: undefined;
   AdminFeaturesScreen: undefined;
   AdminRollupScreen: undefined;
+  AdminAuditLogScreen: undefined;
+  AdminAuditLogHelpScreen: undefined;
   AdminTimeZonesScreen: undefined;
   AdminScheduleScreen: undefined;
   AdminScheduleVerifyScreen: undefined;
@@ -638,6 +640,8 @@ export enum CommonStackComponents {
   adminServerSettingsScreen = 'AdminServerSettingsScreen',
   adminFeaturesScreen = 'AdminFeaturesScreen',
   adminRollupScreen = 'AdminRollupScreen',
+  adminAuditLogScreen = 'AdminAuditLogScreen',
+  adminAuditLogHelpScreen = 'AdminAuditLogHelpScreen',
   adminTimeZonesScreen = 'AdminTimeZonesScreen',
   adminScheduleScreen = 'AdminScheduleScreen',
   adminScheduleVerifyScreen = 'AdminScheduleVerifyScreen',
@@ -741,6 +745,7 @@ export type HelpScreenComponents =
   | CommonStackComponents.huntHelpScreen
   | CommonStackComponents.eventFeedbackHelpScreen
   | CommonStackComponents.adminDailyReportsHelpScreen
+  | CommonStackComponents.adminAuditLogHelpScreen
   | CommonStackComponents.loggingHelpScreen
   | CommonStackComponents.notificationLogHelpScreen;
 

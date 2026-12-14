@@ -51,6 +51,12 @@ export const AdminHelpScreen = () => {
             icon={AppIcons.registrationCode}
             onPress={() => commonNavigation.push(CommonStackComponents.registrationCodeHelpScreen)}
           />
+          <DataFieldListItem
+            title={'Audit Log'}
+            description={'Settings, role, and access level changes, and other server events.'}
+            icon={AppIcons.logView}
+            onPress={() => commonNavigation.push(CommonStackComponents.adminAuditLogHelpScreen)}
+          />
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
           <HelpButtonHelpTopicView />
