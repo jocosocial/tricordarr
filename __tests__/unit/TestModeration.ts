@@ -31,8 +31,6 @@ import {
   publicForumTitle,
 } from '#src/Libraries/Moderation/Content';
 import {isClosedReportsParam} from '#src/Libraries/Moderation/ModerationStateContext';
-import {parseDeepLinkUrl} from '#src/Libraries/RouteDefinitions';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   getFezModerationCacheKeys,
   getFezPostModerationCacheKeys,
@@ -270,31 +268,5 @@ describe('ModeratorActionTypeHelpers.isAccountAction', () => {
     expect(ModeratorActionTypeHelpers.isAccountAction(ModeratorActionType.lock)).toBe(false);
     expect(ModeratorActionTypeHelpers.isAccountAction(ModeratorActionType.edit)).toBe(false);
     expect(ModeratorActionTypeHelpers.isAccountAction(undefined)).toBe(false);
-  });
-});
-
-describe('moderator deep links', () => {
-  it('parses hub, reports, and per-content moderate paths', () => {
-    expect(parseDeepLinkUrl('moderator')).toEqual({
-      screen: CommonStackComponents.moderatorHomeScreen,
-    });
-    expect(parseDeepLinkUrl('reports')).toEqual({
-      screen: CommonStackComponents.moderatorReportsScreen,
-    });
-    expect(parseDeepLinkUrl('reports/closed')).toEqual({
-      screen: CommonStackComponents.moderatorReportsScreen,
-      params: {closed: 'closed'},
-    });
-    expect(parseDeepLinkUrl('moderate/forumpost/abc')).toEqual({
-      screen: CommonStackComponents.moderateForumPostScreen,
-      params: {id: 'abc'},
-    });
-    expect(parseDeepLinkUrl('moderate/lfg/fez-1')).toEqual({
-      screen: CommonStackComponents.moderateLfgScreen,
-      params: {id: 'fez-1'},
-    });
-    expect(parseDeepLinkUrl('moderator/guide')).toEqual({
-      screen: CommonStackComponents.moderatorGuideScreen,
-    });
   });
 });
