@@ -163,9 +163,8 @@ const AdminScreenInner = () => {
               <ListSubheader>Data Loading</ListSubheader>
               <NavigationListItem
                 title={'Schedule Manager'}
-                description={'Upload an ICS file, verify the diff, and apply it.'}
-                navComponent={CommonStackComponents.siteUIScreen}
-                params={{resource: 'schedule', admin: true}}
+                description={'Stage the schedule from Sched or an ICS file, verify the diff, and apply it.'}
+                navComponent={CommonStackComponents.adminScheduleScreen}
               />
               <NavigationListItem
                 title={'Performers'}

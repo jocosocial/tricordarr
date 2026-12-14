@@ -2,6 +2,7 @@ import type {StackScreenProps} from '@react-navigation/stack';
 import {Formik} from 'formik';
 import React, {useEffect, useState} from 'react';
 import {Text} from 'react-native-paper';
+import * as Yup from 'yup';
 
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -18,18 +19,35 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {parseSchedSessionExport} from '#src/Libraries/Admin/SchedSessionExport';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useScheduleReloadMutation, useScheduleUploadMutation} from '#src/Queries/Admin/ScheduleMutations';
+import {
+  useSchedSessionFetchMutation,
+  useSchedSessionUploadMutation,
+  useScheduleReloadMutation,
+  useScheduleUploadMutation,
+} from '#src/Queries/Admin/ScheduleMutations';
 import {useScheduleLogQuery} from '#src/Queries/Admin/ScheduleQueries';
 import {useReloadNotificationsMutation} from '#src/Queries/Admin/SeedMutations';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
+import type {AdminSchedSessionUploadFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminScheduleScreen>;
 
 interface UploadForm {
   schedule: string;
 }
+
+const schedSessionValidationSchema = Yup.object().shape({
+  sessions: Yup.string()
+    .required('Paste the Sched session export.')
+    .test(
+      'sched-session-export',
+      'Not a Sched session export: expected a JSON array.',
+      value => parseSchedSessionExport(value) !== undefined,
+    ),
+});
 
 export const AdminScheduleScreen = (props: Props) => {
   const {hasTwitarrTeam} = usePrivilege();
@@ -46,12 +64,16 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
   const {data: logs, refetch, isLoading} = useScheduleLogQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const uploadMutation = useScheduleUploadMutation();
+  const schedUploadMutation = useSchedSessionUploadMutation();
+  const schedFetchMutation = useSchedSessionFetchMutation();
   const reloadMutation = useScheduleReloadMutation();
   const notifyMutation = useReloadNotificationsMutation();
   const {canReloadNotifications} = useAdminAccess();
   const {setSnackbarPayload} = useSnackbar();
   const [uploaded, setUploaded] = useState(false);
   const getNavButtons = useAdminHeaderButtons();
+  // Each staging action replaces the staged schedule, so only one may run at a time.
+  const staging = uploadMutation.isPending || schedUploadMutation.isPending || schedFetchMutation.isPending;
 
   useEffect(() => {
     navigation.setOptions({
@@ -71,6 +93,28 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
     );
   };
 
+  const onSchedUpload = async (values: AdminSchedSessionUploadFormValues) => {
+    const sessions = parseSchedSessionExport(values.sessions);
+    if (!sessions) {
+      return;
+    }
+    await schedUploadMutation.mutateAsync(sessions, {
+      onSuccess: () => {
+        setUploaded(true);
+        setSnackbarPayload({message: 'Sched export uploaded. Verify the changes next.', messageType: 'success'});
+      },
+    });
+  };
+
+  const onSchedFetch = () => {
+    schedFetchMutation.mutate(undefined, {
+      onSuccess: () => {
+        setUploaded(true);
+        setSnackbarPayload({message: 'Schedule fetched from Sched. Verify the changes next.', messageType: 'success'});
+      },
+    });
+  };
+
   return (
     <AppView>
       <ScrollingContentView
@@ -78,10 +122,40 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <PaddedContentView padTop={true}>
           <Text>
-            Paste the full contents of an ICS schedule file. Upload stores it on the server. Verify shows the diff.
-            Apply commits it.
+            Stage a schedule by fetching it from Sched, pasting a Sched session export, or pasting an ICS file. Staging
+            stores it on the server and replaces any schedule staged before. Verify shows the diff. Apply commits it.
           </Text>
         </PaddedContentView>
+        <PaddedContentView>
+          <PrimaryActionButton
+            testID={'scheduleSchedFetch-button'}
+            buttonText={'Fetch From Sched'}
+            onPress={onSchedFetch}
+            disabled={staging}
+            isLoading={schedFetchMutation.isPending}
+          />
+        </PaddedContentView>
+        <Formik initialValues={{sessions: ''}} validationSchema={schedSessionValidationSchema} onSubmit={onSchedUpload}>
+          {({handleSubmit, isSubmitting}) => (
+            <FormView>
+              <TextField
+                name={'sessions'}
+                testID={'scheduleSchedJson-input'}
+                label={'Sched Session Export JSON'}
+                multiline={true}
+                numberOfLines={8}
+                showErrorWithoutTouch={false}
+              />
+              <PrimaryActionButton
+                testID={'scheduleSchedUpload-button'}
+                buttonText={'Upload Sched Export'}
+                onPress={handleSubmit}
+                disabled={isSubmitting || staging}
+                isLoading={schedUploadMutation.isPending}
+              />
+            </FormView>
+          )}
+        </Formik>
         <Formik initialValues={{schedule: ''}} onSubmit={onUpload}>
           {({handleSubmit, isSubmitting}) => (
             <FormView>
@@ -94,9 +168,9 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
               />
               <PrimaryActionButton
                 testID={'scheduleUpload-button'}
-                buttonText={'Upload'}
+                buttonText={'Upload ICS'}
                 onPress={handleSubmit}
-                disabled={isSubmitting || uploadMutation.isPending}
+                disabled={isSubmitting || staging}
                 isLoading={uploadMutation.isPending}
               />
             </FormView>
@@ -113,7 +187,7 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
         <PaddedContentView>
           <PrimaryActionButton
             testID={'scheduleReload-button'}
-            buttonText={'Reload Schedule From URL'}
+            buttonText={'Reload and Apply From URL'}
             onPress={() =>
               reloadMutation.mutate(undefined, {
                 onSuccess: () => {
@@ -122,6 +196,7 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
                 },
               })
             }
+            disabled={reloadMutation.isPending}
             isLoading={reloadMutation.isPending}
           />
         </PaddedContentView>
