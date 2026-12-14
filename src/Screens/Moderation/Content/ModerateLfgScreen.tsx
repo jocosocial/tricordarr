@@ -20,7 +20,9 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteModeratedContent, alertViewPrivateSeamail} from '#src/Libraries/Alerts/ModerationAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getFezPublicShare} from '#src/Libraries/Moderation/Share';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
@@ -36,7 +38,11 @@ import type {FezEditLogData} from '#src/Structs/ControllerStructs';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateLfgScreen>;
 
+/**
+ * A single LFG for moderators.
+ */
 const ModerateLfgScreenInner = ({route}: Props) => {
+  const openPath = useOpenPath();
   const {id} = route.params;
   const navigation = useCommonStack();
   const {setSnackbarPayload} = useSnackbar();
@@ -101,10 +107,7 @@ const ModerateLfgScreenInner = ({route}: Props) => {
 
   const onEdit = () => {
     if (isLfg) {
-      navigation.push(CommonStackComponents.lfgEditScreen, {
-        fezID: fez.fezID,
-        intent: 'moderate',
-      });
+      openPath(AppPaths.lfgEdit(fez.fezID, {intent: 'moderate'}));
       return;
     }
     if (isPrivateEvent) {
@@ -122,7 +125,7 @@ const ModerateLfgScreenInner = ({route}: Props) => {
 
   const onViewInContext = () => {
     if (isLfg) {
-      navigation.push(CommonStackComponents.lfgScreen, {fezID: fez.fezID});
+      openPath(AppPaths.lfg(fez.fezID));
       return;
     }
     if (isPrivateEvent) {

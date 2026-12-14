@@ -1,4 +1,3 @@
-import type {StackScreenProps} from '@react-navigation/stack';
 import type {FlashListRef} from '@shopify/flash-list';
 import {useQueryClient} from '@tanstack/react-query';
 import React, {useEffect, useRef, useState} from 'react';
@@ -11,16 +10,29 @@ import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import type {ForumStackComponents, ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {ForumPostAlertwordParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
 import {getNotificationCacheKeys} from '#src/Queries/Alert/NotificationCacheKeys';
 import {useForumPostSearchQuery} from '#src/Queries/Forum/ForumPostSearchQueries';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {PostData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<ForumStackParamList, ForumStackComponents.forumPostAlertwordScreen>;
+/**
+ * The posts that match one of the user's alert words. Wraps the list in the route-params gate.
+ */
+export const ForumPostAlertwordScreen = () => {
+  return (
+    <RouteParamsScreen schema={ForumPostAlertwordParamsSchema} urlPath={'/forumpost/search'}>
+      <ForumPostAlertwordScreenInner />
+    </RouteParamsScreen>
+  );
+};
 
-export const ForumPostAlertwordScreen = ({route}: Props) => {
+/** The posts matching one alert word once the route params are known to be valid. */
+const ForumPostAlertwordScreenInner = () => {
+  const params = useRouteParamsValue(ForumPostAlertwordParamsSchema);
   const {data, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, isFetching} = useForumPostSearchQuery({
-    search: route.params.alertWord,
+    search: params.alertWord,
   });
   const {commonStyles} = useStyles();
   const [forumPosts, setForumPosts] = useState<PostData[]>([]);
@@ -45,11 +57,11 @@ export const ForumPostAlertwordScreen = ({route}: Props) => {
       // turn into the new-hit counts of /notification/global.
       void Promise.all(getNotificationCacheKeys().map(key => queryClient.invalidateQueries({queryKey: key})));
     }
-  }, [data, setForumPosts, queryClient, route.params.alertWord]);
+  }, [data, setForumPosts, queryClient, params.alertWord]);
 
   return (
     <AppView>
-      <ListTitleView title={route.params.alertWord} />
+      <ListTitleView title={params.alertWord} />
       <View style={[commonStyles.flex]}>
         <ForumPostList
           listRef={flatListRef}

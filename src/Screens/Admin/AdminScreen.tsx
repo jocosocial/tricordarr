@@ -11,6 +11,8 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -31,6 +33,7 @@ export const AdminScreen = () => {
  * Server Admin hub, grouped to match Swiftarr's `/admin` root: Communication, Configuration, and Data Loading.
  */
 const AdminScreenInner = () => {
+  const openPath = useOpenPath();
   const navigation = useCommonStack();
   const openDestination = useOpenDestination();
   const access = useAdminAccess();
@@ -84,8 +87,9 @@ const AdminScreenInner = () => {
                     ? `Mentions of @twitarrteam in forum posts. ${ttMentionCount} new.`
                     : 'Mentions of @twitarrteam in forum posts.'
                 }
-                navComponent={CommonStackComponents.forumPostMentionScreen}
-                params={{asPrivilegedUser: PrivilegedUserAccounts.TwitarrTeam}}
+                onPress={() =>
+                  openPath(AppPaths.forumPostMentions({asPrivilegedUser: PrivilegedUserAccounts.TwitarrTeam}))
+                }
               />
               <NavigationListItem
                 title={'Event Feedback'}

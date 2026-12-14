@@ -1,7 +1,7 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import {notifyManager} from '@tanstack/react-query';
 import type {FormikHelpers} from 'formik';
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import React, {type PropsWithChildren, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {replaceTriggerValues} from 'react-native-controlled-mentions';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
@@ -42,14 +42,17 @@ import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVertical
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
 import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getFezInitialScrollIndex} from '#src/Libraries/ChatList/InitialScroll';
 import {createLogger} from '#src/Libraries/Logger';
-import {openFezParentScreen} from '#src/Libraries/Navigation';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
+import {FezChatParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {
   CommonStackComponents,
   type CommonStackParamList,
@@ -61,6 +64,7 @@ import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueri
 import {useFezPostMutation} from '#src/Queries/Fez/FezPostMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {FezPostData, PostContentData} from '#src/Structs/ControllerStructs';
 import {
   SocketFezMemberChangeDataSchema,
@@ -100,36 +104,46 @@ export const FezChatScreen = (props: Props) => {
 
   if (routeName === CommonStackComponents.seamailChatScreen) {
     feature = SwiftarrFeature.seamail;
-    urlPath = '/seamail/${route.params.fezID}';
+    urlPath = `/seamail/${route.params.fezID}`;
     helpScreen = CommonStackComponents.seamailHelpScreen;
   } else if (routeName === CommonStackComponents.lfgChatScreen) {
     feature = SwiftarrFeature.friendlyfez;
-    urlPath = '/lfg/${route.params.fezID}';
+    urlPath = `/lfg/${route.params.fezID}`;
     helpScreen = CommonStackComponents.lfgHelpScreen;
   } else if (routeName === CommonStackComponents.privateEventChatScreen) {
     feature = SwiftarrFeature.personalevents;
-    urlPath = '/privateevent/${route.params.fezID}';
+    urlPath = `/privateevent/${route.params.fezID}`;
     helpScreen = CommonStackComponents.scheduleHelpScreen;
   }
 
-  // Only seamail routes carry elevation state.
-  const initialElevation =
-    routeName === CommonStackComponents.seamailChatScreen
-      ? (route.params as CommonStackParamList[CommonStackComponents.seamailChatScreen]).asPrivilegedUser
-      : undefined;
-
   return (
     <PreRegistrationScreen helpScreen={helpScreen}>
-      <DisabledFeatureScreen feature={feature} urlPath={urlPath}>
-        <ElevationProvider initialElevation={initialElevation}>
-          <FezChatScreenInner {...props} />
-        </ElevationProvider>
-      </DisabledFeatureScreen>
+      <RouteParamsScreen schema={FezChatParamsSchema} urlPath={urlPath}>
+        <DisabledFeatureScreen feature={feature} urlPath={urlPath}>
+          <FezChatElevationProvider isSeamail={routeName === CommonStackComponents.seamailChatScreen}>
+            <FezChatScreenInner />
+          </FezChatElevationProvider>
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
 
-const FezChatScreenInner = ({route}: Props) => {
+/**
+ * Starts the chat's elevation from the `asPrivilegedUser` route param. Only seamail routes carry it.
+ */
+const FezChatElevationProvider = ({isSeamail, children}: PropsWithChildren<{isSeamail: boolean}>) => {
+  const params = useRouteParamsValue(FezChatParamsSchema);
+  return (
+    <ElevationProvider initialElevation={isSeamail ? params.asPrivilegedUser : undefined}>{children}</ElevationProvider>
+  );
+};
+
+/**
+ * The chat itself, once the route params are known to be valid.
+ */
+const FezChatScreenInner = () => {
+  const params = useRouteParamsValue(FezChatParamsSchema);
   const {asModerator, asTwitarrTeam, asCommunitySupport} = useElevation();
   const {
     fezData: fez,
@@ -147,13 +161,14 @@ const FezChatScreenInner = ({route}: Props) => {
     isFetching,
     isAwaitingFreshData,
     error: fezError,
-  } = useFezData({fezID: route.params.fezID, initialReadCountHint: route.params.initialReadCount});
+  } = useFezData({fezID: params.fezID, initialReadCountHint: params.initialReadCount});
   const {refetch: refetchUserNotificationData} = useUserNotificationDataQuery();
   useMarkFezReadEffect(fez, initialReadCount);
   const fezPostMutation = useFezPostMutation();
   const {setSnackbarPayload} = useSnackbar();
   const {openFezSocket, dispatchFezSockets, closeFezSocket} = useSocket();
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {primeHeaders} = useUserCacheReducer();
   const {appendPost: appendPostToCache} = useFezCacheReducer();
   const {currentUserID} = useSession();
@@ -211,7 +226,12 @@ const FezChatScreenInner = ({route}: Props) => {
             <Item
               title={isLfg ? 'LFG' : 'Event'}
               iconName={isLfg ? AppIcons.lfg : AppIcons.personalEvent}
-              onPress={() => openFezParentScreen(navigation, fez)}
+              onPress={() => {
+                const parentPath = AppPaths.fezParent(fez);
+                if (parentPath) {
+                  openPath(parentPath, {mode: 'popToOrPush'});
+                }
+              }}
             />
           )}
           {canCreateEvent && (
@@ -226,11 +246,11 @@ const FezChatScreenInner = ({route}: Props) => {
               }}
             />
           )}
-          <FezChatScreenActionsMenu fezID={route.params.fezID} onRefresh={onMenuReload} />
+          <FezChatScreenActionsMenu fezID={params.fezID} onRefresh={onMenuReload} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [fez, onMenuReload, navigation, route.params.fezID, primeHeaders]);
+  }, [fez, onMenuReload, navigation, openPath, params.fezID, primeHeaders]);
 
   const fezSocketMessageHandler = useCallback(
     (event: WebSocketMessageEvent) => {
@@ -263,14 +283,14 @@ const FezChatScreenInner = ({route}: Props) => {
         // Batched so the cache write's notifications and the reset flush together: the
         // re-captured read count renders with the appended post, never a render after it.
         notifyManager.batch(() => {
-          appendPostToCache(route.params.fezID, socketFezPostData);
+          appendPostToCache(params.fezID, socketFezPostData);
           if (socketFezPostData.author.userID === currentUserID) {
             notifyManager.schedule(resetInitialReadCount);
           }
         });
       }
     },
-    [appendPostToCache, currentUserID, resetInitialReadCount, route.params.fezID, setSnackbarPayload],
+    [appendPostToCache, currentUserID, resetInitialReadCount, params.fezID, setSnackbarPayload],
   );
   const fezSocketMessageHandlerRef = useLatestRef(fezSocketMessageHandler);
 
@@ -305,7 +325,7 @@ const FezChatScreenInner = ({route}: Props) => {
       try {
         // The mutation hook marks the chat read (members only) and appends the post to the cache.
         await fezPostMutation.mutateAsync({
-          fezID: route.params.fezID,
+          fezID: params.fezID,
           postContentData: values,
           isMember: !!fez?.members,
         });
@@ -329,7 +349,7 @@ const FezChatScreenInner = ({route}: Props) => {
     [
       fez,
       fezPostMutation,
-      route.params.fezID,
+      params.fezID,
       resetInitialReadCount,
       dispatchScrollToTop,
       asModerator,
@@ -341,7 +361,7 @@ const FezChatScreenInner = ({route}: Props) => {
   // Socket useEffect: open/attach once per fezID (route param). Cleanup removes listener and
   // closes only on unmount or fezID change. Handler is read from a ref so message updates
   // do not retrigger this effect and create duplicate sockets.
-  const fezID = route.params.fezID;
+  const fezID = params.fezID;
   useEffect(() => {
     let cancelled = false;
     const attachSocket = async () => {
@@ -513,7 +533,7 @@ const FezChatScreenInner = ({route}: Props) => {
           onSubmit={onSubmit}
           enablePhotos={!FezTypeHelpers.isSeamailType(fez.fezType)}
           maxPhotos={1}
-          draftTarget={{kind: 'fez', fezID: route.params.fezID, fezType: fez.fezType, title: fez.title}}
+          draftTarget={{kind: 'fez', fezID: params.fezID, fezType: fez.fezType, title: fez.title}}
         />
       </KeyboardAvoidingView>
     </AppView>

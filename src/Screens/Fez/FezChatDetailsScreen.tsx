@@ -17,10 +17,13 @@ import {FezType} from '#src/Enums/FezType';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {WebSocketState} from '#src/Libraries/Network/Websockets';
+import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.fezChatDetailsScreen>;
 
@@ -28,11 +31,21 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.fezCha
  * @TODO This needs a proper DisabledFeatureScreen wrapper but we dont have unique routes.
  * Consider passing the entire FezData for typing? or just FezType?
  */
-export const FezChatDetailsScreen = ({route, navigation}: Props) => {
+export const FezChatDetailsScreen = (props: Props) => {
+  return (
+    <RouteParamsScreen schema={FezIDParamsSchema} urlPath={`/lfg/${props.route.params.fezID}`}>
+      <FezChatDetailsScreenInner {...props} />
+    </RouteParamsScreen>
+  );
+};
+
+/** The details screen once its route params are known to be valid. */
+const FezChatDetailsScreenInner = ({navigation}: Props) => {
+  const params = useRouteParamsValue(FezIDParamsSchema);
   const participantMutation = useFezParticipantMutation();
   // This overrides the default query options of refetchOnFocus and refetchOnMount. Since the user
   // just came from the chat screen the data is probably fresh enough to be just fine.
-  const {fezData, refetch, isFetching, isOwner} = useFezData({fezID: route.params.fezID, queryOptions: {}});
+  const {fezData, refetch, isFetching, isOwner} = useFezData({fezID: params.fezID, queryOptions: {}});
   const {fezSockets} = useSocket();
   const dispatchScrollToTop = useScrollToTopIntent();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});

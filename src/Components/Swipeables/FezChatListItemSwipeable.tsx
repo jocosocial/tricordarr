@@ -9,8 +9,8 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {openFezParentScreen} from '#src/Libraries/Navigation';
-import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {useFezFavoriteMutation} from '#src/Queries/Fez/FezFavoriteMutations';
 import {useFezMarkReadMutation} from '#src/Queries/Fez/FezMutations';
 import {useFezMuteMutation} from '#src/Queries/Fez/FezMuteMutations';
@@ -31,7 +31,7 @@ export const FezChatListItemSwipeable = (props: FezChatListItemSwipeableProps) =
   const muteMutation = useFezMuteMutation();
   const favoriteMutation = useFezFavoriteMutation();
   const markReadMutation = useFezMarkReadMutation();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {fez} = props;
   const {fezID, members} = fez;
   const isLfg = FezTypeHelpers.isLFGType(fez.fezType);
@@ -103,9 +103,12 @@ export const FezChatListItemSwipeable = (props: FezChatListItemSwipeableProps) =
   const handleOpenParent = useCallback(
     (swipeable: SwipeableMethods) => {
       swipeable.close();
-      openFezParentScreen(commonNavigation, fez);
+      const parentPath = AppPaths.fezParent(fez);
+      if (parentPath) {
+        openPath(parentPath, {mode: 'popToOrPush'});
+      }
     },
-    [commonNavigation, fez],
+    [openPath, fez],
   );
 
   /** LFG or Event, whichever parent this chat belongs to. */

@@ -5,16 +5,20 @@ import {Item} from 'react-navigation-header-buttons';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {CategoryData} from '#src/Structs/ControllerStructs';
 
 interface ForumCategoryScreenSearchMenuProps {
   category: CategoryData;
 }
 
+/**
+ * The search menu on a forum category screen, offering thread and post search limited to that category.
+ */
 export const ForumCategoryScreenSearchMenu = (props: ForumCategoryScreenSearchMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
 
   return (
     <AppMenu
@@ -27,9 +31,7 @@ export const ForumCategoryScreenSearchMenu = (props: ForumCategoryScreenSearchMe
         leadingIcon={AppIcons.postSearch}
         onPress={() => {
           closeMenu();
-          navigation.push(CommonStackComponents.forumPostSearchScreen, {
-            categoryID: props.category.categoryID,
-          });
+          openPath(AppPaths.forumPostSearch({categoryID: props.category.categoryID}));
         }}
       />
       <Menu.Item
@@ -38,9 +40,7 @@ export const ForumCategoryScreenSearchMenu = (props: ForumCategoryScreenSearchMe
         leadingIcon={AppIcons.search}
         onPress={() => {
           closeMenu();
-          navigation.push(CommonStackComponents.forumThreadSearchScreen, {
-            categoryID: props.category.categoryID,
-          });
+          openPath(AppPaths.forumThreadSearch({categoryID: props.category.categoryID}));
         }}
       />
     </AppMenu>

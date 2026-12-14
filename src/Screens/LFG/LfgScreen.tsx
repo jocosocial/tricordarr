@@ -17,24 +17,33 @@ import {AppIcons} from '#src/Enums/Icons';
 import {SocketNotificationDataHelpers} from '#src/Helpers/Structs/SocketStructsHelpers';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {openFezChatScreen} from '#src/Libraries/Navigation';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {isHttpNotFoundError} from '#src/Libraries/Network/Retry';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
+import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import {ScheduleItemScreenBase} from '#src/Screens/Schedule/ScheduleItemScreenBase';
 import type {FezData} from '#src/Structs/ControllerStructs';
 import {NotificationTypeData, SocketNotificationDataSchema} from '#src/Structs/SocketStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.lfgScreen>;
 
+/**
+ * An LFG and its details. Wraps the details in the route-params gate.
+ */
 export const LfgScreen = (props: Props) => {
   return (
     <PreRegistrationScreen helpScreen={CommonStackComponents.lfgHelpScreen} allowed={true}>
-      <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={`/lfg/${props.route.params.fezID}`}>
-        <LfgScreenInner {...props} />
-      </DisabledFeatureScreen>
+      <RouteParamsScreen schema={FezIDParamsSchema} urlPath={`/lfg/${props.route.params.fezID}`}>
+        <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={`/lfg/${props.route.params.fezID}`}>
+          <LfgScreenInner {...props} />
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
@@ -43,10 +52,12 @@ export const LfgScreen = (props: Props) => {
  * LFG detail content. In pre-registration mode Swiftarr returns a 404 for any LFG the user doesn't
  * own, so that shows the PreRegistrationView rather than waiting forever on data that won't come.
  */
-const LfgScreenInner = ({navigation, route}: Props) => {
+const LfgScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
+  const params = useRouteParamsValue(FezIDParamsSchema);
   const {fezData, error, isOwner, isParticipant, isWaitlist, refetch, initialReadCount, resetInitialReadCount} =
     useFezData({
-      fezID: route.params.fezID,
+      fezID: params.fezID,
     });
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const [lfg, setLfg] = useState<FezData>();
@@ -74,34 +85,26 @@ const LfgScreenInner = ({navigation, route}: Props) => {
             <Item
               title={'Chat'}
               iconName={AppIcons.chat}
-              onPress={() => openFezChatScreen(navigation, lfg.fezID, lfg.fezType, initialReadCount)}
+              onPress={() =>
+                openPath(AppPaths.fezChat(lfg.fezID, lfg.fezType, {initialReadCount}), {mode: 'popToOrPush'})
+              }
             />
           )}
           {lfg && isOwner && (
-            <HeaderEditButton
-              iconName={AppIcons.edit}
-              onPress={() =>
-                navigation.push(CommonStackComponents.lfgEditScreen, {
-                  fezID: lfg.fezID,
-                })
-              }
-            />
+            <HeaderEditButton iconName={AppIcons.edit} onPress={() => openPath(AppPaths.lfgEdit(lfg.fezID))} />
           )}
           {lfg && <LfgScreenActionsMenu fezData={lfg} />}
         </MaterialHeaderButtons>
       </View>
     );
-  }, [lfg, navigation, showChat, isOwner, initialReadCount]);
+  }, [lfg, openPath, showChat, isOwner, initialReadCount]);
 
   const getHeaderTitle = useCallback(() => {
-    const onPress = () =>
-      navigation.push(CommonStackComponents.lfgParticipationScreen, {
-        fezID: route.params.fezID,
-      });
+    const onPress = () => openPath(AppPaths.lfgParticipation(params.fezID));
     if (lfg) {
       return <NavHeaderTitle title={'Looking For Group'} onPress={preRegistrationMode ? undefined : onPress} />;
     }
-  }, [lfg, navigation, route.params.fezID, preRegistrationMode]);
+  }, [lfg, openPath, params.fezID, preRegistrationMode]);
 
   useEffect(() => {
     navigation.setOptions({

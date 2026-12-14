@@ -16,10 +16,10 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SelectionActions} from '#src/Context/Reducers/SelectionReducer';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getEventTimeString} from '#src/Libraries/DateTime';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import type {ForumListData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadListItemProps {
@@ -30,6 +30,9 @@ interface ForumThreadListItemProps {
   selected: boolean;
 }
 
+/**
+ * One thread in a forum thread list, with its title, activity and unread state.
+ */
 const ForumThreadListInternal = ({
   forumListData,
   categoryID,
@@ -38,7 +41,7 @@ const ForumThreadListInternal = ({
   selected = false,
   setEnableSelection,
 }: ForumThreadListItemProps) => {
-  const forumNavigation = useForumStackNavigation();
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
   const {dispatchSelectedItems} = useSelection();
@@ -121,11 +124,12 @@ const ForumThreadListInternal = ({
   );
 
   const onPress = () => {
-    forumNavigation.push(CommonStackComponents.forumThreadScreen, {
-      forumID: forumListData.forumID,
-      initialReadCount: forumListData.readCount,
-      initialPostCount: forumListData.postCount,
-    });
+    openPath(
+      AppPaths.forumThread(forumListData.forumID, {
+        initialReadCount: forumListData.readCount,
+        initialPostCount: forumListData.postCount,
+      }),
+    );
   };
 
   const handleSelection = () => {

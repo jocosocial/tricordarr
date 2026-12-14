@@ -18,6 +18,8 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {EventType} from '#src/Enums/EventType';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {EventData} from '#src/Structs/ControllerStructs';
@@ -26,9 +28,13 @@ interface EventScreenActionsMenuProps {
   event: EventData;
 }
 
+/**
+ * The three-dots menu of an event screen, with the actions for that event.
+ */
 export const EventScreenActionsMenu = (props: EventScreenActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {preRegistrationMode} = usePreRegistration();
   const {isLoggedIn} = useSession();
   const {hasPerformerSelfEditor, hasShutternaut, hasShutternautManager} = useRoles();
@@ -55,9 +61,7 @@ export const EventScreenActionsMenu = (props: EventScreenActionsMenuProps) => {
           onPress={() => {
             closeMenu();
             if (props.event.forum) {
-              commonNavigation.push(CommonStackComponents.forumThreadScreen, {
-                forumID: props.event.forum,
-              });
+              openPath(AppPaths.forumThread(props.event.forum));
             }
           }}
         />

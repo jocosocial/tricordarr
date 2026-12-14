@@ -20,9 +20,9 @@ import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
-import {useChatStack} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
 interface FezChatListItemProps {
@@ -32,9 +32,12 @@ interface FezChatListItemProps {
   selected: boolean;
 }
 
+/**
+ * One row of a list of chats (seamail, LFG or private event), with its unread state and last activity.
+ */
 const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, selected}: FezChatListItemProps) => {
   const {currentUserID} = useSession();
-  const navigation = useChatStack();
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {dispatchSelectedItems} = useSelection();
   const {asPrivilegedUser} = useElevation();
@@ -145,21 +148,7 @@ const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, sele
   };
 
   const onPress = () => {
-    const chatParams = {
-      fezID: fez.fezID,
-      initialReadCount: fez.members?.readCount,
-    };
-    const screen = FezTypeHelpers.getChatScreen(fez.fezType);
-    if (screen === CommonStackComponents.lfgChatScreen) {
-      navigation.push(screen, chatParams);
-    } else if (screen === CommonStackComponents.privateEventChatScreen) {
-      navigation.push(screen, chatParams);
-    } else {
-      navigation.push(screen, {
-        ...chatParams,
-        asPrivilegedUser,
-      });
-    }
+    openPath(AppPaths.fezChat(fez.fezID, fez.fezType, {initialReadCount: fez.members?.readCount, asPrivilegedUser}));
   };
 
   const getRight = () => {

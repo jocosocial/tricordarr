@@ -1,8 +1,9 @@
 import {useCallback} from 'react';
 import {Alert} from 'react-native';
 
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCommunitySupportDiscussionMutation} from '#src/Queries/CommunitySupport/CommunitySupportMutations';
 
 const logger = createLogger('useCommunitySupportDiscussion.ts');
@@ -27,7 +28,7 @@ interface OpenDiscussionOptions {
  * has already raised the error snackbar via useTokenAuthMutation, so it is only logged here.
  */
 export const useCommunitySupportDiscussion = () => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const discussionMutation = useCommunitySupportDiscussionMutation();
 
   const startAndOpen = useCallback(
@@ -35,12 +36,12 @@ export const useCommunitySupportDiscussion = () => {
       try {
         const response = await discussionMutation.mutateAsync({reportID});
         onStarted?.();
-        navigation.push(CommonStackComponents.forumThreadScreen, {forumID: response.data.forumID});
+        openPath(AppPaths.forumThread(response.data.forumID));
       } catch (error) {
         logger.error('Community Support discussion start failed.', error);
       }
     },
-    [discussionMutation, navigation],
+    [discussionMutation, openPath],
   );
 
   const openDiscussion = useCallback(
@@ -51,7 +52,7 @@ export const useCommunitySupportDiscussion = () => {
         return;
       }
       if (forumID) {
-        navigation.push(CommonStackComponents.forumThreadScreen, {forumID});
+        openPath(AppPaths.forumThread(forumID));
         onSettled?.();
         return;
       }
@@ -74,7 +75,7 @@ export const useCommunitySupportDiscussion = () => {
         {onDismiss: () => onSettled?.()},
       );
     },
-    [discussionMutation.isPending, navigation, startAndOpen],
+    [discussionMutation.isPending, openPath, startAndOpen],
   );
 
   return {openDiscussion, isPending: discussionMutation.isPending};

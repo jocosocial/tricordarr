@@ -12,6 +12,8 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   CommonStackComponents,
   type CommonStackParamList,
@@ -27,6 +29,7 @@ type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.
  * @CommunitySupport mailbox.
  */
 const CommunitySupportHomeScreenInner = () => {
+  const openPath = useOpenPath();
   const navigation = useCommonStack();
   const {data, refetch} = useUserNotificationDataQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
@@ -70,8 +73,9 @@ const CommunitySupportHomeScreenInner = () => {
             <NavigationListItem
               title={'Forum Mentions of @CommunitySupport'}
               description={'Forum posts that mention @CommunitySupport.'}
-              navComponent={CommonStackComponents.forumPostMentionScreen}
-              params={{asPrivilegedUser: PrivilegedUserAccounts.CommunitySupport}}
+              onPress={() =>
+                openPath(AppPaths.forumPostMentions({asPrivilegedUser: PrivilegedUserAccounts.CommunitySupport}))
+              }
               unreadCount={communitySupportData?.newForumMentionCount}
             />
           </ListSection>

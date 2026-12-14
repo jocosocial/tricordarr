@@ -21,6 +21,8 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getEventTimeString} from '#src/Libraries/DateTime';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackMarkMutation} from '#src/Queries/Admin/EventFeedbackMutations';
@@ -44,7 +46,11 @@ export const AdminEventFeedbackReportScreen = (props: Props) => {
   );
 };
 
+/**
+ * A single event feedback report for administrators.
+ */
 const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {feedbackID} = route.params;
   const {data: report, refetch, isLoading} = useEventFeedbackReportQuery({feedbackID});
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
@@ -182,7 +188,7 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
             icon={AppIcons.forum}
             title={'Forum Posts'}
             description={`${forumPostCount} ${forumPostCount === 1 ? 'post' : 'posts'}`}
-            onPress={forumID ? () => navigation.push(CommonStackComponents.forumThreadScreen, {forumID}) : undefined}
+            onPress={forumID ? () => openPath(AppPaths.forumThread(forumID)) : undefined}
           />
           {filedAtLabel && <DataFieldListItem icon={AppIcons.time} title={'Filed At'} description={filedAtLabel} />}
         </ListSection>

@@ -11,6 +11,8 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   CommonStackComponents,
   type CommonStackParamList,
@@ -21,7 +23,11 @@ import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureSc
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderatorHomeScreen>;
 
+/**
+ * The moderator home screen, with links to the moderation tools.
+ */
 const ModeratorHomeScreenInner = () => {
+  const openPath = useOpenPath();
   const navigation = useCommonStack();
   const {data, refetch} = useUserNotificationDataQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
@@ -72,8 +78,7 @@ const ModeratorHomeScreenInner = () => {
             <NavigationListItem
               title={'Forum Mentions of @moderator'}
               description={'Forum posts that mention @moderator.'}
-              navComponent={CommonStackComponents.forumPostMentionScreen}
-              params={{asPrivilegedUser: PrivilegedUserAccounts.moderator}}
+              onPress={() => openPath(AppPaths.forumPostMentions({asPrivilegedUser: PrivilegedUserAccounts.moderator}))}
               unreadCount={moderatorData?.newModeratorForumMentionCount}
             />
             <NavigationListItem

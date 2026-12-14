@@ -19,7 +19,9 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteModeratedContent, alertViewPrivateSeamail} from '#src/Libraries/Alerts/ModerationAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getFezPublicShare} from '#src/Libraries/Moderation/Share';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
@@ -34,9 +36,13 @@ import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureSc
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateFezPostScreen>;
 
+/**
+ * A single chat post for moderators.
+ */
 const ModerateFezPostScreenInner = ({route}: Props) => {
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {setSnackbarPayload} = useSnackbar();
   const {commonStyles} = useStyles();
   const {data, refetch, isLoading} = useFezPostModerationQuery(id);
@@ -92,9 +98,7 @@ const ModerateFezPostScreenInner = ({route}: Props) => {
 
   const onViewInContext = () => {
     const openChat = () => {
-      navigation.push(FezTypeHelpers.getChatScreen(data.fezType), {
-        fezID: data.fezID,
-      });
+      openPath(AppPaths.fezChat(data.fezID, data.fezType));
     };
     if (FezTypeHelpers.isSeamailType(data.fezType)) {
       alertViewPrivateSeamail(openChat);

@@ -11,6 +11,8 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumCategoriesQuery} from '#src/Queries/Forum/ForumCategoryQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -46,7 +48,11 @@ export const ShutternautHomeScreen = (props: Props) => {
   );
 };
 
+/**
+ * The home screen for shutternauts.
+ */
 const ShutternautHomeScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {hasShutternautManager} = useRoles();
   const {hasTwitarrTeam} = usePrivilege();
   const {data: categories, refetch} = useForumCategoriesQuery();
@@ -80,8 +86,7 @@ const ShutternautHomeScreenInner = ({navigation}: Props) => {
             <NavigationListItem
               title={'Shutternaut Forums'}
               description={'Dedicated forum category for Shutternaut internal discussion'}
-              navComponent={CommonStackComponents.forumCategoryScreen}
-              params={{categoryID: forumCategory.categoryID}}
+              onPress={() => openPath(AppPaths.forumCategory(forumCategory.categoryID))}
             />
           )}
           {(hasShutternautManager || hasTwitarrTeam) && (

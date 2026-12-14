@@ -1,11 +1,20 @@
 import type {PathConfig, PathConfigMap} from '@react-navigation/core';
 import type {LinkingOptions} from '@react-navigation/native';
+import type {z} from 'zod';
 
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {splitDestinationLinkScreens} from '#src/Libraries/Drawer/Destinations';
 import {queryFieldParser} from '#src/Libraries/Network/QueryDecoding';
 import {getPath} from '#src/Libraries/RouteDefinitions';
 import {appLinkPrefix, universalLinkHosts} from '#src/Libraries/UrlParser';
+import {ElevationQuerySchema, ModerateIntentQuerySchema} from '#src/Navigation/RouteParams/CommonRouteParams';
+import {ForumThreadPostQuerySchema, ForumThreadQuerySchema} from '#src/Navigation/RouteParams/ForumRouteParams';
+import {
+  ChatQuerySchema,
+  LfgCreateQuerySchema,
+  LfgListQuerySchema,
+  SeamailChatQuerySchema,
+} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {type ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ForumStackComponents, type ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
@@ -26,6 +35,14 @@ type DeepLinksConfig<ParamList extends {}> = {
 // TypeScript cannot reverse-infer nested ParamList from NavigatorScreenParams,
 // so we explicitly provide it via the generic parameter.
 const tabLinkConfig = <T extends {}>(config: PathConfig<T>): any => config;
+
+/**
+ * A config's `parse` entries for the query params of a route, read through the schema that describes them
+ * (`RouteQueryStructs`), so a number, boolean or enum the app put on an in-app path (`AppPaths`) arrives as the type
+ * the screen expects. A value that does not decode leaves the param off, as if it were absent.
+ */
+const queryParse = (schema: z.ZodType, ...keys: string[]): Record<string, (value?: string | string[]) => unknown> =>
+  Object.fromEntries(keys.map(key => [key, queryFieldParser(schema, key)]));
 
 /**
  * Restrict a route's params to UUIDs. The web UI has pages like `/forum/search` and
@@ -242,8 +259,14 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
             SeamailCreateScreen: getPath(CommonStackComponents.seamailCreateScreen),
             SeamailSearchScreen: getPath(ChatStackScreenComponents.seamailSearchScreen),
             SeamailEditScreen: uuidPath(getPath(CommonStackComponents.seamailEditScreen)),
-            SeamailChatScreen: uuidPath(getPath(CommonStackComponents.seamailChatScreen)),
-            PrivateEventChatScreen: uuidPath(getPath(CommonStackComponents.privateEventChatScreen)),
+            SeamailChatScreen: {
+              path: uuidPath(getPath(CommonStackComponents.seamailChatScreen)),
+              parse: queryParse(SeamailChatQuerySchema, 'initialReadCount', 'asPrivilegedUser'),
+            },
+            PrivateEventChatScreen: {
+              path: uuidPath(getPath(CommonStackComponents.privateEventChatScreen)),
+              parse: queryParse(ChatQuerySchema, 'initialReadCount'),
+            },
             KrakenTalkReceiveScreen: getPath(ChatStackScreenComponents.krakenTalkReceiveScreen),
           },
         }),
@@ -261,6 +284,7 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
                   if (value === 'owned') return 'owner';
                   return value;
                 },
+                ...queryParse(LfgListQuerySchema, 'onlyNew', 'cruiseDay'),
               },
               stringify: {
                 endpoint: (value: string) => {
@@ -270,14 +294,21 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
                 },
               },
             },
-            LfgCreateScreen: getPath(LfgStackComponents.lfgCreateScreen),
+            LfgCreateScreen: {
+              path: getPath(LfgStackComponents.lfgCreateScreen),
+              parse: queryParse(LfgCreateQuerySchema, 'cruiseDay', 'fezType', 'maxCapacity'),
+            },
             LfgScreen: uuidPath(getPath(CommonStackComponents.lfgScreen)),
-            LfgChatScreen: uuidPath(getPath(CommonStackComponents.lfgChatScreen)),
+            LfgChatScreen: {
+              path: uuidPath(getPath(CommonStackComponents.lfgChatScreen)),
+              parse: queryParse(ChatQuerySchema, 'initialReadCount'),
+            },
             LfgHelpScreen: getPath(CommonStackComponents.lfgHelpScreen),
             LfgEditScreen: {
               path: uuidPath(getPath(CommonStackComponents.lfgEditScreen)),
               // The web UI serves the same edit page at /lfg/:id/edit.
               alias: ['lfg/:fezID([0-9a-fA-F-]{36})/edit'],
+              parse: queryParse(ModerateIntentQuerySchema, 'intent'),
             },
             LfgParticipationScreen: uuidPath(getPath(CommonStackComponents.lfgParticipationScreen)),
           },
@@ -300,15 +331,21 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
           screens: {
             ForumCategoriesScreen: getPath(ForumStackComponents.forumCategoriesScreen),
             ForumCategoryScreen: uuidPath(getPath(CommonStackComponents.forumCategoryScreen)),
-            ForumPostMentionScreen: getPath(CommonStackComponents.forumPostMentionScreen),
+            ForumPostMentionScreen: {
+              path: getPath(CommonStackComponents.forumPostMentionScreen),
+              parse: queryParse(ElevationQuerySchema, 'asPrivilegedUser'),
+            },
             ForumThreadCreateScreen: uuidPath(getPath(CommonStackComponents.forumThreadCreateScreen)),
             ForumThreadSearchScreen: getPath(CommonStackComponents.forumThreadSearchScreen),
-            ForumThreadEditScreen: uuidPath(getPath(CommonStackComponents.forumThreadEditScreen)),
-            // Post IDs are numbers.
-            ForumPostEditScreen: getPath(CommonStackComponents.forumPostEditScreen).replace(
-              ':postID',
-              ':postID([0-9]+)',
-            ),
+            ForumThreadEditScreen: {
+              path: uuidPath(getPath(CommonStackComponents.forumThreadEditScreen)),
+              parse: queryParse(ModerateIntentQuerySchema, 'intent'),
+            },
+            ForumPostEditScreen: {
+              // Post IDs are numbers.
+              path: getPath(CommonStackComponents.forumPostEditScreen).replace(':postID', ':postID([0-9]+)'),
+              parse: queryParse(ModerateIntentQuerySchema, 'intent'),
+            },
             ForumFavoritesScreen: getPath(ForumStackComponents.forumFavoritesScreen),
             ForumMutesScreen: getPath(ForumStackComponents.forumMutesScreen),
             ForumOwnedScreen: getPath(ForumStackComponents.forumOwnedScreen),
@@ -317,8 +354,14 @@ const deepLinksConf: DeepLinksConfig<RootStackParamList> = {
             ForumPostSearchScreen: getPath(CommonStackComponents.forumPostSearchScreen),
             ForumPostFavoriteScreen: getPath(ForumStackComponents.forumPostFavoriteScreen),
             ForumPostSelfScreen: getPath(ForumStackComponents.forumPostSelfScreen),
-            ForumThreadScreen: uuidPath(getPath(CommonStackComponents.forumThreadScreen)),
-            ForumThreadPostScreen: getPath(CommonStackComponents.forumThreadPostScreen),
+            ForumThreadScreen: {
+              path: uuidPath(getPath(CommonStackComponents.forumThreadScreen)),
+              parse: queryParse(ForumThreadQuerySchema, 'initialReadCount', 'initialPostCount', 'asPrivilegedUser'),
+            },
+            ForumThreadPostScreen: {
+              path: getPath(CommonStackComponents.forumThreadPostScreen),
+              parse: queryParse(ForumThreadPostQuerySchema, 'asPrivilegedUser'),
+            },
           },
         }),
       },

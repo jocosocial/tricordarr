@@ -14,8 +14,10 @@ import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {createLogger} from '#src/Libraries/Logger';
 import {postDataFromDetail} from '#src/Libraries/Moderation/Content';
+import {ForumPostEditParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumPostUpdateMutation} from '#src/Queries/Forum/ForumPostMutations';
 import {useForumPostQuery} from '#src/Queries/Forum/ForumPostQueries';
@@ -23,6 +25,7 @@ import {useForumPostModerationQuery} from '#src/Queries/Moderation/ModerationQue
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {ImageUploadData, PostContentData, PostDetailData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('ForumPostEditScreen.tsx');
@@ -34,21 +37,34 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumP
  * A moderator edit loads the moderation payload instead, because it works for a deleted post.
  */
 export const ForumPostEditScreen = (props: Props) => {
-  const Loader = props.route.params.intent === 'moderate' ? ForumPostEditModerationLoader : ForumPostEditLoader;
   return (
     <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadHelpScreen}>
-      <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={`/forumpost/edit/${props.route.params.postID}`}>
-        <Loader {...props} />
-      </DisabledFeatureScreen>
+      <RouteParamsScreen schema={ForumPostEditParamsSchema} urlPath={`/forumpost/edit/${props.route.params.postID}`}>
+        <DisabledFeatureScreen
+          feature={SwiftarrFeature.forums}
+          urlPath={`/forumpost/edit/${props.route.params.postID}`}>
+          <ForumPostEditLoaderByIntent {...props} />
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
+};
+
+/**
+ * Picks the moderator's or the author's loader from the `intent` route param.
+ */
+const ForumPostEditLoaderByIntent = (props: Props) => {
+  const params = useRouteParamsValue(ForumPostEditParamsSchema);
+  const Loader = params.intent === 'moderate' ? ForumPostEditModerationLoader : ForumPostEditLoader;
+  return <Loader {...props} />;
 };
 
 /**
  * Loads the post and renders the edit form.
  */
 const ForumPostEditLoader = (props: Props) => {
-  const {data, error, refetch} = useForumPostQuery(props.route.params.postID);
+  const params = useRouteParamsValue(ForumPostEditParamsSchema);
+  const {data, error, refetch} = useForumPostQuery(params.postID);
   return (
     <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this post.'}>
       {detail => <ForumPostEditScreenInner {...props} postDetail={detail} />}
@@ -60,7 +76,8 @@ const ForumPostEditLoader = (props: Props) => {
  * Loads the post's moderation payload and renders the edit form.
  */
 const ForumPostEditModerationLoader = (props: Props) => {
-  const {data, error, refetch} = useForumPostModerationQuery(props.route.params.postID);
+  const params = useRouteParamsValue(ForumPostEditParamsSchema);
+  const {data, error, refetch} = useForumPostModerationQuery(params.postID);
   return (
     <LoadGateView data={data?.forumPost} error={error} refetch={refetch} errorMessage={'Unable to load this post.'}>
       {detail => <ForumPostEditScreenInner {...props} postDetail={detail} />}
@@ -68,7 +85,11 @@ const ForumPostEditModerationLoader = (props: Props) => {
   );
 };
 
-const ForumPostEditScreenInner = ({route, navigation, postDetail}: Props & {postDetail: PostDetailData}) => {
+/**
+ * The form for editing a forum post, once the post has loaded.
+ */
+const ForumPostEditScreenInner = ({navigation, postDetail}: Props & {postDetail: PostDetailData}) => {
+  const params = useRouteParamsValue(ForumPostEditParamsSchema);
   const postData = useMemo(() => postDataFromDetail(postDetail), [postDetail]);
   const postUpdateMutation = useForumPostUpdateMutation();
   const {maxForumPostImages} = useClientSettings();
@@ -91,7 +112,7 @@ const ForumPostEditScreenInner = ({route, navigation, postDetail}: Props & {post
         postContentData: values,
         forumID: postDetail.forumID,
         moderation:
-          route.params.intent === 'moderate' && profilePublicData
+          params.intent === 'moderate' && profilePublicData
             ? {previousPost: postData, editor: profilePublicData.header}
             : undefined,
       });

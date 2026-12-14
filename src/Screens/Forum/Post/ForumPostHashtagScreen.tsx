@@ -2,31 +2,45 @@ import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {ForumPostHashtagParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import {ForumPostScreenBase} from '#src/Screens/Forum/Post/ForumPostScreenBase';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumPostHashtagScreen>;
 
+/**
+ * The posts that carry one hashtag. Wraps the list in the route-params gate.
+ */
 export const ForumPostHashtagScreen = (props: Props) => {
   return (
     <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadHelpScreen}>
-      <DisabledFeatureScreen
-        feature={SwiftarrFeature.forums}
+      <RouteParamsScreen
+        schema={ForumPostHashtagParamsSchema}
         urlPath={`/forumpost/search?hashtag=${props.route.params.hashtag}`}>
-        <ForumPostHashtagScreenInner {...props} />
-      </DisabledFeatureScreen>
+        <DisabledFeatureScreen
+          feature={SwiftarrFeature.forums}
+          urlPath={`/forumpost/search?hashtag=${props.route.params.hashtag}`}>
+          <ForumPostHashtagScreenInner />
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
 
-const ForumPostHashtagScreenInner = (props: Props) => {
+/**
+ * The list of posts for the hashtag in the route params.
+ */
+const ForumPostHashtagScreenInner = () => {
+  const params = useRouteParamsValue(ForumPostHashtagParamsSchema);
   return (
     <ForumPostScreenBase
       refreshOnUserNotification={false}
-      queryParams={{hashtag: props.route.params.hashtag}}
-      title={props.route.params.hashtag}
+      queryParams={{hashtag: params.hashtag}}
+      title={params.hashtag}
     />
   );
 };

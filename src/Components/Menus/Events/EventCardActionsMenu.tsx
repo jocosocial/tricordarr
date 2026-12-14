@@ -17,6 +17,8 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {EventData} from '#src/Structs/ControllerStructs';
@@ -34,6 +36,7 @@ interface EventCardActionsMenuItemsProps {
  */
 export const EventCardActionsMenuItems = ({eventData, closeMenu}: EventCardActionsMenuItemsProps) => {
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {primeEventDetail} = useEventCacheReducer();
   const {hasShutternaut, hasShutternautManager} = useRoles();
   const {hasTwitarrTeam} = usePrivilege();
@@ -41,9 +44,7 @@ export const EventCardActionsMenuItems = ({eventData, closeMenu}: EventCardActio
 
   const handleForumPress = () => {
     if (eventData.forum) {
-      commonNavigation.push(CommonStackComponents.forumThreadScreen, {
-        forumID: eventData.forum,
-      });
+      openPath(AppPaths.forumThread(eventData.forum));
     }
   };
 

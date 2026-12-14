@@ -45,13 +45,18 @@ jest.mock('#src/Hooks/Fez/useFezData', () => ({
   useMarkFezReadEffect: () => {},
 }));
 jest.mock('#src/Hooks/List/useRefresh', () => ({useRefresh: () => ({refreshing: false, onRefresh: jest.fn()})}));
-jest.mock('#src/Libraries/Navigation', () => ({openFezChatScreen: jest.fn()}));
+// The screens' params come from the navigator through useRouteParams, which reads @react-navigation/native.
+jest.mock('#src/Hooks/UI/useRouteParams', () => ({useRouteParamsValue: () => ({fezID: 'fez-1'})}));
+jest.mock('#src/Hooks/UI/useOpenPath', () => ({useOpenPath: () => jest.fn()}));
 jest.mock('#src/Libraries/Network/Websockets', () => ({parseSocketMessage: jest.fn()}));
 jest.mock('#src/Navigation/Stacks/Common/CommonStackComponents', () => ({
   CommonStackComponents: {lfgHelpScreen: 'lfgHelp', scheduleHelpScreen: 'scheduleHelp'},
 }));
 jest.mock('#src/Screens/Checkpoint/DisabledFeatureScreen', () => ({
   DisabledFeatureScreen: ({children}: React.PropsWithChildren) => children,
+}));
+jest.mock('#src/Screens/Checkpoint/RouteParamsScreen', () => ({
+  RouteParamsScreen: ({children}: React.PropsWithChildren) => children,
 }));
 jest.mock('#src/Screens/Checkpoint/PreRegistrationScreen', () => ({
   PreRegistrationScreen: ({children}: React.PropsWithChildren) => children,

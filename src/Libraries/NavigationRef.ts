@@ -29,7 +29,15 @@ interface WalkableRoute {
 interface WalkableState {
   key?: string;
   index?: number;
+  routeNames?: string[];
   routes?: WalkableRoute[];
+}
+
+/** A navigator state that has rendered, so it knows its screens: what `navigation.getState()` returns. */
+export interface WalkableStackState {
+  index: number;
+  routeNames: readonly string[];
+  routes: readonly {name: string; params?: object}[];
 }
 
 type RootState = ReturnType<typeof navigationRef.getRootState>;
@@ -165,4 +173,24 @@ const findRouteInState = (
     }
   }
   return undefined;
+};
+
+/**
+ * The state of the navigator the user is looking at, the deepest one that has rendered: the stack of the focused tab
+ * (or of the root, over the tabs). It is what `navigation.getState()` returns from a screen in that stack, for code
+ * that has no screen's `navigation`. Undefined while navigation is not ready.
+ */
+export const getFocusedNavigatorState = (): WalkableStackState | undefined => {
+  if (!navigationRef.isReady()) {
+    return undefined;
+  }
+  let state: WalkableStackState | undefined;
+  let current: WalkableState | undefined = navigationRef.getRootState();
+  while (current) {
+    if (current.routeNames) {
+      state = current as WalkableStackState;
+    }
+    current = current.routes?.[current.index ?? current.routes.length - 1]?.state;
+  }
+  return state;
 };

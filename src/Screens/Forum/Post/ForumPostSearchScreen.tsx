@@ -8,6 +8,8 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useCategoryData} from '#src/Hooks/Forum/useCategoryData';
 import {useForumData} from '#src/Hooks/Forum/useForumData';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {ForumPostSearchParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumThreadQuery} from '#src/Queries/Forum/ForumThreadQueries';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
@@ -16,22 +18,29 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 
 export type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumPostSearchScreen>;
 
-export const ForumPostSearchScreen = (props: Props) => {
+/**
+ * Post search, optionally limited to a category or a thread.
+ */
+export const ForumPostSearchScreen = () => {
   return (
     <PreRegistrationScreen helpScreen={CommonStackComponents.forumPostSearchHelpScreen}>
       <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={'/forums'}>
-        <ForumPostSearchScreenInner {...props} />
+        <ForumPostSearchScreenInner />
       </DisabledFeatureScreen>
     </PreRegistrationScreen>
   );
 };
 
-const ForumPostSearchScreenInner = ({route}: Props) => {
+/**
+ * The post search form and results, scoped by the route params.
+ */
+const ForumPostSearchScreenInner = () => {
+  const params = useRouteParamsValue(ForumPostSearchParamsSchema);
   // This is used deep in the FlatList to star posts by favorite users.
   // Will trigger an initial load if the data is empty else a background refetch on staleTime.
   const {isLoading: isLoadingFavorites} = useUserFavoritesQuery();
-  const categoryID = route.params?.categoryID;
-  const forumID = route.params?.forumID;
+  const categoryID = params.categoryID;
+  const forumID = params.forumID;
   const category = useCategoryData(categoryID);
   // The thread the user came from, read out of the cache without refetching it.
   const {data: forumPages} = useForumThreadQuery(forumID, undefined, {

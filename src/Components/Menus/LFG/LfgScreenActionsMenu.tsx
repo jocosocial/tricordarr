@@ -14,16 +14,20 @@ import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useLFGStackNavigation} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezFavoriteMutation} from '#src/Queries/Fez/FezFavoriteMutations';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
+/**
+ * The three-dots menu of an LFG screen, with the actions for that LFG.
+ */
 export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const navigation = useLFGStackNavigation();
+  const openPath = useOpenPath();
   const commonNavigation = useCommonStack();
   const {primeReportPreview} = useModerationCacheReducer();
   const {hasModerator} = usePrivilege();
@@ -122,7 +126,7 @@ export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
         leadingIcon={AppIcons.help}
         title={'Help'}
         onPress={() => {
-          navigation.push(CommonStackComponents.lfgHelpScreen);
+          openPath(AppPaths.lfgHelp());
           closeMenu();
         }}
       />
