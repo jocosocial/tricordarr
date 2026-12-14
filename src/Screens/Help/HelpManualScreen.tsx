@@ -5,10 +5,16 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
+/**
+ * The index of the help manual.
+ */
 export const HelpManualScreen = () => {
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   return (
     <AppView>
@@ -76,7 +82,7 @@ export const HelpManualScreen = () => {
             title={'Looking For Group (LFG)'}
             description={'Self-organized activities with other cruisers.'}
             icon={AppIcons.lfg}
-            onPress={() => commonNavigation.push(CommonStackComponents.lfgHelpScreen)}
+            onPress={() => openPath(AppPaths.lfgHelp())}
           />
           <DataFieldListItem
             title={'Schedule'}

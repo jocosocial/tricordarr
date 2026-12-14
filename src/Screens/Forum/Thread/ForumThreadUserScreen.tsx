@@ -17,23 +17,33 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {ForumUserParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumSearchQuery} from '#src/Queries/Forum/ForumThreadSearchQueries';
 import {useUsersHeaderQuery} from '#src/Queries/Users/UsersQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {ForumListData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadUserScreen>;
 
+/**
+ * The threads started by one user. Wraps the list in the route-params gate.
+ */
 export const ForumThreadUserScreen = (props: Props) => {
   return (
     <PreRegistrationScreen helpScreen={CommonStackComponents.forumHelpScreen}>
-      <DisabledFeatureScreen
-        feature={SwiftarrFeature.forums}
+      <RouteParamsScreen
+        schema={ForumUserParamsSchema}
         urlPath={`/forumpost/search?creatorid=${props.route.params.userID}`}>
-        <ForumThreadUserScreenInner {...props} />
-      </DisabledFeatureScreen>
+        <DisabledFeatureScreen
+          feature={SwiftarrFeature.forums}
+          urlPath={`/forumpost/search?creatorid=${props.route.params.userID}`}>
+          <ForumThreadUserScreenInner {...props} />
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
@@ -42,8 +52,9 @@ export const ForumThreadUserScreen = (props: Props) => {
  * The list of a user's forums. The list loads from the `userID` alone; the user's header, from the cache the caller
  * seeded, only supplies the title, which appears once it is available.
  */
-const ForumThreadUserScreenInner = ({route, navigation}: Props) => {
-  const {data: user} = useUsersHeaderQuery(route.params.userID);
+const ForumThreadUserScreenInner = ({navigation}: Props) => {
+  const params = useRouteParamsValue(ForumUserParamsSchema);
+  const {data: user} = useUsersHeaderQuery(params.userID);
   const {
     data,
     refetch,
@@ -55,7 +66,7 @@ const ForumThreadUserScreenInner = ({route, navigation}: Props) => {
     fetchNextPage,
     isFetching,
   } = useForumSearchQuery({
-    creatorid: [route.params.userID],
+    creatorid: [params.userID],
   });
   const [forumListData, setForumListData] = useState<ForumListData[]>([]);
   const {refreshing, setRefreshing, onRefresh} = useRefresh({

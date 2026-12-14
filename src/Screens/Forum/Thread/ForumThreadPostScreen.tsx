@@ -5,10 +5,15 @@ import {Button, Text} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {ForumThreadPostParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumThreadQuery} from '#src/Queries/Forum/ForumThreadQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import {ForumThreadScreenBase} from '#src/Screens/Forum/Thread/ForumThreadScreenBase';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadPostScreen>;
@@ -25,19 +30,31 @@ const getSiteUiPath = (forumID: string | undefined, postID: string) => {
   return `/forum/containingpost/${postID}`;
 };
 
+/**
+ * A thread opened at one post. Wraps the thread in the route-params gate.
+ */
 export const ForumThreadPostScreen = (props: Props) => {
   return (
     <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadHelpScreen}>
-      <DisabledFeatureScreen
-        feature={SwiftarrFeature.forums}
+      <RouteParamsScreen
+        schema={ForumThreadPostParamsSchema}
         urlPath={getSiteUiPath(props.route.params.forumID, props.route.params.postID)}>
-        <ForumThreadPostScreenInner {...props} />
-      </DisabledFeatureScreen>
+        <DisabledFeatureScreen
+          feature={SwiftarrFeature.forums}
+          urlPath={getSiteUiPath(props.route.params.forumID, props.route.params.postID)}>
+          <ForumThreadPostScreenInner />
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
 
-const ForumThreadPostScreenInner = ({route, navigation}: Props) => {
+/**
+ * The thread starting at the post in the route params.
+ */
+const ForumThreadPostScreenInner = () => {
+  const openPath = useOpenPath();
+  const params = useRouteParamsValue(ForumThreadPostParamsSchema);
   // Forward forumID so the query uses /forum/{forumID}?startPost= instead of
   // /forum/post/{id}/forum, which 404s when the post is soft-deleted.
   const {
@@ -50,7 +67,7 @@ const ForumThreadPostScreenInner = ({route, navigation}: Props) => {
     isFetchingPreviousPage,
     hasNextPage,
     hasPreviousPage,
-  } = useForumThreadQuery(route.params.forumID, route.params.postID);
+  } = useForumThreadQuery(params.forumID, params.postID);
   const {commonStyles} = useStyles();
 
   const styles = StyleSheet.create({
@@ -75,10 +92,7 @@ const ForumThreadPostScreenInner = ({route, navigation}: Props) => {
               mode={'outlined'}
               style={styles.button}
               onPress={() =>
-                navigation.push(CommonStackComponents.forumThreadScreen, {
-                  forumID: data.pages[0].forumID,
-                  asPrivilegedUser: route.params.asPrivilegedUser,
-                })
+                openPath(AppPaths.forumThread(data.pages[0].forumID, {asPrivilegedUser: params.asPrivilegedUser}))
               }>
               View Full Forum
             </Button>
@@ -100,8 +114,8 @@ const ForumThreadPostScreenInner = ({route, navigation}: Props) => {
       hasNextPage={hasNextPage}
       // Without this the list never loads the posts before the selected one.
       hasPreviousPage={hasPreviousPage}
-      getListHeader={route.params.postID ? getListHeader : undefined}
-      initialElevation={route.params.asPrivilegedUser}
+      getListHeader={params.postID ? getListHeader : undefined}
+      initialElevation={params.asPrivilegedUser}
       startFromPost={true}
     />
   );

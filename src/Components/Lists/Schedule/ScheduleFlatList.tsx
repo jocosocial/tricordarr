@@ -12,6 +12,8 @@ import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import useDateTime, {getTimeZoneOffset} from '#src/Libraries/DateTime';
 import {getScheduleItemMarker} from '#src/Libraries/Schedule';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -57,6 +59,7 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
   highlightedItemId,
 }: ScheduleFlatListProps<TItem>): React.JSX.Element => {
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {appConfig} = useConfig();
   const {startDate, endDate} = useCruise();
   const {tzAtTime} = useTimeZone();
@@ -84,17 +87,7 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
       );
       if ('fezID' in item) {
         if (FezTypeHelpers.isLFGType(item.fezType)) {
-          return (
-            <FezCard
-              fez={item}
-              onPress={() =>
-                commonNavigation.push(CommonStackComponents.lfgScreen, {
-                  fezID: item.fezID,
-                })
-              }
-              marker={marker}
-            />
-          );
+          return <FezCard fez={item} onPress={() => openPath(AppPaths.lfg(item.fezID))} marker={marker} />;
         } else {
           return (
             <PersonalEventCardListItem
@@ -125,6 +118,7 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
       appConfig.enableDeveloperOptions,
       appConfig.schedule.showMarkersOutsideCruiseWeek,
       commonNavigation,
+      openPath,
       setRefreshing,
     ],
   );

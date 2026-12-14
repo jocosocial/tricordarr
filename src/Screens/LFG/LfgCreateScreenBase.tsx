@@ -4,7 +4,9 @@ import {LfgForm} from '#src/Components/Forms/LfgForm';
 import {FezType} from '#src/Enums/FezType';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {FezCreateScreenBase} from '#src/Screens/Fez/FezCreateScreenBase';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
@@ -21,6 +23,9 @@ interface Props {
   initialUserHeaders?: UserHeader[];
 }
 
+/**
+ * The LFG form and its submit handling, shared by the screens that create an LFG.
+ */
 export const LfgCreateScreenBase = ({
   title = '',
   info = '',
@@ -32,7 +37,7 @@ export const LfgCreateScreenBase = ({
   cruiseDay,
   initialUserHeaders = [],
 }: Props) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {getInitialValues} = useFezForm();
   const dispatchScrollToTop = useScrollToTopIntent();
   const initialValues = getInitialValues({
@@ -63,7 +68,7 @@ export const LfgCreateScreenBase = ({
       })}
       onSuccess={response => {
         dispatchScrollToTop(LfgStackComponents.lfgListScreen);
-        navigation.replace(CommonStackComponents.lfgScreen, {fezID: response.fezID});
+        openPath(AppPaths.lfg(response.fezID), {mode: 'replace'});
       }}
       helpScreen={CommonStackComponents.lfgCreateHelpScreen}
       renderForm={({onSubmit, initialValues: formInitialValues}) => (

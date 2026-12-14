@@ -1,21 +1,13 @@
 import {type RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import type {StackNavigationProp} from '@react-navigation/stack';
 
+import type {LfgListParams, LfgSearchParams} from '#src/Navigation/RouteParams/LfgRouteParams';
 import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {LfgListEndpoint} from '#src/Types';
-import type {WithIntent, WithScrollToTopIntent} from '#src/Types/RouteParams';
 
 export type LfgStackParamList = CommonStackParamList & {
-  LfgListScreen: WithScrollToTopIntent<
-    WithIntent<{
-      endpoint?: LfgListEndpoint;
-      onlyNew?: boolean;
-      cruiseDay?: number;
-    }>
-  >;
-  LfgSearchScreen: {
-    endpoint: LfgListEndpoint;
-  };
+  LfgListScreen: LfgListParams;
+  LfgSearchScreen: LfgSearchParams;
 };
 
 export enum LfgStackComponents {

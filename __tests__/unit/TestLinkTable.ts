@@ -1,3 +1,6 @@
+jest.mock('#src/Libraries/Logger', () => ({
+  createLogger: () => ({debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn()}),
+}));
 import {readFileSync} from 'fs';
 import {join} from 'path';
 
@@ -6,6 +9,7 @@ import {findFocusedRoute, getPathFromState, getStateFromPath, type NavigationSta
 import {resolveInAppLink} from '#src/Libraries/InAppLink';
 import {navigationLinking} from '#src/Libraries/Linking';
 import {getLinkAccountID, stripLinkAccount} from '#src/Libraries/Notifications/AccountLink';
+import {type PathPlan, planPath} from '#src/Libraries/OpenPath';
 import {allRoutes} from '#src/Libraries/RouteDefinitions';
 import {extractPathFromTricordarrUrl, extractPathFromWebUrl} from '#src/Libraries/UrlParser';
 
@@ -28,10 +32,12 @@ interface LinkRow {
   /** Params of the focused screen, as the screen receives them (parsed, with the account marker removed). */
   params?: Record<string, unknown>;
   /**
-   * What tapping the link inside the app does. `push` pushes `screen` onto the current stack; `linking` hands the
-   * URL to the linking config, which opens the tab above.
+   * What tapping the link inside the app does, from `planPath` (`OpenPath.ts`) with no current stack known: `push`
+   * pushes `screen` onto the current stack; `destination` and `tab` switch to that tab (a drawer destination's root, a
+   * main tab's root, neither with params); `linking` hands the URL to the linking config, which opens the tab above;
+   * `none` opens nothing.
    */
-  tap: 'push' | 'linking';
+  tap: 'push' | 'destination' | 'tab' | 'linking' | 'none';
   /** The account a notification link is addressed to (`?account=`). It picks the session and is not a param. */
   account?: string;
   note?: string;
@@ -50,6 +56,16 @@ type LooseState = Pick<NavigationState, 'index' | 'routes'> & {routes: {name: st
 /** The path of a table URL, as React Navigation receives it once the scheme or host is stripped. */
 const pathOf = (url: string): string =>
   url.startsWith('https://') ? extractPathFromWebUrl(url) : (extractPathFromTricordarrUrl(url) as string);
+
+/** The table's name for what a plan does. */
+const TAP_OF_PLAN: Record<PathPlan['kind'], LinkRow['tap']> = {
+  stack: 'push',
+  link: 'linking',
+  destination: 'destination',
+  tab: 'tab',
+  none: 'none',
+};
+const tapOf = (plan: PathPlan): LinkRow['tap'] => TAP_OF_PLAN[plan.kind];
 
 /** The route a navigator state has focused at its own level. */
 const focusedChild = (state: LooseState) => state.routes[state.index ?? state.routes.length - 1];
@@ -120,7 +136,7 @@ describe('link table', () => {
     const resolved = resolveInAppLink(pathOf(row.url));
     expect(resolved?.screen).toBe(row.screen);
     expect(resolved?.params).toEqual(row.params);
-    expect(resolved?.pushable === true ? 'push' : 'linking').toBe(row.tap);
+    expect(tapOf(planPath(pathOf(row.url)))).toBe(row.tap);
   });
 
   it.each(linkTable.map(row => [row.url, row] as const))('%s names the account the table says', (_url, row) => {

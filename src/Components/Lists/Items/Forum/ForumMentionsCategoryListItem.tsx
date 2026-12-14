@@ -6,13 +6,17 @@ import {Text} from 'react-native-paper';
 import {ForumNewBadge} from '#src/Components/Badges/ForumNewBadge';
 import {ForumCategoryListItemBase} from '#src/Components/Lists/Items/Forum/ForumCategoryListItemBase';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {ForumStackComponents, useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 
+/**
+ * The entry at the top of the forum categories list that opens the posts mentioning the user.
+ */
 export const ForumMentionsCategoryListItem = () => {
   const {commonStyles} = useStyles();
   const {data: userNotificationData} = useUserNotificationDataQuery();
-  const forumNavigation = useForumStackNavigation();
+  const openPath = useOpenPath();
   const styles = StyleSheet.create({
     rightContainer: {
       ...commonStyles.marginLeftSmall,
@@ -39,7 +43,7 @@ export const ForumMentionsCategoryListItem = () => {
   return (
     <ForumCategoryListItemBase
       title={'Posts Mentioning You'}
-      onPress={() => forumNavigation.push(ForumStackComponents.forumPostMentionScreen)}
+      onPress={() => openPath(AppPaths.forumPostMentions())}
       description={'Posts from others that mention you in forums.'}
       right={getRight}
     />

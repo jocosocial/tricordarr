@@ -21,8 +21,10 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
 import {alertDeleteModeratedContent} from '#src/Libraries/Alerts/ModerationAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
   CommonStackComponents,
@@ -38,7 +40,11 @@ import type {ForumEditLogData} from '#src/Structs/ControllerStructs';
 
 type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateForumThreadScreen>;
 
+/**
+ * A single forum thread for moderators.
+ */
 const ModerateForumThreadScreenInner = ({route}: Props) => {
+  const openPath = useOpenPath();
   const {id} = route.params;
   const navigation = useCommonStack();
   const openUserContent = useOpenUserContent();
@@ -94,10 +100,7 @@ const ModerateForumThreadScreenInner = ({route}: Props) => {
   };
 
   const onEdit = () => {
-    navigation.push(CommonStackComponents.forumThreadEditScreen, {
-      forumID: data.forumID,
-      intent: 'moderate',
-    });
+    openPath(AppPaths.forumThreadEdit(data.forumID, {intent: 'moderate'}));
   };
 
   /**
@@ -105,10 +108,7 @@ const ModerateForumThreadScreenInner = ({route}: Props) => {
    * titles with "Forum Title is under moderator review".
    */
   const onViewInContext = () => {
-    navigation.push(CommonStackComponents.forumThreadScreen, {
-      forumID: data.forumID,
-      titleOverride: data.title,
-    });
+    openPath(AppPaths.forumThread(data.forumID, {titleOverride: data.title}));
   };
 
   return (

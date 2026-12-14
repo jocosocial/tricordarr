@@ -11,8 +11,10 @@ import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDat
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useBackgroundConnectionStatus} from '#src/Hooks/Server/useBackgroundConnectionStatus';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {navigateToSettingsScreen} from '#src/Libraries/Navigation';
 import {navigate, push} from '#src/Libraries/NavigationRef';
+import {openPath} from '#src/Libraries/OpenPath';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
@@ -99,7 +101,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
             title={`${data?.newForumMentionCount} new forum ${pluralize('mention', data?.newForumMentionCount)}`}
             titleNumberOfLines={0}
             leadingIcon={AppIcons.forum}
-            onPress={() => push(CommonStackComponents.forumPostMentionScreen)}
+            onPress={() => openPath(AppPaths.forumPostMentions())}
           />
           <Divider bold={true} />
         </>
@@ -110,7 +112,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
             title={`${data.moderatorData.newModeratorForumMentionCount} new @moderator forum ${pluralize('mention', data.moderatorData.newModeratorForumMentionCount)}`}
             titleNumberOfLines={0}
             leadingIcon={AppIcons.moderator}
-            onPress={() => push(CommonStackComponents.forumPostMentionScreen, {asPrivilegedUser: 'moderator'})}
+            onPress={() => openPath(AppPaths.forumPostMentions({asPrivilegedUser: 'moderator'}))}
           />
           <Divider bold={true} />
         </>
@@ -121,7 +123,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
             title={`${data.moderatorData.newTTForumMentionCount} new @TwitarrTeam forum ${pluralize('mention', data.moderatorData.newTTForumMentionCount)}`}
             titleNumberOfLines={0}
             leadingIcon={AppIcons.twitarrteam}
-            onPress={() => push(CommonStackComponents.forumPostMentionScreen, {asPrivilegedUser: 'TwitarrTeam'})}
+            onPress={() => openPath(AppPaths.forumPostMentions({asPrivilegedUser: 'TwitarrTeam'}))}
           />
           <Divider bold={true} />
         </>
@@ -132,11 +134,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
             title={`${data.communitySupportData.newForumMentionCount} new @CommunitySupport forum ${pluralize('mention', data.communitySupportData.newForumMentionCount)}`}
             titleNumberOfLines={0}
             leadingIcon={AppIcons.communitySupport}
-            onPress={() =>
-              push(CommonStackComponents.forumPostMentionScreen, {
-                asPrivilegedUser: 'CommunitySupport',
-              })
-            }
+            onPress={() => openPath(AppPaths.forumPostMentions({asPrivilegedUser: 'CommunitySupport'}))}
           />
           <Divider bold={true} />
         </>

@@ -5,12 +5,15 @@ import {Item} from 'react-navigation-header-buttons';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
+/**
+ * The search menu on the forum categories screen, offering thread and post search.
+ */
 export const ForumCategoriesScreenSearchMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const forumNavigation = useForumStackNavigation();
+  const openPath = useOpenPath();
 
   return (
     <AppMenu
@@ -23,7 +26,7 @@ export const ForumCategoriesScreenSearchMenu = () => {
         leadingIcon={AppIcons.postSearch}
         onPress={() => {
           closeMenu();
-          forumNavigation.push(CommonStackComponents.forumPostSearchScreen, {});
+          openPath(AppPaths.forumPostSearch());
         }}
       />
       <Menu.Item
@@ -32,7 +35,7 @@ export const ForumCategoriesScreenSearchMenu = () => {
         leadingIcon={AppIcons.search}
         onPress={() => {
           closeMenu();
-          forumNavigation.push(CommonStackComponents.forumThreadSearchScreen, {});
+          openPath(AppPaths.forumThreadSearch());
         }}
       />
     </AppMenu>

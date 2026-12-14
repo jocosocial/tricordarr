@@ -29,7 +29,9 @@ import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToNow} from '#src/Hooks/List/useScrollToNow';
 import {useCruiseDayPicker} from '#src/Hooks/Time/useCruiseDayPicker';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
+import {LfgListParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   LfgStackComponents,
@@ -276,9 +278,10 @@ interface LfgListScreenWithEndpointProps extends StackScreenProps<
  * `{key: 'endpoint', value: 'joined'}` route-param matching all keep working unchanged. 'former'
  * is a separate pushed screen and never writes into the context.
  */
-const LfgListScreenWithEndpoint = ({route, navigation}: LfgListScreenWithEndpointProps) => {
+const LfgListScreenWithEndpoint = ({navigation}: LfgListScreenWithEndpointProps) => {
+  const params = useRouteParamsValue(LfgListParamsSchema);
   const {lfgSourceFilter, setLfgSourceFilter} = useLfgFilter();
-  const isFormer = route.params.endpoint === 'former';
+  const isFormer = params.endpoint === 'former';
   // In pre-registration mode LfgFilterProvider holds the source on Owned, so this (and the
   // route param and title it syncs to) follows the source like any other selection.
   const endpoint: LfgListEndpoint = isFormer ? 'former' : lfgSourceFilter;
@@ -289,12 +292,12 @@ const LfgListScreenWithEndpoint = ({route, navigation}: LfgListScreenWithEndpoin
   // Adopt an externally-set route param (initial mount, deep link) into the context.
   useEffect(() => {
     // A link to /lfg replaces the params without one, and initialParams only applies on first mount.
-    const param = route.params.endpoint ?? 'all';
+    const param = params.endpoint ?? 'all';
     if (param !== 'former' && param !== lastSyncedRef.current) {
       lastSyncedRef.current = param;
       setLfgSourceFilter(param);
     }
-  }, [route.params.endpoint, setLfgSourceFilter]);
+  }, [params.endpoint, setLfgSourceFilter]);
 
   // Mirror context changes (from the filter menu) back onto the route param.
   useEffect(() => {
@@ -320,14 +323,14 @@ const LfgListScreenWithEndpoint = ({route, navigation}: LfgListScreenWithEndpoin
   return (
     <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={urlPathMap[endpoint]}>
       <LfgListScreenInner
-        key={route.params.intent}
+        key={params.intent}
         endpoint={endpoint}
         enableFilters={enableFilters}
         enableReportOnly={enableReportOnly}
         showFab={showFab}
-        onlyNewInitial={route.params.onlyNew}
-        cruiseDayInitial={route.params.cruiseDay}
-        scrollToTopIntent={route.params.scrollToTopIntent}
+        onlyNewInitial={params.onlyNew}
+        cruiseDayInitial={params.cruiseDay}
+        scrollToTopIntent={params.scrollToTopIntent}
       />
     </DisabledFeatureScreen>
   );
@@ -340,20 +343,19 @@ export type Props = StackScreenProps<LfgStackParamList, LfgStackComponents.lfgLi
  * This screen consolidates LfgFindScreen, LfgJoinedScreen, LfgOwnedScreen, and LfgFormerScreen.
  */
 export const LfgListScreen = (props: Props) => {
+  const params = useRouteParamsValue(LfgListParamsSchema);
   const {getLeftMainHeaderButtons, getLeftBackHeaderButtons} = useDrawer();
 
   useEffect(() => {
-    const shouldShowBackButton = props.route.params.endpoint === 'former' && props.navigation.canGoBack();
+    const shouldShowBackButton = params.endpoint === 'former' && props.navigation.canGoBack();
     props.navigation.setOptions({
       headerLeft: shouldShowBackButton ? getLeftBackHeaderButtons : getLeftMainHeaderButtons,
     });
-  }, [getLeftMainHeaderButtons, getLeftBackHeaderButtons, props.navigation, props.route.params.endpoint]);
+  }, [getLeftMainHeaderButtons, getLeftBackHeaderButtons, props.navigation, params.endpoint]);
 
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen
-        helpScreen={CommonStackComponents.lfgHelpScreen}
-        allowed={props.route.params.endpoint !== 'former'}>
+      <PreRegistrationScreen helpScreen={CommonStackComponents.lfgHelpScreen} allowed={params.endpoint !== 'former'}>
         <LfgListScreenWithEndpoint {...props} />
       </PreRegistrationScreen>
     </LoggedInScreen>

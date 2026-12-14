@@ -3,6 +3,8 @@ import * as React from 'react';
 import {BaseFABGroup} from '#src/Components/Buttons/FloatingActionButtons/BaseFABGroup';
 import {FabGroupAction} from '#src/Components/Buttons/FloatingActionButtons/FABGroupAction';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useScheduleStackNavigation} from '#src/Navigation/Stacks/Schedule/ScheduleStackComponents';
 
@@ -16,6 +18,7 @@ interface ScheduleDayPlannerFABProps {
  */
 export const ScheduleDayPlannerFAB = ({cruiseDay}: ScheduleDayPlannerFABProps) => {
   const navigation = useScheduleStackNavigation();
+  const openPath = useOpenPath();
 
   const actions = [
     FabGroupAction({
@@ -30,10 +33,7 @@ export const ScheduleDayPlannerFAB = ({cruiseDay}: ScheduleDayPlannerFABProps) =
     FabGroupAction({
       icon: AppIcons.lfgCreate,
       label: 'LFG',
-      onPress: () =>
-        navigation.push(CommonStackComponents.lfgCreateScreen, {
-          cruiseDay,
-        }),
+      onPress: () => openPath(AppPaths.lfgCreate({cruiseDay})),
       testID: 'dayPlannerLfg-fab',
     }),
   ];

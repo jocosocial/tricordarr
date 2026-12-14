@@ -18,8 +18,9 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostActionsMenuProps {
@@ -49,7 +50,7 @@ export const ForumPostActionsMenu = ({
   const bridged = useMenuContextBridge();
   const bottomInset = useMenuBottomInset();
   const bySelf = currentUserID === forumPost.author.userID;
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {setString} = useClipboard();
   // Undefined outside a thread composer. Replying to yourself would tag yourself, and Swiftarr
   // drops self-mentions (`userDidntMentionSelf` in ForumController), so there is nothing to gain.
@@ -88,9 +89,7 @@ export const ForumPostActionsMenu = ({
               title={'Edit'}
               onPress={() => {
                 closeMenu();
-                commonNavigation.push(CommonStackComponents.forumPostEditScreen, {
-                  postID: forumPost.postID.toString(),
-                });
+                openPath(AppPaths.forumPostEdit(forumPost.postID));
               }}
             />
             <ForumPostActionsDeleteItem forumPost={forumPost} forumData={forumData} closeMenu={closeMenu} />

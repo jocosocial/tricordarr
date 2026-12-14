@@ -8,6 +8,8 @@ import {MessageAvatarContainerView} from '#src/Components/Views/MessageAvatarCon
 import {MessageView} from '#src/Components/Views/MessageView';
 import {MessageViewContainer} from '#src/Components/Views/MessageViewContainer';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
@@ -26,6 +28,9 @@ interface ForumPostListItemProps {
   forumData?: ForumData;
 }
 
+/**
+ * One post in a forum post list, with its author, text and actions.
+ */
 const ForumPostListItemInternal = ({
   postData,
   enableShowInThread,
@@ -34,6 +39,7 @@ const ForumPostListItemInternal = ({
 }: ForumPostListItemProps) => {
   const forumNavigation = useForumStackNavigation();
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {asPrivilegedUser} = useElevation();
 
   const handleAuthorAvatarPress = () => {
@@ -46,10 +52,7 @@ const ForumPostListItemInternal = ({
    * Opens the post in its thread. Same destination as the Show in Thread menu item.
    */
   const handleShowInThread = () => {
-    commonNavigation.push(CommonStackComponents.forumThreadPostScreen, {
-      postID: postData.postID.toString(),
-      asPrivilegedUser,
-    });
+    openPath(AppPaths.forumThreadPost(postData.postID, {asPrivilegedUser}));
   };
 
   /**

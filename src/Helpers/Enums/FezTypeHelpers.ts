@@ -105,18 +105,6 @@ const getHelpRoute = (fezType: FezType) => {
 };
 
 /**
- * Chat screen route for a Fez of this type.
- */
-const getChatScreen = (fezType: FezType) => {
-  if (isLFGType(fezType)) {
-    return CommonStackComponents.lfgChatScreen;
-  } else if (fezType === FezType.privateEvent) {
-    return CommonStackComponents.privateEventChatScreen;
-  }
-  return CommonStackComponents.seamailChatScreen;
-};
-
-/**
  * Joined-chat types shown in the Seamail inbox. Personal Events have no chat.
  */
 const chatTypes: FezType[] = [...seamailTypes, FezType.privateEvent, ...lfgTypes];
@@ -193,7 +181,6 @@ export const FezTypeHelpers = {
   getChatTitle,
   getChatTypeString,
   getHelpRoute,
-  getChatScreen,
   chatTypes,
   chatCategories,
   getChatCategoryLabel,

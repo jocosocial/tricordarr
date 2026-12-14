@@ -7,10 +7,10 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
-import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useComposerDrafts} from '#src/Hooks/Util/useComposerDrafts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {ComposerDraft} from '#src/Libraries/Storage/ComposerDraftStorage';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 
 /**
@@ -25,15 +25,18 @@ export const DraftsSettingsScreen = () => {
   );
 };
 
+/**
+ * The list of unsent drafts, each of which opens back into its composer.
+ */
 const DraftsSettingsScreenInner = () => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {drafts, isLoading} = useComposerDrafts();
 
   const openDraft = (draft: ComposerDraft) => {
     if (draft.target.kind === 'forum') {
-      navigation.push(CommonStackComponents.forumThreadScreen, {forumID: draft.target.forumID});
+      openPath(AppPaths.forumThread(draft.target.forumID));
     } else {
-      navigation.push(FezTypeHelpers.getChatScreen(draft.target.fezType), {fezID: draft.target.fezID});
+      openPath(AppPaths.fezChat(draft.target.fezID, draft.target.fezType));
     }
   };
 

@@ -31,6 +31,8 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {DayPlannerItem, DayPlannerItemWithLayout, TimeSlotType} from '#src/Types/DayPlanner';
 
@@ -112,6 +114,7 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
     const {theme} = useAppTheme();
     const {commonStyles} = useStyles();
     const commonNavigation = useCommonStack();
+    const openPath = useOpenPath();
     const {appConfig} = useConfig();
     const serverProfile = useServerProfile();
     const {adjustedCruiseDayToday} = useCruise();
@@ -228,13 +231,13 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
         } else if (item.fezData) {
           primeFezDetail(item.fezData);
           if (item.type === 'lfg') {
-            commonNavigation.push(CommonStackComponents.lfgScreen, {fezID: item.fezData.fezID});
+            openPath(AppPaths.lfg(item.fezData.fezID));
           } else {
             commonNavigation.push(CommonStackComponents.personalEventScreen, {eventID: item.fezData.fezID});
           }
         }
       },
-      [commonNavigation, primeEventDetail, primeFezDetail],
+      [commonNavigation, openPath, primeEventDetail, primeFezDetail],
     );
 
     // Helper to get grid line style based on slot type

@@ -9,11 +9,17 @@ import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleV
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
+/**
+ * The help page for the schedule.
+ */
 export const ScheduleHelpScreen = () => {
   const {theme} = useAppTheme();
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   return (
     <AppView>
@@ -49,7 +55,7 @@ export const ScheduleHelpScreen = () => {
               description={
                 'Attendee organized event. These are available within Twitarr only. Sometimes participation is limited.'
               }
-              onPress={() => commonNavigation.push(CommonStackComponents.lfgHelpScreen)}
+              onPress={() => openPath(AppPaths.lfgHelp())}
             />
           </PaddedContentView>
           <PaddedContentView>

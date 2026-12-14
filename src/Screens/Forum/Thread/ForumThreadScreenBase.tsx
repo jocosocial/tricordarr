@@ -99,6 +99,9 @@ export const ForumThreadScreenBase = ({initialElevation, ...props}: Props) => {
   );
 };
 
+/**
+ * The thread list, composer and header shared by the screens that show a thread.
+ */
 const ForumThreadScreenBaseInner = ({
   data,
   refetch,
@@ -217,7 +220,7 @@ const ForumThreadScreenBaseInner = ({
             />
           )}
           <ForumThreadPinnedPostsItem forumID={forumData.forumID} navigation={navigation} />
-          <ForumThreadSearchPostsItem navigation={navigation} forum={forumData} />
+          <ForumThreadSearchPostsItem forum={forumData} />
           <ForumThreadScreenActionsMenu forumData={forumData} onRefresh={onRefresh} />
         </MaterialHeaderButtons>
       </View>

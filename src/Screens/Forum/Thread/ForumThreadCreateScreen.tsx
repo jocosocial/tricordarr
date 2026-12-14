@@ -21,11 +21,16 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
+import {ForumThreadCreateParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumCreateMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {ForumCreateData, ForumData, PostContentData} from '#src/Structs/ControllerStructs';
 import type {ForumThreadValues} from '#src/Types/FormValues';
 
@@ -33,21 +38,33 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumT
 
 const logger = createLogger('ForumThreadCreateScreen.tsx');
 
+/**
+ * The form for starting a thread in a category. Wraps the form in the route-params gate.
+ */
 export const ForumThreadCreateScreen = (props: Props) => {
   return (
     <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadCreateHelpScreen}>
-      <DisabledFeatureScreen
-        feature={SwiftarrFeature.forums}
+      <RouteParamsScreen
+        schema={ForumThreadCreateParamsSchema}
         urlPath={`/forums/${props.route.params.categoryId}/createForum`}>
-        <ElevationProvider>
-          <ForumThreadCreateScreenInner {...props} />
-        </ElevationProvider>
-      </DisabledFeatureScreen>
+        <DisabledFeatureScreen
+          feature={SwiftarrFeature.forums}
+          urlPath={`/forums/${props.route.params.categoryId}/createForum`}>
+          <ElevationProvider>
+            <ForumThreadCreateScreenInner {...props} />
+          </ElevationProvider>
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
 
-const ForumThreadCreateScreenInner = ({route, navigation}: Props) => {
+/**
+ * The new thread form for the category in the route params.
+ */
+const ForumThreadCreateScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
+  const params = useRouteParamsValue(ForumThreadCreateParamsSchema);
   const forumFormRef = useRef<FormikProps<ForumThreadValues>>(null);
   const postFormRef = useRef<FormikProps<PostContentData>>(null);
   const [forumFormValid, setForumFormValid] = useState(false);
@@ -79,7 +96,7 @@ const ForumThreadCreateScreenInner = ({route, navigation}: Props) => {
     forumCreateMutation.mutate(
       {
         forumCreateData: forumData,
-        categoryId: route.params.categoryId,
+        categoryId: params.categoryId,
       },
       {
         onSuccess: response => {
@@ -89,10 +106,7 @@ const ForumThreadCreateScreenInner = ({route, navigation}: Props) => {
           const createdForum = createdForumRef.current;
           if (createdForum) {
             dispatchScrollToTop(CommonStackComponents.forumCategoryScreen);
-            navigation.replace(CommonStackComponents.forumThreadScreen, {
-              forumID: createdForum.forumID,
-              asPrivilegedUser,
-            });
+            openPath(AppPaths.forumThread(createdForum.forumID, {asPrivilegedUser}), {mode: 'replace'});
           }
         },
         onSettled: () => formikHelpers.setSubmitting(false),

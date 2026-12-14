@@ -12,15 +12,20 @@ import {useLfgFilter} from '#src/Context/Contexts/LfgFilterContext';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useAccountNotifications} from '#src/Hooks/Account/useAccountNotifications';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {contentNotificationCategories} from '#src/Libraries/Notifications/Content';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 
+/**
+ * The settings that apply to LFGs.
+ */
 export const LfgSettingsScreen = () => {
   const {appConfig, updateAppConfig} = useConfig();
   const {canEdit, isPushEnabled, togglePush} = useAccountNotifications();
   const {hasNotificationPermission} = usePermissions();
   const navigation = useSettingsStack();
+  const openPath = useOpenPath();
   const [hidePastLfgs, setHidePastLfgs] = useState(appConfig.schedule.hidePastLfgs);
   const {setLfgHidePastFilter} = useLfgFilter();
 
@@ -39,15 +44,11 @@ export const LfgSettingsScreen = () => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.lfgHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.lfgHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

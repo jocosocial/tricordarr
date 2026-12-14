@@ -22,27 +22,39 @@ import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezMembershipMutation} from '#src/Queries/Fez/FezMembershipQueries';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.lfgParticipationScreen>;
 
+/**
+ * Who is in an LFG. Wraps the list in the route-params gate.
+ */
 export const LfgParticipationScreen = (props: Props) => {
   return (
     <PreRegistrationScreen helpScreen={CommonStackComponents.lfgHelpScreen}>
-      <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={`/lfg/${props.route.params.fezID}`}>
-        <LfgParticipationScreenInner {...props} />
-      </DisabledFeatureScreen>
+      <RouteParamsScreen schema={FezIDParamsSchema} urlPath={`/lfg/${props.route.params.fezID}`}>
+        <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={`/lfg/${props.route.params.fezID}`}>
+          <LfgParticipationScreenInner {...props} />
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
 
-const LfgParticipationScreenInner = ({navigation, route}: Props) => {
+/**
+ * The participants and waitlist of the LFG in the route params.
+ */
+const LfgParticipationScreenInner = ({navigation}: Props) => {
+  const params = useRouteParamsValue(FezIDParamsSchema);
   const {
     fezData: lfg,
     error,
@@ -53,7 +65,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
     isFull,
     isMember,
   } = useFezData({
-    fezID: route.params.fezID,
+    fezID: params.fezID,
   });
   const {refreshing, setRefreshing, onRefresh} = useRefresh({
     refresh: refetch,

@@ -2,11 +2,31 @@ import {type RouteProp, useNavigation, useRoute} from '@react-navigation/native'
 import type {StackNavigationProp} from '@react-navigation/stack';
 
 import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
-import type {FezType} from '#src/Enums/FezType';
 import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import type {ReportContentType} from '#src/Enums/ReportContentType';
 import type {UserRoleType} from '#src/Enums/UserRoleType';
 import type {DailyReportSectionKey} from '#src/Libraries/DailyReport';
+import type {
+  ForumCategoryParams,
+  ForumPostEditParams,
+  ForumPostHashtagParams,
+  ForumPostMentionParams,
+  ForumPostPinnedParams,
+  ForumPostSearchParams,
+  ForumThreadCreateParams,
+  ForumThreadEditParams,
+  ForumThreadParams,
+  ForumThreadPostParams,
+  ForumThreadSearchParams,
+  ForumUserParams,
+} from '#src/Navigation/RouteParams/ForumRouteParams';
+import type {
+  FezChatParams,
+  FezIDParams,
+  LfgAddParticipantParams,
+  LfgCreateParams,
+  LfgEditParams,
+} from '#src/Navigation/RouteParams/LfgRouteParams';
 import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import type {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
 import type {
@@ -141,12 +161,8 @@ export type CommonStackParamList = {
     id: string;
   };
   EasterEggScreen: undefined;
-  ForumThreadUserScreen: {
-    userID: string;
-  };
-  ForumPostUserScreen: {
-    userID: string;
-  };
+  ForumThreadUserScreen: ForumUserParams;
+  ForumPostUserScreen: ForumUserParams;
   EventScreen: {
     eventID: string;
   };
@@ -163,43 +179,14 @@ export type CommonStackParamList = {
   PersonalEventScreen: {
     eventID: string;
   };
-  ForumCategoryScreen: WithScrollToTopIntent<{
-    categoryID: string;
-  }>;
-  ForumThreadSearchScreen: Optional<{
-    /** Limits the search to one category. */
-    categoryID?: string;
-  }>;
-  ForumThreadCreateScreen: {
-    categoryId: string;
-  };
-  ForumThreadScreen: WithElevation<{
-    forumID: string;
-    /**
-     * How far the user had read when the thread was opened from a list entry (its `readCount` and `postCount`).
-     * A snapshot taken at navigation, because the thread fetch moves the server's read marker. Omitted when the
-     * thread did not come from a list; the screen then takes the read state from its own fetch.
-     */
-    initialReadCount?: number;
-    initialPostCount?: number;
-    /**
-     * Original title from the moderation API. Public `/forum/{id}` masks
-     * quarantined threads as "Forum Title is under moderator review".
-     */
-    titleOverride?: string;
-  }>;
+  ForumCategoryScreen: ForumCategoryParams;
+  ForumThreadSearchScreen: Optional<ForumThreadSearchParams>;
+  ForumThreadCreateScreen: ForumThreadCreateParams;
+  ForumThreadScreen: ForumThreadParams;
   AlertKeywordsScreen: undefined;
   MuteKeywordsScreen: undefined;
-  ForumThreadPostScreen: WithElevation<{
-    postID: string;
-    forumID?: string;
-  }>;
-  ForumPostEditScreen: WithIntent<
-    {
-      postID: string;
-    },
-    'moderate'
-  >;
+  ForumThreadPostScreen: ForumThreadPostParams;
+  ForumPostEditScreen: ForumPostEditParams;
   SeamailListScreen: WithElevation<
     WithScrollToTopIntent<
       NoDrawerParams & {
@@ -216,23 +203,14 @@ export type CommonStackParamList = {
       initialTitle?: string;
     }>
   >;
-  ForumPostMentionScreen: Optional<WithElevation>;
-  ForumPostPinnedScreen: {
-    forumID: string;
-  };
+  ForumPostMentionScreen: Optional<ForumPostMentionParams>;
+  ForumPostPinnedScreen: ForumPostPinnedParams;
   ConfigServerUrlScreen: undefined;
   NetworkHelpScreen: undefined;
   AccountsHelpScreen: undefined;
-  ForumPostHashtagScreen: {
-    hashtag: string;
-  };
-  SeamailChatScreen: WithElevation<{
-    fezID: string;
-    initialReadCount?: number;
-  }>;
-  FezChatDetailsScreen: {
-    fezID: string;
-  };
+  ForumPostHashtagScreen: ForumPostHashtagParams;
+  SeamailChatScreen: FezChatParams;
+  FezChatDetailsScreen: FezIDParams;
   SeamailAddParticipantScreen: {
     fezID: string;
   };
@@ -242,33 +220,13 @@ export type CommonStackParamList = {
     },
     'moderate'
   >;
-  LfgScreen: {
-    fezID: string;
-  };
-  LfgParticipationScreen: {
-    fezID: string;
-  };
-  LfgAddParticipantScreen: {
-    fezID: string;
-    fezType: FezType;
-  };
-  LfgChatScreen: {
-    fezID: string;
-    initialReadCount?: number;
-  };
-  LfgEditScreen: WithIntent<
-    {
-      fezID: string;
-    },
-    'moderate'
-  >;
+  LfgScreen: FezIDParams;
+  LfgParticipationScreen: FezIDParams;
+  LfgAddParticipantScreen: LfgAddParticipantParams;
+  LfgChatScreen: FezChatParams;
+  LfgEditScreen: LfgEditParams;
   LfgSettingsScreen: undefined;
-  ForumThreadEditScreen: WithIntent<
-    {
-      forumID: string;
-    },
-    'moderate'
-  >;
+  ForumThreadEditScreen: ForumThreadEditParams;
   AppearanceSettingsScreen: undefined;
   ImageSettingsScreen: undefined;
   ShareSettingsScreen: undefined;
@@ -284,15 +242,7 @@ export type CommonStackParamList = {
       cruiseDay?: number;
     }>
   >;
-  LfgCreateScreen: Optional<
-    WithInitialUserIDs<{
-      cruiseDay?: number;
-      title?: string;
-      info?: string;
-      fezType?: FezType;
-      maxCapacity?: number;
-    }>
-  >;
+  LfgCreateScreen: Optional<LfgCreateParams>;
   UserProfileHelpScreen: undefined;
   UserProfilesHelpScreen: undefined;
   UserProfileSelfHelpScreen: undefined;
@@ -320,12 +270,7 @@ export type CommonStackParamList = {
   ScheduleDayPlannerHelpScreen: undefined;
   ScheduleImportHelpScreen: undefined;
   ScheduleOverlapHelpScreen: undefined;
-  ForumPostSearchScreen: Optional<{
-    /** Limits the search to one category. */
-    categoryID?: string;
-    /** Limits the search to one thread. */
-    forumID?: string;
-  }>;
+  ForumPostSearchScreen: Optional<ForumPostSearchParams>;
   SeamailHelpScreen: undefined;
   SeamailListHelpScreen: undefined;
   SeamailSearchHelpScreen: undefined;

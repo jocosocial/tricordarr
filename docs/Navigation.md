@@ -86,15 +86,21 @@ if (routeIndex > 0) {
 }
 ```
 
-To open a screen that may already be below the current one (for example LFG details from chat, or chat from LFG details), use `popToOrPush` in [`src/Libraries/Navigation.ts`](../src/Libraries/Navigation.ts). It walks the **current** stack backward and pops to a matching name+ID, or pushes if that screen is not already there. Same-stack only; it does not jump tabs.
+## Navigating by path
 
-Do not use React Navigation 7 `navigation.popTo()` for this. When the target is missing, `POP_TO` **replaces** the current screen instead of pushing on top of it.
+Call sites do not `push(CommonStackComponents.x, params)`. They name a path with `AppPaths` and hand it to `useOpenPath()` (in a component) or `openPath()` (in `src/Libraries/OpenPath.ts`, for code outside any stack such as the rail's menus). So the only code that knows how a screen is opened is the helper, which is what a move to file-based routing changes.
 
 ```ts
-popToOrPush(navigation, CommonStackComponents.lfgScreen, {fezID}, 'fezID');
+const openPath = useOpenPath();
+openPath(AppPaths.forumThread(forumID, {initialReadCount}));
+openPath(AppPaths.fezChat(fezID, fezType, {initialReadCount}), {mode: 'popToOrPush'});
 ```
 
-`openFezParentScreen` / `openFezChatScreen` wrap that helper for LFG and private event chats.
+- **Paths** come from `src/Libraries/AppPaths.ts`: one typed builder per screen, built from `getPath` in `RouteDefinitions.ts`, so a path is written once and agrees with `resolveInAppLink` and with a link from outside. A param that is not in the path goes on the query, encoded for `QueryDecoding`. Its type is a `<Name>QuerySchema` in `src/Navigation/RouteParams/` (the screen's full `<Name>ParamsSchema`, which `useRouteParams` reads, extends it), and `Linking.ts` reads it back with `queryParse(schema, ...keys)`, so a number, boolean or enum arrives as the type the screen expects. A new query param needs a schema field, a `queryParse` entry on its screen in `Linking.ts`, and a round-trip case in `TestAppPaths`. `asPrivilegedUser` and `intent` may only travel on paths the app builds: `externalLinkPath` (`InAppLink.ts`) strips them from links that arrive from outside and `openAppUrl` strips them from links in content.
+- **What opening does** (`planPath`, `src/Libraries/OpenPath.ts`), decided from `resolveInAppLink`: a drawer destination's root opens its tab with the `useOpenDestination` rules; a main tab's root, with no params, focuses the tab; a common screen, or one the current stack registers (a Forums-only list from the Forums tab), is pushed on the current stack; anything else navigates the way a link does, through the linking config.
+- **Modes** (`options.mode`), for a screen of the current stack: `push` (default), `replace` (a create form handing over to what it made: `navigation.replace`) and `popToOrPush`. `popToOrPush` walks the **current** stack backward and pops to the same screen with the same path params (LFG details from its chat, and the reverse), or pushes it. Same-stack only; it does not jump tabs. Do not use React Navigation 7 `navigation.popTo()` for this: when the target is missing, `POP_TO` **replaces** the current screen instead of pushing on top of it.
+- **Only screens with a path** go through it. A screen that `RouteDefinitions.ts` does not list (most Help and Settings screens, the lists of a user's threads) is still opened with its stack's `push` until it has one.
+- **Not in a path**: a one-time effect (`scrollToTopIntent`, a timestamp `intent`) is not where a screen is, so it stays a `setParams`/`dispatchScrollToTop`. A secret (a token, `recoveryKey`) is never a param.
 
 ## What to use instead (portal / non-stack code)
 
@@ -118,9 +124,9 @@ Anything that must outlive a switch belongs above `SessionBoundaryProvider`. The
 
 ## Link table
 
-`specs/LinkTable.json` is the golden table of how every URL the app accepts resolves: one row per URL with the tab, the route stack, the focused screen, its params, and whether tapping the link inside the app pushes in place (`push`) or goes through the linking config (`linking`). It is written in paths, route names and params only, so the same rows can be run against another router. `__tests__/unit/TestLinkTable.ts` checks every row against `getStateFromPath(…, navigationLinking.config)` (with the account marker removed first, as `NavigationProvider` does) and `resolveInAppLink`, and fails if a route in `allRoutes` or a screen in the linking config has no row.
+`specs/LinkTable.json` is the golden table of how every URL the app accepts resolves: one row per URL with the tab, the route stack, the focused screen, its params, and what tapping the link inside the app does, as `planPath` decides it with no current stack known (`push` in place, `destination` or `tab` switch, `linking` through the linking config, `none` for a path that matches no route). It is written in paths, route names and params only, so the same rows can be run against another router. `__tests__/unit/TestLinkTable.ts` checks every row against `getStateFromPath(…, navigationLinking.config)` (with the account marker removed first, as `NavigationProvider` does) and `resolveInAppLink`, and fails if a route in `allRoutes` or a screen in the linking config has no row.
 
-Add a row when you add a route or an alias. The values were generated from current behavior and reviewed by hand; a row that records behavior that looks wrong carries a `knownIssue` saying why, so fixing the bug means editing the row. `SiteUILinkScreen` is the web view that unmatched URLs fall through to, and a row with no `screen` matches nothing.
+Add a row when you add a route or an alias. The values were generated from current behavior and reviewed by hand; a row that records behavior that looks wrong carries a `knownIssue` saying why, so fixing the bug means editing the row. `SiteUILinkScreen` is the web view that unmatched URLs fall through to, and a row with no `screen` matches nothing. The web UI's old `/fez/...` pages are gone from Swiftarr (its site routes for LFGs are all under `lfg`), so a stray `/fez` link is an unknown path like any other and has no row.
 
 ## Links that arrive before setup is done
 

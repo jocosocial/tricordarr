@@ -10,15 +10,19 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {closeAllMenus} from '#src/Hooks/Menu/useMenu';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useServerUrl} from '#src/Hooks/Server/useServerUrl';
+import {externalLinkPath} from '#src/Libraries/InAppLink';
 import {navigationLinking} from '#src/Libraries/Linking';
 import {createLogger} from '#src/Libraries/Logger';
 import {navigationRef} from '#src/Libraries/NavigationRef';
-import {isOtherAccountLink, stripLinkAccount} from '#src/Libraries/Notifications/AccountLink';
+import {isOtherAccountLink} from '#src/Libraries/Notifications/AccountLink';
 import {shouldRouteIncomingLink} from '#src/Libraries/UrlParser';
 import type {RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
 
 const logger = createLogger('NavigationProvider.tsx');
 
+/**
+ * The navigation container, with the linking config and the checks that decide which incoming links it routes.
+ */
 export const NavigationProvider = ({children}: PropsWithChildren) => {
   const {navTheme, theme} = useAppTheme();
   const serverProfile = useServerProfile();
@@ -48,8 +52,9 @@ export const NavigationProvider = ({children}: PropsWithChildren) => {
         }
         return shouldRoute;
       },
-      // The account marker on a notification link picks the session, it is not a route param.
-      getStateFromPath: (path, options) => getStateFromPath(stripLinkAccount(path), options),
+      // The account marker on a notification link picks the session, it is not a route param. Params only the app may
+      // set (elevation, the moderator intent) are dropped, since this is where links from outside arrive.
+      getStateFromPath: (path, options) => getStateFromPath(externalLinkPath(path), options),
     }),
     [oobeCompleted, serverUrl, canonicalHostnames, currentAccountID],
   );

@@ -12,7 +12,8 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {useFezData, useMarkFezReadEffect} from '#src/Hooks/Fez/useFezData';
-import {openFezChatScreen} from '#src/Libraries/Navigation';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {isHttpNotFoundError} from '#src/Libraries/Network/Retry';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -37,6 +38,7 @@ export const PersonalEventScreen = (props: Props) => {
  * won't come.
  */
 const PersonalEventScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {
     fezData: eventData,
     error,
@@ -65,7 +67,11 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
                 <Item
                   title={'Chat'}
                   iconName={AppIcons.chat}
-                  onPress={() => openFezChatScreen(navigation, eventData.fezID, eventData.fezType, initialReadCount)}
+                  onPress={() =>
+                    openPath(AppPaths.fezChat(eventData.fezID, eventData.fezType, {initialReadCount}), {
+                      mode: 'popToOrPush',
+                    })
+                  }
                 />
               )}
               {isOwner && (
@@ -84,7 +90,7 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [eventData, navigation, showChat, isOwner, initialReadCount]);
+  }, [eventData, navigation, openPath, showChat, isOwner, initialReadCount]);
 
   useEffect(() => {
     navigation.setOptions({
