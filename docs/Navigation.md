@@ -124,7 +124,7 @@ Add a row when you add a route or an alias. The values were generated from curre
 
 ## Links that arrive before setup is done
 
-While first-run setup is incomplete (`oobeCompleted` is false) `NavigationProvider`'s linking filter routes only `tricordarr://oobe`: any other link's state would replace the setup route or open a screen with no session behind it. `AccountLinkHandler` sees every link that arrives, cold start or warm, and holds an app-scheme one with `stashSetupLink` (`src/Libraries/Notifications/AccountLink.ts`, one slot, newest wins, valid for an hour). Once `oobeCompleted` is true and the setup flow is no longer resuming, it opens the link in the first session with `linkTo`, so the screen is pushed over the tab the link maps to. Universal links that arrive during setup are still dropped, because which server they belong to is not known until setup ends.
+While first-run setup is incomplete (`oobeCompleted` is false) `NavigationProvider`'s linking filter (`shouldRouteIncomingLink`) routes only `tricordarr://oobe`. Every other link, app-scheme or universal, is dropped: its state would replace the setup route or open a screen with no session behind it. Links are not held for after setup.
 
 ## The setup flow
 

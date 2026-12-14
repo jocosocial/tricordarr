@@ -149,9 +149,8 @@ export const isOobeLink = (url: string): boolean => {
 /**
  * Decide whether React Navigation should route a link it received from the OS.
  * Before OOBE finishes only the setup link itself is routed: any other link's state would replace the
- * OOBE route or open a screen with no session behind it. AccountLinkHandler holds app-scheme links
- * dropped here and opens them once setup is done; universal links are dropped. After OOBE, links
- * that belong to another server are dropped.
+ * OOBE route or open a screen with no session behind it, so every other link is dropped. After OOBE,
+ * links that belong to another server are dropped.
  */
 export const shouldRouteIncomingLink = (
   url: string,

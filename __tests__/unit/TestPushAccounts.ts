@@ -24,14 +24,11 @@ import {AppConstants} from '#src/Libraries/AppConstants';
 import {
   clearAccountLink,
   consumeAccountLink,
-  consumeSetupLink,
   getLinkAccountID,
   isOtherAccountLink,
   PENDING_LINK_TTL_MS,
-  PENDING_SETUP_LINK_TTL_MS,
   stashAccountLink,
   stashServerLink,
-  stashSetupLink,
   stripLinkAccount,
 } from '#src/Libraries/Notifications/AccountLink';
 import {cruiseEndMs, type PushAccountInputs, selectPushAccounts} from '#src/Libraries/Notifications/Push/PushAccounts';
@@ -205,12 +202,6 @@ describe('selectPushAccounts', () => {
 });
 
 describe('account links', () => {
-  // The held links are module state: start each test with neither slot filled.
-  beforeEach(() => {
-    clearAccountLink();
-    consumeSetupLink();
-  });
-
   it('reads the account a link is addressed to', () => {
     expect(getLinkAccountID('tricordarr://seamail/123?account=abc-123')).toBe('abc-123');
     expect(getLinkAccountID('tricordarr://settings/pushnotifications?notificationType=x&account=a%20b')).toBe('a b');
@@ -266,61 +257,6 @@ describe('account links', () => {
   it('does not hand a server link to an account link request without a server', () => {
     stashServerLink('https://start.twitarr.com', 'tricordarr://forums');
     expect(consumeAccountLink({accountID: 'a'})).toBeUndefined();
-  });
-
-  it('hands a link held during setup to the first session, whichever it is, once', () => {
-    stashSetupLink('tricordarr://forum/123');
-    expect(consumeSetupLink()).toBe('tricordarr://forum/123');
-    expect(consumeSetupLink()).toBeUndefined();
-  });
-
-  it('keeps a link held during setup longer than one held for a switch', () => {
-    const now = jest.spyOn(Date, 'now');
-    now.mockReturnValue(1_000);
-    stashSetupLink('tricordarr://forum/123');
-    now.mockReturnValue(1_000 + PENDING_LINK_TTL_MS + 1);
-    expect(consumeSetupLink()).toBe('tricordarr://forum/123');
-    now.mockReturnValue(1_000);
-    stashSetupLink('tricordarr://forum/123');
-    now.mockReturnValue(1_000 + PENDING_SETUP_LINK_TTL_MS + 1);
-    expect(consumeSetupLink()).toBeUndefined();
-    now.mockRestore();
-  });
-
-  it('replaces a held link with a newer one', () => {
-    stashSetupLink('tricordarr://forum/1');
-    stashSetupLink('tricordarr://forum/2');
-    expect(consumeSetupLink()).toBe('tricordarr://forum/2');
-  });
-
-  it('keeps a link held during setup apart from one held for a switch', () => {
-    stashSetupLink('tricordarr://forum/1');
-    stashAccountLink('b', 'tricordarr://seamail/2');
-    // The switch link does not overwrite the setup link, and taking one does not take the other.
-    expect(consumeAccountLink({accountID: 'b'})).toBe('tricordarr://seamail/2');
-    expect(consumeSetupLink()).toBe('tricordarr://forum/1');
-
-    stashSetupLink('tricordarr://forum/3');
-    stashServerLink('https://start.twitarr.com', 'tricordarr://forums');
-    expect(consumeSetupLink()).toBe('tricordarr://forum/3');
-    expect(consumeAccountLink({serverUrl: 'https://start.twitarr.com'})).toBe('tricordarr://forums');
-  });
-
-  it('does not let a switch that fails, or lands on another account, drop or replay a setup link', () => {
-    stashSetupLink('tricordarr://forum/1');
-    stashAccountLink('b', 'tricordarr://seamail/2');
-    clearAccountLink();
-    expect(consumeAccountLink({accountID: 'b'})).toBeUndefined();
-    stashAccountLink('b', 'tricordarr://seamail/2');
-    expect(consumeAccountLink({accountID: 'a'})).toBeUndefined();
-    // The setup link was never offered to a session that asked for a switch link.
-    expect(consumeSetupLink()).toBe('tricordarr://forum/1');
-  });
-
-  it('never hands a switch link to the end of setup', () => {
-    stashAccountLink('b', 'tricordarr://seamail/2');
-    expect(consumeSetupLink()).toBeUndefined();
-    expect(consumeAccountLink({accountID: 'b'})).toBe('tricordarr://seamail/2');
   });
 
   it('lets a held link expire', () => {
