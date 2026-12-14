@@ -1,9 +1,12 @@
 import React, {memo} from 'react';
-import {StyleSheet} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {Card, Text} from 'react-native-paper';
 
+import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {APIImage} from '#src/Components/Images/APIImage';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {AppIcons} from '#src/Enums/Icons';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 interface PerformerHeaderCardProps {
@@ -13,10 +16,12 @@ interface PerformerHeaderCardProps {
 }
 
 /**
- * Name and photo card for a performer. What a tap does is up to the caller.
+ * Name and photo card for a performer. A performer without a photo shows a user icon placeholder so the card
+ * stays the same size as one with a photo. What a tap does is up to the caller.
  */
 const PerformerHeaderCardInternal = ({header, onPress}: PerformerHeaderCardProps) => {
   const {commonStyles} = useStyles();
+  const {theme} = useAppTheme();
 
   const styles = StyleSheet.create({
     cardContent: {
@@ -28,6 +33,14 @@ const PerformerHeaderCardInternal = ({header, onPress}: PerformerHeaderCardProps
       width: 120,
       height: 120,
       ...commonStyles.roundedBorder,
+    },
+    placeholder: {
+      width: 120,
+      height: 120,
+      ...commonStyles.roundedBorder,
+      ...commonStyles.alignItemsCenter,
+      ...commonStyles.justifyCenter,
+      backgroundColor: theme.colors.surfaceVariant,
     },
     body: {
       ...commonStyles.flex,
@@ -46,8 +59,12 @@ const PerformerHeaderCardInternal = ({header, onPress}: PerformerHeaderCardProps
     <Card style={styles.card} onPress={() => onPress(header)}>
       <Card.Content style={styles.cardContent}>
         <Text style={styles.title}>{header.name}</Text>
-        {header.photo && (
+        {header.photo ? (
           <APIImage style={styles.image} path={header.photo} mode={'image'} disableTouch={true} staticSize={'thumb'} />
+        ) : (
+          <View style={styles.placeholder}>
+            <AppIcon icon={AppIcons.user} size={64} color={theme.colors.onSurfaceVariant} />
+          </View>
         )}
       </Card.Content>
     </Card>
