@@ -1,4 +1,9 @@
-import {applyRetentionAndDedup, parseJsonl, trimToMaxEntries} from '#src/Libraries/NotificationLog/parsing';
+import {
+  applyRetentionAndDedup,
+  parseJsonl,
+  parseNotificationID,
+  trimToMaxEntries,
+} from '#src/Libraries/NotificationLog/parsing';
 import type {NotificationLogEntry} from '#src/Libraries/NotificationLog/types';
 
 const makeLine = (
@@ -40,6 +45,21 @@ describe('parseJsonl', () => {
   it('parses multiple lines', () => {
     const text = [makeLine({contentID: '1'}), makeLine({contentID: '2'})].join('\n');
     expect(parseJsonl(text).map(e => e.contentID)).toEqual(['1', '2']);
+  });
+});
+
+describe('notificationID', () => {
+  it('is read from the raw socket payload', () => {
+    const raw = JSON.stringify({type: {seamailUnreadMsg: {}}, info: 'x', contentID: '1', notificationID: 'abc-123'});
+    expect(parseJsonl(makeLine({raw}))[0].notificationID).toBe('abc-123');
+  });
+
+  it('is undefined when the payload has none, is not JSON, or has a non-string ID', () => {
+    expect(parseNotificationID('{"info":"x"}')).toBeUndefined();
+    expect(parseNotificationID('not json')).toBeUndefined();
+    expect(parseNotificationID('{"notificationID":5}')).toBeUndefined();
+    expect(parseNotificationID('{"notificationID":""}')).toBeUndefined();
+    expect(parseNotificationID('null')).toBeUndefined();
   });
 });
 

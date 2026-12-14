@@ -27,6 +27,8 @@ export enum AppIcons {
   forward = 'arrow-right',
   reload = 'reload',
   error = 'alert-circle-outline',
+  notificationMissed = 'bell-alert-outline',
+  notificationNotOnServer = 'cloud-off-outline',
   menu = 'dots-vertical',
   drawer = 'menu',
   favorite = 'star',
