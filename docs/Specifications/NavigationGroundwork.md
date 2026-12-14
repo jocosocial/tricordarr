@@ -125,7 +125,7 @@ account already has.
 
 ## 7. Path-less screens and proposed paths
 
-Not part of this work; these screens still open with their stack's `push`. Where the Swiftarr web UI has a route
+**Done in the route table work** (`docs/Navigation.md`, "The route table"): every screen below has the path proposed here, except where the table made a better choice (listed next). Every new path has rows in `specs/LinkTable.json`. What follows is the original proposal, kept for the reasoning. Where the Swiftarr web UI has a route
 (Site controllers in `swiftarr/Sources/swiftarr/Site`), the proposal matches it.
 
 **Forum**
@@ -203,3 +203,19 @@ Not part of this work; these screens still open with their stack's `push`. Where
 
 Where a proposal is not a web UI route it follows the existing shape: lowercase noun, then ID, then verb or sub-page
 (`lfg/:fezID/members`, `seamail/:fezID/edit`).
+
+**Where the route table departed from these proposals.**
+
+- Setup flow steps (`oobe/<step>`) got no path. Every step but the welcome screen needs a `mode`, a server URL or session
+  state that a link cannot carry, so a link would drop the user mid-flow with nothing to show.
+- `PerformerCreateScreen` (`admin/performer/add`) got no path: its `performerType` is required and the screen has no way
+  to ask for it.
+- `AdminDailyThemesScreen` is `admin/dailythemes/edit`, because the web UI's `admin/dailythemes` is already an alias of
+  the player-facing `DailyThemesScreen` and its row in the link table must not change.
+- A screen that is both a create and an edit page takes the edit path and an alias for the web UI's create path
+  (`admin/announcement/:announcementID/edit`, alias `admin/announcement/create`).
+- `QueryDataSettingsScreen` and `CheckpointPreviewSettingScreen` stay path-less: their params are a query hash and an
+  object. Developer tools stay path-less as proposed.
+- The Admin pages are `child` entries of the Admin (or Registration Codes, Hunt Manage) destination, so a link opens
+  the destination's tab with its root beneath. Help screens are `shared` in the tab of their domain (Help for Forums
+  opens the Forums tab).

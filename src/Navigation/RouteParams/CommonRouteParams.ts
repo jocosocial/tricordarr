@@ -13,7 +13,7 @@ import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
  * a URL.
  */
 
-/** The format of a Swiftarr ID, the same test the linking config's `uuidPath` applies to a path segment. */
+/** The format of a Swiftarr ID, the same test a route table entry's `uuid: true` applies to a path segment. */
 export const UUID_PATTERN = /^[0-9a-fA-F-]{36}$/;
 
 /** A UUID. A route whose ID fails this is shown as the web UI page for its URL instead. */

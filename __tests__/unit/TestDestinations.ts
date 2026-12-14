@@ -10,12 +10,12 @@ import {
   getDestinationTabStatus,
   getDestinationTapAction,
   getFocusedDestination,
-  splitDestinationLinkScreens,
   type TabStateLike,
 } from '#src/Libraries/Drawer/Destinations';
 import {buildDrawerSections, type DrawerSectionInputs} from '#src/Libraries/Drawer/DrawerSections';
 import {navigationLinking} from '#src/Libraries/Linking';
 import {appLinkPrefix} from '#src/Libraries/UrlParser';
+import {ROUTES, type ScreenName} from '#src/Navigation/RouteTable/RouteTable';
 
 const everyRole: DrawerSectionInputs = {
   navChrome: 'rail',
@@ -178,28 +178,22 @@ describe('deep links', () => {
     expect(tabParams?.params?.pop).toBe(true);
   });
 
-  it('moves destination roots and their child screens out of the Today screens', () => {
-    const {home, destinations} = splitDestinationLinkScreens({
-      MainScreen: 'today',
-      PhotostreamScreen: 'photostream',
-      KaraokePerformanceListScreen: 'karaoke',
-      KaraokeSearchScreen: 'karaoke/search',
-      UserProfileScreen: 'user/:userID',
-    });
-    expect(home).toEqual({MainScreen: 'today', UserProfileScreen: 'user/:userID'});
-    expect(destinations).toEqual({
-      PhotostreamDestination: {initialRouteName: 'PhotostreamScreen', screens: {PhotostreamScreen: 'photostream'}},
-      KaraokeDestination: {
-        initialRouteName: 'KaraokePerformanceListScreen',
-        screens: {KaraokePerformanceListScreen: 'karaoke', KaraokeSearchScreen: 'karaoke/search'},
-      },
-    });
+  it('builds every destination tab config from the route table: the root first, then what the destination pushes', () => {
+    const tabs = (navigationLinking.config?.screens.RootContentScreen as {screens: Record<string, any>}).screens;
+    for (const key of DESTINATION_KEYS) {
+      const config = tabs[getDestinationTabName(key)];
+      const root = DESTINATION_SCREENS[key] as string;
+      expect(config.initialRouteName).toBe(root);
+      expect(Object.keys(config.screens)[0]).toBe(root);
+      const linkable = (DESTINATION_CHILD_SCREENS[key] ?? []).filter(child => ROUTES[child as ScreenName].path);
+      expect(Object.keys(config.screens)).toEqual(expect.arrayContaining(linkable));
+    }
   });
 
-  it('leaves a child screen on the Today tab when its destination root is not linkable', () => {
-    const {home, destinations} = splitDestinationLinkScreens({KaraokeSearchScreen: 'karaoke/search'});
-    expect(home).toEqual({KaraokeSearchScreen: 'karaoke/search'});
-    expect(destinations).toEqual({});
+  it('keeps a child screen off the Today tab', () => {
+    const tabs = (navigationLinking.config?.screens.RootContentScreen as {screens: Record<string, any>}).screens;
+    const children = Object.values(DESTINATION_CHILD_SCREENS).flat() as string[];
+    expect(Object.keys(tabs.HomeTab.screens).filter(screen => children.includes(screen))).toEqual([]);
   });
 
   it('never gives one child screen to two destinations', () => {
