@@ -9,9 +9,8 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {alertDismissTodayCard} from '#src/Libraries/Alerts/SettingsAlerts';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
 
 /**
  * Body of the welcome card: where to start once all features are enabled.
@@ -19,7 +18,7 @@ import {useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
 const TodayWelcomeAboardCardInner = () => {
   const {commonStyles} = useStyles();
   const {updateAppConfig} = useConfig();
-  const mainNavigation = useMainStack();
+  const openDestination = useOpenDestination();
 
   const handleDismiss = useCallback(() => {
     alertDismissTodayCard('Welcome Aboard', () => updateAppConfig({dismissWelcomeAboard: true}));
@@ -41,7 +40,7 @@ const TodayWelcomeAboardCardInner = () => {
         <PreRegistrationListItem
           title={'Help Manual'}
           iconName={AppIcons.help}
-          onPress={() => mainNavigation.push(CommonStackComponents.helpIndexScreen)}
+          onPress={() => openDestination('help')}
         />
       </ListSection>
       <Text style={commonStyles.onTwitarrButton}>
@@ -52,7 +51,7 @@ const TodayWelcomeAboardCardInner = () => {
         <PreRegistrationListItem
           title={'Setup Your Profile'}
           iconName={AppIcons.profile}
-          onPress={() => mainNavigation.push(CommonStackComponents.userSelfProfileScreen)}
+          onPress={() => openDestination('profile')}
         />
       </ListSection>
       <Text style={commonStyles.onTwitarrButton}>

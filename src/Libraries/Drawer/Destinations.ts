@@ -46,6 +46,48 @@ export const DESTINATION_SCREENS = {
 export type DestinationKey = keyof typeof DESTINATION_SCREENS;
 
 /**
+ * Destination roots that content screens also push onto whatever stack they are in, so they stay registered in every
+ * stack beside their own tab: Deck Map, which an event, a profile or a Photo Stream image opens at a location. Every
+ * other destination root is registered only in its own tab (see `isForeignDestinationRoot`), so it has one history and
+ * one home, and anything that wants it opens its tab (`useOpenDestination`) rather than pushing it.
+ */
+export const PUSHED_DESTINATION_ROOTS: readonly DestinationKey[] = ['map'];
+
+/**
+ * Whether `screen` is a destination's root that a stack must not register: it is the root of a destination, is not one
+ * of `PUSHED_DESTINATION_ROOTS`, and is not `ownRoot`, the root of the destination tab the stack belongs to (undefined
+ * for a stack that is not a destination tab).
+ */
+export const isForeignDestinationRoot = (screen: string, ownRoot?: string): boolean =>
+  screen !== ownRoot &&
+  (Object.keys(DESTINATION_SCREENS) as DestinationKey[]).some(
+    key => DESTINATION_SCREENS[key] === screen && !PUSHED_DESTINATION_ROOTS.includes(key),
+  );
+
+/**
+ * THE switch for what Back does at the top of a tab (the tab navigator's `backBehavior`). Changing it is the only edit
+ * needed; `getDestinationBackAction` reads whatever history the setting leaves.
+ * - `'history'`: Back returns to the tab the user came from, such as Forums after Forums -> Settings -> Back. At a
+ *   destination root on a phone that is the header Back arrow, and on Android the hardware Back.
+ * - `'firstRoute'`: Back goes to Today, wherever the user came from (the behavior before `'history'`).
+ * Bluesky uses `'initialRoute'` (Home) with an always-visible arrow that calls `goBack()`.
+ */
+export const TAB_BACK_BEHAVIOR: 'history' | 'firstRoute' | 'initialRoute' | 'order' | 'none' = 'history';
+
+/** What Back does at a destination's root: pop the tab history, or, when there is none, open Today. */
+export type DestinationBackAction = 'goBack' | 'today';
+
+/**
+ * Back at the root of a destination's tab. When the tab navigator has somewhere to go back to (`historyLength` above
+ * one) it goes back there, so the arrow and the Android hardware Back agree with `TAB_BACK_BEHAVIOR`. A destination
+ * the app started in (a link, a notification) has no history, so Back opens Today instead of leaving the app.
+ *
+ * @param historyLength How many entries the tab navigator's history holds, the current tab included.
+ */
+export const getDestinationBackAction = (historyLength: number): DestinationBackAction =>
+  historyLength > 1 ? 'goBack' : 'today';
+
+/**
  * The linkable screens that belong inside a destination, beside its root screen: the ones the app pushes from it, such
  * as Board Games' guide or a Quartermastarr item. A link to one opens it in the destination's tab with the root
  * beneath, so Back goes to the root and the destination stays highlighted. Screens that are not listed, such as a
@@ -108,15 +150,45 @@ const DESTINATION_BY_TAB = new Map<string, DestinationKey>(
 export const getDestinationForTab = (routeName: string | undefined): DestinationKey | undefined =>
   routeName === undefined ? undefined : DESTINATION_BY_TAB.get(routeName);
 
+/** A stack navigator's state as these rules read it. A stack nested in a destination's root screen (Settings) has one. */
+export interface StackStateLike {
+  key?: string;
+  index?: number;
+  routes: {key?: string; name: string; state?: StackStateLike}[];
+}
+
 /** The parts of a tab navigator's state these rules read. A tab's nested stack state exists once it has mounted. */
 export interface TabStateLike {
   index: number;
   routes: {
     key: string;
     name: string;
-    state?: {key?: string; index?: number; routes: {key?: string; name: string}[]};
+    state?: StackStateLike;
   }[];
 }
+
+/**
+ * The keys of the stacks to pop to their root when a main tab is pressed on the bottom bar chrome, so a destination the
+ * user wandered into (Settings -> Drafts -> a thread) does not wait to greet them when they next open it from the
+ * drawer. Covers every destination tab's stack, the focused one included (the press is about to leave it), and the stack nested in a destination's root
+ * screen (Settings' pages), only for those that are deeper than their root. Rail chrome keeps each destination's
+ * history, so it does not call this.
+ */
+export const getDestinationStacksToReset = (tabState: TabStateLike | undefined): string[] => {
+  const keys: string[] = [];
+  tabState?.routes.forEach(route => {
+    if (!getDestinationForTab(route.name) || !route.state) {
+      return;
+    }
+    const nested = route.state.routes[0]?.state;
+    for (const stack of [route.state, nested]) {
+      if (stack?.key && !isStackAtRoot(stack)) {
+        keys.push(stack.key);
+      }
+    }
+  });
+  return keys;
+};
 
 /** The destination whose tab is focused, which the drawer and rail draw active. Undefined while a main tab is. */
 export const getFocusedDestination = (tabState: TabStateLike | undefined): DestinationKey | undefined =>

@@ -57,17 +57,12 @@ export const MainAccountMenu = ({renderAnchor}: MainAccountMenuProps) => {
 
   const handleManage = () => navigateToSettingsScreen(SettingsStackScreenComponents.accountManagement);
 
-  // Falls back to Today's stack if the tab navigator has not published its props.
   const handleProfile = () => {
-    if (!openDestination('profile')) {
-      push(CommonStackComponents.userSelfProfileScreen);
-    }
+    openDestination('profile');
   };
 
   const handleSettings = () => {
-    if (!openDestination('settings')) {
-      navigateToSettingsScreen(SettingsStackScreenComponents.settings);
-    }
+    openDestination('settings');
   };
 
   const handleLogin = () => navigateToSettingsScreen(SettingsStackScreenComponents.login);

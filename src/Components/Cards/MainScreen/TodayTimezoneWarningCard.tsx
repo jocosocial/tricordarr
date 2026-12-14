@@ -7,17 +7,17 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTime} from '#src/Context/Contexts/TimeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 
 /**
  * Body of the time zone warning card. Tapping it opens the time zone details.
  */
 const TodayTimezoneWarningCardInner = () => {
   const {commonStyles} = useStyles();
-  const navigation = useCommonStack();
+  const openDestination = useOpenDestination();
   const handleDismiss = useDismissTimezoneWarning();
 
-  const onPress = () => navigation.push(CommonStackComponents.mainTimeZoneScreen);
+  const onPress = () => openDestination('time');
 
   return (
     <TodayCard

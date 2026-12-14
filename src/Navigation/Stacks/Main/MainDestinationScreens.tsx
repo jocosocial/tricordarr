@@ -1,5 +1,6 @@
 import React from 'react';
 
+import {withoutForeignDestinationRoots} from '#src/Navigation/Stacks/Destination/DestinationScreens';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {SettingsStackNavigator} from '#src/Navigation/Stacks/Settings/SettingsStackNavigator';
 import {BoardgameCreateLfgScreen} from '#src/Screens/Boardgames/BoardgameCreateLfgScreen';
@@ -27,10 +28,11 @@ import {UserDirectoryScreen} from '#src/Screens/User/UserDirectoryScreen';
 /**
  * The drawer destination screens that live beside Today in the Main stack: Settings, Directory, Photo Stream,
  * Performers and the rest. Shared by the Main stack and every destination tab's stack (Layout.md 7.2), so a destination opens the
- * same screen whichever hosts it. Used like CommonScreens: render the result inside a stack navigator.
+ * same screen whichever hosts it. Used like CommonScreens: render the result inside a stack navigator. Only the destination
+ * tab that owns a root (`ownRoot`) registers it (`withoutForeignDestinationRoots`).
  */
-export const MainDestinationScreens = (Stack: {Screen: React.ComponentType<any>}) => {
-  return (
+export const MainDestinationScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot?: string) => {
+  return withoutForeignDestinationRoots(
     <>
       <Stack.Screen
         name={MainStackComponents.mainSettingsScreen}
@@ -138,6 +140,7 @@ export const MainDestinationScreens = (Stack: {Screen: React.ComponentType<any>}
         component={HuntListScreen}
         options={{title: 'Puzzle Hunts'}}
       />
-    </>
+    </>,
+    ownRoot,
   );
 };

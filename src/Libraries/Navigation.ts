@@ -4,7 +4,7 @@ import type {StackNavigationProp} from '@react-navigation/stack';
 
 import {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {getDestinationTabName} from '#src/Libraries/Drawer/Destinations';
+import {type DestinationKey, getDestinationTabName} from '#src/Libraries/Drawer/Destinations';
 import {navigationRef} from '#src/Libraries/NavigationRef';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
@@ -85,6 +85,23 @@ export const openFezChatScreen = (
   } else if (FezTypeHelpers.isLFGType(fezType)) {
     popToOrPush(navigation, CommonStackComponents.lfgChatScreen, {fezID, initialReadCount}, 'fezID');
   }
+};
+
+/**
+ * Switch to a drawer destination's hidden tab from outside any navigator, keeping whatever the user left there. For
+ * the moments before the tab navigator has published its props (`useOpenDestination`); it does not emit `tabPress`.
+ *
+ * @param key The destination to open.
+ * @returns Whether the navigation container was ready to take it.
+ */
+export const navigateToDestinationTab = (key: DestinationKey): boolean => {
+  if (!navigationRef.isReady()) {
+    return false;
+  }
+  navigationRef.dispatch(
+    CommonActions.navigate(RootStackComponents.rootContentScreen, {screen: getDestinationTabName(key)}),
+  );
+  return true;
 };
 
 /**

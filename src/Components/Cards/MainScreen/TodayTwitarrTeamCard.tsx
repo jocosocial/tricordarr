@@ -5,7 +5,7 @@ import {Text} from 'react-native-paper';
 import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import type {UserNotificationData} from '#src/Structs/ControllerStructs';
 
 interface TodayTwitarrTeamCardInnerProps {
@@ -18,7 +18,7 @@ interface TodayTwitarrTeamCardInnerProps {
  * Body of the Twitarr Team summary: the counts that are non-zero, or a note that there is nothing new.
  */
 const TodayTwitarrTeamCardInner = ({moderatorData, onDismiss}: TodayTwitarrTeamCardInnerProps) => {
-  const commonNavigation = useCommonStack();
+  const openDestination = useOpenDestination();
   const seamailCount = moderatorData.newTTSeamailMessageCount ?? 0;
   const mentionCount = moderatorData.newTTForumMentionCount;
 
@@ -26,7 +26,7 @@ const TodayTwitarrTeamCardInner = ({moderatorData, onDismiss}: TodayTwitarrTeamC
     <TodayCard
       icon={AppIcons.twitarrteam}
       title={'Twitarr Team Summary'}
-      onPress={() => commonNavigation.push(CommonStackComponents.adminScreen)}
+      onPress={() => openDestination('admin')}
       onDismiss={onDismiss}
       dismissTestID={'todayTwitarrTeamCardDismiss'}>
       {seamailCount || mentionCount ? (

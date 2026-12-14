@@ -9,8 +9,8 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useTodayCard} from '#src/Hooks/Account/useTodayCard';
+import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {BottomTabComponents, useBottomTabNavigator} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 
 interface TodayPreRegistrationCardInnerProps {
@@ -23,7 +23,7 @@ interface TodayPreRegistrationCardInnerProps {
  */
 const TodayPreRegistrationCardInner = ({onDismiss}: TodayPreRegistrationCardInnerProps) => {
   const {commonStyles} = useStyles();
-  const mainNavigation = useMainStack();
+  const openDestination = useOpenDestination();
   const bottomTabNavigation = useBottomTabNavigator();
   const {isLoggedIn} = useSession();
 
@@ -43,7 +43,7 @@ const TodayPreRegistrationCardInner = ({onDismiss}: TodayPreRegistrationCardInne
           <PreRegistrationListItem
             title={'Setup Your Profile'}
             iconName={AppIcons.profile}
-            onPress={() => mainNavigation.push(CommonStackComponents.userSelfProfileScreen)}
+            onPress={() => openDestination('profile')}
           />
         )}
         <PreRegistrationListItem
@@ -59,20 +59,20 @@ const TodayPreRegistrationCardInner = ({onDismiss}: TodayPreRegistrationCardInne
         <PreRegistrationListItem
           title={'Read Performer Bios'}
           iconName={AppIcons.performer}
-          onPress={() => mainNavigation.push(MainStackComponents.performerListScreen, {})}
+          onPress={() => openDestination('performers')}
         />
         {isLoggedIn && (
           <PreRegistrationListItem
             title={'Favorite Users'}
             iconName={AppIcons.userFavorite}
-            onPress={() => mainNavigation.push(CommonStackComponents.userFavoritesScreen)}
+            onPress={() => openDestination('favorites')}
           />
         )}
 
         <PreRegistrationListItem
           title={'Help Manual'}
           iconName={AppIcons.help}
-          onPress={() => mainNavigation.push(CommonStackComponents.helpIndexScreen)}
+          onPress={() => openDestination('help')}
         />
       </ListSection>
     </TodayCard>
