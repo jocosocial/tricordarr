@@ -70,3 +70,7 @@ export type ChatQuery = z.infer<typeof ChatQuerySchema>;
 /** A seamail chat, which can also be opened acting as a privileged account. */
 export const SeamailChatQuerySchema = FezChatParamsSchema.omit({fezID: true});
 export type SeamailChatQuery = z.infer<typeof SeamailChatQuerySchema>;
+
+/** The query of the add participant link: which kind of chat the person joins, beside the `fezID` of its path. */
+export const LfgAddParticipantQuerySchema = LfgAddParticipantParamsSchema.omit({fezID: true});
+export type LfgAddParticipantQuery = z.infer<typeof LfgAddParticipantQuerySchema>;

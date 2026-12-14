@@ -177,6 +177,10 @@ describe('link table', () => {
     // Paths the config writes differently: an alias is written as its main path, and a value equal to the screen's
     // default is left out.
     const normalized: Record<string, string> = {
+      // The create pages are aliases of the edit pages, which are written with their ID.
+      '/admin/announcement/create': '/admin/announcement/undefined/edit',
+      '/admin/dailytheme/create': '/admin/dailytheme/undefined/edit',
+      '/admin/hunt/create': '/admin/hunt/undefined/edit',
       '/admin/dailythemes': '/dailyThemes',
       '/communitysupport/seamail': '/seamail?asPrivilegedUser=CommunitySupport',
       '/directory': '/users',

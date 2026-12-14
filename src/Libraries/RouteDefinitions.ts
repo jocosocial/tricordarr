@@ -1,275 +1,47 @@
-import {ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ForumStackComponents} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
-import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
-import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
-import {OobeStackComponents} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
-import {RootStackComponents} from '#src/Navigation/Stacks/Root/RootStackComponents';
-import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
+import {isPushable, type RouteSpec} from '#src/Navigation/RouteTable/RouteSpec';
+import {ROUTES} from '#src/Navigation/RouteTable/RouteTable';
 
 /**
- * Unified route definition used for both deep linking config and URL parsing.
+ * A screen and its path, as `AppPaths` and the notification tests read them. Derived from the route table
+ * (`RouteTable.ts`); nothing here is written by hand.
  */
 export interface RouteDefinition {
-  /** The screen component name (from stack component enums) */
+  /** The route name of the screen. */
   screen: string;
   /** The URL path pattern, e.g., 'forum/:forumID' */
   path: string;
 }
 
 /**
- * All routes in the app. Used as the single source of truth for path patterns.
- * Order matters for URL parsing - more specific routes should come first.
+ * Every screen that has a path, in the route table's order. A screen's other patterns (its aliases) are not listed: they
+ * are the same screen.
  */
-export const allRoutes: RouteDefinition[] = [
-  // ==================== Root Routes ====================
-  {screen: OobeStackComponents.oobeWelcomeScreen, path: 'oobe'},
-  {screen: RootStackComponents.lighterScreen, path: 'lighter'},
-
-  // ==================== Home Tab Routes ====================
-  {screen: MainStackComponents.mainScreen, path: 'home'},
-  {screen: CommonStackComponents.helpIndexScreen, path: 'help'},
-  {screen: CommonStackComponents.adminScreen, path: 'admin'},
-  {screen: CommonStackComponents.regCodeManageScreen, path: 'admin/regcodes'},
-  {screen: CommonStackComponents.userRegCodeScreen, path: 'admin/regcodes/showuser/:userID'},
-  {screen: CommonStackComponents.huntManageScreen, path: 'admin/hunts'},
-  {screen: CommonStackComponents.shutternautHomeScreen, path: 'shutternauts'},
-  {screen: CommonStackComponents.shutternautManageScreen, path: 'userrole/shutternaut/manage'},
-  {screen: CommonStackComponents.aboutTricordarrScreen, path: 'about-app'},
-  {screen: CommonStackComponents.aboutTwitarrScreen, path: 'about'},
-  {screen: CommonStackComponents.privacyScreen, path: 'privacy'},
-  {screen: MainStackComponents.faqScreen, path: 'faq'},
-  {screen: CommonStackComponents.siteUIScreen, path: 'twitarrtab/:timestamp?/:resource?/:id?/:action?'},
-  {screen: MainStackComponents.userDirectoryScreen, path: 'users'},
-  {screen: MainStackComponents.conductScreen, path: 'codeOfConduct'},
-  {screen: CommonStackComponents.dailyThemesScreen, path: 'dailyThemes'},
-  {screen: MainStackComponents.photostreamScreen, path: 'photostream'},
-  {screen: MainStackComponents.microKaraokeListScreen, path: 'microkaraoke'},
-  {screen: MainStackComponents.karaokePerformanceListScreen, path: 'karaoke'},
-  {screen: MainStackComponents.karaokeSearchScreen, path: 'karaoke/search'},
-  {screen: MainStackComponents.karaokeFavoritesListScreen, path: 'karaoke/favorites'},
-  {screen: MainStackComponents.karaokeLogPerformanceScreen, path: 'karaoke/logperformance/:songID'},
-  {screen: MainStackComponents.performerListScreen, path: 'performers'},
-  {screen: CommonStackComponents.performerSelfScreen, path: 'performer/shadow/self'},
-  {screen: CommonStackComponents.performerScreen, path: 'performer/:id'},
-  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster'},
-  // The website's Need / Owned / About pages. They open the board; category and mine can be
-  // requested with query params (quartermaster?category=need&mine=true).
-  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster/need'},
-  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster/owned'},
-  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster/about'},
-  {screen: CommonStackComponents.quartermasterCreateScreen, path: 'quartermaster/create'},
-  {screen: CommonStackComponents.quartermasterEditScreen, path: 'quartermaster/:itemID/edit'},
-  {screen: CommonStackComponents.quartermasterItemScreen, path: 'quartermaster/:itemID'},
-  {screen: CommonStackComponents.alertKeywords, path: 'alertwords'},
-  {screen: CommonStackComponents.muteKeywords, path: 'mutewords'},
-  {screen: CommonStackComponents.mainTimeZoneScreen, path: 'time'},
-  {screen: MainStackComponents.boardgameListScreen, path: 'boardgames'},
-  {screen: MainStackComponents.boardgameRecommendScreen, path: 'boardgames/guide'},
-  {screen: MainStackComponents.boardgameExpansionsScreen, path: 'boardgames/:boardgameID/expansions'},
-  {screen: MainStackComponents.boardgameCreateLfgScreen, path: 'boardgames/:boardgameID/createfez'},
-  {screen: CommonStackComponents.notificationLogScreen, path: 'notifications'},
-  {screen: MainStackComponents.huntListScreen, path: 'hunts'},
-  {screen: CommonStackComponents.huntScreen, path: 'hunt/:huntID'},
-  {screen: CommonStackComponents.huntPuzzleScreen, path: 'puzzle/:puzzleID'},
-  {screen: CommonStackComponents.userSelfProfileScreen, path: 'profile'},
-  {screen: CommonStackComponents.userProfileEditScreen, path: 'profile/edit'},
-  {screen: CommonStackComponents.userProfileEditScreen, path: 'profile/edit/:userID'},
-  {screen: CommonStackComponents.moderateChangeUsernameScreen, path: 'profile/username/edit/:userID'},
-  {screen: SettingsStackScreenComponents.changeUsername, path: 'profile/username/edit'},
-
-  // ==================== Settings Routes ====================
-  {screen: SettingsStackScreenComponents.settings, path: 'settings'},
-  {screen: SettingsStackScreenComponents.pushNotificationSettings, path: 'settings/pushnotifications'},
-  {
-    screen: SettingsStackScreenComponents.backgroundConnectionSettings,
-    path: 'settings/backgroundconnection',
-  },
-  {screen: SettingsStackScreenComponents.login, path: 'login'},
-  // The web UI's account pages, opened in the Settings stack rather than the setup flow, so they act on the
-  // active session's server.
-  {screen: CommonStackComponents.usernameLookupScreen, path: 'forgotUsername'},
-  {screen: SettingsStackScreenComponents.changePassword, path: 'resetPassword'},
-  {screen: SettingsStackScreenComponents.registerConductScreen, path: 'conductAgree'},
-  {screen: SettingsStackScreenComponents.registerScreen, path: 'createAccount'},
-  {screen: SettingsStackScreenComponents.createAltAccount, path: 'createAltAccount'},
-
-  // ==================== User Routes ====================
-  {screen: CommonStackComponents.userProfileScreen, path: 'user/:userID'},
-  {screen: CommonStackComponents.usernameProfileScreen, path: 'username/:username'},
-  {screen: CommonStackComponents.userFavoritesScreen, path: 'favorites'},
-  {screen: CommonStackComponents.mapScreen, path: 'map/:deckNumber?'},
-
-  // ==================== Seamail Tab Routes ====================
-  {screen: ChatStackScreenComponents.seamailListScreen, path: 'seamail'},
-  {screen: CommonStackComponents.seamailCreateScreen, path: 'seamail/create'},
-  {screen: ChatStackScreenComponents.seamailSearchScreen, path: 'seamail/search'},
-  {screen: CommonStackComponents.seamailEditScreen, path: 'seamail/:fezID/edit'},
-  {screen: CommonStackComponents.seamailChatScreen, path: 'seamail/:fezID'},
-  {screen: CommonStackComponents.privateEventChatScreen, path: 'privateevent/:fezID/chat'},
-  {
-    screen: ChatStackScreenComponents.krakenTalkReceiveScreen,
-    path: 'phonecall/:callID/from/:callerUserID/:callerUsername',
-  },
-
-  // ==================== LFG Tab Routes ====================
-  {screen: LfgStackComponents.lfgListScreen, path: 'lfg/:endpoint?'},
-  {screen: LfgStackComponents.lfgCreateScreen, path: 'lfg/create'},
-  {screen: CommonStackComponents.lfgChatScreen, path: 'lfg/:fezID/chat'},
-  {screen: CommonStackComponents.lfgEditScreen, path: 'lfg/:fezID/update'},
-  {screen: CommonStackComponents.lfgParticipationScreen, path: 'lfg/:fezID/members'},
-  {screen: CommonStackComponents.lfgHelpScreen, path: 'lfg/faq'},
-  {screen: CommonStackComponents.lfgScreen, path: 'lfg/:fezID'},
-
-  // ==================== Schedule Tab Routes ====================
-  {screen: CommonStackComponents.scheduleDayScreen, path: 'events'},
-  {screen: CommonStackComponents.shutternautReportScreen, path: 'events/photographerreport'},
-  {screen: CommonStackComponents.eventScreen, path: 'events/:eventID'},
-  {screen: CommonStackComponents.scheduleDayPlannerScreen, path: 'dayplanner'},
-  {screen: CommonStackComponents.shutternautCalendarScreen, path: 'dayplanner/shutternauts'},
-  {screen: CommonStackComponents.personalEventScreen, path: 'privateevent/:eventID'},
-  {screen: CommonStackComponents.personalEventEditScreen, path: 'privateevent/:fezID/update'},
-  {screen: CommonStackComponents.eventFeedbackFormScreen, path: 'eventfeedback/form/:eventUID'},
-  {screen: CommonStackComponents.eventFeedbackSelectScreen, path: 'eventfeedback'},
-  {screen: CommonStackComponents.personalEventCreateScreen, path: 'privateevent/create'},
-
-  // ==================== Forum Tab Routes ====================
-  {screen: ForumStackComponents.forumCategoriesScreen, path: 'forums'},
-  {screen: CommonStackComponents.forumCategoryScreen, path: 'forums/:categoryID'},
-  {screen: CommonStackComponents.forumPostMentionScreen, path: 'forumpost/mentions'},
-  {screen: CommonStackComponents.forumThreadCreateScreen, path: 'forums/:categoryId/createForum'},
-  {screen: CommonStackComponents.forumThreadSearchScreen, path: 'forum/search'},
-  {screen: CommonStackComponents.forumThreadEditScreen, path: 'forum/:forumID/edit'},
-  {screen: CommonStackComponents.forumPostEditScreen, path: 'forumpost/edit/:postID'},
-  {screen: ForumStackComponents.forumFavoritesScreen, path: 'forum/favorites'},
-  {screen: ForumStackComponents.forumMutesScreen, path: 'forum/mutes'},
-  {screen: ForumStackComponents.forumOwnedScreen, path: 'forum/owned'},
-  {screen: ForumStackComponents.forumRecentScreen, path: 'forum/recent'},
-  {screen: ForumStackComponents.forumUnreadScreen, path: 'forum/unread'},
-  {screen: CommonStackComponents.forumPostSearchScreen, path: 'forumpost/search'},
-  {screen: ForumStackComponents.forumPostFavoriteScreen, path: 'forumpost/favorite'},
-  {screen: ForumStackComponents.forumPostSelfScreen, path: 'forumpost/owned'},
-  {screen: CommonStackComponents.forumThreadPostScreen, path: 'forum/containingpost/:postID'},
-  {screen: CommonStackComponents.forumThreadScreen, path: 'forum/:forumID'},
-
-  // ==================== Community Support Routes ====================
-  {screen: CommonStackComponents.communitySupportReportCreateScreen, path: 'communitysupport/newreport'},
-  {screen: CommonStackComponents.communitySupportReportsScreen, path: 'communitysupport/reports'},
-  {screen: CommonStackComponents.communitySupportReportScreen, path: 'communitysupport/report/:reportID'},
-  {screen: CommonStackComponents.communitySupportActionLogScreen, path: 'communitysupport/log'},
-  {screen: CommonStackComponents.communitySupportHomeScreen, path: 'communitysupport'},
-
-  // ==================== Moderator Routes ====================
-  {screen: CommonStackComponents.moderateMicroKaraokeSongScreen, path: 'moderate/microkaraoke/song/:id'},
-  {screen: CommonStackComponents.moderateMicroKaraokeSongsScreen, path: 'moderate/microkaraoke'},
-  {screen: CommonStackComponents.moderateForumPostScreen, path: 'moderate/forumpost/:id'},
-  {screen: CommonStackComponents.moderateForumThreadScreen, path: 'moderate/forum/:id'},
-  {screen: CommonStackComponents.moderateFezPostScreen, path: 'moderate/fezpost/:id'},
-  {screen: CommonStackComponents.moderateLfgScreen, path: 'moderate/lfg/:id'},
-  {screen: CommonStackComponents.moderateProfileScreen, path: 'moderate/userprofile/:id'},
-  {screen: CommonStackComponents.moderateUserScreen, path: 'moderate/user/:id'},
-  {screen: CommonStackComponents.moderatePhotostreamScreen, path: 'moderate/photostream/:id'},
-  {screen: CommonStackComponents.moderatePrivateEventScreen, path: 'moderate/personalevent/:id'},
-  {screen: CommonStackComponents.moderateQuartermasterScreen, path: 'moderate/quartermaster/:id'},
-  {screen: CommonStackComponents.moderatorLogScreen, path: 'moderator/log'},
-  {screen: CommonStackComponents.moderatorGuideScreen, path: 'moderator/guide'},
-  {screen: CommonStackComponents.moderatorReportsScreen, path: 'reports/:closed?'},
-  {screen: CommonStackComponents.moderatorHomeScreen, path: 'moderator'},
-];
-
-/**
- * Routes that support push navigation from anywhere in the app.
- * These are CommonStackComponents that are available in all content stacks.
- * Subset of allRoutes used for in-app link handling. A drawer destination's root (Help, Moderator, Admin, ...) is not
- * here: it is registered only in its own tab, so a link to it opens that tab (see `isForeignDestinationRoot`). Deck Map
- * is the exception (`PUSHED_DESTINATION_ROOTS`), because content screens push it at a location.
- */
-export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
-  [
-    // Forum routes
-    CommonStackComponents.forumThreadPostScreen,
-    CommonStackComponents.forumThreadScreen,
-    CommonStackComponents.forumPostMentionScreen,
-    CommonStackComponents.forumThreadCreateScreen,
-    CommonStackComponents.forumThreadSearchScreen,
-    CommonStackComponents.forumThreadEditScreen,
-    CommonStackComponents.forumPostEditScreen,
-    CommonStackComponents.forumPostSearchScreen,
-    // Event routes
-    CommonStackComponents.eventScreen,
-    CommonStackComponents.personalEventScreen,
-    CommonStackComponents.personalEventCreateScreen,
-    CommonStackComponents.personalEventEditScreen,
-    CommonStackComponents.eventFeedbackFormScreen,
-    CommonStackComponents.shutternautCalendarScreen,
-    CommonStackComponents.shutternautReportScreen,
-    CommonStackComponents.shutternautManageScreen,
-    CommonStackComponents.scheduleDayPlannerScreen,
-    // LFG routes
-    CommonStackComponents.lfgChatScreen,
-    CommonStackComponents.lfgScreen,
-    CommonStackComponents.lfgEditScreen,
-    CommonStackComponents.lfgParticipationScreen,
-    // Seamail routes
-    CommonStackComponents.seamailChatScreen,
-    CommonStackComponents.privateEventChatScreen,
-    CommonStackComponents.seamailCreateScreen,
-    CommonStackComponents.seamailEditScreen,
-    // User routes
-    CommonStackComponents.userProfileScreen,
-    CommonStackComponents.usernameLookupScreen,
-    CommonStackComponents.userProfileEditScreen,
-    CommonStackComponents.moderateChangeUsernameScreen,
-    CommonStackComponents.usernameProfileScreen,
-    CommonStackComponents.mapScreen,
-    // Performer routes
-    CommonStackComponents.performerScreen,
-    // Quartermastarr routes
-    CommonStackComponents.quartermasterItemScreen,
-    CommonStackComponents.quartermasterCreateScreen,
-    CommonStackComponents.quartermasterEditScreen,
-    CommonStackComponents.alertKeywords,
-    CommonStackComponents.muteKeywords,
-    // Community Support routes
-    CommonStackComponents.communitySupportReportsScreen,
-    CommonStackComponents.communitySupportReportScreen,
-    CommonStackComponents.communitySupportReportCreateScreen,
-    CommonStackComponents.communitySupportActionLogScreen,
-    // Hunt routes
-    CommonStackComponents.huntScreen,
-    CommonStackComponents.huntPuzzleScreen,
-    // Admin routes
-    CommonStackComponents.userRegCodeScreen,
-    // Info routes
-    CommonStackComponents.privacyScreen,
-    // Moderator routes
-    CommonStackComponents.moderatorReportsScreen,
-    CommonStackComponents.moderatorLogScreen,
-    CommonStackComponents.moderatorGuideScreen,
-    CommonStackComponents.moderateForumPostScreen,
-    CommonStackComponents.moderateForumThreadScreen,
-    CommonStackComponents.moderateLfgScreen,
-    CommonStackComponents.moderateFezPostScreen,
-    CommonStackComponents.moderateProfileScreen,
-    CommonStackComponents.moderateUserScreen,
-    CommonStackComponents.moderatePhotostreamScreen,
-    CommonStackComponents.moderatePrivateEventScreen,
-    CommonStackComponents.moderateQuartermasterScreen,
-    CommonStackComponents.moderateMicroKaraokeSongsScreen,
-    CommonStackComponents.moderateMicroKaraokeSongScreen,
-  ].includes(route.screen as CommonStackComponents),
+export const allRoutes: RouteDefinition[] = (Object.entries(ROUTES) as [string, RouteSpec][]).flatMap(
+  ([screen, spec]) => (spec.path === undefined ? [] : [{screen, path: spec.path}]),
 );
 
 /**
+ * The routes an in-app link pushes onto whatever stack the user is in, without knowing it: the table's shared content
+ * screens, the screens a destination pushes from the common list, and Deck Map (see `isPushable`). A drawer
+ * destination's root (Help, Moderator, Admin, ...) is not here: it is registered only in its own tab, so a link to it
+ * opens that tab.
+ */
+export const pushableRoutes: RouteDefinition[] = (Object.entries(ROUTES) as [string, RouteSpec][]).flatMap(
+  ([screen, spec]) => (isPushable(spec) && spec.path !== undefined ? [{screen, path: spec.path}] : []),
+);
+
+const PATH_BY_SCREEN = new Map(allRoutes.map(route => [route.screen, route.path]));
+
+/**
  * Get the path pattern for a screen.
- * Throws if the screen is not found (to catch misconfigurations early).
+ * Throws if the screen has no path in the route table (to catch misconfigurations early).
  */
 export const getPath = (screen: string): string => {
-  const route = allRoutes.find(r => r.screen === screen);
-  if (!route) {
-    throw new Error(`[RouteDefinitions.ts] Screen "${screen}" not found in allRoutes.`);
+  const path = PATH_BY_SCREEN.get(screen);
+  if (path === undefined) {
+    throw new Error(`[RouteDefinitions.ts] Screen "${screen}" has no path in the route table.`);
   }
-  return route.path;
+  return path;
 };
 
 /**

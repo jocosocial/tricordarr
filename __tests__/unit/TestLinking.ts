@@ -63,7 +63,7 @@ describe('incoming link routes', () => {
     ['/admin/hunts', 'HuntManageScreen'],
     [`/events/personal/${uuid}`, 'SiteUILinkScreen'],
     ['/boardgames', 'BoardgameListScreen'],
-    [`/boardgames/${uuid}`, 'SiteUILinkScreen'],
+    [`/boardgames/${uuid}`, 'BoardgameScreen'],
     ['/karaoke', 'KaraokePerformanceListScreen'],
     ['/performers', 'PerformerListScreen'],
     ['/photostream', 'PhotostreamScreen'],
