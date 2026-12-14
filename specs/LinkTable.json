@@ -353,6 +353,7 @@
     {"url": "tricordarr://admin/announcement/create", "tab": "AdminDestination", "stack": ["AdminScreen", "AdminAnnouncementEditScreen"], "screen": "AdminAnnouncementEditScreen", "tap": "push"},
     {"url": "tricordarr://admin/dailythemes/edit", "tab": "AdminDestination", "stack": ["AdminScreen", "AdminDailyThemesScreen"], "screen": "AdminDailyThemesScreen", "tap": "push"},
     {"url": "tricordarr://admin/dailytheme/B13F1F2C-6CAC-4A33-A0AC-A19873EF5A12/edit", "tab": "AdminDestination", "stack": ["AdminScreen", "AdminDailyThemeEditScreen"], "screen": "AdminDailyThemeEditScreen", "params": {"themeID": "B13F1F2C-6CAC-4A33-A0AC-A19873EF5A12"}, "tap": "push"},
+    {"url": "tricordarr://admin/dailythemes/schedule", "tab": "AdminDestination", "stack": ["AdminScreen", "AdminDailyThemeScheduleScreen"], "screen": "AdminDailyThemeScheduleScreen", "tap": "push"},
     {"url": "tricordarr://admin/dailytheme/create", "tab": "AdminDestination", "stack": ["AdminScreen", "AdminDailyThemeEditScreen"], "screen": "AdminDailyThemeEditScreen", "tap": "push"},
     {"url": "tricordarr://admin/serversettings", "tab": "AdminDestination", "stack": ["AdminScreen", "AdminServerSettingsScreen"], "screen": "AdminServerSettingsScreen", "tap": "push"},
     {"url": "tricordarr://admin/serversettings/help", "tab": "HomeTab", "stack": ["MainScreen", "AdminServerSettingsHelpScreen"], "screen": "AdminServerSettingsHelpScreen", "tap": "push"},
