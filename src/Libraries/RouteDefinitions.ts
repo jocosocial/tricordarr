@@ -1,3 +1,6 @@
+import type {z} from 'zod';
+
+import {decodeQueryField, splitQueryString} from '#src/Libraries/Network/QueryDecoding';
 import {ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ForumStackComponents} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
@@ -6,6 +9,7 @@ import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponen
 import {OobeStackComponents} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {RootStackComponents} from '#src/Navigation/Stacks/Root/RootStackComponents';
 import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
+import {QuartermasterListQuerySchema} from '#src/Structs/QueryStructs';
 
 /**
  * Unified route definition used for both deep linking config and URL parsing.
@@ -15,6 +19,11 @@ export interface RouteDefinition {
   screen: string;
   /** The URL path pattern, e.g., 'forum/:forumID' */
   path: string;
+  /**
+   * Schema of the Swiftarr query DTO this route's query string follows. When set, `parseDeepLinkUrl`
+   * decodes the query through it (typed, strict) instead of guessing each value's type.
+   */
+  query?: z.ZodType;
 }
 
 /**
@@ -52,12 +61,24 @@ export const allRoutes: RouteDefinition[] = [
   {screen: MainStackComponents.performerListScreen, path: 'performers'},
   {screen: CommonStackComponents.performerSelfScreen, path: 'performer/shadow/self'},
   {screen: CommonStackComponents.performerScreen, path: 'performer/:id'},
-  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster'},
+  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster', query: QuartermasterListQuerySchema},
   // The website's Need / Owned / About pages. They open the board; category and mine can be
   // requested with query params (quartermaster?category=need&mine=true).
-  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster/need'},
-  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster/owned'},
-  {screen: MainStackComponents.quartermasterListScreen, path: 'quartermaster/about'},
+  {
+    screen: MainStackComponents.quartermasterListScreen,
+    path: 'quartermaster/need',
+    query: QuartermasterListQuerySchema,
+  },
+  {
+    screen: MainStackComponents.quartermasterListScreen,
+    path: 'quartermaster/owned',
+    query: QuartermasterListQuerySchema,
+  },
+  {
+    screen: MainStackComponents.quartermasterListScreen,
+    path: 'quartermaster/about',
+    query: QuartermasterListQuerySchema,
+  },
   {screen: CommonStackComponents.quartermasterCreateScreen, path: 'quartermaster/create'},
   {screen: CommonStackComponents.quartermasterEditScreen, path: 'quartermaster/:itemID/edit'},
   {screen: CommonStackComponents.quartermasterItemScreen, path: 'quartermaster/:itemID'},
@@ -357,6 +378,7 @@ const literalRouteMatchers = allRoutes
     screen: route.screen,
     pattern: pathToRegex(route.path),
     paramNames: extractParamNames(route.path),
+    query: route.query,
   }));
 
 /**
@@ -367,6 +389,7 @@ const routeMatchers = pushableRoutes.map(route => ({
   screen: route.screen,
   pattern: pathToRegex(route.path),
   paramNames: extractParamNames(route.path),
+  query: route.query,
 }));
 
 /**
@@ -391,22 +414,40 @@ const convertQueryValue = (value: string): string | number | boolean => {
 
 /**
  * Parse query string parameters from a URL path.
- * Returns an object with parsed and type-converted values.
+ *
+ * With a `schema` (the route's Swiftarr query DTO), each key it declares is decoded to its typed
+ * value, and one that can't be read as that type is dropped, as the route would have rejected it.
+ * Any other key has its type guessed from the text.
  */
-const parseQueryParams = (queryString: string): Record<string, string | number | boolean> => {
+const parseQueryParams = (queryString: string, schema?: z.ZodType): Record<string, string | number | boolean> => {
   const params: Record<string, string | number | boolean> = {};
   if (!queryString) {
     return params;
   }
 
-  const pairs = queryString.split('&');
-  for (const pair of pairs) {
-    const [key, value] = pair.split('=').map(decodeURIComponent);
-    if (key) {
-      params[key] = convertQueryValue(value || '');
+  for (const [key, raw] of Object.entries(splitQueryString(queryString))) {
+    if (raw === undefined) {
+      continue;
+    }
+    if (schema && isDeclaredQueryKey(schema, key)) {
+      try {
+        params[key] = decodeQueryField(schema, key, raw) as string | number | boolean;
+      } catch {
+        // Malformed for its declared type: leave it out.
+      }
+    } else {
+      params[key] = convertQueryValue(Array.isArray(raw) ? raw[raw.length - 1] : raw);
     }
   }
   return params;
+};
+
+/**
+ * Whether a query DTO schema declares `key` among its fields.
+ */
+const isDeclaredQueryKey = (schema: z.ZodType, key: string): boolean => {
+  const shape = (schema as unknown as {_zod: {def: {shape?: Record<string, unknown>}}})._zod.def.shape;
+  return !!shape && key in shape;
 };
 
 /**
@@ -423,13 +464,16 @@ export const parseDeepLinkUrl = (urlPath: string): ParsedRoute | undefined => {
   const [path, queryString] = pathWithQuery.split('?');
   const cleanPath = path;
 
-  // Parse query parameters
-  const queryParams = queryString ? parseQueryParams(queryString) : {};
-
   // Helper function to match a route and return parsed result
-  const tryMatch = (matcher: {screen: string; pattern: RegExp; paramNames: string[]}): ParsedRoute | undefined => {
+  const tryMatch = (matcher: {
+    screen: string;
+    pattern: RegExp;
+    paramNames: string[];
+    query?: z.ZodType;
+  }): ParsedRoute | undefined => {
     const match = cleanPath.match(matcher.pattern);
     if (match) {
+      const queryParams = queryString ? parseQueryParams(queryString, matcher.query) : {};
       const params: Record<string, string | number | boolean> = {};
       // Extract path parameters
       matcher.paramNames.forEach((paramName, index) => {

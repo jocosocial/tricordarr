@@ -197,7 +197,7 @@ export function useOpenPaginationQuery<
   // The raw API data.
   TQueryFnData extends WithPaginator | FezData,
   // Query and pagination parameters.
-  TQueryParams = PaginationQueryParams & Record<string, unknown>,
+  TQueryParams extends object = PaginationQueryParams,
   // Data that this function returns, optionally transformed data.
   TData = InfiniteData<TQueryFnData, PaginationQueryParams>,
   // Error

@@ -14,6 +14,7 @@ import {
   type CommunitySupportReportListPageData,
   CommunitySupportReportListPageDataSchema,
 } from '#src/Structs/ControllerStructs';
+import type {CommunitySupportReportsQuery} from '#src/Structs/QueryStructs';
 
 interface CommunitySupportReportsQueryOptions {
   /** Only reports with one of these statuses. Empty or omitted means every status. */
@@ -32,7 +33,7 @@ export const useCommunitySupportReportsQuery = ({
   enabled = true,
 }: CommunitySupportReportsQueryOptions = {}) => {
   const canAccess = useCommunitySupportAccess();
-  const queryParams = {
+  const queryParams: CommunitySupportReportsQuery = {
     ...(statuses && statuses.length > 0 && {status: [...statuses].sort()}),
   };
   return useTokenAuthPaginationQuery<CommunitySupportReportListPageData>(

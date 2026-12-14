@@ -11,6 +11,7 @@ import {
   useTokenAuthQuery,
 } from '#src/Queries/TokenAuthQuery';
 import {type ForumData, ForumDataSchema, type PostData, PostDataSchema} from '#src/Structs/ControllerStructs';
+import type {ForumThreadQuery} from '#src/Structs/QueryStructs';
 
 /**
  * Loads a forum thread, optionally starting at a specific post.
@@ -33,13 +34,13 @@ export const useForumThreadQuery = (
   // With neither ID there is nothing to fetch. Return a disabled query rather than throwing during render.
   const missingIDs = !forumID && !postID;
   let endpoint = getForumThreadEndpoint(forumID ?? '');
-  let queryParams: {startPost?: number} | undefined;
+  let queryParams: ForumThreadQuery | undefined;
   if (forumID && postID) {
     queryParams = {startPost: Number(postID)};
   } else if (postID) {
     endpoint = getForumThreadByPostEndpoint(postID);
   }
-  return useTokenAuthPaginationQuery<ForumData>(
+  return useTokenAuthPaginationQuery<ForumData, ForumThreadQuery>(
     endpoint,
     {...(missingIDs ? {...options, enabled: false} : options), schema: ForumDataSchema},
     queryParams,

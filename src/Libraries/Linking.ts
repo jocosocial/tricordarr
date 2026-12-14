@@ -3,6 +3,7 @@ import type {LinkingOptions} from '@react-navigation/native';
 
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {splitDestinationLinkScreens} from '#src/Libraries/Drawer/Destinations';
+import {queryFieldParser} from '#src/Libraries/Network/QueryDecoding';
 import {getPath} from '#src/Libraries/RouteDefinitions';
 import {appLinkPrefix, universalLinkHosts} from '#src/Libraries/UrlParser';
 import {type ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
@@ -14,6 +15,7 @@ import {OobeStackComponents} from '#src/Navigation/Stacks/Oobe/OobeStackComponen
 import {RootStackComponents, type RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
 import type {ScheduleStackParamList} from '#src/Navigation/Stacks/Schedule/ScheduleStackComponents';
 import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
+import {QuartermasterListQuerySchema} from '#src/Structs/QueryStructs';
 
 type DeepLinksConfig<ParamList extends {}> = {
   initialRouteName?: keyof ParamList;
@@ -146,8 +148,9 @@ const homeLinkScreens: PathConfigMap<MainStackParamList> = {
     path: getPath(MainStackComponents.quartermasterListScreen),
     alias: ['quartermaster/need', 'quartermaster/owned', 'quartermaster/about'],
     parse: {
-      // Query-string values arrive as strings.
-      mine: (value?: string) => value === 'true',
+      // Query-string values arrive as strings; the Swiftarr query DTO says how to read each.
+      category: queryFieldParser(QuartermasterListQuerySchema, 'category'),
+      mine: queryFieldParser(QuartermasterListQuerySchema, 'mine'),
     },
   },
   QuartermasterEditScreen: uuidPath(getPath(CommonStackComponents.quartermasterEditScreen)),

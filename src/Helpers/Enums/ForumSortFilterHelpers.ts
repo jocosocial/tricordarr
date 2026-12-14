@@ -1,4 +1,4 @@
-import {ForumFilter, ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
+import {ForumFilter, ForumListSort, ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
 import {ForumRelationQueryType} from '#src/Queries/Forum/ForumThreadRelationQueries';
 
 /**
@@ -20,6 +20,22 @@ export const ForumSortHelpers = {
         return 'Title';
       default:
         return 'None';
+    }
+  },
+  /**
+   * The sort a list that spans categories accepts. Those routes reject `event`, which only applies
+   * within an event category, so it (and an unset sort) gives `undefined`.
+   */
+  toListSort: (sort?: ForumSort): ForumListSort | undefined => {
+    switch (sort) {
+      case ForumSort.create:
+        return ForumListSort.create;
+      case ForumSort.title:
+        return ForumListSort.title;
+      case ForumSort.update:
+        return ForumListSort.update;
+      default:
+        return undefined;
     }
   },
 } as const;

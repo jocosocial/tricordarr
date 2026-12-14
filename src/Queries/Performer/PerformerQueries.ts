@@ -13,6 +13,7 @@ import {
   type PerformerResponseData,
   PerformerResponseDataSchema,
 } from '#src/Structs/ControllerStructs';
+import type {PerformerListQuery} from '#src/Structs/QueryStructs';
 
 export type {PerformerType};
 
@@ -31,12 +32,13 @@ interface PerformersQueryOptions {
  * screens have to work for a logged-out user browsing during pre-registration.
  */
 export const usePerformersQuery = ({performerType, search, options}: PerformersQueryOptions) => {
-  return useOpenPaginationQuery<PerformerResponseData>(
+  const queryParams: PerformerListQuery = {
+    ...(search && search.trim() && {search: search.trim()}),
+  };
+  return useOpenPaginationQuery<PerformerResponseData, PerformerListQuery>(
     getPerformerListEndpoint(performerType),
     {...options, schema: PerformerResponseDataSchema},
-    {
-      ...(search && search.trim() && {search: search.trim()}),
-    },
+    queryParams,
   );
 };
 

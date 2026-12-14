@@ -21,12 +21,13 @@ import {
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
-import {type ForumPostSearchQueryParams, useForumPostSearchQuery} from '#src/Queries/Forum/ForumPostSearchQueries';
+import {useForumPostSearchQuery} from '#src/Queries/Forum/ForumPostSearchQueries';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
 import type {PostData} from '#src/Structs/ControllerStructs';
+import type {ForumPostSearchQuery} from '#src/Structs/QueryStructs';
 
 interface Props {
-  queryParams: ForumPostSearchQueryParams;
+  queryParams: ForumPostSearchQuery;
   refreshOnUserNotification?: boolean;
   title?: string;
   scrollToTopIntent?: number;

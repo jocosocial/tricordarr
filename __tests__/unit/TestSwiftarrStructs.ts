@@ -216,3 +216,41 @@ describe('generate-swiftarr-structs', () => {
     expect(gen.errors).toEqual([expect.stringContaining('Holder.mode (Mode): unknown type Mode')]);
   });
 });
+
+const queryFixture = `
+/// Sorting and paging.
+public struct ListQuery: Content, PaginatedQuery {
+	/// Seconds since 1970.
+	var before: Date?
+	var start: Int?
+	var type: [Mode] = []
+	var flag: Bool = false
+	var id: UUID
+}
+`;
+
+describe('generate-swiftarr-structs query outputs', () => {
+  const renderQuery = (query: boolean) => {
+    const config = {
+      ...fixtureConfig,
+      outputs: [{ts: 'src/Structs/Fixture.generated.ts', query, swift: [{path: 'Fixture.swift'}]}],
+    };
+    const gen = new Generator(config, {'Fixture.swift': parseSwiftSource(queryFixture)}, {});
+    return {gen, text: gen.renderOutput(gen.outputs[0], '// header')};
+  };
+
+  it('types a Date as a string, as in non-query outputs', () => {
+    const {gen, text} = renderQuery(true);
+    expect(gen.errors).toEqual([]);
+    expect(text).toContain('before?: string;');
+    expect(text).toContain('before: z.string().optional(),');
+  });
+
+  it('makes a defaulted property optional, since its key may be left out of the URL', () => {
+    const {text} = renderQuery(true);
+    expect(text).toContain('type?: Mode[];');
+    expect(text).toContain('flag?: boolean;');
+    expect(text).toContain('id: string;');
+    expect(renderQuery(false).text).toContain('flag: boolean;');
+  });
+});

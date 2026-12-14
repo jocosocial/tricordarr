@@ -7,6 +7,7 @@ import {
   type QuartermasterListData,
   QuartermasterListDataSchema,
 } from '#src/Structs/ControllerStructs';
+import type {QuartermasterListQuery} from '#src/Structs/QueryStructs';
 
 interface QuartermasterListQueryOptions {
   category: QuartermasterCategory;
@@ -23,7 +24,7 @@ interface QuartermasterListQueryOptions {
  * judges each cached list on `queryKey[1]`.
  */
 export const useQuartermasterListQuery = ({category, mine, search, enabled = true}: QuartermasterListQueryOptions) => {
-  const queryParams = {
+  const queryParams: QuartermasterListQuery = {
     category,
     ...(mine && {mine: true}),
     ...(search && {search}),

@@ -9,8 +9,8 @@ import {ForumThreadScreenSortMenu} from '#src/Components/Menus/Forum/ForumThread
 import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
 import {useForumFilter} from '#src/Context/Contexts/ForumFilterContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {ForumSort} from '#src/Enums/ForumSortFilter';
 import {AppIcons} from '#src/Enums/Icons';
+import {ForumSortHelpers} from '#src/Helpers/Enums/ForumSortFilterHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useSafePagination} from '#src/Hooks/List/useSafePagination';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -39,8 +39,8 @@ export const ForumThreadSearchBar = (props: Props) => {
   } = useForumSearchQuery(
     {
       search: searchQuery,
-      sort: forumSortOrder !== ForumSort.event ? forumSortOrder : undefined,
-      category: props.categoryID,
+      sort: ForumSortHelpers.toListSort(forumSortOrder),
+      category: props.categoryID ? [props.categoryID] : undefined,
     },
     {
       enabled: enable,
