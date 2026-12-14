@@ -19,7 +19,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {ForumThreadValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.seamailEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.seamailEditScreen>;
 
 export const SeamailEditScreen = (props: Props) => {
   return (

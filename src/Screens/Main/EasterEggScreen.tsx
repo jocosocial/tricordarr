@@ -13,7 +13,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useSoundEffect} from '#src/Hooks/UI/useSoundEffect';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.easterEggScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.easterEggScreen>;
 
 export const EasterEggScreen = ({navigation}: Props) => {
   const {commonStyles} = useStyles();

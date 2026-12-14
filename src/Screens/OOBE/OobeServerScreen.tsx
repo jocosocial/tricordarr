@@ -20,7 +20,7 @@ import {AppConstants} from '#src/Libraries/AppConstants';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
-type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobeServerScreen>;
+type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobeServerScreen>;
 
 /**
  * Choose the server to set up and see its healthcheck. The choice is only held on this screen and

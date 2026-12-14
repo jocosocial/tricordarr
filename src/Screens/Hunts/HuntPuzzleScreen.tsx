@@ -33,7 +33,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 import type {HuntPuzzleCallInFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.huntPuzzleScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.huntPuzzleScreen>;
 
 /**
  * Puzzle detail: markdown body, answer form if unsolved, and call-in history.

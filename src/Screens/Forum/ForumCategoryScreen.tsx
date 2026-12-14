@@ -33,7 +33,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumCategoryScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumCategoryScreen>;
 
 /**
  * Forum category thread list. Takes `categoryID` only so in-app navigation and

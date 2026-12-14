@@ -40,7 +40,7 @@ import {
 } from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateMicroKaraokeSongScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateMicroKaraokeSongScreen>;
 
 const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
   const openUrl = useOpenExternalUrl('Unable to open the video.');

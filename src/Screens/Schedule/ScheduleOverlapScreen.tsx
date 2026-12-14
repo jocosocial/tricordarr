@@ -40,7 +40,7 @@ import {useEventQuery, useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.scheduleOverlapScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.scheduleOverlapScreen>;
 
 /**
  * Shows what overlaps one event, LFG or private event. Loads the item by ID, from the cache the caller seeded, then

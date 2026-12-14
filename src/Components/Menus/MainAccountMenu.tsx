@@ -55,7 +55,7 @@ export const MainAccountMenu = ({renderAnchor}: MainAccountMenuProps) => {
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const openDestination = useOpenDestination();
 
-  const handleManage = () => navigateToSettingsScreen(SettingsStackScreenComponents.accountManagement);
+  const handleManage = () => navigateToSettingsScreen(SettingsStackScreenComponents.accountManagementScreen);
 
   const handleProfile = () => {
     openDestination('profile');
@@ -65,7 +65,7 @@ export const MainAccountMenu = ({renderAnchor}: MainAccountMenuProps) => {
     openDestination('settings');
   };
 
-  const handleLogin = () => navigateToSettingsScreen(SettingsStackScreenComponents.login);
+  const handleLogin = () => navigateToSettingsScreen(SettingsStackScreenComponents.loginScreen);
 
   const handleRegister = () => navigateToSettingsScreen(SettingsStackScreenComponents.registerConductScreen);
 

@@ -19,7 +19,7 @@ import {useDailyThemeQuery} from '#src/Queries/Alert/DailyThemeQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminDailyThemesScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminDailyThemesScreen>;
 
 export const AdminDailyThemesScreen = (props: Props) => {
   const {hasTHO} = usePrivilege();

@@ -83,7 +83,7 @@ const CreateAltAccountScreenInner = () => {
         }
       } catch {
         alertAltAccountLoginFailed(values.username, () =>
-          settingsNavigation.push(SettingsStackScreenComponents.login, {serverUrl, username: values.username}),
+          settingsNavigation.push(SettingsStackScreenComponents.loginScreen, {serverUrl, username: values.username}),
         );
       } finally {
         if (mounted.current) {

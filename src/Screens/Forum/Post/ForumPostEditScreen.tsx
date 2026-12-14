@@ -30,7 +30,7 @@ import type {ImageUploadData, PostContentData, PostDetailData} from '#src/Struct
 
 const logger = createLogger('ForumPostEditScreen.tsx');
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumPostEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumPostEditScreen>;
 
 /**
  * Edit screen for a forum post. Loads the post by ID, so it can open from a link as well as from another screen.

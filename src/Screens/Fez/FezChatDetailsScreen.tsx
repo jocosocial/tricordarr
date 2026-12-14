@@ -25,7 +25,7 @@ import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Sta
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.fezChatDetailsScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.fezChatDetailsScreen>;
 
 /**
  * @TODO This needs a proper DisabledFeatureScreen wrapper but we dont have unique routes.

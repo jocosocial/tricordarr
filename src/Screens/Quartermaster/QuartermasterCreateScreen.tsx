@@ -27,7 +27,7 @@ import type {QuartermasterFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('QuartermasterCreateScreen.tsx');
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.quartermasterCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.quartermasterCreateScreen>;
 
 /**
  * Create screen for a Quartermastarr item, wrapped in the standard checkpoints.

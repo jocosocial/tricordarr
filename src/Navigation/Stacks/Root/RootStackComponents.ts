@@ -1,20 +1,14 @@
-import {type NavigatorScreenParams, useNavigation} from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import type {StackNavigationProp} from '@react-navigation/stack';
 
-import type {OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
-import type {BottomTabParamList} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
+import type {ParamListFor, ScreensOf} from '#src/Navigation/RouteTable/RouteTypes';
+import {screenNamesOf} from '#src/Navigation/RouteTable/ScreenNames';
 
-export type RootStackParamList = {
-  OobeStackNavigator: NavigatorScreenParams<OobeStackParamList>;
-  RootContentScreen: NavigatorScreenParams<BottomTabParamList>;
-  // Lighter has to be here until I can figure out how to fullscreen a video
-  LighterScreen: undefined;
-};
+/** The params of every screen the stack registers, read off the route table. */
+export type RootStackParamList = ParamListFor<'root'>;
 
-export enum RootStackComponents {
-  oobeNavigator = 'OobeStackNavigator',
-  rootContentScreen = 'RootContentScreen',
-  lighterScreen = 'LighterScreen',
-}
+/** The name of each screen the stack registers by itself, read off the route table: `RootStackComponents.x` is `'X'`. */
+export const RootStackComponents = screenNamesOf('root');
+export type RootStackComponents = ScreensOf<'root'>;
 
 export const useRootStack = () => useNavigation<StackNavigationProp<RootStackParamList>>();

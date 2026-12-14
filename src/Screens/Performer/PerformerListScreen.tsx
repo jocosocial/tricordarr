@@ -23,7 +23,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.performerListScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.performerListScreen>;
 
 export const PerformerListScreen = (props: Props) => {
   return (

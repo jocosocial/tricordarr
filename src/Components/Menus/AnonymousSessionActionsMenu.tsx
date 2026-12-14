@@ -49,7 +49,7 @@ export const AnonymousSessionActionsMenu = ({session}: AnonymousSessionActionsMe
   };
 
   const onDetails = () => {
-    settingsNavigation.push(SettingsStackScreenComponents.sessionDetails, {sessionID: session.sessionID});
+    settingsNavigation.push(SettingsStackScreenComponents.sessionDetailsScreen, {sessionID: session.sessionID});
   };
 
   return (

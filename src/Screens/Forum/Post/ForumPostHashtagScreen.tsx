@@ -10,7 +10,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import {ForumPostScreenBase} from '#src/Screens/Forum/Post/ForumPostScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumPostHashtagScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumPostHashtagScreen>;
 
 /**
  * The posts that carry one hashtag. Wraps the list in the route-params gate.

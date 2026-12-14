@@ -18,7 +18,7 @@ import {useUsernameLookupMutation} from '#src/Queries/Auth/RecoveryMutations';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 import type {UsernameLookupFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.usernameLookupScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.usernameLookupScreen>;
 
 /**
  * Recovers a forgotten username from a registration code plus the account password or

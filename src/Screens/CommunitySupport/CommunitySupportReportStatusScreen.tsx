@@ -19,7 +19,7 @@ import type {CommunitySupportStatusFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('CommunitySupportReportStatusScreen.tsx');
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.communitySupportReportStatusScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.communitySupportReportStatusScreen>;
 
 /**
  * Form for changing a report's status. On success the caches follow the response and the user is

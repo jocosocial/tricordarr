@@ -12,7 +12,10 @@ import {
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 
-export type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.queryKeysSettingsScreen>;
+export type Props = StackScreenProps<
+  SettingsStackParamList,
+  typeof SettingsStackScreenComponents.queryKeysSettingsScreen
+>;
 
 export const QueryKeysSettingsScreen = ({navigation}: Props) => {
   const queryClient = useQueryClient();

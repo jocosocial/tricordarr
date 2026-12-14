@@ -22,7 +22,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {ReportData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.reportScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.reportScreen>;
 
 export const ReportScreen = (props: Props) => {
   return (

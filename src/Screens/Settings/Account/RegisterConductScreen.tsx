@@ -42,7 +42,7 @@ export const RegisterConductScreen = () => {
           leftOnPress={mode && !viewOnly ? () => navigation.goBack() : undefined}
           rightText={viewOnly ? 'Done' : 'I Agree'}
           rightOnPress={() =>
-            viewOnly ? navigation.goBack() : navigation.push(OobeStackComponents.oobeRegisterScreen, {mode, serverUrl})
+            viewOnly ? navigation.goBack() : navigation.push(OobeStackComponents.registerScreen, {mode, serverUrl})
           }
           rightDisabled={!data}
         />

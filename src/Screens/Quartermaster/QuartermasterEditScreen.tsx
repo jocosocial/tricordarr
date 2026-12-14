@@ -22,7 +22,7 @@ import type {QuartermasterFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('QuartermasterEditScreen.tsx');
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.quartermasterEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.quartermasterEditScreen>;
 
 /**
  * Edit screen for a Quartermastarr item, wrapped in the standard checkpoints. Loads the item by ID, so it can open

@@ -33,7 +33,7 @@ import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunit
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
-import {type ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
+import type {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {useFezListQuery} from '#src/Queries/Fez/FezQueries';
@@ -42,7 +42,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<ChatStackParamList, ChatStackScreenComponents.seamailListScreen>;
+type Props = StackScreenProps<ChatStackParamList, typeof CommonStackComponents.seamailListScreen>;
 
 export const SeamailListScreen = (props: Props) => {
   const {getLeftMainHeaderButtons, getLeftBackHeaderButtons} = useDrawer();
@@ -153,7 +153,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
             title={'Search'}
             iconName={AppIcons.search}
             onPress={() =>
-              navigation.push(ChatStackScreenComponents.seamailSearchScreen, {
+              navigation.push(CommonStackComponents.seamailSearchScreen, {
                 forUser: asPrivilegedUser,
               })
             }

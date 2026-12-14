@@ -26,7 +26,7 @@ import tricordarr from '#assets/PlayStore/tricordarr.jpg';
 
 const logger = createLogger('OobeWelcomeScreen.tsx');
 
-type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobeWelcomeScreen>;
+type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobeWelcomeScreen>;
 
 /**
  * First screen of first-run setup. No session exists yet; the account step creates it.

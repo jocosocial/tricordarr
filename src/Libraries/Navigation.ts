@@ -33,7 +33,7 @@ export const navigateToDestinationTab = (key: DestinationKey): boolean => {
  * snackbar action, the rail. The Settings root is kept below it, so Back lands on Settings, and the Settings row is the
  * one drawn active. If the screen is already in the Settings stack it pops back to it instead of opening a second copy.
  *
- * @param screen The Settings stack screen to show, such as `SettingsStackScreenComponents.login`.
+ * @param screen The Settings stack screen to show, such as `SettingsStackScreenComponents.loginScreen`.
  * @param params That screen's params.
  */
 export const navigateToSettingsScreen = (screen: keyof SettingsStackParamList, params?: object): void => {
@@ -59,7 +59,7 @@ export const navigateToSettingsScreen = (screen: keyof SettingsStackParamList, p
  * server and username to pre-fill them, e.g. to sign a revoked account back in.
  */
 export const navigateToLogin = (params?: {serverUrl?: string; username?: string}): void =>
-  navigateToSettingsScreen(SettingsStackScreenComponents.login, params);
+  navigateToSettingsScreen(SettingsStackScreenComponents.loginScreen, params);
 
 /**
  * Open the setup flow to add an account (pick a server, conduct, then log in / create / proceed),
@@ -71,7 +71,7 @@ export const navigateToAddAccount = (serverUrl?: string): void => {
     return;
   }
   navigationRef.dispatch(
-    StackActions.push(RootStackComponents.oobeNavigator, {
+    StackActions.push(RootStackComponents.oobeStackNavigator, {
       screen: OobeStackComponents.oobeServerScreen,
       params: {mode: 'addAccount', serverUrl},
     }),
@@ -87,7 +87,7 @@ export const navigateToBoarding = (): void => {
     return;
   }
   navigationRef.dispatch(
-    StackActions.push(RootStackComponents.oobeNavigator, {
+    StackActions.push(RootStackComponents.oobeStackNavigator, {
       screen: OobeStackComponents.oobePreregistrationScreen,
     }),
   );

@@ -15,7 +15,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import {LfgCreateScreenBase} from '#src/Screens/LFG/LfgCreateScreenBase';
 import type {BoardgameData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.boardgameCreateLfgScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.boardgameCreateLfgScreen>;
 
 /**
  * Pure write action (creates an LFG under the current user), so this stays behind

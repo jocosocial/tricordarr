@@ -13,7 +13,7 @@ import {useShutternautsQuery} from '#src/Queries/Admin/UserRoleQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.shutternautManageScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.shutternautManageScreen>;
 
 /**
  * Lets a Shutternaut Manager grant and revoke the Shutternaut role. Native counterpart to Swiftarr's

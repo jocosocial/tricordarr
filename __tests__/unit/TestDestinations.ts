@@ -15,7 +15,9 @@ import {
 import {buildDrawerSections, type DrawerSectionInputs} from '#src/Libraries/Drawer/DrawerSections';
 import {navigationLinking} from '#src/Libraries/Linking';
 import {appLinkPrefix} from '#src/Libraries/UrlParser';
-import {ROUTES, type ScreenName} from '#src/Navigation/RouteTable/RouteTable';
+import type {RouteSpec} from '#src/Navigation/RouteTable/RouteSpec';
+import {ROUTES} from '#src/Navigation/RouteTable/RouteTable';
+import type {ScreenName} from '#src/Navigation/RouteTable/RouteTypes';
 
 const everyRole: DrawerSectionInputs = {
   navChrome: 'rail',
@@ -185,7 +187,9 @@ describe('deep links', () => {
       const root = DESTINATION_SCREENS[key] as string;
       expect(config.initialRouteName).toBe(root);
       expect(Object.keys(config.screens)[0]).toBe(root);
-      const linkable = (DESTINATION_CHILD_SCREENS[key] ?? []).filter(child => ROUTES[child as ScreenName].path);
+      const linkable = (DESTINATION_CHILD_SCREENS[key] ?? []).filter(
+        child => (ROUTES[child as ScreenName] as RouteSpec).path,
+      );
       expect(Object.keys(config.screens)).toEqual(expect.arrayContaining(linkable));
     }
   });

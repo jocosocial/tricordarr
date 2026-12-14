@@ -266,7 +266,7 @@ const LfgListScreenInner = ({
 
 interface LfgListScreenWithEndpointProps extends StackScreenProps<
   LfgStackParamList,
-  LfgStackComponents.lfgListScreen
+  typeof LfgStackComponents.lfgListScreen
 > {}
 
 /**
@@ -336,7 +336,7 @@ const LfgListScreenWithEndpoint = ({navigation}: LfgListScreenWithEndpointProps)
   );
 };
 
-export type Props = StackScreenProps<LfgStackParamList, LfgStackComponents.lfgListScreen>;
+export type Props = StackScreenProps<LfgStackParamList, typeof LfgStackComponents.lfgListScreen>;
 
 /**
  * Main LFG list screen that handles route props and checkpoints.

@@ -16,7 +16,7 @@ export const UserProfileSelfFAB = ({showLabel}: UserProfileSelfFABProps) => {
       icon={AppIcons.edituser}
       label={'Edit Profile'}
       showLabel={showLabel}
-      onPress={() => commonNavigation.push(CommonStackComponents.userProfileEditScreen)}
+      onPress={() => commonNavigation.push(CommonStackComponents.editUserProfileScreen)}
       testID={'userProfileEdit-fab'}
     />
   );

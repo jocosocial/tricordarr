@@ -44,7 +44,7 @@ Mechanics
 
 * Use `HelpTopicView` / `HelpChapterTitleView`.
 * Link new screens in `HelpManualScreen.tsx`.
-* Add new screens to `HelpScreenComponents`.
+* A screen named `...HelpScreen` is part of `HelpScreenComponents` already (it is derived from the route table); a help-like screen with another name goes in the list in `CommonStackComponents.ts`.
 * "Actions" lists the screen's icon buttons and menu items (exclude Back).
 * Privileged actions go under "Privileged Actions".
 * FABs:

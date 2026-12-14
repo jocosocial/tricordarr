@@ -25,7 +25,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {AdminHuntFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.huntEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.huntEditScreen>;
 
 /**
  * Creates a hunt, or edits an existing one and lists its puzzles. Same Hunt Manager or TwitarrTeam

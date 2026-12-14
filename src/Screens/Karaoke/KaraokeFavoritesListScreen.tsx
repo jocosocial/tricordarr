@@ -19,7 +19,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.karaokeFavoritesListScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.karaokeFavoritesListScreen>;
 
 /**
  * Favorites are inherently per-user, so this stays behind LoggedInScreen even though the rest

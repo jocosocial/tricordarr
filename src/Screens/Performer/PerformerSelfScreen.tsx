@@ -25,7 +25,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.performerSelfScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.performerSelfScreen>;
 
 /**
  * Lets a user with the Shadow Event Performer role (or TwitarrTeam) manage their own performer

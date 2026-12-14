@@ -11,7 +11,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import {FezEditScreenBase} from '#src/Screens/Fez/FezEditScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.lfgEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.lfgEditScreen>;
 
 /**
  * The form for editing an LFG. Wraps the form in the route-params gate.

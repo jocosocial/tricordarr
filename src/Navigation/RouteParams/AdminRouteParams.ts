@@ -1,0 +1,38 @@
+import {z} from 'zod';
+
+import {UserRoleType} from '#src/Enums/UserRoleType';
+
+/** Route param schemas of the admin screens. See `CommonRouteParams.ts`. */
+
+/** The announcement to edit. Omitted to create one. */
+export const AdminAnnouncementEditParamsSchema = z.object({announcementID: z.number().optional()});
+/** The daily theme to edit. Omitted to create one. */
+export const AdminDailyThemeEditParamsSchema = z.object({themeID: z.string().optional()});
+export const AdminScheduleLogParamsSchema = z.object({logID: z.number()});
+export const AdminUserRolesParamsSchema = z.object({role: z.enum(UserRoleType).optional()});
+export const AdminAccessLevelsParamsSchema = z.object({level: z.enum(['moderator', 'twitarrteam', 'tho']).optional()});
+export const AdminEventFeedbackReportsParamsSchema = z.object({
+  location: z.string().optional(),
+  userID: z.string().optional(),
+});
+export const AdminEventFeedbackReportParamsSchema = z.object({feedbackID: z.string()});
+
+/** The keys of a daily report's text sections (`DailyReportSectionKey`). */
+export const dailyReportSectionParam = z.enum([
+  'uptime',
+  'accounts',
+  'content',
+  'features',
+  'moderation',
+  'escalations',
+  'helpDesk',
+  'regCodesAndFlags',
+  'communitySupport',
+  'jocoActions',
+  'funStats',
+  'processNotes',
+]);
+export const AdminDailyReportParamsSchema = z.object({reportID: z.string()});
+export const AdminDailyReportSectionEditParamsSchema = AdminDailyReportParamsSchema.extend({
+  section: dailyReportSectionParam,
+});

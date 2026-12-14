@@ -6,7 +6,7 @@ import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.scheduleDayPlannerScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.scheduleDayPlannerScreen>;
 
 /**
  * The user's own Day Planner: followed events, joined LFGs and private events on a timeline, one page per cruise day.

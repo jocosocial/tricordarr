@@ -38,7 +38,7 @@ import {useForumModerationQuery} from '#src/Queries/Moderation/ModerationQueries
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import type {ForumEditLogData} from '#src/Structs/ControllerStructs';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateForumThreadScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateForumThreadScreen>;
 
 /**
  * A single forum thread for moderators.

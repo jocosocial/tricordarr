@@ -24,7 +24,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {AdminDailyReportDetailsFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminDailyReportDetailsEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminDailyReportDetailsEditScreen>;
 
 /**
  * Edits a draft daily report's title and reporting period.

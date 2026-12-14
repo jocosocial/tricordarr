@@ -9,12 +9,12 @@ import {AppView} from '#src/Components/Views/AppView';
 import {NotImplementedView} from '#src/Components/Views/Static/NotImplementedView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import type {ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
+import type {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<ChatStackParamList, ChatStackScreenComponents.seamailSearchScreen>;
+type Props = StackScreenProps<ChatStackParamList, typeof CommonStackComponents.seamailSearchScreen>;
 
 export const SeamailSearchScreen = (props: Props) => {
   return (

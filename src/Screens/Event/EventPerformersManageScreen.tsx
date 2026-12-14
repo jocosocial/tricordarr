@@ -31,7 +31,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventPerformersManageScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventPerformersManageScreen>;
 
 /**
  * TwitarrTeam: manually link performers (official or shadow) to an event and unlink them.

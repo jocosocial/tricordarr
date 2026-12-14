@@ -31,7 +31,7 @@ import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/
 import {useShipIndexQuery} from '#src/Queries/Ship/ShipQueries';
 import type {ShipDeck} from '#src/Structs/ShipStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.mapScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.mapScreen>;
 
 // Vertical offset above a scrolled-to target so it isn't flush against the header.
 const SCROLL_TOP_PADDING = 24;

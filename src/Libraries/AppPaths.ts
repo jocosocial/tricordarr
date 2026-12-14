@@ -1,6 +1,6 @@
 import {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {getPath} from '#src/Libraries/RouteDefinitions';
+import {getPath, getPathStringify} from '#src/Libraries/RouteDefinitions';
 import type {ElevationQuery, ModerateIntentQuery} from '#src/Navigation/RouteParams/CommonRouteParams';
 import type {
   ForumPostSearchQuery,
@@ -15,9 +15,7 @@ import type {
   LfgListQuery,
   SeamailChatQuery,
 } from '#src/Navigation/RouteParams/LfgRouteParams';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ForumStackComponents} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
-import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
+import type {ScreenName, ScreenParams} from '#src/Navigation/RouteTable/RouteTypes';
 import type {FezData} from '#src/Structs/ControllerStructs';
 import type {LfgListEndpoint} from '#src/Types';
 
@@ -71,23 +69,31 @@ export const withQuery = (path: string, query?: PathQuery): string => {
 };
 
 /**
- * The path of a screen for its params: the ones that are part of the pattern fill it, the rest go on the query.
+ * The path of a screen for its params, derived from its route table entry: the params the pattern names fill it (through
+ * the entry's `stringify`, so the LFG list's `owner` is `owned` and its default list has no segment), and every other
+ * param goes on the query. A param the screen does not have is a type error.
+ *
+ * @param screen The screen to build the path of.
+ * @param params The screen's params that a URL can carry.
  */
-const screenPath = (
-  screen: string,
-  pathParams: Record<string, string | number | undefined>,
-  query?: PathQuery,
-): string => withQuery(fillPath(screen, pathParams), query);
-
-/**
- * The path segment of an LFG list endpoint, which is the web UI's name for it: the default list has none and the
- * user's own LFGs are `owned` (the linking config's `stringify` for `endpoint`).
- */
-const lfgEndpointSegment = (endpoint?: LfgListEndpoint): string | undefined => {
-  if (endpoint === undefined || endpoint === 'all') {
-    return undefined;
+export const buildPath = <K extends ScreenName>(
+  screen: K,
+  params: Partial<NonNullable<ScreenParams<K>>> = {},
+): string => {
+  const pathNames = [...getPath(screen).matchAll(/:(\w+)/g)].map(match => match[1]);
+  const stringify = getPathStringify(screen);
+  const pathParams: Record<string, string | number | undefined> = {};
+  const query: PathQuery = {};
+  for (const [name, value] of Object.entries(params) as [string, PathValue | PathValue[] | undefined][]) {
+    if (!pathNames.includes(name)) {
+      query[name] = value;
+    } else if (value !== undefined && stringify[name]) {
+      pathParams[name] = stringify[name](value) as string | number | undefined;
+    } else {
+      pathParams[name] = value as string | number | undefined;
+    }
   }
-  return endpoint === 'owner' ? 'owned' : endpoint;
+  return withQuery(fillPath(screen, pathParams), query);
 };
 
 /**
@@ -103,51 +109,44 @@ const lfgEndpointSegment = (endpoint?: LfgListEndpoint): string | undefined => {
  */
 export const AppPaths = {
   // Forum
-  forumCategories: () => fillPath(ForumStackComponents.forumCategoriesScreen),
-  forumCategory: (categoryID: string) => screenPath(CommonStackComponents.forumCategoryScreen, {categoryID}),
-  forumThread: (forumID: string, query?: ForumThreadQuery) =>
-    screenPath(CommonStackComponents.forumThreadScreen, {forumID}, query),
+  forumCategories: () => buildPath('ForumCategoriesScreen'),
+  forumCategory: (categoryID: string) => buildPath('ForumCategoryScreen', {categoryID}),
+  forumThread: (forumID: string, query?: ForumThreadQuery) => buildPath('ForumThreadScreen', {forumID, ...query}),
   /** A thread opened at one post, which is selected by `postID`. */
   forumThreadPost: (postID: string | number, query?: ForumThreadPostQuery) =>
-    screenPath(CommonStackComponents.forumThreadPostScreen, {postID}, query),
+    buildPath('ForumThreadPostScreen', {postID: String(postID), ...query}),
   /** The new thread form of a category. */
-  forumThreadCreate: (categoryID: string) =>
-    screenPath(CommonStackComponents.forumThreadCreateScreen, {categoryId: categoryID}),
+  forumThreadCreate: (categoryID: string) => buildPath('ForumThreadCreateScreen', {categoryId: categoryID}),
   forumThreadEdit: (forumID: string, query?: ModerateIntentQuery) =>
-    screenPath(CommonStackComponents.forumThreadEditScreen, {forumID}, query),
+    buildPath('ForumThreadEditScreen', {forumID, ...query}),
   forumPostEdit: (postID: string | number, query?: ModerateIntentQuery) =>
-    screenPath(CommonStackComponents.forumPostEditScreen, {postID}, query),
-  forumThreadSearch: (query?: ForumThreadSearchQuery) =>
-    screenPath(CommonStackComponents.forumThreadSearchScreen, {}, query),
-  forumPostSearch: (query?: ForumPostSearchQuery) => screenPath(CommonStackComponents.forumPostSearchScreen, {}, query),
+    buildPath('ForumPostEditScreen', {postID: String(postID), ...query}),
+  forumThreadSearch: (query?: ForumThreadSearchQuery) => buildPath('ForumThreadSearchScreen', query),
+  forumPostSearch: (query?: ForumPostSearchQuery) => buildPath('ForumPostSearchScreen', query),
   /** The posts that mention the user, or the privileged account in `asPrivilegedUser`. */
-  forumPostMentions: (query?: ElevationQuery) => screenPath(CommonStackComponents.forumPostMentionScreen, {}, query),
-  forumFavorites: (query?: ForumRelationQuery) => screenPath(ForumStackComponents.forumFavoritesScreen, {}, query),
-  forumMutes: (query?: ForumRelationQuery) => screenPath(ForumStackComponents.forumMutesScreen, {}, query),
-  forumOwned: (query?: ForumRelationQuery) => screenPath(ForumStackComponents.forumOwnedScreen, {}, query),
-  forumRecent: (query?: ForumRelationQuery) => screenPath(ForumStackComponents.forumRecentScreen, {}, query),
-  forumUnread: (query?: ForumRelationQuery) => screenPath(ForumStackComponents.forumUnreadScreen, {}, query),
-  forumPostFavorites: () => fillPath(ForumStackComponents.forumPostFavoriteScreen),
-  forumPostSelf: () => fillPath(ForumStackComponents.forumPostSelfScreen),
+  forumPostMentions: (query?: ElevationQuery) => buildPath('ForumPostMentionScreen', query),
+  forumFavorites: (query?: ForumRelationQuery) => buildPath('ForumFavoritesScreen', query),
+  forumMutes: (query?: ForumRelationQuery) => buildPath('ForumMutesScreen', query),
+  forumOwned: (query?: ForumRelationQuery) => buildPath('ForumOwnedScreen', query),
+  forumRecent: (query?: ForumRelationQuery) => buildPath('ForumRecentScreen', query),
+  forumUnread: (query?: ForumRelationQuery) => buildPath('ForumUnreadScreen', query),
+  forumPostFavorites: () => buildPath('ForumPostFavoriteScreen'),
+  forumPostSelf: () => buildPath('ForumPostSelfScreen'),
 
   // LFG
   /** An LFG list. Without an endpoint it is the default (`all`). */
-  lfgList: (endpoint?: LfgListEndpoint, query?: LfgListQuery) =>
-    screenPath(LfgStackComponents.lfgListScreen, {endpoint: lfgEndpointSegment(endpoint)}, query),
-  lfgCreate: (query?: LfgCreateQuery) => screenPath(LfgStackComponents.lfgCreateScreen, {}, query),
-  lfg: (fezID: string) => screenPath(CommonStackComponents.lfgScreen, {fezID}),
-  lfgChat: (fezID: string, query?: ChatQuery) => screenPath(CommonStackComponents.lfgChatScreen, {fezID}, query),
-  lfgEdit: (fezID: string, query?: ModerateIntentQuery) =>
-    screenPath(CommonStackComponents.lfgEditScreen, {fezID}, query),
-  lfgParticipation: (fezID: string) => screenPath(CommonStackComponents.lfgParticipationScreen, {fezID}),
-  lfgHelp: () => fillPath(CommonStackComponents.lfgHelpScreen),
+  lfgList: (endpoint?: LfgListEndpoint, query?: LfgListQuery) => buildPath('LfgListScreen', {endpoint, ...query}),
+  lfgCreate: (query?: LfgCreateQuery) => buildPath('LfgCreateScreen', query),
+  lfg: (fezID: string) => buildPath('LfgScreen', {fezID}),
+  lfgChat: (fezID: string, query?: ChatQuery) => buildPath('LfgChatScreen', {fezID, ...query}),
+  lfgEdit: (fezID: string, query?: ModerateIntentQuery) => buildPath('LfgEditScreen', {fezID, ...query}),
+  lfgParticipation: (fezID: string) => buildPath('LfgParticipationScreen', {fezID}),
+  lfgHelp: () => buildPath('LfgHelpScreen'),
 
   // Chats and events that LFG and the forum link to
-  privateEventChat: (fezID: string, query?: ChatQuery) =>
-    screenPath(CommonStackComponents.privateEventChatScreen, {fezID}, query),
-  seamailChat: (fezID: string, query?: SeamailChatQuery) =>
-    screenPath(CommonStackComponents.seamailChatScreen, {fezID}, query),
-  personalEvent: (eventID: string) => screenPath(CommonStackComponents.personalEventScreen, {eventID}),
+  privateEventChat: (fezID: string, query?: ChatQuery) => buildPath('PrivateEventChatScreen', {fezID, ...query}),
+  seamailChat: (fezID: string, query?: SeamailChatQuery) => buildPath('SeamailChatScreen', {fezID, ...query}),
+  personalEvent: (eventID: string) => buildPath('PersonalEventScreen', {eventID}),
   /**
    * The chat of a fez, by its type: an LFG's, a private event's, or otherwise a seamail's (the only one that takes an
    * elevation).

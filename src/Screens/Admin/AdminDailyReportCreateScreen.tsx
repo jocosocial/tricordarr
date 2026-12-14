@@ -24,7 +24,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {AdminDailyReportCreateFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminDailyReportCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminDailyReportCreateScreen>;
 
 /**
  * Drafts a new daily report from the server's data.

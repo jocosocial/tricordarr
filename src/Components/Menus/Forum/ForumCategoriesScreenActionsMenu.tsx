@@ -22,7 +22,7 @@ export const ForumCategoriesScreenActionsMenu = () => {
         leadingIcon={AppIcons.alertword}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.alertKeywords);
+          commonNavigation.push(CommonStackComponents.alertKeywordsScreen);
         }}
       />
       <Menu.Item
@@ -31,7 +31,7 @@ export const ForumCategoriesScreenActionsMenu = () => {
         leadingIcon={AppIcons.mute}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.muteKeywords);
+          commonNavigation.push(CommonStackComponents.muteKeywordsScreen);
         }}
       />
       <Menu.Item

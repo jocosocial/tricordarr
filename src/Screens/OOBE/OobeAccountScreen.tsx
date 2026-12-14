@@ -21,7 +21,7 @@ import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stac
 
 const logger = createLogger('OobeAccountScreen.tsx');
 
-type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobeAccountScreen>;
+type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobeAccountScreen>;
 
 /**
  * Last step before the setup flow commits: log in, create an account, or proceed without one on
@@ -91,9 +91,9 @@ export const OobeAccountScreen = ({navigation, route}: Props) => {
         </ScrollingContentView>
       ) : (
         <AccountChoiceView
-          onCreate={() => navigation.push(OobeStackComponents.oobeRegisterConductScreen, {mode, serverUrl})}
+          onCreate={() => navigation.push(OobeStackComponents.registerConductScreen, {mode, serverUrl})}
           onLogin={() =>
-            navigation.push(OobeStackComponents.oobeLoginScreen, {mode, serverUrl, username: boardingUsername})
+            navigation.push(OobeStackComponents.loginScreen, {mode, serverUrl, username: boardingUsername})
           }
           onProceed={onProceed}
           preRegistrationMode={serverUrl === normalizeServerUrl(AppConstants.preRegistrationServerUrl)}

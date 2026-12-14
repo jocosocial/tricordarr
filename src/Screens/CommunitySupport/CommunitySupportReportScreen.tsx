@@ -25,7 +25,7 @@ import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/
 import {useCommunitySupportReportQuery} from '#src/Queries/CommunitySupport/CommunitySupportQueries';
 import {CommunitySupportFeatureScreen} from '#src/Screens/Checkpoint/CommunitySupportFeatureScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.communitySupportReportScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.communitySupportReportScreen>;
 
 const yesNo = (value: boolean) => (value ? 'Yes' : 'No');
 

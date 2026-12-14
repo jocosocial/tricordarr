@@ -12,7 +12,7 @@ import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-export type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadSearchScreen>;
+export type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumThreadSearchScreen>;
 
 /**
  * Thread search, optionally limited to a category.

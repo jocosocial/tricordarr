@@ -26,7 +26,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {EventFeedbackReport} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminEventFeedbackReportsScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminEventFeedbackReportsScreen>;
 
 type EventFeedbackReportWithId = EventFeedbackReport & {id: string};
 

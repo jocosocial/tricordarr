@@ -44,7 +44,7 @@ export const AccountSwitcherSheet = ({isPresented, onDismiss}: AccountSwitcherSh
     }
   };
 
-  const onManage = () => navigateToSettingsScreen(SettingsStackScreenComponents.accountsSettings);
+  const onManage = () => navigateToSettingsScreen(SettingsStackScreenComponents.accountsSettingsScreen);
 
   return (
     <AppBottomSheet title={'Accounts'} isPresented={isPresented} onDismiss={onDismiss} buttonCount={entries.length + 2}>

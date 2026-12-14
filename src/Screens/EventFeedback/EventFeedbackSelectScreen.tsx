@@ -31,7 +31,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventFeedbackSelectScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventFeedbackSelectScreen>;
 
 /**
  * Native replacement for `/eventfeedback`: pick a completed shadow/workshop event, then open the host form.

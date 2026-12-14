@@ -45,7 +45,7 @@ const ListHeader = ({
   </>
 );
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.boardgameRecommendScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.boardgameRecommendScreen>;
 
 export const BoardgameRecommendScreen = (props: Props) => {
   return (

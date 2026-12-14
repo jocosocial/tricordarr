@@ -28,12 +28,12 @@ export const UserDirectoryScreenActionsMenu = () => {
       <Menu.Item
         title={'Muted Users'}
         leadingIcon={AppIcons.mute}
-        onPress={() => commonNavigation.push(CommonStackComponents.usersList, {mode: 'mute'})}
+        onPress={() => commonNavigation.push(CommonStackComponents.usersListScreen, {mode: 'mute'})}
       />
       <Menu.Item
         title={'Blocked Users'}
         leadingIcon={AppIcons.block}
-        onPress={() => commonNavigation.push(CommonStackComponents.usersList, {mode: 'block'})}
+        onPress={() => commonNavigation.push(CommonStackComponents.usersListScreen, {mode: 'block'})}
       />
       <Divider bold={true} />
       <Menu.Item

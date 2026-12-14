@@ -20,7 +20,7 @@ import {useHuntsQuery} from '#src/Queries/Admin/HuntQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.huntManageScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.huntManageScreen>;
 
 /**
  * Lists every hunt for editing. Reached from the drawer's Special Roles section, not Server Admin:

@@ -5,7 +5,7 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {SiteUIScreenBase} from '#src/Screens/SiteUI/SiteUIScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.siteUIScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.siteUIScreen>;
 
 export const SiteUIScreen = ({route}: Props) => {
   const {serverUrl} = useSwiftarrQueryClient();

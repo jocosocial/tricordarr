@@ -69,7 +69,7 @@ export const BackgroundConnectionSettingsAndroidView = () => {
   }, [fetchStatus]);
 
   // useBackHandler(() => {
-  //   navigation.replace(SettingsStackScreenComponents.settings);
+  //   navigation.replace(SettingsStackScreenComponents.settingsScreen);
   //   return true;
   // });
 

@@ -21,7 +21,7 @@ import type {CommunitySupportReportFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('CommunitySupportReportCreateScreen.tsx');
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.communitySupportReportCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.communitySupportReportCreateScreen>;
 
 /**
  * Form for filing a Community Support report. On success the user lands on the new report.

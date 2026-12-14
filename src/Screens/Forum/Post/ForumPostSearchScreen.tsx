@@ -16,7 +16,7 @@ import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-export type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumPostSearchScreen>;
+export type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumPostSearchScreen>;
 
 /**
  * Post search, optionally limited to a category or a thread.

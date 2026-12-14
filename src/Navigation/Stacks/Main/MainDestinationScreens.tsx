@@ -46,7 +46,7 @@ export const MainDestinationScreens = (Stack: {Screen: React.ComponentType<any>}
         options={{title: 'Directory'}}
       />
       <Stack.Screen
-        name={MainStackComponents.conductScreen}
+        name={MainStackComponents.mainConductScreen}
         component={MainConductScreen}
         options={{title: 'Code of Conduct'}}
       />

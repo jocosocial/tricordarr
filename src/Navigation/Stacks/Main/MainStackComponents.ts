@@ -1,78 +1,14 @@
-import {type NavigatorScreenParams, useNavigation} from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import type {StackNavigationProp} from '@react-navigation/stack';
 
-import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
-import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {SettingsStackParamList} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
-import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
-import type {Optional, WithScrollToTopIntent} from '#src/Types/RouteParams';
+import type {ParamListFor, ScreensOf} from '#src/Navigation/RouteTable/RouteTypes';
+import {screenNamesOf} from '#src/Navigation/RouteTable/ScreenNames';
 
-export type MainStackParamList = CommonStackParamList & {
-  MainScreen: undefined;
-  MainSettingsScreen: NavigatorScreenParams<SettingsStackParamList>;
-  FaqScreen: undefined;
-  UserDirectoryScreen: undefined;
-  MainConductScreen: undefined;
-  PhotostreamScreen: Optional<WithScrollToTopIntent>;
-  PhotostreamImageCreateScreen: undefined;
-  QuartermasterListScreen: Optional<WithScrollToTopIntent<{category?: QuartermasterCategory; mine?: boolean}>>;
-  MicroKaraokeListScreen: undefined;
-  MicroKaraokeSongScreen: {
-    songID: number;
-  };
-  PerformerListScreen: {
-    performerType?: PerformerType;
-  };
-  PerformerSearchScreen: {
-    performerType?: PerformerType;
-  };
-  BoardgameListScreen: undefined;
-  BoardgameScreen: {
-    boardgameID: string;
-  };
-  BoardgameRecommendScreen: undefined;
-  BoardgameSearchScreen: undefined;
-  BoardgameExpansionsScreen: {
-    boardgameID: string;
-  };
-  BoardgameCreateLfgScreen: {
-    boardgameID: string;
-  };
-  KaraokePerformanceListScreen: undefined;
-  KaraokeSearchScreen: undefined;
-  KaraokeFavoritesListScreen: undefined;
-  KaraokeLogPerformanceScreen: {
-    songID: string;
-    artist: string;
-    songName: string;
-  };
-  HuntListScreen: undefined;
-};
+/** The params of every screen the stack registers, read off the route table. */
+export type MainStackParamList = ParamListFor<'common' | 'main'>;
 
-export enum MainStackComponents {
-  mainScreen = 'MainScreen',
-  mainSettingsScreen = 'MainSettingsScreen',
-  faqScreen = 'FaqScreen',
-  userDirectoryScreen = 'UserDirectoryScreen',
-  conductScreen = 'MainConductScreen',
-  photostreamScreen = 'PhotostreamScreen',
-  quartermasterListScreen = 'QuartermasterListScreen',
-  photostreamImageCreateScreen = 'PhotostreamImageCreateScreen',
-  microKaraokeListScreen = 'MicroKaraokeListScreen',
-  microKaraokeSongScreen = 'MicroKaraokeSongScreen',
-  performerListScreen = 'PerformerListScreen',
-  performerSearchScreen = 'PerformerSearchScreen',
-  boardgameListScreen = 'BoardgameListScreen',
-  boardgameScreen = 'BoardgameScreen',
-  boardgameRecommendScreen = 'BoardgameRecommendScreen',
-  boardgameSearchScreen = 'BoardgameSearchScreen',
-  boardgameExpansionsScreen = 'BoardgameExpansionsScreen',
-  boardgameCreateLfgScreen = 'BoardgameCreateLfgScreen',
-  karaokePerformanceListScreen = 'KaraokePerformanceListScreen',
-  karaokeSearchScreen = 'KaraokeSearchScreen',
-  karaokeFavoritesListScreen = 'KaraokeFavoritesListScreen',
-  karaokeLogPerformanceScreen = 'KaraokeLogPerformanceScreen',
-  huntListScreen = 'HuntListScreen',
-}
+/** The name of each screen the stack registers by itself, read off the route table: `MainStackComponents.x` is `'X'`. */
+export const MainStackComponents = screenNamesOf('main');
+export type MainStackComponents = ScreensOf<'main'>;
 
 export const useMainStack = () => useNavigation<StackNavigationProp<MainStackParamList>>();

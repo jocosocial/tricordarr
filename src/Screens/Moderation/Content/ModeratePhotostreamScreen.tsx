@@ -31,7 +31,7 @@ import {usePhotostreamModerationDeleteMutation} from '#src/Queries/Moderation/Mo
 import {usePhotostreamModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderatePhotostreamScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderatePhotostreamScreen>;
 
 const ModeratePhotostreamScreenInner = ({route}: Props) => {
   const {id} = route.params;

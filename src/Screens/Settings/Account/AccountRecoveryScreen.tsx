@@ -14,7 +14,7 @@ import {useUserRecoveryMutation} from '#src/Queries/Auth/RecoveryMutations';
 import type {TokenStringData} from '#src/Structs/ControllerStructs';
 import type {UserRegistrationFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.accountRecoveryScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.accountRecoveryScreen>;
 
 /**
  * Reset a forgotten password. Reached from the login form, so it acts on the server that form was

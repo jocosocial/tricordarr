@@ -34,7 +34,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.usersList>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.usersListScreen>;
 
 /** The user's mutes or blocks (`mode`). Favorites have their own route, `UserFavoritesScreen`. */
 export const UsersListScreen = (props: Props) => (
@@ -46,7 +46,7 @@ export const UsersListScreen = (props: Props) => (
  * destinations are told apart by route name.
  */
 export const UserFavoritesScreen = (
-  props: StackScreenProps<CommonStackParamList, CommonStackComponents.userFavoritesScreen>,
+  props: StackScreenProps<CommonStackParamList, typeof CommonStackComponents.userFavoritesScreen>,
 ) => <UsersListScreenBase navigation={props.navigation} mode={'favorite'} />;
 
 interface BaseProps {
@@ -162,7 +162,7 @@ const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
         <UserListFAB
           mode={mode}
           onPress={() =>
-            navigation.push(CommonStackComponents.searchUsers, {
+            navigation.push(CommonStackComponents.searchUsersScreen, {
               mode: mode,
             })
           }
