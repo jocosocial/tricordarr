@@ -86,6 +86,75 @@ if (routeIndex > 0) {
 }
 ```
 
+## The route table
+
+`src/Navigation/RouteTable/RouteTable.ts` is the one place a screen's identity is written down. `ROUTES` has one entry per
+route name, built with the helpers of `RouteSpec.ts`:
+
+```ts
+ForumThreadScreen: shared('ForumsTab', {
+  path: 'forum/:forumID',
+  uuid: true,
+  query: {schema: ForumThreadQuerySchema, keys: ['initialReadCount', 'initialPostCount', 'asPrivilegedUser']},
+  params: ForumThreadParamsSchema,
+}),
+```
+
+**Fields.**
+
+- **Where it lives** (the helper you call, `Place` in `RouteSpec.ts`):
+  - `root(...)`: directly under the root container (Lighter, the setup flow's welcome screen).
+  - `tabRoot(tab)`: the first screen of a main tab's stack.
+  - `tabOnly(tab)`: a screen only that tab's stack registers (the Forums-only lists).
+  - `shared(tab)`: a content screen every stack registers, pushed in place. A link from outside opens it in `tab`,
+    with that tab's root beneath. `push: false` keeps the few that are not offered to an in-app tap before the current
+    stack is known (About, the web view).
+  - `destination(key)`: the root of a drawer destination, a hidden tab of its own. `pushed: true` is Deck Map only.
+  - `child(key)`: a screen a destination pushes. A link opens the destination's tab with its root beneath.
+  - `settingsPage()`: a page of the Settings stack, nested in the Settings destination's root screen.
+  - `unlinked()`: registered, no place in a link (developer tools, setup steps, screens that need session state).
+- **`path`**: the pattern without the leading slash. Absent for a screen no path can open. `uuid: true` makes every param a
+  UUID, so `/forum/search` does not open the thread screen; `constraints` gives a regex for a param that is not (a numeric
+  ID, the LFG endpoint). `aliases` are other patterns for the same screen, written with their own regexes (the web UI's
+  `/directory`). `linkPath` is the pattern the linking config reads when it is not `path` plus constraints (the report
+  pages, the `*` catch-all); such a screen has no `AppPaths` builder.
+- **`query`, `parse`, `stringify`**: which query params a link may carry, read back through the schema (`queryParse`), and
+  any other path-or-query to param conversion (`endpoint`, `closed`).
+- **`params`**: the screen's route params schema (`src/Navigation/RouteParams`). `TestRouteTable` checks every path param
+  and query key is a field of it. The screens that have no schema yet leave it off.
+- **`stack`**: which stacks register the screen, when `place` does not say (a destination root of the Main stack,
+  `LoginScreen` in both the setup flow and Settings).
+
+**What is derived** (nothing below is written by hand):
+
+| Was | Is now |
+| --- | --- |
+| `allRoutes`, `pushableRoutes`, `getPath` (`RouteDefinitions.ts`) | derived from `path` and `isPushable` |
+| `DESTINATION_SCREENS`, `DESTINATION_CHILD_SCREENS`, `PUSHED_DESTINATION_ROOTS` | derived from `destination`, `child`, `pushed` |
+| the linking config, `uuidPath`, `splitDestinationLinkScreens` (`Linking.ts`) | built by `getDestinationLinkConfigs` and the tab configs from each entry's place |
+| `TAB_ROOT_SCREENS` | derived from the `tabRoot` entries |
+| which list registers a screen | `withoutForeignDestinationRoots(..., list)` drops what the table does not place in that list |
+
+**What is not.** The screen-name enums (`CommonStackComponents` and the rest) and the `*StackParamList` types stay where
+they are: hundreds of call sites use the enum members, and the param types need the domain types they are written with.
+The table is tied to them instead: its type is `Record<ScreenName, RouteSpec>` over the keys of every param list, so a
+screen in a param list without an entry, or an entry without a screen, fails typecheck; `TestRouteTable` checks every enum
+member has an entry and that each stack's source registers exactly the screens the table puts in it. `AppPaths` keeps one
+typed builder per screen (the call-site API, with its query types) and fills the pattern from the table. The drawer's
+rows and `TAB_ICONS` keep their labels, icons and role gates, which are presentation, keyed by the destination keys and
+tabs the table defines. The table is plain TypeScript, not generated: types can express every derivation, so there is no
+codegen step to forget.
+
+**Adding or moving a screen.** Add it to its stack's param list and navigator as before, then give it an entry. Choose its
+`place`, give it a `path` if a link can open it, and add rows to `specs/LinkTable.json` (`TestLinkTable` fails until the
+table has a row for it). Moving it between tabs or into a destination is an edit of its `place`, not of five tables.
+Entries are read in order, so put a path that could match another's URL after it.
+
+**Screens without a path.** Setup flow steps (they need `mode`, a server and session state a link cannot carry), developer
+tools, screens whose params are tokens or objects (`RecoveryKeyScreen`, `CheckpointPreviewSettingScreen`,
+`QueryDataSettingsScreen`) and `PerformerCreateScreen` (a required `performerType` has no place in a path) are `unlinked()`
+on purpose. Every other screen has a path; `docs/Specifications/NavigationGroundwork.md` section 7 gave the proposals.
+
 ## Navigating by path
 
 Call sites do not `push(CommonStackComponents.x, params)`. They name a path with `AppPaths` and hand it to `useOpenPath()` (in a component) or `openPath()` (in `src/Libraries/OpenPath.ts`, for code outside any stack such as the rail's menus). So the only code that knows how a screen is opened is the helper, which is what a move to file-based routing changes.
@@ -96,10 +165,10 @@ openPath(AppPaths.forumThread(forumID, {initialReadCount}));
 openPath(AppPaths.fezChat(fezID, fezType, {initialReadCount}), {mode: 'popToOrPush'});
 ```
 
-- **Paths** come from `src/Libraries/AppPaths.ts`: one typed builder per screen, built from `getPath` in `RouteDefinitions.ts`, so a path is written once and agrees with `resolveInAppLink` and with a link from outside. A param that is not in the path goes on the query, encoded for `QueryDecoding`. Its type is a `<Name>QuerySchema` in `src/Navigation/RouteParams/` (the screen's full `<Name>ParamsSchema`, which `useRouteParams` reads, extends it), and `Linking.ts` reads it back with `queryParse(schema, ...keys)`, so a number, boolean or enum arrives as the type the screen expects. A new query param needs a schema field, a `queryParse` entry on its screen in `Linking.ts`, and a round-trip case in `TestAppPaths`. `asPrivilegedUser` and `intent` may only travel on paths the app builds: `externalLinkPath` (`InAppLink.ts`) strips them from links that arrive from outside and `openAppUrl` strips them from links in content.
+- **Paths** come from `src/Libraries/AppPaths.ts`: one typed builder per screen, built from the pattern in the route table (`getPath`), so a path is written once and agrees with `resolveInAppLink` and with a link from outside. A param that is not in the path goes on the query, encoded for `QueryDecoding`. Its type is a `<Name>QuerySchema` in `src/Navigation/RouteParams/` (the screen's full `<Name>ParamsSchema`, which `useRouteParams` reads, extends it), and the route table's `query` entry reads it back with `queryParse(schema, ...keys)`, so a number, boolean or enum arrives as the type the screen expects. A new query param needs a schema field, a `query` key on its screen's entry in the route table, and a round-trip case in `TestAppPaths`. `asPrivilegedUser` and `intent` may only travel on paths the app builds: `externalLinkPath` (`InAppLink.ts`) strips them from links that arrive from outside and `openAppUrl` strips them from links in content.
 - **What opening does** (`planPath`, `src/Libraries/OpenPath.ts`), decided from `resolveInAppLink`: a drawer destination's root opens its tab with the `useOpenDestination` rules; a main tab's root, with no params, focuses the tab; a common screen, or one the current stack registers (a Forums-only list from the Forums tab), is pushed on the current stack; anything else navigates the way a link does, through the linking config.
 - **Modes** (`options.mode`), for a screen of the current stack: `push` (default), `replace` (a create form handing over to what it made: `navigation.replace`) and `popToOrPush`. `popToOrPush` walks the **current** stack backward and pops to the same screen with the same path params (LFG details from its chat, and the reverse), or pushes it. Same-stack only; it does not jump tabs. Do not use React Navigation 7 `navigation.popTo()` for this: when the target is missing, `POP_TO` **replaces** the current screen instead of pushing on top of it.
-- **Only screens with a path** go through it. A screen that `RouteDefinitions.ts` does not list (most Help and Settings screens, the lists of a user's threads) is still opened with its stack's `push` until it has one.
+- **Only screens with a path** go through it. Nearly every screen has one now (see "The route table"); call sites that still `push` a screen by name move over as they are touched.
 - **Not in a path**: a one-time effect (`scrollToTopIntent`, a timestamp `intent`) is not where a screen is, so it stays a `setParams`/`dispatchScrollToTop`. A secret (a token, `recoveryKey`) is never a param.
 
 ## What to use instead (portal / non-stack code)
@@ -179,7 +248,7 @@ Every drawer destination is a **hidden tab of its own**, on every chrome (Bluesk
 - **Highlight.** `useDrawerTabs().activeDestination` is the focused destination tab, from the tab navigator state that `AppTabBar` publishes to `TabBarPropsContext` on every chrome. The bottom bar draws no tab active meanwhile.
 - **Account menu and other Settings entry points.** `MainAccountMenu`'s Your Profile and Settings open their destination tabs. A Settings page opened from outside Settings (Manage Account, Login, Register, the notification items, the account switcher, `navigateToLogin`) goes through `navigateToSettingsScreen` (`src/Libraries/Navigation.ts`), which opens it in the Settings tab with the Settings root below it. Use it for any new link into Settings; do not push Settings pages onto another tab's stack.
 - **Settings root header.** Settings is a stack nested in its tab's stack, so its first page gets the destination root's Back arrow from `SettingsStackNavigator` when it is the root of its tab (`DestinationStackNavigator` does this for every other destination).
-- **Deep links.** Plain linking config: `splitDestinationLinkScreens` (in `Linking.ts`) puts each destination's root path under its own tab, so `/photostream` resolves into `PhotostreamDestination` and a warm link pops back to the root (React Navigation's `pop: true`). The screens a destination pushes (`DESTINATION_CHILD_SCREENS` in `Destinations.ts`, such as `/boardgames/guide` or `/quartermaster/create`) move into the same tab config, whose `initialRouteName` is the root, so a link to one opens it in that tab with the root beneath and Back goes to the root. Everything else, such as `/user/:id`, resolves as before. `openAppUrl` still pushes pushable routes onto the current stack.
+- **Deep links.** Plain linking config, built from the route table: a `destination` entry's path goes under its own tab's config, so `/photostream` resolves into `PhotostreamDestination` and a warm link pops back to the root (React Navigation's `pop: true`). The screens a destination pushes (its `child` entries, such as `/boardgames/guide` or `/quartermaster/create`) move into the same tab config, whose `initialRouteName` is the root, so a link to one opens it in that tab with the root beneath and Back goes to the root. Everything else, such as `/user/:id`, resolves as before. `openAppUrl` still pushes pushable routes onto the current stack.
 
 ### Screens without the tabs
 
