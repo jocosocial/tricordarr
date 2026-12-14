@@ -4,6 +4,7 @@ import type {AxiosError} from 'axios';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {createLogger} from '#src/Libraries/Logger';
+import {isRateLimitError} from '#src/Libraries/Network/RateLimit';
 import {isResponseValidationError} from '#src/Libraries/Network/Retry';
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
@@ -54,7 +55,9 @@ function getErrorMessage(error: AxiosError<ErrorResponse>): string {
 
 /**
  * Common mutation wrapper for public endpoints that don't require authentication.
- * Similar to useTokenAuthMutation but uses publicPost instead of apiPost.
+ * Similar to useTokenAuthMutation but uses publicPost instead of apiPost. A caller's `onError`
+ * replaces the default snackbar/log handler. A mutation with `meta.inlineRateLimitNotice` skips the
+ * snackbar for a 429, because its screen shows `RateLimitWarningView` instead.
  * @param mutationFn
  * @param options
  */
@@ -71,7 +74,9 @@ export function usePublicMutation<
   return useMutation<TData, TError, TVariables, TContext>({
     mutationFn: mutationFn,
     onError: error => {
-      setSnackbarPayload({message: getErrorMessage(error), messageType: 'error'});
+      if (!(options?.meta?.inlineRateLimitNotice && isRateLimitError(error))) {
+        setSnackbarPayload({message: getErrorMessage(error), messageType: 'error'});
+      }
       logger.error('Public mutation failed.', error);
     },
     ...options,

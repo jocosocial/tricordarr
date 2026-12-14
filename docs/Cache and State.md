@@ -214,6 +214,10 @@ It's a race, so it can look platform-specific or only show on a slow first reque
 
 - **Work that must always happen,** like a cache reducer, belongs in the hook's own callbacks rather than `mutate()`'s.
 
+### 429 notices
+
+A mutation whose screen shows `RateLimitWarningView` (`src/Components/Views/Warnings`) sets `meta: {inlineRateLimitNotice: true}`. `useTokenAuthMutation` and `usePublicMutation` then skip the error snackbar when the error is a 429 (`isRateLimitError`, `src/Libraries/Network/RateLimit.ts`) and log it as usual. Every other error still shows the snackbar. Pass `mutation.error` and `mutation.submittedAt` to the view; it derives the retry time from `Retry-After`, and the next `mutate()` clears it. Set the meta only where the view is rendered, or the user sees nothing.
+
 ## Optimistic Cache Updates (local-first reducer pattern)
 
 If you only update the cache after the server responds, any control whose _appearance_ depends on that cache (a star, a checkmark, a mute icon) sits in the wrong state for the entire round trip — and on the ship's slow network (see "Mutation In-Flight State" above), that's long enough for the user to notice. The fix: for a toggle where you already know the new value the instant the user taps (a boolean flip, a field the user picked), call the reducer _before_ calling `mutation.mutate(...)`, not inside `onSuccess`.
