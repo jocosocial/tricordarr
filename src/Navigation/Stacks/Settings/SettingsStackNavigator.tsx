@@ -2,7 +2,7 @@ import {useNavigationState, useRoute} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
 import React from 'react';
 
-import {useDrawer} from '#src/Context/Contexts/DrawerContext';
+import {renderRootBackButton} from '#src/Components/Buttons/HeaderButtons/DestinationRootBackButton';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
@@ -50,9 +50,8 @@ import {SocketSettingsScreen} from '#src/Screens/Settings/SocketSettingsScreen';
 export const SettingsStackNavigator = () => {
   const {screenOptions} = useStyles();
   const Stack = createStackNavigator<SettingsStackParamList>();
-  const {getLeftMainHeaderButtons} = useDrawer();
   // At the root of the Settings destination tab there is no screen behind Settings for a back button to return to, so
-  // its first page takes the header hamburger, like every other destination root (DestinationStackNavigator). Pushed
+  // its first page takes the destination root's Back arrow, like every other destination root (DestinationStackNavigator). Pushed
   // onto another stack, React Navigation gives it that stack's back button instead.
   const route = useRoute();
   const isTabRoot = useNavigationState(state => state?.routes[0]?.key) === route.key;
@@ -64,7 +63,7 @@ export const SettingsStackNavigator = () => {
       <Stack.Screen
         name={SettingsStackScreenComponents.settings}
         component={SettingsScreen}
-        options={{title: 'Settings', ...(isTabRoot ? {headerLeft: getLeftMainHeaderButtons} : undefined)}}
+        options={{title: 'Settings', ...(isTabRoot ? {headerLeft: renderRootBackButton} : undefined)}}
       />
       <Stack.Screen
         name={SettingsStackScreenComponents.backgroundConnectionSettings}

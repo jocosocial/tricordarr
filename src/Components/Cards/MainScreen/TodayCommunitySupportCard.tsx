@@ -5,7 +5,7 @@ import {Text} from 'react-native-paper';
 import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import type {UserNotificationData} from '#src/Structs/ControllerStructs';
 
 interface TodayCommunitySupportCardInnerProps {
@@ -18,14 +18,14 @@ interface TodayCommunitySupportCardInnerProps {
  * Body of the Community Support summary: the counts that are non-zero, or a note that there is nothing new.
  */
 const TodayCommunitySupportCardInner = ({summary, onDismiss}: TodayCommunitySupportCardInnerProps) => {
-  const commonNavigation = useCommonStack();
+  const openDestination = useOpenDestination();
   const {openReportCount, newSeamailMessageCount, newForumMentionCount} = summary;
 
   return (
     <TodayCard
       icon={AppIcons.communitySupport}
       title={'Community Support Summary'}
-      onPress={() => commonNavigation.push(CommonStackComponents.communitySupportHomeScreen)}
+      onPress={() => openDestination('communitySupport')}
       onDismiss={onDismiss}
       dismissTestID={'todayCommunitySupportCardDismiss'}>
       {openReportCount || newSeamailMessageCount || newForumMentionCount ? (

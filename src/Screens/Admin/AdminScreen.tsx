@@ -10,6 +10,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
+import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -31,6 +32,7 @@ export const AdminScreen = () => {
  */
 const AdminScreenInner = () => {
   const navigation = useCommonStack();
+  const openDestination = useOpenDestination();
   const access = useAdminAccess();
   const {data: userNotificationData} = useUserNotificationDataQuery();
   const getNavButtons = useAdminHeaderButtons();
@@ -64,11 +66,8 @@ const AdminScreenInner = () => {
                     ? 'Set info for theme days, including explanatory text and pictures.'
                     : 'View all daily themes, including explanatory text and pictures.'
                 }
-                navComponent={
-                  access.canManageThemes
-                    ? CommonStackComponents.adminDailyThemesScreen
-                    : CommonStackComponents.dailyThemesScreen
-                }
+                navComponent={CommonStackComponents.adminDailyThemesScreen}
+                onPress={access.canManageThemes ? undefined : () => openDestination('dailyThemes')}
               />
               <NavigationListItem
                 title={'TwitarrTeam Seamail'}

@@ -180,7 +180,9 @@ export const allRoutes: RouteDefinition[] = [
 /**
  * Routes that support push navigation from anywhere in the app.
  * These are CommonStackComponents that are available in all content stacks.
- * Subset of allRoutes used for in-app link handling.
+ * Subset of allRoutes used for in-app link handling. A drawer destination's root (Help, Moderator, Admin, ...) is not
+ * here: it is registered only in its own tab, so a link to it opens that tab (see `isForeignDestinationRoot`). Deck Map
+ * is the exception (`PUSHED_DESTINATION_ROOTS`), because content screens push it at a location.
  */
 export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
   [
@@ -198,11 +200,9 @@ export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
     CommonStackComponents.personalEventScreen,
     CommonStackComponents.personalEventCreateScreen,
     CommonStackComponents.personalEventEditScreen,
-    CommonStackComponents.eventFeedbackSelectScreen,
     CommonStackComponents.eventFeedbackFormScreen,
     CommonStackComponents.shutternautCalendarScreen,
     CommonStackComponents.shutternautReportScreen,
-    CommonStackComponents.shutternautHomeScreen,
     CommonStackComponents.shutternautManageScreen,
     CommonStackComponents.scheduleDayPlannerScreen,
     // LFG routes
@@ -224,7 +224,6 @@ export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
     CommonStackComponents.mapScreen,
     // Performer routes
     CommonStackComponents.performerScreen,
-    CommonStackComponents.performerSelfScreen,
     // Quartermastarr routes
     CommonStackComponents.quartermasterItemScreen,
     CommonStackComponents.quartermasterCreateScreen,
@@ -232,7 +231,6 @@ export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
     CommonStackComponents.alertKeywords,
     CommonStackComponents.muteKeywords,
     // Community Support routes
-    CommonStackComponents.communitySupportHomeScreen,
     CommonStackComponents.communitySupportReportsScreen,
     CommonStackComponents.communitySupportReportScreen,
     CommonStackComponents.communitySupportReportCreateScreen,
@@ -241,13 +239,10 @@ export const pushableRoutes: RouteDefinition[] = allRoutes.filter(route =>
     CommonStackComponents.huntScreen,
     CommonStackComponents.huntPuzzleScreen,
     // Admin routes
-    CommonStackComponents.regCodeManageScreen,
     CommonStackComponents.userRegCodeScreen,
-    CommonStackComponents.huntManageScreen,
     // Info routes
     CommonStackComponents.privacyScreen,
     // Moderator routes
-    CommonStackComponents.moderatorHomeScreen,
     CommonStackComponents.moderatorReportsScreen,
     CommonStackComponents.moderatorLogScreen,
     CommonStackComponents.moderatorGuideScreen,

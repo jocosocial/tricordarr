@@ -5,6 +5,7 @@ import {
   DESTINATION_KEYS,
   DESTINATION_SCREENS,
   getDestinationForTab,
+  getDestinationStacksToReset,
   getDestinationTabName,
   getDestinationTabStatus,
   getDestinationTapAction,
@@ -273,5 +274,38 @@ describe('getDestinationTabStatus and getDestinationTapAction', () => {
       'photostream',
     );
     expect(getDestinationTapAction(root)).toBe('scrollToTop');
+  });
+});
+
+describe('getDestinationStacksToReset', () => {
+  const makeStack = (key: string, depth: number, nested?: {key: string; depth: number}) => ({
+    key,
+    index: depth - 1,
+    routes: Array.from({length: depth}, (_, i) => ({
+      name: `Screen${i}`,
+      state:
+        i === 0 && nested
+          ? {key: nested.key, index: nested.depth - 1, routes: Array.from({length: nested.depth}, () => ({name: 'S'}))}
+          : undefined,
+    })),
+  });
+
+  it('lists deep destination stacks, the focused one included, and a deep stack nested in a root', () => {
+    const state: TabStateLike = {
+      index: 5,
+      routes: [
+        {key: 'home', name: 'HomeTab'},
+        {key: 'a', name: 'PhotostreamDestination', state: makeStack('photo', 2)},
+        {key: 'b', name: 'DirectoryDestination', state: makeStack('dir', 1)},
+        {key: 'c', name: 'SettingsDestination', state: makeStack('settings', 1, {key: 'settingsInner', depth: 3})},
+        {key: 'd', name: 'ForumsTab', state: makeStack('forums', 4)},
+        {key: 'e', name: 'HelpDestination', state: makeStack('help', 2)},
+      ],
+    };
+    expect(getDestinationStacksToReset(state)).toEqual(['photo', 'settingsInner', 'help']);
+  });
+
+  it('is empty when nothing has gone deeper', () => {
+    expect(getDestinationStacksToReset(undefined)).toEqual([]);
   });
 });

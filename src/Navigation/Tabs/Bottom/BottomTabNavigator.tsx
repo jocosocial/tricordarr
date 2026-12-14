@@ -1,4 +1,5 @@
 import {type BottomTabBarProps, createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import {StackActions} from '@react-navigation/native';
 import React, {useCallback, useRef} from 'react';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
@@ -9,7 +10,13 @@ import {type TabPressGuard, TabPressGuardContext} from '#src/Context/Contexts/Ta
 import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDataContext';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {useRailWidth} from '#src/Hooks/Layout/useRailWidth';
-import {DESTINATION_KEYS, getDestinationTabName} from '#src/Libraries/Drawer/Destinations';
+import {
+  DESTINATION_KEYS,
+  getDestinationForTab,
+  getDestinationStacksToReset,
+  getDestinationTabName,
+  TAB_BACK_BEHAVIOR,
+} from '#src/Libraries/Drawer/Destinations';
 import {navChromeHasBottomBar} from '#src/Libraries/Layout/ShellLayout';
 import {getBadgeDisplayValue} from '#src/Libraries/StringUtils';
 import {ChatStackNavigator} from '#src/Navigation/Stacks/Chat/ChatStackNavigator';
@@ -88,19 +95,34 @@ export const BottomTabNavigator = () => {
       <RailInsetContext.Provider value={railWidth}>
         <Tab.Navigator
           initialRouteName={BottomTabComponents.homeTab}
-          // firstRoute: Back from a non-Today tab root goes to Today instead of exiting. That includes the hidden
-          // destination tabs: Back at a destination's root goes to Today, and deeper screens pop first.
-          backBehavior={'firstRoute'}
+          // What Back does at the top of a tab is one switch, TAB_BACK_BEHAVIOR ('history': Back returns to the tab the
+          // user came from; 'firstRoute': Back goes to Today). Deeper screens pop their stack first. A destination root
+          // on a phone also has a header Back arrow that follows it (useDestinationBack).
+          backBehavior={TAB_BACK_BEHAVIOR}
           tabBar={tabBar}
-          screenListeners={{
+          screenListeners={({navigation}) => ({
             tabPress: e => {
               const guard = tabPressGuardRef.current;
               if (guard) {
                 e.preventDefault();
                 guard();
+                return;
+              }
+              // On the phone a main tab is home base: pressing one clears the destinations the user wandered into, so
+              // opening one from the drawer later starts at its root. Destination tabs emit tabPress too (drawer
+              // rows); only a main tab's press resets, and the rail chrome keeps every destination's history.
+              const state = navigation.getState();
+              const pressed = state.routes.find(route => route.key === e.target);
+              if (navChromeHasBottomBar(navChrome) && pressed && !getDestinationForTab(pressed.name)) {
+                const targets = getDestinationStacksToReset(state);
+                // After the tab switch, so the focused destination does not visibly pop on its way out.
+                setTimeout(
+                  () => targets.forEach(target => navigation.dispatch({...StackActions.popToTop(), target})),
+                  0,
+                );
               }
             },
-          }}
+          })}
           screenOptions={{headerShown: false, tabBarPosition: navChromeHasBottomBar(navChrome) ? 'bottom' : 'left'}}>
           <Tab.Screen
             name={BottomTabComponents.homeTab}

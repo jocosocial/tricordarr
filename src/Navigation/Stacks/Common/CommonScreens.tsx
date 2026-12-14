@@ -4,6 +4,7 @@ import React from 'react';
 import {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {withoutForeignDestinationRoots} from '#src/Navigation/Stacks/Destination/DestinationScreens';
 import {
   USER_RELATION_SCREEN_TITLES,
   USER_RELATION_SEARCH_SCREEN_TITLES,
@@ -251,10 +252,15 @@ const getForumThreadPostId = ({params}: {params?: {postID: string}}) => params?.
  * but then back would take you to the Today screen. Back again would get you back to the seamail but this
  * is still sub optimal. By defining a User Profile Screen for the current stack we can ensure that back
  * goes back to where we expect it do since we're not hopping between stacks/tabs.
+ *
+ * Roots of drawer destinations (Help, Moderator, Admin, ...) are the exception: a stack registers only its own
+ * destination's root (`ownRoot`), so each destination has one home (`withoutForeignDestinationRoots`).
+ *
+ * @param Stack The stack navigator whose `Screen` the screens are registered with.
+ * @param ownRoot The root screen of the destination tab the stack belongs to. Undefined for any other stack.
  */
-
-export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
-  return (
+export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot?: string) => {
+  return withoutForeignDestinationRoots(
     <>
       <Stack.Screen
         name={CommonStackComponents.userProfileScreen}
@@ -1327,6 +1333,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         component={NotificationLogHelpScreen}
         options={{title: 'Notification Log Help'}}
       />
-    </>
+    </>,
+    ownRoot,
   );
 };
