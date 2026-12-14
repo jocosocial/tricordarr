@@ -1,6 +1,6 @@
 import React from 'react';
-import {SegmentedButtons} from 'react-native-paper';
 
+import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppSegmentedButtons';
 import {AppIcons} from '#src/Enums/Icons';
 import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import type {SegmentedButtonType} from '#src/Types';
@@ -16,5 +16,5 @@ export const PerformerTypeButtons = (props: PerformerTypeButtonsProps) => {
     {value: 'shadow', label: 'Shadow', testID: 'performerShadow-button'},
   ];
   const onChange = (value: string) => props.setPerformerType(value as PerformerType);
-  return <SegmentedButtons buttons={buttons} value={props.performerType} onValueChange={onChange} />;
+  return <AppSegmentedButtons buttons={buttons} value={props.performerType} onValueChange={onChange} />;
 };

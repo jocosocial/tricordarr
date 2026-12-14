@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
-import {SegmentedButtons, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 
+import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppSegmentedButtons';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
@@ -111,7 +112,7 @@ export const PrivilegedAccountButtons = ({
     return (
       <>
         {label && <Text style={commonStyles.marginBottomSmall}>{label}</Text>}
-        <SegmentedButtons value={forUser} onValueChange={setForUser} buttons={buttons} />
+        <AppSegmentedButtons value={forUser} onValueChange={setForUser} buttons={buttons} />
       </>
     );
   }

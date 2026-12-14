@@ -1,11 +1,11 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
-import {SegmentedButtons} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
+import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppSegmentedButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
@@ -176,7 +176,7 @@ export const LoggingSettingsScreen = ({navigation}: Props) => {
         <ListSection>
           <ListSubheader>Log Level</ListSubheader>
           <PaddedContentView padTop={true}>
-            <SegmentedButtons
+            <AppSegmentedButtons
               value={appConfig.logLevel}
               onValueChange={handleLogLevelChange}
               buttons={[

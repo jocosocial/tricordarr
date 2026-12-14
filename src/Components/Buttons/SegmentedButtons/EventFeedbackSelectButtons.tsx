@@ -1,6 +1,6 @@
 import React, {type Dispatch, type SetStateAction} from 'react';
-import {SegmentedButtons} from 'react-native-paper';
 
+import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppSegmentedButtons';
 import type {SegmentedButtonType} from '#src/Types';
 
 export type EventFeedbackSelectTab = 'all' | 'yours';
@@ -20,6 +20,10 @@ export const EventFeedbackSelectButtons = ({tab, setTab}: EventFeedbackSelectBut
   ];
 
   return (
-    <SegmentedButtons buttons={buttons} value={tab} onValueChange={value => setTab(value as EventFeedbackSelectTab)} />
+    <AppSegmentedButtons
+      buttons={buttons}
+      value={tab}
+      onValueChange={value => setTab(value as EventFeedbackSelectTab)}
+    />
   );
 };
