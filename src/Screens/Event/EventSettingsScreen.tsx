@@ -1,9 +1,10 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
-import {SegmentedButtons, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
+import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppSegmentedButtons';
 import {SliderRow} from '#src/Components/Forms/Fields/SliderRow';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
@@ -228,7 +229,7 @@ export const EventSettingsScreen = () => {
           />
         </FormSection>
         <FormSection title={'Timezone Labels'}>
-          <SegmentedButtons
+          <AppSegmentedButtons
             buttons={timeZoneLabelButtons}
             value={appConfig.schedule.timeZoneLabelMode}
             onValueChange={handleTimeZoneLabelMode}
@@ -291,7 +292,7 @@ export const EventSettingsScreen = () => {
             value={overlapOnlyYourEvents}
           />
           <Text>Overlapping View</Text>
-          <SegmentedButtons
+          <AppSegmentedButtons
             buttons={overlapViewModeButtons}
             value={appConfig.schedule.overlapViewMode}
             onValueChange={handleOverlapViewMode}
