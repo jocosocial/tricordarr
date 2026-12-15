@@ -8,6 +8,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
+import {RateLimitWarningView} from '#src/Components/Views/Warnings/RateLimitWarningView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
@@ -82,6 +83,7 @@ export const LoginScreen = () => {
 
   return (
     <AppView disablePreRegistrationWarning={!!mode}>
+      <RateLimitWarningView error={loginMutation.error} submittedAt={loginMutation.submittedAt} />
       <ScrollingContentView isStack={true}>
         <PaddedContentView padTop={true} padBottom={false}>
           <Text style={commonStyles.marginBottom}>Logging in to {serverUrl}.</Text>

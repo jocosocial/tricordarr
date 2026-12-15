@@ -34,8 +34,8 @@ export const AdminScreen = () => {
  */
 const AdminScreenInner = () => {
   const openPath = useOpenPath();
-  const navigation = useCommonStack();
   const openDestination = useOpenDestination();
+  const navigation = useCommonStack();
   const access = useAdminAccess();
   const {data: userNotificationData} = useUserNotificationDataQuery();
   const getNavButtons = useAdminHeaderButtons();
@@ -64,13 +64,8 @@ const AdminScreenInner = () => {
               />
               <NavigationListItem
                 title={'Daily Themes'}
-                description={
-                  access.canManageThemes
-                    ? 'Set info for theme days, including explanatory text and pictures.'
-                    : 'View all daily themes, including explanatory text and pictures.'
-                }
-                navComponent={CommonStackComponents.adminDailyThemesScreen}
-                onPress={access.canManageThemes ? undefined : () => openDestination('dailyThemes')}
+                description={'Set info for theme days, including explanatory text and pictures.'}
+                onPress={() => openDestination('dailyThemes')}
               />
               <NavigationListItem
                 title={'TwitarrTeam Seamail'}

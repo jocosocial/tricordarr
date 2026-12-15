@@ -27,5 +27,5 @@ export const useLoginMutation = () => {
     );
   };
 
-  return useTokenAuthMutation(queryHandler);
+  return useTokenAuthMutation(queryHandler, {meta: {inlineRateLimitNotice: true}});
 };

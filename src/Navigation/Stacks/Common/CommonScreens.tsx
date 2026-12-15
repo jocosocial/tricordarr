@@ -23,7 +23,7 @@ import {AdminDailyReportSectionEditScreen} from '#src/Screens/Admin/AdminDailyRe
 import {AdminDailyReportsHelpScreen} from '#src/Screens/Admin/AdminDailyReportsHelpScreen';
 import {AdminDailyReportsScreen} from '#src/Screens/Admin/AdminDailyReportsScreen';
 import {AdminDailyThemeEditScreen} from '#src/Screens/Admin/AdminDailyThemeEditScreen';
-import {AdminDailyThemesScreen} from '#src/Screens/Admin/AdminDailyThemesScreen';
+import {AdminDailyThemeScheduleScreen} from '#src/Screens/Admin/AdminDailyThemeScheduleScreen';
 import {AdminDiscordRegCodeScreen} from '#src/Screens/Admin/AdminDiscordRegCodeScreen';
 import {AdminEventFeedbackReportScreen} from '#src/Screens/Admin/AdminEventFeedbackReportScreen';
 import {AdminEventFeedbackReportsScreen} from '#src/Screens/Admin/AdminEventFeedbackReportsScreen';
@@ -1144,9 +1144,9 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: 'Registration Code Help'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.adminDailyThemesScreen}
-        component={AdminDailyThemesScreen}
-        options={{title: 'Daily Themes'}}
+        name={CommonStackComponents.adminDailyThemeScheduleScreen}
+        component={AdminDailyThemeScheduleScreen}
+        options={{title: 'Load From Schedule'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminDailyThemeEditScreen}

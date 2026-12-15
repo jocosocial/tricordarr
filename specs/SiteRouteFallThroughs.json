@@ -12,7 +12,6 @@
     "/admin/dailyreport/:dailyReport": "Admin page. The app only has native screens for the admin home, registration codes and hunts.",
     "/admin/dailyreport/:dailyReport/download": "File download or print view, not a page the app renders.",
     "/admin/dailyreport/:dailyReport/print": "File download or print view, not a page the app renders.",
-    "/admin/dailythemes/schedule": "Admin page. The app only has native screens for the admin home, registration codes and hunts.",
     "/admin/eventfeedback/reports/download": "File download or print view, not a page the app renders.",
     "/admin/eventfeedback/reports/table": "Admin page. The app only has native screens for the admin home, registration codes and hunts.",
     "/admin/eventfeedback/roomposters": "Admin page. The app only has native screens for the admin home, registration codes and hunts.",

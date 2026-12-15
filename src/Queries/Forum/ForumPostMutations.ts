@@ -1,6 +1,9 @@
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
+import {useIdempotencyKey} from '#src/Hooks/Util/useIdempotencyKey';
+import {getPostContentFingerprint} from '#src/Libraries/Network/IdempotencyKey';
+import {isHttpConflictError} from '#src/Libraries/Network/Retry';
 import {ComposerDraftIDs, ComposerDraftStorage} from '#src/Libraries/Storage/ComposerDraftStorage';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {type PostContentData, type PostData, PostDataSchema, type UserHeader} from '#src/Structs/ControllerStructs';
@@ -42,6 +45,9 @@ interface ForumPostCreateMutationProps {
  * Posts in a forum thread. onSuccess appends the returned post to the cached thread and updates the list
  * rows' post counts and last poster, and the thread's composer draft is dropped (here rather than in the screen,
  * so it happens even if the user has left meanwhile).
+ * The request carries an idempotency key that stays the same while the same content is re-sent, so a re-send after
+ * a lost response returns the existing post rather than creating a second one. The key is cleared on success and
+ * on a 409 (key already spent); any other failure keeps it.
  * POST /api/v3/forum/:id/create
  */
 export const useForumPostCreateMutation = () => {
@@ -49,16 +55,28 @@ export const useForumPostCreateMutation = () => {
   const {appendPost} = useForumCacheReducer();
   const {currentSession} = useSession();
   const sessionID = currentSession?.sessionID;
+  const {keyFor, clear} = useIdempotencyKey();
 
   const createQueryHandler = async ({forumID, postData}: ForumPostCreateMutationProps) => {
-    return await apiPost<PostData, PostContentData>(`/forum/${forumID}/create`, postData, {schema: PostDataSchema});
+    const idempotencyKey = keyFor(getPostContentFingerprint(forumID, postData));
+    return await apiPost<PostData, PostContentData>(
+      `/forum/${forumID}/create`,
+      {...postData, idempotencyKey},
+      {schema: PostDataSchema},
+    );
   };
 
   return useTokenAuthMutation(createQueryHandler, {
     onSuccess: (response, {forumID, categoryID}) => {
+      clear();
       appendPost(forumID, categoryID, response.data);
       if (sessionID) {
         void ComposerDraftStorage.remove(sessionID, ComposerDraftIDs.forum(forumID));
+      }
+    },
+    onError: error => {
+      if (isHttpConflictError(error)) {
+        clear();
       }
     },
   });

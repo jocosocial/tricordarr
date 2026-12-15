@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Directory, EncodingType, File, Paths} from 'expo-file-system';
 
 import {SocketNotificationDataHelpers} from '#src/Helpers/Structs/SocketStructsHelpers';
@@ -11,6 +12,7 @@ import {
 } from '#src/Libraries/NotificationLog/parsing';
 import type {NotificationLogEntry, NotificationLogSource} from '#src/Libraries/NotificationLog/types';
 import {isIOS} from '#src/Libraries/Platform/Detection';
+import {StorageKeys} from '#src/Libraries/Storage';
 import type {SocketNotificationData} from '#src/Structs/SocketStructs';
 
 import NativeTricordarrModule from '#specs/NativeTricordarrModule';
@@ -154,6 +156,33 @@ export const getNotificationLogEntries = async (): Promise<NotificationLogEntry[
 };
 
 /**
+ * Epoch milliseconds of the last time the log was cleared, or undefined if it never was. Events the server logged before
+ * this moment are not "missed": the device only lacks them because the user cleared them.
+ */
+export const getNotificationLogClearedAt = async (): Promise<number | undefined> => {
+  try {
+    const stored = await AsyncStorage.getItem(StorageKeys.NOTIFICATION_LOG_CLEARED_AT);
+    const value = stored === null ? NaN : Number(stored);
+    return Number.isFinite(value) ? value : undefined;
+  } catch (error) {
+    logger.error('Failed to read notification log cleared time', error);
+    return undefined;
+  }
+};
+
+/**
+ * Remembers that the log was just cleared. Failure is logged and swallowed: the worst outcome is some cleared
+ * events showing as missed.
+ */
+const recordNotificationLogCleared = async (): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(StorageKeys.NOTIFICATION_LOG_CLEARED_AT, String(Date.now()));
+  } catch (error) {
+    logger.error('Failed to record notification log cleared time', error);
+  }
+};
+
+/**
  * Clears the persistent notification log on the current platform.
  */
 export const clearNotificationLog = async (): Promise<void> => {
@@ -164,6 +193,7 @@ export const clearNotificationLog = async (): Promise<void> => {
       logger.error('Failed to clear native notification log', error);
       throw error;
     }
+    await recordNotificationLogCleared();
     return;
   }
   try {
@@ -174,4 +204,5 @@ export const clearNotificationLog = async (): Promise<void> => {
     logger.error('Failed to clear notification log', error);
     throw error;
   }
+  await recordNotificationLogCleared();
 };
