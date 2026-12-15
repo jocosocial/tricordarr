@@ -1,3 +1,5 @@
+import type {SwiftarrClientApp} from '#src/Enums/AppFeatures';
+import type {ClientAppPlatform} from '#src/Enums/ClientAppPlatform';
 import type {CommunitySupportReportIntent, CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import type {FezType} from '#src/Enums/FezType';
 import type {FezVisibility} from '#src/Enums/FezVisibility';
@@ -181,6 +183,17 @@ export interface AdminDailyThemeFormValues {
   image: ImageUploadData;
 }
 
+export interface AdminClientAppFormValues {
+  name: string;
+  developer: string;
+  sortName: string;
+  description: string;
+  image: ImageUploadData;
+  /** One URL per platform. An empty string means the app is not available there. */
+  links: Record<ClientAppPlatform, string>;
+  swiftarrClient?: SwiftarrClientApp;
+}
+
 export interface AdminDailyThemeScheduleOffsetFormValues {
   cruiseDayOffset: string;
 }
@@ -209,6 +222,12 @@ export interface AdminHuntPuzzleFormValues {
 
 export interface AdminScheduleApplyFormValues {
   addForumPosts: boolean;
+  processDeletes: boolean;
+}
+
+export interface AdminPerformerBulkApplyFormValues {
+  linkEvents: boolean;
+  processUpdates: boolean;
   processDeletes: boolean;
 }
 

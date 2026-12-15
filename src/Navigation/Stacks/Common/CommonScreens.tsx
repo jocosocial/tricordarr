@@ -16,6 +16,9 @@ import {AdminAuditLogHelpScreen} from '#src/Screens/Admin/AdminAuditLogHelpScree
 import {AdminAuditLogScreen} from '#src/Screens/Admin/AdminAuditLogScreen';
 import {AdminBoardgamesScreen} from '#src/Screens/Admin/AdminBoardgamesScreen';
 import {AdminBulkUserScreen} from '#src/Screens/Admin/AdminBulkUserScreen';
+import {AdminClientAppEditScreen} from '#src/Screens/Admin/AdminClientAppEditScreen';
+import {AdminClientAppsHelpScreen} from '#src/Screens/Admin/AdminClientAppsHelpScreen';
+import {AdminClientAppsScreen} from '#src/Screens/Admin/AdminClientAppsScreen';
 import {AdminDailyReportCreateScreen} from '#src/Screens/Admin/AdminDailyReportCreateScreen';
 import {AdminDailyReportDetailsEditScreen} from '#src/Screens/Admin/AdminDailyReportDetailsEditScreen';
 import {AdminDailyReportScreen} from '#src/Screens/Admin/AdminDailyReportScreen';
@@ -32,6 +35,11 @@ import {AdminEventFeedbackStatsScreen} from '#src/Screens/Admin/AdminEventFeedba
 import {AdminFeaturesScreen} from '#src/Screens/Admin/AdminFeaturesScreen';
 import {AdminHelpScreen} from '#src/Screens/Admin/AdminHelpScreen';
 import {AdminKaraokeScreen} from '#src/Screens/Admin/AdminKaraokeScreen';
+import {AdminPerformerBulkScreen} from '#src/Screens/Admin/AdminPerformerBulkScreen';
+import {AdminPerformerBulkVerifyScreen} from '#src/Screens/Admin/AdminPerformerBulkVerifyScreen';
+import {AdminPerformerLinkScreen} from '#src/Screens/Admin/AdminPerformerLinkScreen';
+import {AdminPerformersHelpScreen} from '#src/Screens/Admin/AdminPerformersHelpScreen';
+import {AdminPerformersScreen} from '#src/Screens/Admin/AdminPerformersScreen';
 import {AdminRollupScreen} from '#src/Screens/Admin/AdminRollupScreen';
 import {AdminScheduleLogScreen} from '#src/Screens/Admin/AdminScheduleLogScreen';
 import {AdminScheduleScreen} from '#src/Screens/Admin/AdminScheduleScreen';
@@ -1154,6 +1162,21 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: 'Daily Theme'}}
       />
       <Stack.Screen
+        name={CommonStackComponents.adminClientAppsScreen}
+        component={AdminClientAppsScreen}
+        options={{title: 'Client Apps'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminClientAppEditScreen}
+        component={AdminClientAppEditScreen}
+        options={{title: 'Client App'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminClientAppsHelpScreen}
+        component={AdminClientAppsHelpScreen}
+        options={{title: 'Client Apps Help'}}
+      />
+      <Stack.Screen
         name={CommonStackComponents.adminServerSettingsScreen}
         component={AdminServerSettingsScreen}
         options={{title: 'Server Settings'}}
@@ -1232,6 +1255,31 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.adminBulkUserScreen}
         component={AdminBulkUserScreen}
         options={{title: 'Bulk User Import'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformersScreen}
+        component={AdminPerformersScreen}
+        options={{title: 'Performers'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformerBulkScreen}
+        component={AdminPerformerBulkScreen}
+        options={{title: 'Bulk Performer Import'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformerBulkVerifyScreen}
+        component={AdminPerformerBulkVerifyScreen}
+        options={{title: 'Verify Performer Import'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformerLinkScreen}
+        component={AdminPerformerLinkScreen}
+        options={{title: 'Performer Links'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformersHelpScreen}
+        component={AdminPerformersHelpScreen}
+        options={{title: 'Performer Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminKaraokeScreen}

@@ -382,6 +382,12 @@ export type CommonStackParamList = {
     /** The theme to edit. Omitted to create one. */
     themeID?: string;
   };
+  AdminClientAppsScreen: undefined;
+  AdminClientAppsHelpScreen: undefined;
+  AdminClientAppEditScreen: {
+    /** The client app to edit. Omitted to create one. */
+    clientAppID?: string;
+  };
   AdminServerSettingsScreen: undefined;
   AdminServerSettingsHelpScreen: undefined;
   AdminFeaturesScreen: undefined;
@@ -404,6 +410,11 @@ export type CommonStackParamList = {
     level?: 'moderator' | 'twitarrteam' | 'tho';
   };
   AdminBulkUserScreen: undefined;
+  AdminPerformersScreen: undefined;
+  AdminPerformerBulkScreen: undefined;
+  AdminPerformerBulkVerifyScreen: undefined;
+  AdminPerformerLinkScreen: undefined;
+  AdminPerformersHelpScreen: undefined;
   AdminKaraokeScreen: undefined;
   AdminBoardgamesScreen: undefined;
   HuntManageScreen: undefined;
@@ -637,6 +648,9 @@ export enum CommonStackComponents {
   adminAnnouncementEditScreen = 'AdminAnnouncementEditScreen',
   adminDailyThemeScheduleScreen = 'AdminDailyThemeScheduleScreen',
   adminDailyThemeEditScreen = 'AdminDailyThemeEditScreen',
+  adminClientAppsScreen = 'AdminClientAppsScreen',
+  adminClientAppsHelpScreen = 'AdminClientAppsHelpScreen',
+  adminClientAppEditScreen = 'AdminClientAppEditScreen',
   adminServerSettingsScreen = 'AdminServerSettingsScreen',
   adminFeaturesScreen = 'AdminFeaturesScreen',
   adminRollupScreen = 'AdminRollupScreen',
@@ -652,6 +666,11 @@ export enum CommonStackComponents {
   adminUserRolesScreen = 'AdminUserRolesScreen',
   adminAccessLevelsScreen = 'AdminAccessLevelsScreen',
   adminBulkUserScreen = 'AdminBulkUserScreen',
+  adminPerformersScreen = 'AdminPerformersScreen',
+  adminPerformerBulkScreen = 'AdminPerformerBulkScreen',
+  adminPerformerBulkVerifyScreen = 'AdminPerformerBulkVerifyScreen',
+  adminPerformerLinkScreen = 'AdminPerformerLinkScreen',
+  adminPerformersHelpScreen = 'AdminPerformersHelpScreen',
   adminKaraokeScreen = 'AdminKaraokeScreen',
   adminBoardgamesScreen = 'AdminBoardgamesScreen',
   huntManageScreen = 'HuntManageScreen',
@@ -738,9 +757,11 @@ export type HelpScreenComponents =
   | CommonStackComponents.reportHelpScreen
   | CommonStackComponents.moderatorGuideScreen
   | CommonStackComponents.adminHelpScreen
+  | CommonStackComponents.adminPerformersHelpScreen
   | CommonStackComponents.announcementHelpScreen
   | CommonStackComponents.registrationCodeHelpScreen
   | CommonStackComponents.adminServerSettingsHelpScreen
+  | CommonStackComponents.adminClientAppsHelpScreen
   | CommonStackComponents.huntManageHelpScreen
   | CommonStackComponents.huntHelpScreen
   | CommonStackComponents.eventFeedbackHelpScreen

@@ -120,6 +120,13 @@ const AdminScreenInner = () => {
                 description={'Enable or disable features per client. Disabling for All Clients turns the API off.'}
                 navComponent={CommonStackComponents.adminFeaturesScreen}
               />
+              {access.canManageClientApps && (
+                <NavigationListItem
+                  title={'Client Apps'}
+                  description={'Manage the list of suggested client apps.'}
+                  navComponent={CommonStackComponents.adminClientAppsScreen}
+                />
+              )}
               {access.canAssignDiscordRegCodes && (
                 <NavigationListItem
                   title={'Assign Reg Code'}
@@ -173,9 +180,8 @@ const AdminScreenInner = () => {
               />
               <NavigationListItem
                 title={'Performers'}
-                description={'Manage performers and link them to their events.'}
-                navComponent={CommonStackComponents.siteUIScreen}
-                params={{resource: 'performer/root', admin: true}}
+                description={'Import performers in bulk and link them to their events.'}
+                navComponent={CommonStackComponents.adminPerformersScreen}
               />
               {access.canBulkUser && (
                 <>
