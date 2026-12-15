@@ -1,5 +1,4 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import {notifyManager} from '@tanstack/react-query';
 import type {FormikHelpers} from 'formik';
 import React, {type PropsWithChildren, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
@@ -7,8 +6,6 @@ import {replaceTriggerValues} from 'react-native-controlled-mentions';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import {ActivityIndicator} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
-import type ReconnectingWebSocket from 'reconnecting-websocket';
-import {z} from 'zod';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
@@ -25,19 +22,15 @@ import {FezMutedView} from '#src/Components/Views/Static/FezMutedView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {PostAsUserWarningView} from '#src/Components/Views/Warnings/PostAsUserWarningView';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
-import {useSession} from '#src/Context/Contexts/SessionContext';
-import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
-import {WebSocketStorageActions} from '#src/Context/Reducers/Fez/FezSocketReducer';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData, useMarkFezReadEffect} from '#src/Hooks/Fez/useFezData';
+import {useFezSocket} from '#src/Hooks/Fez/useFezSocket';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
@@ -45,11 +38,9 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
-import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getFezInitialScrollIndex} from '#src/Libraries/ChatList/InitialScroll';
 import {createLogger} from '#src/Libraries/Logger';
-import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
 import {FezChatParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
@@ -66,20 +57,8 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {FezPostData, PostContentData} from '#src/Structs/ControllerStructs';
-import {
-  SocketFezMemberChangeDataSchema,
-  SocketFezPostDataSchema,
-  SocketFezReactionDataSchema,
-} from '#src/Structs/SocketStructs';
 
 const logger = createLogger('FezChatScreen.tsx');
-
-/** Everything the fez socket sends: a new post, a membership change, or a reaction update. */
-const fezSocketMessageSchema = z.union([
-  SocketFezPostDataSchema,
-  SocketFezMemberChangeDataSchema,
-  SocketFezReactionDataSchema,
-]);
 
 type Props = StackScreenProps<
   CommonStackParamList,
@@ -165,19 +144,10 @@ const FezChatScreenInner = () => {
   const {refetch: refetchUserNotificationData} = useUserNotificationDataQuery();
   useMarkFezReadEffect(fez, initialReadCount);
   const fezPostMutation = useFezPostMutation();
-  const {setSnackbarPayload} = useSnackbar();
-  const {openFezSocket, dispatchFezSockets, closeFezSocket} = useSocket();
   const navigation = useCommonStack();
   const openPath = useOpenPath();
   const {primeHeaders} = useUserCacheReducer();
-  const {appendPost: appendPostToCache} = useFezCacheReducer();
-  const {currentUserID} = useSession();
   const flatListRef = useRef<TChatListRef<FezPostData>>(null);
-  const fezSocketWithHandlerRef = useRef<{
-    ws: ReconnectingWebSocket;
-    handler: (e: WebSocketMessageEvent) => void;
-  } | null>(null);
-  const lastProcessedPostIDRef = useRef<number | null>(null);
   // Flattened straight from the query pages. Derived rather than copied into state so the list never
   // sees an empty first render. De-duped by postID (first occurrence wins) because the socket append
   // and a page refetch can briefly both carry the same post.
@@ -251,48 +221,6 @@ const FezChatScreenInner = () => {
     );
   }, [fez, onMenuReload, navigation, openPath, params.fezID, primeHeaders]);
 
-  const fezSocketMessageHandler = useCallback(
-    (event: WebSocketMessageEvent) => {
-      logger.info('fezSocketMessageHandler responding event', event);
-      const socketMessage = parseSocketMessage(event.data, fezSocketMessageSchema);
-      if (!socketMessage) {
-        return;
-      }
-      // A reaction update also carries a postID, so rule it out before the new-post branch. This
-      // screen doesn't render reactions from the socket yet.
-      if ('reactionUpdate' in socketMessage) {
-        return;
-      }
-      if ('joined' in socketMessage) {
-        const changeActionString = socketMessage.joined ? 'joined' : 'left';
-        const changeString = `User ${socketMessage.user.username} has ${changeActionString} the chat.`;
-        setSnackbarPayload({message: changeString});
-      } else if ('postID' in socketMessage) {
-        const socketFezPostData = socketMessage;
-        if (lastProcessedPostIDRef.current === socketFezPostData.postID) {
-          return;
-        }
-        lastProcessedPostIDRef.current = socketFezPostData.postID;
-        // Include self-authored posts so other devices of the same user stay in
-        // sync. appendPost is idempotent, so the posting device does not double-apply.
-        // A post this user wrote is never unread. The socket echo of a post sent from this device
-        // usually beats the HTTP response, and a post from another of this user's devices has no
-        // response here at all; without the reset the frozen read count fell one behind postCount,
-        // so the "New" divider showed above the user's own post (and alignAtEnd latched off).
-        // Batched so the cache write's notifications and the reset flush together: the
-        // re-captured read count renders with the appended post, never a render after it.
-        notifyManager.batch(() => {
-          appendPostToCache(params.fezID, socketFezPostData);
-          if (socketFezPostData.author.userID === currentUserID) {
-            notifyManager.schedule(resetInitialReadCount);
-          }
-        });
-      }
-    },
-    [appendPostToCache, currentUserID, resetInitialReadCount, params.fezID, setSnackbarPayload],
-  );
-  const fezSocketMessageHandlerRef = useLatestRef(fezSocketMessageHandler);
-
   const {handleLoadNext, handleLoadPrevious} = usePagination({
     fetchNextPage,
     fetchPreviousPage,
@@ -348,42 +276,7 @@ const FezChatScreenInner = () => {
     [fez, fezPostMutation, params.fezID, resetInitialReadCount, asModerator, asTwitarrTeam, asCommunitySupport],
   );
 
-  // Socket useEffect: open/attach once per fezID (route param). Cleanup removes listener and
-  // closes only on unmount or fezID change. Handler is read from a ref so message updates
-  // do not retrigger this effect and create duplicate sockets.
-  const fezID = params.fezID;
-  useEffect(() => {
-    let cancelled = false;
-    const attachSocket = async () => {
-      const socketInfo = await openFezSocket(fezID);
-      if (cancelled || !socketInfo.ws) {
-        if (socketInfo.ws) {
-          socketInfo.ws.close();
-        }
-        return;
-      }
-      const wrapper = (e: WebSocketMessageEvent) => fezSocketMessageHandlerRef.current?.(e);
-      socketInfo.ws.addEventListener('message', wrapper);
-      fezSocketWithHandlerRef.current = {ws: socketInfo.ws, handler: wrapper};
-      if (socketInfo.isNew) {
-        dispatchFezSockets({
-          type: WebSocketStorageActions.upsert,
-          key: fezID,
-          socket: socketInfo.ws,
-        });
-      }
-      logger.debug(`Fez socket attached for fez ${fezID} (isNew: ${socketInfo.isNew})`);
-    };
-    attachSocket().catch(error => logger.error(`Failed to attach fez socket for fez ${fezID}`, error));
-    return () => {
-      const current = fezSocketWithHandlerRef.current;
-      if (current) {
-        current.ws.removeEventListener('message', current.handler);
-        fezSocketWithHandlerRef.current = null;
-      }
-      closeFezSocket(fezID);
-    };
-  }, [fezID, closeFezSocket, dispatchFezSockets, fezSocketMessageHandlerRef, openFezSocket]);
+  useFezSocket({fezID: params.fezID, onOwnPost: resetInitialReadCount});
 
   const getFezHeaderTitle = useCallback(() => {
     if (fez) {
