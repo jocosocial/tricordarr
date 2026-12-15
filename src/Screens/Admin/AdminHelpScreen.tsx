@@ -34,6 +34,12 @@ export const AdminHelpScreen = () => {
             onPress={() => commonNavigation.push(CommonStackComponents.eventFeedbackHelpScreen, {mode: 'admin'})}
           />
           <DataFieldListItem
+            title={'Performers'}
+            description={'Import performers in bulk and link them to their events.'}
+            icon={AppIcons.performer}
+            onPress={() => commonNavigation.push(CommonStackComponents.adminPerformersHelpScreen)}
+          />
+          <DataFieldListItem
             title={'Server Settings'}
             description={'Limits, notifications, Wi-Fi, and related server options.'}
             icon={AppIcons.settings}

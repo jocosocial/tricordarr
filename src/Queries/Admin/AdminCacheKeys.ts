@@ -1,7 +1,9 @@
 import type {QueryKey} from '@tanstack/react-query';
 
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {getEventCacheKeys} from '#src/Queries/Events/EventCacheKeys';
 import {getHuntAdminEndpoint, getHuntEndpoint, HUNT_LIST_ENDPOINT} from '#src/Queries/Hunts/HuntCacheKeys';
+import {getPerformerListCacheKeys, isPerformerDetailEndpoint} from '#src/Queries/Performer/PerformerCacheKeys';
 
 /**
  * Endpoints and key lists for the admin (THO and TwitarrTeam) screens. Admin screens are exempt from the
@@ -12,6 +14,12 @@ import {getHuntAdminEndpoint, getHuntEndpoint, HUNT_LIST_ENDPOINT} from '#src/Qu
 
 /** Endpoint, and so cache key prefix, of the pending bulk user file verification. */
 export const ADMIN_BULK_USER_VERIFY_ENDPOINT = '/admin/bulkuserfile/verify';
+
+/** Endpoint, and so cache key prefix, of the pending bulk performer import diff. */
+export const ADMIN_PERFORMER_BULK_VERIFY_ENDPOINT = '/admin/performer/bulk/verify';
+
+/** Endpoint, and so cache key prefix, of the pending performer link spreadsheet verification. */
+export const ADMIN_PERFORMER_LINK_VERIFY_ENDPOINT = '/admin/performer/link/verify';
 
 /** Endpoint, and so cache key prefix, of the pending schedule update diff. */
 export const ADMIN_SCHEDULE_VERIFY_ENDPOINT = '/admin/schedule/verify';
@@ -87,6 +95,25 @@ export const getAdminAccessLevelListEndpoint = (level: UserAccessLevel): string 
 
 /** Keys of the pending bulk user file verification. */
 export const getBulkUserVerificationCacheKeys = (): QueryKey[] => [[ADMIN_BULK_USER_VERIFY_ENDPOINT]];
+
+/** Keys of the pending bulk performer import diff (both Merge and Overwrite modes). */
+export const getPerformerBulkVerifyCacheKeys = (): QueryKey[] => [[ADMIN_PERFORMER_BULK_VERIFY_ENDPOINT]];
+
+/** Keys of the pending performer link spreadsheet verification. */
+export const getPerformerLinkVerifyCacheKeys = (): QueryKey[] => [[ADMIN_PERFORMER_LINK_VERIFY_ENDPOINT]];
+
+/**
+ * Keys of the public performer and event caches that a bulk import or link apply changes: both performer
+ * lists, every performer detail and the event caches (which embed each event's performers).
+ */
+export const getPerformerImportResultCacheKeys = (): QueryKey[] => [
+  ...getPerformerListCacheKeys(),
+  ...getEventCacheKeys(),
+];
+
+/** Whether a query key is a performer detail query, which an import can change without the ID being known. */
+export const isPerformerDetailQueryKey = (queryKey: QueryKey): boolean =>
+  typeof queryKey[0] === 'string' && isPerformerDetailEndpoint(queryKey[0]);
 
 /** Keys of the pending schedule update diff. */
 export const getScheduleDifferenceCacheKeys = (): QueryKey[] => [[ADMIN_SCHEDULE_VERIFY_ENDPOINT]];
