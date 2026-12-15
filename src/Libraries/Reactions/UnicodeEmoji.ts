@@ -17,6 +17,7 @@ export interface UnicodeEmojiGroup {
 /** The fields of an emojibase-data entry this module reads. */
 export interface EmojibaseEntry {
   emoji: string;
+  hexcode?: string;
   label: string;
   tags?: string[];
   group?: number;
@@ -97,4 +98,60 @@ export const loadUnicodeEmojiGroups = (): Promise<UnicodeEmojiGroup[]> => {
       throw error;
     });
   return unicodeEmojiGroups;
+};
+
+/** A Unicode emoji with the Slack-style shortcodes that name it, such as `smile`. */
+export interface ShortcodeEmoji {
+  emoji: string;
+  label: string;
+  shortcodes: string[];
+}
+
+/** emojibase-data shortcode files map a hexcode to one shortcode or several. */
+export type EmojibaseShortcodes = Record<string, string | string[]>;
+
+/**
+ * Joins emojibase-data entries to their shortcodes, applying the same group and version filters as
+ * the picker so a shortcode never inserts an emoji the picker would not offer. Entries without a
+ * shortcode are left out.
+ */
+export const buildShortcodeEmoji = (entries: EmojibaseEntry[], shortcodes: EmojibaseShortcodes): ShortcodeEmoji[] => {
+  const result: ShortcodeEmoji[] = [];
+  for (const entry of entries) {
+    if (entry.group === undefined || !(entry.group in GROUP_TITLES) || entry.version > MAX_EMOJI_VERSION) {
+      continue;
+    }
+    const codes = entry.hexcode ? shortcodes[entry.hexcode] : undefined;
+    if (!codes) {
+      continue;
+    }
+    result.push({
+      emoji: entry.emoji,
+      label: entry.label,
+      shortcodes: (Array.isArray(codes) ? codes : [codes]).map(code => code.toLowerCase()),
+    });
+  }
+  return result;
+};
+
+let shortcodeEmoji: Promise<ShortcodeEmoji[]> | undefined;
+
+/**
+ * Every Unicode emoji that has a shortcode, loaded the first time someone types `:` and two
+ * characters. Like loadUnicodeEmojiGroups it is imported on demand rather than at app start.
+ */
+export const loadShortcodeEmoji = (): Promise<ShortcodeEmoji[]> => {
+  shortcodeEmoji ??= Promise.all([
+    import('emojibase-data/en/data.json'),
+    import('emojibase-data/en/shortcodes/iamcal.json'),
+  ])
+    .then(([data, codes]) =>
+      buildShortcodeEmoji(data.default as EmojibaseEntry[], codes.default as unknown as EmojibaseShortcodes),
+    )
+    .catch(error => {
+      // Let the next keystroke try again rather than keep a failed load forever.
+      shortcodeEmoji = undefined;
+      throw error;
+    });
+  return shortcodeEmoji;
 };
