@@ -7,6 +7,8 @@ import {
   CommunitySupportReportListDataSchema,
 } from '#src/Structs/CommunitySupportStructs.generated';
 import {
+  type NotificationLogData,
+  NotificationLogDataSchema,
   type Paginated,
   PaginatedSchema,
   type ShutternautScheduleReportData,
@@ -29,6 +31,14 @@ export type ShutternautScheduleReportResponseData = Paginated<ShutternautSchedul
 
 /** Schema for `ShutternautScheduleReportResponseData`. */
 export const ShutternautScheduleReportResponseDataSchema = PaginatedSchema(ShutternautScheduleReportDataSchema);
+
+/**
+ * A page of the server notification log, newest first. Returned by `GET /api/v3/notification/log`.
+ */
+export type NotificationLogPageData = Paginated<NotificationLogData>;
+
+/** Schema for `NotificationLogPageData`. */
+export const NotificationLogPageDataSchema = PaginatedSchema(NotificationLogDataSchema);
 
 /**
  * A page of Community Support reports, newest first.

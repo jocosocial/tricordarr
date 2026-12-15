@@ -12,6 +12,8 @@ export const StorageKeys = {
   SERVER_PROFILES: 'SERVER_PROFILES_V1',
   OOBE_COMPLETED_VERSION: 'APP_OOBE_COMPLETED_VERSION_V1',
   LAST_SESSION_ID: 'LAST_SESSION_ID_V1',
+  // Epoch milliseconds of the last time the local notification log was cleared (a small scalar).
+  NOTIFICATION_LOG_CLEARED_AT: 'NOTIFICATION_LOG_CLEARED_AT_V1',
 } as const;
 
 /**

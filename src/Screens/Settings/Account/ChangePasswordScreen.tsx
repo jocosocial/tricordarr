@@ -8,6 +8,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
+import {RateLimitWarningView} from '#src/Components/Views/Warnings/RateLimitWarningView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useUserPasswordMutation} from '#src/Queries/User/UserMutations';
@@ -49,6 +50,7 @@ export const ChangePasswordScreen = () => {
 
   return (
     <AppView>
+      <RateLimitWarningView error={passwordMutation.error} submittedAt={passwordMutation.submittedAt} />
       <ScrollingContentView isStack={true}>
         <PaddedContentView padTop={true}>
           <Text>

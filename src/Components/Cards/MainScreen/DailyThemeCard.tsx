@@ -8,8 +8,13 @@ import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Comm
 import type {DailyThemeData} from '#src/Structs/ControllerStructs';
 
 interface DailyThemeCardProps {
-  dailyTheme: DailyThemeData;
+  /** A saved theme, or a proposed one from the schedule, which has no ID or image. */
+  dailyTheme: Pick<DailyThemeData, 'cruiseDay' | 'title' | 'info'> & Partial<Pick<DailyThemeData, 'image'>>;
   cardTitle?: string;
+  /** False makes the card inert, for a theme that does not exist yet and so has no screen to open. */
+  interactive?: boolean;
+  /** Extra line under the theme's info, e.g. what a schedule update would replace. */
+  note?: string;
   /** Shows the dismiss X when provided. */
   onDismiss?: () => void;
 }
@@ -34,11 +39,12 @@ export const DailyThemeCard = (props: DailyThemeCardProps) => {
       subtitle={props.dailyTheme.title}
       style={commonStyles.twitarrNeutral}
       color={commonStyles.onTwitarrButton.color}
-      onPress={onPress}
+      onPress={props.interactive === false ? undefined : onPress}
       onDismiss={props.onDismiss}
       dismissTestID={'todayDailyThemeCardDismiss'}
       footer={props.dailyTheme.image ? <APIImage path={props.dailyTheme.image} mode={'cardcover'} /> : undefined}>
       <Text style={commonStyles.onTwitarrButton}>{props.dailyTheme.info}</Text>
+      {props.note && <Text style={commonStyles.onTwitarrButton}>{props.note}</Text>}
     </TodayCard>
   );
 };
