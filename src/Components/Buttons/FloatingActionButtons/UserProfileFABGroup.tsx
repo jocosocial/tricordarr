@@ -7,7 +7,6 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserProfileFABGroupProps {
@@ -16,7 +15,6 @@ interface UserProfileFABGroupProps {
 }
 
 export const UserProfileFABGroup = ({profile, showLabel}: UserProfileFABGroupProps) => {
-  const commonNavigation = useCommonStack();
   const openPath = useOpenPath();
   const {primeHeaders} = useUserCacheReducer();
 
@@ -35,9 +33,7 @@ export const UserProfileFABGroup = ({profile, showLabel}: UserProfileFABGroupPro
       label: 'Call',
       onPress: () => {
         primeHeaders([profile.header]);
-        commonNavigation.push(CommonStackComponents.krakenTalkCreateScreen, {
-          initialUserID: profile.header.userID,
-        });
+        openPath(AppPaths.krakenTalkCreate({initialUserID: profile.header.userID}));
       },
       testID: 'userProfileCall-fab',
     }),

@@ -238,6 +238,18 @@ describe('planPath', () => {
     });
   });
 
+  it('goes to the screen in its own tab when asked, whatever the current stack holds', () => {
+    expect(planPath(AppPaths.scheduleDay({noDrawer: true}), ['MainScreen', 'ScheduleDayScreen'])).toMatchObject({
+      kind: 'stack',
+    });
+    expect(
+      planPath(AppPaths.scheduleDay({noDrawer: true}), ['MainScreen', 'ScheduleDayScreen'], {inTab: true}),
+    ).toEqual({
+      kind: 'link',
+    });
+    expect(planPath(AppPaths.home(), ['MainScreen'], {inTab: true})).toEqual({kind: 'link'});
+  });
+
   it('pushes a stack-only screen only where the stack has it', () => {
     expect(planPath(AppPaths.forumFavorites(), forumStack)).toMatchObject({
       kind: 'stack',

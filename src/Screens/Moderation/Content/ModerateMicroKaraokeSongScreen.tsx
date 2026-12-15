@@ -20,7 +20,7 @@ import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertApproveMicroKaraokeSong, alertDeleteMicroKaraokeSnippet} from '#src/Libraries/Alerts/ModerationAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
+import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
@@ -180,7 +180,7 @@ const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
                   },
                   {
                     label: 'Mod User',
-                    onPress: () => pushModerateResource(navigation, 'user', snippet.user.userID),
+                    onPress: () => openPath(getModerateResourcePath('user', snippet.user.userID)),
                   },
                 ]}
               />

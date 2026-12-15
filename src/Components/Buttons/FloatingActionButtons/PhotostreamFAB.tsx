@@ -1,17 +1,18 @@
 import React from 'react';
 
 import {BaseFAB} from '#src/Components/Buttons/FloatingActionButtons/BaseFAB';
-import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 interface PhotostreamFABProps {
   showLabel?: boolean;
 }
 
 export const PhotostreamFAB = (props: PhotostreamFABProps) => {
-  const mainStack = useMainStack();
+  const openPath = useOpenPath();
   return (
     <BaseFAB
-      onPress={() => mainStack.push(MainStackComponents.photostreamImageCreateScreen)}
+      onPress={() => openPath(AppPaths.photostreamImageCreate())}
       label={'New Post'}
       showLabel={props.showLabel}
       testID={'photostreamCreate-fab'}

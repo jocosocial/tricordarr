@@ -20,7 +20,7 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteProfile} from '#src/Libraries/Alerts/PerformerAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerDeleteMutation} from '#src/Queries/Performer/PerformerMutations';
 import {usePerformerSelfQuery} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -139,7 +139,7 @@ const PerformerSelfScreenInner = ({navigation}: Props) => {
                 testID={'createProfile-button'}
                 buttonText={'Create Profile'}
                 buttonColor={theme.colors.twitarrPositiveButton}
-                onPress={() => navigation.push(CommonStackComponents.performerCreateScreen, {performerType: 'shadow'})}
+                onPress={() => openPath(AppPaths.performerCreate({performerType: 'shadow'}))}
               />
             </PaddedContentView>
           </>

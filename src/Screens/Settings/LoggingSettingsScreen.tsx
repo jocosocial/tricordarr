@@ -24,8 +24,8 @@ import {alertClearLogs} from '#src/Libraries/Alerts/SettingsAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {clearAllLogs, flushLogs, getCurrentLogFile, getLogFileInfo, setLogLevel} from '#src/Libraries/Logger';
 import {LogLevel} from '#src/Libraries/Logger/types';
-import {
-  type SettingsStackParamList,
+import type {
+  SettingsStackParamList,
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 
@@ -144,7 +144,7 @@ export const LoggingSettingsScreen = ({navigation}: Props) => {
               testID={'viewLogs-button'}
               icon={AppIcons.logView}
               buttonText={'View Logs'}
-              onPress={() => navigation.navigate(SettingsStackScreenComponents.logViewerScreen)}
+              onPress={() => openPath(AppPaths.logViewer(), {mode: 'popToOrPush'})}
               buttonColor={theme.colors.twitarrNeutralButton}
             />
           </PaddedContentView>

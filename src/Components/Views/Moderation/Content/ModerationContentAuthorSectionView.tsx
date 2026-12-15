@@ -4,8 +4,8 @@ import {View} from 'react-native';
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
-import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
-import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
 
 interface ModerationContentAuthorSectionViewProps extends PropsWithChildren {
   /**
@@ -23,7 +23,7 @@ export const ModerationContentAuthorSectionView = ({
   moderateUserID,
   children,
 }: ModerationContentAuthorSectionViewProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   return (
     <View>
       <ListSection>
@@ -33,7 +33,7 @@ export const ModerationContentAuthorSectionView = ({
         <NavigationListItem
           title={'Moderate User'}
           description={'Open the moderation screen for the content author.'}
-          onPress={() => pushModerateResource(navigation, 'user', moderateUserID)}
+          onPress={() => openPath(getModerateResourcePath('user', moderateUserID))}
         />
       )}
       {children}

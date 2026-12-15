@@ -14,7 +14,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteProfile} from '#src/Libraries/Alerts/PerformerAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventQuery} from '#src/Queries/Events/EventQueries';
 import {
   usePerformerDeleteForEventMutation,
@@ -25,7 +25,7 @@ import {usePerformerSelfQuery} from '#src/Queries/Performer/PerformerQueries';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventAddPerformerScreen>;
 
-export const EventAddPerformerScreen = ({navigation, route}: Props) => {
+export const EventAddPerformerScreen = ({route}: Props) => {
   const openPath = useOpenPath();
   const {
     data: performerData,
@@ -178,10 +178,7 @@ export const EventAddPerformerScreen = ({navigation, route}: Props) => {
                 buttonText={'Create Profile'}
                 buttonColor={theme.colors.twitarrPositiveButton}
                 onPress={() =>
-                  navigation.push(CommonStackComponents.performerCreateScreen, {
-                    performerType: 'shadow',
-                    eventID: route.params.eventID,
-                  })
+                  openPath(AppPaths.performerCreate({performerType: 'shadow', eventID: route.params.eventID}))
                 }
                 disabled={isMutating}
               />

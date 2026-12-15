@@ -10,12 +10,10 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 export const PerformerListActionsMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();
   const {hasTwitarrTeam} = usePrivilege();
-  const navigation = useCommonStack();
   const openPath = useOpenPath();
 
   if (hasTwitarrTeam) {
@@ -28,10 +26,7 @@ export const PerformerListActionsMenu = () => {
           title={'Add Performer'}
           leadingIcon={AppIcons.twitarrteam}
           onPress={() => {
-            navigation.push(CommonStackComponents.siteUIScreen, {
-              resource: 'performer/add',
-              admin: true,
-            });
+            openPath(AppPaths.siteUI({resource: 'performer/add', admin: true}));
             closeMenu();
           }}
         />

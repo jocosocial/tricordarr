@@ -10,8 +10,9 @@ import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
-import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
 import type {FezData, FezPostData} from '#src/Structs/ControllerStructs';
 
 interface FezPostActionsMenuProps {
@@ -29,17 +30,14 @@ export const FezPostActionsMenu = ({visible, closeMenu, anchor, fezPost, fez}: F
   const {setString} = useClipboard();
   const bridged = useMenuContextBridge();
   const bottomInset = useMenuBottomInset();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {primeReportPreview} = useModerationCacheReducer();
   const {hasModerator} = usePrivilege();
 
   const handleReport = () => {
     closeMenu();
     primeReportPreview(ReportContentType.fezPost, fezPost.postID, {kind: 'fezPost', data: fezPost});
-    commonNavigation.push(CommonStackComponents.reportScreen, {
-      contentType: ReportContentType.fezPost,
-      contentID: fezPost.postID,
-    });
+    openPath(AppPaths.report(ReportContentType.fezPost, fezPost.postID));
   };
 
   return (
@@ -65,7 +63,7 @@ export const FezPostActionsMenu = ({visible, closeMenu, anchor, fezPost, fez}: F
               title={'Moderate'}
               onPress={() => {
                 closeMenu();
-                pushModerateResource(commonNavigation, 'fezpost', fezPost.postID.toString());
+                openPath(getModerateResourcePath('fezpost', fezPost.postID.toString()));
               }}
             />
           )}

@@ -11,8 +11,7 @@ import {ReportTypeHelpers} from '#src/Helpers/Enums/ReportTypeHelpers';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {ReportContentGroup} from '#src/Libraries/Moderation/ReportContentGroup';
-import {pushModerateScreen} from '#src/Libraries/ModerationNavigation';
-import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {getModerateScreenPath} from '#src/Libraries/ModerationNavigation';
 
 interface ModerationReportGroupListItemProps {
   group: ReportContentGroup;
@@ -25,7 +24,6 @@ interface ModerationReportGroupListItemProps {
  * Unhandled open reports are bold.
  */
 export const ModerationReportGroupListItem = ({group, showUnread = false}: ModerationReportGroupListItemProps) => {
-  const navigation = useCommonStack();
   const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {getStatusLabel} = useModeration();
@@ -62,8 +60,8 @@ export const ModerationReportGroupListItem = ({group, showUnread = false}: Moder
       openPath(AppPaths.moderateProfile(group.reportedID));
       return;
     }
-    pushModerateScreen(navigation, group.reportType, group.reportedID);
-  }, [group.reportType, group.reportedID, navigation, openPath]);
+    openPath(getModerateScreenPath(group.reportType, group.reportedID));
+  }, [group.reportType, group.reportedID, openPath]);
 
   const getRight = useCallback(
     () => (

@@ -7,8 +7,10 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {QueryCacheListItem} from '#src/Components/Lists/Items/Settings/QueryCacheListItem';
 import {AppView} from '#src/Components/Views/AppView';
-import {
-  type SettingsStackParamList,
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {
+  SettingsStackParamList,
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 
@@ -17,7 +19,8 @@ export type Props = StackScreenProps<
   typeof SettingsStackScreenComponents.queryKeysSettingsScreen
 >;
 
-export const QueryKeysSettingsScreen = ({navigation}: Props) => {
+export const QueryKeysSettingsScreen = () => {
+  const openPath = useOpenPath();
   const queryClient = useQueryClient();
   const [contents, setContents] = useState<Query[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -33,10 +36,7 @@ export const QueryKeysSettingsScreen = ({navigation}: Props) => {
   }, [refresh]);
 
   const renderItem = ({item}: {item: Query}) => {
-    const onPress = () =>
-      navigation.push(SettingsStackScreenComponents.queryDataSettingsScreen, {
-        queryHash: item.queryHash,
-      });
+    const onPress = () => openPath(AppPaths.queryDataSettings(item.queryHash));
     return <QueryCacheListItem query={item} onPress={onPress} />;
   };
 

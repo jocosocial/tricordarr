@@ -11,7 +11,7 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 export const DisabledView = () => {
   const {serverUrl} = useSwiftarrQueryClient();
@@ -50,10 +50,7 @@ export const DisabledView = () => {
           <Text>The server admins have temporarily disabled this section of Twitarr. It should be back up Soon™!</Text>
         </PaddedContentView>
         <PaddedContentView>
-          <Text
-            onPress={() =>
-              commonNavigation.push(CommonStackComponents.siteUIScreen, {timestamp: new Date().toISOString()})
-            }>
+          <Text onPress={() => openPath(AppPaths.siteUI({timestamp: new Date().toISOString()}))}>
             You could also check {serverUrl} to see if there is more information available.
           </Text>
         </PaddedContentView>

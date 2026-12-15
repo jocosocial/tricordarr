@@ -8,8 +8,7 @@ import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
-import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface ModerationContentParticipantsSectionViewProps {
@@ -31,7 +30,6 @@ export const ModerationContentParticipantsSectionView = ({
   isRemoving = false,
   onRemove,
 }: ModerationContentParticipantsSectionViewProps) => {
-  const navigation = useCommonStack();
   const openPath = useOpenPath();
   const canRemove = !isDeleted && !isRemoving;
 
@@ -53,7 +51,7 @@ export const ModerationContentParticipantsSectionView = ({
             allowRemove={canRemove}
             onRemove={canRemove ? () => onRemove(participant) : undefined}
             onPress={() => openPath(AppPaths.userProfile(participant.userID))}
-            onModerate={() => pushModerateResource(navigation, 'user', participant.userID)}
+            onModerate={() => openPath(getModerateResourcePath('user', participant.userID))}
           />
         ))
       )}

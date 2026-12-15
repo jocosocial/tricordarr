@@ -16,9 +16,8 @@ import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
+import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezFavoriteMutation} from '#src/Queries/Fez/FezFavoriteMutations';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
@@ -28,7 +27,6 @@ import type {FezData} from '#src/Structs/ControllerStructs';
 export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const openPath = useOpenPath();
-  const commonNavigation = useCommonStack();
   const {primeReportPreview} = useModerationCacheReducer();
   const {hasModerator} = usePrivilege();
   const {currentUserID} = useSession();
@@ -102,10 +100,7 @@ export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
           onPress={() => {
             closeMenu();
             primeReportPreview(ReportContentType.fez, fezData.fezID, {kind: 'fez', data: fezData});
-            commonNavigation.push(CommonStackComponents.reportScreen, {
-              contentType: ReportContentType.fez,
-              contentID: fezData.fezID,
-            });
+            openPath(AppPaths.report(ReportContentType.fez, fezData.fezID));
           }}
         />
       )}
@@ -115,7 +110,7 @@ export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
             leadingIcon={AppIcons.moderator}
             title={'Moderate'}
             onPress={() => {
-              pushModerateResource(commonNavigation, 'lfg', fezData.fezID);
+              openPath(getModerateResourcePath('lfg', fezData.fezID));
               closeMenu();
             }}
           />

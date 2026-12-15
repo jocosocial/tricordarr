@@ -10,6 +10,8 @@ import {AvatarImage} from '#src/Components/Images/AvatarImage';
 import {CallState, useCall} from '#src/Context/Contexts/CallContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import type {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -43,6 +45,7 @@ const CallOverlayInner = () => {
 
   // useNavigation will throw if not inside NavigationContainer - ErrorBoundary will catch it
   const navigation = useNavigation<NavigationProp>();
+  const openPath = useOpenPath();
 
   // Place overlay below stack header when present, otherwise below status/safe area
   const topOffset = headerHeightValue > 0 ? headerHeightValue : insets.top;
@@ -93,9 +96,7 @@ const CallOverlayInner = () => {
 
   const handlePress = () => {
     // Navigate to ActiveCallScreen
-    navigation.navigate(CommonStackComponents.krakenTalkActiveCallScreen, {
-      callID: currentCall.callID,
-    });
+    openPath(AppPaths.krakenTalkActiveCall({callID: currentCall.callID}), {mode: 'popToOrPush'});
   };
 
   const handleEndCall = async () => {

@@ -10,8 +10,7 @@ import {ModeratorActionTypeHelpers} from '#src/Helpers/Enums/ModeratorActionType
 import {ReportTypeHelpers} from '#src/Helpers/Enums/ReportTypeHelpers';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {pushModerateScreen} from '#src/Libraries/ModerationNavigation';
-import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {getModerateScreenPath} from '#src/Libraries/ModerationNavigation';
 import type {ModeratorActionLogData} from '#src/Structs/ControllerStructs';
 
 interface ModerationLogListItemProps {
@@ -22,7 +21,6 @@ interface ModerationLogListItemProps {
  * One logged moderator action: who acted, what they did, and who it targeted.
  */
 export const ModerationLogListItem = ({action}: ModerationLogListItemProps) => {
-  const navigation = useCommonStack();
   const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const styles = useMemo(
@@ -79,8 +77,8 @@ export const ModerationLogListItem = ({action}: ModerationLogListItemProps) => {
       openPath(AppPaths.moderateUser(action.contentID));
       return;
     }
-    pushModerateScreen(navigation, action.contentType, action.contentID);
-  }, [action.actionType, action.contentID, action.contentType, navigation, openPath]);
+    openPath(getModerateScreenPath(action.contentType, action.contentID));
+  }, [action.actionType, action.contentID, action.contentType, openPath]);
 
   return (
     <TouchableRipple onPress={onPress}>

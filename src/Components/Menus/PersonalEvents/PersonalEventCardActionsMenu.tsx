@@ -13,7 +13,6 @@ import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
 interface PersonalEventCardActionsMenuItemsProps {
@@ -29,7 +28,6 @@ interface PersonalEventCardActionsMenuItemsProps {
  */
 export const PersonalEventCardActionsMenuItems = ({eventData, closeMenu}: PersonalEventCardActionsMenuItemsProps) => {
   const {currentUserID} = useSession();
-  const navigation = useCommonStack();
   const openPath = useOpenPath();
   const {primeReportPreview} = useModerationCacheReducer();
   const {primeFezDetail} = useFezCacheReducer();
@@ -71,10 +69,7 @@ export const PersonalEventCardActionsMenuItems = ({eventData, closeMenu}: Person
           title={'Report'}
           onPress={() => {
             primeReportPreview(ReportContentType.fez, eventData.fezID, {kind: 'fez', data: eventData});
-            navigation.push(CommonStackComponents.reportScreen, {
-              contentType: ReportContentType.fez,
-              contentID: eventData.fezID,
-            });
+            openPath(AppPaths.report(ReportContentType.fez, eventData.fezID));
           }}
         />
       )}

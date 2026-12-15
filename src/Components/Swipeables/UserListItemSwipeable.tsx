@@ -12,7 +12,6 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
 import {useUserMuteMutation} from '#src/Queries/Users/UserMuteMutations';
@@ -28,7 +27,6 @@ interface UserListItemSwipeableProps extends PropsWithChildren {
 export const UserListItemSwipeable = ({userHeader, mode, children, enabled = true}: UserListItemSwipeableProps) => {
   const {theme} = useAppTheme();
   const {preRegistrationMode} = usePreRegistration();
-  const commonNavigation = useCommonStack();
   const openPath = useOpenPath();
   const {primeHeaders} = useUserCacheReducer();
   const favoriteMutation = useUserFavoriteMutation();
@@ -96,12 +94,10 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
   const handleCall = useCallback(
     (swipeable: SwipeableMethods) => {
       primeHeaders([userHeader]);
-      commonNavigation.push(CommonStackComponents.krakenTalkCreateScreen, {
-        initialUserID: userHeader.userID,
-      });
+      openPath(AppPaths.krakenTalkCreate({initialUserID: userHeader.userID}));
       swipeable.close();
     },
-    [commonNavigation, userHeader, primeHeaders],
+    [primeHeaders, userHeader, openPath],
   );
 
   /**

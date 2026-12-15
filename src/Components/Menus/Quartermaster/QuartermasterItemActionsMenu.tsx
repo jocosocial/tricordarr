@@ -16,7 +16,7 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {canModifyQuartermasterItem, isOwnQuartermasterItem} from '#src/Libraries/Quartermaster/QuartermasterAccess';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
 interface QuartermasterItemActionsMenuProps {
@@ -45,10 +45,7 @@ export const QuartermasterItemActionsMenu = ({item}: QuartermasterItemActionsMen
 
   const handleReport = () => {
     primeReportPreview(ReportContentType.quartermasterItem, item.itemID, {kind: 'quartermaster', data: item});
-    navigation.push(CommonStackComponents.reportScreen, {
-      contentType: ReportContentType.quartermasterItem,
-      contentID: item.itemID,
-    });
+    openPath(AppPaths.report(ReportContentType.quartermasterItem, item.itemID));
   };
 
   /**
