@@ -10,6 +10,7 @@ import {ModerateButtonHelpTopicView} from '#src/Components/Views/Help/Common/Mod
 import {PostAsCommunitySupportHelpTopicView} from '#src/Components/Views/Help/Common/PostAsCommunitySupportHelpTopicView';
 import {PostAsModeratorHelpTopicView} from '#src/Components/Views/Help/Common/PostAsModeratorHelpTopicView';
 import {PostAsTwitarrTeamHelpTopicView} from '#src/Components/Views/Help/Common/PostAsTwitarrTeamHelpTopicView';
+import {PostReactionHelpTopicView} from '#src/Components/Views/Help/Common/PostReactionHelpTopicView';
 import {ReloadButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReloadButtonHelpTopicView';
 import {ReportButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReportButtonHelpTopicView';
 import {ShareButtonHelpTopicView} from '#src/Components/Views/Help/Common/ShareButtonHelpTopicView';
@@ -36,6 +37,7 @@ export const ForumThreadHelpScreen = () => {
             post. Anything you have already typed is kept. Not shown on your own posts.
           </HelpTopicView>
           <CopyButtonHelpTopicView />
+          <PostReactionHelpTopicView />
           <ShareButtonHelpTopicView />
           <HelpTopicView title={'Edit'} icon={AppIcons.edit}>
             You can edit the contents of youR own forum posts.
@@ -49,9 +51,6 @@ export const ForumThreadHelpScreen = () => {
           <HelpTopicView title={'Pin Post to Thread'} icon={AppIcons.pin}>
             Pin or unpin this post to this thread. Pinned posts are accessed through the Pinned Posts action described
             above.
-          </HelpTopicView>
-          <HelpTopicView>
-            You can also add reactions to this post using one of the three reaction buttons.
           </HelpTopicView>
           <ReportButtonHelpTopicView />
           <ModerateButtonHelpTopicView />

@@ -10,7 +10,7 @@ import {
   sortedInsertIntoPages,
 } from '#src/Libraries/CacheReduction';
 import {applyDeletedPostCounts} from '#src/Libraries/UnreadCounts';
-import type {FezData, FezListData, FezPostData} from '#src/Structs/ControllerStructs';
+import type {FezData, FezListData, FezPostData, ReactionData} from '#src/Structs/ControllerStructs';
 
 /** Accessor for `FezListData` pages. */
 export const fezListAccessor: PageItemAccessor<FezListData, FezData> = {
@@ -176,4 +176,29 @@ export const withFezPostContent = (fez: FezData, postID: number, text: string, i
   }
   const patch = (post: FezPostData): FezPostData => (post.postID === postID ? {...post, text, image} : post);
   return {...fez, members: {...fez.members, posts: posts.map(patch)}};
+};
+
+/**
+ * Give one post in a fez's loaded posts new reactions. `updater` gets the post's current reactions, so
+ * an optimistic change applies to whatever the cache holds. When `revision` is given (a server
+ * snapshot) and the post already holds a newer one, the post is left alone. Returns the same reference
+ * when the fez does not hold the post or nothing changes. Unread and post counts are never touched.
+ */
+export const withFezPostReactions = (
+  fez: FezData,
+  postID: number,
+  updater: (reactions: ReactionData[]) => ReactionData[],
+  revision?: number,
+): FezData => {
+  const posts = fez.members?.posts;
+  const post = posts?.find(item => item.postID === postID);
+  if (!fez.members || !posts || !post || (revision !== undefined && post.reactionRevision > revision)) {
+    return fez;
+  }
+  const reactions = updater(post.reactions);
+  if (reactions === post.reactions && revision === undefined) {
+    return fez;
+  }
+  const updated: FezPostData = {...post, reactions, reactionRevision: revision ?? post.reactionRevision};
+  return {...fez, members: {...fez.members, posts: posts.map(item => (item === post ? updated : item))}};
 };

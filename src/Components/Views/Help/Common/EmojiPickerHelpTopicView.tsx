@@ -4,11 +4,13 @@ import {StyleSheet, Text, View} from 'react-native';
 import {Emoji} from '#src/Components/Icons/Emoji';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
+import {useEmojiCatalog} from '#src/Context/Contexts/EmojiCatalogContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {CustomEmoji} from '#src/Enums/Emoji';
 
+/** Help topic listing the server's custom emoji and the token that inserts each one. */
 export const EmojiPickerHelpTopicView = () => {
   const {commonStyles} = useStyles();
+  const {customEmoji} = useEmojiCatalog();
 
   const styles = StyleSheet.create({
     emojiContainer: {
@@ -27,30 +29,23 @@ export const EmojiPickerHelpTopicView = () => {
     emojiIconContainer: {
       ...commonStyles.marginRightSmall,
     },
-    emojiText: {
-      ...commonStyles.emoji,
-    },
     emojiNameText: {
       ...commonStyles.onBackground,
     },
   });
-
-  const emojiList = Object.keys(CustomEmoji).filter(
-    emoji => !CustomEmoji[emoji as keyof typeof CustomEmoji].secret,
-  ) as Array<keyof typeof CustomEmoji>;
 
   return (
     <>
       <HelpTopicView title={'Custom Emoji'}>Insert custom emoji into your post.</HelpTopicView>
       <PaddedContentView>
         <View style={styles.emojiContainer}>
-          {emojiList.map(emojiName => (
-            <View key={emojiName} style={styles.emojiRow}>
+          {customEmoji.map(emoji => (
+            <View key={emoji.reaction} style={styles.emojiRow}>
               <View style={styles.emojiIconContainer}>
-                <Emoji emojiName={emojiName} style={styles.emojiText} />
+                <Emoji emoji={emoji} />
               </View>
               <Text selectable={true} style={styles.emojiNameText}>
-                {emojiName}
+                {emoji.reaction}
               </Text>
             </View>
           ))}

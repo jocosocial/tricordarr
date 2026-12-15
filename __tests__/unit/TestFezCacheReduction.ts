@@ -12,10 +12,11 @@ import {
   removeFezFromPages,
   startTimeAscComparator,
   withFezPostContent,
+  withFezPostReactions,
   withoutFezParticipant,
   withoutFezPost,
 } from '#src/Libraries/Fez/FezCacheReduction';
-import type {FezData, FezListData, FezPostData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {FezData, FezListData, FezPostData, ReactionData, UserHeader} from '#src/Structs/ControllerStructs';
 
 const owner: UserHeader = {userID: 'owner', username: 'heidi'};
 const guest: UserHeader = {userID: 'guest', username: 'james'};
@@ -269,5 +270,50 @@ describe('withFezPostContent', () => {
     expect(withFezPostContent(fez, 99, 'x', undefined)).toBe(fez);
     const lfg = makeFez('lfg');
     expect(withFezPostContent(lfg, 1, 'x', undefined)).toBe(lfg);
+  });
+});
+
+describe('withFezPostReactions', () => {
+  const thumbs: ReactionData = {reaction: '👍', users: [guest]};
+  const chat = (revision = 3): FezData =>
+    makeFez('chat', {
+      members: {
+        participants: [owner, guest],
+        waitingList: [],
+        postCount: 2,
+        readCount: 1,
+        posts: [makePost(1), {...makePost(2), reactionRevision: revision}],
+        isMuted: false,
+        isFavorite: false,
+      },
+    });
+
+  it('changes only the matching post and leaves the counts alone', () => {
+    const fez = chat();
+    const result = withFezPostReactions(fez, 2, reactions => [...reactions, thumbs]);
+    expect(result.members?.posts?.[1].reactions).toEqual([thumbs]);
+    expect(result.members?.posts?.[1].reactionRevision).toBe(3);
+    expect(result.members?.posts?.[0]).toBe(fez.members?.posts?.[0]);
+    expect(result.members?.postCount).toBe(2);
+    expect(result.members?.readCount).toBe(1);
+  });
+
+  it('takes a newer server snapshot with its revision, even an empty one', () => {
+    const result = withFezPostReactions(chat(), 2, () => [], 4);
+    expect(result.members?.posts?.[1].reactions).toEqual([]);
+    expect(result.members?.posts?.[1].reactionRevision).toBe(4);
+  });
+
+  it('ignores a snapshot older than the cached one', () => {
+    const fez = chat(5);
+    expect(withFezPostReactions(fez, 2, () => [thumbs], 4)).toBe(fez);
+  });
+
+  it('returns the same fez when it does not hold the post or nothing changes', () => {
+    const fez = chat();
+    expect(withFezPostReactions(fez, 99, () => [thumbs])).toBe(fez);
+    expect(withFezPostReactions(fez, 2, reactions => reactions)).toBe(fez);
+    const withoutMembers = makeFez('none');
+    expect(withFezPostReactions(withoutMembers, 2, () => [thumbs])).toBe(withoutMembers);
   });
 });
