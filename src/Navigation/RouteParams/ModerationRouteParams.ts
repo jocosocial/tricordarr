@@ -17,9 +17,13 @@ export const ReportParamsSchema = z.object({
 export const ModeratorReportsParamsSchema = z.object({closed: z.boolean().optional()});
 
 export const CommunitySupportReportParamsSchema = z.object({reportID: uuidParam});
-export const CommunitySupportReportStatusParamsSchema = CommunitySupportReportParamsSchema.extend({
+export const CommunitySupportReportStatusQuerySchema = z.object({
   /** Status to pre-select in the form. Defaults to the first status other than the current one. */
   status: z.enum(CommunitySupportReportStatus).optional(),
 });
+export type CommunitySupportReportStatusQuery = z.infer<typeof CommunitySupportReportStatusQuerySchema>;
+export const CommunitySupportReportStatusParamsSchema = CommunitySupportReportParamsSchema.extend(
+  CommunitySupportReportStatusQuerySchema.shape,
+);
 
 /** An edit screen a moderator opens on someone else's item, with the item's ID by the name its path gives it. */

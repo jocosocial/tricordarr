@@ -8,6 +8,7 @@ import {
   AdminDailyThemeEditParamsSchema,
   AdminEventFeedbackReportParamsSchema,
   AdminEventFeedbackReportsParamsSchema,
+  AdminEventFeedbackReportsQuerySchema,
   AdminScheduleLogParamsSchema,
   AdminUserRolesParamsSchema,
 } from '#src/Navigation/RouteParams/AdminRouteParams';
@@ -51,8 +52,10 @@ import {
   HuntPuzzleEditParamsSchema,
   HuntPuzzleParamsSchema,
   KaraokeLogPerformanceParamsSchema,
+  KaraokeLogPerformanceQuerySchema,
   MicroKaraokeSongParamsSchema,
   QuartermasterCreateParamsSchema,
+  QuartermasterCreateQuerySchema,
   QuartermasterEditParamsSchema,
   QuartermasterItemParamsSchema,
   QuartermasterListParamsSchema,
@@ -60,6 +63,7 @@ import {
 import {
   CommunitySupportReportParamsSchema,
   CommunitySupportReportStatusParamsSchema,
+  CommunitySupportReportStatusQuerySchema,
   ModerateContentParamsSchema,
   ModeratorReportsParamsSchema,
   ReportParamsSchema,
@@ -67,12 +71,16 @@ import {
 import {
   AccountFormParamsSchema,
   EditUserProfileParamsSchema,
+  EditUserProfileQuerySchema,
   MapParamsSchema,
+  MapQuerySchema,
   ModerateChangeUsernameParamsSchema,
   PerformerCreateParamsSchema,
   PerformerEditParamsSchema,
   PerformerListParamsSchema,
   PerformerParamsSchema,
+  PerformerQuerySchema,
+  PerformerSearchQuerySchema,
   RecoveryKeyParamsSchema,
   SearchUsersParamsSchema,
   SiteUIParamsSchema,
@@ -87,27 +95,35 @@ import {
   EventAddPerformerParamsSchema,
   EventFeedbackFormParamsSchema,
   EventFeedbackHelpParamsSchema,
+  EventFeedbackHelpQuerySchema,
   EventFeedbackSelectParamsSchema,
   EventHelpParamsSchema,
+  EventHelpQuerySchema,
   EventLocationParamsSchema,
+  EventLocationQuerySchema,
   EventParamsSchema,
   EventPerformersManageParamsSchema,
   KrakenTalkActiveCallParamsSchema,
   KrakenTalkCreateParamsSchema,
   KrakenTalkReceiveParamsSchema,
   PersonalEventCreateParamsSchema,
+  PersonalEventCreateQuerySchema,
   PersonalEventEditParamsSchema,
   PersonalEventParamsSchema,
   PhotostreamEventParamsSchema,
   PhotostreamUserParamsSchema,
   ScheduleDayParamsSchema,
   ScheduleDayPlannerParamsSchema,
+  ScheduleDayPlannerQuerySchema,
   ScheduleOverlapParamsSchema,
+  ScheduleOverlapQuerySchema,
   SeamailAddParticipantParamsSchema,
   SeamailCreateParamsSchema,
+  SeamailCreateQuerySchema,
   SeamailEditParamsSchema,
   SeamailListParamsSchema,
   SeamailSearchParamsSchema,
+  SeamailSearchQuerySchema,
 } from '#src/Navigation/RouteParams/ScheduleRouteParams';
 import {
   CheckpointPreviewSettingParamsSchema,
@@ -218,6 +234,7 @@ export const ROUTES = {
   KaraokeLogPerformanceScreen: child('karaoke', {
     stack: 'main',
     path: 'karaoke/logperformance/:songID',
+    query: {schema: KaraokeLogPerformanceQuerySchema, keys: ['artist', 'songName']},
     params: KaraokeLogPerformanceParamsSchema,
   }),
   PerformerListScreen: destination('performers', {
@@ -226,7 +243,12 @@ export const ROUTES = {
     params: PerformerListParamsSchema,
   }),
   PerformerSelfScreen: destination('performerSelf', {path: 'performer/shadow/self'}),
-  PerformerScreen: child('performers', {path: 'performer/:id', uuid: true, params: PerformerParamsSchema}),
+  PerformerScreen: child('performers', {
+    path: 'performer/:id',
+    uuid: true,
+    query: {schema: PerformerQuerySchema, keys: ['eventID']},
+    params: PerformerParamsSchema,
+  }),
   QuartermasterListScreen: destination('quartermaster', {
     stack: 'main',
     path: 'quartermaster',
@@ -237,11 +259,13 @@ export const ROUTES = {
   }),
   QuartermasterCreateScreen: child('quartermaster', {
     path: 'quartermaster/create',
+    query: {schema: QuartermasterCreateQuerySchema, keys: ['category']},
     params: QuartermasterCreateParamsSchema,
   }),
   QuartermasterEditScreen: child('quartermaster', {
     path: 'quartermaster/:itemID/edit',
     uuid: true,
+    query: {schema: ModerateIntentQuerySchema, keys: ['intent']},
     params: QuartermasterEditParamsSchema,
   }),
   QuartermasterItemScreen: child('quartermaster', {
@@ -275,6 +299,7 @@ export const ROUTES = {
     path: 'profile/edit',
     // A moderator's edit of another user's profile.
     aliases: ['profile/edit/:userID([0-9a-fA-F-]{36})'],
+    query: {schema: EditUserProfileQuerySchema, keys: ['userID']},
     params: EditUserProfileParamsSchema,
   }),
   ModerateChangeUsernameScreen: shared('HomeTab', {
@@ -312,7 +337,12 @@ export const ROUTES = {
     params: UsernameProfileParamsSchema,
   }),
   UserFavoritesScreen: destination('favorites', {path: 'favorites'}),
-  MapScreen: destination('map', {pushed: true, path: 'map/:deckNumber?', params: MapParamsSchema}),
+  MapScreen: destination('map', {
+    pushed: true,
+    path: 'map/:deckNumber?',
+    query: {schema: MapQuerySchema, keys: ['region', 'venue', 'room', 'location']},
+    params: MapParamsSchema,
+  }),
   SeamailListScreen: tabRoot('SeamailTab', {
     // The seamail stack's first screen comes from the common list, not from its navigator.
     stack: 'common',
@@ -322,9 +352,23 @@ export const ROUTES = {
     parse: {asPrivilegedUser: (value: string) => (value === 'communitysupport' ? 'CommunitySupport' : value)},
     params: SeamailListParamsSchema,
   }),
-  SeamailCreateScreen: shared('SeamailTab', {path: 'seamail/create', params: SeamailCreateParamsSchema}),
-  SeamailSearchScreen: shared('SeamailTab', {path: 'seamail/search', push: false, params: SeamailSearchParamsSchema}),
-  SeamailEditScreen: shared('SeamailTab', {path: 'seamail/:fezID/edit', uuid: true, params: SeamailEditParamsSchema}),
+  SeamailCreateScreen: shared('SeamailTab', {
+    path: 'seamail/create',
+    query: {schema: SeamailCreateQuerySchema, keys: ['initialTitle', 'initialUserIDs', 'asPrivilegedUser']},
+    params: SeamailCreateParamsSchema,
+  }),
+  SeamailSearchScreen: shared('SeamailTab', {
+    path: 'seamail/search',
+    push: false,
+    query: {schema: SeamailSearchQuerySchema, keys: ['forUser']},
+    params: SeamailSearchParamsSchema,
+  }),
+  SeamailEditScreen: shared('SeamailTab', {
+    path: 'seamail/:fezID/edit',
+    uuid: true,
+    query: {schema: ModerateIntentQuerySchema, keys: ['intent']},
+    params: SeamailEditParamsSchema,
+  }),
   SeamailChatScreen: shared('SeamailTab', {
     path: 'seamail/:fezID',
     uuid: true,
@@ -374,7 +418,11 @@ export const ROUTES = {
   ScheduleDayScreen: tabRoot('ScheduleTab', {stack: 'common', path: 'events', params: ScheduleDayParamsSchema}),
   ShutternautReportScreen: shared('ScheduleTab', {path: 'events/photographerreport'}),
   EventScreen: shared('ScheduleTab', {path: 'events/:eventID', uuid: true, params: EventParamsSchema}),
-  ScheduleDayPlannerScreen: shared('ScheduleTab', {path: 'dayplanner', params: ScheduleDayPlannerParamsSchema}),
+  ScheduleDayPlannerScreen: shared('ScheduleTab', {
+    path: 'dayplanner',
+    query: {schema: ScheduleDayPlannerQuerySchema, keys: ['cruiseDay']},
+    params: ScheduleDayPlannerParamsSchema,
+  }),
   ShutternautCalendarScreen: shared('ScheduleTab', {path: 'dayplanner/shutternauts'}),
   PersonalEventScreen: shared('ScheduleTab', {
     path: 'privateevent/:eventID',
@@ -384,6 +432,7 @@ export const ROUTES = {
   PersonalEventEditScreen: shared('ScheduleTab', {
     path: 'privateevent/:fezID/update',
     uuid: true,
+    query: {schema: ModerateIntentQuerySchema, keys: ['intent']},
     params: PersonalEventEditParamsSchema,
   }),
   EventFeedbackFormScreen: child('eventFeedback', {
@@ -398,6 +447,7 @@ export const ROUTES = {
   }),
   PersonalEventCreateScreen: shared('ScheduleTab', {
     path: 'privateevent/create',
+    query: {schema: PersonalEventCreateQuerySchema, keys: ['initialUserIDs', 'cruiseDay']},
     params: PersonalEventCreateParamsSchema,
   }),
   ForumCategoriesScreen: tabRoot('ForumsTab', {path: 'forums'}),
@@ -510,6 +560,7 @@ export const ROUTES = {
   ReportHelpScreen: shared('HomeTab', {path: 'report/help'}),
   CommunitySupportReportStatusScreen: child('communitySupport', {
     path: 'communitysupport/report/:reportID/status',
+    query: {schema: CommunitySupportReportStatusQuerySchema, keys: ['status']},
     params: CommunitySupportReportStatusParamsSchema,
   }),
   EasterEggScreen: shared('HomeTab', {path: 'easteregg'}),
@@ -595,7 +646,11 @@ export const ROUTES = {
   LfgListHelpScreen: shared('LfgTab', {path: 'lfg/list/help'}),
   LfgCreateHelpScreen: shared('LfgTab', {path: 'lfg/create/help'}),
   LfgParticipationHelpScreen: shared('LfgTab', {path: 'lfg/members/help'}),
-  EventHelpScreen: shared('ScheduleTab', {path: 'events/help', params: EventHelpParamsSchema}),
+  EventHelpScreen: shared('ScheduleTab', {
+    path: 'events/help',
+    query: {schema: EventHelpQuerySchema, keys: ['mode']},
+    params: EventHelpParamsSchema,
+  }),
   PersonalEventHelpScreen: shared('ScheduleTab', {path: 'privateevent/help'}),
   TimeZoneHelpScreen: shared('HomeTab', {path: 'time/help'}),
   TimeSettingsScreen: child('settings', {path: 'settings/time', push: false}),
@@ -604,7 +659,7 @@ export const ROUTES = {
   EventSearchScreen: shared('ScheduleTab', {path: 'events/search'}),
   EventLocationScreen: shared('ScheduleTab', {
     path: 'events/location/:location',
-    parse: {cruiseDay: Number},
+    query: {schema: EventLocationQuerySchema, keys: ['cruiseDay']},
     params: EventLocationParamsSchema,
   }),
   EventAddPerformerScreen: shared('HomeTab', {
@@ -621,10 +676,15 @@ export const ROUTES = {
   PerformerEditScreen: child('performers', {
     path: 'performer/:performerID/edit',
     uuid: true,
+    query: {schema: PerformerQuerySchema, keys: ['eventID']},
     params: PerformerEditParamsSchema,
   }),
   EventSettingsScreen: child('settings', {path: 'settings/events'}),
-  ScheduleOverlapScreen: shared('ScheduleTab', {path: 'schedule/overlap', params: ScheduleOverlapParamsSchema}),
+  ScheduleOverlapScreen: shared('ScheduleTab', {
+    path: 'schedule/overlap',
+    query: {schema: ScheduleOverlapQuerySchema, keys: ['eventID', 'fezID']},
+    params: ScheduleOverlapParamsSchema,
+  }),
   PreRegistrationHelpScreen: shared('HomeTab', {path: 'preregistration/help'}),
   MainHelpScreen: shared('HomeTab', {path: 'main/help'}),
   ShutternautHelpScreen: shared('HomeTab', {path: 'shutternauts/help'}),
@@ -712,6 +772,7 @@ export const ROUTES = {
   AdminEventFeedbackScreen: child('admin', {path: 'admin/eventfeedback'}),
   AdminEventFeedbackReportsScreen: child('admin', {
     path: 'admin/eventfeedback/reports',
+    query: {schema: AdminEventFeedbackReportsQuerySchema, keys: ['location', 'userID']},
     params: AdminEventFeedbackReportsParamsSchema,
   }),
   AdminEventFeedbackStatsScreen: child('admin', {path: 'admin/eventfeedback/stats'}),
@@ -731,7 +792,11 @@ export const ROUTES = {
     params: AdminDailyReportSectionEditParamsSchema,
   }),
   AdminDailyReportsHelpScreen: shared('HomeTab', {path: 'admin/dailyreports/help'}),
-  EventFeedbackHelpScreen: shared('HomeTab', {path: 'eventfeedback/help', params: EventFeedbackHelpParamsSchema}),
+  EventFeedbackHelpScreen: shared('HomeTab', {
+    path: 'eventfeedback/help',
+    query: {schema: EventFeedbackHelpQuerySchema, keys: ['mode']},
+    params: EventFeedbackHelpParamsSchema,
+  }),
   NotificationLogHelpScreen: shared('HomeTab', {path: 'notifications/help'}),
   ForumPostAlertwordScreen: tabOnly('ForumsTab', {
     path: 'forumpost/alertword/:alertWord',
@@ -749,6 +814,7 @@ export const ROUTES = {
   PerformerSearchScreen: child('performers', {
     stack: 'main',
     path: 'performers/search',
+    query: {schema: PerformerSearchQuerySchema, keys: ['performerType']},
     params: PerformerListParamsSchema,
   }),
   BoardgameScreen: child('boardgames', {

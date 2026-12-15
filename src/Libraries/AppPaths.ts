@@ -1,6 +1,7 @@
 import {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {getPath, getPathStringify} from '#src/Libraries/RouteDefinitions';
+import {getAliases, getPath, getPathStringify} from '#src/Libraries/RouteDefinitions';
+import type {AdminEventFeedbackReportsQuery} from '#src/Navigation/RouteParams/AdminRouteParams';
 import type {ElevationQuery, ModerateIntentQuery} from '#src/Navigation/RouteParams/CommonRouteParams';
 import type {
   ForumPostSearchQuery,
@@ -11,10 +12,29 @@ import type {
 } from '#src/Navigation/RouteParams/ForumRouteParams';
 import type {
   ChatQuery,
+  LfgAddParticipantQuery,
   LfgCreateQuery,
   LfgListQuery,
   SeamailChatQuery,
 } from '#src/Navigation/RouteParams/LfgRouteParams';
+import type {KaraokeLogPerformanceQuery, QuartermasterCreateQuery} from '#src/Navigation/RouteParams/MainRouteParams';
+import type {CommunitySupportReportStatusQuery} from '#src/Navigation/RouteParams/ModerationRouteParams';
+import type {
+  EditUserProfileQuery,
+  MapQuery,
+  PerformerQuery,
+  PerformerSearchQuery,
+} from '#src/Navigation/RouteParams/ProfileRouteParams';
+import type {
+  EventFeedbackHelpQuery,
+  EventHelpQuery,
+  EventLocationQuery,
+  PersonalEventCreateQuery,
+  ScheduleDayPlannerQuery,
+  ScheduleOverlapQuery,
+  SeamailCreateQuery,
+  SeamailSearchQuery,
+} from '#src/Navigation/RouteParams/ScheduleRouteParams';
 import type {ScreenName, ScreenParams} from '#src/Navigation/RouteTable/RouteTypes';
 import type {FezData} from '#src/Structs/ControllerStructs';
 import type {LfgListEndpoint} from '#src/Types';
@@ -94,6 +114,20 @@ export const buildPath = <K extends ScreenName>(
     }
   }
   return withQuery(fillPath(screen, pathParams), query);
+};
+
+/**
+ * The path of a screen by its first alias in the route table, for a screen that two patterns open: an edit screen's
+ * `create` alias opens the same screen with no ID. Throws for a screen without an alias, which is a bug in a builder.
+ *
+ * @param screen The screen whose alias to use.
+ */
+export const buildAliasPath = (screen: ScreenName): string => {
+  const alias = getAliases(screen)[0];
+  if (alias === undefined) {
+    throw new Error(`[AppPaths.ts] Screen "${screen}" has no alias in the route table.`);
+  }
+  return `/${alias}`;
 };
 
 /**
@@ -179,4 +213,190 @@ export const AppPaths = {
   accountsSettings: () => buildPath('AccountsSettingsScreen'),
   backgroundConnectionSettings: () => buildPath('BackgroundConnectionSettingsScreen'),
   pushNotificationSettings: () => buildPath('PushNotificationSettingsScreen'),
+
+  // Users, forums and other
+  aboutTricordarr: () => buildPath('AboutTricordarrScreen'),
+  aboutTwitarr: () => buildPath('AboutTwitarrScreen'),
+  alertKeywords: () => buildPath('AlertKeywordsScreen'),
+  easterEgg: () => buildPath('EasterEggScreen'),
+  editUserProfile: (query?: EditUserProfileQuery) => buildPath('EditUserProfileScreen', query),
+  forumPostAlertword: (alertWord: string) => buildPath('ForumPostAlertwordScreen', {alertWord}),
+  forumPostHashtag: (hashtag: string) => buildPath('ForumPostHashtagScreen', {hashtag}),
+  forumPostPinned: (forumID: string) => buildPath('ForumPostPinnedScreen', {forumID}),
+  forumPostUser: (userID: string) => buildPath('ForumPostUserScreen', {userID}),
+  forumThreadUser: (userID: string) => buildPath('ForumThreadUserScreen', {userID}),
+  map: (query?: MapQuery) => buildPath('MapScreen', query),
+  muteKeywords: () => buildPath('MuteKeywordsScreen'),
+  privacy: () => buildPath('PrivacyScreen'),
+  searchUsers: (mode: NonNullable<ScreenParams<'SearchUsersScreen'>>['mode']) => buildPath('SearchUsersScreen', {mode}),
+  userPrivateNote: (userID: string) => buildPath('UserPrivateNoteScreen', {userID}),
+  userProfile: (userID: string) => buildPath('UserProfileScreen', {userID}),
+  usernameProfile: (username: string) => buildPath('UsernameProfileScreen', {username}),
+
+  // Help
+  accountsHelp: () => buildPath('AccountsHelpScreen'),
+  adminAuditLogHelp: () => buildPath('AdminAuditLogHelpScreen'),
+  adminClientAppsHelp: () => buildPath('AdminClientAppsHelpScreen'),
+  adminDailyReportsHelp: () => buildPath('AdminDailyReportsHelpScreen'),
+  adminHelp: () => buildPath('AdminHelpScreen'),
+  adminPerformersHelp: () => buildPath('AdminPerformersHelpScreen'),
+  adminServerSettingsHelp: () => buildPath('AdminServerSettingsHelpScreen'),
+  announcementHelp: () => buildPath('AnnouncementHelpScreen'),
+  boardgameHelp: () => buildPath('BoardgameHelpScreen'),
+  communitySupportHelp: () => buildPath('CommunitySupportHelpScreen'),
+  cruiseHelp: () => buildPath('CruiseHelpScreen'),
+  dailyThemeHelp: () => buildPath('DailyThemeHelpScreen'),
+  disabledHelp: () => buildPath('DisabledHelpScreen'),
+  easterEggHelp: () => buildPath('EasterEggHelpScreen'),
+  eventFeedbackHelp: (query?: EventFeedbackHelpQuery) => buildPath('EventFeedbackHelpScreen', query),
+  eventHelp: (query?: EventHelpQuery) => buildPath('EventHelpScreen', query),
+  fezChatDetailsHelp: () => buildPath('FezChatDetailsHelpScreen'),
+  fezChatHelp: () => buildPath('FezChatHelpScreen'),
+  forumCategoriesHelp: () => buildPath('ForumCategoriesHelpScreen'),
+  forumCategoryHelp: () => buildPath('ForumCategoryHelpScreen'),
+  forumHelp: () => buildPath('ForumHelpScreen'),
+  forumPostMentionHelp: () => buildPath('ForumPostMentionHelpScreen'),
+  forumPostSearchHelp: () => buildPath('ForumPostSearchHelpScreen'),
+  forumThreadCreateHelp: () => buildPath('ForumThreadCreateHelpScreen'),
+  forumThreadHelp: () => buildPath('ForumThreadHelpScreen'),
+  forumThreadSearchHelp: () => buildPath('ForumThreadSearchHelpScreen'),
+  huntHelp: () => buildPath('HuntHelpScreen'),
+  huntManageHelp: () => buildPath('HuntManageHelpScreen'),
+  karaokeHelp: () => buildPath('KaraokeHelpScreen'),
+  keywordsHelp: () => buildPath('KeywordsHelpScreen'),
+  krakenTalkHelp: () => buildPath('KrakenTalkHelpScreen'),
+  lfgCreateHelp: () => buildPath('LfgCreateHelpScreen'),
+  lfgListHelp: () => buildPath('LfgListHelpScreen'),
+  lfgParticipationHelp: () => buildPath('LfgParticipationHelpScreen'),
+  mainHelp: () => buildPath('MainHelpScreen'),
+  mapHelp: () => buildPath('MapHelpScreen'),
+  microKaraokeHelp: () => buildPath('MicroKaraokeHelpScreen'),
+  moderatorHelp: () => buildPath('ModeratorHelpScreen'),
+  networkHelp: () => buildPath('NetworkHelpScreen'),
+  notificationLogHelp: () => buildPath('NotificationLogHelpScreen'),
+  performerHelp: () => buildPath('PerformerHelpScreen'),
+  personalEventHelp: () => buildPath('PersonalEventHelpScreen'),
+  photostreamHelp: () => buildPath('PhotostreamHelpScreen'),
+  preRegistrationHelp: () => buildPath('PreRegistrationHelpScreen'),
+  quartermasterHelp: () => buildPath('QuartermasterHelpScreen'),
+  registrationCodeHelp: () => buildPath('RegistrationCodeHelpScreen'),
+  reportHelp: () => buildPath('ReportHelpScreen'),
+  scheduleDayHelp: () => buildPath('ScheduleDayHelpScreen'),
+  scheduleDayPlannerHelp: () => buildPath('ScheduleDayPlannerHelpScreen'),
+  scheduleHelp: () => buildPath('ScheduleHelpScreen'),
+  scheduleImportHelp: () => buildPath('ScheduleImportHelpScreen'),
+  scheduleOverlapHelp: () => buildPath('ScheduleOverlapHelpScreen'),
+  seamailCreateHelp: () => buildPath('SeamailCreateHelpScreen'),
+  seamailHelp: () => buildPath('SeamailHelpScreen'),
+  seamailListHelp: () => buildPath('SeamailListHelpScreen'),
+  seamailSearchHelp: () => buildPath('SeamailSearchHelpScreen'),
+  shutternautHelp: () => buildPath('ShutternautHelpScreen'),
+  siteUIHelp: () => buildPath('SiteUIHelpScreen'),
+  timeZoneHelp: () => buildPath('TimeZoneHelpScreen'),
+  todayHelp: () => buildPath('TodayHelpScreen'),
+  userDirectoryHelp: () => buildPath('UserDirectoryHelpScreen'),
+  userProfileHelp: () => buildPath('UserProfileHelpScreen'),
+  userProfileSelfHelp: () => buildPath('UserProfileSelfHelpScreen'),
+  userProfilesHelp: () => buildPath('UserProfilesHelpScreen'),
+
+  // Admin
+  adminAnnouncementEdit: (announcementID: number) => buildPath('AdminAnnouncementEditScreen', {announcementID}),
+  adminClientAppEdit: (clientAppID: string) => buildPath('AdminClientAppEditScreen', {clientAppID}),
+  adminDailyReportCreate: () => buildPath('AdminDailyReportCreateScreen'),
+  adminDailyReportDetailsEdit: (reportID: string) => buildPath('AdminDailyReportDetailsEditScreen', {reportID}),
+  adminDailyReport: (reportID: string) => buildPath('AdminDailyReportScreen', {reportID}),
+  adminDailyReportSectionEdit: (
+    reportID: string,
+    section: NonNullable<ScreenParams<'AdminDailyReportSectionEditScreen'>>['section'],
+  ) => buildPath('AdminDailyReportSectionEditScreen', {reportID, section}),
+  adminDailyThemeEdit: (themeID: string) => buildPath('AdminDailyThemeEditScreen', {themeID}),
+  adminDailyThemeSchedule: () => buildPath('AdminDailyThemeScheduleScreen'),
+  adminEventFeedbackReport: (feedbackID: string) => buildPath('AdminEventFeedbackReportScreen', {feedbackID}),
+  adminEventFeedbackReports: (query?: AdminEventFeedbackReportsQuery) =>
+    buildPath('AdminEventFeedbackReportsScreen', query),
+  adminEventFeedbackStats: () => buildPath('AdminEventFeedbackStatsScreen'),
+  adminPerformerBulkVerify: () => buildPath('AdminPerformerBulkVerifyScreen'),
+  adminScheduleLog: (logID: number) => buildPath('AdminScheduleLogScreen', {logID}),
+  adminScheduleVerify: () => buildPath('AdminScheduleVerifyScreen'),
+  regCodeStats: () => buildPath('RegCodeStatsScreen'),
+  userRegCode: (userID: string) => buildPath('UserRegCodeScreen', {userID}),
+  /** Opens the form that creates an announcement. */
+  adminAnnouncementCreate: () => buildAliasPath('AdminAnnouncementEditScreen'),
+  /** Opens the form that creates a daily theme. */
+  adminDailyThemeCreate: () => buildAliasPath('AdminDailyThemeEditScreen'),
+  /** Opens the form that registers a client app. */
+  adminClientAppCreate: () => buildAliasPath('AdminClientAppEditScreen'),
+  /** Opens the form that creates a hunt. */
+  huntCreate: () => buildAliasPath('HuntEditScreen'),
+
+  // Boardgames
+  boardgameCreateLfg: (boardgameID: string) => buildPath('BoardgameCreateLfgScreen', {boardgameID}),
+  boardgameExpansions: (boardgameID: string) => buildPath('BoardgameExpansionsScreen', {boardgameID}),
+  boardgameRecommend: () => buildPath('BoardgameRecommendScreen'),
+  boardgame: (boardgameID: string) => buildPath('BoardgameScreen', {boardgameID}),
+  boardgameSearch: () => buildPath('BoardgameSearchScreen'),
+
+  // Moderation and community support
+  communitySupportReportCreate: () => buildPath('CommunitySupportReportCreateScreen'),
+  communitySupportReport: (reportID: string) => buildPath('CommunitySupportReportScreen', {reportID}),
+  communitySupportReportStatus: (reportID: string, query?: CommunitySupportReportStatusQuery) =>
+    buildPath('CommunitySupportReportStatusScreen', {reportID, ...query}),
+  moderateChangeUsername: (userID: string) => buildPath('ModerateChangeUsernameScreen', {userID}),
+  moderateFezPost: (id: string) => buildPath('ModerateFezPostScreen', {id}),
+  moderateForumPost: (id: string) => buildPath('ModerateForumPostScreen', {id}),
+  moderateForumThread: (id: string) => buildPath('ModerateForumThreadScreen', {id}),
+  moderateLfg: (id: string) => buildPath('ModerateLfgScreen', {id}),
+  moderatePhotostream: (id: string) => buildPath('ModeratePhotostreamScreen', {id}),
+  moderatePrivateEvent: (id: string) => buildPath('ModeratePrivateEventScreen', {id}),
+  moderateProfile: (id: string) => buildPath('ModerateProfileScreen', {id}),
+  moderateUser: (id: string) => buildPath('ModerateUserScreen', {id}),
+
+  // Schedule, chats and photostream
+  dailyTheme: (cruiseDay: number) => buildPath('DailyThemeScreen', {cruiseDay}),
+  eventFeedbackForm: (eventUID: string) => buildPath('EventFeedbackFormScreen', {eventUID}),
+  eventLocation: (location: string, query?: EventLocationQuery) =>
+    buildPath('EventLocationScreen', {location, ...query}),
+  event: (eventID: string) => buildPath('EventScreen', {eventID}),
+  eventSearch: () => buildPath('EventSearchScreen'),
+  fezChatDetails: (fezID: string) => buildPath('FezChatDetailsScreen', {fezID}),
+  personalEventCreate: (query?: PersonalEventCreateQuery) => buildPath('PersonalEventCreateScreen', query),
+  personalEventEdit: (fezID: string, query?: ModerateIntentQuery) =>
+    buildPath('PersonalEventEditScreen', {fezID, ...query}),
+  photostreamEvent: (eventID: string) => buildPath('PhotostreamEventScreen', {eventID}),
+  photostreamUser: (userID: string) => buildPath('PhotostreamUserScreen', {userID}),
+  scheduleDayPlanner: (query?: ScheduleDayPlannerQuery) => buildPath('ScheduleDayPlannerScreen', query),
+  scheduleImport: () => buildPath('ScheduleImportScreen'),
+  scheduleOverlap: (query?: ScheduleOverlapQuery) => buildPath('ScheduleOverlapScreen', query),
+  seamailAddParticipant: (fezID: string) => buildPath('SeamailAddParticipantScreen', {fezID}),
+  seamailCreate: (query?: SeamailCreateQuery) => buildPath('SeamailCreateScreen', query),
+  seamailEdit: (fezID: string, query?: ModerateIntentQuery) => buildPath('SeamailEditScreen', {fezID, ...query}),
+  seamailSearch: (query?: SeamailSearchQuery) => buildPath('SeamailSearchScreen', query),
+
+  // Main destinations
+  eventAddPerformer: (eventID: string) => buildPath('EventAddPerformerScreen', {eventID}),
+  eventPerformersManage: (eventID: string) => buildPath('EventPerformersManageScreen', {eventID}),
+  huntEdit: (huntID: string) => buildPath('HuntEditScreen', {huntID}),
+  huntPuzzleEdit: (huntID: string, puzzleID: string) => buildPath('HuntPuzzleEditScreen', {huntID, puzzleID}),
+  huntPuzzle: (puzzleID: string) => buildPath('HuntPuzzleScreen', {puzzleID}),
+  hunt: (huntID: string) => buildPath('HuntScreen', {huntID}),
+  karaokeFavoritesList: () => buildPath('KaraokeFavoritesListScreen'),
+  karaokeLogPerformance: (songID: string, query: KaraokeLogPerformanceQuery) =>
+    buildPath('KaraokeLogPerformanceScreen', {songID, ...query}),
+  karaokeSearch: () => buildPath('KaraokeSearchScreen'),
+  moderateMicroKaraokeSong: (id: string) => buildPath('ModerateMicroKaraokeSongScreen', {id}),
+  moderateQuartermaster: (id: string) => buildPath('ModerateQuartermasterScreen', {id}),
+  performerEdit: (performerID: string, query?: PerformerQuery) =>
+    buildPath('PerformerEditScreen', {performerID, ...query}),
+  performer: (id: string, query?: PerformerQuery) => buildPath('PerformerScreen', {id, ...query}),
+  performerSearch: (query?: PerformerSearchQuery) => buildPath('PerformerSearchScreen', query),
+  quartermasterCreate: (query?: QuartermasterCreateQuery) => buildPath('QuartermasterCreateScreen', query),
+  quartermasterEdit: (itemID: string, query?: ModerateIntentQuery) =>
+    buildPath('QuartermasterEditScreen', {itemID, ...query}),
+  quartermasterItem: (itemID: string) => buildPath('QuartermasterItemScreen', {itemID}),
+
+  // Other
+  lfgAddParticipant: (fezID: string, query: LfgAddParticipantQuery) =>
+    buildPath('LfgAddParticipantScreen', {fezID, ...query}),
+  lfgSearch: (endpoint?: NonNullable<ScreenParams<'LfgSearchScreen'>>['endpoint']) =>
+    buildPath('LfgSearchScreen', {endpoint}),
 };

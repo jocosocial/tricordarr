@@ -11,7 +11,9 @@ export const ModerateChangeUsernameParamsSchema = UserProfileParamsSchema;
 export const UsernameProfileParamsSchema = z.object({username: z.string()});
 
 /** Another user's profile to edit, as a moderator. Omitted to edit your own. */
-export const EditUserProfileParamsSchema = z.object({userID: z.string().optional()}).optional();
+export const EditUserProfileQuerySchema = z.object({userID: z.string().optional()});
+export type EditUserProfileQuery = z.infer<typeof EditUserProfileQuerySchema>;
+export const EditUserProfileParamsSchema = EditUserProfileQuerySchema.optional();
 
 /** The favorite, block or mute list a user list or search screen shows. */
 export const userRelationModeParam = z.enum(['favorite', 'block', 'mute']);
@@ -21,12 +23,17 @@ export const SearchUsersParamsSchema = z.object({mode: userRelationModeParam});
 /** Whether a performer is an official one or a shadow event's. */
 export const performerTypeParam = z.enum(['official', 'shadow']);
 export const PerformerListParamsSchema = z.object({performerType: performerTypeParam.optional()});
-export const PerformerParamsSchema = z.object({id: uuidParam, eventID: z.string().optional()});
+export const PerformerSearchQuerySchema = PerformerListParamsSchema;
+export type PerformerSearchQuery = z.infer<typeof PerformerSearchQuerySchema>;
+/** The event a performer is opened or edited from, beside the performer's ID. */
+export const PerformerQuerySchema = z.object({eventID: z.string().optional()});
+export type PerformerQuery = z.infer<typeof PerformerQuerySchema>;
+export const PerformerParamsSchema = PerformerQuerySchema.extend({id: uuidParam});
 export const PerformerCreateParamsSchema = z.object({
   performerType: performerTypeParam,
   eventID: z.string().optional(),
 });
-export const PerformerEditParamsSchema = z.object({performerID: uuidParam, eventID: z.string().optional()});
+export const PerformerEditParamsSchema = PerformerQuerySchema.extend({performerID: uuidParam});
 
 /**
  * The login, recovery and account forms: the server they are for (defaulting to the active session's) and, inside the
@@ -65,10 +72,11 @@ export const SiteUIParamsSchema = z.object({
 });
 
 /** What the deck map shows: a deck, or a place found by venue, room or a raw location string. */
-export const MapParamsSchema = z.object({
-  deckNumber: z.number().optional(),
+export const MapQuerySchema = z.object({
   region: z.enum(['forward', 'midship', 'aft']).optional(),
   venue: z.string().optional(),
   room: z.string().optional(),
   location: z.string().optional(),
 });
+export type MapQuery = z.infer<typeof MapQuerySchema>;
+export const MapParamsSchema = MapQuerySchema.extend({deckNumber: z.number().optional()});

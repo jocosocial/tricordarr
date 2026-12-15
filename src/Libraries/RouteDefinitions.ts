@@ -44,6 +44,10 @@ export const getPath = (screen: string): string => {
   return path;
 };
 
+/** The other patterns that open a screen (its `aliases`), without the leading slash. Empty for a screen with none. */
+export const getAliases = (screen: string): readonly string[] =>
+  (ROUTES as Record<string, RouteSpec>)[screen]?.aliases ?? [];
+
 /**
  * The functions that write a screen's route params as the path segments of its pattern (the entry's `stringify`), by
  * param name. Empty for a screen that writes them as they are.
