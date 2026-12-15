@@ -1,6 +1,5 @@
 import moment from 'moment-timezone';
 import React, {type PropsWithChildren, useCallback, useEffect, useMemo, useRef} from 'react';
-import URLParse from 'url-parse';
 
 import {
   ClientSettingsContext,
@@ -18,21 +17,6 @@ import {useClientSettingsQuery} from '#src/Queries/Client/ClientQueries';
 import type {ClientSettingsData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('ClientSettingsProvider.tsx');
-
-/**
- * Get the base URL from the payload scheduleUpdateURL.
- * Example: https://jococruise2025.sched.com/all.ics -> https://jococruise2025.sched.com
- */
-export const parseScheduleUpdateURL = (url: string): string => {
-  try {
-    const urlObj = new URLParse(url);
-    // protocol includes the colon, so we need to add "//"
-    return `${urlObj.protocol}//${urlObj.host}`;
-  } catch (error) {
-    logger.warn('Error parsing URL:', error);
-    return url;
-  }
-};
 
 /**
  * Extract a timezone-invariant date-only string from the server's cruiseStartDate.
@@ -101,7 +85,7 @@ export const ClientSettingsProvider = ({children}: PropsWithChildren) => {
             cruiseLength: settings.cruiseLengthInDays,
             cruiseStartDateStr: parseCruiseStartDate(settings.cruiseStartDate),
             portTimeZoneID: settings.portTimeZoneID,
-            schedBaseUrl: parseScheduleUpdateURL(settings.scheduleUpdateURL),
+            schedBaseUrl: settings.schedBaseUrl,
             canonicalHostnames: settings.canonicalHostnames,
             preRegistrationMode: settings.enablePreregistration,
             // Seeded once. After that the list belongs to the user (Background Connection settings).

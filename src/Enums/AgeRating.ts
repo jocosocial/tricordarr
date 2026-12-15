@@ -12,3 +12,6 @@ export enum AgeRating {
   /// Specifically for kids.
   kidsOnly = 'kidsOnly',
 }
+
+/** An age rating to filter by, or `unrated` for events that have no rating. */
+export type AgeRatingFilterKey = AgeRating | 'unrated';

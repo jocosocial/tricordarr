@@ -33,3 +33,6 @@ export const getAnnouncementCacheKeys = (announcementID?: number): QueryKey[] =>
 
 /** React Query keys of the daily theme list. Only the admin daily theme screens invalidate it. */
 export const getDailyThemeCacheKeys = (): QueryKey[] => [[DAILY_THEMES_ENDPOINT]];
+
+/** Endpoint, and so cache key prefix, of the server notification log. Read-only: the log has no mutations. */
+export const NOTIFICATION_LOG_ENDPOINT = '/notification/log';
