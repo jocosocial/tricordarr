@@ -193,3 +193,11 @@ export const getDailyReportCacheKeys = (reportID?: string): QueryKey[] => {
   }
   return keys;
 };
+
+/** Endpoint, and so cache key prefix, of the daily theme diff against the schedule. */
+export const ADMIN_DAILY_THEME_SCHEDULE_VERIFY_ENDPOINT = '/admin/dailytheme/schedule/verify';
+
+/** Keys of the daily theme schedule diff, for every cruise day offset. */
+export const getDailyThemeScheduleDifferenceCacheKeys = (): QueryKey[] => [
+  [ADMIN_DAILY_THEME_SCHEDULE_VERIFY_ENDPOINT],
+];

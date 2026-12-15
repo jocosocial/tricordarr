@@ -1,9 +1,7 @@
 import React from 'react';
-import {StyleSheet} from 'react-native';
-import {List} from 'react-native-paper';
 
+import {LogListItem} from '#src/Components/Lists/Items/Settings/LogListItem';
 import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {type LogEntry, LogLevel} from '#src/Libraries/Logger/types';
 
@@ -22,9 +20,11 @@ const getLevelColor = (level: LogLevel, theme: ReturnType<typeof useAppTheme>['t
   }
 };
 
+/**
+ * A row in the app log viewer: the entry's time, level and tag, tinted by level. Long press shares the raw entry.
+ */
 export const LogEntryListItem = ({entry}: LogEntryListItemProps) => {
   const {theme} = useAppTheme();
-  const {commonStyles} = useStyles();
   const {openDownloadSheet} = useDownloadSheet();
 
   const handleLongPress = () => {
@@ -36,37 +36,11 @@ export const LogEntryListItem = ({entry}: LogEntryListItemProps) => {
     });
   };
 
-  const levelColor = getLevelColor(entry.level, theme);
-  const styles = StyleSheet.create({
-    title: {
-      ...commonStyles.fontSizeLabel,
-      ...commonStyles.onBackground,
-      ...(levelColor ? {color: levelColor} : {}),
-    },
-    description: {
-      ...commonStyles.fontSizeDefault,
-      ...commonStyles.onBackground,
-    },
-    item: {
-      ...commonStyles.paddingHorizontalSmall,
-      ...commonStyles.paddingVerticalZero,
-    },
-    content: {
-      ...commonStyles.paddingLeftZero,
-      ...commonStyles.paddingRightZero,
-    },
-  });
-
   return (
-    <List.Item
+    <LogListItem
       title={`${entry.timestamp.toLocaleString()} · ${entry.level.toUpperCase()} · ${entry.tag}`}
-      titleNumberOfLines={0}
       description={entry.message}
-      descriptionNumberOfLines={0}
-      titleStyle={styles.title}
-      descriptionStyle={styles.description}
-      style={styles.item}
-      contentStyle={styles.content}
+      titleColor={getLevelColor(entry.level, theme)}
       onLongPress={handleLongPress}
     />
   );

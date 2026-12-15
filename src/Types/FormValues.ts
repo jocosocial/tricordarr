@@ -181,6 +181,16 @@ export interface AdminDailyThemeFormValues {
   image: ImageUploadData;
 }
 
+export interface AdminDailyThemeScheduleOffsetFormValues {
+  cruiseDayOffset: string;
+}
+
+export interface AdminDailyThemeScheduleApplyFormValues {
+  skipNew: boolean;
+  skipDiff: boolean;
+  skipDelete: boolean;
+}
+
 export interface AdminHuntFormValues {
   title: string;
   description: string;

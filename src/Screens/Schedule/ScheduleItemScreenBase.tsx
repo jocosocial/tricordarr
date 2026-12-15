@@ -25,6 +25,7 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
+import {AgeRatingHelpers} from '#src/Helpers/Enums/AgeRatingHelpers';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {FezVisibilityHelpers} from '#src/Helpers/Enums/FezVisibilityHelpers';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
@@ -172,6 +173,13 @@ export const ScheduleItemScreenBase = ({
               {'eventID' in eventData && (
                 <>
                   <DataFieldListItem icon={AppIcons.type} description={eventData.eventType} title={'Type'} />
+                  {eventData.ageRating && (
+                    <DataFieldListItem
+                      icon={AppIcons.ageRating}
+                      description={AgeRatingHelpers.getLabel(eventData.ageRating)}
+                      title={'Age Rating'}
+                    />
+                  )}
                   {eventData.description && (
                     <DataFieldListItem icon={AppIcons.description} description={getInfoContent} title={'Description'} />
                   )}
