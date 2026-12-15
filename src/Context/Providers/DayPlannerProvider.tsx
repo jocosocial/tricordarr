@@ -13,7 +13,7 @@ import {
 } from '#src/Context/Contexts/DayPlannerContext';
 import {EventType} from '#src/Enums/EventType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {getTimePartsInTz, LATE_DAY_FLIP_HOURS} from '#src/Libraries/DateTime';
+import {getTimePartsInTz} from '#src/Libraries/DateTime';
 import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
 import type {
   DayPlannerColor,
@@ -418,34 +418,27 @@ const generateTimeSlotLabels: DayPlannerContextType['generateTimeSlotLabels'] = 
 
 /**
  * Calculate the day start and end times for a given cruise day in the boat timezone.
- * Day always runs for 24 hours:
- * - If enableLateDayFlip is false: 00:00 to 24:00 (midnight to midnight)
- * - If enableLateDayFlip is true: 03:00 to 03:00 next day (3AM to 3AM)
+ * The day runs for 24 hours from the server's day boundary hour: 03:00 to 03:00 next day for a boundary of 3, or
+ * midnight to midnight for 0. The start is the boundary hour on the ship's wall clock that day, as Swiftarr reads it.
  *
  * @param cruiseStartDate - The start date of the cruise
  * @param cruiseDay - The cruise day (1-indexed)
- * @param enableLateDayFlip - If true, day runs from 3AM to 3AM. If false, midnight to midnight.
+ * @param dayBoundaryHour - Hour (0-23, ship time) the day starts, from the server.
  * @param timeZoneID - IANA timezone for the boat (e.g. America/New_York).
  */
 const getDayBoundaries = (
   cruiseStartDate: Date,
   cruiseDay: number,
-  enableLateDayFlip: boolean,
+  dayBoundaryHour: number,
   timeZoneID: string,
 ): {dayStart: Date; dayEnd: Date} => {
-  const startHour = enableLateDayFlip ? LATE_DAY_FLIP_HOURS : 0;
   const dayStart = moment(cruiseStartDate)
     .tz(timeZoneID)
     .add(cruiseDay - 1, 'days')
     .startOf('day')
-    .add(startHour, 'hours')
+    .hour(dayBoundaryHour)
     .toDate();
-  const dayEnd = moment(cruiseStartDate)
-    .tz(timeZoneID)
-    .add(cruiseDay - 1, 'days')
-    .startOf('day')
-    .add(startHour + DAY_PLANNER_CONFIG.TOTAL_HOURS, 'hours')
-    .toDate();
+  const dayEnd = new Date(dayStart.getTime() + DAY_PLANNER_CONFIG.TOTAL_HOURS * 60 * 60 * 1000);
 
   return {dayStart, dayEnd};
 };

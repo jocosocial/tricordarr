@@ -93,6 +93,14 @@
     }
   },
   "localFields": {
+    "ClientSettingsData": {
+      "dayBoundaryHour": {
+        "ts": "number",
+        "zod": "z.number()",
+        "optional": true,
+        "doc": "The hour of the day (0-23, ship time) at which a cruise day starts and ends. Servers that predate swiftarr#747 do not send it; read it through `getDayBoundaryHour`, which falls back to 3. Remove this entry when `source.ref` includes the upstream field."
+      }
+    },
     "ImageUploadData": {
       "_shouldSaveToRoll": {
         "ts": "boolean",

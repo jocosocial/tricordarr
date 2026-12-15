@@ -3167,6 +3167,12 @@ export interface ClientSettingsData {
   photostreamUploadRateLimit: number;
   /** Unique identifier for this Postgres database installation (from pg_control_system()) */
   installationID: string;
+  /**
+   * The hour of the day (0-23, ship time) at which a cruise day starts and ends. Servers that predate swiftarr#747 do not send it; read it through `getDayBoundaryHour`, which falls back to 3. Remove this entry when `source.ref` includes the upstream field.
+   *
+   * Tricordarr-only: not in Swiftarr. Declared in specs/SwiftarrStructs.json `localFields`.
+   */
+  dayBoundaryHour?: number;
 }
 
 /** Schema for `ClientSettingsData`. */
@@ -3186,6 +3192,7 @@ export const ClientSettingsDataSchema: z.ZodType<ClientSettingsData> = z.looseOb
   maxImageSize: z.number(),
   photostreamUploadRateLimit: z.number(),
   installationID: z.string(),
+  dayBoundaryHour: z.number().optional(),
 });
 
 /** Used to return a `PersonalEvent`'s data. */

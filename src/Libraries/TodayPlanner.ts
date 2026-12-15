@@ -1,7 +1,7 @@
 import moment from 'moment-timezone';
 
 import {DAY_PLANNER_CONFIG} from '#src/Context/Contexts/DayPlannerContext';
-import {calcCruiseDayTime, LATE_DAY_FLIP_HOURS} from '#src/Libraries/DateTime';
+import {calcCruiseDayTime} from '#src/Libraries/DateTime';
 
 const MS_PER_MINUTE = 60 * 1000;
 const MS_PER_HOUR = 60 * MS_PER_MINUTE;
@@ -101,15 +101,15 @@ export interface TodayPlannerNow {
 }
 
 export interface TodayPlannerNowOptions {
-  /** Whether the day flips at LATE_DAY_FLIP_HOURS (true) or at midnight (false). */
-  lateDayFlip: boolean;
+  /** The hour (0-23, ship time) the day flips, from the server. 0 is midnight. */
+  dayBoundaryHour: number;
   /** Port zone, used for the cruise start calendar day and as the zone before any zone change applies. */
   portTimeZoneID: string;
 }
 
 /**
  * Map the real current instant onto the cruise week so the Today planner works any week of the year. The cruise day
- * and minutes since the day flip come from calcCruiseDayTime (which maps off-season dates onto the cruise week by
+ * and minutes since the day boundary come from calcCruiseDayTime (which maps off-season dates onto the cruise week by
  * weekday). The day's start is built the way the Day Planner page builds it (port zone first, then the ship's zone
  * that day), and the minutes are added to it.
  *
@@ -117,7 +117,7 @@ export interface TodayPlannerNowOptions {
  * @param cruiseStartDate Start of the cruise.
  * @param cruiseEndDate End of the cruise.
  * @param getBoatTzAt The ship's zone at an instant (tzAtTime from useTimeZone).
- * @param options Late day flip and port zone.
+ * @param options Day boundary hour and port zone.
  */
 export const getTodayPlannerNow = (
   now: Date,
@@ -126,15 +126,14 @@ export const getTodayPlannerNow = (
   getBoatTzAt: (date: Date) => string,
   options: TodayPlannerNowOptions,
 ): TodayPlannerNow => {
-  const {lateDayFlip, portTimeZoneID} = options;
+  const {dayBoundaryHour, portTimeZoneID} = options;
   const {cruiseDay, dayMinutes} = calcCruiseDayTime(now, cruiseStartDate, cruiseEndDate, getBoatTzAt, options);
-  const startHour = lateDayFlip ? LATE_DAY_FLIP_HOURS : 0;
   const getDayStart = (timeZoneID: string) =>
     moment(cruiseStartDate)
       .tz(timeZoneID)
       .add(cruiseDay - 1, 'days')
       .startOf('day')
-      .add(startHour, 'hours')
+      .hour(dayBoundaryHour)
       .toDate();
   const timeZoneID = getBoatTzAt(getDayStart(portTimeZoneID));
   const dayStart = getDayStart(timeZoneID);
