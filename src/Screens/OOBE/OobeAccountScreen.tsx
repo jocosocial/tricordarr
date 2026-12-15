@@ -19,7 +19,7 @@ import {AppConstants} from '#src/Libraries/AppConstants';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
-import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import type {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
 const logger = createLogger('OobeAccountScreen.tsx');
 
@@ -53,7 +53,7 @@ export const OobeAccountScreen = ({navigation, route}: Props) => {
   const onProceed = async () => {
     // Already browsing this server without an account: there is no session to change.
     if (onThisServer && !isLoggedIn) {
-      navigation.push(OobeStackComponents.oobeSessionScreen, {mode});
+      openPath(AppPaths.oobeSession({mode}));
       return;
     }
     setBusy(true);
@@ -104,7 +104,7 @@ export const OobeAccountScreen = ({navigation, route}: Props) => {
       )}
       <OobeButtonsView
         leftOnPress={() => navigation.goBack()}
-        rightOnPress={() => navigation.push(OobeStackComponents.oobeSessionScreen, {mode})}
+        rightOnPress={() => openPath(AppPaths.oobeSession({mode}))}
         rightDisabled={!confirmAccount}
       />
     </AppView>

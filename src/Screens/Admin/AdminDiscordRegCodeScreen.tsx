@@ -15,8 +15,9 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {displayString} from '#src/Libraries/RegistrationCode';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useAllocateDiscordRegCodeMutation} from '#src/Queries/Admin/DiscordRegCodeMutations';
 import {useRegCodeStatsQuery} from '#src/Queries/Admin/RegCodeQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -40,7 +41,7 @@ const AdminDiscordRegCodeScreenInner = () => {
   const mutation = useAllocateDiscordRegCodeMutation();
   const {setSnackbarPayload} = useSnackbar();
   const [result, setResult] = useState<RegistrationCodeUserData>();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.registrationCodeHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.registrationCodeHelp());
 
   useEffect(() => {
     navigation.setOptions({

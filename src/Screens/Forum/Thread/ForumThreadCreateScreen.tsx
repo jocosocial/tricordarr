@@ -43,7 +43,7 @@ const logger = createLogger('ForumThreadCreateScreen.tsx');
  */
 export const ForumThreadCreateScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadCreateHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.forumThreadCreateHelp()}>
       <RouteParamsScreen
         schema={ForumThreadCreateParamsSchema}
         urlPath={`/forums/${props.route.params.categoryId}/createForum`}>

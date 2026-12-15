@@ -21,7 +21,6 @@ import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getQuartermasterLinkParams} from '#src/Libraries/Quartermaster/QuartermasterLinks';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useQuartermasterListQuery} from '#src/Queries/Quartermaster/QuartermasterQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -37,7 +36,7 @@ export type Props = StackScreenProps<MainStackParamList, typeof MainStackCompone
 export const QuartermasterListScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.quartermasterHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.quartermasterHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.quartermaster} urlPath={'/quartermaster'}>
           <QuartermasterListScreenInner {...props} />
         </DisabledFeatureScreen>

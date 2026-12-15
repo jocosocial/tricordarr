@@ -5,7 +5,8 @@ import {PersonalEventForm} from '#src/Components/Forms/PersonalEventForm';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {FezEditScreenBase} from '#src/Screens/Fez/FezEditScreenBase';
@@ -15,14 +16,14 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 export const PersonalEventEditScreen = (props: Props) => {
   const {currentUserID} = useSession();
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.personalEventHelpScreen} allowed={true}>
+    <PreRegistrationScreen helpPath={AppPaths.personalEventHelp()} allowed={true}>
       <DisabledFeatureScreen
         feature={SwiftarrFeature.personalevents}
         urlPath={`/privateevent/${props.route.params.fezID}/update`}>
         <FezEditScreenBase
           fezID={props.route.params.fezID}
           intent={props.route.params.intent}
-          helpScreen={CommonStackComponents.personalEventHelpScreen}
+          helpPath={AppPaths.personalEventHelp()}
           screenTitle={'Edit Private Event'}
           renderForm={({fez, onSubmit, initialValues}) => {
             const isOwner = fez.owner.userID === currentUserID;

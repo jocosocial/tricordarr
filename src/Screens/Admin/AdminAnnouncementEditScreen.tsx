@@ -14,7 +14,8 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {combineDateAndTime, splitIsoDateTime} from '#src/Libraries/Admin/AdminDateTime';
 import {alertDeleteAnnouncement} from '#src/Libraries/Alerts/AdminAlerts';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useCreateAnnouncementMutation,
   useDeleteAnnouncementMutation,
@@ -63,7 +64,7 @@ const AdminAnnouncementEditScreenInner = ({
   const editMutation = useEditAnnouncementMutation();
   const deleteMutation = useDeleteAnnouncementMutation();
   const {setSnackbarPayload} = useSnackbar();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.announcementHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.announcementHelp());
 
   useEffect(() => {
     navigation.setOptions({

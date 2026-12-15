@@ -11,7 +11,8 @@ import {UserRoleManageView} from '#src/Components/Views/UserRoles/UserRoleManage
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import type {UserRoleType} from '#src/Enums/UserRoleType';
 import {UserRoleTypeHelpers} from '#src/Helpers/Enums/UserRoleTypeHelpers';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useAddUserRoleMutation, useRemoveUserRoleMutation} from '#src/Queries/Admin/UserRoleMutations';
 import {useUsersWithRoleQuery} from '#src/Queries/Admin/UserRoleQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -61,8 +62,7 @@ const AdminUserRolesScreenInner = ({route, navigation}: Props) => {
               key={managedRole}
               title={UserRoleTypeHelpers.getLabel(managedRole)}
               description={`Users with the ${UserRoleTypeHelpers.getLabel(managedRole)} role.`}
-              navComponent={CommonStackComponents.adminUserRolesScreen}
-              params={{role: managedRole}}
+              navPath={AppPaths.adminUserRoles(managedRole)}
             />
           ))}
         </ScrollingContentView>

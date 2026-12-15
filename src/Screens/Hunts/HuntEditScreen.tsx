@@ -20,7 +20,7 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {parseHuntPuzzlesJson} from '#src/Libraries/Admin/HuntPuzzles';
 import {alertDeleteHunt} from '#src/Libraries/Alerts/AdminAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCreateHuntMutation, useDeleteHuntMutation, usePatchHuntMutation} from '#src/Queries/Admin/HuntMutations';
 import {useHuntAdminQuery} from '#src/Queries/Admin/HuntQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -55,7 +55,7 @@ const HuntEditScreenInner = ({route, navigation}: Props) => {
   const deleteMutation = useDeleteHuntMutation();
   const {setSnackbarPayload} = useSnackbar();
   const {theme} = useAppTheme();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.huntManageHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.huntManageHelp());
 
   useEffect(() => {
     navigation.setOptions({

@@ -26,8 +26,9 @@ import {useForumListData} from '#src/Hooks/Forum/useForumListData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ForumCategoryParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumCategoryQuery} from '#src/Queries/Forum/ForumCategoryQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -43,7 +44,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 export const ForumCategoryScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.forumCategoryHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.forumCategoryHelp()}>
         <RouteParamsScreen schema={ForumCategoryParamsSchema} urlPath={`/forums/${props.route.params.categoryID}`}>
           <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={`/forums/${props.route.params.categoryID}`}>
             <SelectionProvider>

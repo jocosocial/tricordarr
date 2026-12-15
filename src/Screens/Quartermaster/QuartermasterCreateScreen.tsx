@@ -19,7 +19,7 @@ import {
   toQuartermasterCreateData,
 } from '#src/Libraries/Quartermaster/QuartermasterForm';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useQuartermasterCreateMutation} from '#src/Queries/Quartermaster/QuartermasterMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -37,7 +37,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 export const QuartermasterCreateScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.quartermasterHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.quartermasterHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.quartermaster} urlPath={'/quartermaster/create'}>
           <QuartermasterCreateScreenInner {...props} />
         </DisabledFeatureScreen>

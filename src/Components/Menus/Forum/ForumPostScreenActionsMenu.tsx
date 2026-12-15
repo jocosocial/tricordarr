@@ -7,18 +7,17 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {type HelpScreenComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 interface ForumPostScreenActionsMenuProps {
-  helpScreen: HelpScreenComponents;
+  /** The path of the help screen (`AppPaths`) the Help item opens. */
+  helpPath: string;
 }
 
 /**
  * Header actions menu for screens that list forum posts, giving access to Forum Settings and Help.
  */
-export const ForumPostScreenActionsMenu = ({helpScreen}: ForumPostScreenActionsMenuProps) => {
+export const ForumPostScreenActionsMenu = ({helpPath}: ForumPostScreenActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const commonNavigation = useCommonStack();
   const openPath = useOpenPath();
 
   return (
@@ -39,7 +38,7 @@ export const ForumPostScreenActionsMenu = ({helpScreen}: ForumPostScreenActionsM
         leadingIcon={AppIcons.help}
         onPress={() => {
           closeMenu();
-          (commonNavigation.push as (name: HelpScreenComponents) => void)(helpScreen);
+          openPath(helpPath);
         }}
       />
     </AppMenu>

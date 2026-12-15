@@ -436,7 +436,8 @@ export const AppPaths = {
 
   // Screens that menus, lists and the setup flow open
   aboutSettings: () => buildPath('AboutSettingsScreen'),
-  adminAccessLevels: () => buildPath('AdminAccessLevelsScreen'),
+  adminAccessLevels: (level?: NonNullable<ScreenParams<'AdminAccessLevelsScreen'>>['level']) =>
+    buildPath('AdminAccessLevelsScreen', {level}),
   adminAnnouncements: () => buildPath('AdminAnnouncementsScreen'),
   adminAuditLog: () => buildPath('AdminAuditLogScreen'),
   adminBoardgames: () => buildPath('AdminBoardgamesScreen'),
@@ -453,7 +454,8 @@ export const AppPaths = {
   adminRollup: () => buildPath('AdminRollupScreen'),
   adminServerSettings: () => buildPath('AdminServerSettingsScreen'),
   adminTimeZones: () => buildPath('AdminTimeZonesScreen'),
-  adminUserRoles: () => buildPath('AdminUserRolesScreen'),
+  adminUserRoles: (role?: NonNullable<ScreenParams<'AdminUserRolesScreen'>>['role']) =>
+    buildPath('AdminUserRolesScreen', {role}),
   appearanceSettings: () => buildPath('AppearanceSettingsScreen'),
   checkpointSetting: () => buildPath('CheckpointSettingScreen'),
   communitySupportActionLog: () => buildPath('CommunitySupportActionLogScreen'),
@@ -468,7 +470,7 @@ export const AppPaths = {
   moderateMicroKaraokeSongs: () => buildPath('ModerateMicroKaraokeSongsScreen'),
   moderatorGuide: () => buildPath('ModeratorGuideScreen'),
   moderatorLog: () => buildPath('ModeratorLogScreen'),
-  moderatorReports: () => buildPath('ModeratorReportsScreen'),
+  moderatorReports: (closed?: boolean) => buildPath('ModeratorReportsScreen', {closed}),
   notificationPollerSettings: () => buildPath('NotificationPollerSettingsScreen'),
   oobeFinish: () => buildPath('OobeFinishScreen'),
   oobeLocation: () => buildPath('OobeLocationScreen'),

@@ -6,10 +6,11 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {toQuartermasterContentData, toQuartermasterFormValues} from '#src/Libraries/Quartermaster/QuartermasterForm';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useQuartermasterModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {useQuartermasterUpdateMutation} from '#src/Queries/Quartermaster/QuartermasterMutations';
@@ -33,7 +34,7 @@ export const QuartermasterEditScreen = (props: Props) => {
   const Loader = props.route.params.intent === 'moderate' ? QuartermasterEditModerationLoader : QuartermasterEditLoader;
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.quartermasterHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.quartermasterHelp()}>
         <DisabledFeatureScreen
           feature={SwiftarrFeature.quartermaster}
           urlPath={`/quartermaster/${props.route.params.itemID}/edit`}>

@@ -7,7 +7,8 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {UserRoleType} from '#src/Enums/UserRoleType';
 import {UserRoleTypeHelpers} from '#src/Helpers/Enums/UserRoleTypeHelpers';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useAddShutternautMutation, useRemoveShutternautMutation} from '#src/Queries/Admin/UserRoleMutations';
 import {useShutternautsQuery} from '#src/Queries/Admin/UserRoleQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -43,7 +44,7 @@ const ShutternautManageScreenInner = ({navigation}: Props) => {
   const {data, refetch, isLoading} = useShutternautsQuery();
   const addMutation = useAddShutternautMutation();
   const removeMutation = useRemoveShutternautMutation();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.shutternautHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.shutternautHelp());
 
   useEffect(() => {
     navigation.setOptions({

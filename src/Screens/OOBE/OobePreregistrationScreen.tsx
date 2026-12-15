@@ -10,8 +10,10 @@ import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {OobeLocation} from '#src/Enums/OobeLocation';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppConstants} from '#src/Libraries/AppConstants';
-import {OobeStackComponents, useOobeStack} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useOobeStack} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
 // @ts-ignore
 import tricordarr from '#assets/PlayStore/tricordarr.jpg';
@@ -23,6 +25,7 @@ import tricordarr from '#assets/PlayStore/tricordarr.jpg';
 export const OobePreregistrationScreen = () => {
   const {commonStyles} = useStyles();
   const navigation = useOobeStack();
+  const openPath = useOpenPath();
   const {fromAsset} = useAppImage();
 
   const styles = StyleSheet.create({
@@ -39,11 +42,7 @@ export const OobePreregistrationScreen = () => {
   // without one, so backing out at any point leaves the pre-registration session exactly as it
   // was. That final step is also the cutoff: it deletes the pre-registration server's accounts.
   const onPress = () => {
-    navigation.push(OobeStackComponents.oobeServerScreen, {
-      mode: 'boarding',
-      location: OobeLocation.ship,
-      serverUrl: AppConstants.serverUrl,
-    });
+    openPath(AppPaths.oobeServer({mode: 'boarding', location: OobeLocation.ship, serverUrl: AppConstants.serverUrl}));
   };
 
   // First screen of a flow pushed over the app, so going back returns to wherever that was.

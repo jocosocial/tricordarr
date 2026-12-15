@@ -19,7 +19,7 @@ import {
   getDefaultDailyReportWindow,
   splitDailyReportDateTime,
 } from '#src/Libraries/DailyReport';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useDailyReportCreateMutation} from '#src/Queries/Admin/DailyReportMutations';
 import {useAdminSettingsQuery} from '#src/Queries/Admin/SettingsQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -48,7 +48,7 @@ const AdminDailyReportCreateScreenInner = ({navigation}: Props) => {
   const {data: settings, isLoading: settingsLoading} = useAdminSettingsQuery();
   const {tzAtTime} = useTimeZone();
   const {setSnackbarPayload} = useSnackbar();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminDailyReportsHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminDailyReportsHelp());
   // Fixed for the life of the screen, so the form's starting period doesn't move under the user.
   const [now] = useState(() => new Date());
 

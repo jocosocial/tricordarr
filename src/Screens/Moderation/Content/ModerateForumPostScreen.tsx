@@ -29,7 +29,7 @@ import {AppPaths} from '#src/Libraries/AppPaths';
 import {postDataFromDetail} from '#src/Libraries/Moderation/Content';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -151,7 +151,7 @@ const ModerateForumPostScreenInner = ({route}: Props) => {
           <NavigationListItem
             title={'All Forum Posts'}
             description={'View all forum posts by this user.'}
-            onPress={() => openUserContent(CommonStackComponents.forumPostUserScreen, data.forumPost.author)}
+            onPress={() => openUserContent('forumPosts', data.forumPost.author)}
           />
         </ModerationContentAuthorSectionView>
       </ScrollingContentView>

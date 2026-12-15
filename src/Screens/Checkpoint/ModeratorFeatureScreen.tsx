@@ -1,7 +1,7 @@
 import type {PropsWithChildren} from 'react';
 
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -12,7 +12,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 export const ModeratorFeatureScreen = ({children}: PropsWithChildren) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.moderatorHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.moderatorHelp()}>
         <ModeratorFeatureScreenInner>{children}</ModeratorFeatureScreenInner>
       </PreRegistrationScreen>
     </LoggedInScreen>

@@ -38,7 +38,7 @@ export type Props = StackScreenProps<MainStackParamList, typeof MainStackCompone
 
 export const PhotostreamImageCreateScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.photostreamHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.photostreamHelp()}>
       <DisabledFeatureScreen feature={SwiftarrFeature.photostream}>
         <PhotostreamImageCreateScreenInner {...props} />
       </DisabledFeatureScreen>

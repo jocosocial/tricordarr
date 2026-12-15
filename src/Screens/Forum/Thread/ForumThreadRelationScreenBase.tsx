@@ -16,7 +16,6 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import {useForumCategoriesQuery} from '#src/Queries/Forum/ForumCategoryQueries';
 import type {ForumRelationQueryType} from '#src/Queries/Forum/ForumThreadRelationQueries';
@@ -43,7 +42,7 @@ interface ForumThreadRelationScreenBaseProps {
 export const ForumThreadRelationScreenBase = (props: ForumThreadRelationScreenBaseProps) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.forumCategoryHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.forumCategoryHelp()}>
         <DisabledFeatureScreen
           feature={SwiftarrFeature.forums}
           urlPath={props.categoryID ? `${props.urlPath}?cat=${props.categoryID}` : props.urlPath}>

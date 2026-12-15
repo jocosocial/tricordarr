@@ -17,7 +17,6 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useHuntsQuery} from '#src/Queries/Hunts/HuntQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -33,7 +32,7 @@ type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.hun
 export const HuntListScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.huntHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.huntHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.hunts} urlPath={'/hunts'}>
           <HuntListScreenInner {...props} />
         </DisabledFeatureScreen>

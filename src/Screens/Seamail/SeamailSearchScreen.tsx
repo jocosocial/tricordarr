@@ -12,7 +12,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
@@ -20,7 +20,7 @@ type Props = StackScreenProps<ChatStackParamList, typeof CommonStackComponents.s
 
 export const SeamailSearchScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.seamailSearchHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.seamailSearchHelp()}>
       <DisabledFeatureScreen feature={SwiftarrFeature.seamail} urlPath={'/seamail'}>
         <SeamailSearchScreenInner {...props} />
       </DisabledFeatureScreen>

@@ -11,7 +11,8 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNoteCreateMutation, useUserNoteDeleteMutation} from '#src/Queries/Users/UserNoteMutations';
 import {useUsersProfileQuery} from '#src/Queries/Users/UsersQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -23,7 +24,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 
 export const UserPrivateNoteScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.userProfilesHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.userProfilesHelp()}>
       <DisabledFeatureScreen feature={SwiftarrFeature.users} urlPath={`/user/${props.route.params.userID}`}>
         <UserPrivateNoteLoader {...props} />
       </DisabledFeatureScreen>

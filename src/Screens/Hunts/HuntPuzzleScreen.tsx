@@ -43,7 +43,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 export const HuntPuzzleScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.huntHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.huntHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.hunts} urlPath={`/puzzle/${props.route.params.puzzleID}`}>
           <HuntPuzzleScreenInner {...props} />
         </DisabledFeatureScreen>

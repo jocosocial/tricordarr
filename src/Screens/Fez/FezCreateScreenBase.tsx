@@ -8,8 +8,9 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {getScheduleItemStartEndTime} from '#src/Libraries/DateTime';
-import {type HelpScreenComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezCreateMutation} from '#src/Queries/Fez/FezMutations';
 import type {FezContentData, FezData} from '#src/Structs/ControllerStructs';
 import type {FezFormValues} from '#src/Types/FormValues';
@@ -24,7 +25,8 @@ interface FezCreateScreenBaseProps {
   initialValues: FezFormValues;
   buildFezContentData: (values: FezFormValues, startTime: Date, endTime: Date) => FezContentData;
   onSuccess: (response: FezData) => void;
-  helpScreen?: HelpScreenComponents;
+  /** The path of the help screen (`AppPaths`) the Help button opens. */
+  helpPath?: string;
   screenTitle?: string;
 }
 
@@ -33,33 +35,30 @@ export const FezCreateScreenBase = ({
   initialValues,
   buildFezContentData,
   onSuccess,
-  helpScreen,
+  helpPath,
   screenTitle,
 }: FezCreateScreenBaseProps) => {
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const createMutation = useFezCreateMutation();
 
   const getNavButtons = useCallback(() => {
-    if (helpScreen === undefined) return undefined;
+    if (helpPath === undefined) return undefined;
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => (navigation.push as (name: HelpScreenComponents) => void)(helpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(helpPath)} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [helpScreen, navigation]);
+  }, [helpPath, openPath]);
 
   useEffect(() => {
     const options: {title?: string; headerRight?: () => React.ReactNode} = {};
     if (screenTitle !== undefined) options.title = screenTitle;
-    if (helpScreen !== undefined) options.headerRight = getNavButtons;
+    if (helpPath !== undefined) options.headerRight = getNavButtons;
     navigation.setOptions(options);
-  }, [navigation, screenTitle, helpScreen, getNavButtons]);
+  }, [navigation, screenTitle, helpPath, getNavButtons]);
 
   const onSubmit = (values: FezFormValues, helpers: FormikHelpers<FezFormValues>) => {
     helpers.setSubmitting(true);

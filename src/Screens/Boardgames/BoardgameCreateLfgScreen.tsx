@@ -5,7 +5,7 @@ import React from 'react';
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useBoardgameQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -25,7 +25,7 @@ export const BoardgameCreateLfgScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
       <LoggedInScreen>
-        <PreRegistrationScreen helpScreen={CommonStackComponents.boardgameHelpScreen}>
+        <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
           <DisabledFeatureScreen
             feature={SwiftarrFeature.gameslist}
             urlPath={`/boardgames/${props.route.params.boardgameID}/createfez`}>

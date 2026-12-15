@@ -14,7 +14,7 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -53,26 +53,23 @@ const ModeratorHomeScreenInner = () => {
             <NavigationListItem
               title={'Open Reports'}
               description={'Reports that still need a moderator decision.'}
-              navComponent={CommonStackComponents.moderatorReportsScreen}
-              params={{closed: false}}
+              navPath={AppPaths.moderatorReports(false)}
               unreadCount={moderatorData?.openReportCount}
             />
             <NavigationListItem
               title={'Closed Reports'}
               description={'Reports that have already been actioned.'}
-              navComponent={CommonStackComponents.moderatorReportsScreen}
-              params={{closed: true}}
+              navPath={AppPaths.moderatorReports(true)}
             />
             <NavigationListItem
               title={'Moderator Log'}
               description={'History of moderator actions on content and users.'}
-              navComponent={CommonStackComponents.moderatorLogScreen}
+              navPath={AppPaths.moderatorLog()}
             />
             <NavigationListItem
               title={'Seamail to @moderator'}
               description={'Seamails where @moderator is a participant.'}
-              navComponent={CommonStackComponents.seamailListScreen}
-              params={{asPrivilegedUser: PrivilegedUserAccounts.moderator, noDrawer: true}}
+              navPath={AppPaths.seamailList({asPrivilegedUser: PrivilegedUserAccounts.moderator, noDrawer: true})}
               unreadCount={moderatorData?.newModeratorSeamailMessageCount}
             />
             <NavigationListItem
@@ -84,12 +81,12 @@ const ModeratorHomeScreenInner = () => {
             <NavigationListItem
               title={'Micro Karaoke'}
               description={'Review clips and approve completed songs.'}
-              navComponent={CommonStackComponents.moderateMicroKaraokeSongsScreen}
+              navPath={AppPaths.moderateMicroKaraokeSongs()}
             />
             <NavigationListItem
               title={'Moderator Guide'}
               description={'In-app copy of the Swiftarr moderator handbook.'}
-              navComponent={CommonStackComponents.moderatorGuideScreen}
+              navPath={AppPaths.moderatorGuide()}
             />
           </ListSection>
         </View>

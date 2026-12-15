@@ -9,7 +9,7 @@ import {FezType} from '#src/Enums/FezType';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {FezCreateScreenBase} from '#src/Screens/Fez/FezCreateScreenBase';
@@ -20,7 +20,7 @@ export const PersonalEventCreateScreen = (props: Props) => {
   // Pre-registration users can't add other users.
   const initialUserIDs = preRegistrationMode ? undefined : props.route.params?.initialUserIDs;
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.personalEventHelpScreen} allowed={true}>
+    <PreRegistrationScreen helpPath={AppPaths.personalEventHelp()} allowed={true}>
       <DisabledFeatureScreen feature={SwiftarrFeature.personalevents} urlPath={'/privateevent/create'}>
         <InitialUsersGate userIDs={initialUserIDs}>
           {initialUsers => <PersonalEventCreateScreenInner {...props} initialUsers={initialUsers} />}
@@ -64,7 +64,7 @@ const PersonalEventCreateScreenInner = ({route, initialUsers}: Props & {initialU
       onSuccess={response => {
         openPath(AppPaths.personalEvent(response.fezID), {mode: 'replace'});
       }}
-      helpScreen={CommonStackComponents.personalEventHelpScreen}
+      helpPath={AppPaths.personalEventHelp()}
       renderForm={({onSubmit, initialValues: formInitialValues}) => (
         <PersonalEventForm initialValues={formInitialValues} onSubmit={onSubmit} />
       )}

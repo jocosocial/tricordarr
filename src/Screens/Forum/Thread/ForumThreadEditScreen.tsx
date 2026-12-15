@@ -9,9 +9,10 @@ import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useForumData} from '#src/Hooks/Forum/useForumData';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {forumDataFromModeration} from '#src/Libraries/Moderation/Content';
 import {ForumThreadEditParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumRenameMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
 import {useForumThreadQuery} from '#src/Queries/Forum/ForumThreadQueries';
 import {useForumModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
@@ -31,7 +32,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const ForumThreadEditScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.forumThreadHelp()}>
       <RouteParamsScreen schema={ForumThreadEditParamsSchema} urlPath={`/forum/${props.route.params.forumID}/edit`}>
         <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={`/forum/${props.route.params.forumID}/edit`}>
           <ForumThreadEditLoaderByIntent {...props} />

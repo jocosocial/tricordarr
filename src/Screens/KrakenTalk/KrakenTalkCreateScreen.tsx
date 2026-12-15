@@ -15,7 +15,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUsersHeaderQuery} from '#src/Queries/Users/UsersQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -33,7 +33,7 @@ const logger = createLogger('KrakenTalkCreateScreen.tsx');
 export const KrakenTalkCreateScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.krakenTalkHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.krakenTalkHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.phone}>
           <KrakenTalkCreateLoader {...props} />
         </DisabledFeatureScreen>
@@ -127,19 +127,15 @@ const KrakenTalkCreateScreenInner = ({
         return;
       }
       pushedCallIDRef.current = currentCall.callID;
-      const params = {callID: currentCall.callID};
+      const path = AppPaths.krakenTalkActiveCall({callID: currentCall.callID});
       /**
        * I like the effect of push when coming from the new call screen more but we
        * need replace for coming from list screens where we silently pass through
        * this screen.
        */
-      if (initialUserHeader) {
-        navigation.replace(CommonStackComponents.krakenTalkActiveCallScreen, params);
-      } else {
-        navigation.push(CommonStackComponents.krakenTalkActiveCallScreen, params);
-      }
+      openPath(path, initialUserHeader ? {mode: 'replace'} : undefined);
     }
-  }, [currentCall, callState, navigation, initialUserHeader]);
+  }, [currentCall, callState, openPath, initialUserHeader]);
 
   const getNavButtons = useCallback(() => {
     return (

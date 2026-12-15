@@ -15,7 +15,6 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useBoardgameExpansionsQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -27,7 +26,7 @@ type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.boa
 export const BoardgameExpansionsScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.boardgameHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
         <DisabledFeatureScreen
           feature={SwiftarrFeature.gameslist}
           urlPath={`/boardgames/${props.route.params.boardgameID}/expansions`}>

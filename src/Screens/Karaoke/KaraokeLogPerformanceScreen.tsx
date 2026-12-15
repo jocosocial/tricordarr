@@ -8,7 +8,7 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useKaraokeLogPerformanceMutation} from '#src/Queries/Karaoke/KaraokeMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -27,7 +27,7 @@ export const KaraokeLogPerformanceScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
       <LoggedInScreen>
-        <PreRegistrationScreen helpScreen={CommonStackComponents.karaokeHelpScreen}>
+        <PreRegistrationScreen helpPath={AppPaths.karaokeHelp()}>
           <DisabledFeatureScreen feature={SwiftarrFeature.karaoke} urlPath={'/karaoke/logperformance'}>
             <KaraokeLogPerformanceScreenInner {...props} />
           </DisabledFeatureScreen>

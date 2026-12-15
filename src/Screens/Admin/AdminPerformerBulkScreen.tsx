@@ -12,7 +12,7 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {usePickFile} from '#src/Hooks/UI/usePickFile';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   usePerformerBulkSchedFetchMutation,
   usePerformerBulkSchedUploadMutation,
@@ -44,7 +44,7 @@ const AdminPerformerBulkScreenInner = () => {
   const navigation = useCommonStack();
   const openPath = useOpenPath();
   const {setSnackbarPayload} = useSnackbar();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminPerformersHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminPerformersHelp());
   const pickFile = usePickFile('performer file');
   const fetchMutation = usePerformerBulkSchedFetchMutation();
   const schedUploadMutation = usePerformerBulkSchedUploadMutation();

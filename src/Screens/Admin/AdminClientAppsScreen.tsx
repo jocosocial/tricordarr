@@ -16,7 +16,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useClientAppsQuery} from '#src/Queries/Admin/ClientAppQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -42,7 +42,7 @@ const AdminClientAppsScreenInner = ({navigation}: Props) => {
   const openPath = useOpenPath();
   const {data, refetch, isLoading} = useClientAppsQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminClientAppsHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminClientAppsHelp());
 
   useEffect(() => {
     navigation.setOptions({

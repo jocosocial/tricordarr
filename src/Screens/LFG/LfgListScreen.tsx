@@ -35,7 +35,6 @@ import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {LfgListParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   type LfgStackComponents,
   type LfgStackParamList,
@@ -356,7 +355,7 @@ export const LfgListScreen = (props: Props) => {
 
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.lfgHelpScreen} allowed={params.endpoint !== 'former'}>
+      <PreRegistrationScreen helpPath={AppPaths.lfgHelp()} allowed={params.endpoint !== 'former'}>
         <LfgListScreenWithEndpoint {...props} />
       </PreRegistrationScreen>
     </LoggedInScreen>

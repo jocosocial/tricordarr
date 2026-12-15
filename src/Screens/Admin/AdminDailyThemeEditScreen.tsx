@@ -11,8 +11,10 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteDailyTheme} from '#src/Libraries/Alerts/AdminAlerts';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useCreateDailyThemeMutation,
   useDeleteDailyThemeMutation,
@@ -59,6 +61,7 @@ const AdminDailyThemeEditLoader = (props: Props) => {
 };
 
 const AdminDailyThemeEditScreenInner = ({navigation, theme}: Props & {theme: DailyThemeData | undefined}) => {
+  const openPath = useOpenPath();
   const createMutation = useCreateDailyThemeMutation();
   const editMutation = useEditDailyThemeMutation();
   const deleteMutation = useDeleteDailyThemeMutation();
@@ -124,7 +127,7 @@ const AdminDailyThemeEditScreenInner = ({navigation, theme}: Props & {theme: Dai
                     onSuccess: () => {
                       setSnackbarPayload({message: 'Daily theme deleted.', messageType: 'success'});
                       // The theme screen beneath this one would now show a theme that no longer exists.
-                      navigation.popTo(CommonStackComponents.dailyThemesScreen);
+                      openPath(AppPaths.dailyThemes());
                     },
                   }),
                 )

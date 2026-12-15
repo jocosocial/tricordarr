@@ -14,7 +14,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezUpdateMutation} from '#src/Queries/Fez/FezMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -25,7 +25,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 
 export const SeamailEditScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.seamailHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.seamailHelp()}>
       <DisabledFeatureScreen feature={SwiftarrFeature.seamail} urlPath={`/seamail/${props.route.params.fezID}/edit`}>
         <SeamailEditScreenInner {...props} />
       </DisabledFeatureScreen>

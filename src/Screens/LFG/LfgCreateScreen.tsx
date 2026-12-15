@@ -4,8 +4,8 @@ import {InitialUsersGate} from '#src/Components/Views/Static/InitialUsersGate';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {LfgCreateParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {LfgCreateScreenBase} from '#src/Screens/LFG/LfgCreateScreenBase';
@@ -19,7 +19,7 @@ export const LfgCreateScreen = () => {
   // Pre-registration users can't add other users.
   const initialUserIDs = preRegistrationMode ? undefined : params.initialUserIDs;
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.lfgCreateHelpScreen} allowed={true}>
+    <PreRegistrationScreen helpPath={AppPaths.lfgCreateHelp()} allowed={true}>
       <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={'/lfg/create'}>
         <InitialUsersGate userIDs={initialUserIDs}>
           {initialUserHeaders => (

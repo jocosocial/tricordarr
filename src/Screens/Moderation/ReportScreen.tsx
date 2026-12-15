@@ -18,7 +18,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useReportPreview} from '#src/Hooks/Moderation/useReportPreview';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useReportMutation} from '#src/Queries/Moderation/ModerationMutations';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -29,7 +29,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 export const ReportScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.reportHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.reportHelp()}>
         <ReportScreenInner {...props} />
       </PreRegistrationScreen>
     </LoggedInScreen>

@@ -41,7 +41,7 @@ const logger = createLogger('SeamailCreateScreen.tsx');
  */
 export const SeamailCreateScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.seamailCreateHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.seamailCreateHelp()}>
       <DisabledFeatureScreen feature={SwiftarrFeature.seamail} urlPath={'/seamail/create'}>
         <ElevationProvider initialElevation={props.route.params?.asPrivilegedUser}>
           <InitialUsersGate userIDs={props.route.params?.initialUserIDs}>

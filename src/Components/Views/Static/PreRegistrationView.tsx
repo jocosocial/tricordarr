@@ -10,23 +10,21 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {
-  CommonStackComponents,
-  type HelpScreenComponents,
-  useCommonStack,
-} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 // @ts-ignore
 import preregistration from '#assets/preregistration.jpg';
 
 interface PreRegistrationViewProps {
-  helpScreen?: HelpScreenComponents;
+  /** The path of the help screen (`AppPaths`) that the header's Help button opens. */
+  helpPath?: string;
 }
 
-export const PreRegistrationView = ({
-  helpScreen = CommonStackComponents.preRegistrationHelpScreen,
-}: PreRegistrationViewProps) => {
+export const PreRegistrationView = ({helpPath = AppPaths.preRegistrationHelp()}: PreRegistrationViewProps) => {
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {fromAsset} = useAppImage();
 
   /**
@@ -36,18 +34,11 @@ export const PreRegistrationView = ({
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => {
-              // blehhhhh
-              (commonNavigation.push as (name: HelpScreenComponents) => void)(helpScreen);
-            }}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(helpPath)} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [commonNavigation, helpScreen]);
+  }, [openPath, helpPath]);
 
   useEffect(() => {
     commonNavigation.setOptions({

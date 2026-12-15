@@ -13,7 +13,6 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -23,7 +22,7 @@ type Props = StackScreenProps<ChatStackParamList, typeof ChatStackScreenComponen
 export const KrakenTalkReceiveScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.krakenTalkHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.krakenTalkHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.phone}>
           <KrakenTalkReceiveScreenInner {...props} />
         </DisabledFeatureScreen>

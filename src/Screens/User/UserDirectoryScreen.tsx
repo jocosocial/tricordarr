@@ -12,7 +12,6 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -23,7 +22,7 @@ type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.use
 export const UserDirectoryScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.userProfileHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.userProfileHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.users} urlPath={'/directory'}>
           <UserDirectoryScreenInner {...props} />
         </DisabledFeatureScreen>

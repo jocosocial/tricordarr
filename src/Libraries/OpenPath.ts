@@ -22,7 +22,8 @@ const logger = createLogger('OpenPath.ts');
 /**
  * How a path opens when it is a screen in the current stack:
  * - `push` (default): a new entry on top, `navigation.push`.
- * - `replace`: in place of the current screen, `navigation.replace`, for a form that hands over to what it created.
+ * - `replace`: in place of the current screen, `navigation.replace`, for a form that hands over to what it created. For a
+ *   main tab's root it replaces the root stack's current screen with the tabs, which is how the setup flow ends.
  * - `popToOrPush`: back to the same screen (same path params) if it is already below the current one, else a push, so a
  *   chat and its LFG do not stack up as the user moves between them. Same stack only, like `popToOrPush` in
  *   `Navigation.ts`, which this replaces for path callers.
@@ -173,12 +174,18 @@ export const executePathPlan = (
       return false;
     case 'destination':
       return context.openDestination(plan.key);
-    case 'tab':
+    case 'tab': {
+      if (options.mode === 'replace' && context.navigator) {
+        // The setup flow handing over to the app: the root stack's setup navigator is replaced, so Back cannot return to it.
+        context.navigator.dispatch(StackActions.replace(RootStackComponents.rootContentScreen, {screen: plan.tab}));
+        return true;
+      }
       if (!navigationRef.isReady()) {
         return false;
       }
       navigationRef.dispatch(CommonActions.navigate(RootStackComponents.rootContentScreen, {screen: plan.tab}));
       return true;
+    }
     case 'stack': {
       const {navigator} = context;
       if (!navigator) {

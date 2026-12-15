@@ -56,7 +56,6 @@ import {FezChatParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {
   CommonStackComponents,
   type CommonStackParamList,
-  type HelpScreenComponents,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
@@ -100,24 +99,24 @@ export const FezChatScreen = (props: Props) => {
   // Fallback (shouldn't happen)
   let feature: SwiftarrFeature = SwiftarrFeature.seamail;
   let urlPath: string = '/seamail';
-  let helpScreen: HelpScreenComponents = CommonStackComponents.seamailHelpScreen;
+  let helpPath: string = AppPaths.seamailHelp();
 
   if (routeName === CommonStackComponents.seamailChatScreen) {
     feature = SwiftarrFeature.seamail;
     urlPath = `/seamail/${route.params.fezID}`;
-    helpScreen = CommonStackComponents.seamailHelpScreen;
+    helpPath = AppPaths.seamailHelp();
   } else if (routeName === CommonStackComponents.lfgChatScreen) {
     feature = SwiftarrFeature.friendlyfez;
     urlPath = `/lfg/${route.params.fezID}`;
-    helpScreen = CommonStackComponents.lfgHelpScreen;
+    helpPath = AppPaths.lfgHelp();
   } else if (routeName === CommonStackComponents.privateEventChatScreen) {
     feature = SwiftarrFeature.personalevents;
     urlPath = `/privateevent/${route.params.fezID}`;
-    helpScreen = CommonStackComponents.scheduleHelpScreen;
+    helpPath = AppPaths.scheduleHelp();
   }
 
   return (
-    <PreRegistrationScreen helpScreen={helpScreen}>
+    <PreRegistrationScreen helpPath={helpPath}>
       <RouteParamsScreen schema={FezChatParamsSchema} urlPath={urlPath}>
         <DisabledFeatureScreen feature={feature} urlPath={urlPath}>
           <FezChatElevationProvider isSeamail={routeName === CommonStackComponents.seamailChatScreen}>

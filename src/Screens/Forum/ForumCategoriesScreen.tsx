@@ -20,7 +20,6 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {ForumStackComponents, ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {useForumCategoriesQuery} from '#src/Queries/Forum/ForumCategoryQueries';
@@ -34,7 +33,7 @@ type Props = StackScreenProps<ForumStackParamList, typeof ForumStackComponents.f
 export const ForumCategoriesScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.forumHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.forumHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={'/forums'}>
           <ForumCategoriesScreenInner {...props} />
         </DisabledFeatureScreen>

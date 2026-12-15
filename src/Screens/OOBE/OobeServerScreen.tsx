@@ -19,7 +19,7 @@ import {useExplicitServerHealthStatus} from '#src/Hooks/Server/useServerHealthSt
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import type {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
 type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobeServerScreen>;
 
@@ -90,7 +90,7 @@ export const OobeServerScreen = ({navigation, route}: Props) => {
       <ServerChoiceView serverUrl={serverUrl} onChange={setServerUrl} health={health} header={header} />
       <OobeButtonsView
         leftOnPress={() => navigation.goBack()}
-        rightOnPress={() => navigation.push(OobeStackComponents.oobeAccountScreen, {mode, serverUrl})}
+        rightOnPress={() => openPath(AppPaths.oobeAccount({mode, serverUrl}))}
         rightDisabled={!health.passed || hasUnsavedWork}
       />
     </AppView>

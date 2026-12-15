@@ -15,7 +15,7 @@ import {useFezData, useMarkFezReadEffect} from '#src/Hooks/Fez/useFezData';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {isHttpNotFoundError} from '#src/Libraries/Network/Retry';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {ScheduleItemScreenBase} from '#src/Screens/Schedule/ScheduleItemScreenBase';
@@ -24,7 +24,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 
 export const PersonalEventScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.scheduleHelpScreen} allowed={true}>
+    <PreRegistrationScreen helpPath={AppPaths.scheduleHelp()} allowed={true}>
       <DisabledFeatureScreen feature={SwiftarrFeature.personalevents} urlPath={'/privateevent/list'}>
         <PersonalEventScreenInner {...props} />
       </DisabledFeatureScreen>
@@ -97,7 +97,7 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
   }, [getNavButtons, navigation, eventData, showPreRegistrationView]);
 
   if (showPreRegistrationView) {
-    return <PreRegistrationView helpScreen={CommonStackComponents.scheduleHelpScreen} />;
+    return <PreRegistrationView helpPath={AppPaths.scheduleHelp()} />;
   }
 
   return (

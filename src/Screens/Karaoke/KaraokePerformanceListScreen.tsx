@@ -22,7 +22,6 @@ import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useKaraokeLatestQuery} from '#src/Queries/Karaoke/KaraokeQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -34,7 +33,7 @@ type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.kar
 export const KaraokePerformanceListScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.karaokeHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.karaokeHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.karaoke} urlPath={'/karaoke'}>
           <KaraokePerformanceListScreenInner {...props} />
         </DisabledFeatureScreen>

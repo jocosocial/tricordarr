@@ -14,7 +14,8 @@ import {
   EVENT_FEEDBACK_CSV_BASENAME,
   EVENT_FEEDBACK_CSV_MIME,
 } from '#src/Libraries/Admin/EventFeedbackCsv';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackDownloadMutation} from '#src/Queries/Admin/EventFeedbackMutations';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -37,7 +38,7 @@ const AdminEventFeedbackScreenInner = () => {
   const navigation = useCommonStack();
   const downloadMutation = useEventFeedbackDownloadMutation();
   const {openDownloadSheet} = useDownloadSheet();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.eventFeedbackHelpScreen, {mode: 'admin'});
+  const getNavButtons = useAdminHeaderButtons(AppPaths.eventFeedbackHelp({mode: 'admin'}));
 
   useEffect(() => {
     navigation.setOptions({
@@ -69,19 +70,17 @@ const AdminEventFeedbackScreenInner = () => {
           <NavigationListItem
             title={'Print Room Signs'}
             description={'Print a sign for each room where shadow events will be held.'}
-            navComponent={CommonStackComponents.siteUIScreen}
-            params={{resource: 'eventfeedback', id: 'roomposters', admin: true}}
+            navPath={AppPaths.siteUI({resource: 'eventfeedback', id: 'roomposters', admin: true})}
           />
           <NavigationListItem
             title={'View Feedback Responses'}
             description={'View reports from shadow event hosts.'}
-            navComponent={CommonStackComponents.adminEventFeedbackReportsScreen}
+            navPath={AppPaths.adminEventFeedbackReports()}
           />
           <NavigationListItem
             title={'Feedback Table'}
             description={'View reports on a single page, as a table.'}
-            navComponent={CommonStackComponents.siteUIScreen}
-            params={{resource: 'eventfeedback', id: 'reports', action: 'table', admin: true}}
+            navPath={AppPaths.siteUI({resource: 'eventfeedback', id: 'reports', action: 'table', admin: true})}
           />
           <ListItem
             title={'Download'}

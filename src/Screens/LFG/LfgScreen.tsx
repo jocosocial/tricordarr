@@ -23,7 +23,7 @@ import {AppPaths} from '#src/Libraries/AppPaths';
 import {isHttpNotFoundError} from '#src/Libraries/Network/Retry';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
@@ -38,7 +38,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const LfgScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.lfgHelpScreen} allowed={true}>
+    <PreRegistrationScreen helpPath={AppPaths.lfgHelp()} allowed={true}>
       <RouteParamsScreen schema={FezIDParamsSchema} urlPath={`/lfg/${props.route.params.fezID}`}>
         <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={`/lfg/${props.route.params.fezID}`}>
           <LfgScreenInner {...props} />
@@ -155,7 +155,7 @@ const LfgScreenInner = ({navigation}: Props) => {
   }, [isFocused, notificationHandler, notificationSocket]);
 
   if (showPreRegistrationView) {
-    return <PreRegistrationView helpScreen={CommonStackComponents.lfgHelpScreen} />;
+    return <PreRegistrationView helpPath={AppPaths.lfgHelp()} />;
   }
 
   return (

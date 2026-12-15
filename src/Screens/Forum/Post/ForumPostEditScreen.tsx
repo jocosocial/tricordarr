@@ -15,10 +15,11 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {postDataFromDetail} from '#src/Libraries/Moderation/Content';
 import {ForumPostEditParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumPostUpdateMutation} from '#src/Queries/Forum/ForumPostMutations';
 import {useForumPostQuery} from '#src/Queries/Forum/ForumPostQueries';
 import {useForumPostModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
@@ -38,7 +39,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const ForumPostEditScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.forumThreadHelp()}>
       <RouteParamsScreen schema={ForumPostEditParamsSchema} urlPath={`/forumpost/edit/${props.route.params.postID}`}>
         <DisabledFeatureScreen
           feature={SwiftarrFeature.forums}

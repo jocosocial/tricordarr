@@ -15,7 +15,7 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -55,19 +55,21 @@ const CommunitySupportHomeScreenInner = () => {
             <NavigationListItem
               title={'Reports'}
               description={'Review reports, change their status, and discuss them.'}
-              navComponent={CommonStackComponents.communitySupportReportsScreen}
+              navPath={AppPaths.communitySupportReports()}
               unreadCount={communitySupportData?.openReportCount}
             />
             <NavigationListItem
               title={'Log'}
               description={'Everything the team has done with reports.'}
-              navComponent={CommonStackComponents.communitySupportActionLogScreen}
+              navPath={AppPaths.communitySupportActionLog()}
             />
             <NavigationListItem
               title={'Seamail to @CommunitySupport'}
               description={'Seamails where @CommunitySupport is a participant.'}
-              navComponent={CommonStackComponents.seamailListScreen}
-              params={{asPrivilegedUser: PrivilegedUserAccounts.CommunitySupport, noDrawer: true}}
+              navPath={AppPaths.seamailList({
+                asPrivilegedUser: PrivilegedUserAccounts.CommunitySupport,
+                noDrawer: true,
+              })}
               unreadCount={communitySupportData?.newSeamailMessageCount}
             />
             <NavigationListItem

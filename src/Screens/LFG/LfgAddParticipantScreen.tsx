@@ -12,8 +12,9 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {LfgAddParticipantParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -27,7 +28,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const LfgAddParticipantScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.lfgHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.lfgHelp()}>
       <RouteParamsScreen schema={LfgAddParticipantParamsSchema} urlPath={`/lfg/${props.route.params.fezID}/members`}>
         <DisabledFeatureScreen
           feature={SwiftarrFeature.friendlyfez}

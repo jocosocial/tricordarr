@@ -6,7 +6,6 @@ import {useFezForm} from '#src/Hooks/Fez/useFezForm';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {FezCreateScreenBase} from '#src/Screens/Fez/FezCreateScreenBase';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
@@ -69,7 +68,7 @@ export const LfgCreateScreenBase = ({
         requestScrollToTop(LfgStackComponents.lfgListScreen);
         openPath(AppPaths.lfg(response.fezID), {mode: 'replace'});
       }}
-      helpScreen={CommonStackComponents.lfgCreateHelpScreen}
+      helpPath={AppPaths.lfgCreateHelp()}
       renderForm={({onSubmit, initialValues: formInitialValues}) => (
         <LfgForm onSubmit={onSubmit} initialValues={formInitialValues} />
       )}

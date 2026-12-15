@@ -25,7 +25,7 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getRoomName, matchRoomName} from '#src/Libraries/EventFeedbackRooms';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackEventListQuery} from '#src/Queries/EventFeedback/EventFeedbackQueries';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -44,7 +44,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 export const EventFeedbackSelectScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.eventFeedbackHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.eventFeedbackHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.eventFeedback} urlPath={'/eventfeedback'}>
           <EventFeedbackSelectScreenInner {...props} />
         </DisabledFeatureScreen>

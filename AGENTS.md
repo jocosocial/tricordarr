@@ -249,6 +249,10 @@ Use `createLogger` rather than `console.log`
 - Schemas validate the wire shape only: no transforms, defaults or preprocessing. Dates stay ISO8601 strings
 - See `docs/Code Notes.md`, "Swiftarr structs and validation"
 
+## Navigation
+
+- Open every screen by path: `useOpenPath()` with an `AppPaths` builder (`openPath` outside a component). Never call `push`, `navigate`, `replace`, `popTo` or `dispatch` with a screen name, never pass a screen name as a prop, and never dispatch `StackActions` / `CommonActions` (lint-enforced; the navigation plumbing in `.eslintrc.js` is the only exception). A screen no link may open gets `internal: true` in the route table. See `docs/Navigation.md`, "Navigating by path"
+
 ## Route Params
 
 - Every route param is a primitive that can live in a URL (string, number, boolean, string enum). Never an object or an

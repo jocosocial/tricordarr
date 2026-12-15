@@ -8,7 +8,8 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -19,7 +20,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 export const SeamailAddParticipantScreen = (props: Props) => {
   // Yes this is an /lfg route.
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.seamailHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.seamailHelp()}>
       <DisabledFeatureScreen feature={SwiftarrFeature.seamail} urlPath={`/lfg/${props.route.params.fezID}/members`}>
         <SeamailAddParticipantLoader {...props} />
       </DisabledFeatureScreen>

@@ -1,18 +1,12 @@
-import {createNavigationContainerRef, StackActions} from '@react-navigation/native';
+import {createNavigationContainerRef} from '@react-navigation/native';
 
-import {createLogger} from '#src/Libraries/Logger';
 import type {RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
-
-const logger = createLogger('NavigationRef.ts');
 
 /**
  * Global navigation ref attached to NavigationContainer.
  *
- * Use this (and the helpers below) from code that is not inside a nested
- * stack: LinkingProvider, CallProvider and NotificationDataListener.
- * useNavigation / useCommonStack in Paper portals talk to the root stack.
- * Screens, headers, and Alert.alert callbacks in those parents should use
- * stack hooks instead. See docs/Navigation.md.
+ * Navigation plumbing only (`OpenPath.ts`, `Navigation.ts`, the root navigator): nothing opens a screen by name through
+ * it. Code outside a stack opens a screen with `openPath` (`OpenPath.ts`). See docs/Navigation.md.
  *
  * https://reactnavigation.org/docs/navigating-without-navigation-prop/
  */
@@ -66,29 +60,6 @@ export const consumeStashedNavigationState = (): RootState | undefined => {
  */
 export const isNavigationReady = (): boolean => {
   return navigationRef.isReady();
-};
-
-/**
- * Navigate to a screen. Uses navigate() which won't add duplicate screens.
- */
-export const navigate = (name: string, params?: object): void => {
-  if (navigationRef.isReady()) {
-    // @ts-ignore - we're using dynamic screen names
-    navigationRef.navigate(name, params);
-  } else {
-    logger.warn('Navigation not ready, cannot navigate to', name);
-  }
-};
-
-/**
- * Push a screen onto the stack. This always adds a new screen.
- */
-export const push = (name: string, params?: object): void => {
-  if (navigationRef.isReady()) {
-    navigationRef.dispatch(StackActions.push(name, params));
-  } else {
-    logger.warn('Navigation not ready, cannot push', name);
-  }
 };
 
 /**

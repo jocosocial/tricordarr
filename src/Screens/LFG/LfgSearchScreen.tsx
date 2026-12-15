@@ -13,7 +13,6 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {LfgSearchParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {LfgStackComponents, LfgStackParamList} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -35,7 +34,7 @@ const sourceLabels: Record<LfgListEndpoint, string> = {
  */
 export const LfgSearchScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.lfgHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.lfgHelp()}>
       <RouteParamsScreen schema={LfgSearchParamsSchema} urlPath={'/lfg'}>
         <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={'/lfg'}>
           <LfgSearchScreenInner {...props} />

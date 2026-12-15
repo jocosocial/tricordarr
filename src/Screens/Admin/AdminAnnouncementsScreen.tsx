@@ -16,7 +16,7 @@ import {useAnnouncementCacheReducer} from '#src/Hooks/Admin/useAnnouncementCache
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useAnnouncementsQuery} from '#src/Queries/Alert/AnnouncementQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -43,7 +43,7 @@ const AdminAnnouncementsScreenInner = ({navigation}: Props) => {
   const {primeAnnouncement} = useAnnouncementCacheReducer();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const {commonStyles} = useStyles();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.announcementHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.announcementHelp());
 
   useEffect(() => {
     navigation.setOptions({

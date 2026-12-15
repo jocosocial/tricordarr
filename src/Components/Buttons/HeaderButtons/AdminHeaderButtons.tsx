@@ -4,13 +4,8 @@ import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppIcons} from '#src/Enums/Icons';
-import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
-import {
-  CommonStackComponents,
-  type CommonStackParamList,
-  type HelpScreenComponents,
-  useCommonStack,
-} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 interface AdminHeaderButtonsProps {
   onHelp: () => void;
@@ -31,27 +26,11 @@ export const AdminHeaderButtons = ({onHelp}: AdminHeaderButtonsProps) => {
 
 /**
  * Returns a `getNavButtons` callback that renders Help in the header.
- * Defaults to Server Admin help. Optional `params` are passed through to the
- * help screen (for example `{mode: 'admin'}`).
+ * Defaults to Server Admin help. `helpPath` is the help screen's path (`AppPaths`), with any params it takes (for example
+ * `AppPaths.eventFeedbackHelp({mode: 'admin'})`).
  */
-export const useAdminHeaderButtons = <T extends HelpScreenComponents>(
-  helpScreen: T = CommonStackComponents.adminHelpScreen as T,
-  params?: CommonStackParamList[T],
-) => {
-  const navigation = useCommonStack();
-  const paramsRef = useLatestRef(params);
+export const useAdminHeaderButtons = (helpPath: string = AppPaths.adminHelp()) => {
+  const openPath = useOpenPath();
 
-  return useCallback(
-    () => (
-      <AdminHeaderButtons
-        onHelp={() =>
-          (navigation.push as (name: HelpScreenComponents, p?: CommonStackParamList[T]) => void)(
-            helpScreen,
-            paramsRef.current,
-          )
-        }
-      />
-    ),
-    [helpScreen, navigation, paramsRef],
-  );
+  return useCallback(() => <AdminHeaderButtons onHelp={() => openPath(helpPath)} />, [helpPath, openPath]);
 };

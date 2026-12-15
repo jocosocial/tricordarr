@@ -36,7 +36,7 @@ import {
 } from '#src/Libraries/Quartermaster/QuartermasterAccess';
 import {guessDeckNumber} from '#src/Libraries/Ship';
 import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useQuartermasterItemQuery} from '#src/Queries/Quartermaster/QuartermasterQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -50,7 +50,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 export const QuartermasterItemScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.quartermasterHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.quartermasterHelp()}>
         <DisabledFeatureScreen
           feature={SwiftarrFeature.quartermaster}
           urlPath={`/quartermaster/${props.route.params.itemID}`}>

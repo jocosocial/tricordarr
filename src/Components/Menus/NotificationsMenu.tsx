@@ -12,11 +12,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useBackgroundConnectionStatus} from '#src/Hooks/Server/useBackgroundConnectionStatus';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {navigate, push} from '#src/Libraries/NavigationRef';
 import {openPath} from '#src/Libraries/OpenPath';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
-import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 
 const backgroundConnectionStatusLabels = {
@@ -84,11 +80,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
             title={`${data?.newAnnouncementCount} new ${pluralize('announcement', data?.newAnnouncementCount)}`}
             titleNumberOfLines={0}
             leadingIcon={AppIcons.notificationShow}
-            onPress={() =>
-              navigate(BottomTabComponents.homeTab, {
-                screen: MainStackComponents.mainScreen,
-              })
-            }
+            onPress={() => openPath(AppPaths.home(), {inTab: true})}
           />
           <Divider bold={true} />
         </>
@@ -142,7 +134,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
           title={`Added to ${data?.addedToSeamailCount} new ${pluralize('seamail', data?.addedToSeamailCount)}`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.seamail}
-          onPress={() => push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})}
+          onPress={() => openPath(AppPaths.seamailList({onlyNew: true, noDrawer: true}))}
         />
       )}
       {!!data?.newSeamailMessageCount && (
@@ -150,7 +142,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
           title={`${data?.newSeamailMessageCount} new seamail ${pluralize('message', data?.newSeamailMessageCount)}`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.seamail}
-          onPress={() => push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})}
+          onPress={() => openPath(AppPaths.seamailList({onlyNew: true, noDrawer: true}))}
         />
       )}
       {!!data?.moderatorData?.newModeratorSeamailMessageCount && (
@@ -158,13 +150,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
           title={`${data.moderatorData.newModeratorSeamailMessageCount} new @moderator ${pluralize('message', data.moderatorData.newModeratorSeamailMessageCount)}`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.moderator}
-          onPress={() =>
-            push(CommonStackComponents.seamailListScreen, {
-              onlyNew: true,
-              asPrivilegedUser: 'moderator',
-              noDrawer: true,
-            })
-          }
+          onPress={() => openPath(AppPaths.seamailList({onlyNew: true, asPrivilegedUser: 'moderator', noDrawer: true}))}
         />
       )}
       {!!data?.moderatorData?.newTTSeamailMessageCount && (
@@ -173,11 +159,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
           titleNumberOfLines={0}
           leadingIcon={AppIcons.twitarrteam}
           onPress={() =>
-            push(CommonStackComponents.seamailListScreen, {
-              onlyNew: true,
-              asPrivilegedUser: 'TwitarrTeam',
-              noDrawer: true,
-            })
+            openPath(AppPaths.seamailList({onlyNew: true, asPrivilegedUser: 'TwitarrTeam', noDrawer: true}))
           }
         />
       )}
@@ -187,11 +169,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
           titleNumberOfLines={0}
           leadingIcon={AppIcons.communitySupport}
           onPress={() =>
-            push(CommonStackComponents.seamailListScreen, {
-              onlyNew: true,
-              asPrivilegedUser: 'CommunitySupport',
-              noDrawer: true,
-            })
+            openPath(AppPaths.seamailList({onlyNew: true, asPrivilegedUser: 'CommunitySupport', noDrawer: true}))
           }
         />
       )}
@@ -200,7 +178,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
           title={`Added to ${data?.addedToLFGCount} new ${pluralize('LFG', data?.addedToLFGCount)}`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.lfg}
-          onPress={() => push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})}
+          onPress={() => openPath(AppPaths.seamailList({onlyNew: true, noDrawer: true}))}
         />
       )}
       {!!data?.newFezMessageCount && (
@@ -208,7 +186,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
           title={`${data?.newFezMessageCount} new ${pluralize('LFG', data?.newFezMessageCount)} messages`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.lfg}
-          onPress={() => push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})}
+          onPress={() => openPath(AppPaths.seamailList({onlyNew: true, noDrawer: true}))}
         />
       )}
       {!!data?.addedToPrivateEventCount && (
@@ -216,7 +194,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
           title={`Added to ${data?.addedToPrivateEventCount} new private ${pluralize('event', data?.addedToPrivateEventCount)}`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.personalEvent}
-          onPress={() => push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})}
+          onPress={() => openPath(AppPaths.seamailList({onlyNew: true, noDrawer: true}))}
         />
       )}
       {!!data?.newPrivateEventMessageCount && (
@@ -224,7 +202,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
           title={`${data?.newPrivateEventMessageCount} new private event ${pluralize('message', data?.newPrivateEventMessageCount)}`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.personalEvent}
-          onPress={() => push(CommonStackComponents.seamailListScreen, {onlyNew: true, noDrawer: true})}
+          onPress={() => openPath(AppPaths.seamailList({onlyNew: true, noDrawer: true}))}
         />
       )}
       <Divider bold={true} />

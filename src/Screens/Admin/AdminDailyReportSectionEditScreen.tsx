@@ -11,6 +11,7 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   buildDailyReportSectionUpdate,
   DAILY_REPORT_DRAFTED_HINT,
@@ -18,7 +19,7 @@ import {
   getDailyReportSection,
   getDailyReportSectionText,
 } from '#src/Libraries/DailyReport';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useDailyReportUpdateMutation} from '#src/Queries/Admin/DailyReportMutations';
 import {useDailyReportQuery} from '#src/Queries/Admin/DailyReportQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -49,7 +50,7 @@ const AdminDailyReportSectionEditScreenInner = ({navigation, route}: Props) => {
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const updateMutation = useDailyReportUpdateMutation();
   const {setSnackbarPayload} = useSnackbar();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminDailyReportsHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminDailyReportsHelp());
 
   useEffect(() => {
     navigation.setOptions({title: section?.label ?? 'Edit Section', headerRight: getNavButtons});

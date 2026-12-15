@@ -114,7 +114,7 @@ ForumThreadScreen: shared('ForumsTab', {
     pages are `child('settings', ...)` like any other: screens of the Settings tab's own stack, one level, with
     `stack: 'settings'` for the ones only that tab registers (`SettingsDestinationScreens`) and `push: false` for the
     common ones an in-app tap should still open in the Settings tab (Time, Cruise, Notification Log).
-  - `unlinked()`: registered, no place in a link (developer tools, setup steps, screens that need session state).
+  - `unlinked()`: registered, no place in a link. Nothing uses it now: a screen no link may open is internal (below).
 - **`path`**: the pattern without the leading slash. Absent for a screen no path can open. `uuid: true` makes every param a
   UUID, so `/forum/search` does not open the thread screen; `constraints` gives a regex for a param that is not (a numeric
   ID, the LFG endpoint). `aliases` are other patterns for the same screen, written with their own regexes (the web UI's
@@ -164,10 +164,13 @@ open it, add its params schema to `src/Navigation/RouteParams/` if it takes any,
 (`TestLinkTable` fails until the table has a row for it). Moving it between tabs or into a destination is an edit of its `place`, not of five tables.
 Entries are read in order, so put a path that could match another's URL after it.
 
-**Screens without a path.** Setup flow steps (they need `mode`, a server and session state a link cannot carry), developer
-tools, screens whose params are tokens or objects (`RecoveryKeyScreen`, `CheckpointPreviewSettingScreen`,
-`QueryDataSettingsScreen`) and `PerformerCreateScreen` (a required `performerType` has no place in a path) are `unlinked()`
-on purpose. Every other screen has a path; `docs/Specifications/NavigationGroundwork.md` section 7 gave the proposals.
+**Internal paths.** Every screen has a path, because the app opens every screen by path. A screen that no link from outside
+the app and no link in user content may open (the setup flow's steps, which need `mode`, a server and session state; the
+developer tools; a phone call; the recovery key, whose secret is held in memory and not in the path; the form that creates a
+performer) has `internal: true` on its entry. Its path is still in the linking config, so `openPath` and `resolveInAppLink`
+read it, but `getExternalLinkState` (the linking config's `getStateFromPath`, which every system link, universal link and
+tapped notification goes through) returns nothing for it, and `openAppUrl` refuses it. `TestInternalPaths` proves a URL
+cannot open such a screen. `docs/Specifications/NavigationGroundwork.md` section 7 gave the original proposals.
 
 ## Navigating by path
 
@@ -182,12 +185,26 @@ openPath(AppPaths.fezChat(fezID, fezType, {initialReadCount}), {mode: 'popToOrPu
 - **Paths** come from `src/Libraries/AppPaths.ts`: one typed builder per screen, each a `buildPath` call (`getPath` and the entry's `stringify`), so a path is written once and agrees with `resolveInAppLink` and with a link from outside. A param that is not in the path goes on the query, encoded for `QueryDecoding`. Its type is a `<Name>QuerySchema` in `src/Navigation/RouteParams/` (the screen's full `<Name>ParamsSchema`, which `useRouteParams` reads, extends it), and the route table's `query` entry reads it back with `queryParse(schema, ...keys)`, so a number, boolean or enum arrives as the type the screen expects. A new query param needs a schema field, a `query` key on its screen's entry in the route table, and a round-trip case in `TestAppPaths`. `asPrivilegedUser` and `intent` may only travel on paths the app builds: `externalLinkPath` (`InAppLink.ts`) strips them from links that arrive from outside and `openAppUrl` strips them from links in content.
 - **What opening does** (`planPath`, `src/Libraries/OpenPath.ts`), decided from `resolveInAppLink`: a drawer destination's root opens its tab with the `useOpenDestination` rules; a main tab's root, with no params, focuses the tab; a common screen, or one the current stack registers (a Forums-only list from the Forums tab), is pushed on the current stack; anything else navigates the way a link does, through the linking config.
 - **Modes** (`options.mode`), for a screen of the current stack: `push` (default), `replace` (a create form handing over to what it made: `navigation.replace`) and `popToOrPush`. `popToOrPush` walks the **current** stack backward and pops to the same screen with the same path params (LFG details from its chat, and the reverse), or pushes it. Same-stack only; it does not jump tabs. Do not use React Navigation 7 `navigation.popTo()` for this: when the target is missing, `POP_TO` **replaces** the current screen instead of pushing on top of it.
-- **Only screens with a path** go through it, and every call site that opens one by name has moved over. What still names a screen is deliberate: the setup flow's steps and other `unlinked()` screens (no path, which includes Settings pages such as Log Viewer and Query Data), screens with only a `linkPath` (the report pages, the users list's `blocks` mode) which have no builder, the SiteUI web view (its path shape is not one the app builds), and `ModerationNavigation.ts`, whose helpers take a `navigation` argument because they also open SiteUI. A Settings page marked `push: false` (Time, Cruise, Notification Log) opens in the Settings tab from any other tab, as `openPath` does for every Settings page. A new call site uses `AppPaths`; a screen with a path but no builder gets one in `AppPaths.ts`. A create form that is an edit screen's `create` alias (`adminAnnouncementCreate`) is built with `buildAliasPath`.
+- **Every screen opens by path.** Nothing in `src` outside the navigation plumbing calls `push`, `navigate`, `replace`, `popTo`,
+  `jumpTo` or `dispatch` with a screen name, passes a screen name as a prop (a help screen is a `helpPath`, a list row a
+  `navPath`), or dispatches a `StackActions` / `CommonActions` action. ESLint enforces it (`no-restricted-syntax` in
+  `.eslintrc.js`), with these files as the only exceptions: `OpenPath.ts`, `useOpenPath.ts`, `Navigation.ts`,
+  `NavigationRef.ts`, `useRailTabPress.ts`, `useOpenDestination.ts`, `useDestinationBack.ts`, `AppBottomTabBar.tsx`,
+  `BottomTabNavigator.tsx` and `RootStackNavigator.tsx`. A new call site uses `AppPaths`; a screen with a path but no builder
+  gets one in `AppPaths.ts`. A create form that is an edit screen's `create` alias (`adminAnnouncementCreate`) is built with
+  `buildAliasPath`. A few paths are written by hand because `buildPath` encodes slashes: the report form (`report`, whose
+  content type can be `lfg/post`) and the users list (`usersList`, the web UI's `blocks` and `mutes`). A Settings page marked
+  `push: false` (Time, Cruise, Notification Log) opens in the Settings tab from any other tab, as `openPath` does for every
+  Settings page.
+- **`inTab`** (`options.inTab`) opens the screen in its own tab the way a link does, instead of pushing it onto the current
+  stack or only focusing the tab: the Schedule from a Today card, the Home tab from the announcement notification, the
+  KrakenTalk call screens from a call that was answered elsewhere. `mode: 'replace'` on a main tab's root replaces the root
+  stack's screen with the tabs, which is how the setup flow ends.
 - **Not in a path**: a one-time effect is not where a screen is. Scroll-to-top is an event (`requestScrollToTop`, see "Scroll-to-top"); a timestamp `intent` stays a `setParams`. A secret (a token, `recoveryKey`) is never a param.
 
 ## What to use instead (portal / non-stack code)
 
-[`src/Libraries/NavigationRef.ts`](../src/Libraries/NavigationRef.ts) holds `navigationRef` on `NavigationContainer`. Use it from code that is **not** inside a nested stack: LinkingProvider, CallProvider and NotificationDataListener.
+[`src/Libraries/NavigationRef.ts`](../src/Libraries/NavigationRef.ts) holds `navigationRef` on `NavigationContainer`. It is navigation plumbing: code that is **not** inside a nested stack (LinkingProvider, CallProvider, NotificationDataListener, the rail's menus) opens a screen with `openPath` from `src/Libraries/OpenPath.ts`, which acts on the stack the user is looking at. The ref has no `push` or `navigate` helper any more.
 
 Inside a menu, rely on `MenuContextBridge` (above) rather than NavigationRef. Outside a menu, do not call `useCommonStack()` / `useNavigation()` from a component that itself mounts in a portal unless something re-provides the context there.
 
@@ -242,7 +259,7 @@ One root-level stack, `OobeStackNavigator`, serves first-run setup, boarding fro
 - **Expanded state persists.** `DrawerProvider` reads and writes `userPreferences.navRailExpanded` in the app config (`useConfig`), default collapsed. `railExpanded` / `setRailExpanded` / `toggleRailExpanded` come from `useDrawer()`. Navigating never collapses the rail, and a chrome flip leaves it alone.
 - **Contents.** Every drawer destination: `useDrawerSections` (the drawer's data and role gating, with Main first) through `buildRailEntries` (a fixed-height, 24pt band between sections: a hairline whose title fades in with the rail's width, so rows never shift) in one vertical `ScrollView`. Rows are `NavigationRailRow`. Presses are `useDrawerItemPress` (a destination opens its hidden destination tab, see "Drawer destinations").
 - **Header.** `useStackHeaderHeight` makes the rail's header block exactly a stack header tall, so its hairline lines up with each screen header's. The hamburger (`NavigationRailHamburger`, privileged alert dot while collapsed) is in its corner.
-- **Footer.** `NavigationRailFooter` is fixed below the scroll view: the pinned drawer items Help Manual then Settings (`RAIL_PINNED_ITEMS` / `findRailPinnedItems`; `buildRailEntries` leaves them out of the list, rail only; press is `useDrawerItemPress`, so each highlights while its destination tab is the focused one), Notifications and Account, which are `NotificationsMenu` and `MainAccountMenu` with a `renderAnchor` prop. Those menus navigate through the `navigationRef` helpers (`push`, `navigate`), since the rail sits outside every stack. On the rail chrome the Today header omits both (`navChromeHasRailFooter`).
+- **Footer.** `NavigationRailFooter` is fixed below the scroll view: the pinned drawer items Help Manual then Settings (`RAIL_PINNED_ITEMS` / `findRailPinnedItems`; `buildRailEntries` leaves them out of the list, rail only; press is `useDrawerItemPress`, so each highlights while its destination tab is the focused one), Notifications and Account, which are `NotificationsMenu` and `MainAccountMenu` with a `renderAnchor` prop. Those menus open screens with `openPath`, since the rail sits outside every stack. On the rail chrome the Today header omits both (`navChromeHasRailFooter`).
 - **Right edge.** The rail's vertical hairline is on the body below the header block, so it starts at the header's hairline and never crosses the header band.
 - **Chrome color.** On the rail chrome `screenOptions` gives stack headers the rail's `elevation.level2` with no shadow and one hairline; phones are unchanged.
 - **Tab presses.** `useRailTabPress` (rule `getRailTapAction`): focused at its root scrolls to top (`requestScrollToTopOfRoute` on the tab's root route), focused but deep pops that stack to top, otherwise navigates. It emits `tabPress` first so `useBlockTabPress` guards still work.

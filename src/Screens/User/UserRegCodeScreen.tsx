@@ -18,7 +18,7 @@ import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {displayString} from '#src/Libraries/RegistrationCode';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUnlockRegCodeMutation} from '#src/Queries/Admin/RegCodeMutations';
 import {useRegCodeForUserQuery} from '#src/Queries/Admin/RegCodeQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -37,7 +37,7 @@ export const UserRegCodeScreen = (props: Props) => {
   const {hasTwitarrTeam} = usePrivilege();
 
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.registrationCodeHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.registrationCodeHelp()}>
       <DisabledFeatureScreen
         feature={SwiftarrFeature.users}
         urlPath={`/admin/regcodes/showuser/${props.route.params.userID}`}>
@@ -58,7 +58,7 @@ const UserRegCodeScreenInner = ({route, navigation}: Props) => {
   const {setSnackbarPayload} = useSnackbar();
   const unlockMutation = useUnlockRegCodeMutation();
   const {setString} = useClipboard();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.registrationCodeHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.registrationCodeHelp());
 
   useEffect(() => {
     navigation.setOptions({

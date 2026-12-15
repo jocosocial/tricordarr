@@ -9,7 +9,7 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {ForumThreadPostParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumThreadQuery} from '#src/Queries/Forum/ForumThreadQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -35,7 +35,7 @@ const getSiteUiPath = (forumID: string | undefined, postID: string) => {
  */
 export const ForumThreadPostScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.forumThreadHelp()}>
       <RouteParamsScreen
         schema={ForumThreadPostParamsSchema}
         urlPath={getSiteUiPath(props.route.params.forumID, props.route.params.postID)}>

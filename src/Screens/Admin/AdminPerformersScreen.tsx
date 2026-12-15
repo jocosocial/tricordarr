@@ -5,7 +5,8 @@ import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
@@ -26,7 +27,7 @@ export const AdminPerformersScreen = () => {
 
 const AdminPerformersScreenInner = () => {
   const navigation = useCommonStack();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminPerformersHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminPerformersHelp());
 
   useEffect(() => {
     navigation.setOptions({
@@ -40,18 +41,17 @@ const AdminPerformersScreenInner = () => {
         <NavigationListItem
           title={'Bulk Import'}
           description={'Import official performers from Sched or a JSON file, review the changes, and apply them.'}
-          navComponent={CommonStackComponents.adminPerformerBulkScreen}
+          navPath={AppPaths.adminPerformerBulk()}
         />
         <NavigationListItem
           title={'Link Spreadsheet'}
           description={'Link official performers to their events from the Full Schedule spreadsheet.'}
-          navComponent={CommonStackComponents.adminPerformerLinkScreen}
+          navPath={AppPaths.adminPerformerLink()}
         />
         <NavigationListItem
           title={'More on the Website'}
           description={'Import from the JoCo Cruise guest pages, add and edit performers, and manage an event.'}
-          navComponent={CommonStackComponents.siteUIScreen}
-          params={{resource: 'performer/root', admin: true}}
+          navPath={AppPaths.siteUI({resource: 'performer/root', admin: true})}
         />
       </ScrollingContentView>
     </AppView>
