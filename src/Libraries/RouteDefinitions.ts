@@ -44,6 +44,24 @@ export const getPath = (screen: string): string => {
   return path;
 };
 
+/**
+ * The pattern a screen's params are written into: its `path`, or for a screen only a link reaches (`ReportScreen`,
+ * `UsersListScreen`, which have a `linkPath` and no `path`) that link pattern. Undefined for a screen with neither.
+ */
+export const getPathPattern = (screen: string): string | undefined => {
+  const spec = (ROUTES as Record<string, RouteSpec>)[screen];
+  return spec?.path ?? spec?.linkPath;
+};
+
+/**
+ * Whether an in-app tap opens the screen in its destination's tab rather than on the stack the user is in: a `child`
+ * screen the common list registers everywhere but marked `push: false` (Time, Cruise and Notification Log settings).
+ */
+export const opensInDestination = (screen: string): boolean => {
+  const spec = (ROUTES as Record<string, RouteSpec>)[screen];
+  return spec !== undefined && spec.place.kind === 'child' && spec.push === false;
+};
+
 /** The other patterns that open a screen (its `aliases`), without the leading slash. Empty for a screen with none. */
 export const getAliases = (screen: string): readonly string[] =>
   (ROUTES as Record<string, RouteSpec>)[screen]?.aliases ?? [];

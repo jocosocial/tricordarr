@@ -194,8 +194,9 @@ openPath(AppPaths.fezChat(fezID, fezType, {initialReadCount}), {mode: 'popToOrPu
   gets one in `AppPaths.ts`. A create form that is an edit screen's `create` alias (`adminAnnouncementCreate`) is built with
   `buildAliasPath`. A few paths are written by hand because `buildPath` encodes slashes: the report form (`report`, whose
   content type can be `lfg/post`) and the users list (`usersList`, the web UI's `blocks` and `mutes`). A Settings page marked
-  `push: false` (Time, Cruise, Notification Log) opens in the Settings tab from any other tab, as `openPath` does for every
-  Settings page.
+  `push: false` (Time, Cruise, Notification Log) opens in the Settings tab from any stack, including one that registers it (every stack registers the common
+  screens), so `planPath` sends it through the linking config (`opensInDestination`). A screen with only a `linkPath`
+  (the report form, the users list) is still a screen of the current stack when that stack has it.
 - **`inTab`** (`options.inTab`) opens the screen in its own tab the way a link does, instead of pushing it onto the current
   stack or only focusing the tab: the Schedule from a Today card, the Home tab from the announcement notification, the
   KrakenTalk call screens from a call that was answered elsewhere. `mode: 'replace'` on a main tab's root replaces the root
