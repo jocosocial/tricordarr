@@ -1,6 +1,11 @@
 import {AxiosError} from 'axios';
 
-import {isHttpClientError, isHttpNotFoundError, shouldRetryQuery} from '#src/Libraries/Network/Retry';
+import {
+  isHttpClientError,
+  isHttpConflictError,
+  isHttpNotFoundError,
+  shouldRetryQuery,
+} from '#src/Libraries/Network/Retry';
 
 /**
  * Minimal AxiosError with an optional HTTP status. `isAxiosError` is true so
@@ -31,6 +36,25 @@ describe('isHttpNotFoundError', () => {
   it('is false for a non-Axios error and for no error', () => {
     expect(isHttpNotFoundError(new Error('nope'))).toBe(false);
     expect(isHttpNotFoundError(null)).toBe(false);
+  });
+});
+
+describe('isHttpConflictError', () => {
+  it('is true for HTTP 409', () => {
+    expect(isHttpConflictError(axiosError(409))).toBe(true);
+  });
+
+  it.each([400, 404, 500])('is false for HTTP %s', status => {
+    expect(isHttpConflictError(axiosError(status))).toBe(false);
+  });
+
+  it('is false for a network failure with no response', () => {
+    expect(isHttpConflictError(axiosError())).toBe(false);
+  });
+
+  it('is false for a non-Axios error and for no error', () => {
+    expect(isHttpConflictError(new Error('nope'))).toBe(false);
+    expect(isHttpConflictError(null)).toBe(false);
   });
 });
 

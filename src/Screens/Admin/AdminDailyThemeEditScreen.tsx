@@ -12,7 +12,7 @@ import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {alertDeleteDailyTheme} from '#src/Libraries/Alerts/AdminAlerts';
-import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useCreateDailyThemeMutation,
   useDeleteDailyThemeMutation,
@@ -28,10 +28,10 @@ import type {AdminDailyThemeFormValues} from '#src/Types/FormValues';
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminDailyThemeEditScreen>;
 
 export const AdminDailyThemeEditScreen = (props: Props) => {
-  const {hasTHO} = usePrivilege();
+  const {hasTwitarrTeam} = usePrivilege();
   return (
     <LoggedInScreen>
-      <NoAccessScreen hasAccess={hasTHO}>
+      <NoAccessScreen hasAccess={hasTwitarrTeam}>
         <AdminDailyThemeEditLoader {...props} />
       </NoAccessScreen>
     </LoggedInScreen>
@@ -123,7 +123,8 @@ const AdminDailyThemeEditScreenInner = ({navigation, theme}: Props & {theme: Dai
                   deleteMutation.mutate(theme.themeID, {
                     onSuccess: () => {
                       setSnackbarPayload({message: 'Daily theme deleted.', messageType: 'success'});
-                      navigation.goBack();
+                      // The theme screen beneath this one would now show a theme that no longer exists.
+                      navigation.popTo(CommonStackComponents.dailyThemesScreen);
                     },
                   }),
                 )

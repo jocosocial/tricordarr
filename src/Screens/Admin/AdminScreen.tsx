@@ -34,8 +34,8 @@ export const AdminScreen = () => {
  */
 const AdminScreenInner = () => {
   const openPath = useOpenPath();
-  const navigation = useCommonStack();
   const openDestination = useOpenDestination();
+  const navigation = useCommonStack();
   const access = useAdminAccess();
   const {data: userNotificationData} = useUserNotificationDataQuery();
   const getNavButtons = useAdminHeaderButtons();
@@ -64,13 +64,8 @@ const AdminScreenInner = () => {
               />
               <NavigationListItem
                 title={'Daily Themes'}
-                description={
-                  access.canManageThemes
-                    ? 'Set info for theme days, including explanatory text and pictures.'
-                    : 'View all daily themes, including explanatory text and pictures.'
-                }
-                navComponent={CommonStackComponents.adminDailyThemesScreen}
-                onPress={access.canManageThemes ? undefined : () => openDestination('dailyThemes')}
+                description={'Set info for theme days, including explanatory text and pictures.'}
+                onPress={() => openDestination('dailyThemes')}
               />
               <NavigationListItem
                 title={'TwitarrTeam Seamail'}
@@ -125,6 +120,13 @@ const AdminScreenInner = () => {
                 description={'Enable or disable features per client. Disabling for All Clients turns the API off.'}
                 navComponent={CommonStackComponents.adminFeaturesScreen}
               />
+              {access.canManageClientApps && (
+                <NavigationListItem
+                  title={'Client Apps'}
+                  description={'Manage the list of suggested client apps.'}
+                  navComponent={CommonStackComponents.adminClientAppsScreen}
+                />
+              )}
               {access.canAssignDiscordRegCodes && (
                 <NavigationListItem
                   title={'Assign Reg Code'}
@@ -153,6 +155,15 @@ const AdminScreenInner = () => {
                   navComponent={CommonStackComponents.adminRollupScreen}
                 />
               )}
+              {access.canViewAuditLog && (
+                <NavigationListItem
+                  title={'Audit Log'}
+                  description={
+                    'Settings changes, role and access level changes, auto-quarantines, and other server events.'
+                  }
+                  navComponent={CommonStackComponents.adminAuditLogScreen}
+                />
+              )}
             </ListSection>
           </>
         )}
@@ -169,9 +180,8 @@ const AdminScreenInner = () => {
               />
               <NavigationListItem
                 title={'Performers'}
-                description={'Manage performers and link them to their events.'}
-                navComponent={CommonStackComponents.siteUIScreen}
-                params={{resource: 'performer/root', admin: true}}
+                description={'Import performers in bulk and link them to their events.'}
+                navComponent={CommonStackComponents.adminPerformersScreen}
               />
               {access.canBulkUser && (
                 <>

@@ -219,6 +219,12 @@ export const HelpManualScreen = () => {
             onPress={() => commonNavigation.push(CommonStackComponents.adminDailyReportsHelpScreen)}
           />
           <DataFieldListItem
+            title={'Audit Log'}
+            description={'Settings, role, and access level changes, and other server events.'}
+            icon={AppIcons.logView}
+            onPress={() => commonNavigation.push(CommonStackComponents.adminAuditLogHelpScreen)}
+          />
+          <DataFieldListItem
             title={'Registration Codes'}
             description={'Look up codes, unlock password recovery, and allocate Discord codes.'}
             icon={AppIcons.registrationCode}
@@ -229,6 +235,12 @@ export const HelpManualScreen = () => {
             description={'Create and edit puzzle hunts and their puzzles.'}
             icon={AppIcons.hunts}
             onPress={() => commonNavigation.push(CommonStackComponents.huntManageHelpScreen)}
+          />
+          <DataFieldListItem
+            title={'Client Apps'}
+            description={'The suggested client apps shown on the website and printed posters.'}
+            icon={AppIcons.webview}
+            onPress={() => commonNavigation.push(CommonStackComponents.adminClientAppsHelpScreen)}
           />
           <DataFieldListItem
             title={'Server Settings'}

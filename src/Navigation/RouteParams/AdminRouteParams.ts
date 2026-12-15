@@ -8,6 +8,8 @@ import {UserRoleType} from '#src/Enums/UserRoleType';
 export const AdminAnnouncementEditParamsSchema = z.object({announcementID: z.number().optional()});
 /** The daily theme to edit. Omitted to create one. */
 export const AdminDailyThemeEditParamsSchema = z.object({themeID: z.string().optional()});
+/** The client app to edit. Omitted to create one. */
+export const AdminClientAppEditParamsSchema = z.object({clientAppID: z.string().optional()});
 export const AdminScheduleLogParamsSchema = z.object({logID: z.number()});
 export const AdminUserRolesParamsSchema = z.object({role: z.enum(UserRoleType).optional()});
 export const AdminAccessLevelsParamsSchema = z.object({level: z.enum(['moderator', 'twitarrteam', 'tho']).optional()});

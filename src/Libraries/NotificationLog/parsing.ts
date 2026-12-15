@@ -4,7 +4,7 @@ import type {NotificationLogEntry, NotificationLogSource} from '#src/Libraries/N
 // module (no expo-file-system import) so it can be unit tested directly — importing
 // expo-file-system transitively breaks under the project's current Jest transform config.
 
-const RETENTION_DAYS = 7;
+export const RETENTION_DAYS = 7;
 export const MAX_ENTRIES = 1000;
 const DEDUP_WINDOW_MS = 5000;
 
@@ -22,6 +22,24 @@ export interface StoredNotificationLogEntry {
 
 export const serializeEntry = (entry: StoredNotificationLogEntry): string => JSON.stringify(entry);
 
+/**
+ * Reads the server's `notificationID` out of a raw socket payload. Returns undefined when the payload is not JSON or
+ * carries no string ID. The ID is not stored as its own field on disk, so this also works for entries recorded
+ * before the server log existed.
+ */
+export const parseNotificationID = (raw: string): string | undefined => {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed === 'object' && parsed !== null && 'notificationID' in parsed) {
+      const id = (parsed as {notificationID: unknown}).notificationID;
+      return typeof id === 'string' && id.length > 0 ? id : undefined;
+    }
+  } catch {
+    // Not JSON: no ID.
+  }
+  return undefined;
+};
+
 const parseLine = (line: string): NotificationLogEntry | null => {
   try {
     const parsed = JSON.parse(line) as StoredNotificationLogEntry;
@@ -37,6 +55,7 @@ const parseLine = (line: string): NotificationLogEntry | null => {
       source: parsed.source,
       raw: parsed.raw,
       accountID: parsed.accountID || undefined,
+      notificationID: parseNotificationID(parsed.raw),
     };
   } catch {
     return null;

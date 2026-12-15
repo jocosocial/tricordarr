@@ -67,7 +67,7 @@ export const useUserPasswordMutation = (options = {}) => {
   const userPasswordHandler = async ({userPasswordData}: UserPasswordMutationProps) =>
     await apiPost<void, UserPasswordData>('/user/password', userPasswordData);
 
-  return useTokenAuthMutation(userPasswordHandler, options);
+  return useTokenAuthMutation(userPasswordHandler, {...options, meta: {inlineRateLimitNotice: true}});
 };
 
 interface UserUsernameMutationProps {
@@ -124,7 +124,7 @@ export const useUserCreateMutation = (options = {}) => {
       appConfig.apiClientConfig.mutationTimeout,
     );
 
-  return useTokenAuthMutation(userCreateHandler, options);
+  return useTokenAuthMutation(userCreateHandler, {...options, meta: {inlineRateLimitNotice: true}});
 };
 
 interface UserAddMutationProps {

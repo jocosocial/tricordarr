@@ -9,6 +9,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
+import {RateLimitWarningView} from '#src/Components/Views/Warnings/RateLimitWarningView';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
 import {stashPendingSignIn} from '#src/Libraries/Account/PendingSignIn';
@@ -82,6 +83,8 @@ export const RegisterScreen = () => {
 
   return (
     <AppView disablePreRegistrationWarning={!!mode}>
+      <RateLimitWarningView error={createMutation.error} submittedAt={createMutation.submittedAt} />
+      <RateLimitWarningView error={loginMutation.error} submittedAt={loginMutation.submittedAt} />
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl enabled={false} refreshing={refreshing} />}>

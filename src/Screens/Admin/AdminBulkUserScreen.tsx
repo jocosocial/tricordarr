@@ -16,6 +16,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
+import {isPickerCancelled, usePickFile} from '#src/Hooks/UI/usePickFile';
 import {alertApplyBulkUser} from '#src/Libraries/Alerts/AdminAlerts';
 import {createLogger} from '#src/Libraries/Logger';
 import {appSiteUrl} from '#src/Libraries/UrlParser';
@@ -31,8 +32,6 @@ import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {BulkUserUpdateCounts, BulkUserUpdateVerificationData} from '#src/Structs/AdminControllerStructs';
 
 const logger = createLogger('AdminBulkUserScreen.tsx');
-
-const isPickerCancelled = (error: unknown) => error instanceof Error && /cancell?ed/i.test(error.message);
 
 export const AdminBulkUserScreen = () => {
   const {hasAdmin} = usePrivilege();
@@ -56,6 +55,7 @@ const AdminBulkUserScreenInner = () => {
   const applyMutation = useBulkUserApplyMutation();
   const {setSnackbarPayload} = useSnackbar();
   const getNavButtons = useAdminHeaderButtons();
+  const pickFile = usePickFile('archive');
 
   useEffect(() => {
     navigation.setOptions({
@@ -89,16 +89,14 @@ const AdminBulkUserScreenInner = () => {
   };
 
   const handlePickUpload = async () => {
+    const file = await pickFile(['application/zip', 'application/x-zip-compressed']);
+    if (!file) {
+      return;
+    }
     try {
-      const pick = await File.pickFileAsync({
-        mimeTypes: ['application/zip', 'application/x-zip-compressed'],
-      });
-      if (pick.canceled || !pick.result) {
-        return;
-      }
-      const buffer = await pick.result.arrayBuffer();
+      const buffer = await file.arrayBuffer();
       uploadMutation.mutate(
-        {data: buffer, filename: pick.result.name || 'users.zip'},
+        {data: buffer, filename: file.name || 'users.zip'},
         {
           onSuccess: () => {
             setUploaded(true);
@@ -108,11 +106,8 @@ const AdminBulkUserScreenInner = () => {
         },
       );
     } catch (error) {
-      if (isPickerCancelled(error)) {
-        return;
-      }
-      logger.error('Failed to pick bulk user archive', error);
-      setSnackbarPayload({message: `Could not pick archive: ${error}`, messageType: 'error'});
+      logger.error('Failed to read bulk user archive', error);
+      setSnackbarPayload({message: `Could not read archive: ${error}`, messageType: 'error'});
     }
   };
 

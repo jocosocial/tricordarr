@@ -5,12 +5,15 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 export interface AdminAccess {
   canManageAnnouncements: boolean;
   canManageThemes: boolean;
+  canManageClientApps: boolean;
   canViewSettings: boolean;
   canEditSettings: boolean;
   canViewRollup: boolean;
+  canViewAuditLog: boolean;
   canManageSchedule: boolean;
   canManageDailyReports: boolean;
   canReloadNotifications: boolean;
+  canClearAuthRateLimits: boolean;
   canAssignDiscordRegCodes: boolean;
   canManageRoles: boolean;
   canManageAccessLevels: boolean;
@@ -32,13 +35,16 @@ export const useAdminAccess = (): AdminAccess => {
   return useMemo(() => {
     return {
       canManageAnnouncements: hasTwitarrTeam,
-      canManageThemes: hasTHO,
+      canManageThemes: hasTwitarrTeam,
+      canManageClientApps: hasTwitarrTeam,
       canViewSettings: hasTwitarrTeam,
       canEditSettings: hasAdmin,
       canViewRollup: hasTwitarrTeam,
+      canViewAuditLog: hasTwitarrTeam,
       canManageSchedule: hasTwitarrTeam,
       canManageDailyReports: hasTwitarrTeam,
       canReloadNotifications: hasTwitarrTeam,
+      canClearAuthRateLimits: hasTwitarrTeam,
       canAssignDiscordRegCodes: hasTwitarrTeam,
       canManageRoles: hasTHO,
       canManageAccessLevels: hasTHO,

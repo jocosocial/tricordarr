@@ -3,9 +3,11 @@ import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
 
+import {AdminDailyThemesFAB} from '#src/Components/Buttons/FloatingActionButtons/AdminDailyThemesFAB';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {DailyThemeCard} from '#src/Components/Cards/MainScreen/DailyThemeCard';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
+import {DailyThemeCardList} from '#src/Components/Lists/DailyThemeCardList';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -13,6 +15,7 @@ import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useDailyThemeQuery} from '#src/Queries/Alert/DailyThemeQueries';
@@ -55,6 +58,7 @@ const DailyThemesScreenInner = () => {
   const {data, refetch, isLoading, isRefetching} = useDailyThemeQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isRefetching});
   const {cruiseDayIndex} = useCruise();
+  const access = useAdminAccess();
 
   if (isLoading) {
     return (
@@ -68,18 +72,19 @@ const DailyThemesScreenInner = () => {
     <AppView>
       <ScrollingContentView
         isStack={true}
+        // Leaves room under the last card for the FAB TwitarrTeam sees.
+        overScroll={access.canManageThemes}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <PaddedContentView padSides={false}>
+        <PaddedContentView padSides={false} padBottom={false}>
           <ListTitleView title={`Today is day #${cruiseDayIndex}`} />
         </PaddedContentView>
-        {data?.map(dt => {
-          return (
-            <PaddedContentView key={dt.cruiseDay}>
-              <DailyThemeCard dailyTheme={dt} cardTitle={`Theme for day #${dt.cruiseDay}:`} />
-            </PaddedContentView>
-          );
-        })}
+        <DailyThemeCardList>
+          {data?.map(dt => (
+            <DailyThemeCard key={dt.cruiseDay} dailyTheme={dt} cardTitle={`Theme for day #${dt.cruiseDay}:`} />
+          ))}
+        </DailyThemeCardList>
       </ScrollingContentView>
+      {access.canManageThemes && <AdminDailyThemesFAB />}
     </AppView>
   );
 };

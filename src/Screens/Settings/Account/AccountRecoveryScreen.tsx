@@ -7,6 +7,7 @@ import {UserRecoveryForm} from '#src/Components/Forms/User/UserRecoveryForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {RateLimitWarningView} from '#src/Components/Views/Warnings/RateLimitWarningView';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -57,6 +58,7 @@ export const AccountRecoveryScreen = ({route}: Props) => {
 
   return (
     <AppView disablePreRegistrationWarning={inSetupFlow}>
+      <RateLimitWarningView error={recoveryMutation.error} submittedAt={recoveryMutation.submittedAt} />
       <ScrollingContentView>
         <PaddedContentView padTop={true} padBottom={false}>
           <Text>Recovering your account on {serverUrl}.</Text>

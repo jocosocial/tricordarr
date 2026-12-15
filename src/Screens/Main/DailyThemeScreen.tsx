@@ -13,6 +13,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useDailyThemeData} from '#src/Hooks/UI/useDailyTheme';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {DailyThemeData} from '#src/Structs/ControllerStructs';
@@ -37,6 +38,7 @@ const DailyThemeScreenInner = ({
   refetch,
 }: Props & {dailyTheme: DailyThemeData; refetch: () => Promise<unknown>}) => {
   const {commonStyles} = useStyles();
+  const access = useAdminAccess();
   const [refreshing, setRefreshing] = useState(false);
   const styles = StyleSheet.create({
     imageView: {
@@ -45,10 +47,22 @@ const DailyThemeScreenInner = ({
     },
   });
 
+  // The default themes shown for days without one are not saved, so there is nothing to edit.
+  const canEdit = access.canManageThemes && !dailyTheme.themeID.startsWith('default_theme');
+
   const getNavButtons = useCallback(() => {
     return (
       <View>
         <MaterialHeaderButtons>
+          {canEdit && (
+            <Item
+              title={'Edit'}
+              iconName={AppIcons.edit}
+              onPress={() =>
+                navigation.push(CommonStackComponents.adminDailyThemeEditScreen, {themeID: dailyTheme.themeID})
+              }
+            />
+          )}
           <Item
             title={'Help'}
             iconName={AppIcons.help}
@@ -57,7 +71,7 @@ const DailyThemeScreenInner = ({
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [canEdit, dailyTheme.themeID, navigation]);
 
   useEffect(() => {
     navigation.setOptions({

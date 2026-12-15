@@ -179,8 +179,11 @@ describe('link table', () => {
     const normalized: Record<string, string> = {
       // The create pages are aliases of the edit pages, which are written with their ID.
       '/admin/announcement/create': '/admin/announcement/undefined/edit',
+      '/admin/clients/create': '/admin/clients/undefined/edit',
       '/admin/dailytheme/create': '/admin/dailytheme/undefined/edit',
       '/admin/hunt/create': '/admin/hunt/undefined/edit',
+      // The link spreadsheet screen shows its verification on the same page, so the web UI's verify page is an alias.
+      '/admin/performer/link/verify': '/admin/performer/link',
       '/admin/dailythemes': '/dailyThemes',
       '/communitysupport/seamail': '/seamail?asPrivilegedUser=CommunitySupport',
       '/directory': '/users',
