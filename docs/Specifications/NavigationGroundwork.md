@@ -182,7 +182,7 @@ account already has.
 `AdminServerSettingsScreen` → `admin/serversettings`, `AdminTimeZonesScreen` → `admin/timezonechanges`,
 `AdminScheduleScreen` → `admin/schedule`, `AdminScheduleVerifyScreen` → `admin/scheduleverify`,
 `AdminScheduleLogScreen` → `admin/schedulelogview/:id`, `AdminBulkUserScreen` → `admin/bulkuser`,
-`AdminRollupScreen` → `admin/rollup`, `AdminDiscordRegCodeScreen` → `admin/regcodes/discord/assign`,
+`AdminRollupScreen` → `admin/rollup`, `AdminAuditLogScreen` → `admin/auditlog`, `AdminDiscordRegCodeScreen` → `admin/regcodes/discord/assign`,
 `AdminUserRolesScreen` → `admin/userroles/:role?`, `AdminKaraokeScreen` → `admin/karaoke`,
 `AdminBoardgamesScreen` → `admin/boardgames`, `HuntEditScreen` → `admin/hunt/:id/edit`,
 `HuntPuzzleEditScreen` → `admin/puzzle/:id/edit`. App-only admin pages follow the same pattern:

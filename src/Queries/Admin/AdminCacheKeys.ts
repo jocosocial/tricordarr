@@ -214,6 +214,12 @@ export const getDailyReportCacheKeys = (reportID?: string): QueryKey[] => {
   return keys;
 };
 
+/** Endpoint, and so cache key prefix, of the server audit log. */
+export const ADMIN_AUDIT_LOG_ENDPOINT = '/admin/auditlog';
+
+/** Keys of the audit log lists, for every filter. */
+export const getAuditLogCacheKeys = (): QueryKey[] => [[ADMIN_AUDIT_LOG_ENDPOINT]];
+
 /** Endpoint, and so cache key prefix, of the daily theme diff against the schedule. */
 export const ADMIN_DAILY_THEME_SCHEDULE_VERIFY_ENDPOINT = '/admin/dailytheme/schedule/verify';
 

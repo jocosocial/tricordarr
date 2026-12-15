@@ -155,6 +155,15 @@ const AdminScreenInner = () => {
                   navComponent={CommonStackComponents.adminRollupScreen}
                 />
               )}
+              {access.canViewAuditLog && (
+                <NavigationListItem
+                  title={'Audit Log'}
+                  description={
+                    'Settings changes, role and access level changes, auto-quarantines, and other server events.'
+                  }
+                  navComponent={CommonStackComponents.adminAuditLogScreen}
+                />
+              )}
             </ListSection>
           </>
         )}

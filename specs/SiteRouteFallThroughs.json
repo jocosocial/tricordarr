@@ -2,7 +2,6 @@
   "$comment": "Pages of Swiftarr's web UI that the app deliberately opens in the site UI instead of a native screen. Keys are routes from SiteRoutes.generated.json. __tests__/unit/TestSiteRouteCoverage.ts fails for a web UI page that is neither handled natively nor listed here, and for an entry here that no longer falls through.",
   "routes": {
     "/": "The Today page. The app has no screen for the root path, so a link to it only opens the app.",
-    "/admin/auditlog": "Admin page. The app only has native screens for the admin home, registration codes and hunts.",
     "/admin/bulkuser/download": "File download or print view, not a page the app renders.",
     "/admin/bulkuser/upload/commit": "Admin page. The app only has native screens for the admin home, registration codes and hunts.",
     "/admin/bulkuser/upload/verify": "Admin page. The app only has native screens for the admin home, registration codes and hunts.",

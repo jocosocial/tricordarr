@@ -219,6 +219,12 @@ export const HelpManualScreen = () => {
             onPress={() => commonNavigation.push(CommonStackComponents.adminDailyReportsHelpScreen)}
           />
           <DataFieldListItem
+            title={'Audit Log'}
+            description={'Settings, role, and access level changes, and other server events.'}
+            icon={AppIcons.logView}
+            onPress={() => commonNavigation.push(CommonStackComponents.adminAuditLogHelpScreen)}
+          />
+          <DataFieldListItem
             title={'Registration Codes'}
             description={'Look up codes, unlock password recovery, and allocate Discord codes.'}
             icon={AppIcons.registrationCode}

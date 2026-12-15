@@ -12,6 +12,8 @@ import {
 import {AdminAccessLevelsScreen} from '#src/Screens/Admin/AdminAccessLevelsScreen';
 import {AdminAnnouncementEditScreen} from '#src/Screens/Admin/AdminAnnouncementEditScreen';
 import {AdminAnnouncementsScreen} from '#src/Screens/Admin/AdminAnnouncementsScreen';
+import {AdminAuditLogHelpScreen} from '#src/Screens/Admin/AdminAuditLogHelpScreen';
+import {AdminAuditLogScreen} from '#src/Screens/Admin/AdminAuditLogScreen';
 import {AdminBoardgamesScreen} from '#src/Screens/Admin/AdminBoardgamesScreen';
 import {AdminBulkUserScreen} from '#src/Screens/Admin/AdminBulkUserScreen';
 import {AdminClientAppEditScreen} from '#src/Screens/Admin/AdminClientAppEditScreen';
@@ -1193,6 +1195,16 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.adminRollupScreen}
         component={AdminRollupScreen}
         options={{title: 'Server Counts'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminAuditLogScreen}
+        component={AdminAuditLogScreen}
+        options={{title: 'Audit Log'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminAuditLogHelpScreen}
+        component={AdminAuditLogHelpScreen}
+        options={{title: 'Audit Log Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminTimeZonesScreen}
