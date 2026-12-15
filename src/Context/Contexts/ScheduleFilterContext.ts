@@ -1,5 +1,6 @@
 import {createContext, type Dispatch, type SetStateAction, useContext} from 'react';
 
+import type {AgeRatingFilterKey} from '#src/Enums/AgeRating';
 import type {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
 import type {ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
 import type {ScheduleFilterSettings} from '#src/Types';
@@ -15,6 +16,8 @@ interface ScheduleFilterContextType {
   setEventFavoriteFilter: Dispatch<SetStateAction<boolean>>;
   eventShutternautFilter: ShutternautFilterKey | undefined;
   setEventShutternautFilter: Dispatch<SetStateAction<ShutternautFilterKey | undefined>>;
+  eventAgeRatingFilter: AgeRatingFilterKey | undefined;
+  setEventAgeRatingFilter: Dispatch<SetStateAction<AgeRatingFilterKey | undefined>>;
   eventPersonalUnreadFilter: boolean;
   setEventPersonalUnreadFilter: Dispatch<SetStateAction<boolean>>;
   scheduleFilterSettings: ScheduleFilterSettings;

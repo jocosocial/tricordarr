@@ -4,6 +4,7 @@ import type Button from 'react-native-paper/lib/typescript/components/Button/But
 import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 import type {$RemoveChildren} from 'react-native-paper/lib/typescript/types';
 
+import type {AgeRatingFilterKey} from '#src/Enums/AgeRating';
 import type {EventType} from '#src/Enums/EventType';
 import type {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
 import type {ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
@@ -36,6 +37,7 @@ export type ScheduleFilterSettings = {
   eventTypeFilter?: keyof typeof EventType;
   eventFavoriteFilter: boolean;
   eventShutternautFilter?: ShutternautFilterKey;
+  eventAgeRatingFilter?: AgeRatingFilterKey;
   eventPersonalUnreadFilter: boolean;
   showJoinedLfgs: boolean;
   showOpenLfgs: boolean;
