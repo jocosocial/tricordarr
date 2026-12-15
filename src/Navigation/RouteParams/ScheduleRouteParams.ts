@@ -4,7 +4,6 @@ import {
   ElevationParams,
   ModerateIntentParams,
   NoDrawerParamsFields,
-  ScrollToTopIntentParams,
   uuidParam,
 } from '#src/Navigation/RouteParams/CommonRouteParams';
 
@@ -46,7 +45,6 @@ export const DailyThemeParamsSchema = z.object({cruiseDay: z.number()});
 export const SeamailListParamsSchema = z.object({
   onlyNew: z.boolean().optional(),
   ...ElevationParams,
-  ...ScrollToTopIntentParams,
   ...NoDrawerParamsFields,
 });
 export const SeamailSearchParamsSchema = z.object({forUser: z.string().optional()}).optional();
@@ -74,5 +72,5 @@ export const KrakenTalkCreateParamsSchema = z
 export const KrakenTalkActiveCallParamsSchema = z.object({callID: z.string()}).optional();
 
 /** The photostream of one event or one user. */
-export const PhotostreamEventParamsSchema = z.object({eventID: uuidParam, ...ScrollToTopIntentParams});
-export const PhotostreamUserParamsSchema = z.object({userID: uuidParam, ...ScrollToTopIntentParams});
+export const PhotostreamEventParamsSchema = z.object({eventID: uuidParam});
+export const PhotostreamUserParamsSchema = z.object({userID: uuidParam});

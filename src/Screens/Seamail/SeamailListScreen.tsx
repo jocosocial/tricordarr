@@ -32,6 +32,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import type {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -102,6 +103,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
   const {currentUserID} = useSession();
   const [showFabLabel, setShowFabLabel] = useState(true);
   const [fezList, setFezList] = useState<FezData[]>([]);
+  const scrollToTopSignal = useScrollToTopSignal();
   const [userSwitchScrollToTopIntent, setUserSwitchScrollToTopIntent] = useState<number | undefined>(undefined);
   const prevAsPrivilegedUserRef = useRef(asPrivilegedUser);
   const onScrollThreshold = (hasScrolled: boolean) => setShowFabLabel(!hasScrolled);
@@ -228,7 +230,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
         hasNextPage={hasNextPage}
         handleLoadNext={handleLoadNext}
         scrollButtonRaised
-        scrollToTopIntent={route.params?.scrollToTopIntent ?? userSwitchScrollToTopIntent}
+        scrollToTopIntent={scrollToTopSignal ?? userSwitchScrollToTopIntent}
       />
       <SeamailFAB showLabel={showFabLabel} />
     </AppView>

@@ -1,17 +1,14 @@
 import {z} from 'zod';
 
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
-import {ModerateIntentParams, ScrollToTopIntentParams, uuidParam} from '#src/Navigation/RouteParams/CommonRouteParams';
+import {ModerateIntentParams, uuidParam} from '#src/Navigation/RouteParams/CommonRouteParams';
 
 /** Route param schemas of the screens Today's stack and the drawer destinations hold. See `CommonRouteParams.ts`. */
-
-export const PhotostreamParamsSchema = z.object({...ScrollToTopIntentParams}).optional();
 
 export const QuartermasterListParamsSchema = z
   .object({
     category: z.enum(QuartermasterCategory).optional(),
     mine: z.boolean().optional(),
-    ...ScrollToTopIntentParams,
   })
   .optional();
 export const QuartermasterItemParamsSchema = z.object({itemID: uuidParam});

@@ -78,7 +78,7 @@ export const TAB_ICONS: Record<string, {inactive: string; active: string}> = {
 
 /**
  * The root screen of each tab's stack, which a rail tap on the focused tab asks to scroll to the top
- * (`useScrollToTopIntent`). A root that does not consume the intent ignores it. Derived from the `tabRoot` entries of
+ * (`requestScrollToTop`). A root that does not listen for it ignores it. Derived from the `tabRoot` entries of
  * the route table.
  */
 export const TAB_ROOT_SCREENS: Record<string, string> = Object.fromEntries(

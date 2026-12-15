@@ -32,11 +32,6 @@ export const ElevationParams = {
 export const ElevationQuerySchema = z.object(ElevationParams);
 export type ElevationQuery = z.infer<typeof ElevationQuerySchema>;
 
-/** `WithScrollToTopIntent`: a timestamp that triggers a one-time scroll-to-top. */
-export const ScrollToTopIntentParams = {
-  scrollToTopIntent: z.number().optional(),
-};
-
 /**
  * The `intent` of an edit screen opened by a moderator on someone else's content. A fixed mode, not the one-time effect
  * it is elsewhere, so it can live in a path's query; the server still decides whether the user may edit. Only the app

@@ -4,13 +4,12 @@ import {
   ElevationParams,
   ModerateIntentParams,
   numericIDParam,
-  ScrollToTopIntentParams,
   uuidParam,
 } from '#src/Navigation/RouteParams/CommonRouteParams';
 
 /** Route param schemas of the Forum screens. See `CommonRouteParams.ts` for what the two kinds of schema are. */
 
-export const ForumCategoryParamsSchema = z.object({categoryID: uuidParam, ...ScrollToTopIntentParams});
+export const ForumCategoryParamsSchema = z.object({categoryID: uuidParam});
 export type ForumCategoryParams = z.infer<typeof ForumCategoryParamsSchema>;
 
 /** Thread search, optionally limited to one category. */
@@ -85,14 +84,11 @@ export type ForumPostAlertwordParams = z.infer<typeof ForumPostAlertwordParamsSc
 export const ForumUserParamsSchema = z.object({userID: uuidParam});
 export type ForumUserParams = z.infer<typeof ForumUserParamsSchema>;
 
-export const ForumPostSelfParamsSchema = z.object({...ScrollToTopIntentParams});
-export type ForumPostSelfParams = z.infer<typeof ForumPostSelfParamsSchema>;
-
 /**
  * The lists of threads the user has a relationship with (favorites, mutes, owned, recent, unread). `cat` limits the
  * list to a category, as the web UI's links to these lists do.
  */
 export const ForumRelationQuerySchema = z.object({cat: z.string().optional()});
 export type ForumRelationQuery = z.infer<typeof ForumRelationQuerySchema>;
-export const ForumRelationParamsSchema = ForumRelationQuerySchema.extend(ScrollToTopIntentParams);
+export const ForumRelationParamsSchema = ForumRelationQuerySchema;
 export type ForumRelationParams = z.infer<typeof ForumRelationParamsSchema>;

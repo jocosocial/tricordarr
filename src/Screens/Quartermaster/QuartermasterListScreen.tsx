@@ -17,6 +17,7 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {getQuartermasterLinkParams} from '#src/Libraries/Quartermaster/QuartermasterLinks';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
@@ -57,7 +58,8 @@ const QuartermasterListScreenInner = ({navigation, route}: Props) => {
     quartermasterSearch,
   } = useQuartermasterFilter();
   const listRef = useRef<FlashListRef<QuartermasterData>>(null);
-  const {category: routeCategory, mine: routeMine, scrollToTopIntent} = route.params ?? {};
+  const {category: routeCategory, mine: routeMine} = route.params ?? {};
+  const scrollToTopIntent = useScrollToTopSignal();
 
   const {data, refetch, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage} = useQuartermasterListQuery({
     category: quartermasterCategory,

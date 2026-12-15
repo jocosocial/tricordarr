@@ -16,7 +16,6 @@ export const ForumThreadRecentScreen = () => {
       title={'Recently Viewed'}
       urlPath={'/forum/recent'}
       categoryID={params.cat}
-      scrollToTopIntent={params.scrollToTopIntent}
     />
   );
 };

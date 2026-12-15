@@ -36,7 +36,6 @@ export const PhotostreamUserScreen = (props: Props) => {
 const PhotostreamUserScreenInner = ({navigation, route}: Props) => {
   const {data: user} = useUsersHeaderQuery(route.params.userID);
   const queryResult = usePhotostreamUserQuery(route.params.userID);
-  const {scrollToTopIntent} = route.params;
 
   const getNavButtons = useCallback(() => {
     return (
@@ -56,7 +55,5 @@ const PhotostreamUserScreenInner = ({navigation, route}: Props) => {
 
   const titleView = user ? <ListTitleView title={getUserBylineString(user, false, true, 'Photos by')} /> : undefined;
 
-  return (
-    <PhotostreamScreenBase queryResult={queryResult} titleView={titleView} scrollToTopIntent={scrollToTopIntent} />
-  );
+  return <PhotostreamScreenBase queryResult={queryResult} titleView={titleView} />;
 };

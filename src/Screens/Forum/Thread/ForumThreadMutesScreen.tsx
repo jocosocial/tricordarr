@@ -16,7 +16,6 @@ export const ForumThreadMutesScreen = () => {
       title={'Muted Forums'}
       urlPath={'/forum/mutes'}
       categoryID={params.cat}
-      scrollToTopIntent={params.scrollToTopIntent}
     />
   );
 };

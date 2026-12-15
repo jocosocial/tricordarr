@@ -41,7 +41,6 @@ import {useFezData, useMarkFezReadEffect} from '#src/Hooks/Fez/useFezData';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
@@ -51,6 +50,7 @@ import {AppPaths} from '#src/Libraries/AppPaths';
 import {getFezInitialScrollIndex} from '#src/Libraries/ChatList/InitialScroll';
 import {createLogger} from '#src/Libraries/Logger';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
 import {FezChatParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {
@@ -172,7 +172,6 @@ const FezChatScreenInner = () => {
   const {primeHeaders} = useUserCacheReducer();
   const {appendPost: appendPostToCache} = useFezCacheReducer();
   const {currentUserID} = useSession();
-  const dispatchScrollToTop = useScrollToTopIntent();
   const flatListRef = useRef<TChatListRef<FezPostData>>(null);
   const fezSocketWithHandlerRef = useRef<{
     ws: ReconnectingWebSocket;
@@ -339,23 +338,14 @@ const FezChatScreenInner = () => {
           },
         });
         resetInitialReadCount();
-        dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
+        requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
       } catch (error) {
         // The error snackbar is raised by useTokenAuthMutation's onError. Swallow here so the
         // rejection doesn't escape into Formik's submit handling.
         logger.error('Fez post create failed.', error);
       }
     },
-    [
-      fez,
-      fezPostMutation,
-      params.fezID,
-      resetInitialReadCount,
-      dispatchScrollToTop,
-      asModerator,
-      asTwitarrTeam,
-      asCommunitySupport,
-    ],
+    [fez, fezPostMutation, params.fezID, resetInitialReadCount, asModerator, asTwitarrTeam, asCommunitySupport],
   );
 
   // Socket useEffect: open/attach once per fezID (route param). Cleanup removes listener and

@@ -13,6 +13,7 @@ import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import {useForumCategoriesQuery} from '#src/Queries/Forum/ForumCategoryQueries';
@@ -31,7 +32,6 @@ interface ForumThreadRelationScreenBaseProps {
   urlPath: string;
   /** A category to limit the list to, as the web UI's `?cat=` does. */
   categoryID?: string;
-  scrollToTopIntent?: number;
 }
 
 /**
@@ -78,10 +78,10 @@ const ForumThreadRelationCategoryLoader = (props: ForumThreadRelationScreenBaseP
 const ForumThreadRelationScreenInner = ({
   relationType,
   title,
-  scrollToTopIntent,
   category,
 }: ForumThreadRelationScreenBaseProps & {category?: CategoryData}) => {
   const navigation = useForumStackNavigation();
+  const scrollToTopIntent = useScrollToTopSignal();
   const [forumListData, setForumListData] = useState<ForumListData[]>([]);
   const {setRefreshing} = useRefresh({});
   const {selectedItems, enableSelection} = useSelection();

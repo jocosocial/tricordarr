@@ -24,6 +24,7 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {ForumFilterHelpers} from '#src/Helpers/Enums/ForumSortFilterHelpers';
 import {useForumListData} from '#src/Hooks/Forum/useForumListData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {ForumCategoryParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -60,6 +61,7 @@ export const ForumCategoryScreen = (props: Props) => {
  */
 const ForumCategoryScreenInner = ({navigation}: Props) => {
   const params = useRouteParamsValue(ForumCategoryParamsSchema);
+  const scrollToTopIntent = useScrollToTopSignal();
   const {forumFilter, forumSortOrder, forumSortDirection} = useForumFilter();
   const isFocused = useIsFocused();
   const {
@@ -170,7 +172,7 @@ const ForumCategoryScreenInner = ({navigation}: Props) => {
         enableFAB={!isUserRestricted}
         title={category.title}
         subtitle={`${category.paginator.total} ${pluralize('forum', category.paginator.total)}`}
-        scrollToTopIntent={params.scrollToTopIntent}
+        scrollToTopIntent={scrollToTopIntent}
       />
     </AppView>
   );

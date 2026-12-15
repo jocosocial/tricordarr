@@ -3,9 +3,9 @@ import React from 'react';
 import {LfgForm} from '#src/Components/Forms/LfgForm';
 import {FezType} from '#src/Enums/FezType';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {FezCreateScreenBase} from '#src/Screens/Fez/FezCreateScreenBase';
@@ -39,7 +39,6 @@ export const LfgCreateScreenBase = ({
 }: Props) => {
   const openPath = useOpenPath();
   const {getInitialValues} = useFezForm();
-  const dispatchScrollToTop = useScrollToTopIntent();
   const initialValues = getInitialValues({
     title,
     info,
@@ -67,7 +66,7 @@ export const LfgCreateScreenBase = ({
         initialUsers: values.initialUsers.map(u => u.userID),
       })}
       onSuccess={response => {
-        dispatchScrollToTop(LfgStackComponents.lfgListScreen);
+        requestScrollToTop(LfgStackComponents.lfgListScreen);
         openPath(AppPaths.lfg(response.fezID), {mode: 'replace'});
       }}
       helpScreen={CommonStackComponents.lfgCreateHelpScreen}

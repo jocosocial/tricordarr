@@ -16,7 +16,6 @@ export const ForumThreadOwnedScreen = () => {
       title={'Your Forums'}
       urlPath={'/forum/owned'}
       categoryID={params.cat}
-      scrollToTopIntent={params.scrollToTopIntent}
     />
   );
 };
