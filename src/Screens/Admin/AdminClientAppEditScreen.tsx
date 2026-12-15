@@ -133,7 +133,7 @@ const AdminClientAppEditScreenInner = ({navigation, app}: Props & {app: ClientAp
         {app && (
           <PaddedContentView>
             <PrimaryActionButton
-              testID={'clientAppDelete-button'}
+              testID={'clientAppDeleteApp-button'}
               buttonText={'Delete'}
               onPress={() =>
                 alertDeleteClientApp(() =>
