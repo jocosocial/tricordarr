@@ -238,7 +238,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
       <Menu.Item
         title={'Notification Log'}
         leadingIcon={AppIcons.logView}
-        onPress={() => push(CommonStackComponents.notificationLogScreen)}
+        onPress={() => openPath(AppPaths.notificationLog())}
       />
       <Menu.Item
         title={'Notification Settings'}
