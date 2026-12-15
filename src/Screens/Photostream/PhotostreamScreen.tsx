@@ -28,13 +28,9 @@ export const PhotostreamScreen = (props: Props) => {
   );
 };
 
-const PhotostreamScreenInner = ({navigation, route}: Props) => {
+const PhotostreamScreenInner = ({navigation}: Props) => {
   const [locationName, setLocationName] = useState<string | undefined>(undefined);
   const queryResult = usePhotostreamQuery({locationName});
-  // Only read and forwarded here -- PhotostreamScreenBase owns the effect that acts on it,
-  // the same as the event and user screens. This screen used to duplicate that effect against
-  // a FlashList ref it passed down, which meant two scrollToOffset calls on the same list.
-  const {scrollToTopIntent} = route.params || {};
 
   const getNavButtons = useCallback(() => {
     return (
@@ -57,12 +53,5 @@ const PhotostreamScreenInner = ({navigation, route}: Props) => {
     });
   }, [getNavButtons, navigation]);
 
-  return (
-    <PhotostreamScreenBase
-      queryResult={queryResult}
-      showFAB={true}
-      onScrollThreshold={onScrollThreshold}
-      scrollToTopIntent={scrollToTopIntent}
-    />
-  );
+  return <PhotostreamScreenBase queryResult={queryResult} showFAB={true} onScrollThreshold={onScrollThreshold} />;
 };

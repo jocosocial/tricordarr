@@ -14,8 +14,8 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {getScheduleItemStartEndTime} from '#src/Libraries/DateTime';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {type HelpScreenComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezUpdateMutation} from '#src/Queries/Fez/FezMutations';
@@ -65,7 +65,6 @@ const FezEditScreenBaseInner = ({fez, renderForm, helpScreen, screenTitle, inten
   const updateMutation = useFezUpdateMutation();
   const participantMutation = useFezParticipantMutation();
   const {invalidateFez} = useFezCacheReducer();
-  const dispatchScrollToTop = useScrollToTopIntent();
   const {getInitialValuesFromFez, personalEventRequiresPrivate} = useFezForm();
   const {data: profilePublicData} = useUserProfileQuery();
 
@@ -145,7 +144,7 @@ const FezEditScreenBaseInner = ({fez, renderForm, helpScreen, screenTitle, inten
       }
     }
 
-    dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
+    requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
     navigation.goBack();
   };
 

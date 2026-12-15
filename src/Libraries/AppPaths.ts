@@ -104,8 +104,7 @@ export const buildPath = <K extends ScreenName>(
  *
  * Params that are not part of a path go on its query. They are limited to ones a URL can carry: IDs and other
  * strings, numbers, booleans and enum values, which the linking config reads back to the type the screen expects.
- * One-time effects (`scrollToTopIntent`, an `intent` that carries a timestamp) are not here; they are not part of
- * where a screen is.
+ * One-time effects (an `intent` that carries a timestamp) are not here; they are not part of where a screen is.
  */
 export const AppPaths = {
   // Forum

@@ -6,9 +6,9 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {createLogger} from '#src/Libraries/Logger';
 import {toQuartermasterContentData, toQuartermasterFormValues} from '#src/Libraries/Quartermaster/QuartermasterForm';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useQuartermasterModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
@@ -73,7 +73,6 @@ const QuartermasterEditModerationLoader = (props: Props) => {
  */
 const QuartermasterEditScreenInner = ({navigation, item}: Props & {item: QuartermasterData}) => {
   const updateMutation = useQuartermasterUpdateMutation();
-  const dispatchScrollToTop = useScrollToTopIntent();
 
   /**
    * Saves the edit (the mutation hook patches the caches from the response). An edit bumps the item to the top
@@ -85,7 +84,7 @@ const QuartermasterEditScreenInner = ({navigation, item}: Props & {item: Quarter
         itemID: item.itemID,
         contentData: toQuartermasterContentData(values),
       });
-      dispatchScrollToTop(MainStackComponents.quartermasterListScreen);
+      requestScrollToTop(MainStackComponents.quartermasterListScreen);
       navigation.goBack();
     } catch (error) {
       // The error snackbar is raised by useTokenAuthMutation. Swallow so the rejection doesn't

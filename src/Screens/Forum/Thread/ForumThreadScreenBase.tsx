@@ -38,12 +38,12 @@ import {useForumData} from '#src/Hooks/Forum/useForumData';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
 import {paginatedHighWaterMark} from '#src/Libraries/CacheReduction';
 import {type ForumReadState, getForumInitialScrollIndex} from '#src/Libraries/ChatList/InitialScroll';
 import {createLogger} from '#src/Libraries/Logger';
 import {cancelSecondaryNotifications} from '#src/Libraries/Notifications/Content';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ForumStackComponents} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import {useForumPostCreateMutation} from '#src/Queries/Forum/ForumPostMutations';
@@ -148,7 +148,6 @@ const ForumThreadScreenBaseInner = ({
 
   // Cache reducer -- operates directly on queryClient.
   const {markRead} = useForumCacheReducer();
-  const dispatchScrollToTop = useScrollToTopIntent();
 
   // Mark forum as read in local caches when thread data loads.
   // Only mark as many posts read as have actually been fetched.
@@ -262,7 +261,7 @@ const ForumThreadScreenBaseInner = ({
       });
 
       // Signal screens to scroll to the top when the user navigates back.
-      dispatchScrollToTop(
+      requestScrollToTop(
         CommonStackComponents.forumCategoryScreen,
         ForumStackComponents.forumPostSelfScreen,
         ForumStackComponents.forumFavoritesScreen,

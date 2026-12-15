@@ -21,8 +21,8 @@ import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
@@ -75,7 +75,6 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
   const {currentUserID} = useSession();
   const {confirmLeave} = useFezAlert(lfg);
   const membershipMutation = useFezMembershipMutation();
-  const dispatchScrollToTop = useScrollToTopIntent();
 
   const onParticipantRemove = (fezData: FezData, userID: string) => {
     // Call the join/unjoin if you are working on yourself.
@@ -93,7 +92,7 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
       },
       {
         onSuccess: () => {
-          dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
+          requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
         },
         onSettled: () => setRefreshing(false),
       },
@@ -130,13 +129,13 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
         },
         {
           onSuccess: () => {
-            dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
+            requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
           },
           onSettled: () => setRefreshing(false),
         },
       );
     }
-  }, [lfg, membershipMutation, isParticipant, confirmLeave, dispatchScrollToTop, setRefreshing, currentUserID]);
+  }, [lfg, membershipMutation, isParticipant, confirmLeave, setRefreshing, currentUserID]);
 
   useEffect(() => {
     navigation.setOptions({

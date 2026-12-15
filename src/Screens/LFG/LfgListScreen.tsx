@@ -28,6 +28,7 @@ import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToNow} from '#src/Hooks/List/useScrollToNow';
+import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {useCruiseDayPicker} from '#src/Hooks/Time/useCruiseDayPicker';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
@@ -274,12 +275,13 @@ interface LfgListScreenWithEndpointProps extends StackScreenProps<
  *
  * The All/Joined/Owned source now lives in `LfgFilterContext` (it's a filter, selected from the
  * LfgFilterMenu), not local state. The route param is kept in sync in both directions so deep
- * links (`lfg/:endpoint?`), the navigator's title, and `useScrollToTopIntent`'s
+ * links (`lfg/:endpoint?`), the navigator's title, and `requestScrollToTop`'s
  * `{key: 'endpoint', value: 'joined'}` route-param matching all keep working unchanged. 'former'
  * is a separate pushed screen and never writes into the context.
  */
 const LfgListScreenWithEndpoint = ({navigation}: LfgListScreenWithEndpointProps) => {
   const params = useRouteParamsValue(LfgListParamsSchema);
+  const scrollToTopIntent = useScrollToTopSignal();
   const {lfgSourceFilter, setLfgSourceFilter} = useLfgFilter();
   const isFormer = params.endpoint === 'former';
   // In pre-registration mode LfgFilterProvider holds the source on Owned, so this (and the
@@ -330,7 +332,7 @@ const LfgListScreenWithEndpoint = ({navigation}: LfgListScreenWithEndpointProps)
         showFab={showFab}
         onlyNewInitial={params.onlyNew}
         cruiseDayInitial={params.cruiseDay}
-        scrollToTopIntent={params.scrollToTopIntent}
+        scrollToTopIntent={scrollToTopIntent}
       />
     </DisabledFeatureScreen>
   );

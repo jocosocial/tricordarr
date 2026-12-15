@@ -2,8 +2,8 @@ import {useCallback} from 'react';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {alertCancel, alertDelete, alertLeave} from '#src/Libraries/Alerts/FezAlerts';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezMembershipMutation} from '#src/Queries/Fez/FezMembershipQueries';
@@ -15,7 +15,6 @@ export const useFezAlert = (fezData?: FezData) => {
   const cancelMutation = useFezCancelMutation();
   const deleteMutation = useFezDeleteMutation();
   const membershipMutation = useFezMembershipMutation();
-  const dispatchScrollToTop = useScrollToTopIntent();
   const navigation = useCommonStack();
 
   const confirmCancel = useCallback(() => {
@@ -30,12 +29,12 @@ export const useFezAlert = (fezData?: FezData) => {
         {
           onSuccess: () => {
             setSnackbarPayload({message: 'Successfully canceled this event.', messageType: 'info'});
-            dispatchScrollToTop(LfgStackComponents.lfgListScreen, {key: 'endpoint', value: 'joined'});
+            requestScrollToTop(LfgStackComponents.lfgListScreen, {key: 'endpoint', value: 'joined'});
           },
         },
       );
     });
-  }, [cancelMutation, dispatchScrollToTop, fezData, setSnackbarPayload]);
+  }, [cancelMutation, fezData, setSnackbarPayload]);
 
   const confirmDelete = useCallback(
     (handleNavigation = true) => {
@@ -86,13 +85,13 @@ export const useFezAlert = (fezData?: FezData) => {
                 navigation.goBack();
               }
             } else {
-              dispatchScrollToTop(LfgStackComponents.lfgListScreen, {key: 'endpoint', value: 'joined'});
+              requestScrollToTop(LfgStackComponents.lfgListScreen, {key: 'endpoint', value: 'joined'});
             }
           },
         },
       );
     });
-  }, [dispatchScrollToTop, fezData, membershipMutation, navigation]);
+  }, [fezData, membershipMutation, navigation]);
 
   return {confirmCancel, confirmDelete, confirmLeave};
 };

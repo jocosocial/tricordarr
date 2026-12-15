@@ -20,7 +20,6 @@ import {
   ForumPostMentionParamsSchema,
   ForumPostPinnedParamsSchema,
   ForumPostSearchParamsSchema,
-  ForumPostSelfParamsSchema,
   ForumRelationParamsSchema,
   ForumThreadCreateParamsSchema,
   ForumThreadEditParamsSchema,
@@ -53,7 +52,6 @@ import {
   HuntPuzzleParamsSchema,
   KaraokeLogPerformanceParamsSchema,
   MicroKaraokeSongParamsSchema,
-  PhotostreamParamsSchema,
   QuartermasterCreateParamsSchema,
   QuartermasterEditParamsSchema,
   QuartermasterItemParamsSchema,
@@ -213,7 +211,7 @@ export const ROUTES = {
     // The web UI keeps the daily themes under the admin pages.
     aliases: ['admin/dailythemes'],
   }),
-  PhotostreamScreen: destination('photostream', {stack: 'main', path: 'photostream', params: PhotostreamParamsSchema}),
+  PhotostreamScreen: destination('photostream', {stack: 'main', path: 'photostream'}),
   MicroKaraokeListScreen: destination('microkaraoke', {stack: 'main', path: 'microkaraoke'}),
   KaraokePerformanceListScreen: destination('karaoke', {stack: 'main', path: 'karaoke'}),
   KaraokeSearchScreen: child('karaoke', {stack: 'main', path: 'karaoke/search'}),
@@ -441,7 +439,7 @@ export const ROUTES = {
     params: ForumPostSearchParamsSchema.optional(),
   }),
   ForumPostFavoriteScreen: tabOnly('ForumsTab', {path: 'forumpost/favorite'}),
-  ForumPostSelfScreen: tabOnly('ForumsTab', {path: 'forumpost/owned', params: ForumPostSelfParamsSchema.optional()}),
+  ForumPostSelfScreen: tabOnly('ForumsTab', {path: 'forumpost/owned'}),
   ForumThreadPostScreen: shared('ForumsTab', {
     path: 'forum/containingpost/:postID',
     query: {schema: ForumThreadPostQuerySchema, keys: ['asPrivilegedUser']},

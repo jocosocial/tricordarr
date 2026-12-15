@@ -18,6 +18,7 @@ import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
 import {useGridScrollAnchor} from '#src/Hooks/List/useGridScrollAnchor';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import type {PaginationQueryParams} from '#src/Queries/Pagination';
 import type {ErrorResponse, PhotostreamImageData, PhotostreamListData} from '#src/Structs/ControllerStructs';
 
@@ -30,7 +31,6 @@ interface PhotostreamScreenBaseProps {
   showFAB?: boolean;
   onScrollThreshold?: (condition: boolean) => void;
   flashListRef?: React.RefObject<FlashListRef<PhotostreamImageData> | null>;
-  scrollToTopIntent?: number;
 }
 
 export const PhotostreamScreenBase = ({
@@ -39,7 +39,6 @@ export const PhotostreamScreenBase = ({
   showFAB = false,
   onScrollThreshold,
   flashListRef: externalFlashListRef,
-  scrollToTopIntent,
 }: PhotostreamScreenBaseProps) => {
   const {data, refetch, isFetchingNextPage, hasNextPage, fetchNextPage, isFetching} = queryResult;
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
@@ -57,8 +56,9 @@ export const PhotostreamScreenBase = ({
   const {listKey, initialScrollIndex, onViewableItemsChanged, viewabilityConfig} = useGridScrollAnchor(numColumns);
   const internalFlashListRef = useRef<FlashListRef<PhotostreamImageData>>(null);
   const flashListRef = externalFlashListRef || internalFlashListRef;
+  const scrollToTopIntent = useScrollToTopSignal();
 
-  // Scroll to top when intent is dispatched
+  // Scroll to top when something asks this screen to (an upload, a press on its focused tab).
   useEffect(() => {
     if (scrollToTopIntent) {
       flashListRef.current?.scrollToOffset({offset: 0, animated: false});

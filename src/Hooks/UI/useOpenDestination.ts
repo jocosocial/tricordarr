@@ -10,15 +10,15 @@ import {
 } from '#src/Libraries/Drawer/Destinations';
 import {createLogger} from '#src/Libraries/Logger';
 import {emitTabPress, navigateToDestinationTab} from '#src/Libraries/Navigation';
-import {setParamsOnRoute} from '#src/Libraries/NavigationRef';
+import {requestScrollToTopOfRoute} from '#src/Libraries/ScrollToTop';
 
 const logger = createLogger('useOpenDestination.ts');
 
 /**
  * Returns a function that opens a drawer destination in its hidden tab (Layout.md section 7.2), on every chrome, with
  * tab semantics: it switches to the tab with whatever the user left there, and pressing the destination that is already
- * focused pops it to its root, or at the root asks the screen to scroll to top (a screen that does not consume the
- * intent ignores it). It emits `tabPress` first, so a screen that guards tab presses (useBlockTabPress) still can.
+ * focused pops it to its root, or at the root asks the screen to scroll to top (a screen that does not listen
+ * for it ignores it). It emits `tabPress` first, so a screen that guards tab presses (useBlockTabPress) still can.
  * Before the tab navigator has published its props it switches through the navigation container instead. Returns false
  * only when there is nothing to navigate yet.
  */
@@ -42,7 +42,7 @@ export const useOpenDestination = () => {
       switch (getDestinationTapAction(status)) {
         case 'scrollToTop':
           if (status.rootKey) {
-            setParamsOnRoute(status.rootKey, {scrollToTopIntent: Date.now()});
+            requestScrollToTopOfRoute(status.rootKey);
           }
           return true;
         case 'popToTop':
