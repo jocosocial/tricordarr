@@ -21,6 +21,16 @@ export const alertDeleteDailyTheme = (onConfirm: () => void, onCancel?: () => vo
 };
 
 /**
+ * Confirms deleting a client app.
+ */
+export const alertDeleteClientApp = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert('Delete Client App', 'Delete this client app? It will no longer be listed. This cannot be undone.', [
+    {text: 'Close', style: 'cancel', onPress: onCancel},
+    {text: 'Delete', style: 'destructive', onPress: onConfirm},
+  ]);
+};
+
+/**
  * Confirms applying the schedule's theme days to the daily themes.
  */
 export const alertApplyDailyThemeSchedule = (onConfirm: () => void, onCancel?: () => void): void => {

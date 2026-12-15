@@ -470,6 +470,12 @@ export const ROUTES = {
     path: 'admin/dailytheme/:themeID/edit',
     aliases: ['admin/dailytheme/create'],
   }),
+  AdminClientAppsScreen: child('admin', {path: 'admin/clients'}),
+  AdminClientAppEditScreen: child('admin', {
+    path: 'admin/clients/:clientAppID/edit',
+    aliases: ['admin/clients/create'],
+  }),
+  AdminClientAppsHelpScreen: shared('HomeTab', {path: 'admin/clients/help'}),
   AdminDailyThemeScheduleScreen: child('dailyThemes', {path: 'admin/dailythemes/schedule'}),
   AdminServerSettingsScreen: child('admin', {path: 'admin/serversettings'}),
   AdminServerSettingsHelpScreen: shared('HomeTab', {path: 'admin/serversettings/help'}),

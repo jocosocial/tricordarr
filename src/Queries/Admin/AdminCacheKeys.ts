@@ -48,6 +48,13 @@ export const ADMIN_SERVER_SETTINGS_ENDPOINT = '/admin/serversettings';
 /** Endpoint, and so cache key prefix, of the time zone change list. */
 export const ADMIN_TIME_ZONE_CHANGES_ENDPOINT = '/admin/timezonechanges';
 
+/** Endpoint, and so cache key prefix, of the list of client apps. */
+export const ADMIN_CLIENT_APPS_ENDPOINT = '/admin/clients';
+
+/** Endpoint of one client app. */
+export const getAdminClientAppEndpoint = (clientAppID: string): string =>
+  `${ADMIN_CLIENT_APPS_ENDPOINT}/${clientAppID}`;
+
 /** Endpoint, and so cache key prefix, of the list of event feedback reports. */
 export const ADMIN_FEEDBACK_REPORTS_ENDPOINT = '/admin/feedback/reports';
 
@@ -142,6 +149,19 @@ export const getFeedbackReportCacheKeys = (feedbackID?: string): QueryKey[] => {
   const keys: QueryKey[] = [[ADMIN_FEEDBACK_REPORTS_ENDPOINT]];
   if (feedbackID) {
     keys.push([getAdminFeedbackReportEndpoint(feedbackID)]);
+  }
+  return keys;
+};
+
+/**
+ * Keys of the client app list and, when known, one client app.
+ *
+ * @param clientAppID When set, also includes that app's detail query.
+ */
+export const getAdminClientAppCacheKeys = (clientAppID?: string): QueryKey[] => {
+  const keys: QueryKey[] = [[ADMIN_CLIENT_APPS_ENDPOINT]];
+  if (clientAppID) {
+    keys.push([getAdminClientAppEndpoint(clientAppID)]);
   }
   return keys;
 };
