@@ -1,14 +1,7 @@
-import {useNavigationState, useRoute} from '@react-navigation/native';
-import {createStackNavigator} from '@react-navigation/stack';
 import React from 'react';
 
-import {renderRootBackButton} from '#src/Components/Buttons/HeaderButtons/DestinationRootBackButton';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {
-  type SettingsStackParamList,
-  SettingsStackScreenComponents,
-} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
+import {withoutForeignDestinationRoots} from '#src/Navigation/Stacks/Destination/DestinationScreens';
+import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import {AboutSettingsScreen} from '#src/Screens/Settings/AboutSettingsScreen';
 import {AccountManagementScreen} from '#src/Screens/Settings/Account/AccountManagementScreen';
 import {AccountsSettingsScreen} from '#src/Screens/Settings/Account/AccountsSettingsScreen';
@@ -16,15 +9,12 @@ import {ChangePasswordScreen} from '#src/Screens/Settings/Account/ChangePassword
 import {ChangeUsernameScreen} from '#src/Screens/Settings/Account/ChangeUsernameScreen';
 import {CreateAltAccountScreen} from '#src/Screens/Settings/Account/CreateAltAccountScreen';
 import {LoginScreen} from '#src/Screens/Settings/Account/LoginScreen';
-import {RecoveryKeyScreen} from '#src/Screens/Settings/Account/RecoveryKeyScreen';
 import {RegisterConductScreen} from '#src/Screens/Settings/Account/RegisterConductScreen';
 import {RegisterScreen} from '#src/Screens/Settings/Account/RegisterScreen';
 import {SessionDetailsScreen} from '#src/Screens/Settings/Account/SessionDetailsScreen';
-import {TimeSettingsScreen} from '#src/Screens/Settings/Config/TimeSettingsScreen';
 import {AccountInfoSettingsScreen} from '#src/Screens/Settings/Developer/AccountInfoSettingsScreen';
 import {CheckpointPreviewSettingScreen} from '#src/Screens/Settings/Developer/CheckpointPreviewSettingScreen';
 import {CheckpointSettingScreen} from '#src/Screens/Settings/Developer/CheckpointSettingScreen';
-import {CruiseSettingsScreen} from '#src/Screens/Settings/Developer/CruiseSettingsScreen';
 import {FeatureSettingsScreen} from '#src/Screens/Settings/Developer/FeatureSettingsScreen';
 import {FormGalleryScreen} from '#src/Screens/Settings/Developer/FormGalleryScreen';
 import {LoadingSettingScreen} from '#src/Screens/Settings/Developer/LoadingSettingScreen';
@@ -37,34 +27,19 @@ import {TodayCardGalleryScreen} from '#src/Screens/Settings/Developer/TodayCardG
 import {LoggingSettingsScreen} from '#src/Screens/Settings/LoggingSettingsScreen';
 import {LogViewerScreen} from '#src/Screens/Settings/LogViewerScreen';
 import {BackgroundConnectionSettingsScreen} from '#src/Screens/Settings/Notifications/BackgroundConnectionSettingsScreen';
-import {NotificationLogScreen} from '#src/Screens/Settings/Notifications/NotificationLogScreen';
 import {NotificationPollerSettingsScreen} from '#src/Screens/Settings/Notifications/NotificationPollerSettingsScreen';
 import {PushNotificationSettingsScreen} from '#src/Screens/Settings/Notifications/PushNotificationSettingsScreen';
-import {SettingsScreen} from '#src/Screens/Settings/SettingsScreen';
 import {SocketSettingsScreen} from '#src/Screens/Settings/SocketSettingsScreen';
 
 /**
- * The Settings pages, a stack nested in the screen that hosts it (the Settings destination tab, or another stack it was
- * pushed onto).
+ * The Settings pages that only the Settings destination tab's stack registers: Account Management, Push Notifications,
+ * Login and the rest. They are screens of that tab's own stack, one level, beside the Settings root
+ * (`MainDestinationScreens`) and the common screens. Used like CommonScreens: render the result inside a stack
+ * navigator. The header titles live here rather than in the screens, so a title is the same wherever a page is listed.
  */
-export const SettingsStackNavigator = () => {
-  const {screenOptions} = useStyles();
-  const Stack = createStackNavigator<SettingsStackParamList>();
-  // At the root of the Settings destination tab there is no screen behind Settings for a back button to return to, so
-  // its first page takes the destination root's Back arrow, like every other destination root (DestinationStackNavigator). Pushed
-  // onto another stack, React Navigation gives it that stack's back button instead.
-  const route = useRoute();
-  const isTabRoot = useNavigationState(state => state?.routes[0]?.key) === route.key;
-
-  // We don't put the title in the various Screens because we define it in the NavigationListItem
-  // so we're always consistent between setting name and header title.
-  return (
-    <Stack.Navigator initialRouteName={SettingsStackScreenComponents.settingsScreen} screenOptions={screenOptions}>
-      <Stack.Screen
-        name={SettingsStackScreenComponents.settingsScreen}
-        component={SettingsScreen}
-        options={{title: 'Settings', ...(isTabRoot ? {headerLeft: renderRootBackButton} : undefined)}}
-      />
+export const SettingsDestinationScreens = (Stack: {Screen: React.ComponentType<any>}) =>
+  withoutForeignDestinationRoots(
+    <>
       <Stack.Screen
         name={SettingsStackScreenComponents.backgroundConnectionSettingsScreen}
         component={BackgroundConnectionSettingsScreen}
@@ -132,11 +107,6 @@ export const SettingsStackNavigator = () => {
         options={{title: 'New Account'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.recoveryKeyScreen}
-        component={RecoveryKeyScreen}
-        options={{title: 'Recovery Key', gestureEnabled: false, headerLeft: () => null}}
-      />
-      <Stack.Screen
         name={SettingsStackScreenComponents.accountManagementScreen}
         component={AccountManagementScreen}
         options={{title: 'Account Management'}}
@@ -167,11 +137,6 @@ export const SettingsStackNavigator = () => {
         options={{title: 'Loading'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.cruiseSettingsScreen}
-        component={CruiseSettingsScreen}
-        options={{title: 'Cruise Settings'}}
-      />
-      <Stack.Screen
         name={SettingsStackScreenComponents.userInfoSettingsScreen}
         component={AccountInfoSettingsScreen}
         options={{title: 'Account Info'}}
@@ -197,11 +162,6 @@ export const SettingsStackNavigator = () => {
         options={{title: 'Query Data'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.timeSettingsScreen}
-        component={TimeSettingsScreen}
-        options={{title: 'Time Settings'}}
-      />
-      <Stack.Screen
         name={SettingsStackScreenComponents.accountsSettingsScreen}
         component={AccountsSettingsScreen}
         options={{title: 'Accounts'}}
@@ -221,11 +181,7 @@ export const SettingsStackNavigator = () => {
         component={LogViewerScreen}
         options={{title: 'View Logs'}}
       />
-      <Stack.Screen
-        name={CommonStackComponents.notificationLogScreen}
-        component={NotificationLogScreen}
-        options={{title: 'Notification Log'}}
-      />
-    </Stack.Navigator>
+    </>,
+    undefined,
+    'settings',
   );
-};

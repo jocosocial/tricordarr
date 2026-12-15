@@ -45,7 +45,7 @@ const registrationSources: Record<StackId, string[]> = {
   chat: ['Chat/ChatStackNavigator.tsx'],
   lfg: ['Lfg/LfgStackNavigator.tsx'],
   schedule: ['Schedule/ScheduleStackNavigator.tsx'],
-  settings: ['Settings/SettingsStackNavigator.tsx'],
+  settings: ['Settings/SettingsDestinationScreens.tsx'],
   oobe: ['Oobe/OobeStackNavigator.tsx'],
   root: ['Root/RootStackNavigator.tsx'],
 };

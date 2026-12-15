@@ -12,12 +12,10 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useBackgroundConnectionStatus} from '#src/Hooks/Server/useBackgroundConnectionStatus';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {navigateToSettingsScreen} from '#src/Libraries/Navigation';
 import {navigate, push} from '#src/Libraries/NavigationRef';
 import {openPath} from '#src/Libraries/OpenPath';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
-import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 
@@ -234,7 +232,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
         <Menu.Item
           title={backgroundConnectionStatusLabels[backgroundConnectionStatus]}
           leadingIcon={renderBackgroundConnectionStatusIcon(backgroundConnectionStatusColor)}
-          onPress={() => navigateToSettingsScreen(SettingsStackScreenComponents.backgroundConnectionSettingsScreen)}
+          onPress={() => openPath(AppPaths.backgroundConnectionSettings(), {mode: 'popToOrPush'})}
         />
       )}
       <Menu.Item
@@ -245,7 +243,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
       <Menu.Item
         title={'Notification Settings'}
         leadingIcon={AppIcons.settings}
-        onPress={() => navigateToSettingsScreen(SettingsStackScreenComponents.pushNotificationSettingsScreen, {})}
+        onPress={() => openPath(AppPaths.pushNotificationSettings(), {mode: 'popToOrPush'})}
       />
     </AppMenu>
   );
