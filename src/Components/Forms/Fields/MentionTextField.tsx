@@ -1,12 +1,19 @@
 import PasteInput, {type PasteInputProps, type PasteTextInputInstance} from '@mattermost/react-native-paste-input';
 import {useField} from 'formik';
-import React, {createContext, useCallback, useContext, useMemo, useRef} from 'react';
+import React, {createContext, useCallback, useContext, useEffect, useMemo, useRef} from 'react';
 import type {StyleProp, TextInputInstance, ViewStyle} from 'react-native';
 import {type PatternsConfig, type TriggersConfig, useMentions} from 'react-native-controlled-mentions';
 
 import {ContentPostEmojiSuggestionsView} from '#src/Components/Views/Content/ContentPostEmojiSuggestionsView';
 import {ContentPostMentionSuggestionsView} from '#src/Components/Views/Content/ContentPostMentionSuggestionsView';
+import {useEmojiCatalog} from '#src/Context/Contexts/EmojiCatalogContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {createLogger} from '#src/Libraries/Logger';
+import {buildCustomEmojiPattern} from '#src/Libraries/Reactions/EmojiTokenPattern';
+import {loadShortcodeEmoji} from '#src/Libraries/Reactions/UnicodeEmoji';
+
+const logger = createLogger('MentionTextField.tsx');
 
 type MentionTriggerProps = React.ComponentProps<typeof ContentPostMentionSuggestionsView>;
 
@@ -74,8 +81,18 @@ export const MentionTextFieldProvider = ({
   children,
 }: MentionTextFieldProviderProps) => {
   const {commonStyles} = useStyles();
+  const {theme} = useAppTheme();
+  const {customEmoji} = useEmojiCatalog();
   const [field, _, helpers] = useField<string>(name);
   const textInputRef = useRef<TextInputInstance | null>(null);
+
+  // The Unicode shortcode data is a large lazy import. Starting it when the composer appears, rather
+  // than on the first `:xx`, means the suggestions are ready by the time someone types them.
+  useEffect(() => {
+    if (!usersOnly) {
+      loadShortcodeEmoji().catch((error: unknown) => logger.error('Failed to preload emoji shortcodes', error));
+    }
+  }, [usersOnly]);
   const pendingMentionInsertionRef = useRef<boolean>(false);
 
   /**
@@ -125,10 +142,21 @@ export const MentionTextFieldProvider = ({
     return config as TriggersConfig<'mention' | 'hashtag' | 'emoji'>;
   }, [commonStyles.bold, enableMentions, usersOnly]);
 
+  const emojiTextStyle = useMemo(
+    () => ({...commonStyles.bold, color: theme.colors.primary}),
+    [commonStyles.bold, theme.colors.primary],
+  );
+
   const patternsConfig = useMemo<PatternsConfig>(() => {
     const config: PatternsConfig = {};
     if (usersOnly) {
       return config;
+    }
+    // A custom emoji can't be drawn inside a native TextInput, so it stays a `:name:` token. Highlighting
+    // the known ones shows where the image will appear once the post is sent.
+    const customEmojiPattern = buildCustomEmojiPattern(customEmoji);
+    if (customEmojiPattern) {
+      config.customEmoji = {pattern: customEmojiPattern, textStyle: emojiTextStyle};
     }
     config.url = {
       pattern:
@@ -136,7 +164,7 @@ export const MentionTextFieldProvider = ({
       textStyle: commonStyles.linkText,
     };
     return config;
-  }, [commonStyles.linkText, usersOnly]);
+  }, [commonStyles.linkText, customEmoji, emojiTextStyle, usersOnly]);
 
   /**
    * Some AI code bloat but it works. Needed to add a space after a mention is inserted.

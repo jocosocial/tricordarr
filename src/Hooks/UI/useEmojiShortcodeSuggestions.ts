@@ -1,12 +1,15 @@
 import {useEffect, useMemo, useState} from 'react';
 
 import {useEmojiCatalog} from '#src/Context/Contexts/EmojiCatalogContext';
+import {createLogger} from '#src/Libraries/Logger';
 import {
   type EmojiSuggestion,
   MIN_SHORTCODE_KEYWORD_LENGTH,
   searchEmojiShortcodes,
 } from '#src/Libraries/Reactions/EmojiShortcodeSearch';
 import {loadShortcodeEmoji, type ShortcodeEmoji} from '#src/Libraries/Reactions/UnicodeEmoji';
+
+const logger = createLogger('useEmojiShortcodeSuggestions.ts');
 
 /**
  * Emoji suggestions for the text typed after a `:` in a composer. Loads the Unicode shortcode data
@@ -30,7 +33,7 @@ export const useEmojiShortcodeSuggestions = (keyword: string | undefined): Emoji
         }
       })
       // The load is retried on the next keystroke; custom emoji still work meanwhile.
-      .catch(() => {});
+      .catch((error: unknown) => logger.error('Failed to load Unicode emoji shortcodes', error));
     return () => {
       cancelled = true;
     };
