@@ -168,4 +168,15 @@ export const AppPaths = {
     }
     return fez.fezType === FezType.privateEvent ? AppPaths.personalEvent(fez.fezID) : undefined;
   },
+
+  // Settings. A page opens in the Settings destination's tab with the Settings root beneath it, from any tab.
+  settings: () => buildPath('SettingsScreen'),
+  /** The login form, optionally pre-filled with a server and username (sign a revoked account back in). */
+  login: (query?: {serverUrl?: string; username?: string}) => buildPath('LoginScreen', query),
+  /** The Code of Conduct agreement that starts creating an account. */
+  registerConduct: () => buildPath('RegisterConductScreen'),
+  accountManagement: () => buildPath('AccountManagementScreen'),
+  accountsSettings: () => buildPath('AccountsSettingsScreen'),
+  backgroundConnectionSettings: () => buildPath('BackgroundConnectionSettingsScreen'),
+  pushNotificationSettings: () => buildPath('PushNotificationSettingsScreen'),
 };

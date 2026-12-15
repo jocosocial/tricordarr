@@ -11,10 +11,10 @@ import {useCanAddAccount} from '#src/Hooks/Account/useCanAddAccount';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {AppConstants} from '#src/Libraries/AppConstants';
-import {navigateToSettingsScreen} from '#src/Libraries/Navigation';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {push} from '#src/Libraries/NavigationRef';
+import {openPath} from '#src/Libraries/OpenPath';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 
 // The avatar is small, so its touchable area is grown to the minimum touch target, centered on the avatar like the
@@ -55,7 +55,7 @@ export const MainAccountMenu = ({renderAnchor}: MainAccountMenuProps) => {
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const openDestination = useOpenDestination();
 
-  const handleManage = () => navigateToSettingsScreen(SettingsStackScreenComponents.accountManagementScreen);
+  const handleManage = () => openPath(AppPaths.accountManagement(), {mode: 'popToOrPush'});
 
   const handleProfile = () => {
     openDestination('profile');
@@ -65,9 +65,9 @@ export const MainAccountMenu = ({renderAnchor}: MainAccountMenuProps) => {
     openDestination('settings');
   };
 
-  const handleLogin = () => navigateToSettingsScreen(SettingsStackScreenComponents.loginScreen);
+  const handleLogin = () => openPath(AppPaths.login(), {mode: 'popToOrPush'});
 
-  const handleRegister = () => navigateToSettingsScreen(SettingsStackScreenComponents.registerConductScreen);
+  const handleRegister = () => openPath(AppPaths.registerConduct(), {mode: 'popToOrPush'});
 
   const handleSwitchAccount = () => {
     closeMenu();

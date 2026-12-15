@@ -209,7 +209,7 @@ interface StackStateLike {
   routes?: unknown[];
 }
 
-/** Whether a tab's nested stack state is at its root. A tab whose stack never mounted has no state and is at root. */
+/** Whether a tab's stack state is at its root. A tab whose stack never mounted has no state and is at root. */
 export const isStackAtRoot = (state: StackStateLike | undefined): boolean => {
   if (!state?.routes) {
     return true;

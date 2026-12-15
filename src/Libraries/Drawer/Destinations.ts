@@ -112,14 +112,14 @@ const DESTINATION_BY_TAB = new Map<string, DestinationKey>(
 export const getDestinationForTab = (routeName: string | undefined): DestinationKey | undefined =>
   routeName === undefined ? undefined : DESTINATION_BY_TAB.get(routeName);
 
-/** A stack navigator's state as these rules read it. A stack nested in a destination's root screen (Settings) has one. */
+/** A stack navigator's state as these rules read it. */
 export interface StackStateLike {
   key?: string;
   index?: number;
   routes: {key?: string; name: string; state?: StackStateLike}[];
 }
 
-/** The parts of a tab navigator's state these rules read. A tab's nested stack state exists once it has mounted. */
+/** The parts of a tab navigator's state these rules read. A tab's stack state exists once it has mounted. */
 export interface TabStateLike {
   index: number;
   routes: {
@@ -132,9 +132,8 @@ export interface TabStateLike {
 /**
  * The keys of the stacks to pop to their root when a main tab is pressed on the bottom bar chrome, so a destination the
  * user wandered into (Settings -> Drafts -> a thread) does not wait to greet them when they next open it from the
- * drawer. Covers every destination tab's stack, the focused one included (the press is about to leave it), and the stack nested in a destination's root
- * screen (Settings' pages), only for those that are deeper than their root. Rail chrome keeps each destination's
- * history, so it does not call this.
+ * drawer. Covers every destination tab's stack, the focused one included (the press is about to leave it), only for
+ * those that are deeper than their root. Rail chrome keeps each destination's history, so it does not call this.
  */
 export const getDestinationStacksToReset = (tabState: TabStateLike | undefined): string[] => {
   const keys: string[] = [];
@@ -142,11 +141,8 @@ export const getDestinationStacksToReset = (tabState: TabStateLike | undefined):
     if (!getDestinationForTab(route.name) || !route.state) {
       return;
     }
-    const nested = route.state.routes[0]?.state;
-    for (const stack of [route.state, nested]) {
-      if (stack?.key && !isStackAtRoot(stack)) {
-        keys.push(stack.key);
-      }
+    if (route.state.key && !isStackAtRoot(route.state)) {
+      keys.push(route.state.key);
     }
   });
   return keys;
