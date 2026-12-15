@@ -8,6 +8,7 @@ import {AltAccountCreateForm} from '#src/Components/Forms/User/AltAccountCreateF
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {RateLimitWarningView} from '#src/Components/Views/Warnings/RateLimitWarningView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
@@ -120,6 +121,7 @@ const CreateAltAccountScreenInner = () => {
 
   return (
     <AppView>
+      <RateLimitWarningView error={loginMutation.error} submittedAt={loginMutation.submittedAt} />
       <ScrollingContentView isStack={true} refreshControl={<AppRefreshControl enabled={false} refreshing={busy} />}>
         <PaddedContentView padTop={true} padBottom={false}>
           <Text>

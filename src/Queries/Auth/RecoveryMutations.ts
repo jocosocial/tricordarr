@@ -22,7 +22,7 @@ export const useUserRecoveryMutation = () => {
     );
   };
 
-  return useTokenAuthMutation(recoveryHandler);
+  return useTokenAuthMutation(recoveryHandler, {meta: {inlineRateLimitNotice: true}});
 };
 
 /**
@@ -43,5 +43,5 @@ export const useUsernameLookupMutation = () => {
     );
   };
 
-  return usePublicMutation(lookupHandler);
+  return usePublicMutation(lookupHandler, {meta: {inlineRateLimitNotice: true}});
 };

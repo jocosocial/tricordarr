@@ -10,6 +10,7 @@ import {PhotostreamImageCreateForm} from '#src/Components/Forms/Photostream/Phot
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
+import {RateLimitWarningView} from '#src/Components/Views/Warnings/RateLimitWarningView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useImage} from '#src/Context/Contexts/ImageContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
@@ -95,8 +96,9 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
 
       navigation.goBack();
     } catch (error) {
-      // The error snackbar is raised by useTokenAuthMutation's onError. Swallow here so the
-      // rejection doesn't escape into Formik's submit handling.
+      // useTokenAuthMutation's onError raises the error snackbar, except for a 429, which
+      // RateLimitWarningView shows inline. Swallow here so the rejection doesn't escape into
+      // Formik's submit handling.
       logger.error('Photostream image upload failed.', error);
     }
   };
@@ -131,6 +133,7 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
 
   return (
     <AppView>
+      <RateLimitWarningView error={uploadMutation.error} submittedAt={uploadMutation.submittedAt} />
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
