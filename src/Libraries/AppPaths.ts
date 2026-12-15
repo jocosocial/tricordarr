@@ -20,6 +20,7 @@ import type {
 import type {KaraokeLogPerformanceQuery, QuartermasterCreateQuery} from '#src/Navigation/RouteParams/MainRouteParams';
 import type {CommunitySupportReportStatusQuery} from '#src/Navigation/RouteParams/ModerationRouteParams';
 import type {
+  AccountFormQuery,
   EditUserProfileQuery,
   MapQuery,
   PerformerQuery,
@@ -206,11 +207,25 @@ export const AppPaths = {
   // Settings. A page opens in the Settings destination's tab with the Settings root beneath it, from any tab.
   settings: () => buildPath('SettingsScreen'),
   /** The login form, optionally pre-filled with a server and username (sign a revoked account back in). */
-  login: (query?: {serverUrl?: string; username?: string}) => buildPath('LoginScreen', query),
+  login: (query?: AccountFormQuery) => buildPath('LoginScreen', query),
   /** The Code of Conduct agreement that starts creating an account. */
-  registerConduct: () => buildPath('RegisterConductScreen'),
+  registerConduct: (query?: AccountFormQuery) => buildPath('RegisterConductScreen', query),
+  /** The account form that follows the Code of Conduct agreement. */
+  register: (query?: AccountFormQuery) => buildPath('RegisterScreen', query),
   accountManagement: () => buildPath('AccountManagementScreen'),
   accountsSettings: () => buildPath('AccountsSettingsScreen'),
+  changeUsername: () => buildPath('ChangeUsernameScreen'),
+  changePassword: () => buildPath('ChangePasswordScreen'),
+  createAltAccount: () => buildPath('CreateAltAccountScreen'),
+  userInfoSettings: () => buildPath('UserInfoSettingsScreen'),
+  sessionDetails: (sessionID: string) => buildPath('SessionDetailsScreen', {sessionID}),
+  queryKeysSettings: () => buildPath('QueryKeysSettingsScreen'),
+  eventSettings: () => buildPath('EventSettingsScreen'),
+  imageSettings: () => buildPath('ImageSettingsScreen'),
+  chatSettings: () => buildPath('ChatSettingsScreen'),
+  forumSettings: () => buildPath('ForumSettingsScreen'),
+  lfgSettings: () => buildPath('LfgSettingsScreen'),
+  loggingHelp: () => buildPath('LoggingHelpScreen'),
   backgroundConnectionSettings: () => buildPath('BackgroundConnectionSettingsScreen'),
   pushNotificationSettings: () => buildPath('PushNotificationSettingsScreen'),
 

@@ -12,6 +12,7 @@ import {RateLimitWarningView} from '#src/Components/Views/Warnings/RateLimitWarn
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
 import {MAX_ACCOUNTS, MAX_ACCOUNTS_MESSAGE} from '#src/Libraries/Account';
 import {
@@ -19,7 +20,7 @@ import {
   alertAltAccountDeviceFull,
   alertAltAccountLoginFailed,
 } from '#src/Libraries/Alerts/AuthAlerts';
-import {SettingsStackScreenComponents, useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {useLoginMutation} from '#src/Queries/Auth/LoginMutations';
 import {useUserAddMutation} from '#src/Queries/User/UserMutations';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -39,7 +40,7 @@ export const CreateAltAccountScreen = () => {
 
 const CreateAltAccountScreenInner = () => {
   const navigation = useNavigation();
-  const settingsNavigation = useSettingsStack();
+  const openPath = useOpenPath();
   const {serverUrl} = useSwiftarrQueryClient();
   const {accounts, signIn, addAccount} = useSession();
   const addMutation = useUserAddMutation();
@@ -84,7 +85,7 @@ const CreateAltAccountScreenInner = () => {
         }
       } catch {
         alertAltAccountLoginFailed(values.username, () =>
-          settingsNavigation.push(SettingsStackScreenComponents.loginScreen, {serverUrl, username: values.username}),
+          openPath(AppPaths.login({serverUrl, username: values.username})),
         );
       } finally {
         if (mounted.current) {
@@ -92,7 +93,7 @@ const CreateAltAccountScreenInner = () => {
         }
       }
     },
-    [loginMutation, serverUrl, fetchSiteCookie, signIn, addAccount, setSnackbarPayload, navigation, settingsNavigation],
+    [loginMutation, serverUrl, fetchSiteCookie, signIn, setSnackbarPayload, addAccount, navigation, openPath],
   );
 
   const onSubmit = useCallback(

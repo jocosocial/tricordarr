@@ -5,11 +5,9 @@ import {Item} from 'react-navigation-header-buttons';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {
-  CommonStackComponents,
-  type HelpScreenComponents,
-  useCommonStack,
-} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {type HelpScreenComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 interface ForumPostScreenActionsMenuProps {
   helpScreen: HelpScreenComponents;
@@ -21,6 +19,7 @@ interface ForumPostScreenActionsMenuProps {
 export const ForumPostScreenActionsMenu = ({helpScreen}: ForumPostScreenActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   return (
     <AppMenu
@@ -32,7 +31,7 @@ export const ForumPostScreenActionsMenu = ({helpScreen}: ForumPostScreenActionsM
         leadingIcon={AppIcons.settings}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.forumSettingsScreen);
+          openPath(AppPaths.forumSettings());
         }}
       />
       <Menu.Item

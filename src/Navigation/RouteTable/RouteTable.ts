@@ -70,6 +70,7 @@ import {
 } from '#src/Navigation/RouteParams/ModerationRouteParams';
 import {
   AccountFormParamsSchema,
+  AccountFormQuerySchema,
   EditUserProfileParamsSchema,
   EditUserProfileQuerySchema,
   MapParamsSchema,
@@ -315,17 +316,24 @@ export const ROUTES = {
     params: PushNotificationSettingsParamsSchema,
   }),
   BackgroundConnectionSettingsScreen: child('settings', {stack: 'settings', path: 'settings/backgroundconnection'}),
-  LoginScreen: child('settings', {path: 'login', stack: ['settings', 'oobe'], params: AccountFormParamsSchema}),
+  LoginScreen: child('settings', {
+    path: 'login',
+    stack: ['settings', 'oobe'],
+    query: {schema: AccountFormQuerySchema, keys: ['serverUrl', 'username', 'mode', 'viewOnly']},
+    params: AccountFormParamsSchema,
+  }),
   UsernameLookupScreen: shared('HomeTab', {path: 'forgotUsername', params: AccountFormParamsSchema}),
   ChangePasswordScreen: child('settings', {stack: 'settings', path: 'resetPassword'}),
   RegisterConductScreen: child('settings', {
     path: 'conductAgree',
     stack: ['settings', 'oobe'],
+    query: {schema: AccountFormQuerySchema, keys: ['serverUrl', 'username', 'mode', 'viewOnly']},
     params: AccountFormParamsSchema,
   }),
   RegisterScreen: child('settings', {
     path: 'createAccount',
     stack: ['settings', 'oobe'],
+    query: {schema: AccountFormQuerySchema, keys: ['serverUrl', 'username', 'mode', 'viewOnly']},
     params: AccountFormParamsSchema,
   }),
   CreateAltAccountScreen: child('settings', {stack: 'settings', path: 'createAltAccount'}),

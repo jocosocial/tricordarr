@@ -19,9 +19,10 @@ import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger, getLogEntries} from '#src/Libraries/Logger';
 import type {LogEntry} from '#src/Libraries/Logger/types';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 
 const logger = createLogger('LogViewerScreen.tsx');
@@ -69,6 +70,7 @@ const LogSearchHeader = ({onSearch}: LogSearchHeaderProps) => {
 
 export const LogViewerScreen = () => {
   const navigation = useSettingsStack();
+  const openPath = useOpenPath();
   const flashListRef = useRef<FlashListRef<LogEntry>>(null);
   const {openDownloadSheet} = useDownloadSheet();
   const {setSnackbarPayload} = useSnackbar();
@@ -129,15 +131,11 @@ export const LogViewerScreen = () => {
             timeFilter={timeFilter}
             setTimeFilter={setTimeFilter}
           />
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.loggingHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.loggingHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [handleSaveFiltered, levelFilter, timeFilter, navigation]);
+  }, [handleSaveFiltered, levelFilter, timeFilter, openPath]);
 
   useEffect(() => {
     navigation.setOptions({

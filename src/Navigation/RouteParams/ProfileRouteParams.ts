@@ -40,14 +40,14 @@ export const PerformerEditParamsSchema = PerformerQuerySchema.extend({performerI
  * setup flow, why it is running. `username` pre-fills the sign-in form; `viewOnly` shows the conduct agreement without
  * the button that accepts it.
  */
-export const AccountFormParamsSchema = z
-  .object({
-    serverUrl: z.string().optional(),
-    username: z.string().optional(),
-    mode: onboardingModeParam.optional(),
-    viewOnly: z.boolean().optional(),
-  })
-  .optional();
+export const AccountFormQuerySchema = z.object({
+  serverUrl: z.string().optional(),
+  username: z.string().optional(),
+  mode: onboardingModeParam.optional(),
+  viewOnly: z.boolean().optional(),
+});
+export type AccountFormQuery = z.infer<typeof AccountFormQuerySchema>;
+export const AccountFormParamsSchema = AccountFormQuerySchema.optional();
 
 /**
  * A fresh account's recovery key. A registration that has not been signed in yet carries `pendingSignInID`; the token

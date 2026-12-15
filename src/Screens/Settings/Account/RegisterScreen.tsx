@@ -11,15 +11,13 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {RateLimitWarningView} from '#src/Components/Views/Warnings/RateLimitWarningView';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
 import {stashPendingSignIn} from '#src/Libraries/Account/PendingSignIn';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {
-  OobeStackComponents,
-  type OobeStackParamList,
-  useOobeStack,
-} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import type {OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {useLoginMutation} from '#src/Queries/Auth/LoginMutations';
 import {useUserCreateMutation} from '#src/Queries/User/UserMutations';
 import type {LoginFormValues, UserCreateFormValues} from '#src/Types/FormValues';
@@ -42,11 +40,10 @@ export const RegisterScreen = () => {
   const serverUrl = normalizeServerUrl(route.params?.serverUrl ?? sessionServerUrl);
   const {siteLogin} = useTwitarrWebview();
 
-  // Same route name in both the setup and Settings stacks, so the Oobe navigator typing covers either.
-  const oobeNavigation = useOobeStack();
+  const openPath = useOpenPath();
   const onConductPress = useCallback(
-    () => oobeNavigation.push(OobeStackComponents.registerConductScreen, {mode, serverUrl, viewOnly: true}),
-    [oobeNavigation, mode, serverUrl],
+    () => openPath(AppPaths.registerConduct({mode, serverUrl, viewOnly: true})),
+    [openPath, mode, serverUrl],
   );
 
   const onSubmit = useCallback(

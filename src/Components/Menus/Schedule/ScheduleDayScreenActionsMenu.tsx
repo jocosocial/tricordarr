@@ -42,7 +42,7 @@ export const ScheduleDayScreenActionsMenu = ({
       <Menu.Item
         title={'Settings'}
         leadingIcon={AppIcons.settings}
-        onPress={() => navigation.push(CommonStackComponents.eventSettingsScreen)}
+        onPress={() => openPath(AppPaths.eventSettings())}
         disabled={!oobeCompleted}
       />
       <Menu.Item title={'Help'} leadingIcon={AppIcons.help} onPress={() => navigation.push(helpScreen)} />

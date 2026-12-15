@@ -19,10 +19,11 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertClearLogs} from '#src/Libraries/Alerts/SettingsAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {clearAllLogs, flushLogs, getCurrentLogFile, getLogFileInfo, setLogLevel} from '#src/Libraries/Logger';
 import {LogLevel} from '#src/Libraries/Logger/types';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   type SettingsStackParamList,
   SettingsStackScreenComponents,
@@ -33,6 +34,7 @@ const getExportFileName = () => `tricordarr-${Math.floor(Date.now() / 1000)}`;
 type Props = StackScreenProps<SettingsStackParamList, typeof SettingsStackScreenComponents.loggingSettingsScreen>;
 
 export const LoggingSettingsScreen = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {appConfig, updateAppConfig} = useConfig();
   const {setSnackbarPayload} = useSnackbar();
   const {openDownloadSheet} = useDownloadSheet();
@@ -56,15 +58,11 @@ export const LoggingSettingsScreen = ({navigation}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.loggingHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.loggingHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

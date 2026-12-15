@@ -338,6 +338,25 @@ describe('AppPaths builders for the screens that were opened by name', () => {
   // (numbers, booleans and enums are decoded from the query).
   it.each([
     ['userProfile', AppPaths.userProfile(FEZ_ID), 'UserProfileScreen', {userID: FEZ_ID}],
+    [
+      'login from the setup flow',
+      AppPaths.login({mode: 'boarding', serverUrl: 'https://twitarr.com', username: 'sam'}),
+      'LoginScreen',
+      {mode: 'boarding', serverUrl: 'https://twitarr.com', username: 'sam'},
+    ],
+    [
+      'registerConduct to view only',
+      AppPaths.registerConduct({mode: 'boarding', serverUrl: 'https://twitarr.com', viewOnly: true}),
+      'RegisterConductScreen',
+      {mode: 'boarding', serverUrl: 'https://twitarr.com', viewOnly: true},
+    ],
+    [
+      'register',
+      AppPaths.register({serverUrl: 'https://twitarr.com'}),
+      'RegisterScreen',
+      {serverUrl: 'https://twitarr.com'},
+    ],
+    ['sessionDetails', AppPaths.sessionDetails(FEZ_ID), 'SessionDetailsScreen', {sessionID: FEZ_ID}],
     ['eventHelp', AppPaths.eventHelp({mode: 'shadow'}), 'EventHelpScreen', {mode: 'shadow'}],
     ['eventFeedbackHelp', AppPaths.eventFeedbackHelp({mode: 'admin'}), 'EventFeedbackHelpScreen', {mode: 'admin'}],
     [

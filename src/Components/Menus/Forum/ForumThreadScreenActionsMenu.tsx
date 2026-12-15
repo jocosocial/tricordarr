@@ -194,7 +194,7 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
         leadingIcon={AppIcons.settings}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.forumSettingsScreen);
+          openPath(AppPaths.forumSettings());
         }}
       />
       <Menu.Item onPress={handleHelp} title={'Help'} leadingIcon={AppIcons.help} />

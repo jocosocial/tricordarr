@@ -9,7 +9,6 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 interface ShutternautCalendarScreenActionsMenuProps {
   onRefresh: () => void;
@@ -20,7 +19,6 @@ interface ShutternautCalendarScreenActionsMenuProps {
  */
 export const ShutternautCalendarScreenActionsMenu = ({onRefresh}: ShutternautCalendarScreenActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const navigation = useCommonStack();
   const openPath = useOpenPath();
   const {oobeCompleted} = useOobe();
 
@@ -32,7 +30,7 @@ export const ShutternautCalendarScreenActionsMenu = ({onRefresh}: ShutternautCal
       <Menu.Item
         title={'Settings'}
         leadingIcon={AppIcons.settings}
-        onPress={() => navigation.push(CommonStackComponents.eventSettingsScreen)}
+        onPress={() => openPath(AppPaths.eventSettings())}
         disabled={!oobeCompleted}
       />
       <Menu.Item title={'Help'} leadingIcon={AppIcons.help} onPress={() => openPath(AppPaths.shutternautHelp())} />

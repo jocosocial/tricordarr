@@ -21,7 +21,9 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertClearNotificationLog} from '#src/Libraries/Alerts/SettingsAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   clearNotificationLog,
   getNotificationLogClearedAt,
@@ -35,7 +37,7 @@ import {
   type NotificationLogStatusFilter,
 } from '#src/Libraries/NotificationLog/merging';
 import type {NotificationLogEntry} from '#src/Libraries/NotificationLog/types';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useNotificationLogQuery} from '#src/Queries/Alert/NotificationQueries';
 import {NotificationTypeData} from '#src/Structs/SocketStructs';
 
@@ -91,6 +93,7 @@ const NotificationLogSearchHeader = ({onSearch}: NotificationLogSearchHeaderProp
  */
 export const NotificationLogScreen = () => {
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const flashListRef = useRef<FlashListRef<NotificationLogItem>>(null);
   const {currentAccount} = useSession();
   const {getIsDisabled} = useFeature();
@@ -258,12 +261,12 @@ export const NotificationLogScreen = () => {
             onSave={handleSaveFiltered}
             onClear={handleClear}
             isClearing={isClearing}
-            onHelp={() => navigation.push(CommonStackComponents.notificationLogHelpScreen)}
+            onHelp={() => openPath(AppPaths.notificationLogHelp())}
           />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [handleSaveFiltered, handleClear, isClearing, typeFilter, timeFilter, statusFilter, typeOptions, navigation]);
+  }, [typeFilter, timeFilter, statusFilter, typeOptions, handleSaveFiltered, handleClear, isClearing, openPath]);
 
   useEffect(() => {
     navigation.setOptions({

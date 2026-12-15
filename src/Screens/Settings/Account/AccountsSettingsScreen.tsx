@@ -13,9 +13,10 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useCanAddAccount} from '#src/Hooks/Account/useCanAddAccount';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {MAX_ACCOUNTS_MESSAGE} from '#src/Libraries/Account';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {navigateToAddAccount} from '#src/Libraries/Navigation';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 
 /**
@@ -24,6 +25,7 @@ import {useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackCom
  */
 export const AccountsSettingsScreen = () => {
   const settingsNavigation = useSettingsStack();
+  const openPath = useOpenPath();
   const {accounts, sessions} = useSession();
   const canAddAccount = useCanAddAccount();
 
@@ -31,15 +33,11 @@ export const AccountsSettingsScreen = () => {
     () => (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => settingsNavigation.push(CommonStackComponents.accountsHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.accountsHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [settingsNavigation],
+    [openPath],
   );
 
   useEffect(() => {

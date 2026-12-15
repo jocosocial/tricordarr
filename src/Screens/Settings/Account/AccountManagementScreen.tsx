@@ -11,10 +11,11 @@ import {NotLoggedInView} from '#src/Components/Views/Static/NotLoggedInView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSignOut} from '#src/Context/Contexts/SignOutContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {
-  type SettingsStackParamList,
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {
+  SettingsStackParamList,
   SettingsStackScreenComponents,
-  useSettingsStack,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 type Props = StackScreenProps<SettingsStackParamList, typeof SettingsStackScreenComponents.accountManagementScreen>;
 
@@ -30,7 +31,7 @@ type Props = StackScreenProps<SettingsStackParamList, typeof SettingsStackScreen
  * stack when opened from MainAccountMenu) is already logged-out when revealed.
  */
 export const AccountManagementScreen = ({navigation}: Props) => {
-  const settingsNavigation = useSettingsStack();
+  const openPath = useOpenPath();
   const {isLoggedIn, currentUserID} = useSession();
   const {confirmLogout} = useSignOut();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -55,17 +56,17 @@ export const AccountManagementScreen = ({navigation}: Props) => {
                 <MinorActionListItem
                   title={'Change Username'}
                   icon={AppIcons.edituser}
-                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.changeUsernameScreen)}
+                  onPress={() => openPath(AppPaths.changeUsername())}
                 />
                 <MinorActionListItem
                   title={'Change Password'}
                   icon={AppIcons.password}
-                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.changePasswordScreen)}
+                  onPress={() => openPath(AppPaths.changePassword())}
                 />
                 <MinorActionListItem
                   title={'Create Alt Account'}
                   icon={AppIcons.altAccount}
-                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.createAltAccountScreen)}
+                  onPress={() => openPath(AppPaths.createAltAccount())}
                 />
               </ListSection>
               <ListSection>
@@ -73,7 +74,7 @@ export const AccountManagementScreen = ({navigation}: Props) => {
                 <MinorActionListItem
                   title={'Account Info'}
                   icon={AppIcons.info}
-                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.userInfoSettingsScreen)}
+                  onPress={() => openPath(AppPaths.userInfoSettings())}
                 />
               </ListSection>
             </>

@@ -16,11 +16,13 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useServerHealthStatus} from '#src/Hooks/Server/useServerHealthStatus';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 export const ConfigServerUrlScreen = () => {
   const {commonStyles} = useStyles();
   const navigation = useNavigation<StackNavigationProp<ParamListBase>>();
+  const openPath = useOpenPath();
   const {disruptionDetected} = useSwiftarrQueryClient();
   const {
     healthQuery: {refetch, isFetching},
@@ -34,12 +36,12 @@ export const ConfigServerUrlScreen = () => {
           <Item
             title={'Help'}
             iconName={AppIcons.help}
-            onPress={() => navigation.navigate(CommonStackComponents.networkHelpScreen)}
+            onPress={() => openPath(AppPaths.networkHelp(), {mode: 'popToOrPush'})}
           />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

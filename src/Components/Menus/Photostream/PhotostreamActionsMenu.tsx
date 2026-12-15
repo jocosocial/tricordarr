@@ -7,12 +7,9 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
 
 export const PhotostreamActionsMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const navigation = useMainStack();
   const openPath = useOpenPath();
 
   return (
@@ -24,7 +21,7 @@ export const PhotostreamActionsMenu = () => {
         title={'Image Settings'}
         onPress={() => {
           closeMenu();
-          navigation.push(CommonStackComponents.imageSettingsScreen);
+          openPath(AppPaths.imageSettings());
         }}
         leadingIcon={AppIcons.settings}
       />
