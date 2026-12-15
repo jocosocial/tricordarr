@@ -89,6 +89,7 @@ export enum AppIcons {
   description = 'text-box',
   logView = 'text-box-search-outline',
   type = 'shape',
+  ageRating = 'account-child-outline',
   join = 'account-plus',
   leave = 'account-remove',
   cancel = 'cancel',

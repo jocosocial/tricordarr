@@ -13,9 +13,11 @@ import {useScheduleFilter} from '#src/Context/Contexts/ScheduleFilterContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {AgeRating, type AgeRatingFilterKey} from '#src/Enums/AgeRating';
 import {EventType} from '#src/Enums/EventType';
 import {ScheduleSource, type ScheduleSourceKey} from '#src/Enums/ScheduleSource';
 import {ShutternautFilter, type ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
+import {AgeRatingHelpers} from '#src/Helpers/Enums/AgeRatingHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 
 // Paper's Menu pads the top and bottom of its surface by this much (Menu.tsx shadowMenuContainer).
@@ -24,7 +26,7 @@ const MENU_VERTICAL_PADDING = 8;
 /**
  * Filter menu for the schedule day screen. Split into two tiers (see #458):
  *  - Sources: which lists contribute items to the schedule. Multi-select, additive (OR).
- *  - Refinements: narrow a single source (event type/favorite/photographer narrow Official
+ *  - Refinements: narrow a single source (event type/favorite/photographer/age rating narrow Official
  *    Events; unread narrows Private Events). Combined with AND, and selecting one implies its
  *    source so a refinement is never silently inert.
  */
@@ -39,6 +41,8 @@ export const ScheduleEventFilterMenu = () => {
     setEventFavoriteFilter,
     eventShutternautFilter,
     setEventShutternautFilter,
+    eventAgeRatingFilter,
+    setEventAgeRatingFilter,
     eventPersonalUnreadFilter,
     setEventPersonalUnreadFilter,
     anyScheduleFilterActive,
@@ -102,6 +106,11 @@ export const ScheduleEventFilterMenu = () => {
 
   const handleTypeFilterSelection = (newEventTypeFilter: string) => {
     setEventTypeFilter(prev => (prev === newEventTypeFilter ? '' : newEventTypeFilter));
+    closeMenu();
+  };
+
+  const handleAgeRatingSelection = (rating: AgeRatingFilterKey) => {
+    setEventAgeRatingFilter(prev => (prev === rating ? undefined : rating));
     closeMenu();
   };
 
@@ -176,6 +185,16 @@ export const ScheduleEventFilterMenu = () => {
           })}
         </>
       )}
+      <Divider bold={true} />
+      <ListSubheader>Age Rating</ListSubheader>
+      {[...Object.values(AgeRating), 'unrated' as const].map(rating => (
+        <SelectableMenuItem
+          key={rating}
+          title={AgeRatingHelpers.getLabel(rating) ?? rating}
+          onPress={() => handleAgeRatingSelection(rating)}
+          selected={eventAgeRatingFilter === rating}
+        />
+      ))}
       <Divider bold={true} />
       <ListSubheader>Private Events</ListSubheader>
       <SelectableMenuItem
