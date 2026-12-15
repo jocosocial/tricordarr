@@ -47,15 +47,15 @@ export const AdminServerSettingsHelpScreen = () => {
           <HelpTopicView title={'Maximum Forum Posts'}>Maximum forum posts returned in a single request.</HelpTopicView>
           <HelpTopicView title={'Max Image Size'}>Largest image upload allowed, in bytes.</HelpTopicView>
           <HelpTopicView title={'Max Images Per Forum Post'}>How many images a forum post may attach.</HelpTopicView>
-          <HelpTopicView title={'Photostream Upload Rate Limit'}>
-            Minimum seconds a user must wait between Photostream uploads. 0 disables the limit.
-          </HelpTopicView>
           <HelpTopicView title={'Daily Report Cutoff'}>
             The time of day, in ship time, that the default daily report period ends. The period is the 24 hours before
             it. 17 hours and 0 minutes is 5:00 PM.
           </HelpTopicView>
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Login Rate Limits'}>
+        <HelpChapterTitleView title={'Rate Limits'}>
+          <HelpTopicView title={'Photostream Upload Rate Limit'}>
+            Minimum seconds a user must wait between Photostream uploads. 0 disables the limit.
+          </HelpTopicView>
           <HelpTopicView title={'Login Rate Limiting'}>
             Slows down repeated failed logins, password changes, password recoveries, username lookups, and registration
             code attempts. Someone over a limit waits a short time and then can try again. They are not locked out for

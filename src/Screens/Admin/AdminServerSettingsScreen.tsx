@@ -10,6 +10,7 @@ import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -19,6 +20,7 @@ import {ServerSettingsReadOnlyWarningView} from '#src/Components/Views/Warnings/
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import type {EventNotificationSetting} from '#src/Enums/EventNotificationSetting';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {EventNotificationSettingHelpers} from '#src/Helpers/Enums/EventNotificationSettingHelpers';
@@ -143,6 +145,7 @@ const AdminServerSettingsScreenInner = () => {
   const {canEditSettings, canClearAuthRateLimits} = useAdminAccess();
   const {setSnackbarPayload} = useSnackbar();
   const {commonStyles} = useStyles();
+  const {theme} = useAppTheme();
   const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminServerSettingsHelpScreen);
 
   useEffect(() => {
@@ -235,222 +238,217 @@ const AdminServerSettingsScreenInner = () => {
           onSubmit={onSubmit}
           validationSchema={validationSchema}
           enableReinitialize={true}>
-          {({handleSubmit, isSubmitting, isValid, values}) => (
-            <FormView>
-              <DirtyDetectionField />
-              <PickerField
-                name={'minUserAccessLevel'}
-                testID={'minAccess-picker'}
-                label={'Minimum Access Level'}
-                value={values.minUserAccessLevel}
-                choices={MIN_ACCESS_CHOICES}
-                getTitle={value => UserAccessLevelHelpers.getLabel(value as UserAccessLevel)}
-                disabled={!canEditSettings}
-              />
-              <BooleanField
-                name={'enablePreregistration'}
-                testID={'prereg-switch'}
-                label={'Enable Pre-Registration'}
-                disabled={!canEditSettings}
-              />
-              <BooleanField
-                name={'allowAnimatedImages'}
-                testID={'animated-switch'}
-                label={'Allow Animated Images'}
-                disabled={!canEditSettings}
-              />
-              <BooleanField
-                name={'enableSiteNotificationDataCaching'}
-                testID={'siteCache-switch'}
-                label={'Site Notification Data Caching'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'maxAlternateAccounts'}
-                testID={'maxAlts-field'}
-                label={'Max Alternate Accounts'}
-                keyboardType={'number-pad'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'maximumTwarrts'}
-                testID={'maxTwarrts-field'}
-                label={'Maximum Twarrts'}
-                keyboardType={'number-pad'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'maximumForums'}
-                testID={'maxForums-field'}
-                label={'Maximum Forums'}
-                keyboardType={'number-pad'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'maximumForumPosts'}
-                testID={'maxForumPosts-field'}
-                label={'Maximum Forum Posts'}
-                keyboardType={'number-pad'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'maxImageSize'}
-                testID={'maxImageSize-field'}
-                label={'Max Image Size (bytes)'}
-                keyboardType={'number-pad'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'maxForumPostImages'}
-                testID={'maxForumPostImages-field'}
-                label={'Max Images Per Forum Post'}
-                keyboardType={'number-pad'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'photostreamUploadRateLimit'}
-                testID={'photostreamRate-field'}
-                label={'Photostream Upload Rate Limit (seconds)'}
-                keyboardType={'number-pad'}
-                infoText={'0 disables the limit.'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'dailyReportEndHour'}
-                testID={'dailyReportEndHour-field'}
-                label={'Daily Report Cutoff Hour (0-23, ship time)'}
-                keyboardType={'number-pad'}
-                infoText={'The default daily report period is the 24 hours ending at this time. 17 is 5 PM.'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'dailyReportEndMinute'}
-                testID={'dailyReportEndMinute-field'}
-                label={'Daily Report Cutoff Minute (0-59)'}
-                keyboardType={'number-pad'}
-                disabled={!canEditSettings}
-              />
-              <BooleanField
-                name={'authRateLimitEnabled'}
-                testID={'authRateLimitEnabled-switch'}
-                label={'Login Rate Limiting'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'authRateLimitLoginFailures'}
-                testID={'authRateLimitLogin-field'}
-                label={'Failed Logins per User per IP (15 min)'}
-                keyboardType={'number-pad'}
-                infoText={'0 disables this limit.'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'authRateLimitUsernameFailures'}
-                testID={'authRateLimitUsername-field'}
-                label={'Failed Logins per User, All IPs (1 hr)'}
-                keyboardType={'number-pad'}
-                infoText={'0 disables this limit.'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'authRateLimitIPFailures'}
-                testID={'authRateLimitIP-field'}
-                label={'Failed Auth Attempts per IP (15 min)'}
-                keyboardType={'number-pad'}
-                infoText={'0 disables this limit.'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'authRateLimitRecoveryFailures'}
-                testID={'authRateLimitRecovery-field'}
-                label={'Failed Recoveries / Username Lookups (1 hr)'}
-                keyboardType={'number-pad'}
-                infoText={'0 disables this limit.'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'forumAutoQuarantineThreshold'}
-                testID={'forumQuarantine-field'}
-                label={'Forum Auto-Quarantine Threshold'}
-                keyboardType={'number-pad'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'postAutoQuarantineThreshold'}
-                testID={'postQuarantine-field'}
-                label={'Post Auto-Quarantine Threshold'}
-                keyboardType={'number-pad'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'userAutoQuarantineThreshold'}
-                testID={'userQuarantine-field'}
-                label={'User Auto-Quarantine Threshold'}
-                keyboardType={'number-pad'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'shipWifiSSID'}
-                testID={'ssid-field'}
-                label={'Ship Wi-Fi SSID'}
-                disabled={!canEditSettings}
-              />
-              <TextField
-                name={'upcomingEventNotificationSeconds'}
-                testID={'eventNotifySeconds-field'}
-                label={'Upcoming Event Notification (seconds)'}
-                keyboardType={'number-pad'}
-                disabled={!canEditSettings}
-              />
-              <PickerField
-                name={'upcomingEventNotificationSetting'}
-                testID={'eventNotify-picker'}
-                label={'Upcoming Event Notifications'}
-                value={values.upcomingEventNotificationSetting}
-                choices={EventNotificationSettingHelpers.all}
-                getTitle={value => EventNotificationSettingHelpers.getLabel(value as EventNotificationSetting)}
-                disabled={!canEditSettings}
-              />
-              <PickerField
-                name={'upcomingLFGNotificationSetting'}
-                testID={'lfgNotify-picker'}
-                label={'Upcoming LFG Notifications'}
-                value={values.upcomingLFGNotificationSetting}
-                choices={EventNotificationSettingHelpers.all}
-                getTitle={value => EventNotificationSettingHelpers.getLabel(value as EventNotificationSetting)}
-                disabled={!canEditSettings}
-              />
-              {canEditSettings && (
-                <PrimaryActionButton
-                  testID={'settingsSave-button'}
-                  buttonText={'Save'}
-                  onPress={handleSubmit}
-                  disabled={!isValid || isSubmitting}
-                  isLoading={isSubmitting}
+          {({handleSubmit, isSubmitting, isValid, dirty, values}) => (
+            <>
+              <FormView>
+                <DirtyDetectionField />
+                {canEditSettings && (
+                  <PrimaryActionButton
+                    testID={'settingsSave-button'}
+                    buttonText={'Save Settings'}
+                    onPress={handleSubmit}
+                    disabled={!dirty || !isValid || isSubmitting}
+                    isLoading={isSubmitting}
+                  />
+                )}
+                <PickerField
+                  name={'minUserAccessLevel'}
+                  testID={'minAccess-picker'}
+                  label={'Minimum Access Level'}
+                  value={values.minUserAccessLevel}
+                  choices={MIN_ACCESS_CHOICES}
+                  getTitle={value => UserAccessLevelHelpers.getLabel(value as UserAccessLevel)}
+                  disabled={!canEditSettings}
                 />
-              )}
-            </FormView>
+                <BooleanField
+                  name={'enablePreregistration'}
+                  testID={'prereg-switch'}
+                  label={'Enable Pre-Registration'}
+                  disabled={!canEditSettings}
+                />
+                <BooleanField
+                  name={'allowAnimatedImages'}
+                  testID={'animated-switch'}
+                  label={'Allow Animated Images'}
+                  disabled={!canEditSettings}
+                />
+                <BooleanField
+                  name={'enableSiteNotificationDataCaching'}
+                  testID={'siteCache-switch'}
+                  label={'Site Notification Data Caching'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'maxAlternateAccounts'}
+                  testID={'maxAlts-field'}
+                  label={'Max Alternate Accounts'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'maximumTwarrts'}
+                  testID={'maxTwarrts-field'}
+                  label={'Maximum Twarrts'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'maximumForums'}
+                  testID={'maxForums-field'}
+                  label={'Maximum Forums'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'maximumForumPosts'}
+                  testID={'maxForumPosts-field'}
+                  label={'Maximum Forum Posts'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'maxImageSize'}
+                  testID={'maxImageSize-field'}
+                  label={'Max Image Size (bytes)'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'maxForumPostImages'}
+                  testID={'maxForumPostImages-field'}
+                  label={'Max Images Per Forum Post'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'dailyReportEndHour'}
+                  testID={'dailyReportEndHour-field'}
+                  label={'Daily Report Cutoff Hour (0-23, ship time)'}
+                  keyboardType={'number-pad'}
+                  infoText={'The default daily report period is the 24 hours ending at this time. 17 is 5 PM.'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'dailyReportEndMinute'}
+                  testID={'dailyReportEndMinute-field'}
+                  label={'Daily Report Cutoff Minute (0-59)'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'forumAutoQuarantineThreshold'}
+                  testID={'forumQuarantine-field'}
+                  label={'Forum Auto-Quarantine Threshold'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'postAutoQuarantineThreshold'}
+                  testID={'postQuarantine-field'}
+                  label={'Post Auto-Quarantine Threshold'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'userAutoQuarantineThreshold'}
+                  testID={'userQuarantine-field'}
+                  label={'User Auto-Quarantine Threshold'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'shipWifiSSID'}
+                  testID={'ssid-field'}
+                  label={'Ship Wi-Fi SSID'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'upcomingEventNotificationSeconds'}
+                  testID={'eventNotifySeconds-field'}
+                  label={'Upcoming Event Notification (seconds)'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <PickerField
+                  name={'upcomingEventNotificationSetting'}
+                  testID={'eventNotify-picker'}
+                  label={'Upcoming Event Notifications'}
+                  value={values.upcomingEventNotificationSetting}
+                  choices={EventNotificationSettingHelpers.all}
+                  getTitle={value => EventNotificationSettingHelpers.getLabel(value as EventNotificationSetting)}
+                  disabled={!canEditSettings}
+                />
+                <PickerField
+                  name={'upcomingLFGNotificationSetting'}
+                  testID={'lfgNotify-picker'}
+                  label={'Upcoming LFG Notifications'}
+                  value={values.upcomingLFGNotificationSetting}
+                  choices={EventNotificationSettingHelpers.all}
+                  getTitle={value => EventNotificationSettingHelpers.getLabel(value as EventNotificationSetting)}
+                  disabled={!canEditSettings}
+                />
+              </FormView>
+              <FormSection title={'Rate Limits'}>
+                <TextField
+                  name={'photostreamUploadRateLimit'}
+                  testID={'photostreamRate-field'}
+                  label={'Photostream Upload Rate Limit (seconds)'}
+                  keyboardType={'number-pad'}
+                  infoText={'0 disables the limit.'}
+                  disabled={!canEditSettings}
+                />
+                <BooleanField
+                  name={'authRateLimitEnabled'}
+                  testID={'authRateLimitEnabled-switch'}
+                  label={'Login Rate Limiting'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'authRateLimitLoginFailures'}
+                  testID={'authRateLimitLogin-field'}
+                  label={'Failed Logins per User per IP (15 min)'}
+                  keyboardType={'number-pad'}
+                  infoText={'0 disables this limit.'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'authRateLimitUsernameFailures'}
+                  testID={'authRateLimitUsername-field'}
+                  label={'Failed Logins per User, All IPs (1 hr)'}
+                  keyboardType={'number-pad'}
+                  infoText={'0 disables this limit.'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'authRateLimitIPFailures'}
+                  testID={'authRateLimitIP-field'}
+                  label={'Failed Auth Attempts per IP (15 min)'}
+                  keyboardType={'number-pad'}
+                  infoText={'0 disables this limit.'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'authRateLimitRecoveryFailures'}
+                  testID={'authRateLimitRecovery-field'}
+                  label={'Failed Recoveries / Username Lookups (1 hr)'}
+                  keyboardType={'number-pad'}
+                  infoText={'0 disables this limit.'}
+                  disabled={!canEditSettings}
+                />
+                {canClearAuthRateLimits && (
+                  <PrimaryActionButton
+                    testID={'authRateLimitClear-button'}
+                    buttonText={'Clear Login Rate Limit Lockouts'}
+                    buttonColor={theme.colors.twitarrNeutralButton}
+                    onPress={onClearLockouts}
+                    disabled={clearMutation.isPending}
+                    isLoading={clearMutation.isPending}
+                  />
+                )}
+              </FormSection>
+            </>
           )}
         </Formik>
-        {canClearAuthRateLimits && (
-          <>
-            <PaddedContentView>
-              <Text style={commonStyles.onBackground}>
-                Lets everyone currently locked out of logging in, recovering a password, looking up a username, or
-                creating an account try again right away.
-              </Text>
-            </PaddedContentView>
-            <PaddedContentView>
-              <PrimaryActionButton
-                testID={'authRateLimitClear-button'}
-                buttonText={'Clear Login Rate Limit Lockouts'}
-                onPress={onClearLockouts}
-                disabled={clearMutation.isPending}
-                isLoading={clearMutation.isPending}
-              />
-            </PaddedContentView>
-          </>
-        )}
       </ScrollingContentView>
     </AppView>
   );
