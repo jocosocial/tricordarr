@@ -194,6 +194,16 @@ export interface AdminClientAppFormValues {
   swiftarrClient?: SwiftarrClientApp;
 }
 
+export interface AdminDailyThemeScheduleOffsetFormValues {
+  cruiseDayOffset: string;
+}
+
+export interface AdminDailyThemeScheduleApplyFormValues {
+  skipNew: boolean;
+  skipDiff: boolean;
+  skipDelete: boolean;
+}
+
 export interface AdminHuntFormValues {
   title: string;
   description: string;

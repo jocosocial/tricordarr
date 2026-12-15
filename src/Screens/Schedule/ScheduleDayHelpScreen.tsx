@@ -31,8 +31,8 @@ export const ScheduleDayHelpScreen = () => {
             Private Events + Joined LFGs shows both.
           </HelpTopicView>
           <HelpTopicView>
-            The sections below narrow a single source instead of adding to the list: Favorites, event type, and
-            photographer status all narrow Events, while Unread narrows Private Events. Picking a narrowing filter
+            The sections below narrow a single source instead of adding to the list: Favorites, event type, age rating,
+            and photographer status all narrow Events, while Unread narrows Private Events. Picking a narrowing filter
             automatically selects the source it applies to, and these combine with each other, e.g. Favorites + "Shadow
             Event" shows only favorited shadow events.
           </HelpTopicView>

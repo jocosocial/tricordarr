@@ -31,6 +31,20 @@ export const alertDeleteClientApp = (onConfirm: () => void, onCancel?: () => voi
 };
 
 /**
+ * Confirms applying the schedule's theme days to the daily themes.
+ */
+export const alertApplyDailyThemeSchedule = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert(
+    'Apply Theme Changes',
+    'Daily themes will be created, updated, and deleted to match the schedule, except where skipped. Existing images are kept. Continue?',
+    [
+      {text: 'Close', style: 'cancel', onPress: onCancel},
+      {text: 'Apply', style: 'destructive', onPress: onConfirm},
+    ],
+  );
+};
+
+/**
  * Confirms deleting a daily report.
  */
 export const alertDeleteDailyReport = (onConfirm: () => void, onCancel?: () => void): void => {
@@ -142,6 +156,20 @@ export const alertReloadTimeZones = (onConfirm: () => void): void => {
     [
       {text: 'Close', style: 'cancel'},
       {text: 'Reload', style: 'destructive', onPress: onConfirm},
+    ],
+  );
+};
+
+/**
+ * Confirms clearing every auth rate limit lockout, which lets everyone retry immediately.
+ */
+export const alertClearAuthRateLimits = (onConfirm: () => void): void => {
+  Alert.alert(
+    'Clear Login Lockouts',
+    'Everyone currently locked out of logging in, recovering a password, looking up a username, or creating an account can try again right away. Continue?',
+    [
+      {text: 'Close', style: 'cancel'},
+      {text: 'Clear', style: 'destructive', onPress: onConfirm},
     ],
   );
 };

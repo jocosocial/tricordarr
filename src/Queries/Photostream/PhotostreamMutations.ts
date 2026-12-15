@@ -27,6 +27,7 @@ export const usePhotostreamImageUploadMutation = () => {
   };
 
   return useTokenAuthMutation(queryHandler, {
+    meta: {inlineRateLimitNotice: true},
     onSuccess: response => prependImage(response.data),
   });
 };
