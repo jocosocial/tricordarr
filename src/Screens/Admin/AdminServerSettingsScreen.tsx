@@ -251,6 +251,8 @@ const AdminServerSettingsScreenInner = () => {
                     isLoading={isSubmitting}
                   />
                 )}
+              </FormView>
+              <FormSection title={'Access'}>
                 <PickerField
                   name={'minUserAccessLevel'}
                   testID={'minAccess-picker'}
@@ -266,18 +268,8 @@ const AdminServerSettingsScreenInner = () => {
                   label={'Enable Pre-Registration'}
                   disabled={!canEditSettings}
                 />
-                <BooleanField
-                  name={'allowAnimatedImages'}
-                  testID={'animated-switch'}
-                  label={'Allow Animated Images'}
-                  disabled={!canEditSettings}
-                />
-                <BooleanField
-                  name={'enableSiteNotificationDataCaching'}
-                  testID={'siteCache-switch'}
-                  label={'Site Notification Data Caching'}
-                  disabled={!canEditSettings}
-                />
+              </FormSection>
+              <FormSection title={'Limits'}>
                 <TextField
                   name={'maxAlternateAccounts'}
                   testID={'maxAlts-field'}
@@ -320,74 +312,7 @@ const AdminServerSettingsScreenInner = () => {
                   keyboardType={'number-pad'}
                   disabled={!canEditSettings}
                 />
-                <TextField
-                  name={'dailyReportEndHour'}
-                  testID={'dailyReportEndHour-field'}
-                  label={'Daily Report Cutoff Hour (0-23, ship time)'}
-                  keyboardType={'number-pad'}
-                  infoText={'The default daily report period is the 24 hours ending at this time. 17 is 5 PM.'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'dailyReportEndMinute'}
-                  testID={'dailyReportEndMinute-field'}
-                  label={'Daily Report Cutoff Minute (0-59)'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'forumAutoQuarantineThreshold'}
-                  testID={'forumQuarantine-field'}
-                  label={'Forum Auto-Quarantine Threshold'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'postAutoQuarantineThreshold'}
-                  testID={'postQuarantine-field'}
-                  label={'Post Auto-Quarantine Threshold'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'userAutoQuarantineThreshold'}
-                  testID={'userQuarantine-field'}
-                  label={'User Auto-Quarantine Threshold'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'shipWifiSSID'}
-                  testID={'ssid-field'}
-                  label={'Ship Wi-Fi SSID'}
-                  disabled={!canEditSettings}
-                />
-                <TextField
-                  name={'upcomingEventNotificationSeconds'}
-                  testID={'eventNotifySeconds-field'}
-                  label={'Upcoming Event Notification (seconds)'}
-                  keyboardType={'number-pad'}
-                  disabled={!canEditSettings}
-                />
-                <PickerField
-                  name={'upcomingEventNotificationSetting'}
-                  testID={'eventNotify-picker'}
-                  label={'Upcoming Event Notifications'}
-                  value={values.upcomingEventNotificationSetting}
-                  choices={EventNotificationSettingHelpers.all}
-                  getTitle={value => EventNotificationSettingHelpers.getLabel(value as EventNotificationSetting)}
-                  disabled={!canEditSettings}
-                />
-                <PickerField
-                  name={'upcomingLFGNotificationSetting'}
-                  testID={'lfgNotify-picker'}
-                  label={'Upcoming LFG Notifications'}
-                  value={values.upcomingLFGNotificationSetting}
-                  choices={EventNotificationSettingHelpers.all}
-                  getTitle={value => EventNotificationSettingHelpers.getLabel(value as EventNotificationSetting)}
-                  disabled={!canEditSettings}
-                />
-              </FormView>
+              </FormSection>
               <FormSection title={'Rate Limits'}>
                 <TextField
                   name={'photostreamUploadRateLimit'}
@@ -445,6 +370,91 @@ const AdminServerSettingsScreenInner = () => {
                     isLoading={clearMutation.isPending}
                   />
                 )}
+              </FormSection>
+              <FormSection title={'Auto-Quarantine'}>
+                <TextField
+                  name={'forumAutoQuarantineThreshold'}
+                  testID={'forumQuarantine-field'}
+                  label={'Forum Auto-Quarantine Threshold'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'postAutoQuarantineThreshold'}
+                  testID={'postQuarantine-field'}
+                  label={'Post Auto-Quarantine Threshold'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'userAutoQuarantineThreshold'}
+                  testID={'userQuarantine-field'}
+                  label={'User Auto-Quarantine Threshold'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+              </FormSection>
+              <FormSection title={'Notifications'}>
+                <TextField
+                  name={'upcomingEventNotificationSeconds'}
+                  testID={'eventNotifySeconds-field'}
+                  label={'Upcoming Event Notification (seconds)'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
+                <PickerField
+                  name={'upcomingEventNotificationSetting'}
+                  testID={'eventNotify-picker'}
+                  label={'Upcoming Event Notifications'}
+                  value={values.upcomingEventNotificationSetting}
+                  choices={EventNotificationSettingHelpers.all}
+                  getTitle={value => EventNotificationSettingHelpers.getLabel(value as EventNotificationSetting)}
+                  disabled={!canEditSettings}
+                />
+                <PickerField
+                  name={'upcomingLFGNotificationSetting'}
+                  testID={'lfgNotify-picker'}
+                  label={'Upcoming LFG Notifications'}
+                  value={values.upcomingLFGNotificationSetting}
+                  choices={EventNotificationSettingHelpers.all}
+                  getTitle={value => EventNotificationSettingHelpers.getLabel(value as EventNotificationSetting)}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'shipWifiSSID'}
+                  testID={'ssid-field'}
+                  label={'Ship Wi-Fi SSID'}
+                  disabled={!canEditSettings}
+                />
+                <BooleanField
+                  name={'enableSiteNotificationDataCaching'}
+                  testID={'siteCache-switch'}
+                  label={'Site Notification Data Caching'}
+                  disabled={!canEditSettings}
+                />
+              </FormSection>
+              <FormSection title={'Misc'}>
+                <BooleanField
+                  name={'allowAnimatedImages'}
+                  testID={'animated-switch'}
+                  label={'Allow Animated Images'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'dailyReportEndHour'}
+                  testID={'dailyReportEndHour-field'}
+                  label={'Daily Report Cutoff Hour (0-23, ship time)'}
+                  keyboardType={'number-pad'}
+                  infoText={'The default daily report period is the 24 hours ending at this time. 17 is 5 PM.'}
+                  disabled={!canEditSettings}
+                />
+                <TextField
+                  name={'dailyReportEndMinute'}
+                  testID={'dailyReportEndMinute-field'}
+                  label={'Daily Report Cutoff Minute (0-59)'}
+                  keyboardType={'number-pad'}
+                  disabled={!canEditSettings}
+                />
               </FormSection>
             </>
           )}

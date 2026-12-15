@@ -29,15 +29,6 @@ export const AdminServerSettingsHelpScreen = () => {
             restricted pre-embark UI. When off, account creation is disabled and only elevated users may log in.
           </HelpTopicView>
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Features'}>
-          <HelpTopicView title={'Allow Animated Images'}>
-            When off, animated uploads are converted to static JPEGs. Does not change images that were already uploaded.
-          </HelpTopicView>
-          <HelpTopicView title={'Site Notification Data Caching'}>
-            Caches notification data in website sessions, normally up to 60 seconds. Turning this off on the boat can
-            hurt website performance. Useful for debugging the Site UI in real time.
-          </HelpTopicView>
-        </HelpChapterTitleView>
         <HelpChapterTitleView title={'Limits'}>
           <HelpTopicView title={'Max Alternate Accounts'}>
             How many alt accounts a primary user may create.
@@ -47,10 +38,6 @@ export const AdminServerSettingsHelpScreen = () => {
           <HelpTopicView title={'Maximum Forum Posts'}>Maximum forum posts returned in a single request.</HelpTopicView>
           <HelpTopicView title={'Max Image Size'}>Largest image upload allowed, in bytes.</HelpTopicView>
           <HelpTopicView title={'Max Images Per Forum Post'}>How many images a forum post may attach.</HelpTopicView>
-          <HelpTopicView title={'Daily Report Cutoff'}>
-            The time of day, in ship time, that the default daily report period ends. The period is the 24 hours before
-            it. 17 hours and 0 minutes is 5:00 PM.
-          </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Rate Limits'}>
           <HelpTopicView title={'Photostream Upload Rate Limit'}>
@@ -81,7 +68,7 @@ export const AdminServerSettingsHelpScreen = () => {
             TwitarrTeam and above can use it.
           </HelpTopicView>
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Reporting'}>
+        <HelpChapterTitleView title={'Auto-Quarantine'}>
           <HelpTopicView title={'Forum Auto-Quarantine Threshold'}>
             Reports needed to automatically quarantine a forum.
           </HelpTopicView>
@@ -103,10 +90,21 @@ export const AdminServerSettingsHelpScreen = () => {
           <HelpTopicView title={'Upcoming LFG Notifications'}>
             Same choices as event notifications, applied to joined LFGs.
           </HelpTopicView>
-        </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Other'}>
           <HelpTopicView title={'Ship Wi-Fi SSID'}>
             Name of the onboard Wi-Fi network. Clients receive this from the notification endpoint.
+          </HelpTopicView>
+          <HelpTopicView title={'Site Notification Data Caching'}>
+            Caches notification data in website sessions, normally up to 60 seconds. Turning this off on the boat can
+            hurt website performance. Useful for debugging the Site UI in real time.
+          </HelpTopicView>
+        </HelpChapterTitleView>
+        <HelpChapterTitleView title={'Misc'}>
+          <HelpTopicView title={'Allow Animated Images'}>
+            When off, animated uploads are converted to static JPEGs. Does not change images that were already uploaded.
+          </HelpTopicView>
+          <HelpTopicView title={'Daily Report Cutoff'}>
+            The time of day, in ship time, that the default daily report period ends. The period is the 24 hours before
+            it. 17 hours and 0 minutes is 5:00 PM.
           </HelpTopicView>
           <HelpTopicView title={'Schedule Update URL'}>
             ICS URL used when reloading the schedule from the network, usually a sched.com all.ics link.
