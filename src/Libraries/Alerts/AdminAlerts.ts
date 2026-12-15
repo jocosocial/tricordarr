@@ -149,3 +149,17 @@ export const alertReloadTimeZones = (onConfirm: () => void): void => {
     ],
   );
 };
+
+/**
+ * Confirms clearing every auth rate limit lockout, which lets everyone retry immediately.
+ */
+export const alertClearAuthRateLimits = (onConfirm: () => void): void => {
+  Alert.alert(
+    'Clear Login Lockouts',
+    'Everyone currently locked out of logging in, recovering a password, looking up a username, or creating an account can try again right away. Continue?',
+    [
+      {text: 'Close', style: 'cancel'},
+      {text: 'Clear', style: 'destructive', onPress: onConfirm},
+    ],
+  );
+};

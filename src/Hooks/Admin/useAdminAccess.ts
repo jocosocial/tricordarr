@@ -11,6 +11,7 @@ export interface AdminAccess {
   canManageSchedule: boolean;
   canManageDailyReports: boolean;
   canReloadNotifications: boolean;
+  canClearAuthRateLimits: boolean;
   canAssignDiscordRegCodes: boolean;
   canManageRoles: boolean;
   canManageAccessLevels: boolean;
@@ -39,6 +40,7 @@ export const useAdminAccess = (): AdminAccess => {
       canManageSchedule: hasTwitarrTeam,
       canManageDailyReports: hasTwitarrTeam,
       canReloadNotifications: hasTwitarrTeam,
+      canClearAuthRateLimits: hasTwitarrTeam,
       canAssignDiscordRegCodes: hasTwitarrTeam,
       canManageRoles: hasTHO,
       canManageAccessLevels: hasTHO,
