@@ -7,6 +7,8 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 export const ScheduleImportScreenActionsMenu = () => {
@@ -14,6 +16,7 @@ export const ScheduleImportScreenActionsMenu = () => {
   const serverProfile = useServerProfile();
   const openUrl = useOpenExternalUrl('Unable to open Sched in your browser.');
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const handleOpenInBrowser = useCallback(() => {
     closeMenu();
@@ -27,8 +30,8 @@ export const ScheduleImportScreenActionsMenu = () => {
 
   const handleHelp = useCallback(() => {
     closeMenu();
-    commonNavigation.push(CommonStackComponents.scheduleImportHelpScreen);
-  }, [closeMenu, commonNavigation]);
+    openPath(AppPaths.scheduleImportHelp());
+  }, [closeMenu, openPath]);
 
   const menuAnchor = <Item title={'Actions'} iconName={AppIcons.menu} onPress={openMenu} />;
 

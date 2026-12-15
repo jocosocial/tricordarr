@@ -239,9 +239,7 @@ const FezChatScreenInner = () => {
               iconName={AppIcons.eventCreate}
               onPress={() => {
                 primeHeaders(participants);
-                navigation.push(CommonStackComponents.personalEventCreateScreen, {
-                  initialUserIDs: joinHeaderUserIDs(participants),
-                });
+                openPath(AppPaths.personalEventCreate({initialUserIDs: joinHeaderUserIDs(participants)}));
               }}
             />
           )}
@@ -249,7 +247,7 @@ const FezChatScreenInner = () => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [fez, onMenuReload, navigation, openPath, params.fezID, primeHeaders]);
+  }, [fez, onMenuReload, openPath, params.fezID, primeHeaders]);
 
   const fezSocketMessageHandler = useCallback(
     (event: WebSocketMessageEvent) => {
@@ -387,13 +385,10 @@ const FezChatScreenInner = () => {
 
   const getFezHeaderTitle = useCallback(() => {
     if (fez) {
-      const onPress = () =>
-        navigation.push(CommonStackComponents.fezChatDetailsScreen, {
-          fezID: fez.fezID,
-        });
+      const onPress = () => openPath(AppPaths.fezChatDetails(fez.fezID));
       return <NavHeaderTitle onPress={onPress} title={FezTypeHelpers.getChatTitle(fez.fezType)} />;
     }
-  }, [fez, navigation]);
+  }, [fez, openPath]);
 
   // Navigation useEffect
   useEffect(() => {

@@ -21,10 +21,12 @@ import {UserProfileView} from '#src/Components/Views/UserProfileView';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {profilePublicDataFromUpload} from '#src/Libraries/Moderation/Content';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -38,6 +40,7 @@ type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComp
 const ModerateProfileScreenInner = ({route}: Props) => {
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {data, refetch, isLoading} = useProfileModerationQuery(id);
   const {refreshing, setRefreshing, onRefresh} = useRefresh({refresh: refetch});
   const actions = useModerationContentActions(getProfileModerationCacheKeys(id));
@@ -100,11 +103,11 @@ const ModerateProfileScreenInner = ({route}: Props) => {
   const publicProfile = profilePublicDataFromUpload(data.profile);
 
   const onEdit = () => {
-    navigation.push(CommonStackComponents.editUserProfileScreen, {userID: id});
+    openPath(AppPaths.editUserProfile({userID: id}));
   };
 
   const onViewInContext = () => {
-    navigation.push(CommonStackComponents.userProfileScreen, {userID: id});
+    openPath(AppPaths.userProfile(id));
   };
 
   return (

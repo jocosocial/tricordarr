@@ -9,7 +9,8 @@ import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {useKaraokeFavoriteMutation} from '#src/Queries/Karaoke/KaraokeMutations';
 import type {KaraokePerformedSongsData, KaraokeSongData} from '#src/Structs/ControllerStructs';
 
@@ -34,7 +35,7 @@ export const KaraokeListItemSwipeable = ({
   showLogButton: showLogButtonProp,
 }: KaraokeListItemSwipeableProps) => {
   const {theme} = useAppTheme();
-  const navigation = useMainStack();
+  const openPath = useOpenPath();
   const {hasKaraokeManager} = useRoles();
   const {isLoggedIn} = useSession();
   const favoriteMutation = useKaraokeFavoriteMutation();
@@ -67,9 +68,9 @@ export const KaraokeListItemSwipeable = ({
   const handleLog = useCallback(
     (swipeable: SwipeableMethods) => {
       swipeable.close();
-      navigation.push(MainStackComponents.karaokeLogPerformanceScreen, {songID, artist, songName});
+      openPath(AppPaths.karaokeLogPerformance(songID, {artist, songName}));
     },
-    [navigation, songID, artist, songName],
+    [openPath, songID, artist, songName],
   );
 
   /** Favorite, plus Log for karaoke managers. */

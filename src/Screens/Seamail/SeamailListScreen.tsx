@@ -33,6 +33,8 @@ import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunit
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import type {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -76,6 +78,7 @@ export const SeamailListScreen = (props: Props) => {
 };
 
 const SeamailListScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {hasTwitarrTeam, hasModerator} = usePrivilege();
   const canAccessCommunitySupport = useCommunitySupportAccess();
   const {asPrivilegedUser} = useElevation();
@@ -154,18 +157,14 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
           <Item
             title={'Search'}
             iconName={AppIcons.search}
-            onPress={() =>
-              navigation.push(CommonStackComponents.seamailSearchScreen, {
-                forUser: asPrivilegedUser,
-              })
-            }
+            onPress={() => openPath(AppPaths.seamailSearch({forUser: asPrivilegedUser}))}
           />
           <SeamailFilterMenu />
           <SeamailListScreenActionsMenu />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, asPrivilegedUser, navigation, setRefreshing, fezList, selectedItems]);
+  }, [enableSelection, setRefreshing, fezList, selectedItems, openPath, asPrivilegedUser]);
 
   useEffect(() => {
     navigation.setOptions({

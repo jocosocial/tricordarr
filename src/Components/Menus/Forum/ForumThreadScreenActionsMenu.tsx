@@ -116,7 +116,7 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
 
   const handleHelp = () => {
     closeMenu();
-    commonNavigation.push(CommonStackComponents.forumThreadHelpScreen);
+    openPath(AppPaths.forumThreadHelp());
   };
 
   return (

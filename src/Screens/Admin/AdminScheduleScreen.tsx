@@ -18,7 +18,9 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useScheduleReloadMutation, useScheduleUploadMutation} from '#src/Queries/Admin/ScheduleMutations';
 import {useScheduleLogQuery} from '#src/Queries/Admin/ScheduleQueries';
 import {useReloadNotificationsMutation} from '#src/Queries/Admin/SeedMutations';
@@ -43,6 +45,7 @@ export const AdminScheduleScreen = (props: Props) => {
 };
 
 const AdminScheduleScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data: logs, refetch, isLoading} = useScheduleLogQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const uploadMutation = useScheduleUploadMutation();
@@ -106,7 +109,7 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
           <PrimaryActionButton
             testID={'scheduleVerify-button'}
             buttonText={'Verify Uploaded Schedule'}
-            onPress={() => navigation.push(CommonStackComponents.adminScheduleVerifyScreen)}
+            onPress={() => openPath(AppPaths.adminScheduleVerify())}
             disabled={!uploaded && !logs?.length}
           />
         </PaddedContentView>
@@ -154,7 +157,7 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
                   ? `${new Date(entry.timestamp).toLocaleString()} · ${entry.error}`
                   : new Date(entry.timestamp).toLocaleString()
               }
-              onPress={() => navigation.push(CommonStackComponents.adminScheduleLogScreen, {logID: entry.entryID})}
+              onPress={() => openPath(AppPaths.adminScheduleLog(entry.entryID))}
             />
           ))}
       </ScrollingContentView>

@@ -8,9 +8,11 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {DailyReportStatus} from '#src/Enums/DailyReportStatus';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteDailyReport, alertRegenerateDailyReport} from '#src/Libraries/Alerts/AdminAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {type DailyReportMenuItemKey, getDailyReportMenuItems} from '#src/Libraries/DailyReport';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useDailyReportDeleteMutation,
   useDailyReportHtmlMutation,
@@ -29,6 +31,7 @@ interface DailyReportActionsMenuProps {
 export const DailyReportActionsMenu = ({report}: DailyReportActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {openDownloadSheet} = useDownloadSheet();
   const {setSnackbarPayload, snackbarTry} = useSnackbar();
   const updateMutation = useDailyReportUpdateMutation();
@@ -82,9 +85,7 @@ export const DailyReportActionsMenu = ({report}: DailyReportActionsMenuProps) =>
             title={'Edit Title and Period'}
             leadingIcon={AppIcons.edit}
             disabled={isWriting}
-            onPress={() =>
-              navigation.push(CommonStackComponents.adminDailyReportDetailsEditScreen, {reportID: report.id})
-            }
+            onPress={() => openPath(AppPaths.adminDailyReportDetailsEdit(report.id))}
           />
         );
       case 'regenerate':
@@ -157,7 +158,7 @@ export const DailyReportActionsMenu = ({report}: DailyReportActionsMenuProps) =>
             key={key}
             title={'Help'}
             leadingIcon={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.adminDailyReportsHelpScreen)}
+            onPress={() => openPath(AppPaths.adminDailyReportsHelp())}
           />
         );
     }

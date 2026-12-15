@@ -16,8 +16,9 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {OobeLocation} from '#src/Enums/OobeLocation';
 import {useExplicitServerHealthStatus} from '#src/Hooks/Server/useServerHealthStatus';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppConstants} from '#src/Libraries/AppConstants';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
 type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobeServerScreen>;
@@ -28,6 +29,7 @@ type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oob
  * backing out leaves the app as it was.
  */
 export const OobeServerScreen = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {mode, location} = route.params;
   const {currentSession} = useSession();
   const {hasUnsavedWork} = useErrorHandler();
@@ -40,15 +42,11 @@ export const OobeServerScreen = ({navigation, route}: Props) => {
     () => (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.networkHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.networkHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [navigation],
+    [openPath],
   );
 
   useEffect(() => {

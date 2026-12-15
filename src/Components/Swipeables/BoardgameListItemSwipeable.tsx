@@ -8,7 +8,8 @@ import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {useBoardgameFavoriteMutation} from '#src/Queries/Boardgames/BoardgameMutations';
 import type {BoardgameData} from '#src/Structs/ControllerStructs';
 
@@ -26,7 +27,7 @@ export const BoardgameListItemSwipeable = (props: BoardgameListItemSwipeableProp
   const {theme} = useAppTheme();
   const {isLoggedIn} = useSession();
   const favoriteMutation = useBoardgameFavoriteMutation();
-  const navigation = useMainStack();
+  const openPath = useOpenPath();
   const {gameID, isFavorite} = props.boardgame;
 
   const favoriteRefreshing = favoriteMutation.isPending && favoriteMutation.variables?.boardgame.gameID === gameID;
@@ -58,11 +59,9 @@ export const BoardgameListItemSwipeable = (props: BoardgameListItemSwipeableProp
   const handleLFG = useCallback(
     (swipeable: SwipeableMethods) => {
       swipeable.close();
-      navigation.push(MainStackComponents.boardgameCreateLfgScreen, {
-        boardgameID: props.boardgame.gameID,
-      });
+      openPath(AppPaths.boardgameCreateLfg(props.boardgame.gameID));
     },
-    [navigation, props.boardgame.gameID],
+    [openPath, props.boardgame.gameID],
   );
 
   /** Favorite and LFG. */

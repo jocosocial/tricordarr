@@ -15,7 +15,8 @@ import {PerformerLinksView} from '#src/Components/Views/Performer/PerformerLinks
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {PerformerData} from '#src/Structs/ControllerStructs';
 
 interface Props {
@@ -26,7 +27,7 @@ interface Props {
 
 export const PerformerScreenBase = ({performerData, onRefresh, isFetching = false}: Props) => {
   const {commonStyles} = useStyles();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const styles = StyleSheet.create({
     image: {
@@ -105,11 +106,7 @@ export const PerformerScreenBase = ({performerData, onRefresh, isFetching = fals
               <Card.Title title={'Hosted Events'} />
               {performerData.events.map((event, index) => (
                 <View key={index} style={styles.eventCardContainer}>
-                  <EventCard
-                    eventData={event}
-                    showDay={true}
-                    onPress={() => navigation.push(CommonStackComponents.eventScreen, {eventID: event.eventID})}
-                  />
+                  <EventCard eventData={event} showDay={true} onPress={() => openPath(AppPaths.event(event.eventID))} />
                 </View>
               ))}
             </Card>

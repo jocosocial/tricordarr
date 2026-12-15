@@ -14,6 +14,8 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import {useForumCategoriesQuery} from '#src/Queries/Forum/ForumCategoryQueries';
@@ -81,6 +83,7 @@ const ForumThreadRelationScreenInner = ({
   category,
 }: ForumThreadRelationScreenBaseProps & {category?: CategoryData}) => {
   const navigation = useForumStackNavigation();
+  const openPath = useOpenPath();
   const scrollToTopIntent = useScrollToTopSignal();
   const [forumListData, setForumListData] = useState<ForumListData[]>([]);
   const {setRefreshing} = useRefresh({});
@@ -103,15 +106,11 @@ const ForumThreadRelationScreenInner = ({
       <View>
         <MaterialHeaderButtons>
           <ForumThreadScreenSortMenu />
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.forumCategoryHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.forumCategoryHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, forumListData, selectedItems, navigation, setRefreshing, category?.categoryID]);
+  }, [enableSelection, setRefreshing, category?.categoryID, forumListData, selectedItems, openPath]);
 
   useEffect(() => {
     navigation.setOptions({

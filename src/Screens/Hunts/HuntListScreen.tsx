@@ -15,6 +15,8 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useHuntsQuery} from '#src/Queries/Hunts/HuntQueries';
@@ -44,13 +46,14 @@ export const HuntListScreen = (props: Props) => {
  * Hunt catalog list with pull-to-refresh.
  */
 const HuntListScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data, isLoading, error, refetch} = useHuntsQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const {commonStyles} = useStyles();
 
   const getNavButtons = useCallback(
-    () => <HuntHeaderButtons onHelp={() => navigation.push(CommonStackComponents.huntHelpScreen)} />,
-    [navigation],
+    () => <HuntHeaderButtons onHelp={() => openPath(AppPaths.huntHelp())} />,
+    [openPath],
   );
 
   useEffect(() => {

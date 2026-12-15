@@ -10,7 +10,8 @@ import {AppView} from '#src/Components/Views/AppView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -30,6 +31,7 @@ export const PerformerSearchScreen = (props: Props) => {
 };
 
 const PerformerSearchScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const [performerType, setPerformerType] = useState<PerformerType>(route.params?.performerType || 'official');
   const {commonStyles} = useStyles();
 
@@ -51,25 +53,21 @@ const PerformerSearchScreenInner = ({navigation, route}: Props) => {
   const onPressPerformer = useCallback(
     (header: PerformerHeaderData) => {
       if (header.id) {
-        navigation.push(CommonStackComponents.performerScreen, {id: header.id});
+        openPath(AppPaths.performer(header.id));
       }
     },
-    [navigation],
+    [openPath],
   );
 
   const getNavButtons = useCallback(() => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.performerHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.performerHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

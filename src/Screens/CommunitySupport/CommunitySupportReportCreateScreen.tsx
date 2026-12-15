@@ -8,12 +8,14 @@ import {AppView} from '#src/Components/Views/AppView';
 import {getMentionSuggestionsMaxHeight} from '#src/Components/Views/Content/ContentPostMentionSuggestionsView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   getEmptyCommunitySupportReportFormValues,
   toCommunitySupportReportCreateData,
 } from '#src/Libraries/CommunitySupport/CommunitySupportForm';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCommunitySupportReportCreateMutation} from '#src/Queries/CommunitySupport/CommunitySupportMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {CommunitySupportFeatureScreen} from '#src/Screens/Checkpoint/CommunitySupportFeatureScreen';
@@ -27,6 +29,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  * Form for filing a Community Support report. On success the user lands on the new report.
  */
 const CommunitySupportReportCreateScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const createMutation = useCommunitySupportReportCreateMutation();
   const {data: profilePublicData} = useUserProfileQuery();
   const getNavButtons = useCommunitySupportHelpHeaderButtons();
@@ -48,12 +51,12 @@ const CommunitySupportReportCreateScreenInner = ({navigation}: Props) => {
     ): Promise<void> => {
       try {
         const response = await createMutation.mutateAsync({createData: toCommunitySupportReportCreateData(values)});
-        navigation.replace(CommonStackComponents.communitySupportReportScreen, {reportID: response.data.id});
+        openPath(AppPaths.communitySupportReport(response.data.id), {mode: 'replace'});
       } catch (error) {
         logger.error('Community Support report create failed.', error);
       }
     },
-    [createMutation, navigation],
+    [createMutation, openPath],
   );
 
   useEffect(() => {

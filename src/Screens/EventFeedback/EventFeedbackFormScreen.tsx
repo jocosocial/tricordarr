@@ -15,6 +15,8 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackCreateMutation} from '#src/Queries/EventFeedback/EventFeedbackMutations';
 import {useEventFeedbackByUidQuery} from '#src/Queries/EventFeedback/EventFeedbackQueries';
@@ -41,6 +43,7 @@ export const EventFeedbackFormScreen = (props: Props) => {
 };
 
 const EventFeedbackFormScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {eventUID} = route.params;
   const {data, refetch, isLoading, isFetching} = useEventFeedbackByUidQuery({eventUID});
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
@@ -51,15 +54,11 @@ const EventFeedbackFormScreenInner = ({navigation, route}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.eventFeedbackHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.eventFeedbackHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

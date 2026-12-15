@@ -6,7 +6,8 @@ import {UserChip} from '#src/Components/Chips/UserChip';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface UserChipsListItemProps {
@@ -27,7 +28,7 @@ export const UserChipsListItem = ({
   onPress,
 }: UserChipsListItemProps) => {
   const {commonStyles} = useStyles();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const styles = StyleSheet.create({
     title: {
@@ -48,15 +49,7 @@ export const UserChipsListItem = ({
   const userChips = () => (
     <View style={commonStyles.chipContainer}>
       {users.flatMap((user: UserHeader) => (
-        <UserChip
-          key={user.userID}
-          userHeader={user}
-          onPress={() =>
-            commonNavigation.push(CommonStackComponents.userProfileScreen, {
-              userID: user.userID,
-            })
-          }
-        />
+        <UserChip key={user.userID} userHeader={user} onPress={() => openPath(AppPaths.userProfile(user.userID))} />
       ))}
     </View>
   );

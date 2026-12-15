@@ -10,6 +10,8 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -31,6 +33,7 @@ export const UserDirectoryScreen = (props: Props) => {
 };
 
 const UserDirectoryScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const getNavButtons = useCallback(() => {
     return (
       <View>
@@ -58,11 +61,7 @@ const UserDirectoryScreenInner = ({navigation}: Props) => {
             testID={'userDirectorySearch-input'}
             excludeHeaders={[]}
             excludeSelf={false}
-            onPress={user =>
-              navigation.push(CommonStackComponents.userProfileScreen, {
-                userID: user.userID,
-              })
-            }
+            onPress={user => openPath(AppPaths.userProfile(user.userID))}
             clearOnPress={false}
           />
         </PaddedContentView>

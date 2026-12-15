@@ -10,6 +10,8 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   buildDailyReportCreateData,
   combineDailyReportDateTime,
@@ -41,6 +43,7 @@ export const AdminDailyReportCreateScreen = (props: Props) => {
 };
 
 const AdminDailyReportCreateScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const createMutation = useDailyReportCreateMutation();
   const {data: settings, isLoading: settingsLoading} = useAdminSettingsQuery();
   const {tzAtTime} = useTimeZone();
@@ -70,7 +73,7 @@ const AdminDailyReportCreateScreenInner = ({navigation}: Props) => {
     try {
       const response = await createMutation.mutateAsync(buildDailyReportCreateData(values.title, window));
       setSnackbarPayload({message: 'Daily report drafted.', messageType: 'success'});
-      navigation.replace(CommonStackComponents.adminDailyReportScreen, {reportID: response.data.id});
+      openPath(AppPaths.adminDailyReport(response.data.id), {mode: 'replace'});
     } catch {
       // useTokenAuthMutation already reports the error.
     } finally {

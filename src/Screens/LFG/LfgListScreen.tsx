@@ -30,12 +30,14 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToNow} from '#src/Hooks/List/useScrollToNow';
 import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {useCruiseDayPicker} from '#src/Hooks/Time/useCruiseDayPicker';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {LfgListParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
-  LfgStackComponents,
+  type LfgStackComponents,
   type LfgStackParamList,
   useLFGStackNavigation,
 } from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
@@ -113,6 +115,7 @@ const LfgListScreenInner = ({
     selectedCruiseDay,
   });
   const navigation = useLFGStackNavigation();
+  const openPath = useOpenPath();
   const isFocused = useIsFocused();
   const {notificationSocket} = useSocket();
   const {invalidateFez} = useFezCacheReducer();
@@ -136,11 +139,7 @@ const LfgListScreenInner = ({
                 <Item
                   title={'Search'}
                   iconName={AppIcons.search}
-                  onPress={() =>
-                    navigation.push(LfgStackComponents.lfgSearchScreen, {
-                      endpoint: endpoint,
-                    })
-                  }
+                  onPress={() => openPath(AppPaths.lfgSearch(endpoint))}
                 />
               )}
               <LfgFilterMenu />
@@ -150,7 +149,7 @@ const LfgListScreenInner = ({
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableFilters, endpoint, navigation, preRegistrationMode]);
+  }, [enableFilters, endpoint, openPath, preRegistrationMode]);
 
   const notificationHandler = useCallback(
     (event: WebSocketMessageEvent) => {

@@ -8,7 +8,9 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {usePickFile} from '#src/Hooks/UI/usePickFile';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
@@ -40,6 +42,7 @@ export const AdminPerformerBulkScreen = () => {
 
 const AdminPerformerBulkScreenInner = () => {
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {setSnackbarPayload} = useSnackbar();
   const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminPerformersHelpScreen);
   const pickFile = usePickFile('performer file');
@@ -56,7 +59,7 @@ const AdminPerformerBulkScreenInner = () => {
 
   const onStaged = () => {
     setSnackbarPayload({message: 'Performers staged. Review the changes next.', messageType: 'success'});
-    navigation.push(CommonStackComponents.adminPerformerBulkVerifyScreen);
+    openPath(AppPaths.adminPerformerBulkVerify());
   };
 
   const onFetch = () => {
@@ -120,7 +123,7 @@ const AdminPerformerBulkScreenInner = () => {
           <PrimaryActionButton
             testID={'performerReview-button'}
             buttonText={'Review Staged Import'}
-            onPress={() => navigation.push(CommonStackComponents.adminPerformerBulkVerifyScreen)}
+            onPress={() => openPath(AppPaths.adminPerformerBulkVerify())}
             disabled={busy}
           />
         </PaddedContentView>

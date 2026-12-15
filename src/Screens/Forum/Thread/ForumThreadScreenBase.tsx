@@ -38,7 +38,9 @@ import {useForumData} from '#src/Hooks/Forum/useForumData';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {paginatedHighWaterMark} from '#src/Libraries/CacheReduction';
 import {type ForumReadState, getForumInitialScrollIndex} from '#src/Libraries/ChatList/InitialScroll';
 import {createLogger} from '#src/Libraries/Logger';
@@ -118,6 +120,7 @@ const ForumThreadScreenBaseInner = ({
   startFromPost,
 }: Props) => {
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const postFormRef = useRef<FormikProps<PostContentData>>(null);
   const postInputRef = useRef<TextInputInstance | null>(null);
   const postCreateMutation = useForumPostCreateMutation();
@@ -215,7 +218,7 @@ const ForumThreadScreenBaseInner = ({
             <Item
               title={'Event'}
               iconName={AppIcons.events}
-              onPress={() => navigation.push(CommonStackComponents.eventScreen, {eventID: forumData.eventID!})}
+              onPress={() => openPath(AppPaths.event(forumData.eventID!))}
             />
           )}
           <ForumThreadPinnedPostsItem forumID={forumData.forumID} navigation={navigation} />
@@ -224,7 +227,7 @@ const ForumThreadScreenBaseInner = ({
         </MaterialHeaderButtons>
       </View>
     );
-  }, [forumData, navigation, onRefresh]);
+  }, [forumData, navigation, onRefresh, openPath]);
 
   useEffect(() => {
     navigation.setOptions({

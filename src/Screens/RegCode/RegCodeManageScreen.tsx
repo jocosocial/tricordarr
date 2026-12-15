@@ -20,9 +20,11 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {isWellFormed, normalized} from '#src/Libraries/RegistrationCode';
 import {RegistrationCodeValidation} from '#src/Libraries/ValidationSchema';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserForRegCodeQuery} from '#src/Queries/Admin/RegCodeQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -57,6 +59,7 @@ export const RegCodeManageScreen = (props: Props) => {
  * Find-by-code and search-by-user lookup. Stats are on a separate screen.
  */
 const RegCodeManageScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const [submittedCode, setSubmittedCode] = useState('');
   const {
     data: users,
@@ -83,20 +86,12 @@ const RegCodeManageScreenInner = ({navigation}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Stats'}
-            iconName={AppIcons.statistics}
-            onPress={() => navigation.push(CommonStackComponents.regCodeStatsScreen)}
-          />
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.registrationCodeHelpScreen)}
-          />
+          <Item title={'Stats'} iconName={AppIcons.statistics} onPress={() => openPath(AppPaths.regCodeStats())} />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.registrationCodeHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -152,7 +147,7 @@ const RegCodeManageScreenInner = ({navigation}: Props) => {
           <UserListItem
             key={user.userID}
             userHeader={user}
-            onPress={() => navigation.push(CommonStackComponents.userRegCodeScreen, {userID: user.userID})}
+            onPress={() => openPath(AppPaths.userRegCode(user.userID))}
           />
         ))}
         <ListSection>
@@ -163,7 +158,7 @@ const RegCodeManageScreenInner = ({navigation}: Props) => {
             testID={'regCodeUser-search'}
             label={'Username'}
             excludeSelf={false}
-            onPress={user => navigation.push(CommonStackComponents.userRegCodeScreen, {userID: user.userID})}
+            onPress={user => openPath(AppPaths.userRegCode(user.userID))}
           />
         </PaddedContentView>
       </ScrollingContentView>

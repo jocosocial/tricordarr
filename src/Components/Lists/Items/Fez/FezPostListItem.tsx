@@ -10,8 +10,8 @@ import {MessageView} from '#src/Components/Views/MessageView';
 import {MessageViewContainer} from '#src/Components/Views/MessageViewContainer';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
-import {useChatStack} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {FezData, FezPostData} from '#src/Structs/ControllerStructs';
 
 // https://github.com/akveo/react-native-ui-kitten/issues/1167
@@ -30,7 +30,7 @@ interface FezPostListItemProps {
 const FezPostListItemInternal = ({fezPost, fez, fullWidth}: FezPostListItemProps) => {
   const {currentUserID} = useSession();
   const {asPrivilegedUser} = useElevation();
-  const seamailNavigation = useChatStack();
+  const openPath = useOpenPath();
 
   let showAuthor = fez ? fez.participantCount > 2 : true;
 
@@ -53,9 +53,7 @@ const FezPostListItemInternal = ({fezPost, fez, fullWidth}: FezPostListItemProps
     : fezPost.author.userID === currentUserID || fezPost.author.username === asPrivilegedUser;
 
   const onPress = () => {
-    seamailNavigation.push(CommonStackComponents.userProfileScreen, {
-      userID: fezPost.author.userID,
-    });
+    openPath(AppPaths.userProfile(fezPost.author.userID));
   };
 
   return (

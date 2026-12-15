@@ -7,8 +7,9 @@ import {ShareMenuItem} from '#src/Components/Menus/Items/ShareMenuItem';
 import {UserVCardDownloadMenuItem} from '#src/Components/Menus/User/UserVCardDownloadMenuItem';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface UserProfileSelfActionsMenuProps {
@@ -20,11 +21,11 @@ interface UserProfileSelfActionsMenuProps {
  */
 export const UserProfileSelfActionsMenu = ({header}: UserProfileSelfActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const handleHelp = () => {
     closeMenu();
-    commonNavigation.push(CommonStackComponents.userProfileSelfHelpScreen);
+    openPath(AppPaths.userProfileSelfHelp());
   };
 
   return (

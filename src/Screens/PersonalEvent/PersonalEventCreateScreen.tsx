@@ -7,11 +7,9 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
-import {
-  CommonStackComponents,
-  type CommonStackParamList,
-  useCommonStack,
-} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {FezCreateScreenBase} from '#src/Screens/Fez/FezCreateScreenBase';
@@ -35,7 +33,7 @@ export const PersonalEventCreateScreen = (props: Props) => {
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.personalEventCreateScreen>;
 
 const PersonalEventCreateScreenInner = ({route, initialUsers}: Props & {initialUsers: UserHeader[]}) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {getInitialValues, personalEventRequiresPrivate} = useFezForm();
   const initialValues = getInitialValues({
     cruiseDay: route.params?.cruiseDay,
@@ -64,9 +62,7 @@ const PersonalEventCreateScreenInner = ({route, initialUsers}: Props & {initialU
         fezType: personalEventRequiresPrivate(values) ? FezType.privateEvent : FezType.personalEvent,
       })}
       onSuccess={response => {
-        navigation.replace(CommonStackComponents.personalEventScreen, {
-          eventID: response.fezID,
-        });
+        openPath(AppPaths.personalEvent(response.fezID), {mode: 'replace'});
       }}
       helpScreen={CommonStackComponents.personalEventHelpScreen}
       renderForm={({onSubmit, initialValues: formInitialValues}) => (

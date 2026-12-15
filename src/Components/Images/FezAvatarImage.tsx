@@ -9,7 +9,8 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
 interface FezAvatarImageProps {
@@ -19,7 +20,7 @@ interface FezAvatarImageProps {
 export const FezAvatarImage = ({fez}: FezAvatarImageProps) => {
   const {styleDefaults} = useStyles();
   const {currentUserID} = useSession();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {theme} = useAppTheme();
 
   if (FezTypeHelpers.isLFGType(fez.fezType)) {
@@ -42,9 +43,7 @@ export const FezAvatarImage = ({fez}: FezAvatarImageProps) => {
   }
 
   const onPress = () => {
-    commonNavigation.push(CommonStackComponents.userProfileScreen, {
-      userID: otherParticipants[0].userID,
-    });
+    openPath(AppPaths.userProfile(otherParticipants[0].userID));
   };
 
   return (

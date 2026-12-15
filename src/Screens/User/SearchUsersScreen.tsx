@@ -15,6 +15,8 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserBlocksQuery} from '#src/Queries/Users/UserBlockQueries';
@@ -54,6 +56,7 @@ export const SearchUsersScreen = (props: Props) => {
 };
 
 const SearchUsersScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {preRegistrationMode} = usePreRegistration();
   const {setSnackbarPayload} = useSnackbar();
   const mode = route.params.mode;
@@ -70,15 +73,11 @@ const SearchUsersScreenInner = ({navigation, route}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.userDirectoryHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.userDirectoryHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

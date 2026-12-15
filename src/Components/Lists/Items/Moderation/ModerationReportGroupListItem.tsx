@@ -8,9 +8,11 @@ import {useModeration} from '#src/Context/Contexts/ModerationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {ReportType} from '#src/Enums/ReportType';
 import {ReportTypeHelpers} from '#src/Helpers/Enums/ReportTypeHelpers';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {ReportContentGroup} from '#src/Libraries/Moderation/ReportContentGroup';
 import {pushModerateScreen} from '#src/Libraries/ModerationNavigation';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 interface ModerationReportGroupListItemProps {
   group: ReportContentGroup;
@@ -24,6 +26,7 @@ interface ModerationReportGroupListItemProps {
  */
 export const ModerationReportGroupListItem = ({group, showUnread = false}: ModerationReportGroupListItemProps) => {
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {getStatusLabel} = useModeration();
   const isNew = showUnread && !group.handledBy;
@@ -56,11 +59,11 @@ export const ModerationReportGroupListItem = ({group, showUnread = false}: Moder
 
   const onPress = useCallback(() => {
     if (group.reportType === ReportType.userProfile) {
-      navigation.push(CommonStackComponents.moderateProfileScreen, {id: group.reportedID});
+      openPath(AppPaths.moderateProfile(group.reportedID));
       return;
     }
     pushModerateScreen(navigation, group.reportType, group.reportedID);
-  }, [group.reportType, group.reportedID, navigation]);
+  }, [group.reportType, group.reportedID, navigation, openPath]);
 
   const getRight = useCallback(
     () => (

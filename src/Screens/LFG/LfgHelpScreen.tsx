@@ -7,10 +7,11 @@ import {FavoriteChatHelpTopicView} from '#src/Components/Views/Help/Common/Favor
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 export const LfgHelpScreen = () => {
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   return (
     <AppView>
@@ -57,19 +58,19 @@ export const LfgHelpScreen = () => {
             title={'List (Default)'}
             description={'Browse and manage LFG events.'}
             icon={AppIcons.lfg}
-            onPress={() => commonNavigation.push(CommonStackComponents.lfgListHelpScreen)}
+            onPress={() => openPath(AppPaths.lfgListHelp())}
           />
           <DataFieldListItem
             title={'Create'}
             description={'Create a new LFG event.'}
             icon={AppIcons.new}
-            onPress={() => commonNavigation.push(CommonStackComponents.lfgCreateHelpScreen)}
+            onPress={() => openPath(AppPaths.lfgCreateHelp())}
           />
           <DataFieldListItem
             title={'Participation'}
             description={'Guidelines for managing LFG participants.'}
             icon={AppIcons.lfgJoined}
-            onPress={() => commonNavigation.push(CommonStackComponents.lfgParticipationHelpScreen)}
+            onPress={() => openPath(AppPaths.lfgParticipationHelp())}
           />
         </HelpChapterTitleView>
       </ScrollingContentView>

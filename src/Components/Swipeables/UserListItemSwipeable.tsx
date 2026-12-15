@@ -8,7 +8,9 @@ import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
@@ -27,6 +29,7 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
   const {theme} = useAppTheme();
   const {preRegistrationMode} = usePreRegistration();
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {primeHeaders} = useUserCacheReducer();
   const favoriteMutation = useUserFavoriteMutation();
   const muteMutation = useUserMuteMutation();
@@ -80,12 +83,10 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
   const handleSeamail = useCallback(
     (swipeable: SwipeableMethods) => {
       primeHeaders([userHeader]);
-      commonNavigation.push(CommonStackComponents.seamailCreateScreen, {
-        initialUserIDs: joinHeaderUserIDs([userHeader]),
-      });
+      openPath(AppPaths.seamailCreate({initialUserIDs: joinHeaderUserIDs([userHeader])}));
       swipeable.close();
     },
-    [commonNavigation, userHeader, primeHeaders],
+    [primeHeaders, userHeader, openPath],
   );
 
   /**
@@ -110,12 +111,10 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
   const handleScheduleEvent = useCallback(
     (swipeable: SwipeableMethods) => {
       primeHeaders([userHeader]);
-      commonNavigation.push(CommonStackComponents.personalEventCreateScreen, {
-        initialUserIDs: joinHeaderUserIDs([userHeader]),
-      });
+      openPath(AppPaths.personalEventCreate({initialUserIDs: joinHeaderUserIDs([userHeader])}));
       swipeable.close();
     },
-    [commonNavigation, userHeader, primeHeaders],
+    [primeHeaders, userHeader, openPath],
   );
 
   /**

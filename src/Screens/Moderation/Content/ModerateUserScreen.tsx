@@ -18,7 +18,9 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
   CommonStackComponents,
@@ -34,6 +36,7 @@ type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComp
 const ModerateUserScreenInner = ({route}: Props) => {
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const openUserContent = useOpenUserContent();
   const {data, refetch, isLoading} = useUserModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
@@ -69,10 +72,7 @@ const ModerateUserScreenInner = ({route}: Props) => {
         <ListSection>
           <ListSubheader>Content</ListSubheader>
         </ListSection>
-        <UserListItem
-          userHeader={data.header}
-          onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: data.header.userID})}
-        />
+        <UserListItem userHeader={data.header} onPress={() => openPath(AppPaths.userProfile(data.header.userID))} />
         <ModerationUserAccessSectionView
           user={data.header}
           accessLevel={data.accessLevel}

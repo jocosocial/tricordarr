@@ -20,6 +20,8 @@ import {DailyReportStatus} from '#src/Enums/DailyReportStatus';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   DAILY_REPORT_SECTIONS,
   formatDailyReportLogTime,
@@ -27,7 +29,7 @@ import {
   getDailyReportSectionText,
   type ShipTimeZoneAtTime,
 } from '#src/Libraries/DailyReport';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useDailyReportQuery} from '#src/Queries/Admin/DailyReportQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -50,6 +52,7 @@ export const AdminDailyReportScreen = (props: Props) => {
 };
 
 const AdminDailyReportScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {reportID} = route.params;
   const {commonStyles} = useStyles();
   const {data: report, refetch, isLoading} = useDailyReportQuery(reportID);
@@ -144,12 +147,7 @@ const AdminDailyReportScreenInner = ({navigation, route}: Props) => {
             section={section}
             text={getDailyReportSectionText(report, section.key)}
             editable={isDraft}
-            onPress={() =>
-              navigation.push(CommonStackComponents.adminDailyReportSectionEditScreen, {
-                reportID: report.id,
-                section: section.key,
-              })
-            }
+            onPress={() => openPath(AppPaths.adminDailyReportSectionEdit(report.id, section.key))}
           />
         ))}
         <ListSection>

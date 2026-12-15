@@ -8,7 +8,8 @@ import {ContentText} from '#src/Components/Text/ContentText';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface ModerationEditListItemProps {
@@ -30,7 +31,7 @@ export const ModerationEditListItem = ({
   bylinePrefix,
 }: ModerationEditListItemProps) => {
   const {commonStyles} = useStyles();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -63,8 +64,7 @@ export const ModerationEditListItem = ({
 
   return (
     <View style={styles.row}>
-      <TouchableOpacity
-        onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: author.userID})}>
+      <TouchableOpacity onPress={() => openPath(AppPaths.userProfile(author.userID))}>
         <AvatarImage userHeader={author} small={true} />
       </TouchableOpacity>
       <View style={styles.body}>
@@ -73,7 +73,7 @@ export const ModerationEditListItem = ({
             <UserBylineTag
               user={author}
               prefix={bylinePrefix}
-              onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: author.userID})}
+              onPress={() => openPath(AppPaths.userProfile(author.userID))}
             />
           </View>
           {!!timestamp && <RelativeTimeTag date={new Date(timestamp)} style={styles.time} />}

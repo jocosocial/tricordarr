@@ -17,6 +17,8 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {assertPhotostreamCaptureDateAllowed} from '#src/Libraries/ImageCaptureDate';
 import {createLogger} from '#src/Libraries/Logger';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
@@ -45,6 +47,7 @@ export const PhotostreamImageCreateScreen = (props: Props) => {
 };
 
 const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data: locationData, refetch: refetchLocationData, isFetching} = usePhotostreamLocationDataQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetchLocationData, isRefreshing: isFetching});
   const uploadMutation = usePhotostreamImageUploadMutation();
@@ -106,15 +109,11 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.photostreamHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.photostreamHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

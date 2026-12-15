@@ -7,8 +7,9 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
@@ -20,7 +21,7 @@ interface FezChatDetailsScreenActionsMenuProps {
 
 export const FezChatDetailsScreenActionsMenu = ({fez}: FezChatDetailsScreenActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {currentUserID} = useSession();
   const userFavoriteMutation = useUserFavoriteMutation();
   const {setSnackbarPayload} = useSnackbar();
@@ -84,8 +85,8 @@ export const FezChatDetailsScreenActionsMenu = ({fez}: FezChatDetailsScreenActio
 
   const handleHelp = React.useCallback(() => {
     closeMenu();
-    commonNavigation.push(CommonStackComponents.fezChatDetailsHelpScreen);
-  }, [commonNavigation, closeMenu]);
+    openPath(AppPaths.fezChatDetailsHelp());
+  }, [closeMenu, openPath]);
 
   return (
     <AppMenu

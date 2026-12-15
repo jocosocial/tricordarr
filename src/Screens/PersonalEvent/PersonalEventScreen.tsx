@@ -77,11 +77,7 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
               {isOwner && (
                 <HeaderEditButton
                   iconName={AppIcons.edit}
-                  onPress={() =>
-                    navigation.push(CommonStackComponents.personalEventEditScreen, {
-                      fezID: eventData.fezID,
-                    })
-                  }
+                  onPress={() => openPath(AppPaths.personalEventEdit(eventData.fezID))}
                 />
               )}
               <PersonalEventScreenActionsMenu event={eventData} />
@@ -90,7 +86,7 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [eventData, navigation, openPath, showChat, isOwner, initialReadCount]);
+  }, [eventData, openPath, showChat, isOwner, initialReadCount]);
 
   useEffect(() => {
     navigation.setOptions({

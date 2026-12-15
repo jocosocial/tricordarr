@@ -16,11 +16,13 @@ import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {FezType} from '#src/Enums/FezType';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {WebSocketState} from '#src/Libraries/Network/Websockets';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
@@ -41,6 +43,7 @@ export const FezChatDetailsScreen = (props: Props) => {
 
 /** The details screen once its route params are known to be valid. */
 const FezChatDetailsScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const params = useRouteParamsValue(FezIDParamsSchema);
   const participantMutation = useFezParticipantMutation();
   // This overrides the default query options of refetchOnFocus and refetchOnMount. Since the user
@@ -112,7 +115,7 @@ const FezChatDetailsScreenInner = ({navigation}: Props) => {
           {manageUsers && (
             <FezParticipantAddItem
               onPress={() => {
-                navigation.push(CommonStackComponents.seamailAddParticipantScreen, {fezID: fezData.fezID});
+                openPath(AppPaths.seamailAddParticipant(fezData.fezID));
               }}
             />
           )}
@@ -123,7 +126,7 @@ const FezChatDetailsScreenInner = ({navigation}: Props) => {
                 key={u.userID}
                 user={u}
                 owner={fezData.owner}
-                onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: u.userID})}
+                onPress={() => openPath(AppPaths.userProfile(u.userID))}
               />
             ))}
         </ListSection>

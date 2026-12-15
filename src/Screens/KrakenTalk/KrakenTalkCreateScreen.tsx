@@ -12,6 +12,8 @@ import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {CallState, useCall} from '#src/Context/Contexts/CallContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUsersHeaderQuery} from '#src/Queries/Users/UsersQueries';
@@ -60,6 +62,7 @@ const KrakenTalkCreateScreenInner = ({
   navigation,
   initialUserHeader,
 }: Props & {initialUserHeader: UserHeader | undefined}) => {
+  const openPath = useOpenPath();
   const {initiateCall, currentCall, callState} = useCall();
   const initiatingRef = useRef(false);
   const initialCallMadeRef = useRef(false);
@@ -142,15 +145,11 @@ const KrakenTalkCreateScreenInner = ({
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.krakenTalkHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.krakenTalkHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

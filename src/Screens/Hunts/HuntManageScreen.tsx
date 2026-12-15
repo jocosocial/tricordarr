@@ -15,6 +15,8 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useHuntsQuery} from '#src/Queries/Admin/HuntQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -41,6 +43,7 @@ export const HuntManageScreen = (props: Props) => {
 };
 
 const HuntManageScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data, refetch, isLoading} = useHuntsQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const getNavButtons = useAdminHeaderButtons(CommonStackComponents.huntManageHelpScreen);
@@ -78,15 +81,11 @@ const HuntManageScreenInner = ({navigation}: Props) => {
             key={hunt.huntID}
             title={hunt.title}
             description={hunt.description}
-            onPress={() => navigation.push(CommonStackComponents.huntEditScreen, {huntID: hunt.huntID})}
+            onPress={() => openPath(AppPaths.huntEdit(hunt.huntID))}
           />
         ))}
       </ScrollingContentView>
-      <BaseFAB
-        testID={'huntCreate-fab'}
-        label={'New Hunt'}
-        onPress={() => navigation.push(CommonStackComponents.huntEditScreen, {})}
-      />
+      <BaseFAB testID={'huntCreate-fab'} label={'New Hunt'} onPress={() => openPath(AppPaths.huntCreate())} />
     </AppView>
   );
 };

@@ -14,6 +14,8 @@ import {AppView} from '#src/Components/Views/AppView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useBoardgameRecommendMutation} from '#src/Queries/Boardgames/BoardgameMutations';
@@ -60,6 +62,7 @@ export const BoardgameRecommendScreen = (props: Props) => {
 };
 
 const BoardgameRecommendScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const guideMutation = useBoardgameRecommendMutation();
   const [games, setGames] = useState<BoardgameData[]>([]);
@@ -91,15 +94,11 @@ const BoardgameRecommendScreenInner = ({navigation}: Props) => {
     () => (
       <View>
         <MaterialHeaderButtons left>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.boardgameHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.boardgameHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [navigation],
+    [openPath],
   );
 
   useEffect(() => {

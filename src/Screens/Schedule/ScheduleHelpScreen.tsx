@@ -11,14 +11,12 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 /**
  * The help page for the schedule.
  */
 export const ScheduleHelpScreen = () => {
   const {theme} = useAppTheme();
-  const commonNavigation = useCommonStack();
   const openPath = useOpenPath();
 
   return (
@@ -35,7 +33,7 @@ export const ScheduleHelpScreen = () => {
               description={
                 'Produced by the JoCo Cruise management and/or featured guests. These appear on the schedule posted online and throughout the ship.'
               }
-              onPress={() => commonNavigation.push(CommonStackComponents.eventHelpScreen, {mode: 'official'})}
+              onPress={() => openPath(AppPaths.eventHelp({mode: 'official'}))}
             />
           </PaddedContentView>
           <PaddedContentView>
@@ -45,7 +43,7 @@ export const ScheduleHelpScreen = () => {
               description={
                 'Approved by the JoCo Cruise management but conducted by cruise attendees. These appear on the schedule posted online and throughout the ship.'
               }
-              onPress={() => commonNavigation.push(CommonStackComponents.eventHelpScreen, {mode: 'shadow'})}
+              onPress={() => openPath(AppPaths.eventHelp({mode: 'shadow'}))}
             />
           </PaddedContentView>
           <PaddedContentView>
@@ -65,7 +63,7 @@ export const ScheduleHelpScreen = () => {
               description={
                 'Private calendar entries created by you within the Twitarr system for you and your friends. Useful for a single-app schedule for your day.'
               }
-              onPress={() => commonNavigation.push(CommonStackComponents.personalEventHelpScreen)}
+              onPress={() => openPath(AppPaths.personalEventHelp())}
             />
           </PaddedContentView>
         </HelpChapterTitleView>
@@ -74,25 +72,25 @@ export const ScheduleHelpScreen = () => {
             title={'Schedule Day'}
             description={'View and navigate the schedule for a specific day.'}
             icon={AppIcons.events}
-            onPress={() => commonNavigation.push(CommonStackComponents.scheduleDayHelpScreen)}
+            onPress={() => openPath(AppPaths.scheduleDayHelp())}
           />
           <DataFieldListItem
             title={'Day Planner'}
             description={'View your events in a calendar-style timeline view.'}
             icon={AppIcons.dayPlanner}
-            onPress={() => commonNavigation.push(CommonStackComponents.scheduleDayPlannerHelpScreen)}
+            onPress={() => openPath(AppPaths.scheduleDayPlannerHelp())}
           />
           <DataFieldListItem
             title={'Overlapping Events'}
             description={'View events, LFGs, and private events that occur at the same time.'}
             icon={AppIcons.calendarMultiple}
-            onPress={() => commonNavigation.push(CommonStackComponents.scheduleOverlapHelpScreen)}
+            onPress={() => openPath(AppPaths.scheduleOverlapHelp())}
           />
           <DataFieldListItem
             title={'Schedule Import'}
             description={'Import your Sched.com favorites into Twitarr.'}
             icon={AppIcons.schedImport}
-            onPress={() => commonNavigation.push(CommonStackComponents.scheduleImportHelpScreen)}
+            onPress={() => openPath(AppPaths.scheduleImportHelp())}
           />
         </HelpChapterTitleView>
       </ScrollingContentView>

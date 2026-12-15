@@ -19,9 +19,11 @@ import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useKaraokeLatestQuery} from '#src/Queries/Karaoke/KaraokeQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
@@ -42,6 +44,7 @@ export const KaraokePerformanceListScreen = (props: Props) => {
 };
 
 const KaraokePerformanceListScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const listRef = useRef<FlashListRef<KaraokeSongListItem>>(null);
   const {visible, openMenu, closeMenu} = useMenu();
   const [searchQuery, setSearchQuery] = useState('');
@@ -87,7 +90,7 @@ const KaraokePerformanceListScreenInner = ({navigation}: Props) => {
           <Item
             title={'Favorites'}
             iconName={AppIcons.favorite}
-            onPress={() => navigation.push(MainStackComponents.karaokeFavoritesListScreen)}
+            onPress={() => openPath(AppPaths.karaokeFavoritesList())}
           />
           <AppMenu visible={visible} onDismiss={closeMenu} anchor={menuAnchor}>
             <Menu.Item
@@ -103,14 +106,14 @@ const KaraokePerformanceListScreenInner = ({navigation}: Props) => {
               leadingIcon={AppIcons.help}
               onPress={() => {
                 closeMenu();
-                navigation.push(CommonStackComponents.karaokeHelpScreen);
+                openPath(AppPaths.karaokeHelp());
               }}
             />
           </AppMenu>
         </MaterialHeaderButtons>
       </View>
     ),
-    [navigation, visible, closeMenu, menuAnchor, searchHistoryVisible, toggleSearchHistory],
+    [visible, closeMenu, menuAnchor, searchHistoryVisible, openPath, toggleSearchHistory],
   );
 
   useEffect(() => {
@@ -154,7 +157,7 @@ const KaraokePerformanceListScreenInner = ({navigation}: Props) => {
         testID={'karaokeSearch-fab'}
         icon={AppIcons.search}
         label={'Search Library'}
-        onPress={() => navigation.push(MainStackComponents.karaokeSearchScreen)}
+        onPress={() => openPath(AppPaths.karaokeSearch())}
       />
     </AppView>
   );

@@ -12,7 +12,9 @@ import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertBlock, alertMute} from '#src/Libraries/Alerts/UserAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -33,6 +35,7 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
   const {hasTwitarrTeam, hasModerator} = usePrivilege();
   const {hasAccountManager} = useRoles();
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {primeReportPreview} = useModerationCacheReducer();
 
   const handleModerate = () => {
@@ -53,13 +56,11 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
   };
   const handleRegCode = () => {
     closeMenu();
-    commonNavigation.push(CommonStackComponents.userRegCodeScreen, {
-      userID: profile.header.userID,
-    });
+    openPath(AppPaths.userRegCode(profile.header.userID));
   };
   const handleHelp = () => {
     closeMenu();
-    commonNavigation.push(CommonStackComponents.userProfilesHelpScreen);
+    openPath(AppPaths.userProfilesHelp());
   };
 
   const handleBlock = () => {

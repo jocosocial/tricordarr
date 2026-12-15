@@ -10,7 +10,9 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {usePerformerQuery} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -30,6 +32,7 @@ export const PerformerScreen = (props: Props) => {
 };
 
 const PerformerScreenInner = ({route, navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data, refetch, isFetching} = usePerformerQuery(route.params.id);
   const {currentUserID} = useSession();
 
@@ -42,19 +45,14 @@ const PerformerScreenInner = ({route, navigation}: Props) => {
             <Item
               title={'Edit'}
               iconName={AppIcons.edit}
-              onPress={() =>
-                navigation.push(CommonStackComponents.performerEditScreen, {
-                  performerID: route.params.id,
-                  eventID: eventID,
-                })
-              }
+              onPress={() => openPath(AppPaths.performerEdit(route.params.id, {eventID}))}
             />
           )}
           <PerformerActionsMenu performerData={data} performerID={route.params.id} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [data, navigation, currentUserID, route]);
+  }, [route.params.eventID, route.params.id, data, currentUserID, openPath]);
 
   const onRefresh = async () => {
     await refetch();

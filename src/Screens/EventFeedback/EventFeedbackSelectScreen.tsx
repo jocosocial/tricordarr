@@ -22,6 +22,8 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getRoomName, matchRoomName} from '#src/Libraries/EventFeedbackRooms';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackEventListQuery} from '#src/Queries/EventFeedback/EventFeedbackQueries';
@@ -56,6 +58,7 @@ export const EventFeedbackSelectScreen = (props: Props) => {
  * location. The location starts from the `room` route param (room poster QR links).
  */
 const EventFeedbackSelectScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const room = route.params?.room ? String(route.params.room).replace(/\+/g, ' ') : undefined;
   const {data, refetch, isLoading, isFetching} = useEventFeedbackEventListQuery(room);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
@@ -103,15 +106,11 @@ const EventFeedbackSelectScreenInner = ({navigation, route}: Props) => {
             locationName={locationName}
             onLocationChange={onLocationChange}
           />
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.eventFeedbackHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.eventFeedbackHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [locationName, locations, navigation, onLocationChange]);
+  }, [locationName, locations, onLocationChange, openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -126,16 +125,12 @@ const EventFeedbackSelectScreenInner = ({navigation, route}: Props) => {
           <EventCard
             eventData={item}
             hideFavorite={true}
-            onPress={() =>
-              navigation.push(CommonStackComponents.eventFeedbackFormScreen, {
-                eventUID: item.uid,
-              })
-            }
+            onPress={() => openPath(AppPaths.eventFeedbackForm(item.uid))}
           />
         </View>
       );
     },
-    [navigation, styles.cardContainer],
+    [openPath, styles.cardContainer],
   );
 
   const renderListHeader = useCallback(() => {

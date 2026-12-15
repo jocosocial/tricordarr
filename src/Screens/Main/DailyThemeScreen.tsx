@@ -15,7 +15,9 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useDailyThemeData} from '#src/Hooks/UI/useDailyTheme';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {DailyThemeData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.dailyThemeScreen>;
@@ -37,6 +39,7 @@ const DailyThemeScreenInner = ({
   dailyTheme,
   refetch,
 }: Props & {dailyTheme: DailyThemeData; refetch: () => Promise<unknown>}) => {
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const access = useAdminAccess();
   const [refreshing, setRefreshing] = useState(false);
@@ -58,20 +61,14 @@ const DailyThemeScreenInner = ({
             <Item
               title={'Edit'}
               iconName={AppIcons.edit}
-              onPress={() =>
-                navigation.push(CommonStackComponents.adminDailyThemeEditScreen, {themeID: dailyTheme.themeID})
-              }
+              onPress={() => openPath(AppPaths.adminDailyThemeEdit(dailyTheme.themeID))}
             />
           )}
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.dailyThemeHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.dailyThemeHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [canEdit, dailyTheme.themeID, navigation]);
+  }, [canEdit, dailyTheme.themeID, openPath]);
 
   useEffect(() => {
     navigation.setOptions({

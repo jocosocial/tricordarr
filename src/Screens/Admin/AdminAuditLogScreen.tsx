@@ -19,7 +19,9 @@ import type {AuditEventType} from '#src/Enums/AuditEventType';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useAuditLogQuery} from '#src/Queries/Admin/AuditLogQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -42,6 +44,7 @@ export const AdminAuditLogScreen = (props: Props) => {
 };
 
 const AdminAuditLogScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const [eventType, setEventType] = useState<AuditEventType | undefined>(undefined);
   const queryParams = useMemo(() => (eventType ? {type: [eventType]} : {}), [eventType]);
@@ -56,15 +59,11 @@ const AdminAuditLogScreenInner = ({navigation}: Props) => {
       <View>
         <MaterialHeaderButtons>
           <AuditLogFilterMenu eventType={eventType} onEventTypeChange={setEventType} />
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.adminAuditLogHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.adminAuditLogHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [eventType, navigation],
+    [eventType, openPath],
   );
 
   useEffect(() => {

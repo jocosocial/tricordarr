@@ -5,8 +5,8 @@ import {Text} from 'react-native-paper';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {PhotostreamImageData} from '#src/Structs/ControllerStructs';
 
 interface PhotostreamImageBodyViewProps {
@@ -15,20 +15,16 @@ interface PhotostreamImageBodyViewProps {
 
 export const PhotostreamImageBodyView = (props: PhotostreamImageBodyViewProps) => {
   const {commonStyles} = useStyles();
-  const navigation = useMainStack();
+  const openPath = useOpenPath();
 
   const onEventPress = () => {
     if (props.image.event) {
-      navigation.push(CommonStackComponents.eventScreen, {
-        eventID: props.image.event.eventID,
-      });
+      openPath(AppPaths.event(props.image.event.eventID));
     }
   };
 
   const onLocationPress = () => {
-    navigation.push(CommonStackComponents.mapScreen, {
-      location: props.image.location,
-    });
+    openPath(AppPaths.map({location: props.image.location}));
   };
 
   const styles = StyleSheet.create({

@@ -8,7 +8,8 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ClientAppPlatformHelpers} from '#src/Helpers/Enums/ClientAppPlatformHelpers';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {ClientAppData} from '#src/Structs/AdminControllerStructs';
 
 interface ClientAppListItemProps {
@@ -24,7 +25,7 @@ const THUMBNAIL_SIZE = 56;
 const ClientAppListItemInternal = ({app}: ClientAppListItemProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const styles = useMemo(
     () =>
@@ -60,8 +61,8 @@ const ClientAppListItemInternal = ({app}: ClientAppListItemProps) => {
   const description = `${app.developer} · ${app.platforms.map(ClientAppPlatformHelpers.getLabel).join(', ')}`;
 
   const onPress = useCallback(
-    () => navigation.push(CommonStackComponents.adminClientAppEditScreen, {clientAppID: app.clientAppID}),
-    [navigation, app.clientAppID],
+    () => openPath(AppPaths.adminClientAppEdit(app.clientAppID)),
+    [openPath, app.clientAppID],
   );
 
   const getLeft = useCallback(

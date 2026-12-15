@@ -14,6 +14,8 @@ import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -28,6 +30,7 @@ export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActions
   const {visible, openMenu, closeMenu} = useMenu();
   const {currentUserID} = useSession();
   const navigation = useScheduleStackNavigation();
+  const openPath = useOpenPath();
   const commonNavigation = useCommonStack();
   const {primeReportPreview} = useModerationCacheReducer();
   const {hasModerator} = usePrivilege();
@@ -44,7 +47,7 @@ export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActions
         leadingIcon={AppIcons.calendarMultiple}
         onPress={() => {
           closeMenu();
-          navigation.push(CommonStackComponents.scheduleOverlapScreen, {fezID: props.event.fezID});
+          openPath(AppPaths.scheduleOverlap({fezID: props.event.fezID}));
         }}
       />
       <Divider bold={true} />
@@ -105,7 +108,7 @@ export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActions
         title={'Help'}
         onPress={() => {
           closeMenu();
-          navigation.push(CommonStackComponents.personalEventHelpScreen);
+          openPath(AppPaths.personalEventHelp());
         }}
       />
     </AppMenu>

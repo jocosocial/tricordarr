@@ -5,7 +5,8 @@ import {PerformerChip} from '#src/Components/Chips/PerformerChip';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 interface EventPerformerListItemProps {
@@ -16,7 +17,7 @@ interface EventPerformerListItemProps {
 
 export const EventPerformerListItem = (props: EventPerformerListItemProps) => {
   const {commonStyles} = useStyles();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const getDescription = () => {
     return (
@@ -28,9 +29,7 @@ export const EventPerformerListItem = (props: EventPerformerListItemProps) => {
               performerHeader={performer}
               onPress={() => {
                 if (performer.id) {
-                  navigation.push(CommonStackComponents.performerScreen, {
-                    id: performer.id,
-                  });
+                  openPath(AppPaths.performer(performer.id));
                 }
               }}
             />

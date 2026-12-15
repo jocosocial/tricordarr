@@ -20,7 +20,6 @@ import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
 interface EventCardActionsMenuItemsProps {
@@ -35,7 +34,6 @@ interface EventCardActionsMenuItemsProps {
  * Must render inside a MenuContextBridge.
  */
 export const EventCardActionsMenuItems = ({eventData, closeMenu}: EventCardActionsMenuItemsProps) => {
-  const commonNavigation = useCommonStack();
   const openPath = useOpenPath();
   const {primeEventDetail} = useEventCacheReducer();
   const {hasShutternaut, hasShutternautManager} = useRoles();
@@ -56,17 +54,13 @@ export const EventCardActionsMenuItems = ({eventData, closeMenu}: EventCardActio
         leadingIcon={AppIcons.calendarMultiple}
         onPress={() => {
           primeEventDetail(eventData);
-          commonNavigation.push(CommonStackComponents.scheduleOverlapScreen, {eventID: eventData.eventID});
+          openPath(AppPaths.scheduleOverlap({eventID: eventData.eventID}));
         }}
       />
       <Menu.Item
         title={'Photostream'}
         leadingIcon={AppIcons.photostream}
-        onPress={() =>
-          commonNavigation.push(CommonStackComponents.photostreamEventScreen, {
-            eventID: eventData.eventID,
-          })
-        }
+        onPress={() => openPath(AppPaths.photostreamEvent(eventData.eventID))}
       />
       <Divider bold={true} />
       <EventDownloadMenuItem closeMenu={closeMenu} event={eventData} />

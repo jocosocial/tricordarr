@@ -332,3 +332,110 @@ describe('executePathPlan', () => {
     expect(dispatch).not.toHaveBeenCalled();
   });
 });
+
+describe('AppPaths builders for the screens that were opened by name', () => {
+  // Each builder resolves back to its screen and the params a call site used to pass, with the types the screen reads
+  // (numbers, booleans and enums are decoded from the query).
+  it.each([
+    ['userProfile', AppPaths.userProfile(FEZ_ID), 'UserProfileScreen', {userID: FEZ_ID}],
+    ['eventHelp', AppPaths.eventHelp({mode: 'shadow'}), 'EventHelpScreen', {mode: 'shadow'}],
+    ['eventFeedbackHelp', AppPaths.eventFeedbackHelp({mode: 'admin'}), 'EventFeedbackHelpScreen', {mode: 'admin'}],
+    [
+      'quartermasterEdit as a moderator',
+      AppPaths.quartermasterEdit(FEZ_ID, {intent: 'moderate'}),
+      'QuartermasterEditScreen',
+      {itemID: FEZ_ID, intent: 'moderate'},
+    ],
+    [
+      'seamailEdit as a moderator',
+      AppPaths.seamailEdit(FEZ_ID, {intent: 'moderate'}),
+      'SeamailEditScreen',
+      {fezID: FEZ_ID, intent: 'moderate'},
+    ],
+    [
+      'personalEventEdit as a moderator',
+      AppPaths.personalEventEdit(FEZ_ID, {intent: 'moderate'}),
+      'PersonalEventEditScreen',
+      {fezID: FEZ_ID, intent: 'moderate'},
+    ],
+    ['editUserProfile', AppPaths.editUserProfile({userID: FEZ_ID}), 'EditUserProfileScreen', {userID: FEZ_ID}],
+    [
+      'performer from an event',
+      AppPaths.performer(FEZ_ID, {eventID: FORUM_ID}),
+      'PerformerScreen',
+      {id: FEZ_ID, eventID: FORUM_ID},
+    ],
+    [
+      'performerEdit from an event',
+      AppPaths.performerEdit(FEZ_ID, {eventID: FORUM_ID}),
+      'PerformerEditScreen',
+      {performerID: FEZ_ID, eventID: FORUM_ID},
+    ],
+    ['map at a room', AppPaths.map({room: '7000A'}), 'MapScreen', {room: '7000A'}],
+    ['map at a location', AppPaths.map({location: 'Lido & Pool'}), 'MapScreen', {location: 'Lido & Pool'}],
+    [
+      'personalEventCreate on a day',
+      AppPaths.personalEventCreate({cruiseDay: 3, initialUserIDs: 'a,b'}),
+      'PersonalEventCreateScreen',
+      {cruiseDay: 3, initialUserIDs: 'a,b'},
+    ],
+    [
+      'seamailCreate with a title and elevation',
+      AppPaths.seamailCreate({initialTitle: 'Hi there', initialUserIDs: 'a', asPrivilegedUser: 'moderator'}),
+      'SeamailCreateScreen',
+      {initialTitle: 'Hi there', initialUserIDs: 'a', asPrivilegedUser: 'moderator'},
+    ],
+    ['scheduleDayPlanner', AppPaths.scheduleDayPlanner({cruiseDay: 2}), 'ScheduleDayPlannerScreen', {cruiseDay: 2}],
+    ['scheduleOverlap', AppPaths.scheduleOverlap({fezID: FEZ_ID}), 'ScheduleOverlapScreen', {fezID: FEZ_ID}],
+    ['seamailSearch', AppPaths.seamailSearch({forUser: 'moderator'}), 'SeamailSearchScreen', {forUser: 'moderator'}],
+    [
+      'performerSearch',
+      AppPaths.performerSearch({performerType: 'shadow'}),
+      'PerformerSearchScreen',
+      {performerType: 'shadow'},
+    ],
+    [
+      'quartermasterCreate',
+      AppPaths.quartermasterCreate({category: undefined}),
+      'QuartermasterCreateScreen',
+      undefined,
+    ],
+    [
+      'communitySupportReportStatus',
+      AppPaths.communitySupportReportStatus(FEZ_ID, {status: undefined}),
+      'CommunitySupportReportStatusScreen',
+      {reportID: FEZ_ID},
+    ],
+    [
+      'karaokeLogPerformance',
+      AppPaths.karaokeLogPerformance('12', {artist: 'A & B', songName: 'Song?'}),
+      'KaraokeLogPerformanceScreen',
+      {songID: '12', artist: 'A & B', songName: 'Song?'},
+    ],
+    [
+      'adminEventFeedbackReports',
+      AppPaths.adminEventFeedbackReports({location: 'Lido', userID: FEZ_ID}),
+      'AdminEventFeedbackReportsScreen',
+      {location: 'Lido', userID: FEZ_ID},
+    ],
+    [
+      'eventLocation on a day',
+      AppPaths.eventLocation('Lido Deck', {cruiseDay: 4}),
+      'EventLocationScreen',
+      {location: 'Lido Deck', cruiseDay: 4},
+    ],
+    [
+      'lfgAddParticipant',
+      AppPaths.lfgAddParticipant(FEZ_ID, {fezType: FezType.open}),
+      'LfgAddParticipantScreen',
+      {fezID: FEZ_ID, fezType: FezType.open},
+    ],
+    ['adminAnnouncementEdit', AppPaths.adminAnnouncementEdit(12), 'AdminAnnouncementEditScreen', {announcementID: 12}],
+    ['adminAnnouncementCreate', AppPaths.adminAnnouncementCreate(), 'AdminAnnouncementEditScreen', undefined],
+    ['adminDailyThemeCreate', AppPaths.adminDailyThemeCreate(), 'AdminDailyThemeEditScreen', undefined],
+    ['adminClientAppCreate', AppPaths.adminClientAppCreate(), 'AdminClientAppEditScreen', undefined],
+    ['huntCreate', AppPaths.huntCreate(), 'HuntEditScreen', undefined],
+  ])('%s', (_name, path, screen, params) => {
+    expect(opens(path)).toEqual({screen, params});
+  });
+});

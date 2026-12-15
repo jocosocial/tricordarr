@@ -6,8 +6,9 @@ import {MenuContextBridge, useMenuContextBridge} from '#src/Components/Menus/Men
 import {AppIcons} from '#src/Enums/Icons';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
 interface FezCardActionsMenuItemsProps {
@@ -22,7 +23,7 @@ interface FezCardActionsMenuItemsProps {
  * Must render inside a MenuContextBridge.
  */
 export const FezCardActionsMenuItems = ({fezData, closeMenu}: FezCardActionsMenuItemsProps) => {
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {primeFezDetail} = useFezCacheReducer();
 
   return (
@@ -33,7 +34,7 @@ export const FezCardActionsMenuItems = ({fezData, closeMenu}: FezCardActionsMenu
         onPress={() => {
           closeMenu();
           primeFezDetail(fezData);
-          commonNavigation.push(CommonStackComponents.scheduleOverlapScreen, {fezID: fezData.fezID});
+          openPath(AppPaths.scheduleOverlap({fezID: fezData.fezID}));
         }}
       />
       <Divider bold={true} />

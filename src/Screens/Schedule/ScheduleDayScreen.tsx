@@ -25,9 +25,11 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToNow} from '#src/Hooks/List/useScrollToNow';
 import {useCruiseDayPicker} from '#src/Hooks/Time/useCruiseDayPicker';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {buildScheduleList, resolveScheduleSources} from '#src/Libraries/Schedule';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -56,6 +58,7 @@ const ScheduleDayScreenActual = ({
   cruiseDayInitial,
   setPersonalFilterInitial,
 }: ScheduleDayScreenActualProps) => {
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const listRef = useRef<FlashListRef<EventData | FezData>>(null);
   const [scheduleList, setScheduleList] = useState<(EventData | FezData)[]>([]);
@@ -200,17 +203,13 @@ const ScheduleDayScreenActual = ({
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Search'}
-            iconName={AppIcons.search}
-            onPress={() => navigation.push(CommonStackComponents.eventSearchScreen)}
-          />
+          <Item title={'Search'} iconName={AppIcons.search} onPress={() => openPath(AppPaths.eventSearch())} />
           <ScheduleEventFilterMenu />
           <ScheduleDayScreenActionsMenu onRefresh={onRefresh} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [onRefresh, navigation]);
+  }, [onRefresh, openPath]);
 
   useEffect(() => {
     navigation.setOptions({

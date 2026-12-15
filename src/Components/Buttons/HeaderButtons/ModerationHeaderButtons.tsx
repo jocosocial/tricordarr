@@ -8,7 +8,8 @@ import {
   type ModeratorShareActionsMenuProps,
 } from '#src/Components/Menus/Moderation/ModeratorShareActionsMenu';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 interface ModerationHeaderButtonsProps {
   onHelp: () => void;
@@ -46,7 +47,7 @@ export const ModerationHeaderButtons = ({onHelp, share}: ModerationHeaderButtons
  * for moderator screens.
  */
 export const useModerationHeaderButtons = (share?: ModeratorShareActionsMenuProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const moderateType = share?.moderateType;
   const moderateID = share?.moderateID;
   const contentType = share?.contentType;
@@ -56,7 +57,7 @@ export const useModerationHeaderButtons = (share?: ModeratorShareActionsMenuProp
   return useCallback(
     () => (
       <ModerationHeaderButtons
-        onHelp={() => navigation.push(CommonStackComponents.moderatorHelpScreen)}
+        onHelp={() => openPath(AppPaths.moderatorHelp())}
         share={
           moderateType !== undefined && moderateID !== undefined
             ? {moderateType, moderateID, contentType, contentID, contentIcon}
@@ -64,6 +65,6 @@ export const useModerationHeaderButtons = (share?: ModeratorShareActionsMenuProp
         }
       />
     ),
-    [contentIcon, contentID, contentType, moderateID, moderateType, navigation],
+    [moderateType, moderateID, contentType, contentID, contentIcon, openPath],
   );
 };

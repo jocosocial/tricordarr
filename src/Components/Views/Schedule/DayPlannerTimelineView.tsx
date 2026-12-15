@@ -33,7 +33,6 @@ import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {DayPlannerItem, DayPlannerItemWithLayout, TimeSlotType} from '#src/Types/DayPlanner';
 
 interface DayPlannerTimelineViewProps {
@@ -113,7 +112,6 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
   ) => {
     const {theme} = useAppTheme();
     const {commonStyles} = useStyles();
-    const commonNavigation = useCommonStack();
     const openPath = useOpenPath();
     const {appConfig} = useConfig();
     const serverProfile = useServerProfile();
@@ -227,17 +225,17 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
           // Seed the detail cache from the data already in hand so EventScreen opens instantly
           // instead of spinning on a redundant fetch, mirroring EventCard's onPress.
           primeEventDetail(item.eventData);
-          commonNavigation.push(CommonStackComponents.eventScreen, {eventID: item.eventData.eventID});
+          openPath(AppPaths.event(item.eventData.eventID));
         } else if (item.fezData) {
           primeFezDetail(item.fezData);
           if (item.type === 'lfg') {
             openPath(AppPaths.lfg(item.fezData.fezID));
           } else {
-            commonNavigation.push(CommonStackComponents.personalEventScreen, {eventID: item.fezData.fezID});
+            openPath(AppPaths.personalEvent(item.fezData.fezID));
           }
         }
       },
-      [commonNavigation, openPath, primeEventDetail, primeFezDetail],
+      [openPath, primeEventDetail, primeFezDetail],
     );
 
     // Helper to get grid line style based on slot type

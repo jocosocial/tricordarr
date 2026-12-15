@@ -6,8 +6,9 @@ import {DailyReportStatusBadge} from '#src/Components/Badges/DailyReportStatusBa
 import {ListItem} from '#src/Components/Lists/ListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {formatDailyReportPeriod} from '#src/Libraries/DailyReport';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {DailyReportListData} from '#src/Structs/DailyReportStructs';
 
 interface DailyReportListItemProps {
@@ -18,7 +19,7 @@ interface DailyReportListItemProps {
  * FlashList row for a daily report: title, reporting period and author, with its status badge on the right.
  */
 const DailyReportListItemInternal = ({report}: DailyReportListItemProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {tzAtTime} = useTimeZone();
 
@@ -41,8 +42,8 @@ const DailyReportListItemInternal = ({report}: DailyReportListItemProps) => {
   );
 
   const onPress = useCallback(() => {
-    navigation.push(CommonStackComponents.adminDailyReportScreen, {reportID: report.id});
-  }, [navigation, report.id]);
+    openPath(AppPaths.adminDailyReport(report.id));
+  }, [openPath, report.id]);
 
   const getDescription = useCallback(
     () => (

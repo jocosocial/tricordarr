@@ -1,7 +1,8 @@
 import React from 'react';
 
 import {BaseFAB} from '#src/Components/Buttons/FloatingActionButtons/BaseFAB';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 interface CommunitySupportFABProps {
   showLabel?: boolean;
@@ -11,10 +12,10 @@ interface CommunitySupportFABProps {
  * Starts a new Community Support report.
  */
 export const CommunitySupportFAB = ({showLabel}: CommunitySupportFABProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   return (
     <BaseFAB
-      onPress={() => navigation.push(CommonStackComponents.communitySupportReportCreateScreen)}
+      onPress={() => openPath(AppPaths.communitySupportReportCreate())}
       label={'New Report'}
       showLabel={showLabel}
       testID={'communitySupportCreate-fab'}

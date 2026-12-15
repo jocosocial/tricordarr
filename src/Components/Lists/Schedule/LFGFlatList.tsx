@@ -7,8 +7,6 @@ import {ScheduleFlatListBase} from '#src/Components/Lists/Schedule/ScheduleFlatL
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useLFGStackNavigation} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import type {FezData} from '#src/Structs/ControllerStructs';
 import type {ScheduleFlatListSeparator} from '#src/Types';
 
@@ -52,7 +50,6 @@ export const LFGFlatList = ({
   listHeader,
   overScroll,
 }: LFGFlatListProps) => {
-  const navigation = useLFGStackNavigation();
   const openPath = useOpenPath();
 
   const renderItemDefault = useCallback(
@@ -65,14 +62,14 @@ export const LFGFlatList = ({
             if (FezTypeHelpers.isLFGType(item.fezType)) {
               openPath(AppPaths.lfg(item.fezID));
             } else if (FezTypeHelpers.isPrivateEventType(item.fezType)) {
-              navigation.push(CommonStackComponents.personalEventScreen, {eventID: item.fezID});
+              openPath(AppPaths.personalEvent(item.fezID));
             }
           }}
           enableReportOnly={enableReportOnly}
         />
       );
     },
-    [navigation, openPath, enableReportOnly, showDayInCard],
+    [openPath, enableReportOnly, showDayInCard],
   );
 
   const keyExtractor = useCallback((item: FezData) => item.fezID, []);

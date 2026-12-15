@@ -16,9 +16,11 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useBoardgamesQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
@@ -39,6 +41,7 @@ export const BoardgameListScreen = (props: Props) => {
 };
 
 const BoardgameListScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {isLoggedIn} = useSession();
   const [favorites, setFavorites] = useState(false);
   const {
@@ -70,11 +73,7 @@ const BoardgameListScreenInner = ({navigation}: Props) => {
     () => (
       <View>
         <MaterialHeaderButtons left>
-          <Item
-            title={'Search'}
-            iconName={AppIcons.search}
-            onPress={() => navigation.push(MainStackComponents.boardgameSearchScreen)}
-          />
+          <Item title={'Search'} iconName={AppIcons.search} onPress={() => openPath(AppPaths.boardgameSearch())} />
           {isLoggedIn && (
             <MenuAnchor
               title={'Favorites'}
@@ -83,15 +82,11 @@ const BoardgameListScreenInner = ({navigation}: Props) => {
               active={favorites}
             />
           )}
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.boardgameHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.boardgameHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [favorites, isLoggedIn, navigation],
+    [favorites, isLoggedIn, openPath],
   );
 
   useEffect(() => {

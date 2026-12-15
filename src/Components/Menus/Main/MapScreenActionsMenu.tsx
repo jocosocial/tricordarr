@@ -5,11 +5,14 @@ import {Item} from 'react-navigation-header-buttons';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 export const MapScreenActionsMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const menuAnchor = <Item title={'Actions'} iconName={AppIcons.menu} onPress={openMenu} />;
 
@@ -28,7 +31,7 @@ export const MapScreenActionsMenu = () => {
         leadingIcon={AppIcons.help}
         onPress={() => {
           closeMenu();
-          navigation.push(CommonStackComponents.mapHelpScreen);
+          openPath(AppPaths.mapHelp());
         }}
       />
     </AppMenu>

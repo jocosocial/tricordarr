@@ -25,7 +25,9 @@ import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerati
 import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useQuartermasterViewer} from '#src/Hooks/Quartermaster/useQuartermasterViewer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   canInteractWithQuartermasterItem,
   canMessageQuartermasterOwner,
@@ -64,6 +66,7 @@ export const QuartermasterItemScreen = (props: Props) => {
  * button for the owner and the actions menu (Edit/Delete for your own items) are in the header.
  */
 const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {primeHeaders} = useUserCacheReducer();
   const {itemID} = route.params;
   const {commonStyles} = useStyles();
@@ -102,10 +105,12 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
               iconName={AppIcons.seamail}
               onPress={() => {
                 primeHeaders([item.owner!]);
-                navigation.push(CommonStackComponents.seamailCreateScreen, {
-                  initialUserIDs: joinHeaderUserIDs([item.owner!]),
-                  initialTitle: getQuartermasterSeamailSubject(item),
-                });
+                openPath(
+                  AppPaths.seamailCreate({
+                    initialUserIDs: joinHeaderUserIDs([item.owner!]),
+                    initialTitle: getQuartermasterSeamailSubject(item),
+                  }),
+                );
               }}
             />
           )}
@@ -113,7 +118,7 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [item, canMessage, navigation, primeHeaders]);
+  }, [item, canMessage, primeHeaders, openPath]);
 
   useEffect(() => {
     navigation.setOptions({headerRight: getNavButtons});
@@ -130,7 +135,7 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
   // Only items with a location the ship map can place get a map link.
   const onLocationPress =
     item.location && guessDeckNumber(item.location) !== undefined
-      ? () => navigation.push(CommonStackComponents.mapScreen, {location: item.location})
+      ? () => openPath(AppPaths.map({location: item.location}))
       : undefined;
   const restricted = isRestrictedQuartermasterItem(item);
   const locked = item.moderationStatus === ContentModerationStatus.locked;
@@ -177,7 +182,7 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
             <ListSection>
               <UserListItem
                 userHeader={item.owner}
-                onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: item.owner!.userID})}
+                onPress={() => openPath(AppPaths.userProfile(item.owner!.userID))}
               />
             </ListSection>
           </>

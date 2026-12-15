@@ -6,8 +6,9 @@ import {ListSection} from '#src/Components/Lists/ListSection';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {DinnerTeamHelpers} from '#src/Helpers/Enums/DinnerTeamHelpers';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {parseRoomNumber} from '#src/Libraries/ShipIndex';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserProfileCardProps {
@@ -17,11 +18,11 @@ interface UserProfileCardProps {
 export const UserProfileCard = ({user}: UserProfileCardProps) => {
   const openUrl = useOpenExternalUrl();
   const {commonStyles} = useStyles();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   // roomNumber can be a lettered sub-unit ("7000A"), not just digits, so this
   // can't be a plain Number() check — that silently NaNs on the letter.
   const onRoomPress = parseRoomNumber(user.roomNumber)
-    ? () => navigation.push(CommonStackComponents.mapScreen, {room: user.roomNumber})
+    ? () => openPath(AppPaths.map({room: user.roomNumber}))
     : undefined;
   return (
     <Card>

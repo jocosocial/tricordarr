@@ -18,6 +18,8 @@ import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getQuartermasterLinkParams} from '#src/Libraries/Quartermaster/QuartermasterLinks';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
@@ -49,6 +51,7 @@ export const QuartermasterListScreen = (props: Props) => {
  * submitted search live in `QuartermasterFilterContext`.
  */
 const QuartermasterListScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {hasVerified} = usePrivilege();
   const {
     quartermasterCategory,
@@ -80,15 +83,11 @@ const QuartermasterListScreenInner = ({navigation, route}: Props) => {
             active={quartermasterMine}
             onPress={() => setQuartermasterMine(!quartermasterMine)}
           />
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.quartermasterHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.quartermasterHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [navigation, quartermasterMine, setQuartermasterMine],
+    [openPath, quartermasterMine, setQuartermasterMine],
   );
 
   useEffect(() => {

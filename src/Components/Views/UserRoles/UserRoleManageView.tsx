@@ -7,8 +7,9 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertPromoteUser, alertRemoveRole} from '#src/Libraries/Alerts/AdminAlerts';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface UserRoleManageViewProps {
@@ -37,12 +38,12 @@ export const UserRoleManageView = ({
   removeRole,
   busy,
 }: UserRoleManageViewProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const {setSnackbarPayload} = useSnackbar();
 
   const openProfile = (user: UserHeader) => {
-    navigation.push(CommonStackComponents.userProfileScreen, {userID: user.userID});
+    openPath(AppPaths.userProfile(user.userID));
   };
 
   /**

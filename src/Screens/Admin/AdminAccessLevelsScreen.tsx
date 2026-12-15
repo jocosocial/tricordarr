@@ -17,8 +17,10 @@ import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDemoteUser, alertPromoteUser} from '#src/Libraries/Alerts/AdminAlerts';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useDemoteUserAccessMutation,
   usePromoteUserAccessMutation,
@@ -43,6 +45,7 @@ export const AdminAccessLevelsScreen = (props: Props) => {
 };
 
 const AdminAccessLevelsScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data: moderators, refetch: refetchMods, isLoading: loadingMods} = useModeratorsQuery();
   const {data: twitarrTeam, refetch: refetchTeam, isLoading: loadingTeam} = useTwitarrTeamQuery();
   const {data: tho, refetch: refetchTho, isLoading: loadingTho} = useTHOQuery();
@@ -64,7 +67,7 @@ const AdminAccessLevelsScreenInner = ({navigation}: Props) => {
   }, [getNavButtons, navigation]);
 
   const openProfile = (user: UserHeader) => {
-    navigation.push(CommonStackComponents.userProfileScreen, {userID: user.userID});
+    openPath(AppPaths.userProfile(user.userID));
   };
 
   const promote = (user: UserHeader, target: UserAccessPromoteTarget) => {

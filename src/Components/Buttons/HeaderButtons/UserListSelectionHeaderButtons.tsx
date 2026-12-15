@@ -6,9 +6,10 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
 import {useUserMuteMutation} from '#src/Queries/Users/UserMuteMutations';
@@ -25,7 +26,7 @@ interface UserListSelectionHeaderButtonsProps {
 
 export const UserListSelectionHeaderButtons = (props: UserListSelectionHeaderButtonsProps) => {
   const {commonStyles} = useStyles();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const favoriteMutation = useUserFavoriteMutation();
   const muteMutation = useUserMuteMutation();
   const blockMutation = useUserBlockMutation();
@@ -63,16 +64,12 @@ export const UserListSelectionHeaderButtons = (props: UserListSelectionHeaderBut
 
   const handleSeamail = () => {
     primeHeaders(resolveUserHeaders());
-    commonNavigation.push(CommonStackComponents.seamailCreateScreen, {
-      initialUserIDs: joinHeaderUserIDs(resolveUserHeaders()),
-    });
+    openPath(AppPaths.seamailCreate({initialUserIDs: joinHeaderUserIDs(resolveUserHeaders())}));
   };
 
   const handleEvent = () => {
     primeHeaders(resolveUserHeaders());
-    commonNavigation.push(CommonStackComponents.personalEventCreateScreen, {
-      initialUserIDs: joinHeaderUserIDs(resolveUserHeaders()),
-    });
+    openPath(AppPaths.personalEventCreate({initialUserIDs: joinHeaderUserIDs(resolveUserHeaders())}));
   };
 
   const disableButtons = props.selectedItems.length === 0;

@@ -18,8 +18,10 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useBoardgameFavoriteMutation} from '#src/Queries/Boardgames/BoardgameMutations';
 import {useBoardgameQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -47,6 +49,7 @@ export const BoardgameScreen = (props: Props) => {
 };
 
 const BoardgameScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {isLoggedIn} = useSession();
   const {data, isFetching, isLoading, refetch} = useBoardgameQuery({boardgameID: route.params.boardgameID});
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
@@ -65,11 +68,9 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
 
   const onCreate = useCallback(() => {
     if (data) {
-      navigation.push(MainStackComponents.boardgameCreateLfgScreen, {
-        boardgameID: data.gameID,
-      });
+      openPath(AppPaths.boardgameCreateLfg(data.gameID));
     }
-  }, [data, navigation]);
+  }, [data, openPath]);
 
   const getNavButtons = useCallback(
     () => (
@@ -85,15 +86,11 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
               />
             </>
           )}
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.boardgameHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.boardgameHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [data, isLoggedIn, navigation, onCreate, onFavorite, favoriteMutation.isPending],
+    [data, isLoggedIn, onCreate, onFavorite, favoriteMutation.isPending, openPath],
   );
 
   useEffect(() => {
@@ -142,11 +139,7 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
             <PrimaryActionButton
               testID={'expansions-button'}
               buttonText={'Expansions'}
-              onPress={() =>
-                navigation.push(MainStackComponents.boardgameExpansionsScreen, {
-                  boardgameID: route.params.boardgameID,
-                })
-              }
+              onPress={() => openPath(AppPaths.boardgameExpansions(route.params.boardgameID))}
             />
           </PaddedContentView>
         )}

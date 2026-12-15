@@ -15,6 +15,8 @@ import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {displayString} from '#src/Libraries/RegistrationCode';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUnlockRegCodeMutation} from '#src/Queries/Admin/RegCodeMutations';
@@ -51,6 +53,7 @@ export const UserRegCodeScreen = (props: Props) => {
  * Per-user registration code, related accounts, and password-recovery unlock.
  */
 const UserRegCodeScreenInner = ({route, navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data} = useRegCodeForUserQuery({userID: route.params.userID});
   const {setSnackbarPayload} = useSnackbar();
   const unlockMutation = useUnlockRegCodeMutation();
@@ -111,11 +114,7 @@ const UserRegCodeScreenInner = ({route, navigation}: Props) => {
             <UserListItem
               key={user.userID}
               userHeader={user}
-              onPress={() =>
-                navigation.push(CommonStackComponents.userProfileScreen, {
-                  userID: user.userID,
-                })
-              }
+              onPress={() => openPath(AppPaths.userProfile(user.userID))}
             />
           ))}
         </View>
