@@ -5,7 +5,7 @@ import {Text} from 'react-native-paper';
 import {BaseFAB} from '#src/Components/Buttons/FloatingActionButtons/BaseFAB';
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
-import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
+import {ClientAppListItem} from '#src/Components/Lists/Items/Admin/ClientAppListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
@@ -13,7 +13,6 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
-import {ClientAppPlatformHelpers} from '#src/Helpers/Enums/ClientAppPlatformHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useClientAppsQuery} from '#src/Queries/Admin/ClientAppQueries';
@@ -71,14 +70,7 @@ const AdminClientAppsScreenInner = ({navigation}: Props) => {
           </PaddedContentView>
         )}
         {data?.map(app => (
-          <DataFieldListItem
-            key={app.clientAppID}
-            title={app.name}
-            description={`${app.developer} · ${app.platforms.map(ClientAppPlatformHelpers.getLabel).join(', ')}`}
-            onPress={() =>
-              navigation.push(CommonStackComponents.adminClientAppEditScreen, {clientAppID: app.clientAppID})
-            }
-          />
+          <ClientAppListItem key={app.clientAppID} app={app} />
         ))}
       </ScrollingContentView>
       <BaseFAB

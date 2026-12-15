@@ -66,7 +66,7 @@ export const AdminClientAppForm = ({initialValues, onSubmit, buttonText}: AdminC
       onSubmit={onSubmit}
       validationSchema={validationSchema}
       enableReinitialize={true}>
-      {({handleSubmit, isSubmitting, isValid, values, errors, touched}) => (
+      {({handleSubmit, isSubmitting, isValid, dirty, values, errors, touched}) => (
         <FormView>
           <DirtyDetectionField />
           <AvatarImageField
@@ -117,7 +117,7 @@ export const AdminClientAppForm = ({initialValues, onSubmit, buttonText}: AdminC
             testID={'clientAppSave-button'}
             buttonText={buttonText}
             onPress={handleSubmit}
-            disabled={!isValid || isSubmitting}
+            disabled={!isValid || !dirty || isSubmitting}
             isLoading={isSubmitting}
           />
         </FormView>

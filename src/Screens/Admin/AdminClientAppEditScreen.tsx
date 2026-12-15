@@ -11,6 +11,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {ClientAppPlatform} from '#src/Enums/ClientAppPlatform';
 import {ClientAppPlatformHelpers} from '#src/Helpers/Enums/ClientAppPlatformHelpers';
 import {alertDeleteClientApp} from '#src/Libraries/Alerts/AdminAlerts';
@@ -77,6 +78,7 @@ const AdminClientAppEditScreenInner = ({navigation, app}: Props & {app: ClientAp
   const editMutation = useEditClientAppMutation();
   const deleteMutation = useDeleteClientAppMutation();
   const {setSnackbarPayload} = useSnackbar();
+  const {theme} = useAppTheme();
   const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminClientAppsHelpScreen);
 
   useEffect(() => {
@@ -134,6 +136,8 @@ const AdminClientAppEditScreenInner = ({navigation, app}: Props & {app: ClientAp
           <PaddedContentView>
             <PrimaryActionButton
               testID={'clientAppDeleteApp-button'}
+              buttonColor={theme.colors.twitarrNegativeButton}
+              textColor={theme.colors.onTwitarrNegativeButton}
               buttonText={'Delete'}
               onPress={() =>
                 alertDeleteClientApp(() =>
