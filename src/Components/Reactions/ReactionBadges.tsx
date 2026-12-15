@@ -3,6 +3,7 @@ import React, {memo, useCallback, useMemo} from 'react';
 import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
+import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {ReactionIcon} from '#src/Components/Reactions/ReactionIcon';
 import {useEmojiCatalog} from '#src/Context/Contexts/EmojiCatalogContext';
 import {usePostReactions} from '#src/Context/Contexts/PostReactionContext';
@@ -10,6 +11,7 @@ import {useReactionData} from '#src/Context/Contexts/ReactionDataContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {AppIcons} from '#src/Enums/Icons';
 import {FEZ_POST_REACTION_MUTATION_KEY} from '#src/Queries/Fez/FezPostReactionMutations';
 import {FORUM_POST_REACTION_MUTATION_KEY} from '#src/Queries/Forum/ForumPostReactionMutations';
 import type {ReactionTarget} from '#src/Types/Reactions';
@@ -30,13 +32,11 @@ interface ReactionBadgeProps {
   onLongPress: () => void;
 }
 
-/** One reaction under a post: its emoji and how many users chose it. */
-const ReactionBadge = memo(({reaction, count, selected, pressable, onPress, onLongPress}: ReactionBadgeProps) => {
+/** Styles shared by the reaction badges and the add-reaction button, so they look like one row. */
+const useReactionBadgeStyles = () => {
   const {theme} = useAppTheme();
   const {commonStyles, styleDefaults} = useStyles();
-  const {getReactionName} = useEmojiCatalog();
-
-  const styles = useMemo(() => {
+  return useMemo(() => {
     const badge = {
       ...commonStyles.flexRow,
       ...commonStyles.alignItemsCenter,
@@ -67,6 +67,12 @@ const ReactionBadge = memo(({reaction, count, selected, pressable, onPress, onLo
       },
     });
   }, [commonStyles, styleDefaults.marginSize, theme.colors]);
+};
+
+/** One reaction under a post: its emoji and how many users chose it. */
+const ReactionBadge = memo(({reaction, count, selected, pressable, onPress, onLongPress}: ReactionBadgeProps) => {
+  const {getReactionName} = useEmojiCatalog();
+  const styles = useReactionBadgeStyles();
 
   const tapHint = selected ? 'Tap to remove your reaction. ' : 'Tap to add your reaction. ';
   return (
@@ -89,6 +95,33 @@ const ReactionBadge = memo(({reaction, count, selected, pressable, onPress, onLo
   );
 });
 
+interface AddReactionBadgeProps {
+  /** False while a request for the post is in flight. */
+  pressable: boolean;
+  onPress: () => void;
+}
+
+/**
+ * Opens the emoji picker from the end of a post's reaction row, a shortcut for React in the post's
+ * long-press menu.
+ */
+const AddReactionBadge = memo(({pressable, onPress}: AddReactionBadgeProps) => {
+  const {theme} = useAppTheme();
+  const styles = useReactionBadgeStyles();
+  return (
+    <TouchableOpacity
+      testID={'reactionBadgeAdd-button'}
+      accessibilityRole={'button'}
+      accessibilityLabel={'Add reaction'}
+      accessibilityState={{disabled: !pressable}}
+      style={styles.badge}
+      disabled={!pressable}
+      onPress={onPress}>
+      <AppIcon icon={AppIcons.reactAdd} size={BADGE_EMOJI_SIZE} color={theme.colors.onSurfaceVariant} />
+    </TouchableOpacity>
+  );
+});
+
 /**
  * Whether the post has a reaction request in flight, read from the mutation cache. Re-renders only
  * when that answer changes.
@@ -105,16 +138,18 @@ interface ReactionBadgesProps {
 
 /**
  * The reactions under a forum or chat post. A tap toggles the user's own reaction, matching the web
- * UI; a long press lists who reacted. Renders nothing for a post without reactions.
+ * UI; a long press lists who reacted. Ends with a button that opens the emoji picker on posts the
+ * user may react to. Renders nothing for a post without reactions.
  */
 const ReactionBadgesInternal = ({target}: ReactionBadgesProps) => {
   const {commonStyles, styleDefaults} = useStyles();
   const {currentUserID} = useSession();
   const {canReact, hasUserReacted} = useReactionData();
-  const {toggleReaction, openReactionDetails} = usePostReactions();
+  const {toggleReaction, openReactionPicker, openReactionDetails} = usePostReactions();
   const pending = useIsReactionPending(target);
   const reactions = target.post.reactions;
-  const pressable = canReact(target, currentUserID) && !pending;
+  const allowed = canReact(target, currentUserID);
+  const pressable = allowed && !pending;
 
   const styles = useMemo(
     () =>
@@ -131,6 +166,7 @@ const ReactionBadgesInternal = ({target}: ReactionBadgesProps) => {
 
   const onPress = useCallback((reaction: string) => toggleReaction(target, reaction), [target, toggleReaction]);
   const onLongPress = useCallback(() => openReactionDetails(reactions), [openReactionDetails, reactions]);
+  const onAdd = useCallback(() => openReactionPicker(target), [openReactionPicker, target]);
 
   if (reactions.length === 0) {
     return null;
@@ -149,6 +185,7 @@ const ReactionBadgesInternal = ({target}: ReactionBadgesProps) => {
           onLongPress={onLongPress}
         />
       ))}
+      {allowed && <AddReactionBadge pressable={pressable} onPress={onAdd} />}
     </View>
   );
 };

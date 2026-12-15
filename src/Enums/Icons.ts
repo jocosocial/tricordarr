@@ -43,6 +43,7 @@ export enum AppIcons {
   copy = 'content-copy',
   reply = 'reply',
   react = 'emoticon-outline',
+  reactAdd = 'emoticon-plus-outline',
   // Users
   profile = 'account-details-outline',
   user = 'account',
