@@ -60,8 +60,6 @@ interface LinkPlaces {
   tabs: Record<MainTab, Record<string, ScreenLinkConfig>>;
   /** The screens of each destination's tab, its root and the screens it pushes. */
   destinations: Partial<Record<DestinationKey, Record<string, ScreenLinkConfig>>>;
-  /** The Settings stack's pages, nested in the Settings destination's root screen. */
-  settings: Record<string, ScreenLinkConfig>;
 }
 
 const collectLinkPlaces = (): LinkPlaces => {
@@ -70,7 +68,6 @@ const collectLinkPlaces = (): LinkPlaces => {
     root: {},
     tabs: {HomeTab: {}, SeamailTab: {}, LfgTab: {}, ScheduleTab: {}, ForumsTab: {}},
     destinations: {},
-    settings: {},
   };
   for (const [screen, spec] of Object.entries(ROUTES) as [string, RouteSpec][]) {
     const config = getScreenLinkConfig(spec);
@@ -91,9 +88,6 @@ const collectLinkPlaces = (): LinkPlaces => {
       case 'child':
         (places.destinations[place.key as DestinationKey] ??= {})[screen] = config;
         break;
-      case 'settings':
-        places.settings[screen] = config;
-        break;
     }
   }
   return places;
@@ -110,16 +104,13 @@ const getTabLinkConfig = (tab: MainTab, screens: Record<string, ScreenLinkConfig
 /**
  * The hidden tab configs of the drawer destinations, so a link to a destination's root path (`/photostream`) resolves
  * into that destination's tab, and a link to one of its child screens resolves into the same tab with the root beneath
- * it (Layout.md section 7.2). The Settings destination's root screen nests the Settings stack's pages.
+ * it (Layout.md section 7.2). The Settings pages are children of the Settings destination like any other.
  */
 const getDestinationLinkConfigs = (places: LinkPlaces): Record<string, NavigatorLinkConfig> => {
   const configs: Record<string, NavigatorLinkConfig> = {};
   for (const key of Object.keys(DESTINATION_SCREENS) as DestinationKey[]) {
     const root = DESTINATION_SCREENS[key] as string;
     const screens: Record<string, unknown> = {...places.destinations[key]};
-    if (key === 'settings') {
-      screens[root] = {screens: places.settings};
-    }
     if (screens[root] === undefined) {
       continue;
     }

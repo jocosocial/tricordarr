@@ -3,7 +3,8 @@ import {useCallback} from 'react';
 import {type SwitchOptions, type SwitchResult, useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {accountName} from '#src/Libraries/Account';
-import {navigateToLogin} from '#src/Libraries/Navigation';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {openPath} from '#src/Libraries/OpenPath';
 import type {Account} from '#src/Structs/SessionStructs';
 
 /**
@@ -19,7 +20,7 @@ export const useAccountSwitcher = () => {
     async (account: Account, options?: SwitchOptions): Promise<SwitchResult> => {
       const result = await switchToAccount(account.accountID, options);
       if (result === 'needs-login') {
-        navigateToLogin({serverUrl: account.serverUrl, username: account.username});
+        openPath(AppPaths.login({serverUrl: account.serverUrl, username: account.username}));
       } else if (result === 'switched') {
         setSnackbarPayload({message: `Signed in as ${accountName(account)}`, messageType: 'success', duration: 3000});
       }

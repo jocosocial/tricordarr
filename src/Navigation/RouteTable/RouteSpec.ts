@@ -12,8 +12,9 @@ export type MainTab = `${BottomTabComponents}`;
 
 /**
  * A stack, or group of stacks, that registers a screen. `common` is `CommonScreens`, which every content stack and the
- * setup flow render; `main` is `MainDestinationScreens`, which Today's stack and every destination tab's stack render.
- * The rest are the navigators that list their own screens.
+ * setup flow render; `main` is `MainDestinationScreens`, which Today's stack and every destination tab's stack render;
+ * `settings` is `SettingsDestinationScreens`, the pages only the Settings destination tab's stack renders. The rest are
+ * the navigators that list their own screens.
  */
 export type StackId = 'root' | 'oobe' | 'common' | 'main' | 'forum' | 'chat' | 'lfg' | 'schedule' | 'settings';
 
@@ -28,7 +29,6 @@ export type StackId = 'root' | 'oobe' | 'common' | 'main' | 'forum' | 'chat' | '
  * - `destination`: the root of a drawer destination, which is a hidden tab of its own. A link, or a tap, opens that
  *   tab. `pushed` is for the root content screens also push (Deck Map).
  * - `child`: a screen a destination pushes. A link opens the destination's tab with its root beneath.
- * - `settings`: a page of the Settings stack, nested in the Settings destination's root screen.
  * - `none`: registered, with no place in a link (the setup flow's steps, developer tools).
  */
 export type Place =
@@ -38,11 +38,10 @@ export type Place =
   | {kind: 'shared'; tab: MainTab}
   | {kind: 'destination'; key: string; pushed?: boolean}
   | {kind: 'child'; key: string}
-  | {kind: 'settings'}
   | {kind: 'none'};
 
 /** The param lists a screen can host the navigator of. See `RouteSpec.nested`. */
-export type NestedId = 'settings' | 'oobe' | 'tabs';
+export type NestedId = 'oobe' | 'tabs';
 
 /** A route's `parse` or `stringify` entries, as React Navigation's linking config takes them. */
 export type LinkCodec = Record<string, (value: any) => unknown>;
@@ -84,7 +83,7 @@ export interface RouteSpec {
    */
   params?: z.ZodType;
   /**
-   * Set on a screen that hosts the navigator of another param list: the Settings stack, the setup flow's, the tabs. Its
+   * Set on a screen that hosts the navigator of another param list: the setup flow's, the tabs. Its
    * params are that navigator's `NavigatorScreenParams`.
    */
   nested?: NestedId;
@@ -130,10 +129,6 @@ export const destination = <const K extends string, const O extends RouteOptions
 export const child = <const K extends string, const O extends RouteOptions = {}>(key: K, options?: O) =>
   ({...options, place: {kind: 'child', key}}) as O & {place: {kind: 'child'; key: K}};
 
-/** A page of the Settings stack. */
-export const settingsPage = <const O extends RouteOptions = {}>(options?: O) =>
-  ({...options, place: {kind: 'settings'}}) as O & {place: {kind: 'settings'}};
-
 /** A screen with no place in a link. */
 export const unlinked = <const O extends RouteOptions = {}>(options?: O) =>
   ({...options, place: {kind: 'none'}}) as O & {place: {kind: 'none'}};
@@ -152,8 +147,6 @@ export const getRouteStacks = (spec: RouteSpec): readonly StackId[] => {
     case 'tabRoot':
     case 'tab':
       return [TAB_STACK[spec.place.tab]];
-    case 'settings':
-      return ['settings'];
     case 'none':
     case 'shared':
     case 'destination':

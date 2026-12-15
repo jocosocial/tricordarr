@@ -30,7 +30,7 @@ appId: ${APP_ID}
       SCROLL: "DOWN"
 - assertVisible: "Server URL.*"
 # On the phone a destination's root has a Back arrow in place of the drawer toggle, Settings included (its pages
-# are a stack nested in the tab's, which gives its first page no Back arrow unless it is given one).
+# are screens of the tab's own stack, like every other destination's).
 - runFlow:
     when:
       notVisible:

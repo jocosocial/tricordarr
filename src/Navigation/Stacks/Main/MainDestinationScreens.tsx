@@ -2,7 +2,6 @@ import React from 'react';
 
 import {withoutForeignDestinationRoots} from '#src/Navigation/Stacks/Destination/DestinationScreens';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
-import {SettingsStackNavigator} from '#src/Navigation/Stacks/Settings/SettingsStackNavigator';
 import {BoardgameCreateLfgScreen} from '#src/Screens/Boardgames/BoardgameCreateLfgScreen';
 import {BoardgameExpansionsScreen} from '#src/Screens/Boardgames/BoardgameExpansionsScreen';
 import {BoardgameListScreen} from '#src/Screens/Boardgames/BoardgameListScreen';
@@ -23,6 +22,7 @@ import {PerformerSearchScreen} from '#src/Screens/Performer/PerformerSearchScree
 import {PhotostreamImageCreateScreen} from '#src/Screens/Photostream/PhotostreamImageCreateScreen';
 import {PhotostreamScreen} from '#src/Screens/Photostream/PhotostreamScreen';
 import {QuartermasterListScreen} from '#src/Screens/Quartermaster/QuartermasterListScreen';
+import {SettingsScreen} from '#src/Screens/Settings/SettingsScreen';
 import {UserDirectoryScreen} from '#src/Screens/User/UserDirectoryScreen';
 
 /**
@@ -35,9 +35,9 @@ export const MainDestinationScreens = (Stack: {Screen: React.ComponentType<any>}
   return withoutForeignDestinationRoots(
     <>
       <Stack.Screen
-        name={MainStackComponents.mainSettingsScreen}
-        component={SettingsStackNavigator}
-        options={{headerShown: false}}
+        name={MainStackComponents.settingsScreen}
+        component={SettingsScreen}
+        options={{title: 'Settings'}}
       />
       <Stack.Screen name={MainStackComponents.faqScreen} component={FaqScreen} options={{title: 'FAQ'}} />
       <Stack.Screen

@@ -124,7 +124,7 @@ describe('deep links', () => {
   it('resolves a settings sub-page into the Settings tab', () => {
     const tab = resolve('/settings/pushnotifications')?.routes[0].state?.routes[0];
     expect(tab?.name).toBe('SettingsDestination');
-    expect(tab?.state?.routes[0].state?.routes.map(route => route.name)).toEqual(['PushNotificationSettingsScreen']);
+    expect(tab?.state?.routes.map(route => route.name)).toEqual(['SettingsScreen', 'PushNotificationSettingsScreen']);
   });
 
   it.each([
@@ -276,31 +276,25 @@ describe('getDestinationTabStatus and getDestinationTapAction', () => {
 });
 
 describe('getDestinationStacksToReset', () => {
-  const makeStack = (key: string, depth: number, nested?: {key: string; depth: number}) => ({
+  const makeStack = (key: string, depth: number) => ({
     key,
     index: depth - 1,
-    routes: Array.from({length: depth}, (_, i) => ({
-      name: `Screen${i}`,
-      state:
-        i === 0 && nested
-          ? {key: nested.key, index: nested.depth - 1, routes: Array.from({length: nested.depth}, () => ({name: 'S'}))}
-          : undefined,
-    })),
+    routes: Array.from({length: depth}, (_, i) => ({name: `Screen${i}`})),
   });
 
-  it('lists deep destination stacks, the focused one included, and a deep stack nested in a root', () => {
+  it('lists deep destination stacks, the focused one included', () => {
     const state: TabStateLike = {
       index: 5,
       routes: [
         {key: 'home', name: 'HomeTab'},
         {key: 'a', name: 'PhotostreamDestination', state: makeStack('photo', 2)},
         {key: 'b', name: 'DirectoryDestination', state: makeStack('dir', 1)},
-        {key: 'c', name: 'SettingsDestination', state: makeStack('settings', 1, {key: 'settingsInner', depth: 3})},
+        {key: 'c', name: 'SettingsDestination', state: makeStack('settings', 3)},
         {key: 'd', name: 'ForumsTab', state: makeStack('forums', 4)},
         {key: 'e', name: 'HelpDestination', state: makeStack('help', 2)},
       ],
     };
-    expect(getDestinationStacksToReset(state)).toEqual(['photo', 'settingsInner', 'help']);
+    expect(getDestinationStacksToReset(state)).toEqual(['photo', 'settings', 'help']);
   });
 
   it('is empty when nothing has gone deeper', () => {

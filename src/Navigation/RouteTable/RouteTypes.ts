@@ -4,7 +4,6 @@ import type {z} from 'zod';
 import type {NestedId, StackId, TAB_STACK} from '#src/Navigation/RouteTable/RouteSpec';
 import type {ROUTES} from '#src/Navigation/RouteTable/RouteTable';
 import type {OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
-import type {SettingsStackParamList} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import type {BottomTabParamList} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 
 /**
@@ -24,9 +23,7 @@ type PlaceStack<E> = E extends {place: {kind: 'root'; navigator: 'OobeStackNavig
     ? 'root'
     : E extends {place: {kind: 'tabRoot' | 'tab'; tab: infer T extends keyof typeof TAB_STACK}}
       ? (typeof TAB_STACK)[T]
-      : E extends {place: {kind: 'settings'}}
-        ? 'settings'
-        : 'common';
+      : 'common';
 
 /** The stacks that register a screen's entry. The type-level `getRouteStacks`. */
 type EntryStacks<E> = E extends {stack: infer S} ? (S extends readonly (infer U)[] ? U : S) : PlaceStack<E>;
@@ -38,7 +35,6 @@ export type ScreensOf<S extends StackId> = {
 
 /** The param lists the screens that host a navigator take. Lazy, so a stack's list can name another's. */
 interface NestedParamLists {
-  settings: SettingsStackParamList;
   oobe: OobeStackParamList;
   tabs: BottomTabParamList;
 }

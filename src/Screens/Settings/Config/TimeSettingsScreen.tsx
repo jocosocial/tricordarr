@@ -22,7 +22,7 @@ import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Comm
 import type {TimeSettingsFormValues} from '#src/Types/FormValues';
 
 /**
- * Registered both under SettingsStackNavigator (Account > Settings > Time) and directly
+ * Registered both under the Settings destination's stack (Account > Settings > Time) and directly
  * under CommonScreens (pushed in-place from wherever a time zone warning is shown), so this
  * intentionally avoids a navigation prop typed to either specific stack's param list.
  */
