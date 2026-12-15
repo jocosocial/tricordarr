@@ -18,7 +18,7 @@ import {useForumCategoriesQuery} from '#src/Queries/Forum/ForumCategoryQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.shutternautHomeScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.shutternautHomeScreen>;
 
 /**
  * Title of the Shutternaut-only forum category, from Swiftarr's `Migrations/Categories.swift`.

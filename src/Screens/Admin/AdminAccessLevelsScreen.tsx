@@ -29,7 +29,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminAccessLevelsScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminAccessLevelsScreen>;
 
 export const AdminAccessLevelsScreen = (props: Props) => {
   const {hasTHO} = usePrivilege();

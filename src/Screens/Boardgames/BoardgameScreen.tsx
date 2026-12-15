@@ -26,7 +26,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.boardgameScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.boardgameScreen>;
 
 // This is kinda shady.
 const decodeHtml = (html?: string) => {

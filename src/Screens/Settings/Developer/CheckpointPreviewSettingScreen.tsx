@@ -15,7 +15,7 @@ import type {
 
 export type Props = StackScreenProps<
   SettingsStackParamList,
-  SettingsStackScreenComponents.checkpointPreviewSettingScreen
+  typeof SettingsStackScreenComponents.checkpointPreviewSettingScreen
 >;
 
 /**

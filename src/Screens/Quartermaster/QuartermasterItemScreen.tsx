@@ -40,7 +40,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.quartermasterItemScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.quartermasterItemScreen>;
 
 /**
  * Detail screen for a Quartermastarr item, wrapped in the standard checkpoints.

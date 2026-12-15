@@ -14,7 +14,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.krakenTalkActiveCallScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.krakenTalkActiveCallScreen>;
 
 const formatCallDuration = (seconds: number): string => {
   const hours = Math.floor(seconds / 3600);

@@ -34,7 +34,7 @@ import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {ForumCreateData, ForumData, PostContentData} from '#src/Structs/ControllerStructs';
 import type {ForumThreadValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumThreadCreateScreen>;
 
 const logger = createLogger('ForumThreadCreateScreen.tsx');
 

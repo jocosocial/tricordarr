@@ -70,7 +70,9 @@ export const AccountActionsMenu = ({account}: AccountActionsMenuProps) => {
 
   const onDetails = () => {
     if (accountSession) {
-      settingsNavigation.push(SettingsStackScreenComponents.sessionDetails, {sessionID: accountSession.sessionID});
+      settingsNavigation.push(SettingsStackScreenComponents.sessionDetailsScreen, {
+        sessionID: accountSession.sessionID,
+      });
     }
   };
 

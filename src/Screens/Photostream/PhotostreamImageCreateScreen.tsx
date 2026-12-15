@@ -32,7 +32,7 @@ import type {PhotostreamCreateFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('PhotostreamImageCreateScreen.tsx');
 
-export type Props = StackScreenProps<MainStackParamList, MainStackComponents.photostreamImageCreateScreen>;
+export type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.photostreamImageCreateScreen>;
 
 export const PhotostreamImageCreateScreen = (props: Props) => {
   return (

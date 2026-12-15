@@ -23,7 +23,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.userRegCodeScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.userRegCodeScreen>;
 
 /**
  * Per-user registration code detail. The checkpoint matches Swiftarr's `guardCanManageAccounts`

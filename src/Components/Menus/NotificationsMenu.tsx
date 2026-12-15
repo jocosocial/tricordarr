@@ -234,7 +234,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
         <Menu.Item
           title={backgroundConnectionStatusLabels[backgroundConnectionStatus]}
           leadingIcon={renderBackgroundConnectionStatusIcon(backgroundConnectionStatusColor)}
-          onPress={() => navigateToSettingsScreen(SettingsStackScreenComponents.backgroundConnectionSettings)}
+          onPress={() => navigateToSettingsScreen(SettingsStackScreenComponents.backgroundConnectionSettingsScreen)}
         />
       )}
       <Menu.Item
@@ -245,7 +245,7 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
       <Menu.Item
         title={'Notification Settings'}
         leadingIcon={AppIcons.settings}
-        onPress={() => navigateToSettingsScreen(SettingsStackScreenComponents.pushNotificationSettings, {})}
+        onPress={() => navigateToSettingsScreen(SettingsStackScreenComponents.pushNotificationSettingsScreen, {})}
       />
     </AppMenu>
   );

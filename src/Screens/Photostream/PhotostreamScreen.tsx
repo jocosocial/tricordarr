@@ -14,7 +14,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {PhotostreamScreenBase} from '#src/Screens/Photostream/PhotostreamScreenBase';
 
-export type Props = StackScreenProps<MainStackParamList, MainStackComponents.photostreamScreen>;
+export type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.photostreamScreen>;
 
 export const PhotostreamScreen = (props: Props) => {
   return (

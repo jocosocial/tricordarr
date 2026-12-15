@@ -283,7 +283,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: 'User Profile'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.userProfileEditScreen}
+        name={CommonStackComponents.editUserProfileScreen}
         component={UserProfileEditScreen}
         options={{title: 'Edit Profile'}}
       />
@@ -372,7 +372,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       <Stack.Screen
         name={CommonStackComponents.moderatorReportsScreen}
         component={ModeratorReportsScreen}
-        options={({route}: {route: RouteProp<CommonStackParamList, CommonStackComponents.moderatorReportsScreen>}) => ({
+        options={({
+          route,
+        }: {
+          route: RouteProp<CommonStackParamList, typeof CommonStackComponents.moderatorReportsScreen>;
+        }) => ({
           title: route.params.closed ? 'Closed Reports' : 'Open Reports',
         })}
       />
@@ -536,12 +540,12 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         }}
       />
       <Stack.Screen
-        name={CommonStackComponents.alertKeywords}
+        name={CommonStackComponents.alertKeywordsScreen}
         component={AlertKeywordsScreen}
         options={{title: 'Alert Keywords'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.muteKeywords}
+        name={CommonStackComponents.muteKeywordsScreen}
         component={MuteKeywordsScreen}
         options={{title: 'Mute Keywords'}}
       />
@@ -584,7 +588,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: 'Pinned Posts'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.configServerUrl}
+        name={CommonStackComponents.configServerUrlScreen}
         component={ConfigServerUrlScreen}
         options={{title: 'Server URL'}}
       />
@@ -720,7 +724,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: 'Your Profile Help'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.usersList}
+        name={CommonStackComponents.usersListScreen}
         component={UsersListScreen}
         options={({route}: {route: RouteProp<CommonStackParamList, 'UsersListScreen'>}) => ({
           title: USER_RELATION_SCREEN_TITLES[route.params?.mode ?? 'favorite'],
@@ -732,7 +736,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: USER_RELATION_SCREEN_TITLES.favorite}}
       />
       <Stack.Screen
-        name={CommonStackComponents.searchUsers}
+        name={CommonStackComponents.searchUsersScreen}
         component={SearchUsersScreen}
         options={({route}: {route: RouteProp<CommonStackParamList, 'SearchUsersScreen'>}) => ({
           title: USER_RELATION_SEARCH_SCREEN_TITLES[route.params.mode],

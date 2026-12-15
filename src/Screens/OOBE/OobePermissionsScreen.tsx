@@ -15,7 +15,7 @@ import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
-type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobePermissionsScreen>;
+type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobePermissionsScreen>;
 
 export const OobePermissionsScreen = ({navigation}: Props) => {
   const {commonStyles} = useStyles();

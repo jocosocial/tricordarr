@@ -140,7 +140,7 @@ describe('AppPaths round trip', () => {
         cruiseDay: 3,
         initialUserIDs: `${FORUM_ID},${FEZ_ID}`,
       }),
-      LfgStackComponents.lfgCreateScreen,
+      CommonStackComponents.lfgCreateScreen,
       {
         title: 'Cards & more',
         info: 'Created from Forum thread (tricordarr://forum/abc?x=1&y=2)',
@@ -150,7 +150,7 @@ describe('AppPaths round trip', () => {
         initialUserIDs: `${FORUM_ID},${FEZ_ID}`,
       },
     ],
-    ['lfgCreate', AppPaths.lfgCreate(), LfgStackComponents.lfgCreateScreen, undefined],
+    ['lfgCreate', AppPaths.lfgCreate(), CommonStackComponents.lfgCreateScreen, undefined],
     [
       'privateEventChat',
       AppPaths.privateEventChat(FEZ_ID, {initialReadCount: 2}),

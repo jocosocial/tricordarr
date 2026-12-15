@@ -27,7 +27,7 @@ import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {ClientAppData, ClientAppUploadData} from '#src/Structs/AdminControllerStructs';
 import type {AdminClientAppFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminClientAppEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminClientAppEditScreen>;
 
 export const AdminClientAppEditScreen = (props: Props) => {
   const {hasTwitarrTeam} = usePrivilege();

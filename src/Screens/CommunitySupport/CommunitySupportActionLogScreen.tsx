@@ -17,7 +17,7 @@ import {useCommunitySupportActionLogQuery} from '#src/Queries/CommunitySupport/C
 import {CommunitySupportFeatureScreen} from '#src/Screens/Checkpoint/CommunitySupportFeatureScreen';
 import type {CommunitySupportActionData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.communitySupportActionLogScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.communitySupportActionLogScreen>;
 
 /**
  * The team-wide Community Support log: everything done to any report, newest first.

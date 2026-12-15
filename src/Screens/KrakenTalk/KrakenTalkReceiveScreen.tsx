@@ -16,7 +16,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<ChatStackParamList, ChatStackScreenComponents.krakenTalkReceiveScreen>;
+type Props = StackScreenProps<ChatStackParamList, typeof ChatStackScreenComponents.krakenTalkReceiveScreen>;
 
 export const KrakenTalkReceiveScreen = (props: Props) => {
   return (

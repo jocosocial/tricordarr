@@ -21,7 +21,7 @@ import {
 } from '#src/Queries/Performer/PerformerMutations';
 import {usePerformerSelfQuery} from '#src/Queries/Performer/PerformerQueries';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventAddPerformerScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventAddPerformerScreen>;
 
 export const EventAddPerformerScreen = ({navigation, route}: Props) => {
   const {

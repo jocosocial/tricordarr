@@ -16,7 +16,7 @@ import {
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 
-export type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.settings>;
+export type Props = StackScreenProps<SettingsStackParamList, typeof SettingsStackScreenComponents.settingsScreen>;
 
 export const SettingsScreen = ({navigation}: Props) => {
   const {appConfig} = useConfig();
@@ -37,12 +37,12 @@ export const SettingsScreen = ({navigation}: Props) => {
             <NavigationListItem
               title={'Accounts'}
               description={'Switch between, add and remove the accounts on this device.'}
-              navComponent={SettingsStackScreenComponents.accountsSettings}
+              navComponent={SettingsStackScreenComponents.accountsSettingsScreen}
             />
             <NavigationListItem
               title={'Server URL'}
               description={'URL of the Twitarr server.'}
-              navComponent={CommonStackComponents.configServerUrl}
+              navComponent={CommonStackComponents.configServerUrlScreen}
             />
             <NavigationListItem
               title={'Appearance'}
@@ -56,12 +56,12 @@ export const SettingsScreen = ({navigation}: Props) => {
             <NavigationListItem
               title={'Push Notifications'}
               description={'Configure what events you wish to trigger a push notification.'}
-              navComponent={SettingsStackScreenComponents.pushNotificationSettings}
+              navComponent={SettingsStackScreenComponents.pushNotificationSettingsScreen}
             />
             <NavigationListItem
               title={'Background Worker'}
               description={'Manage the worker that maintains a connection to the server when this app is not running.'}
-              navComponent={SettingsStackScreenComponents.backgroundConnectionSettings}
+              navComponent={SettingsStackScreenComponents.backgroundConnectionSettingsScreen}
             />
             <NavigationListItem
               title={'Polling'}
@@ -124,7 +124,7 @@ export const SettingsScreen = ({navigation}: Props) => {
             <NavigationListItem
               title={'Logging'}
               description={'Configure app logging and export log files.'}
-              navComponent={SettingsStackScreenComponents.loggingSettings}
+              navComponent={SettingsStackScreenComponents.loggingSettingsScreen}
             />
             <NavigationListItem
               title={'Time'}
@@ -160,22 +160,22 @@ export const SettingsScreen = ({navigation}: Props) => {
                 <NavigationListItem
                   title={'Errors'}
                   description={'Generate test error messages.'}
-                  navComponent={SettingsStackScreenComponents.testError}
+                  navComponent={SettingsStackScreenComponents.testErrorScreen}
                 />
                 <NavigationListItem
                   title={'Form Gallery'}
                   description={'Preview every form field to check layout and spacing.'}
-                  navComponent={SettingsStackScreenComponents.formGallery}
+                  navComponent={SettingsStackScreenComponents.formGalleryScreen}
                 />
                 <NavigationListItem
                   title={'Today Card Gallery'}
                   description={'Preview every Today card layout to check spacing.'}
-                  navComponent={SettingsStackScreenComponents.todayCardGallery}
+                  navComponent={SettingsStackScreenComponents.todayCardGalleryScreen}
                 />
                 <NavigationListItem
                   title={'Sockets'}
                   description={'Manage websocket internals.'}
-                  navComponent={SettingsStackScreenComponents.socketSettings}
+                  navComponent={SettingsStackScreenComponents.socketSettingsScreen}
                 />
                 <NavigationListItem
                   title={'Checkpoints'}
@@ -185,7 +185,7 @@ export const SettingsScreen = ({navigation}: Props) => {
                 <NavigationListItem
                   title={'Out-of-box Experience'}
                   description={'Internal OOBE information.'}
-                  navComponent={SettingsStackScreenComponents.oobeSettings}
+                  navComponent={SettingsStackScreenComponents.oobeSettingsScreen}
                 />
               </ListSection>
             </>

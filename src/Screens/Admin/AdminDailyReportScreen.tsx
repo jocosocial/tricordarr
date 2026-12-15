@@ -33,7 +33,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {DailyReportLogLine} from '#src/Structs/DailyReportStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminDailyReportScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminDailyReportScreen>;
 
 /**
  * TwitarrTeam view of one daily report: its details, its text sections, and the log appendices.

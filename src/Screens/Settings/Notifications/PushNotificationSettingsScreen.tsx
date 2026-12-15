@@ -32,7 +32,10 @@ import type {SegmentedButtonType} from '#src/Types';
 
 const logger = createLogger('PushNotificationSettingsScreen.tsx');
 
-export type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.pushNotificationSettings>;
+export type Props = StackScreenProps<
+  SettingsStackParamList,
+  typeof SettingsStackScreenComponents.pushNotificationSettingsScreen
+>;
 
 export const PushNotificationSettingsScreen = ({route}: Props) => {
   const {appConfig, updateAppConfig} = useConfig();

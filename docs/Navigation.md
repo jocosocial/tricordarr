@@ -120,8 +120,12 @@ ForumThreadScreen: shared('ForumsTab', {
   pages, the `*` catch-all); such a screen has no `AppPaths` builder.
 - **`query`, `parse`, `stringify`**: which query params a link may carry, read back through the schema (`queryParse`), and
   any other path-or-query to param conversion (`endpoint`, `closed`).
-- **`params`**: the screen's route params schema (`src/Navigation/RouteParams`). `TestRouteTable` checks every path param
-  and query key is a field of it. The screens that have no schema yet leave it off.
+- **`params`**: the screen's route params schema (`src/Navigation/RouteParams`), the type of its `ParamList` entry. An object
+  schema, with `.optional()` when the screen can open with no params; a screen with none leaves it off and takes
+  `undefined`. `TestRouteTable` checks every path param and query key is a field of it. Fields are primitives a URL can
+  carry; a Tricordarr-only type is schema-first with `z.infer`.
+- **`nested`**: `'settings'`, `'oobe'` or `'tabs'` on the three screens that host another navigator; their params are that
+  navigator's `NavigatorScreenParams`.
 - **`stack`**: which stacks register the screen, when `place` does not say (a destination root of the Main stack,
   `LoginScreen` in both the setup flow and Settings).
 
@@ -134,20 +138,28 @@ ForumThreadScreen: shared('ForumsTab', {
 | the linking config, `uuidPath`, `splitDestinationLinkScreens` (`Linking.ts`) | built by `getDestinationLinkConfigs` and the tab configs from each entry's place |
 | `TAB_ROOT_SCREENS` | derived from the `tabRoot` entries |
 | which list registers a screen | `withoutForeignDestinationRoots(..., list)` drops what the table does not place in that list |
+| `ScreenName` and the `*StackParamList` types (`RouteTypes.ts`) | `keyof typeof ROUTES`; `ParamListFor<stacks>` is each registered screen's `z.infer` of `params` |
+| the screen-name enums (`CommonStackComponents`, `ForumStackComponents`, ...) | `screenNamesOf(stack)` (`ScreenNames.ts`): an object of `forumThreadScreen: 'ForumThreadScreen'`, with a same-named type for the union of names |
+| the `AppPaths` builders' path filling | `buildPath(screen, params)` (`AppPaths.ts`): path params fill the pattern through `stringify`, the rest go on the query |
 
-**What is not.** The screen-name enums (`CommonStackComponents` and the rest) and the `*StackParamList` types stay where
-they are: hundreds of call sites use the enum members, and the param types need the domain types they are written with.
-The table is tied to them instead: its type is `Record<ScreenName, RouteSpec>` over the keys of every param list, so a
-screen in a param list without an entry, or an entry without a screen, fails typecheck; `TestRouteTable` checks every enum
-member has an entry and that each stack's source registers exactly the screens the table puts in it. `AppPaths` keeps one
-typed builder per screen (the call-site API, with its query types) and fills the pattern from the table. The drawer's
-rows and `TAB_ICONS` keep their labels, icons and role gates, which are presentation, keyed by the destination keys and
-tabs the table defines. The table is plain TypeScript, not generated: types can express every derivation, so there is no
-codegen step to forget.
+**Screen names.** `CommonStackComponents.forumThreadScreen` is a value (`'ForumThreadScreen'`) and its stack's name type
+(`CommonStackComponents` as a type is the union of names). The key is the screen name with a lowercase first letter, so
+there is no separate list to keep. TypeScript has no enum-member types for an object, so a screen's name as a type is
+`typeof CommonStackComponents.forumThreadScreen`, as in `StackScreenProps<CommonStackParamList, typeof
+CommonStackComponents.forumThreadScreen>`. Each stack's object holds the screens that stack registers itself (`common`
+holds the shared ones, `forum` the Forums-only lists), and each stack's `ParamList` is its own plus the common ones.
+`TestRouteTable` checks that each navigator's source registers exactly the screens the table puts in it.
 
-**Adding or moving a screen.** Add it to its stack's param list and navigator as before, then give it an entry. Choose its
-`place`, give it a `path` if a link can open it, and add rows to `specs/LinkTable.json` (`TestLinkTable` fails until the
-table has a row for it). Moving it between tabs or into a destination is an edit of its `place`, not of five tables.
+**What is not derived.** `AppPaths` keeps one named, typed builder per screen (the call-site API, with its query types);
+each is a one-line `buildPath` call, which refuses a param the screen does not have. The drawer's rows and `TAB_ICONS` keep
+their labels, icons and role gates, which are presentation, keyed by the destination keys and tabs the table defines. The
+table is plain TypeScript, not generated: types can express every derivation, so there is no codegen step to forget.
+
+**Adding or moving a screen.** Add an entry to `ROUTES` and register its component in the navigator or `CommonScreens` of
+the stack the entry names (`TestRouteTable` fails until both agree). The entry gives its name, its stack, its params type
+and its path; nothing else is written for the name or the `ParamList`. Choose its `place`, give it a `path` if a link can
+open it, add its params schema to `src/Navigation/RouteParams/` if it takes any, and add rows to `specs/LinkTable.json`
+(`TestLinkTable` fails until the table has a row for it). Moving it between tabs or into a destination is an edit of its `place`, not of five tables.
 Entries are read in order, so put a path that could match another's URL after it.
 
 **Screens without a path.** Setup flow steps (they need `mode`, a server and session state a link cannot carry), developer
@@ -165,7 +177,7 @@ openPath(AppPaths.forumThread(forumID, {initialReadCount}));
 openPath(AppPaths.fezChat(fezID, fezType, {initialReadCount}), {mode: 'popToOrPush'});
 ```
 
-- **Paths** come from `src/Libraries/AppPaths.ts`: one typed builder per screen, built from the pattern in the route table (`getPath`), so a path is written once and agrees with `resolveInAppLink` and with a link from outside. A param that is not in the path goes on the query, encoded for `QueryDecoding`. Its type is a `<Name>QuerySchema` in `src/Navigation/RouteParams/` (the screen's full `<Name>ParamsSchema`, which `useRouteParams` reads, extends it), and the route table's `query` entry reads it back with `queryParse(schema, ...keys)`, so a number, boolean or enum arrives as the type the screen expects. A new query param needs a schema field, a `query` key on its screen's entry in the route table, and a round-trip case in `TestAppPaths`. `asPrivilegedUser` and `intent` may only travel on paths the app builds: `externalLinkPath` (`InAppLink.ts`) strips them from links that arrive from outside and `openAppUrl` strips them from links in content.
+- **Paths** come from `src/Libraries/AppPaths.ts`: one typed builder per screen, each a `buildPath` call (`getPath` and the entry's `stringify`), so a path is written once and agrees with `resolveInAppLink` and with a link from outside. A param that is not in the path goes on the query, encoded for `QueryDecoding`. Its type is a `<Name>QuerySchema` in `src/Navigation/RouteParams/` (the screen's full `<Name>ParamsSchema`, which `useRouteParams` reads, extends it), and the route table's `query` entry reads it back with `queryParse(schema, ...keys)`, so a number, boolean or enum arrives as the type the screen expects. A new query param needs a schema field, a `query` key on its screen's entry in the route table, and a round-trip case in `TestAppPaths`. `asPrivilegedUser` and `intent` may only travel on paths the app builds: `externalLinkPath` (`InAppLink.ts`) strips them from links that arrive from outside and `openAppUrl` strips them from links in content.
 - **What opening does** (`planPath`, `src/Libraries/OpenPath.ts`), decided from `resolveInAppLink`: a drawer destination's root opens its tab with the `useOpenDestination` rules; a main tab's root, with no params, focuses the tab; a common screen, or one the current stack registers (a Forums-only list from the Forums tab), is pushed on the current stack; anything else navigates the way a link does, through the linking config.
 - **Modes** (`options.mode`), for a screen of the current stack: `push` (default), `replace` (a create form handing over to what it made: `navigation.replace`) and `popToOrPush`. `popToOrPush` walks the **current** stack backward and pops to the same screen with the same path params (LFG details from its chat, and the reverse), or pushes it. Same-stack only; it does not jump tabs. Do not use React Navigation 7 `navigation.popTo()` for this: when the target is missing, `POP_TO` **replaces** the current screen instead of pushing on top of it.
 - **Only screens with a path** go through it. Nearly every screen has one now (see "The route table"); call sites that still `push` a screen by name move over as they are touched.

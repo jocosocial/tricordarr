@@ -11,7 +11,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import {ForumPostScreenBase} from '#src/Screens/Forum/Post/ForumPostScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumPostUserScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumPostUserScreen>;
 
 /**
  * The posts written by one user. Wraps the list in the route-params gate.

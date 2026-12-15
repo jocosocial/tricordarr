@@ -21,7 +21,7 @@ import type {TokenStringData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('SessionDetailsScreen.tsx');
 
-type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.sessionDetails>;
+type Props = StackScreenProps<SettingsStackParamList, typeof SettingsStackScreenComponents.sessionDetailsScreen>;
 
 /**
  * Developer screen: the raw Session, its Account and the stored token.

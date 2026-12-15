@@ -25,7 +25,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {AuditLogEntryData} from '#src/Structs/AdminControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminAuditLogScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminAuditLogScreen>;
 
 /**
  * TwitarrTeam view of the server audit log (settings, role and access level changes, auto-quarantines), newest first.

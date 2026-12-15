@@ -10,7 +10,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {UserProfileScreenBase} from '#src/Screens/User/UserProfileScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.userProfileScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.userProfileScreen>;
 
 export const UserProfileScreen = (props: Props) => {
   const {currentUserID} = useSession();

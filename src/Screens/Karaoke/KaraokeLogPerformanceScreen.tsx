@@ -17,7 +17,7 @@ import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScre
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {NoteCreateData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.karaokeLogPerformanceScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.karaokeLogPerformanceScreen>;
 
 /**
  * Pure write action (logs a performance under the current user), so this stays behind

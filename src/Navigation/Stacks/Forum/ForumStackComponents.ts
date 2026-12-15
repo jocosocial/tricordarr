@@ -1,40 +1,15 @@
 import {type RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import type {StackNavigationProp} from '@react-navigation/stack';
 
-import type {
-  ForumPostAlertwordParams,
-  ForumPostMentionParams,
-  ForumPostSelfParams,
-  ForumRelationParams,
-} from '#src/Navigation/RouteParams/ForumRouteParams';
-import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {Optional} from '#src/Types/RouteParams';
+import type {ParamListFor, ScreensOf} from '#src/Navigation/RouteTable/RouteTypes';
+import {screenNamesOf} from '#src/Navigation/RouteTable/ScreenNames';
 
-export type ForumStackParamList = CommonStackParamList & {
-  ForumCategoriesScreen: undefined;
-  ForumPostMentionScreen: Optional<ForumPostMentionParams>;
-  ForumPostSelfScreen: Optional<ForumPostSelfParams>;
-  ForumPostFavoriteScreen: undefined;
-  ForumFavoritesScreen: Optional<ForumRelationParams>;
-  ForumMutesScreen: Optional<ForumRelationParams>;
-  ForumOwnedScreen: Optional<ForumRelationParams>;
-  ForumRecentScreen: Optional<ForumRelationParams>;
-  ForumUnreadScreen: Optional<ForumRelationParams>;
-  ForumPostAlertwordScreen: ForumPostAlertwordParams;
-};
+/** The params of every screen the stack registers, read off the route table. */
+export type ForumStackParamList = ParamListFor<'common' | 'forum'>;
 
-export enum ForumStackComponents {
-  forumCategoriesScreen = 'ForumCategoriesScreen',
-  forumPostMentionScreen = 'ForumPostMentionScreen',
-  forumPostSelfScreen = 'ForumPostSelfScreen',
-  forumPostFavoriteScreen = 'ForumPostFavoriteScreen',
-  forumFavoritesScreen = 'ForumFavoritesScreen',
-  forumMutesScreen = 'ForumMutesScreen',
-  forumOwnedScreen = 'ForumOwnedScreen',
-  forumRecentScreen = 'ForumRecentScreen',
-  forumUnreadScreen = 'ForumUnreadScreen',
-  forumPostAlertwordScreen = 'ForumPostAlertwordScreen',
-}
+/** The name of each screen the stack registers by itself, read off the route table: `ForumStackComponents.x` is `'X'`. */
+export const ForumStackComponents = screenNamesOf('forum');
+export type ForumStackComponents = ScreensOf<'forum'>;
 
 export const useForumStackNavigation = () => useNavigation<StackNavigationProp<ForumStackParamList>>();
 

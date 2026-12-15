@@ -17,7 +17,7 @@ import {
 import {useModerationReportsQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderatorReportsScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderatorReportsScreen>;
 
 const ModeratorReportsScreenInner = ({route}: Props) => {
   const navigation = useCommonStack();

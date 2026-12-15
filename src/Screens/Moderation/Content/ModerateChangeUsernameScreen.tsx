@@ -24,7 +24,7 @@ import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureSc
 import {ChangeUsernameScreenBase} from '#src/Screens/Settings/Account/ChangeUsernameScreenBase';
 import type {ChangeUsernameFormValues} from '#src/Types/FormValues';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateChangeUsernameScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateChangeUsernameScreen>;
 
 /**
  * Change another user's login username from a profile moderate screen.

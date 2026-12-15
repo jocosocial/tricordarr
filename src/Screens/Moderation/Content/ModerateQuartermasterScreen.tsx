@@ -33,7 +33,7 @@ import {useQuartermasterModerationQuery} from '#src/Queries/Moderation/Moderatio
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import type {QuartermasterEditLogData} from '#src/Structs/ControllerStructs';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateQuartermasterScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateQuartermasterScreen>;
 
 /**
  * Moderator view of an item: unmasked content and owner, state, edit history, and reports.

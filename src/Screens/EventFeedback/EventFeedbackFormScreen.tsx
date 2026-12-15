@@ -23,7 +23,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {EventFeedbackData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventFeedbackFormScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventFeedbackFormScreen>;
 
 /**
  * Native replacement for `/eventfeedback/form/:event_uid`. Prefills from GET by UID, upserts via POST `/feedback`.

@@ -21,7 +21,7 @@ import {
 import {useMicroKaraokeModerationSongListQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateMicroKaraokeSongsScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateMicroKaraokeSongsScreen>;
 
 const ModerateMicroKaraokeSongsScreenInner = () => {
   const {commonStyles} = useStyles();

@@ -20,7 +20,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {LfgListEndpoint} from '#src/Types';
 
-type Props = StackScreenProps<LfgStackParamList, LfgStackComponents.lfgSearchScreen>;
+type Props = StackScreenProps<LfgStackParamList, typeof LfgStackComponents.lfgSearchScreen>;
 
 // Matches the labels in LfgFilterMenu's source group.
 const sourceLabels: Record<LfgListEndpoint, string> = {

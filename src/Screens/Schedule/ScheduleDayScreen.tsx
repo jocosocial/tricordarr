@@ -43,7 +43,7 @@ interface ScheduleDayScreenActualProps {
   navigation: any;
 }
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.scheduleDayScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.scheduleDayScreen>;
 
 /**
  * Inner component containing the actual schedule day logic.

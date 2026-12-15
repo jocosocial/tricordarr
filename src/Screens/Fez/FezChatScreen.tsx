@@ -83,9 +83,9 @@ const fezSocketMessageSchema = z.union([
 
 type Props = StackScreenProps<
   CommonStackParamList,
-  | CommonStackComponents.lfgChatScreen
-  | CommonStackComponents.seamailChatScreen
-  | CommonStackComponents.privateEventChatScreen
+  | typeof CommonStackComponents.lfgChatScreen
+  | typeof CommonStackComponents.seamailChatScreen
+  | typeof CommonStackComponents.privateEventChatScreen
 >;
 
 /**

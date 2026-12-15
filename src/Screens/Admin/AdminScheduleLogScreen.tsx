@@ -21,7 +21,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminScheduleLogScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminScheduleLogScreen>;
 
 const EventChangeList = ({title, events}: {title: string; events: EventData[]}) => {
   if (!events.length) {

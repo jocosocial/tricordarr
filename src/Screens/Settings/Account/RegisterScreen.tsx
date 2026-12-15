@@ -45,7 +45,7 @@ export const RegisterScreen = () => {
   // Same route name in both the setup and Settings stacks, so the Oobe navigator typing covers either.
   const oobeNavigation = useOobeStack();
   const onConductPress = useCallback(
-    () => oobeNavigation.push(OobeStackComponents.oobeRegisterConductScreen, {mode, serverUrl, viewOnly: true}),
+    () => oobeNavigation.push(OobeStackComponents.registerConductScreen, {mode, serverUrl, viewOnly: true}),
     [oobeNavigation, mode, serverUrl],
   );
 

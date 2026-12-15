@@ -12,7 +12,7 @@ import {useEventQuery} from '#src/Queries/Events/EventQueries';
 import {ScheduleItemScreenBase} from '#src/Screens/Schedule/ScheduleItemScreenBase';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventScreen>;
 
 export const EventScreen = ({navigation, route}: Props) => {
   const {data: eventData, refetch} = useEventQuery({

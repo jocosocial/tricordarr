@@ -27,7 +27,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.karaokePerformanceListScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.karaokePerformanceListScreen>;
 
 export const KaraokePerformanceListScreen = (props: Props) => {
   return (

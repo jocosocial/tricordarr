@@ -19,7 +19,7 @@ import {useClientAppsQuery} from '#src/Queries/Admin/ClientAppQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminClientAppsScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminClientAppsScreen>;
 
 export const AdminClientAppsScreen = (props: Props) => {
   const {hasTwitarrTeam} = usePrivilege();

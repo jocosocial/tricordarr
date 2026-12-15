@@ -19,7 +19,7 @@ import {useAnnouncementsQuery} from '#src/Queries/Alert/AnnouncementQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminAnnouncementsScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminAnnouncementsScreen>;
 
 export const AdminAnnouncementsScreen = (props: Props) => {
   const {hasTwitarrTeam} = usePrivilege();

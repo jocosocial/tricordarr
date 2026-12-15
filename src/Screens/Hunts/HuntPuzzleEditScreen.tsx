@@ -22,7 +22,7 @@ import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {HuntPuzzlePatchData} from '#src/Structs/AdminControllerStructs';
 import type {AdminHuntPuzzleFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.huntPuzzleEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.huntPuzzleEditScreen>;
 
 /**
  * Edits one puzzle within a hunt. Same Hunt Manager or TwitarrTeam checkpoint as HuntManageScreen.

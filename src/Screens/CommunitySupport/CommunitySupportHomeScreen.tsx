@@ -22,7 +22,7 @@ import {
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {CommunitySupportFeatureScreen} from '#src/Screens/Checkpoint/CommunitySupportFeatureScreen';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.communitySupportHomeScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.communitySupportHomeScreen>;
 
 /**
  * Hub for the Community Support team: filing and reviewing reports, the team log, and the shared

@@ -20,7 +20,7 @@ import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueri
 
 const logger = createLogger('OobeFinishScreen.tsx');
 
-type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobeFinishScreen>;
+type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobeFinishScreen>;
 
 export const OobeFinishScreen = ({navigation}: Props) => {
   const {updateServerProfile} = useServerProfile();

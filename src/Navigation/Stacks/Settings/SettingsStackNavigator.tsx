@@ -59,64 +59,68 @@ export const SettingsStackNavigator = () => {
   // We don't put the title in the various Screens because we define it in the NavigationListItem
   // so we're always consistent between setting name and header title.
   return (
-    <Stack.Navigator initialRouteName={SettingsStackScreenComponents.settings} screenOptions={screenOptions}>
+    <Stack.Navigator initialRouteName={SettingsStackScreenComponents.settingsScreen} screenOptions={screenOptions}>
       <Stack.Screen
-        name={SettingsStackScreenComponents.settings}
+        name={SettingsStackScreenComponents.settingsScreen}
         component={SettingsScreen}
         options={{title: 'Settings', ...(isTabRoot ? {headerLeft: renderRootBackButton} : undefined)}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.backgroundConnectionSettings}
+        name={SettingsStackScreenComponents.backgroundConnectionSettingsScreen}
         component={BackgroundConnectionSettingsScreen}
         options={{title: 'Background Connection'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.formGallery}
+        name={SettingsStackScreenComponents.formGalleryScreen}
         component={FormGalleryScreen}
         options={{title: 'Form Gallery'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.todayCardGallery}
+        name={SettingsStackScreenComponents.todayCardGalleryScreen}
         component={TodayCardGalleryScreen}
         options={{title: 'Today Card Gallery'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.testError}
+        name={SettingsStackScreenComponents.testErrorScreen}
         component={TestErrorScreen}
         options={{title: 'Test Errors'}}
       />
 
       <Stack.Screen
-        name={SettingsStackScreenComponents.socketSettings}
+        name={SettingsStackScreenComponents.socketSettingsScreen}
         component={SocketSettingsScreen}
         options={{title: 'Sockets'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.pushNotificationSettings}
+        name={SettingsStackScreenComponents.pushNotificationSettingsScreen}
         component={PushNotificationSettingsScreen}
         options={{title: 'Push Notifications'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.oobeSettings}
+        name={SettingsStackScreenComponents.oobeSettingsScreen}
         component={OobeSettingsScreen}
         options={{title: 'OOBE'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.changeUsername}
+        name={SettingsStackScreenComponents.changeUsernameScreen}
         component={ChangeUsernameScreen}
         options={{title: 'Change Username'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.createAltAccount}
+        name={SettingsStackScreenComponents.createAltAccountScreen}
         component={CreateAltAccountScreen}
         options={{title: 'Create Alt Account'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.changePassword}
+        name={SettingsStackScreenComponents.changePasswordScreen}
         component={ChangePasswordScreen}
         options={{title: 'Change Password'}}
       />
-      <Stack.Screen name={SettingsStackScreenComponents.login} component={LoginScreen} options={{title: 'Login'}} />
+      <Stack.Screen
+        name={SettingsStackScreenComponents.loginScreen}
+        component={LoginScreen}
+        options={{title: 'Login'}}
+      />
       <Stack.Screen
         name={SettingsStackScreenComponents.registerConductScreen}
         component={RegisterConductScreen}
@@ -133,7 +137,7 @@ export const SettingsStackNavigator = () => {
         options={{title: 'Recovery Key', gestureEnabled: false, headerLeft: () => null}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.accountManagement}
+        name={SettingsStackScreenComponents.accountManagementScreen}
         component={AccountManagementScreen}
         options={{title: 'Account Management'}}
       />
@@ -168,7 +172,7 @@ export const SettingsStackNavigator = () => {
         options={{title: 'Cruise Settings'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.accountInfoSettingsScreen}
+        name={SettingsStackScreenComponents.userInfoSettingsScreen}
         component={AccountInfoSettingsScreen}
         options={{title: 'Account Info'}}
       />
@@ -198,17 +202,17 @@ export const SettingsStackNavigator = () => {
         options={{title: 'Time Settings'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.accountsSettings}
+        name={SettingsStackScreenComponents.accountsSettingsScreen}
         component={AccountsSettingsScreen}
         options={{title: 'Accounts'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.sessionDetails}
+        name={SettingsStackScreenComponents.sessionDetailsScreen}
         component={SessionDetailsScreen}
         options={{title: 'Session Details'}}
       />
       <Stack.Screen
-        name={SettingsStackScreenComponents.loggingSettings}
+        name={SettingsStackScreenComponents.loggingSettingsScreen}
         component={LoggingSettingsScreen}
         options={{title: 'Logging'}}
       />

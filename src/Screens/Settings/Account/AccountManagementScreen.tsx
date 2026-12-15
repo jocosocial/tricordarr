@@ -16,7 +16,7 @@ import {
   SettingsStackScreenComponents,
   useSettingsStack,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
-type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.accountManagement>;
+type Props = StackScreenProps<SettingsStackParamList, typeof SettingsStackScreenComponents.accountManagementScreen>;
 
 /**
  * Account settings and logout. Do not wrap in LoggedInScreen: that checkpoint
@@ -55,17 +55,17 @@ export const AccountManagementScreen = ({navigation}: Props) => {
                 <MinorActionListItem
                   title={'Change Username'}
                   icon={AppIcons.edituser}
-                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.changeUsername)}
+                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.changeUsernameScreen)}
                 />
                 <MinorActionListItem
                   title={'Change Password'}
                   icon={AppIcons.password}
-                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.changePassword)}
+                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.changePasswordScreen)}
                 />
                 <MinorActionListItem
                   title={'Create Alt Account'}
                   icon={AppIcons.altAccount}
-                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.createAltAccount)}
+                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.createAltAccountScreen)}
                 />
               </ListSection>
               <ListSection>
@@ -73,7 +73,7 @@ export const AccountManagementScreen = ({navigation}: Props) => {
                 <MinorActionListItem
                   title={'Account Info'}
                   icon={AppIcons.info}
-                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.accountInfoSettingsScreen)}
+                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.userInfoSettingsScreen)}
                 />
               </ListSection>
             </>

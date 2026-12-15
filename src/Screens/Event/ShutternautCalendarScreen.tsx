@@ -10,7 +10,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.shutternautCalendarScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.shutternautCalendarScreen>;
 
 /**
  * Shared calendar of every event a Shutternaut has signed up to photograph. Native counterpart to

@@ -30,7 +30,7 @@ import {
 
 const getExportFileName = () => `tricordarr-${Math.floor(Date.now() / 1000)}`;
 
-type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.loggingSettings>;
+type Props = StackScreenProps<SettingsStackParamList, typeof SettingsStackScreenComponents.loggingSettingsScreen>;
 
 export const LoggingSettingsScreen = ({navigation}: Props) => {
   const {appConfig, updateAppConfig} = useConfig();

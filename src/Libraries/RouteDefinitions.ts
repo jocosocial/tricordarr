@@ -45,6 +45,13 @@ export const getPath = (screen: string): string => {
 };
 
 /**
+ * The functions that write a screen's route params as the path segments of its pattern (the entry's `stringify`), by
+ * param name. Empty for a screen that writes them as they are.
+ */
+export const getPathStringify = (screen: string): Record<string, (value: any) => unknown> =>
+  (ROUTES as Record<string, RouteSpec>)[screen]?.stringify ?? {};
+
+/**
  * Convert a path pattern to a regex for URL matching.
  * e.g., 'forum/:forumID' -> /^forum\/([^/]+)$/
  * e.g., 'map/:deckNumber?' -> /^map(?:\/([^/]+))?$/

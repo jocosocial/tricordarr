@@ -34,7 +34,7 @@ import {getFezPostModerationCacheKeys} from '#src/Queries/Moderation/ModerationC
 import {useFezPostModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateFezPostScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateFezPostScreen>;
 
 /**
  * A single chat post for moderators.

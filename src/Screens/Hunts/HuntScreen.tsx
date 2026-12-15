@@ -29,7 +29,7 @@ import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScre
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.huntScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.huntScreen>;
 
 /** Floor so a device clock ahead of the server cannot pin this to a 2s poll. */
 const MIN_UNLOCK_REFETCH_MS = 30_000;

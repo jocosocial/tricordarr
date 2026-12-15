@@ -20,7 +20,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 
 const logger = createLogger('MicroKaraokeSongScreen.tsx');
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.microKaraokeSongScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.microKaraokeSongScreen>;
 
 export const MicroKaraokeSongScreen = (props: Props) => {
   return (

@@ -18,7 +18,7 @@ import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stac
 import {RootStackComponents, useRootStack} from '#src/Navigation/Stacks/Root/RootStackComponents';
 import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 
-type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobeSessionScreen>;
+type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobeSessionScreen>;
 
 /**
  * The step after every setup flow's commit: shows the session it ended up in, signed in or not,

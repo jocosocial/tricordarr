@@ -8,7 +8,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {UserProfileScreenBase} from '#src/Screens/User/UserProfileScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.usernameProfileScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.usernameProfileScreen>;
 
 export const UsernameProfileScreen = (props: Props) => {
   return (

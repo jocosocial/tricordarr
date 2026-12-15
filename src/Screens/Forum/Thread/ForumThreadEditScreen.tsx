@@ -22,7 +22,7 @@ import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {ForumData} from '#src/Structs/ControllerStructs';
 import type {ForumThreadValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumThreadEditScreen>;
 
 /**
  * Rename screen for a forum thread. Loads the thread by ID, so it can open from a link as well as from another

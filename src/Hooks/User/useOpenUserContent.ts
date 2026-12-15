@@ -6,9 +6,9 @@ import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 /** The screens that list one user's content: their forums, forum posts and photostream images. */
 export type UserContentScreen =
-  | CommonStackComponents.forumThreadUserScreen
-  | CommonStackComponents.forumPostUserScreen
-  | CommonStackComponents.photostreamUserScreen;
+  | typeof CommonStackComponents.forumThreadUserScreen
+  | typeof CommonStackComponents.forumPostUserScreen
+  | typeof CommonStackComponents.photostreamUserScreen;
 
 /**
  * Returns a function that opens one of the per-user content screens for a user. It seeds the user header

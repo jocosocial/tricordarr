@@ -33,7 +33,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.lfgParticipationScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.lfgParticipationScreen>;
 
 /**
  * Who is in an LFG. Wraps the list in the route-params gate.

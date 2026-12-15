@@ -1,0 +1,74 @@
+import {z} from 'zod';
+
+import {onboardingModeParam, uuidParam} from '#src/Navigation/RouteParams/CommonRouteParams';
+
+/** Route param schemas of the user, profile and performer screens. See `CommonRouteParams.ts`. */
+
+export const UserProfileParamsSchema = z.object({userID: uuidParam});
+export const UserRegCodeParamsSchema = UserProfileParamsSchema;
+export const UserPrivateNoteParamsSchema = UserProfileParamsSchema;
+export const ModerateChangeUsernameParamsSchema = UserProfileParamsSchema;
+export const UsernameProfileParamsSchema = z.object({username: z.string()});
+
+/** Another user's profile to edit, as a moderator. Omitted to edit your own. */
+export const EditUserProfileParamsSchema = z.object({userID: z.string().optional()}).optional();
+
+/** The favorite, block or mute list a user list or search screen shows. */
+export const userRelationModeParam = z.enum(['favorite', 'block', 'mute']);
+export const UsersListParamsSchema = z.object({mode: userRelationModeParam.optional()});
+export const SearchUsersParamsSchema = z.object({mode: userRelationModeParam});
+
+/** Whether a performer is an official one or a shadow event's. */
+export const performerTypeParam = z.enum(['official', 'shadow']);
+export const PerformerListParamsSchema = z.object({performerType: performerTypeParam.optional()});
+export const PerformerParamsSchema = z.object({id: uuidParam, eventID: z.string().optional()});
+export const PerformerCreateParamsSchema = z.object({
+  performerType: performerTypeParam,
+  eventID: z.string().optional(),
+});
+export const PerformerEditParamsSchema = z.object({performerID: uuidParam, eventID: z.string().optional()});
+
+/**
+ * The login, recovery and account forms: the server they are for (defaulting to the active session's) and, inside the
+ * setup flow, why it is running. `username` pre-fills the sign-in form; `viewOnly` shows the conduct agreement without
+ * the button that accepts it.
+ */
+export const AccountFormParamsSchema = z
+  .object({
+    serverUrl: z.string().optional(),
+    username: z.string().optional(),
+    mode: onboardingModeParam.optional(),
+    viewOnly: z.boolean().optional(),
+  })
+  .optional();
+
+/**
+ * A fresh account's recovery key. A registration that has not been signed in yet carries `pendingSignInID`; the token
+ * itself is held in memory (`stashPendingSignIn`), never in the param, so it can't end up in a URL.
+ */
+export const RecoveryKeyParamsSchema = z.object({
+  recoveryKey: z.string(),
+  username: z.string(),
+  serverUrl: z.string().optional(),
+  pendingSignInID: z.string().optional(),
+  mode: onboardingModeParam.optional(),
+});
+
+/** Where the SiteUI web view starts. */
+export const SiteUIParamsSchema = z.object({
+  resource: z.string().optional(),
+  id: z.string().optional(),
+  action: z.string().optional(),
+  timestamp: z.string().optional(),
+  moderate: z.boolean().optional(),
+  admin: z.boolean().optional(),
+});
+
+/** What the deck map shows: a deck, or a place found by venue, room or a raw location string. */
+export const MapParamsSchema = z.object({
+  deckNumber: z.number().optional(),
+  region: z.enum(['forward', 'midship', 'aft']).optional(),
+  venue: z.string().optional(),
+  room: z.string().optional(),
+  location: z.string().optional(),
+});

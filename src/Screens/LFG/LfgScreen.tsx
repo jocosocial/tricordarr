@@ -31,7 +31,7 @@ import {ScheduleItemScreenBase} from '#src/Screens/Schedule/ScheduleItemScreenBa
 import type {FezData} from '#src/Structs/ControllerStructs';
 import {NotificationTypeData, SocketNotificationDataSchema} from '#src/Structs/SocketStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.lfgScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.lfgScreen>;
 
 /**
  * An LFG and its details. Wraps the details in the route-params gate.

@@ -16,7 +16,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.userDirectoryScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.userDirectoryScreen>;
 
 export const UserDirectoryScreen = (props: Props) => {
   return (

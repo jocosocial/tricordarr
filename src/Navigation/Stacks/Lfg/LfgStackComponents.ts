@@ -1,20 +1,16 @@
 import {type RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import type {StackNavigationProp} from '@react-navigation/stack';
 
-import type {LfgListParams, LfgSearchParams} from '#src/Navigation/RouteParams/LfgRouteParams';
-import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {ParamListFor, ScreensOf} from '#src/Navigation/RouteTable/RouteTypes';
+import {screenNamesOf} from '#src/Navigation/RouteTable/ScreenNames';
 import type {LfgListEndpoint} from '#src/Types';
 
-export type LfgStackParamList = CommonStackParamList & {
-  LfgListScreen: LfgListParams;
-  LfgSearchScreen: LfgSearchParams;
-};
+/** The params of every screen the stack registers, read off the route table. */
+export type LfgStackParamList = ParamListFor<'common' | 'lfg'>;
 
-export enum LfgStackComponents {
-  lfgListScreen = 'LfgListScreen',
-  lfgCreateScreen = 'LfgCreateScreen',
-  lfgSearchScreen = 'LfgSearchScreen',
-}
+/** The name of each screen the stack registers by itself, read off the route table: `LfgStackComponents.x` is `'X'`. */
+export const LfgStackComponents = screenNamesOf('lfg');
+export type LfgStackComponents = ScreensOf<'lfg'>;
 
 export const useLFGStackNavigation = () => useNavigation<StackNavigationProp<LfgStackParamList>>();
 

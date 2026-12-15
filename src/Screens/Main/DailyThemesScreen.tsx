@@ -22,7 +22,7 @@ import {useDailyThemeQuery} from '#src/Queries/Alert/DailyThemeQueries';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.dailyThemesScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.dailyThemesScreen>;
 
 export const DailyThemesScreen = ({navigation}: Props) => {
   const getNavButtons = useCallback(() => {

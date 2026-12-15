@@ -26,7 +26,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
-export type Props = StackScreenProps<MainStackParamList, MainStackComponents.quartermasterListScreen>;
+export type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.quartermasterListScreen>;
 
 /**
  * Quartermastarr have/need board. Checkpoints wrap the inner screen in the standard order.

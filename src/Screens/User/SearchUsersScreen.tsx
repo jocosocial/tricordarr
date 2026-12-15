@@ -32,7 +32,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.searchUsers>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.searchUsersScreen>;
 
 export const SearchUsersScreen = (props: Props) => {
   const {mode} = props.route.params;

@@ -20,7 +20,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.lfgAddParticipantScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.lfgAddParticipantScreen>;
 
 /**
  * Adds users to an LFG. Wraps the form in the route-params gate.
