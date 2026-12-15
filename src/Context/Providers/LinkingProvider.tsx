@@ -7,7 +7,8 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {resolveInAppLink, stripAppOnlyParams} from '#src/Libraries/InAppLink';
 import {createLogger} from '#src/Libraries/Logger';
-import {isNavigationReady, push} from '#src/Libraries/NavigationRef';
+import {isNavigationReady} from '#src/Libraries/NavigationRef';
+import {openPath} from '#src/Libraries/OpenPath';
 import {isEmulator, isIOS} from '#src/Libraries/Platform/Detection';
 import {appUrl, extractPathFromTricordarrUrl, extractPathFromWebUrl, isTwitarrUrl} from '#src/Libraries/UrlParser';
 
@@ -48,11 +49,18 @@ export const LinkingProvider = ({children}: PropsWithChildren) => {
       if (path && isNavigationReady()) {
         // Resolved by React Navigation's own matcher so it agrees with links from outside the app.
         const parsed = resolveInAppLink(path);
+        if (parsed?.internal) {
+          // A screen only the app's own paths open (the setup flow, a call): a link in content or a notification log
+          // never does.
+          logger.warn('Refusing a link to a screen that is internal to the app', parsed.screen);
+          setSnackbarPayload({message: 'That link cannot be opened.', messageType: 'error'});
+          return;
+        }
         if (parsed) {
           // Pushable: a CommonStackComponent available in all stacks
           if (parsed.pushable) {
             logger.debug('Push navigating to', parsed.screen, parsed.params);
-            push(parsed.screen, parsed.params);
+            openPath(path);
             return;
           } else {
             // For stack-specific screens, fall back to Linking.openURL()

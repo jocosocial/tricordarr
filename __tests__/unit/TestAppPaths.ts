@@ -5,7 +5,10 @@ jest.mock('#src/Libraries/Logger', () => ({
 
 import {StackActions} from '@react-navigation/native';
 
+import {CheckpointPreview} from '#src/Enums/CheckpointPreview';
 import {FezType} from '#src/Enums/FezType';
+import {OobeLocation} from '#src/Enums/OobeLocation';
+import {ReportContentType} from '#src/Enums/ReportContentType';
 import {AppPaths, fillPath, withQuery} from '#src/Libraries/AppPaths';
 import {resolveInAppLink} from '#src/Libraries/InAppLink';
 import {executePathPlan, planPath} from '#src/Libraries/OpenPath';
@@ -359,6 +362,58 @@ describe('AppPaths builders for the screens that were opened by name', () => {
     ['cruiseSettings', AppPaths.cruiseSettings(), 'CruiseSettingsScreen', undefined],
     ['timeSettings', AppPaths.timeSettings(), 'TimeSettingsScreen', undefined],
     ['notificationLog', AppPaths.notificationLog(), 'NotificationLogScreen', undefined],
+    [
+      'report of a post in a chat',
+      AppPaths.report(ReportContentType.fezPost, 12),
+      'ReportScreen',
+      {contentType: ReportContentType.fezPost, contentID: '12'},
+    ],
+    [
+      'report of a forum',
+      AppPaths.report(ReportContentType.forum, FORUM_ID),
+      'ReportScreen',
+      {contentType: ReportContentType.forum, contentID: FORUM_ID},
+    ],
+    ['usersList of mutes', AppPaths.usersList('mute'), 'UsersListScreen', {mode: 'mute'}],
+    ['usersList of blocks', AppPaths.usersList('block'), 'UsersListScreen', {mode: 'block'}],
+    [
+      'siteUI at a page with a query in its ID',
+      AppPaths.siteUI({timestamp: 't1', resource: 'performer', id: 'add?performer=a/b', admin: true}),
+      'SiteUIScreen',
+      {timestamp: 't1', resource: 'performer', id: 'add?performer=a/b', admin: true},
+    ],
+    [
+      'siteUI at a resource with a slash',
+      AppPaths.siteUI({timestamp: 't1', resource: 'performer/add', admin: true}),
+      'SiteUIScreen',
+      {timestamp: 't1', resource: 'performer/add', admin: true},
+    ],
+    [
+      'seamailList as a privileged account',
+      AppPaths.seamailList({onlyNew: true, asPrivilegedUser: 'CommunitySupport', noDrawer: true}),
+      'SeamailListScreen',
+      {onlyNew: true, asPrivilegedUser: 'CommunitySupport', noDrawer: true},
+    ],
+    ['scheduleDay without a drawer', AppPaths.scheduleDay({noDrawer: true}), 'ScheduleDayScreen', {noDrawer: true}],
+    ['microKaraokeSong', AppPaths.microKaraokeSong(7), 'MicroKaraokeSongScreen', {songID: 7}],
+    [
+      'krakenTalkReceive',
+      AppPaths.krakenTalkReceive('c1', 'u1', 'sam'),
+      'KrakenTalkReceiveScreen',
+      {callID: 'c1', callerUserID: 'u1', callerUsername: 'sam'},
+    ],
+    [
+      'oobeServer',
+      AppPaths.oobeServer({mode: 'firstRun', location: OobeLocation.ship, serverUrl: 'https://twitarr.com'}),
+      'OobeServerScreen',
+      {mode: 'firstRun', location: OobeLocation.ship, serverUrl: 'https://twitarr.com'},
+    ],
+    [
+      'checkpointPreviewSetting',
+      AppPaths.checkpointPreviewSetting(CheckpointPreview.preRegistration),
+      'CheckpointPreviewSettingScreen',
+      {preview: CheckpointPreview.preRegistration},
+    ],
     ['sessionDetails', AppPaths.sessionDetails(FEZ_ID), 'SessionDetailsScreen', {sessionID: FEZ_ID}],
     ['eventHelp', AppPaths.eventHelp({mode: 'shadow'}), 'EventHelpScreen', {mode: 'shadow'}],
     ['eventFeedbackHelp', AppPaths.eventFeedbackHelp({mode: 'admin'}), 'EventFeedbackHelpScreen', {mode: 'admin'}],

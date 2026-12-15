@@ -16,7 +16,7 @@ import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
 import {stashPendingSignIn} from '#src/Libraries/Account/PendingSignIn';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {useLoginMutation} from '#src/Queries/Auth/LoginMutations';
 import {useUserCreateMutation} from '#src/Queries/User/UserMutations';
@@ -61,13 +61,19 @@ export const RegisterScreen = () => {
         };
         const response = await loginMutation.mutateAsync({serverUrl, ...loginValues});
         const siteCookie = await siteLogin(loginValues, serverUrl);
-        navigation.replace(CommonStackComponents.recoveryKeyScreen, {
-          recoveryKey: userCreateResponse.data.recoveryKey,
-          username: userCreateResponse.data.username,
-          serverUrl,
-          pendingSignInID: stashPendingSignIn({token: response.data, siteCookie}),
-          mode,
-        });
+        openPath(
+          AppPaths.recoveryKey({
+            pendingSignInID: stashPendingSignIn({
+              token: response.data,
+              siteCookie,
+              recoveryKey: userCreateResponse.data.recoveryKey,
+              username: userCreateResponse.data.username,
+            }),
+            serverUrl,
+            mode,
+          }),
+          {mode: 'replace'},
+        );
       } catch {
         // The mutations' own onError already showed the failure.
       } finally {
@@ -75,7 +81,7 @@ export const RegisterScreen = () => {
         setRefreshing(false);
       }
     },
-    [createMutation, loginMutation, serverUrl, siteLogin, mode, navigation],
+    [createMutation, serverUrl, loginMutation, siteLogin, openPath, mode],
   );
 
   return (

@@ -44,6 +44,15 @@ export const ModerateIntentQuerySchema = z.object(ModerateIntentParams);
 export type ModerateIntentQuery = z.infer<typeof ModerateIntentQuerySchema>;
 
 /**
+ * The SiteUI web view's `moderate` and `admin`: the section of the site it opens, which only the app's own screens
+ * (a moderator's or admin's menu) may ask for. Only the app may put them on a path (see `ElevationParams`).
+ */
+export const SiteUISectionParams = {
+  moderate: z.boolean().optional(),
+  admin: z.boolean().optional(),
+};
+
+/**
  * The query params only the app may put on a path: the ones that raise what a screen does for the user (acting as a
  * privileged account, opening the moderator's variant of an edit screen). `stripAppOnlyParams` removes them from a
  * link that arrives from outside the app, so a crafted link cannot open a screen elevated.
@@ -51,6 +60,7 @@ export type ModerateIntentQuery = z.infer<typeof ModerateIntentQuerySchema>;
 export const APP_ONLY_PARAM_NAMES: readonly string[] = [
   ...Object.keys(ElevationParams),
   ...Object.keys(ModerateIntentParams),
+  ...Object.keys(SiteUISectionParams),
 ];
 
 /** Why the setup flow is running (`OnboardingMode`). */

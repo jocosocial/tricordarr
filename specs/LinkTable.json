@@ -197,7 +197,7 @@
     {"url": "tricordarr://quartermaster/need?mine=true", "tab": "QuartermasterDestination", "stack": ["QuartermasterListScreen"], "screen": "QuartermasterListScreen", "params": {"mine": true}, "tap": "linking"},
     {"url": "tricordarr://quartermaster/about?category=need", "tab": "QuartermasterDestination", "stack": ["QuartermasterListScreen"], "screen": "QuartermasterListScreen", "params": {"category": "need"}, "tap": "linking"},
     {"url": "tricordarr://settings/pushnotifications?notificationType=seamailUnreadMsg", "tab": "SettingsDestination", "stack": ["SettingsScreen", "PushNotificationSettingsScreen"], "screen": "PushNotificationSettingsScreen", "params": {"notificationType": "seamailUnreadMsg"}, "tap": "linking"},
-    {"url": "tricordarr://seamail?onlyNew=true", "tab": "SeamailTab", "stack": ["SeamailListScreen"], "screen": "SeamailListScreen", "params": {"onlyNew": "true"}, "tap": "linking"},
+    {"url": "tricordarr://seamail?onlyNew=true", "tab": "SeamailTab", "stack": ["SeamailListScreen"], "screen": "SeamailListScreen", "params": {"onlyNew": true}, "tap": "linking"},
     {"url": "tricordarr://lfg?x=1", "tab": "LfgTab", "stack": ["LfgListScreen"], "screen": "LfgListScreen", "params": {"x": "1"}, "tap": "linking"},
     {"url": "tricordarr://clients?platform=ios", "tab": "HomeTab", "stack": ["MainScreen", "SiteUILinkScreen"], "screen": "SiteUILinkScreen", "params": {"platform": "ios"}, "tap": "linking"},
     {"url": "tricordarr://clients?platform=a%20b", "tab": "HomeTab", "stack": ["MainScreen", "SiteUILinkScreen"], "screen": "SiteUILinkScreen", "params": {"platform": "a b"}, "tap": "linking"},

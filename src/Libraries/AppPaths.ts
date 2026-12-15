@@ -1,4 +1,5 @@
 import {FezType} from '#src/Enums/FezType';
+import type {ReportContentType} from '#src/Enums/ReportContentType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {getAliases, getPath, getPathStringify} from '#src/Libraries/RouteDefinitions';
 import type {AdminEventFeedbackReportsQuery} from '#src/Navigation/RouteParams/AdminRouteParams';
@@ -23,22 +24,37 @@ import type {
   AccountFormQuery,
   EditUserProfileQuery,
   MapQuery,
+  PerformerCreateQuery,
   PerformerQuery,
   PerformerSearchQuery,
+  RecoveryKeyQuery,
+  SiteUIQuery,
 } from '#src/Navigation/RouteParams/ProfileRouteParams';
 import type {
   EventFeedbackHelpQuery,
   EventHelpQuery,
   EventLocationQuery,
+  KrakenTalkActiveCallQuery,
+  KrakenTalkCreateQuery,
   PersonalEventCreateQuery,
   ScheduleDayPlannerQuery,
+  ScheduleDayQuery,
   ScheduleOverlapQuery,
   SeamailCreateQuery,
+  SeamailListQuery,
   SeamailSearchQuery,
 } from '#src/Navigation/RouteParams/ScheduleRouteParams';
+import type {
+  OobeAccountQuery,
+  OobeServerQuery,
+  OobeSessionQuery,
+} from '#src/Navigation/RouteParams/SettingsRouteParams';
 import type {ScreenName, ScreenParams} from '#src/Navigation/RouteTable/RouteTypes';
 import type {FezData} from '#src/Structs/ControllerStructs';
 import type {LfgListEndpoint} from '#src/Types';
+
+/** What the SiteUI web view opens: a page of the site, in its moderator or admin section, as `SiteUIScreen` reads it. */
+type SiteUIOptions = SiteUIQuery & {resource?: string; id?: string; action?: string; timestamp?: string};
 
 /** A value a path or its query can carry. */
 type PathValue = string | number | boolean;
@@ -417,4 +433,90 @@ export const AppPaths = {
     buildPath('LfgAddParticipantScreen', {fezID, ...query}),
   lfgSearch: (endpoint?: NonNullable<ScreenParams<'LfgSearchScreen'>>['endpoint']) =>
     buildPath('LfgSearchScreen', {endpoint}),
+
+  // Screens that menus, lists and the setup flow open
+  aboutSettings: () => buildPath('AboutSettingsScreen'),
+  adminAccessLevels: () => buildPath('AdminAccessLevelsScreen'),
+  adminAnnouncements: () => buildPath('AdminAnnouncementsScreen'),
+  adminAuditLog: () => buildPath('AdminAuditLogScreen'),
+  adminBoardgames: () => buildPath('AdminBoardgamesScreen'),
+  adminBulkUser: () => buildPath('AdminBulkUserScreen'),
+  adminClientApps: () => buildPath('AdminClientAppsScreen'),
+  adminDailyReports: () => buildPath('AdminDailyReportsScreen'),
+  adminDiscordRegCode: () => buildPath('AdminDiscordRegCodeScreen'),
+  adminEventFeedback: () => buildPath('AdminEventFeedbackScreen'),
+  adminFeatures: () => buildPath('AdminFeaturesScreen'),
+  adminKaraoke: () => buildPath('AdminKaraokeScreen'),
+  adminPerformerBulk: () => buildPath('AdminPerformerBulkScreen'),
+  adminPerformerLink: () => buildPath('AdminPerformerLinkScreen'),
+  adminPerformers: () => buildPath('AdminPerformersScreen'),
+  adminRollup: () => buildPath('AdminRollupScreen'),
+  adminServerSettings: () => buildPath('AdminServerSettingsScreen'),
+  adminTimeZones: () => buildPath('AdminTimeZonesScreen'),
+  adminUserRoles: () => buildPath('AdminUserRolesScreen'),
+  appearanceSettings: () => buildPath('AppearanceSettingsScreen'),
+  checkpointSetting: () => buildPath('CheckpointSettingScreen'),
+  communitySupportActionLog: () => buildPath('CommunitySupportActionLogScreen'),
+  communitySupportReports: () => buildPath('CommunitySupportReportsScreen'),
+  configServerUrl: () => buildPath('ConfigServerUrlScreen'),
+  dailyThemes: () => buildPath('DailyThemesScreen'),
+  draftsSettings: () => buildPath('DraftsSettingsScreen'),
+  featureSettings: () => buildPath('FeatureSettingsScreen'),
+  formGallery: () => buildPath('FormGalleryScreen'),
+  loggingSettings: () => buildPath('LoggingSettingsScreen'),
+  home: () => buildPath('MainScreen'),
+  moderateMicroKaraokeSongs: () => buildPath('ModerateMicroKaraokeSongsScreen'),
+  moderatorGuide: () => buildPath('ModeratorGuideScreen'),
+  moderatorLog: () => buildPath('ModeratorLogScreen'),
+  moderatorReports: () => buildPath('ModeratorReportsScreen'),
+  notificationPollerSettings: () => buildPath('NotificationPollerSettingsScreen'),
+  oobeFinish: () => buildPath('OobeFinishScreen'),
+  oobeLocation: () => buildPath('OobeLocationScreen'),
+  oobePermissions: () => buildPath('OobePermissionsScreen'),
+  oobeSettings: () => buildPath('OobeSettingsScreen'),
+  photostreamImageCreate: () => buildPath('PhotostreamImageCreateScreen'),
+  photostream: () => buildPath('PhotostreamScreen'),
+  querySettings: () => buildPath('QuerySettingsScreen'),
+  shareSettings: () => buildPath('ShareSettingsScreen'),
+  shutternautCalendar: () => buildPath('ShutternautCalendarScreen'),
+  shutternautManage: () => buildPath('ShutternautManageScreen'),
+  shutternautReport: () => buildPath('ShutternautReportScreen'),
+  socketSettings: () => buildPath('SocketSettingsScreen'),
+  testError: () => buildPath('TestErrorScreen'),
+  todayCardGallery: () => buildPath('TodayCardGalleryScreen'),
+  todaySettings: () => buildPath('TodaySettingsScreen'),
+  logViewer: () => buildPath('LogViewerScreen'),
+  oobe: () => buildPath('OobeWelcomeScreen'),
+  oobeAccount: (query: OobeAccountQuery) => buildPath('OobeAccountScreen', query),
+  oobeServer: (query: OobeServerQuery) => buildPath('OobeServerScreen', query),
+  oobeSession: (query: OobeSessionQuery) => buildPath('OobeSessionScreen', query),
+  accountRecovery: (query?: AccountFormQuery) => buildPath('AccountRecoveryScreen', query),
+  usernameLookup: (query?: AccountFormQuery) => buildPath('UsernameLookupScreen', query),
+  /** The recovery key of a new account, which the screen reads from memory (`stashPendingSignIn`) by `pendingSignInID`. */
+  recoveryKey: (query: RecoveryKeyQuery) => buildPath('RecoveryKeyScreen', query),
+  krakenTalkCreate: (query?: KrakenTalkCreateQuery) => buildPath('KrakenTalkCreateScreen', query),
+  krakenTalkActiveCall: (query: KrakenTalkActiveCallQuery) => buildPath('KrakenTalkActiveCallScreen', query),
+  krakenTalkReceive: (callID: string, callerUserID: string, callerUsername: string) =>
+    buildPath('KrakenTalkReceiveScreen', {callID, callerUserID, callerUsername}),
+  performerCreate: (query: PerformerCreateQuery) => buildPath('PerformerCreateScreen', query),
+  queryDataSettings: (queryHash: string) => buildPath('QueryDataSettingsScreen', {queryHash}),
+  checkpointPreviewSetting: (preview: NonNullable<ScreenParams<'CheckpointPreviewSettingScreen'>>['preview']) =>
+    buildPath('CheckpointPreviewSettingScreen', {preview}),
+  microKaraokeSong: (songID: number) => buildPath('MicroKaraokeSongScreen', {songID}),
+  seamailList: (query?: SeamailListQuery) => buildPath('SeamailListScreen', query),
+  scheduleDay: (query?: ScheduleDayQuery) => buildPath('ScheduleDayScreen', query),
+  /**
+   * The SiteUI web view. It is keyed by `timestamp` (the screen reloads for a new one), which is a path segment ahead of
+   * the others, so it is always written: a link without it would read the resource as the timestamp.
+   */
+  siteUI: (options: SiteUIOptions = {}) => buildPath('SiteUIScreen', {timestamp: new Date().toISOString(), ...options}),
+  /**
+   * The report form of a piece of content. Its path (`forum/report/:contentID`, `lfg/post/report/:contentID`) takes the
+   * content type as the web UI's segment, which can itself hold a slash, so it is written here rather than by
+   * `buildPath`, which encodes slashes.
+   */
+  report: (contentType: ReportContentType, contentID: string | number) =>
+    `/${String(getPathStringify('ReportScreen').contentType(contentType))}/report/${encodeURIComponent(String(contentID))}`,
+  /** The users list of one relation (`blocks`, `mutes`), whose path is the web UI's. */
+  usersList: (mode: 'block' | 'mute') => `/${String(getPathStringify('UsersListScreen').mode(mode))}`,
 };

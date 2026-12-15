@@ -89,6 +89,13 @@ export interface RouteSpec {
   nested?: NestedId;
   /** Whether an in-app tap pushes the screen onto the current stack. Defaults to what `place` implies. */
   push?: boolean;
+  /**
+   * The path is for the app's own use (`AppPaths` and `openPath`) and no link opens it: a link from outside the app
+   * and a link in user content are refused when they resolve to it (`getExternalLinkState`, `openAppUrl`). For the
+   * screens that have no counterpart on the web UI and carry state a link must not be able to set: the setup flow's
+   * steps, a phone call, a form that is only reached from another screen.
+   */
+  internal?: boolean;
 }
 
 /** The options of a route besides where it lives. */

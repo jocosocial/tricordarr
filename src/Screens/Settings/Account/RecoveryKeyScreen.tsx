@@ -40,9 +40,11 @@ export const RecoveryKeyScreen = ({navigation, route}: Props) => {
   const [signingIn, setSigningIn] = useState(false);
   // Height of the Acknowledged button area, so snackbars draw above it rather than over it.
   const [footerHeight, setFooterHeight] = useState(0);
-  const recoveryKey = route.params.recoveryKey;
-  const username = route.params.username;
   const {pendingSignInID, mode} = route.params;
+  // Read once: committing the sign-in clears the held entry, and the key stays on screen until the user leaves.
+  const [held] = useState(() => getPendingSignIn(pendingSignInID));
+  const recoveryKey = held?.recoveryKey ?? '';
+  const username = held?.username ?? '';
   const {serverUrl: sessionServerUrl} = useSwiftarrQueryClient();
   const serverUrl = route.params.serverUrl ?? sessionServerUrl;
   const {commitSignIn} = useOnboardingCommit(mode);

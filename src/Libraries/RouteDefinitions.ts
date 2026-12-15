@@ -85,3 +85,10 @@ export const pathToRegex = (path: string): RegExp => {
 
   return new RegExp(`^${regexStr}$`);
 };
+
+/**
+ * Whether a screen's path is for the app's own use (`internal` in the route table), so no link from outside the app or
+ * from user content may open it.
+ */
+export const isInternalScreen = (screen: string): boolean =>
+  (ROUTES as Record<string, RouteSpec>)[screen]?.internal === true;

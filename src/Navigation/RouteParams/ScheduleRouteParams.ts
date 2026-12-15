@@ -25,6 +25,9 @@ export const ScheduleDayParamsSchema = z.object({
   intent: z.string().optional(),
   ...NoDrawerParamsFields,
 });
+/** What the day schedule opens on. `intent` is a one-time timestamp, not part of where the screen is. */
+export const ScheduleDayQuerySchema = ScheduleDayParamsSchema.omit({intent: true});
+export type ScheduleDayQuery = z.infer<typeof ScheduleDayQuerySchema>;
 export const ScheduleDayPlannerQuerySchema = z.object({cruiseDay: z.number().optional()});
 export type ScheduleDayPlannerQuery = z.infer<typeof ScheduleDayPlannerQuerySchema>;
 export const ScheduleDayPlannerParamsSchema = ScheduleDayPlannerQuerySchema;
@@ -63,6 +66,7 @@ export const SeamailListParamsSchema = z.object({
   ...ElevationParams,
   ...NoDrawerParamsFields,
 });
+export type SeamailListQuery = z.infer<typeof SeamailListParamsSchema>;
 export const SeamailSearchQuerySchema = z.object({forUser: z.string().optional()});
 export type SeamailSearchQuery = z.infer<typeof SeamailSearchQuerySchema>;
 export const SeamailSearchParamsSchema = SeamailSearchQuerySchema.optional();
@@ -83,13 +87,15 @@ export const KrakenTalkReceiveParamsSchema = z.object({
   callerUserID: z.string(),
   callerUsername: z.string(),
 });
-export const KrakenTalkCreateParamsSchema = z
-  .object({
-    /** The user to call at once. Omitted to pick one. */
-    initialUserID: z.string().optional(),
-  })
-  .optional();
-export const KrakenTalkActiveCallParamsSchema = z.object({callID: z.string()}).optional();
+export const KrakenTalkCreateQuerySchema = z.object({
+  /** The user to call at once. Omitted to pick one. */
+  initialUserID: z.string().optional(),
+});
+export type KrakenTalkCreateQuery = z.infer<typeof KrakenTalkCreateQuerySchema>;
+export const KrakenTalkCreateParamsSchema = KrakenTalkCreateQuerySchema.optional();
+export const KrakenTalkActiveCallQuerySchema = z.object({callID: z.string()});
+export type KrakenTalkActiveCallQuery = z.infer<typeof KrakenTalkActiveCallQuerySchema>;
+export const KrakenTalkActiveCallParamsSchema = KrakenTalkActiveCallQuerySchema.optional();
 
 /** The photostream of one event or one user. */
 export const PhotostreamEventParamsSchema = z.object({eventID: uuidParam});
