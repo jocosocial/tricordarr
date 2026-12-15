@@ -1,13 +1,10 @@
-import React, {useMemo} from 'react';
-import {StyleSheet} from 'react-native';
-import {List} from 'react-native-paper';
+import React from 'react';
 
-import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {LogListItem} from '#src/Components/Lists/Items/Settings/LogListItem';
 import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
 import {useLinking} from '#src/Context/Contexts/LinkingContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {accountName} from '#src/Libraries/Account';
@@ -19,24 +16,16 @@ interface NotificationLogListItemProps {
   item: NotificationLogItem;
 }
 
-/** Title suffix for the statuses that deserve a flag; other statuses add nothing. */
-const STATUS_LABELS: Partial<Record<NotificationLogItem['status'], string>> = {
-  missed: 'Missed by this device',
-  notOnServer: 'Not on server',
-};
-
 /**
- * A single row in the NotificationLogScreen list. Modeled on LogEntryListItem: always shows
- * the full title/description text (no truncation), and long-press shares the raw socket
+ * A single row in the NotificationLogScreen list, drawn by LogListItem: long-press shares the raw socket
  * payload (or the server's entry, for an event this device never received) via the download
  * sheet. An event that another account received is labelled with that account and does not open,
  * since its content belongs to that account's session. A row the device missed, or that the
- * server has no record of, carries an icon and label saying so.
+ * server has no record of, carries a leading icon saying so.
  */
 export const NotificationLogListItem = ({item}: NotificationLogListItemProps) => {
   const entry = item.local;
   const {theme} = useAppTheme();
-  const {commonStyles} = useStyles();
   const {openDownloadSheet} = useDownloadSheet();
   const {setSnackbarPayload} = useSnackbar();
   const {openAppUrl} = useLinking();
@@ -73,56 +62,20 @@ export const NotificationLogListItem = ({item}: NotificationLogListItemProps) =>
     });
   };
 
-  const statusLabel = STATUS_LABELS[item.status];
-  const hasStatusIcon = statusLabel !== undefined;
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        title: {
-          ...commonStyles.fontSizeLabel,
-          ...commonStyles.onBackground,
-        },
-        description: {
-          ...commonStyles.fontSizeDefault,
-          ...commonStyles.onBackground,
-        },
-        item: {
-          ...commonStyles.paddingHorizontalSmall,
-          ...commonStyles.paddingVerticalZero,
-        },
-        // A flagged row has a leading icon, which needs a gap before the text; other rows sit flush left.
-        content: {
-          ...(hasStatusIcon ? commonStyles.paddingLeftSmall : commonStyles.paddingLeftZero),
-          ...commonStyles.paddingRightZero,
-        },
-        icon: {
-          ...commonStyles.paddingTopSmall,
-        },
-      }),
-    [commonStyles, hasStatusIcon],
-  );
-
-  const statusIcon = useMemo(() => {
-    if (item.status === 'missed') {
-      return <AppIcon icon={AppIcons.notificationMissed} color={theme.colors.tertiary} style={styles.icon} />;
-    }
-    if (item.status === 'notOnServer') {
-      return <AppIcon icon={AppIcons.notificationNotOnServer} color={theme.colors.error} style={styles.icon} />;
-    }
-    return undefined;
-  }, [item.status, styles.icon, theme.colors.error, theme.colors.tertiary]);
+  // Only these statuses are flagged, by a leading icon.
+  const leftIcon =
+    item.status === 'missed'
+      ? AppIcons.notificationMissed
+      : item.status === 'notOnServer'
+        ? AppIcons.notificationNotOnServer
+        : undefined;
 
   return (
-    <List.Item
-      title={`${item.timestamp.toLocaleString()} · ${NotificationTypeData.getTitle(item.type)}${isOtherAccount ? ` · ${otherAccountName}` : ''}${statusLabel ? ` · ${statusLabel}` : ''}`}
-      titleNumberOfLines={0}
+    <LogListItem
+      title={`${item.timestamp.toLocaleString()} · ${NotificationTypeData.getTitle(item.type)}${isOtherAccount ? ` · ${otherAccountName}` : ''}`}
       description={item.info}
-      left={statusIcon ? () => statusIcon : undefined}
-      descriptionNumberOfLines={0}
-      titleStyle={styles.title}
-      descriptionStyle={styles.description}
-      style={styles.item}
-      contentStyle={styles.content}
+      leftIcon={leftIcon}
+      leftIconColor={theme.colors.error}
       onPress={handlePress}
       onLongPress={handleLongPress}
     />
