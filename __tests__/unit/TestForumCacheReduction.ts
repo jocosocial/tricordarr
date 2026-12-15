@@ -16,9 +16,7 @@ import {
   withPostContent,
   withPostDetailReactions,
   withPostReactions,
-  withReaction,
   withThreadCategory,
-  withUserLegacyReactions,
 } from '#src/Libraries/Forum/ForumCacheReduction';
 import type {
   CategoryData,
@@ -35,67 +33,6 @@ const LIKE = '👍';
 const LAUGH = '😆';
 const LOVE = '❤️';
 const CUSTOM = '🎉';
-
-const emojiOf = (reactions: ReactionData[]) => reactions.map(r => r.reaction);
-const usersOf = (reactions: ReactionData[], emoji: string) =>
-  reactions.find(r => r.reaction === emoji)?.users.map(u => u.userID);
-
-describe('withReaction', () => {
-  it('adds a reaction as a new group', () => {
-    const result = withReaction([], me, LikeType.like, true);
-    expect(result).toEqual([{reaction: LIKE, users: [me]}]);
-  });
-
-  it('joins an existing group after the earlier users', () => {
-    const result = withReaction([{reaction: LIKE, users: [other]}], me, LikeType.like, true);
-    expect(usersOf(result, LIKE)).toEqual(['other', 'me']);
-  });
-
-  it('replaces the user other legacy reaction, leaving other users and custom emoji', () => {
-    const start: ReactionData[] = [
-      {reaction: LIKE, users: [me, other]},
-      {reaction: CUSTOM, users: [me]},
-    ];
-    const result = withReaction(start, me, LikeType.love, true);
-    expect(usersOf(result, LIKE)).toEqual(['other']);
-    expect(usersOf(result, LOVE)).toEqual(['me']);
-    expect(usersOf(result, CUSTOM)).toEqual(['me']);
-  });
-
-  it('removing drops only that reaction and an emptied group', () => {
-    const start: ReactionData[] = [
-      {reaction: LIKE, users: [me]},
-      {reaction: LAUGH, users: [other]},
-    ];
-    const result = withReaction(start, me, LikeType.like, false);
-    expect(emojiOf(result)).toEqual([LAUGH]);
-  });
-
-  it('returns the same array when nothing changes', () => {
-    const start: ReactionData[] = [{reaction: LIKE, users: [me]}];
-    expect(withReaction(start, me, LikeType.like, true)).toBe(start);
-    expect(withReaction(start, me, LikeType.laugh, false)).toBe(start);
-  });
-
-  it('does not mutate its input', () => {
-    const start: ReactionData[] = [{reaction: LIKE, users: [me]}];
-    withReaction(start, me, LikeType.love, true);
-    expect(start).toEqual([{reaction: LIKE, users: [me]}]);
-  });
-});
-
-describe('withUserLegacyReactions', () => {
-  it('restores exactly the held set, undoing a replace', () => {
-    const afterReplace = withReaction([{reaction: LIKE, users: [me]}], me, LikeType.love, true);
-    const restored = withUserLegacyReactions(afterReplace, me, [LikeType.like]);
-    expect(emojiOf(restored)).toEqual([LIKE]);
-    expect(usersOf(restored, LIKE)).toEqual(['me']);
-  });
-
-  it('can clear every legacy reaction', () => {
-    expect(withUserLegacyReactions([{reaction: LIKE, users: [me]}], me, [])).toEqual([]);
-  });
-});
 
 describe('getUserLegacyReactions and getLegacyLikeCount', () => {
   const reactions: ReactionData[] = [

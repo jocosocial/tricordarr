@@ -23,10 +23,8 @@ interface LinkRow {
    * Absent when the URL matches nothing.
    */
   tab?: string;
-  /** Route names in that tab's stack, bottom first. The last one is `screen`, or holds it in `inner`. */
+  /** Route names in that tab's stack, bottom first. The last one is `screen`. */
   stack: string[];
-  /** Route names in the nested navigator of the focused stack route, for a screen inside Settings. */
-  inner?: string[];
   /** The focused screen. `SiteUILinkScreen` is the web view that unmatched URLs fall through to. */
   screen?: string;
   /** Params of the focused screen, as the screen receives them (parsed, with the account marker removed). */
@@ -89,10 +87,6 @@ const resolveRow = (url: string): Omit<LinkRow, 'url' | 'tap' | 'account' | 'not
       result.tab = tab.name;
       if (tab.state) {
         result.stack = names(tab.state);
-        const nested = focusedChild(tab.state).state;
-        if (nested) {
-          result.inner = names(nested);
-        }
       }
     } else {
       result.stack = names(root.state);
@@ -156,7 +150,7 @@ describe('link table', () => {
     const covered = new Set(linkTable.map(row => row.screen));
     const screens = configuredScreens(navigationLinking.config?.screens ?? {});
     // A navigator that only holds other screens is never the focused route.
-    const containers = new Set(['OobeStackNavigator', 'RootContentScreen', 'MainSettingsScreen']);
+    const containers = new Set(['OobeStackNavigator', 'RootContentScreen']);
     expect(
       screens.filter(screen => !covered.has(screen) && !containers.has(screen) && !/(Tab|Destination)$/.test(screen)),
     ).toEqual([]);
@@ -179,8 +173,11 @@ describe('link table', () => {
     const normalized: Record<string, string> = {
       // The create pages are aliases of the edit pages, which are written with their ID.
       '/admin/announcement/create': '/admin/announcement/undefined/edit',
+      '/admin/clients/create': '/admin/clients/undefined/edit',
       '/admin/dailytheme/create': '/admin/dailytheme/undefined/edit',
       '/admin/hunt/create': '/admin/hunt/undefined/edit',
+      // The link spreadsheet screen shows its verification on the same page, so the web UI's verify page is an alias.
+      '/admin/performer/link/verify': '/admin/performer/link',
       '/admin/dailythemes': '/dailyThemes',
       '/communitysupport/seamail': '/seamail?asPrivilegedUser=CommunitySupport',
       '/directory': '/users',

@@ -29,7 +29,7 @@ import {getUserModerationCacheKeys} from '#src/Queries/Moderation/ModerationCach
 import {useUserModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateUserScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateUserScreen>;
 
 const ModerateUserScreenInner = ({route}: Props) => {
   const {id} = route.params;

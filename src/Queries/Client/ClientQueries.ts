@@ -1,10 +1,12 @@
 import {useQueryClient} from '@tanstack/react-query';
 import {HttpStatusCode, isAxiosError} from 'axios';
+import {z} from 'zod';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {STALE} from '#src/Libraries/Time/Time';
 import {
   CLIENT_CONFIG_ENDPOINT,
+  CLIENT_EMOJI_ENDPOINT,
   CLIENT_HEALTH_ENDPOINT,
   CLIENT_SETTINGS_ENDPOINT,
 } from '#src/Queries/Client/ClientCacheKeys';
@@ -12,6 +14,8 @@ import {useExplicitOpenQuery, useOpenQuery, usePublicQuery} from '#src/Queries/O
 import {
   type ClientSettingsData,
   ClientSettingsDataSchema,
+  type CustomEmojiData,
+  CustomEmojiDataSchema,
   type HealthResponse,
   HealthResponseSchema,
   type SwiftarrClientConfig,
@@ -104,6 +108,18 @@ export const useClientConfigQuery = (options = {}) => {
 export const useClientSettingsQuery = (options = {}) => {
   return useOpenQuery<ClientSettingsData>(CLIENT_SETTINGS_ENDPOINT, {
     schema: ClientSettingsDataSchema,
+    staleTime: STALE.HOURS.TWENTY_FOUR,
+    ...options,
+  });
+};
+
+/**
+ * Swiftarr's custom emoji (`:arr:` and friends): token, name and image path. It rarely changes, so it
+ * is kept for a day and persisted with the rest of the query cache.
+ */
+export const useClientEmojiQuery = (options = {}) => {
+  return useOpenQuery<CustomEmojiData[]>(CLIENT_EMOJI_ENDPOINT, {
+    schema: z.array(CustomEmojiDataSchema),
     staleTime: STALE.HOURS.TWENTY_FOUR,
     ...options,
   });

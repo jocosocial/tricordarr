@@ -18,7 +18,7 @@ import {useScheduleLogEntryQuery} from '#src/Queries/Admin/ScheduleQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminScheduleLogScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminScheduleLogScreen>;
 
 export const AdminScheduleLogScreen = (props: Props) => {
   const {hasTwitarrTeam} = usePrivilege();

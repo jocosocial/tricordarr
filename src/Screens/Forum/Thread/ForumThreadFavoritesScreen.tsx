@@ -16,7 +16,6 @@ export const ForumThreadFavoritesScreen = () => {
       title={'Favorite Forums'}
       urlPath={'/forum/favorites'}
       categoryID={params.cat}
-      scrollToTopIntent={params.scrollToTopIntent}
     />
   );
 };

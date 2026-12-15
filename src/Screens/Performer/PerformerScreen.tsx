@@ -17,7 +17,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PerformerScreenBase} from '#src/Screens/Performer/PerformerScreenBase';
 
-type Props = StackScreenProps<MainStackParamList, CommonStackComponents.performerScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof CommonStackComponents.performerScreen>;
 
 export const PerformerScreen = (props: Props) => {
   return (

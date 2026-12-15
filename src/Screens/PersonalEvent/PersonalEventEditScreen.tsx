@@ -10,7 +10,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {FezEditScreenBase} from '#src/Screens/Fez/FezEditScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.personalEventEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.personalEventEditScreen>;
 
 export const PersonalEventEditScreen = (props: Props) => {
   const {currentUserID} = useSession();

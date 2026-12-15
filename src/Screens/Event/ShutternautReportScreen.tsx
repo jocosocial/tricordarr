@@ -23,7 +23,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {ShutternautScheduleReportData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.shutternautReportScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.shutternautReportScreen>;
 
 /**
  * Cruise-wide photography-coverage report for Shutternaut Managers. Native counterpart to

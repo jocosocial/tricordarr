@@ -32,7 +32,7 @@ export const PersonalEventCreateScreen = (props: Props) => {
   );
 };
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.personalEventCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.personalEventCreateScreen>;
 
 const PersonalEventCreateScreenInner = ({route, initialUsers}: Props & {initialUsers: UserHeader[]}) => {
   const navigation = useCommonStack();

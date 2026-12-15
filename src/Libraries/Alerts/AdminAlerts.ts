@@ -21,6 +21,16 @@ export const alertDeleteDailyTheme = (onConfirm: () => void, onCancel?: () => vo
 };
 
 /**
+ * Confirms deleting a client app.
+ */
+export const alertDeleteClientApp = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert('Delete Client App', 'Delete this client app? It will no longer be listed. This cannot be undone.', [
+    {text: 'Close', style: 'cancel', onPress: onCancel},
+    {text: 'Delete', style: 'destructive', onPress: onConfirm},
+  ]);
+};
+
+/**
  * Confirms applying the schedule's theme days to the daily themes.
  */
 export const alertApplyDailyThemeSchedule = (onConfirm: () => void, onCancel?: () => void): void => {
@@ -79,6 +89,34 @@ export const alertApplyBulkUser = (onConfirm: () => void, onCancel?: () => void)
   Alert.alert(
     'Apply Bulk User Import',
     'This writes user accounts from the uploaded archive into the database. The server should be in admin-only mode. Continue?',
+    [
+      {text: 'Close', style: 'cancel', onPress: onCancel},
+      {text: 'Apply', style: 'destructive', onPress: onConfirm},
+    ],
+  );
+};
+
+/**
+ * Confirms applying the staged bulk performer import.
+ */
+export const alertApplyPerformerBulk = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert(
+    'Apply Performer Import',
+    'This creates, updates, and optionally deletes performers to match the staged import. Continue?',
+    [
+      {text: 'Close', style: 'cancel', onPress: onCancel},
+      {text: 'Apply', style: 'destructive', onPress: onConfirm},
+    ],
+  );
+};
+
+/**
+ * Confirms applying the staged performer link spreadsheet.
+ */
+export const alertApplyPerformerLinks = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert(
+    'Apply Performer Links',
+    'This replaces every performer-event link that was not added by hand with the ones in the spreadsheet. Continue?',
     [
       {text: 'Close', style: 'cancel', onPress: onCancel},
       {text: 'Apply', style: 'destructive', onPress: onConfirm},

@@ -21,7 +21,7 @@ import mainviewDay from '#assets/mainview_day.jpg';
 // @ts-ignore
 import preregistration from '#assets/preregistration.jpg';
 
-type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobeLocationScreen>;
+type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobeLocationScreen>;
 
 // A plain View with its own style rather than PaddedContentView: this screen wants wider side
 // margins than PaddedContentView's default (marginSize / 2), so most of its behavior would be

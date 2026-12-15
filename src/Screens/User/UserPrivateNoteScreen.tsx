@@ -19,7 +19,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 import type {UserNoteFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.userPrivateNoteScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.userPrivateNoteScreen>;
 
 export const UserPrivateNoteScreen = (props: Props) => {
   return (

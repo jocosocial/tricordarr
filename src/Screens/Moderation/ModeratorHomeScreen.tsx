@@ -21,7 +21,7 @@ import {
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderatorHomeScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderatorHomeScreen>;
 
 /**
  * The moderator home screen, with links to the moderation tools.

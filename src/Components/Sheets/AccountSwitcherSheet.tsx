@@ -14,8 +14,9 @@ import {
   getAccountListEntries,
   isServerPreRegistration,
 } from '#src/Libraries/Account';
-import {navigateToAddAccount, navigateToSettingsScreen} from '#src/Libraries/Navigation';
-import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {navigateToAddAccount} from '#src/Libraries/Navigation';
+import {openPath} from '#src/Libraries/OpenPath';
 
 interface AccountSwitcherSheetProps {
   isPresented: boolean;
@@ -44,7 +45,7 @@ export const AccountSwitcherSheet = ({isPresented, onDismiss}: AccountSwitcherSh
     }
   };
 
-  const onManage = () => navigateToSettingsScreen(SettingsStackScreenComponents.accountsSettings);
+  const onManage = () => openPath(AppPaths.accountsSettings(), {mode: 'popToOrPush'});
 
   return (
     <AppBottomSheet title={'Accounts'} isPresented={isPresented} onDismiss={onDismiss} buttonCount={entries.length + 2}>

@@ -137,8 +137,8 @@ export const extractSortParams = (
 };
 
 /**
- * The emoji Swiftarr stores for each legacy `LikeType` reaction. The like, laugh and love buttons are
- * these three reactions of the emoji reaction model; they are the only reactions the app puts on a post.
+ * The emoji Swiftarr stores for each legacy `LikeType` reaction. Posts still carry the legacy fields
+ * (`likeCount`, `userLike`, and the detail's `likes`, `laughs` and `loves`), derived from these three.
  */
 export const LEGACY_REACTION_EMOJI: Record<LikeType, string> = {
   [LikeType.laugh]: '😆',
@@ -156,56 +156,6 @@ export const getUserLegacyReactions = (reactions: ReactionData[], userID: string
       group => group.reaction === LEGACY_REACTION_EMOJI[likeType] && group.users.some(user => user.userID === userID),
     ),
   );
-
-/**
- * Set exactly which legacy reactions `user` holds. Other users' reactions, and the user's own
- * non-legacy reactions, are untouched. A group that loses its last user is dropped; a group the user
- * newly joins is appended, since Swiftarr's chip order is not known to the client. Returns the same
- * array when nothing changes.
- */
-export const withUserLegacyReactions = (
-  reactions: ReactionData[],
-  user: UserHeader,
-  held: LikeType[],
-): ReactionData[] => {
-  const current = getUserLegacyReactions(reactions, user.userID);
-  if (current.length === held.length && current.every(likeType => held.includes(likeType))) {
-    return reactions;
-  }
-  const legacyEmoji = new Set(Object.values(LEGACY_REACTION_EMOJI));
-  const heldEmoji = new Set(held.map(likeType => LEGACY_REACTION_EMOJI[likeType]));
-  const next = reactions
-    .map(group => {
-      if (!legacyEmoji.has(group.reaction)) {
-        return group;
-      }
-      const others = group.users.filter(existing => existing.userID !== user.userID);
-      return {...group, users: heldEmoji.has(group.reaction) ? [...others, user] : others};
-    })
-    .filter(group => group.users.length > 0);
-  for (const emoji of heldEmoji) {
-    if (!next.some(group => group.reaction === emoji)) {
-      next.push({reaction: emoji, users: [user]});
-    }
-  }
-  return next;
-};
-
-/**
- * Add or remove one legacy reaction for a user, as Swiftarr's `like`, `laugh` and `love` routes do:
- * adding replaces whichever other legacy reaction the user held, removing drops only that one.
- */
-export const withReaction = (
-  reactions: ReactionData[],
-  user: UserHeader,
-  reaction: LikeType,
-  active: boolean,
-): ReactionData[] => {
-  const held = active
-    ? [reaction]
-    : getUserLegacyReactions(reactions, user.userID).filter(likeType => likeType !== reaction);
-  return withUserLegacyReactions(reactions, user, held);
-};
 
 /** Number of users across the three legacy reactions, which is `PostData.likeCount`. */
 export const getLegacyLikeCount = (reactions: ReactionData[]): number =>

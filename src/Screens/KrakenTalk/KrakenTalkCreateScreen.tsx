@@ -20,7 +20,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.krakenTalkCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.krakenTalkCreateScreen>;
 
 const logger = createLogger('KrakenTalkCreateScreen.tsx');
 

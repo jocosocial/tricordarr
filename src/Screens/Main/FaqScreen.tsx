@@ -6,7 +6,7 @@ import {MarkdownScreenBase} from '#src/Components/Screens/MarkdownScreenBase';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useFaqQuery} from '#src/Queries/PublicQueries';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.faqScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.faqScreen>;
 
 export const FaqScreen = ({navigation}: Props) => {
   const {data, refetch, isFetching} = useFaqQuery();

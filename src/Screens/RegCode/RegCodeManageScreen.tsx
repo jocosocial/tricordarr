@@ -27,7 +27,7 @@ import {useUserForRegCodeQuery} from '#src/Queries/Admin/RegCodeQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.regCodeManageScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.regCodeManageScreen>;
 
 interface FindByCodeFormValues {
   regCode: string;

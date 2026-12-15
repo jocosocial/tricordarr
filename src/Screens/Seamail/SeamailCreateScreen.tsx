@@ -21,9 +21,8 @@ import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {createLogger} from '#src/Libraries/Logger';
-import {ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezCreateMutation} from '#src/Queries/Fez/FezMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -31,7 +30,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import type {FezContentData, PostContentData, UserHeader} from '#src/Structs/ControllerStructs';
 import type {SeamailFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.seamailCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.seamailCreateScreen>;
 
 const logger = createLogger('SeamailCreateScreen.tsx');
 
@@ -58,7 +57,6 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers}: Props & {in
   const seamailPostFormRef = useRef<FormikProps<PostContentData>>(null);
   const fezMutation = useFezCreateMutation();
   const [seamailFormValid, setSeamailFormValid] = useState(false);
-  const dispatchScrollToTop = useScrollToTopIntent();
   const {asPrivilegedUser} = useElevation();
   const {commonStyles} = useStyles();
   const keyboardVerticalOffset = useKeyboardVerticalOffset();
@@ -109,7 +107,7 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers}: Props & {in
         // The mutation hook caches the new chat. The create response already carries the opening post in
         // members.posts, so priming the detail cache is enough -- no appendPost, which would double the counts.
         const response = await fezMutation.mutateAsync({fezContentData: contentData, forUser});
-        dispatchScrollToTop(ChatStackScreenComponents.seamailListScreen);
+        requestScrollToTop(CommonStackComponents.seamailListScreen);
         navigation.replace(CommonStackComponents.seamailChatScreen, {
           fezID: response.data.fezID,
           asPrivilegedUser,
@@ -119,7 +117,7 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers}: Props & {in
         // rejection so it doesn't escape into Formik's submit handling.
       }
     },
-    [fezMutation, dispatchScrollToTop, navigation, asPrivilegedUser],
+    [fezMutation, navigation, asPrivilegedUser],
   );
 
   /**

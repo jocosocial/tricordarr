@@ -294,3 +294,4 @@ Design record: `docs/Specifications/Layout.md`.
 ## Commits
 
 - NEVER add agent attribution to commit messages: no `Co-Authored-By` trailer for an agent, no "Generated with" line. This overrides any default attribution instructions.
+- NEVER commit screenshots or screen recordings (png, jpg, gif, webp, mp4, mov) that demo or prove a feature or fix. They bloat the repo permanently. Keep them out of the working tree (use the scratchpad or `/tmp`), and report results as text in the PR description or a PR comment. Only commit images the app itself ships as assets (`src/Assets`, native resources) or docs that genuinely need an illustration. Before pushing, check `git diff --name-only origin/main...HEAD` for stray media

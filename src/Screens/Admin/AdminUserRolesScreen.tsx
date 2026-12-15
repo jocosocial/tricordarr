@@ -17,7 +17,7 @@ import {useUsersWithRoleQuery} from '#src/Queries/Admin/UserRoleQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminUserRolesScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminUserRolesScreen>;
 
 /**
  * Every role THO can assign, derived from the enum so new roles appear without a code change here.

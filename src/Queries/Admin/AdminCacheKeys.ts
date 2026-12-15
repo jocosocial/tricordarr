@@ -1,7 +1,9 @@
 import type {QueryKey} from '@tanstack/react-query';
 
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
+import {getEventCacheKeys} from '#src/Queries/Events/EventCacheKeys';
 import {getHuntAdminEndpoint, getHuntEndpoint, HUNT_LIST_ENDPOINT} from '#src/Queries/Hunts/HuntCacheKeys';
+import {getPerformerListCacheKeys, isPerformerDetailEndpoint} from '#src/Queries/Performer/PerformerCacheKeys';
 
 /**
  * Endpoints and key lists for the admin (THO and TwitarrTeam) screens. Admin screens are exempt from the
@@ -12,6 +14,12 @@ import {getHuntAdminEndpoint, getHuntEndpoint, HUNT_LIST_ENDPOINT} from '#src/Qu
 
 /** Endpoint, and so cache key prefix, of the pending bulk user file verification. */
 export const ADMIN_BULK_USER_VERIFY_ENDPOINT = '/admin/bulkuserfile/verify';
+
+/** Endpoint, and so cache key prefix, of the pending bulk performer import diff. */
+export const ADMIN_PERFORMER_BULK_VERIFY_ENDPOINT = '/admin/performer/bulk/verify';
+
+/** Endpoint, and so cache key prefix, of the pending performer link spreadsheet verification. */
+export const ADMIN_PERFORMER_LINK_VERIFY_ENDPOINT = '/admin/performer/link/verify';
 
 /** Endpoint, and so cache key prefix, of the pending schedule update diff. */
 export const ADMIN_SCHEDULE_VERIFY_ENDPOINT = '/admin/schedule/verify';
@@ -39,6 +47,13 @@ export const ADMIN_SERVER_SETTINGS_ENDPOINT = '/admin/serversettings';
 
 /** Endpoint, and so cache key prefix, of the time zone change list. */
 export const ADMIN_TIME_ZONE_CHANGES_ENDPOINT = '/admin/timezonechanges';
+
+/** Endpoint, and so cache key prefix, of the list of client apps. */
+export const ADMIN_CLIENT_APPS_ENDPOINT = '/admin/clients';
+
+/** Endpoint of one client app. */
+export const getAdminClientAppEndpoint = (clientAppID: string): string =>
+  `${ADMIN_CLIENT_APPS_ENDPOINT}/${clientAppID}`;
 
 /** Endpoint, and so cache key prefix, of the list of event feedback reports. */
 export const ADMIN_FEEDBACK_REPORTS_ENDPOINT = '/admin/feedback/reports';
@@ -88,6 +103,25 @@ export const getAdminAccessLevelListEndpoint = (level: UserAccessLevel): string 
 /** Keys of the pending bulk user file verification. */
 export const getBulkUserVerificationCacheKeys = (): QueryKey[] => [[ADMIN_BULK_USER_VERIFY_ENDPOINT]];
 
+/** Keys of the pending bulk performer import diff (both Merge and Overwrite modes). */
+export const getPerformerBulkVerifyCacheKeys = (): QueryKey[] => [[ADMIN_PERFORMER_BULK_VERIFY_ENDPOINT]];
+
+/** Keys of the pending performer link spreadsheet verification. */
+export const getPerformerLinkVerifyCacheKeys = (): QueryKey[] => [[ADMIN_PERFORMER_LINK_VERIFY_ENDPOINT]];
+
+/**
+ * Keys of the public performer and event caches that a bulk import or link apply changes: both performer
+ * lists, every performer detail and the event caches (which embed each event's performers).
+ */
+export const getPerformerImportResultCacheKeys = (): QueryKey[] => [
+  ...getPerformerListCacheKeys(),
+  ...getEventCacheKeys(),
+];
+
+/** Whether a query key is a performer detail query, which an import can change without the ID being known. */
+export const isPerformerDetailQueryKey = (queryKey: QueryKey): boolean =>
+  typeof queryKey[0] === 'string' && isPerformerDetailEndpoint(queryKey[0]);
+
 /** Keys of the pending schedule update diff. */
 export const getScheduleDifferenceCacheKeys = (): QueryKey[] => [[ADMIN_SCHEDULE_VERIFY_ENDPOINT]];
 
@@ -115,6 +149,19 @@ export const getFeedbackReportCacheKeys = (feedbackID?: string): QueryKey[] => {
   const keys: QueryKey[] = [[ADMIN_FEEDBACK_REPORTS_ENDPOINT]];
   if (feedbackID) {
     keys.push([getAdminFeedbackReportEndpoint(feedbackID)]);
+  }
+  return keys;
+};
+
+/**
+ * Keys of the client app list and, when known, one client app.
+ *
+ * @param clientAppID When set, also includes that app's detail query.
+ */
+export const getAdminClientAppCacheKeys = (clientAppID?: string): QueryKey[] => {
+  const keys: QueryKey[] = [[ADMIN_CLIENT_APPS_ENDPOINT]];
+  if (clientAppID) {
+    keys.push([getAdminClientAppEndpoint(clientAppID)]);
   }
   return keys;
 };
@@ -166,6 +213,12 @@ export const getDailyReportCacheKeys = (reportID?: string): QueryKey[] => {
   }
   return keys;
 };
+
+/** Endpoint, and so cache key prefix, of the server audit log. */
+export const ADMIN_AUDIT_LOG_ENDPOINT = '/admin/auditlog';
+
+/** Keys of the audit log lists, for every filter. */
+export const getAuditLogCacheKeys = (): QueryKey[] => [[ADMIN_AUDIT_LOG_ENDPOINT]];
 
 /** Endpoint, and so cache key prefix, of the daily theme diff against the schedule. */
 export const ADMIN_DAILY_THEME_SCHEDULE_VERIFY_ENDPOINT = '/admin/dailytheme/schedule/verify';

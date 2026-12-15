@@ -29,14 +29,16 @@ appId: ${APP_ID}
       LABEL: "Settings"
       SCROLL: "DOWN"
 - assertVisible: "Server URL.*"
-# On the phone a destination's root has the drawer toggle, Settings included (its pages are a stack nested in
-# the tab's, which gives its first page no toggle unless it is given one).
+# On the phone a destination's root has a Back arrow in place of the drawer toggle, Settings included (its pages
+# are screens of the tab's own stack, like every other destination's).
 - runFlow:
     when:
       notVisible:
         id: "navigationRail-view"
     commands:
       - assertVisible:
+          id: "headerBack-headerButton"
+      - assertNotVisible:
           id: "drawerToggle-button"
 - tapOn: "Appearance.*"
 - waitForAnimationToEnd

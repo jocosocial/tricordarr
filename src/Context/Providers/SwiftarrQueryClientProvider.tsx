@@ -10,12 +10,13 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {type ApiRequestConfig, SwiftarrQueryClientContext} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useServerUrl} from '#src/Hooks/Server/useServerUrl';
 import {AppConstants} from '#src/Libraries/AppConstants';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {navigateToLogin} from '#src/Libraries/Navigation';
 import {BadResponseFormatError, createQueryClient, createSessionPersister} from '#src/Libraries/Network/APIClient';
 import {getApiClientHeaders, getClientIdentityHeaders} from '#src/Libraries/Network/ClientHeaders';
 import {isHttpClientError, isResponseValidationError, shouldRetryQuery} from '#src/Libraries/Network/Retry';
 import {withValidatedData} from '#src/Libraries/Network/Validation';
+import {openPath} from '#src/Libraries/OpenPath';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import {CLIENT_HEALTH_ENDPOINT} from '#src/Queries/Client/ClientCacheKeys';
 import {REPORT_PREVIEW_ENDPOINT} from '#src/Queries/Moderation/ModerationCacheKeys';
@@ -290,7 +291,8 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
             messageType: 'error',
             action: {
               label: 'Sign In',
-              onPress: () => navigateToLogin({serverUrl: currentAccount.serverUrl, username: currentAccount.username}),
+              onPress: () =>
+                openPath(AppPaths.login({serverUrl: currentAccount.serverUrl, username: currentAccount.username})),
             },
           });
           return;

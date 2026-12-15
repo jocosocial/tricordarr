@@ -19,7 +19,7 @@ import {useForumThreadPinnedPostsQuery, useForumThreadQuery} from '#src/Queries/
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {PostData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumPostPinnedScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumPostPinnedScreen>;
 
 /**
  * The pinned posts of one thread. Wraps the list in the route-params gate.

@@ -32,11 +32,6 @@ export const ElevationParams = {
 export const ElevationQuerySchema = z.object(ElevationParams);
 export type ElevationQuery = z.infer<typeof ElevationQuerySchema>;
 
-/** `WithScrollToTopIntent`: a timestamp that triggers a one-time scroll-to-top. */
-export const ScrollToTopIntentParams = {
-  scrollToTopIntent: z.number().optional(),
-};
-
 /**
  * The `intent` of an edit screen opened by a moderator on someone else's content. A fixed mode, not the one-time effect
  * it is elsewhere, so it can live in a path's query; the server still decides whether the user may edit. Only the app
@@ -57,3 +52,23 @@ export const APP_ONLY_PARAM_NAMES: readonly string[] = [
   ...Object.keys(ElevationParams),
   ...Object.keys(ModerateIntentParams),
 ];
+
+/** Why the setup flow is running (`OnboardingMode`). */
+export const onboardingModeParam = z.enum(['firstRun', 'boarding', 'addAccount']);
+
+/** The `intent` the edit screens take when a moderator opens them, as a param of the screen itself. */
+export const ModerateIntentParamsSchema = z.object(ModerateIntentParams);
+
+/** A screen that shows one thing by an ID that is not a Swiftarr UUID, such as the moderation pages' `id`. */
+export const IdParamsSchema = z.object({id: z.string()});
+
+/** A screen that shows one user, by the ID of the user. */
+export const UserIDParamsSchema = z.object({userID: z.string()});
+
+/** A screen that shows one event, by its ID. */
+export const EventIDParamsSchema = z.object({eventID: z.string()});
+
+/** The `noDrawer` param of a screen that is opened with a back arrow in place of the drawer button. */
+export const NoDrawerParamsFields = {
+  noDrawer: z.boolean().optional(),
+};

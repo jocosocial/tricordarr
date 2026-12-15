@@ -11,7 +11,7 @@ import {usePerformerUpsertMutation} from '#src/Queries/Performer/PerformerMutati
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import type {PerformerUploadData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<MainStackParamList, CommonStackComponents.performerCreateScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof CommonStackComponents.performerCreateScreen>;
 
 export const PerformerCreateScreen = (props: Props) => {
   return (

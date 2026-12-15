@@ -13,7 +13,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import {ForumThreadScreenBase} from '#src/Screens/Forum/Thread/ForumThreadScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumThreadScreen>;
 
 /**
  * A forum thread. Wraps the thread in the route-params gate.

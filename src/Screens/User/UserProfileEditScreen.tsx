@@ -22,7 +22,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import type {ProfilePublicData, UserProfileUploadData} from '#src/Structs/ControllerStructs';
 import type {UserProfileFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.userProfileEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.editUserProfileScreen>;
 
 /**
  * Edit screen for a user profile: the signed-in user's own, or another user's when `userID` is given, which is

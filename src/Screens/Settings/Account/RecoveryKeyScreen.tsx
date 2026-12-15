@@ -23,7 +23,7 @@ import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/
 
 const logger = createLogger('RecoveryKeyScreen.tsx');
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.recoveryKeyScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.recoveryKeyScreen>;
 
 /**
  * Shows a new account's recovery key, once, and holds the user here until they acknowledge it. For

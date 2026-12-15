@@ -14,7 +14,10 @@ import type {
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 
-export type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.queryDataSettingsScreen>;
+export type Props = StackScreenProps<
+  SettingsStackParamList,
+  typeof SettingsStackScreenComponents.queryDataSettingsScreen
+>;
 
 export const QueryDataSettingsScreen = ({route}: Props) => {
   const queryClient = useQueryClient();

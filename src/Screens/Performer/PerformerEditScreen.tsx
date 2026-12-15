@@ -12,7 +12,7 @@ import {usePerformerQuery} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import type {PerformerData, PerformerUploadData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.performerEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.performerEditScreen>;
 
 export const PerformerEditScreen = (props: Props) => {
   return (

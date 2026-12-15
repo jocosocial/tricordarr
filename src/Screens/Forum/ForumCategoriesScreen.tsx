@@ -29,7 +29,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<ForumStackParamList, ForumStackComponents.forumCategoriesScreen>;
+type Props = StackScreenProps<ForumStackParamList, typeof ForumStackComponents.forumCategoriesScreen>;
 
 export const ForumCategoriesScreen = (props: Props) => {
   return (

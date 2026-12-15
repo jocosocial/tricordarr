@@ -33,7 +33,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {AdminSchedSessionUploadFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminScheduleScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminScheduleScreen>;
 
 interface UploadForm {
   schedule: string;

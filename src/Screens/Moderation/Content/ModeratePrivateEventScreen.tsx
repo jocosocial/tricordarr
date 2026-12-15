@@ -33,7 +33,7 @@ import {usePrivateEventModerationQuery} from '#src/Queries/Moderation/Moderation
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import type {FezData, UserHeader} from '#src/Structs/ControllerStructs';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderatePrivateEventScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderatePrivateEventScreen>;
 
 const ModeratePrivateEventScreenInner = ({route}: Props) => {
   const {id} = route.params;

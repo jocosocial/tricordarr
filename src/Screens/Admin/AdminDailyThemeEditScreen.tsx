@@ -25,7 +25,7 @@ import type {DailyThemeUploadData} from '#src/Structs/AdminControllerStructs';
 import type {DailyThemeData} from '#src/Structs/ControllerStructs';
 import type {AdminDailyThemeFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminDailyThemeEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminDailyThemeEditScreen>;
 
 export const AdminDailyThemeEditScreen = (props: Props) => {
   const {hasTwitarrTeam} = usePrivilege();

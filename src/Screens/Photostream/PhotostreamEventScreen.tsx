@@ -14,7 +14,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {PhotostreamScreenBase} from '#src/Screens/Photostream/PhotostreamScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.photostreamEventScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.photostreamEventScreen>;
 
 export const PhotostreamEventScreen = (props: Props) => {
   return (
@@ -33,7 +33,6 @@ const PhotostreamEventScreenInner = ({navigation, route}: Props) => {
     eventID: route.params.eventID,
   });
   const queryResult = usePhotostreamEventQuery(route.params.eventID);
-  const {scrollToTopIntent} = route.params;
 
   const getNavButtons = useCallback(() => {
     return (
@@ -53,7 +52,5 @@ const PhotostreamEventScreenInner = ({navigation, route}: Props) => {
 
   const titleView = eventData ? <ListTitleView title={eventData.title} /> : undefined;
 
-  return (
-    <PhotostreamScreenBase queryResult={queryResult} titleView={titleView} scrollToTopIntent={scrollToTopIntent} />
-  );
+  return <PhotostreamScreenBase queryResult={queryResult} titleView={titleView} />;
 };

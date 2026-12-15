@@ -46,7 +46,7 @@ export const OobeSettingsScreen = () => {
             testID={'enterOOBE-button'}
             buttonText={'Enter OOBE'}
             buttonColor={theme.colors.twitarrNeutralButton}
-            onPress={() => navigation.push(RootStackComponents.oobeNavigator)}
+            onPress={() => navigation.push(RootStackComponents.oobeStackNavigator)}
           />
         </PaddedContentView>
       </ScrollingContentView>

@@ -20,11 +20,11 @@ import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {ForumThreadCreateParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumCreateMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
@@ -34,7 +34,7 @@ import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {ForumCreateData, ForumData, PostContentData} from '#src/Structs/ControllerStructs';
 import type {ForumThreadValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumThreadCreateScreen>;
 
 const logger = createLogger('ForumThreadCreateScreen.tsx');
 
@@ -71,7 +71,6 @@ const ForumThreadCreateScreenInner = ({navigation}: Props) => {
   const forumCreateMutation = useForumCreateMutation();
   const {maxForumPostImages} = useClientSettings();
   const {asPrivilegedUser} = useElevation();
-  const dispatchScrollToTop = useScrollToTopIntent();
   // Use a ref to store the created forum data immediately (synchronously) to avoid race condition
   const createdForumRef = useRef<ForumData | null>(null);
   const {commonStyles} = useStyles();
@@ -105,7 +104,7 @@ const ForumThreadCreateScreenInner = ({navigation}: Props) => {
           // Use ref instead of response.data to avoid race condition - ref is set synchronously
           const createdForum = createdForumRef.current;
           if (createdForum) {
-            dispatchScrollToTop(CommonStackComponents.forumCategoryScreen);
+            requestScrollToTop(CommonStackComponents.forumCategoryScreen);
             openPath(AppPaths.forumThread(createdForum.forumID, {asPrivilegedUser}), {mode: 'replace'});
           }
         },

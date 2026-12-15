@@ -11,12 +11,12 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {createLogger} from '#src/Libraries/Logger';
 import {
   getEmptyQuartermasterFormValues,
   toQuartermasterCreateData,
 } from '#src/Libraries/Quartermaster/QuartermasterForm';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useQuartermasterCreateMutation} from '#src/Queries/Quartermaster/QuartermasterMutations';
@@ -27,7 +27,7 @@ import type {QuartermasterFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('QuartermasterCreateScreen.tsx');
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.quartermasterCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.quartermasterCreateScreen>;
 
 /**
  * Create screen for a Quartermastarr item, wrapped in the standard checkpoints.
@@ -49,7 +49,6 @@ export const QuartermasterCreateScreen = (props: Props) => {
  */
 const QuartermasterCreateScreenInner = ({navigation, route}: Props) => {
   const createMutation = useQuartermasterCreateMutation();
-  const dispatchScrollToTop = useScrollToTopIntent();
   const {setSnackbarPayload} = useSnackbar();
   const initialValues = getEmptyQuartermasterFormValues(route.params?.category);
 
@@ -76,7 +75,7 @@ const QuartermasterCreateScreenInner = ({navigation, route}: Props) => {
    */
   const onSave = async (values: QuartermasterFormValues) => {
     if (await create(values)) {
-      dispatchScrollToTop(MainStackComponents.quartermasterListScreen);
+      requestScrollToTop(MainStackComponents.quartermasterListScreen);
       navigation.goBack();
     }
   };

@@ -1,192 +1,148 @@
-import {
-  type ASTNode,
-  type MarkdownStyleMap,
-  type OnLinkPress,
-  openUrl,
-  type RenderRules,
-} from '@ronradtke/react-native-markdown-display';
 import {useCallback, useMemo} from 'react';
-import {Text as RNText, type StyleProp, StyleSheet, type TextStyle} from 'react-native';
-import {Text} from 'react-native-paper';
+import {type StyleProp, StyleSheet, type TextStyle} from 'react-native';
+import type {LinkPressEvent, MarkdownStyle} from 'react-native-enriched-markdown';
 import type {VariantProp} from 'react-native-paper/lib/typescript/components/Typography/types';
 
 import {useLinking} from '#src/Context/Contexts/LinkingContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+
+export {stripMarkdownIdentifier, stripObjectReplacementCharacters} from '#src/Libraries/Markdown/MarkdownPreprocess';
+
+interface MarkdownLinkHandlers {
+  mentionOnPress?: (username: string) => void;
+  hashtagOnPress?: (tag: string) => void;
+}
 
 /**
- * Hook to create markdown link handler that processes URLs for deep linking.
- * Delegates to LinkingProvider (useTwitarr().openWebUrl) for URL processing.
+ * Hook to create the Markdown link handler. Mentions and hashtags (recognized from plain text, see
+ * MENTION_OR_HASHTAG_PATTERN) go to their own handlers; server-relative paths such as `/forums` are made
+ * absolute against the server; everything else is processed for deep linking by LinkingProvider's
+ * `openWebUrl`.
  * https://github.com/jocosocial/tricordarr/issues/252
  */
-export const useMarkdownLinkHandler = () => {
+export const useMarkdownLinkHandler = ({mentionOnPress, hashtagOnPress}: MarkdownLinkHandlers = {}) => {
   const {openWebUrl} = useLinking();
+  const {serverUrl} = useSwiftarrQueryClient();
 
   return useCallback(
-    (url: string) => {
+    ({url}: LinkPressEvent) => {
+      if (url.startsWith('@')) {
+        mentionOnPress?.(url);
+        return;
+      }
+      if (url.startsWith('#')) {
+        hashtagOnPress?.(url);
+        return;
+      }
+      if (url.startsWith('/')) {
+        openWebUrl(serverUrl.replace(/\/+$/, '') + url);
+        return;
+      }
       openWebUrl(url);
-      // Return false to prevent default handling by the markdown library
-      return false;
     },
-    [openWebUrl],
+    [hashtagOnPress, mentionOnPress, openWebUrl, serverUrl],
   );
 };
 
 /**
- * Hook to create markdown styles.
+ * Syntax colors for fenced code on a light surface. The renderer's own defaults are made for a dark one.
  */
-export const useMarkdownStyles = (textStyle?: StyleProp<TextStyle>) => {
-  const {commonStyles, styleDefaults} = useStyles();
-
-  return useMemo(
-    (): MarkdownStyleMap =>
-      StyleSheet.create({
-        text: {
-          ...commonStyles.onBackground,
-          ...(textStyle as TextStyle),
-        },
-        body: {
-          ...commonStyles.onBackground,
-          fontSize: styleDefaults.fontSize,
-        },
-        code_inline: {
-          ...commonStyles.background,
-          ...commonStyles.onBackground,
-        },
-        code_block: {
-          ...commonStyles.background,
-          ...commonStyles.onBackground,
-        },
-        fence: {
-          ...commonStyles.background,
-          ...commonStyles.onBackground,
-        },
-        bullet_list_icon: {
-          ...commonStyles.onBackground,
-        },
-        ordered_list_icon: {
-          ...commonStyles.onBackground,
-        },
-        // The library's default link style sets marginBottom: -4 to compensate for
-        // wrapping links in a Pressable (see createLinkRule below for why that's no
-        // longer needed here). Reset it so it doesn't shift the link text.
-        link: {
-          marginBottom: 0,
-        },
-      }) as MarkdownStyleMap,
-    [commonStyles.onBackground, commonStyles.background, textStyle, styleDefaults.fontSize],
-  );
+const LIGHT_SYNTAX_COLORS = {
+  keyword: '#CF222E',
+  string: '#0A3069',
+  number: '#0550AE',
+  constant: '#0550AE',
+  comment: '#6E7781',
+  function: '#8250DF',
+  type: '#953800',
+  property: '#0550AE',
+  tag: '#116329',
+  attribute: '#0550AE',
 };
 
 /**
- * Determines the text variant based on heading level in parent nodes.
+ * Hook to create the Markdown styles from the app theme. The text style and variant a caller gives the
+ * text drive the paragraph, so Markdown sits at the same size and color as the plain text around it.
  */
-export const getHeadingVariant = (
-  parentNodes: ASTNode[] | undefined,
-  defaultVariant?: VariantProp<never>,
-): VariantProp<never> | undefined => {
-  let variant: VariantProp<never> | undefined = defaultVariant;
-
-  if (parentNodes && parentNodes.length > 0) {
-    // Find the closest heading parent node
-    const headingParent = parentNodes.find((parent: ASTNode) => {
-      const type = parent.type;
-      return type && (type.startsWith('heading') || type.startsWith('h') || type === 'heading');
-    });
-
-    if (headingParent) {
-      let level: number | undefined;
-      // Try to extract level from type (e.g., "heading1" -> 1, "h2" -> 2)
-      const headingMatch = headingParent.type.match(/(?:heading|h)(\d+)/);
-      if (headingMatch) {
-        level = parseInt(headingMatch[1], 10);
-      } else if ((headingParent as any).depth) {
-        // Some markdown parsers use a depth property
-        level = (headingParent as any).depth;
-      }
-
-      if (level) {
-        // Map heading levels to appropriate variants
-        switch (level) {
-          case 1:
-            variant = 'headlineMedium';
-            break;
-          case 2:
-            variant = 'titleLarge';
-            break;
-          case 3:
-            variant = 'titleMedium';
-            break;
-          case 4:
-            variant = 'titleSmall';
-            break;
-          default:
-            variant = 'bodyLarge';
-        }
-      }
-    }
-  }
-
-  return variant;
-};
-
-/**
- * Creates a textgroup render rule for markdown.
- */
-export const createTextgroupRule = (
+export const useMarkdownStyles = (
+  textStyle?: StyleProp<TextStyle>,
   textVariant?: VariantProp<never>,
-  selectable: boolean = true,
-): RenderRules['textgroup'] => {
-  return (node: ASTNode, children, parentNodes, styles) => {
-    const variant = getHeadingVariant(parentNodes, textVariant);
+): MarkdownStyle => {
+  const {commonStyles, styleDefaults} = useStyles();
+  const {theme} = useAppTheme();
 
-    return (
-      <Text key={node.key} variant={variant} style={styles.text} selectable={selectable}>
-        {children}
-      </Text>
-    );
-  };
-};
+  return useMemo(() => {
+    const flat = StyleSheet.flatten(textStyle) ?? {};
+    const variantFont = textVariant ? theme.fonts[textVariant] : undefined;
+    const fontSize =
+      flat.fontSize ?? (variantFont && 'fontSize' in variantFont ? variantFont.fontSize : styleDefaults.fontSize);
+    const color = typeof flat.color === 'string' ? flat.color : theme.colors.onBackground;
+    const heading = (variant: 'headlineMedium' | 'titleLarge' | 'titleMedium' | 'titleSmall' | 'bodyLarge') => ({
+      fontSize: theme.fonts[variant].fontSize,
+      color,
+    });
+    const codeSurface = theme.colors.surfaceVariant;
 
-/**
- * Creates a link render rule for markdown.
- *
- * The library's default "link" rule wraps the link in a Pressable (a View). Since a
- * View nested inside the paragraph's Text is treated as an inline attachment and
- * positioned via a different (baseline-anchoring) mechanism than normal nested Text
- * runs, this caused the underlined link text to render a few pixels off from the
- * rest of the line. Rendering the link as a plain nested <Text onPress={...}>
- * instead avoids the View-in-Text nesting entirely, since Text supports onPress
- * natively, keeping it aligned with its sibling text nodes.
- */
-export const createLinkRule = (): RenderRules['link'] => {
-  return (node, children, _parent, styles, onLinkPress) => {
-    const linkPressHandler = typeof onLinkPress === 'function' ? (onLinkPress as OnLinkPress) : undefined;
-    return (
-      <RNText
-        key={node.key}
-        style={styles.link as StyleProp<TextStyle>}
-        accessibilityRole={'link'}
-        onPress={() => openUrl(node.attributes.href, linkPressHandler)}>
-        {children}
-      </RNText>
-    );
-  };
-};
-
-/**
- * Strips the markdown identifier from text.
- */
-export const stripMarkdownIdentifier = (text: string): string => {
-  const markdownIdentifier = '<Markdown>';
-  return text.replace(markdownIdentifier, '').trim();
-};
-
-/**
- * Strips Unicode Object Replacement Characters (U+FFFC). Some clients (e.g. iOS, via
- * Genmoji or other inline attachments) leave this placeholder behind in submitted text
- * after the actual embedded content is discarded, which otherwise renders as a broken
- * "tofu" box. https://github.com/jocosocial/tricordarr/issues/545
- */
-export const stripObjectReplacementCharacters = (text: string): string => {
-  return text.replace(/￼/g, '');
+    return {
+      paragraph: {fontSize, color, ...(flat.lineHeight ? {lineHeight: flat.lineHeight} : {})},
+      h1: heading('headlineMedium'),
+      h2: heading('titleLarge'),
+      h3: heading('titleMedium'),
+      h4: heading('titleSmall'),
+      h5: heading('bodyLarge'),
+      h6: heading('bodyLarge'),
+      link: {color: theme.colors.primary, underline: true},
+      code: {
+        fontFamily: commonStyles.monospace.fontFamily,
+        color: theme.colors.onSurfaceVariant,
+        backgroundColor: codeSurface,
+        borderColor: codeSurface,
+      },
+      codeBlock: {
+        fontFamily: commonStyles.monospace.fontFamily,
+        color: theme.colors.onSurfaceVariant,
+        backgroundColor: codeSurface,
+        borderColor: theme.colors.outline,
+        borderRadius: 4,
+        ...(theme.dark ? {} : {syntaxColors: LIGHT_SYNTAX_COLORS}),
+      },
+      blockquote: {
+        color,
+        borderColor: theme.colors.outline,
+        backgroundColor: codeSurface,
+      },
+      list: {color, bulletColor: color, markerColor: color},
+      table: {
+        borderColor: theme.colors.outline,
+        headerBackgroundColor: codeSurface,
+        headerTextColor: theme.colors.onSurfaceVariant,
+      },
+      thematicBreak: {color: theme.colors.outline},
+      taskList: {
+        checkedColor: theme.colors.primary,
+        borderColor: theme.colors.outline,
+        checkmarkColor: theme.colors.onPrimary,
+      },
+      // Custom emoji are inline images, so this is the size they draw at.
+      inlineImage: {size: Math.round(fontSize * 1.3)},
+      highlight: {backgroundColor: theme.colors.twitarrYellow, color: theme.colors.onTwitarrYellow},
+    };
+  }, [
+    commonStyles.monospace.fontFamily,
+    styleDefaults.fontSize,
+    textStyle,
+    textVariant,
+    theme.colors.onBackground,
+    theme.colors.onPrimary,
+    theme.colors.onSurfaceVariant,
+    theme.colors.onTwitarrYellow,
+    theme.colors.outline,
+    theme.colors.primary,
+    theme.colors.surfaceVariant,
+    theme.colors.twitarrYellow,
+    theme.dark,
+    theme.fonts,
+  ]);
 };

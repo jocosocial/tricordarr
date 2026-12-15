@@ -24,7 +24,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.boardgameListScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.boardgameListScreen>;
 
 export const BoardgameListScreen = (props: Props) => {
   return (

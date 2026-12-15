@@ -21,7 +21,7 @@ import {
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderatorGuideScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderatorGuideScreen>;
 
 const cannedResponses = [
   'Could you please clarify your intention?',

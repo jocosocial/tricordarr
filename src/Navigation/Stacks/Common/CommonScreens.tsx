@@ -12,8 +12,13 @@ import {
 import {AdminAccessLevelsScreen} from '#src/Screens/Admin/AdminAccessLevelsScreen';
 import {AdminAnnouncementEditScreen} from '#src/Screens/Admin/AdminAnnouncementEditScreen';
 import {AdminAnnouncementsScreen} from '#src/Screens/Admin/AdminAnnouncementsScreen';
+import {AdminAuditLogHelpScreen} from '#src/Screens/Admin/AdminAuditLogHelpScreen';
+import {AdminAuditLogScreen} from '#src/Screens/Admin/AdminAuditLogScreen';
 import {AdminBoardgamesScreen} from '#src/Screens/Admin/AdminBoardgamesScreen';
 import {AdminBulkUserScreen} from '#src/Screens/Admin/AdminBulkUserScreen';
+import {AdminClientAppEditScreen} from '#src/Screens/Admin/AdminClientAppEditScreen';
+import {AdminClientAppsHelpScreen} from '#src/Screens/Admin/AdminClientAppsHelpScreen';
+import {AdminClientAppsScreen} from '#src/Screens/Admin/AdminClientAppsScreen';
 import {AdminDailyReportCreateScreen} from '#src/Screens/Admin/AdminDailyReportCreateScreen';
 import {AdminDailyReportDetailsEditScreen} from '#src/Screens/Admin/AdminDailyReportDetailsEditScreen';
 import {AdminDailyReportScreen} from '#src/Screens/Admin/AdminDailyReportScreen';
@@ -30,6 +35,11 @@ import {AdminEventFeedbackStatsScreen} from '#src/Screens/Admin/AdminEventFeedba
 import {AdminFeaturesScreen} from '#src/Screens/Admin/AdminFeaturesScreen';
 import {AdminHelpScreen} from '#src/Screens/Admin/AdminHelpScreen';
 import {AdminKaraokeScreen} from '#src/Screens/Admin/AdminKaraokeScreen';
+import {AdminPerformerBulkScreen} from '#src/Screens/Admin/AdminPerformerBulkScreen';
+import {AdminPerformerBulkVerifyScreen} from '#src/Screens/Admin/AdminPerformerBulkVerifyScreen';
+import {AdminPerformerLinkScreen} from '#src/Screens/Admin/AdminPerformerLinkScreen';
+import {AdminPerformersHelpScreen} from '#src/Screens/Admin/AdminPerformersHelpScreen';
+import {AdminPerformersScreen} from '#src/Screens/Admin/AdminPerformersScreen';
 import {AdminRollupScreen} from '#src/Screens/Admin/AdminRollupScreen';
 import {AdminScheduleLogScreen} from '#src/Screens/Admin/AdminScheduleLogScreen';
 import {AdminScheduleScreen} from '#src/Screens/Admin/AdminScheduleScreen';
@@ -273,7 +283,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: 'User Profile'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.userProfileEditScreen}
+        name={CommonStackComponents.editUserProfileScreen}
         component={UserProfileEditScreen}
         options={{title: 'Edit Profile'}}
       />
@@ -362,7 +372,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       <Stack.Screen
         name={CommonStackComponents.moderatorReportsScreen}
         component={ModeratorReportsScreen}
-        options={({route}: {route: RouteProp<CommonStackParamList, CommonStackComponents.moderatorReportsScreen>}) => ({
+        options={({
+          route,
+        }: {
+          route: RouteProp<CommonStackParamList, typeof CommonStackComponents.moderatorReportsScreen>;
+        }) => ({
           title: route.params.closed ? 'Closed Reports' : 'Open Reports',
         })}
       />
@@ -526,12 +540,12 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         }}
       />
       <Stack.Screen
-        name={CommonStackComponents.alertKeywords}
+        name={CommonStackComponents.alertKeywordsScreen}
         component={AlertKeywordsScreen}
         options={{title: 'Alert Keywords'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.muteKeywords}
+        name={CommonStackComponents.muteKeywordsScreen}
         component={MuteKeywordsScreen}
         options={{title: 'Mute Keywords'}}
       />
@@ -574,7 +588,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: 'Pinned Posts'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.configServerUrl}
+        name={CommonStackComponents.configServerUrlScreen}
         component={ConfigServerUrlScreen}
         options={{title: 'Server URL'}}
       />
@@ -710,7 +724,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: 'Your Profile Help'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.usersList}
+        name={CommonStackComponents.usersListScreen}
         component={UsersListScreen}
         options={({route}: {route: RouteProp<CommonStackParamList, 'UsersListScreen'>}) => ({
           title: USER_RELATION_SCREEN_TITLES[route.params?.mode ?? 'favorite'],
@@ -722,7 +736,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: USER_RELATION_SCREEN_TITLES.favorite}}
       />
       <Stack.Screen
-        name={CommonStackComponents.searchUsers}
+        name={CommonStackComponents.searchUsersScreen}
         component={SearchUsersScreen}
         options={({route}: {route: RouteProp<CommonStackParamList, 'SearchUsersScreen'>}) => ({
           title: USER_RELATION_SEARCH_SCREEN_TITLES[route.params.mode],
@@ -1152,6 +1166,21 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: 'Daily Theme'}}
       />
       <Stack.Screen
+        name={CommonStackComponents.adminClientAppsScreen}
+        component={AdminClientAppsScreen}
+        options={{title: 'Client Apps'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminClientAppEditScreen}
+        component={AdminClientAppEditScreen}
+        options={{title: 'Client App'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminClientAppsHelpScreen}
+        component={AdminClientAppsHelpScreen}
+        options={{title: 'Client Apps Help'}}
+      />
+      <Stack.Screen
         name={CommonStackComponents.adminServerSettingsScreen}
         component={AdminServerSettingsScreen}
         options={{title: 'Server Settings'}}
@@ -1170,6 +1199,16 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.adminRollupScreen}
         component={AdminRollupScreen}
         options={{title: 'Server Counts'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminAuditLogScreen}
+        component={AdminAuditLogScreen}
+        options={{title: 'Audit Log'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminAuditLogHelpScreen}
+        component={AdminAuditLogHelpScreen}
+        options={{title: 'Audit Log Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminTimeZonesScreen}
@@ -1220,6 +1259,31 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.adminBulkUserScreen}
         component={AdminBulkUserScreen}
         options={{title: 'Bulk User Import'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformersScreen}
+        component={AdminPerformersScreen}
+        options={{title: 'Performers'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformerBulkScreen}
+        component={AdminPerformerBulkScreen}
+        options={{title: 'Bulk Performer Import'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformerBulkVerifyScreen}
+        component={AdminPerformerBulkVerifyScreen}
+        options={{title: 'Verify Performer Import'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformerLinkScreen}
+        component={AdminPerformerLinkScreen}
+        options={{title: 'Performer Links'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformersHelpScreen}
+        component={AdminPerformersHelpScreen}
+        options={{title: 'Performer Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminKaraokeScreen}

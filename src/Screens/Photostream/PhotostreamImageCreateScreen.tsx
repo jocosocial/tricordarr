@@ -17,9 +17,9 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {assertPhotostreamCaptureDateAllowed} from '#src/Libraries/ImageCaptureDate';
 import {createLogger} from '#src/Libraries/Logger';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {saveImageQueryToLocal} from '#src/Libraries/Storage/ImageStorage';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
@@ -32,7 +32,7 @@ import type {PhotostreamCreateFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('PhotostreamImageCreateScreen.tsx');
 
-export type Props = StackScreenProps<MainStackParamList, MainStackComponents.photostreamImageCreateScreen>;
+export type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.photostreamImageCreateScreen>;
 
 export const PhotostreamImageCreateScreen = (props: Props) => {
   return (
@@ -49,7 +49,6 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
   const {refreshing, onRefresh} = useRefresh({refresh: refetchLocationData, isRefreshing: isFetching});
   const uploadMutation = usePhotostreamImageUploadMutation();
   const {appConfig} = useConfig();
-  const dispatchScrollToTop = useScrollToTopIntent();
   const {fromData} = useImage();
   const {setSnackbarPayload} = useSnackbar();
 
@@ -88,7 +87,7 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
       });
 
       // Signal photostream screens to scroll to top when user navigates back
-      dispatchScrollToTop(
+      requestScrollToTop(
         MainStackComponents.photostreamScreen,
         CommonStackComponents.photostreamEventScreen,
         CommonStackComponents.photostreamUserScreen,

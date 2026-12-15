@@ -21,7 +21,7 @@ import {useCommunitySupportReportsQuery} from '#src/Queries/CommunitySupport/Com
 import {CommunitySupportFeatureScreen} from '#src/Screens/Checkpoint/CommunitySupportFeatureScreen';
 import type {CommunitySupportReportListData} from '#src/Structs/ControllerStructs';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.communitySupportReportsScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.communitySupportReportsScreen>;
 
 /**
  * The Community Support report queue, newest first, narrowed by the status filter in

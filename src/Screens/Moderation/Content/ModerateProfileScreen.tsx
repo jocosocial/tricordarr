@@ -33,7 +33,7 @@ import {useProfileModerationQuery} from '#src/Queries/Moderation/ModerationQueri
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import type {ProfileEditLogData} from '#src/Structs/ControllerStructs';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateProfileScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateProfileScreen>;
 
 const ModerateProfileScreenInner = ({route}: Props) => {
   const {id} = route.params;
@@ -100,7 +100,7 @@ const ModerateProfileScreenInner = ({route}: Props) => {
   const publicProfile = profilePublicDataFromUpload(data.profile);
 
   const onEdit = () => {
-    navigation.push(CommonStackComponents.userProfileEditScreen, {userID: id});
+    navigation.push(CommonStackComponents.editUserProfileScreen, {userID: id});
   };
 
   const onViewInContext = () => {

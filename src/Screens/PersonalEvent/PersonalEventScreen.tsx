@@ -20,7 +20,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {ScheduleItemScreenBase} from '#src/Screens/Schedule/ScheduleItemScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.personalEventScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.personalEventScreen>;
 
 export const PersonalEventScreen = (props: Props) => {
   return (

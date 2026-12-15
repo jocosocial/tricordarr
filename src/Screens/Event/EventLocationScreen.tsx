@@ -24,7 +24,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventLocationScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventLocationScreen>;
 
 /**
  * Events whose location matches a room name. Native counterpart to `/events?location=`.

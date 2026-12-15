@@ -1,8 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 
+import {z} from 'zod';
+
 import {getRouteStacks, type RouteSpec, type StackId} from '#src/Navigation/RouteTable/RouteSpec';
 import {ROUTES} from '#src/Navigation/RouteTable/RouteTable';
+import type {ScreenName} from '#src/Navigation/RouteTable/RouteTypes';
 import * as ChatStackComponents from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import * as CommonStackComponents from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import * as ForumStackComponents from '#src/Navigation/Stacks/Forum/ForumStackComponents';
@@ -42,7 +45,7 @@ const registrationSources: Record<StackId, string[]> = {
   chat: ['Chat/ChatStackNavigator.tsx'],
   lfg: ['Lfg/LfgStackNavigator.tsx'],
   schedule: ['Schedule/ScheduleStackNavigator.tsx'],
-  settings: ['Settings/SettingsStackNavigator.tsx'],
+  settings: ['Settings/SettingsDestinationScreens.tsx'],
   oobe: ['Oobe/OobeStackNavigator.tsx'],
   root: ['Root/RootStackNavigator.tsx'],
 };
@@ -93,7 +96,8 @@ describe('route table', () => {
       if (!spec.params) {
         return [];
       }
-      const fields = Object.keys(spec.params.shape);
+      const schema = spec.params instanceof z.ZodOptional ? spec.params.unwrap() : spec.params;
+      const fields = Object.keys((schema as z.ZodObject).shape);
       const named = [...[...(spec.path ?? '').matchAll(/:(\w+)/g)].map(match => match[1]), ...(spec.query?.keys ?? [])];
       return named.filter(name => !fields.includes(name)).map(name => `${screen}: ${name}`);
     });
@@ -140,6 +144,6 @@ describe('route table', () => {
       'OobeServerScreen',
       'OobeAccountScreen',
     ];
-    expect(unlinked.filter(screen => ROUTES[screen as keyof typeof ROUTES].path !== undefined)).toEqual([]);
+    expect(unlinked.filter(screen => (ROUTES[screen as ScreenName] as RouteSpec).path !== undefined)).toEqual([]);
   });
 });

@@ -15,7 +15,9 @@ import {
 import {buildDrawerSections, type DrawerSectionInputs} from '#src/Libraries/Drawer/DrawerSections';
 import {navigationLinking} from '#src/Libraries/Linking';
 import {appLinkPrefix} from '#src/Libraries/UrlParser';
-import {ROUTES, type ScreenName} from '#src/Navigation/RouteTable/RouteTable';
+import type {RouteSpec} from '#src/Navigation/RouteTable/RouteSpec';
+import {ROUTES} from '#src/Navigation/RouteTable/RouteTable';
+import type {ScreenName} from '#src/Navigation/RouteTable/RouteTypes';
 
 const everyRole: DrawerSectionInputs = {
   navChrome: 'rail',
@@ -122,7 +124,7 @@ describe('deep links', () => {
   it('resolves a settings sub-page into the Settings tab', () => {
     const tab = resolve('/settings/pushnotifications')?.routes[0].state?.routes[0];
     expect(tab?.name).toBe('SettingsDestination');
-    expect(tab?.state?.routes[0].state?.routes.map(route => route.name)).toEqual(['PushNotificationSettingsScreen']);
+    expect(tab?.state?.routes.map(route => route.name)).toEqual(['SettingsScreen', 'PushNotificationSettingsScreen']);
   });
 
   it.each([
@@ -185,7 +187,9 @@ describe('deep links', () => {
       const root = DESTINATION_SCREENS[key] as string;
       expect(config.initialRouteName).toBe(root);
       expect(Object.keys(config.screens)[0]).toBe(root);
-      const linkable = (DESTINATION_CHILD_SCREENS[key] ?? []).filter(child => ROUTES[child as ScreenName].path);
+      const linkable = (DESTINATION_CHILD_SCREENS[key] ?? []).filter(
+        child => (ROUTES[child as ScreenName] as RouteSpec).path,
+      );
       expect(Object.keys(config.screens)).toEqual(expect.arrayContaining(linkable));
     }
   });
@@ -272,31 +276,25 @@ describe('getDestinationTabStatus and getDestinationTapAction', () => {
 });
 
 describe('getDestinationStacksToReset', () => {
-  const makeStack = (key: string, depth: number, nested?: {key: string; depth: number}) => ({
+  const makeStack = (key: string, depth: number) => ({
     key,
     index: depth - 1,
-    routes: Array.from({length: depth}, (_, i) => ({
-      name: `Screen${i}`,
-      state:
-        i === 0 && nested
-          ? {key: nested.key, index: nested.depth - 1, routes: Array.from({length: nested.depth}, () => ({name: 'S'}))}
-          : undefined,
-    })),
+    routes: Array.from({length: depth}, (_, i) => ({name: `Screen${i}`})),
   });
 
-  it('lists deep destination stacks, the focused one included, and a deep stack nested in a root', () => {
+  it('lists deep destination stacks, the focused one included', () => {
     const state: TabStateLike = {
       index: 5,
       routes: [
         {key: 'home', name: 'HomeTab'},
         {key: 'a', name: 'PhotostreamDestination', state: makeStack('photo', 2)},
         {key: 'b', name: 'DirectoryDestination', state: makeStack('dir', 1)},
-        {key: 'c', name: 'SettingsDestination', state: makeStack('settings', 1, {key: 'settingsInner', depth: 3})},
+        {key: 'c', name: 'SettingsDestination', state: makeStack('settings', 3)},
         {key: 'd', name: 'ForumsTab', state: makeStack('forums', 4)},
         {key: 'e', name: 'HelpDestination', state: makeStack('help', 2)},
       ],
     };
-    expect(getDestinationStacksToReset(state)).toEqual(['photo', 'settingsInner', 'help']);
+    expect(getDestinationStacksToReset(state)).toEqual(['photo', 'settings', 'help']);
   });
 
   it('is empty when nothing has gone deeper', () => {

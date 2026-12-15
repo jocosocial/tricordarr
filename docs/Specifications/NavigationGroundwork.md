@@ -41,11 +41,11 @@ Each screen has up to two schemas:
 - `<Name>QuerySchema`: the params that are not part of the path (`/forum/<id>?initialReadCount=3`).
   `AppPaths` takes its type and `Linking.ts` reads it back with `queryParse(schema, ...keys)`.
 - `<Name>ParamsSchema`: all of the screen's params. Its `ParamList` entry is `z.infer` of it, and the screen reads it
-  through `useRouteParams`. It extends the query schema with path params and one-time effects
-  (`scrollToTopIntent`).
+  through `useRouteParams`. It extends the query schema with path params. (It also carried `scrollToTopIntent` until
+  scroll-to-top became an event; see `docs/Navigation.md`, "Scroll-to-top".)
 
 Shared pieces in `CommonRouteParams.ts`: `UUID_PATTERN`, `uuidParam`, `numericIDParam`, `ElevationParams`,
-`ScrollToTopIntentParams`, `ModerateIntentParams`, and `APP_ONLY_PARAM_NAMES`.
+`ModerateIntentParams`, and `APP_ONLY_PARAM_NAMES`.
 
 These are not Swiftarr wire schemas and never transform a value. Path-param ID format (UUID, numeric post ID) is part
 of the schema, which is what lets `RouteParamsScreen` show the web view for `/forum/notauuid` after cutover.
@@ -182,7 +182,7 @@ account already has.
 `AdminServerSettingsScreen` → `admin/serversettings`, `AdminTimeZonesScreen` → `admin/timezonechanges`,
 `AdminScheduleScreen` → `admin/schedule`, `AdminScheduleVerifyScreen` → `admin/scheduleverify`,
 `AdminScheduleLogScreen` → `admin/schedulelogview/:id`, `AdminBulkUserScreen` → `admin/bulkuser`,
-`AdminRollupScreen` → `admin/rollup`, `AdminDiscordRegCodeScreen` → `admin/regcodes/discord/assign`,
+`AdminRollupScreen` → `admin/rollup`, `AdminAuditLogScreen` → `admin/auditlog`, `AdminDiscordRegCodeScreen` → `admin/regcodes/discord/assign`,
 `AdminUserRolesScreen` → `admin/userroles/:role?`, `AdminKaraokeScreen` → `admin/karaoke`,
 `AdminBoardgamesScreen` → `admin/boardgames`, `HuntEditScreen` → `admin/hunt/:id/edit`,
 `HuntPuzzleEditScreen` → `admin/puzzle/:id/edit`. App-only admin pages follow the same pattern:

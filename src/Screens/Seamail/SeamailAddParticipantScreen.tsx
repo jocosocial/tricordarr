@@ -14,7 +14,7 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {FezData, UserHeader} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.seamailAddParticipantScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.seamailAddParticipantScreen>;
 
 export const SeamailAddParticipantScreen = (props: Props) => {
   // Yes this is an /lfg route.

@@ -34,6 +34,18 @@ export const AdminHelpScreen = () => {
             onPress={() => commonNavigation.push(CommonStackComponents.eventFeedbackHelpScreen, {mode: 'admin'})}
           />
           <DataFieldListItem
+            title={'Client Apps'}
+            description={'The suggested client apps shown on the website and printed posters.'}
+            icon={AppIcons.webview}
+            onPress={() => commonNavigation.push(CommonStackComponents.adminClientAppsHelpScreen)}
+          />
+          <DataFieldListItem
+            title={'Performers'}
+            description={'Import performers in bulk and link them to their events.'}
+            icon={AppIcons.performer}
+            onPress={() => commonNavigation.push(CommonStackComponents.adminPerformersHelpScreen)}
+          />
+          <DataFieldListItem
             title={'Server Settings'}
             description={'Limits, notifications, Wi-Fi, and related server options.'}
             icon={AppIcons.settings}
@@ -50,6 +62,12 @@ export const AdminHelpScreen = () => {
             description={'Allocate Discord codes. Code lookup and recovery are in the drawer.'}
             icon={AppIcons.registrationCode}
             onPress={() => commonNavigation.push(CommonStackComponents.registrationCodeHelpScreen)}
+          />
+          <DataFieldListItem
+            title={'Audit Log'}
+            description={'Settings, role, and access level changes, and other server events.'}
+            icon={AppIcons.logView}
+            onPress={() => commonNavigation.push(CommonStackComponents.adminAuditLogHelpScreen)}
           />
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>

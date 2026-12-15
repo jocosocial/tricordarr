@@ -16,7 +16,6 @@ export const ForumThreadUnreadScreen = () => {
       title={'Unread Forums'}
       urlPath={'/forum/unread'}
       categoryID={params.cat}
-      scrollToTopIntent={params.scrollToTopIntent}
     />
   );
 };

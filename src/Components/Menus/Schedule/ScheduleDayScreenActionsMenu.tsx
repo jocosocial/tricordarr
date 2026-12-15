@@ -10,7 +10,8 @@ import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useScheduleStackNavigation} from '#src/Navigation/Stacks/Schedule/ScheduleStackComponents';
 
-type ScheduleHelpScreen = CommonStackComponents.scheduleHelpScreen | CommonStackComponents.scheduleDayPlannerHelpScreen;
+type ScheduleHelpScreen =
+  typeof CommonStackComponents.scheduleHelpScreen | typeof CommonStackComponents.scheduleDayPlannerHelpScreen;
 
 interface ScheduleDayScreenActionsMenuProps {
   onRefresh?: () => void;

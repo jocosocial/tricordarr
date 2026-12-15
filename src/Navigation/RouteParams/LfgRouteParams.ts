@@ -1,12 +1,7 @@
 import {z} from 'zod';
 
 import {FezType} from '#src/Enums/FezType';
-import {
-  ElevationParams,
-  ModerateIntentParams,
-  ScrollToTopIntentParams,
-  uuidParam,
-} from '#src/Navigation/RouteParams/CommonRouteParams';
+import {ElevationParams, ModerateIntentParams, uuidParam} from '#src/Navigation/RouteParams/CommonRouteParams';
 
 /** Route param schemas of the LFG and Fez (chat) screens. See `CommonRouteParams.ts`. */
 
@@ -21,7 +16,6 @@ export type LfgListQuery = z.infer<typeof LfgListQuerySchema>;
 export const LfgListParamsSchema = LfgListQuerySchema.extend({
   endpoint: lfgListEndpointParam.optional(),
   intent: z.string().optional(),
-  ...ScrollToTopIntentParams,
 });
 export type LfgListParams = z.infer<typeof LfgListParamsSchema>;
 

@@ -28,7 +28,7 @@ import type {QuerySettingsFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('QuerySettingsScreen.tsx');
 
-export type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.querySettingsScreen>;
+export type Props = StackScreenProps<SettingsStackParamList, typeof SettingsStackScreenComponents.querySettingsScreen>;
 
 const generateNewCacheBuster = () => new Date().toString();
 

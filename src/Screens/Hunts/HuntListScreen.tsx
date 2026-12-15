@@ -23,7 +23,7 @@ import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScre
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.huntListScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.huntListScreen>;
 
 /**
  * Catalog of puzzle hunts. Readable without login; call-in is gated on the puzzle screen.

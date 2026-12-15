@@ -40,7 +40,7 @@ import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueri
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.mainScreen>;
+type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.mainScreen>;
 
 /**
  * The Today tab's root: the day's cards, with the drawer button and (on phones) the notifications and account menus in

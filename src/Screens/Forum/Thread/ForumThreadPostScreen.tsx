@@ -16,7 +16,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import {ForumThreadScreenBase} from '#src/Screens/Forum/Thread/ForumThreadScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadPostScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumThreadPostScreen>;
 
 /**
  * Site UI fallback uses /forum/{forumID}?startPost= when we have the forum UUID.

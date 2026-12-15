@@ -110,8 +110,10 @@ ForumThreadScreen: shared('ForumsTab', {
     with that tab's root beneath. `push: false` keeps the few that are not offered to an in-app tap before the current
     stack is known (About, the web view).
   - `destination(key)`: the root of a drawer destination, a hidden tab of its own. `pushed: true` is Deck Map only.
-  - `child(key)`: a screen a destination pushes. A link opens the destination's tab with its root beneath.
-  - `settingsPage()`: a page of the Settings stack, nested in the Settings destination's root screen.
+  - `child(key)`: a screen a destination pushes. A link opens the destination's tab with its root beneath. The Settings
+    pages are `child('settings', ...)` like any other: screens of the Settings tab's own stack, one level, with
+    `stack: 'settings'` for the ones only that tab registers (`SettingsDestinationScreens`) and `push: false` for the
+    common ones an in-app tap should still open in the Settings tab (Time, Cruise, Notification Log).
   - `unlinked()`: registered, no place in a link (developer tools, setup steps, screens that need session state).
 - **`path`**: the pattern without the leading slash. Absent for a screen no path can open. `uuid: true` makes every param a
   UUID, so `/forum/search` does not open the thread screen; `constraints` gives a regex for a param that is not (a numeric
@@ -120,8 +122,12 @@ ForumThreadScreen: shared('ForumsTab', {
   pages, the `*` catch-all); such a screen has no `AppPaths` builder.
 - **`query`, `parse`, `stringify`**: which query params a link may carry, read back through the schema (`queryParse`), and
   any other path-or-query to param conversion (`endpoint`, `closed`).
-- **`params`**: the screen's route params schema (`src/Navigation/RouteParams`). `TestRouteTable` checks every path param
-  and query key is a field of it. The screens that have no schema yet leave it off.
+- **`params`**: the screen's route params schema (`src/Navigation/RouteParams`), the type of its `ParamList` entry. An object
+  schema, with `.optional()` when the screen can open with no params; a screen with none leaves it off and takes
+  `undefined`. `TestRouteTable` checks every path param and query key is a field of it. Fields are primitives a URL can
+  carry; a Tricordarr-only type is schema-first with `z.infer`.
+- **`nested`**: `'oobe'` or `'tabs'` on the two screens that host another navigator; their params are that
+  navigator's `NavigatorScreenParams`.
 - **`stack`**: which stacks register the screen, when `place` does not say (a destination root of the Main stack,
   `LoginScreen` in both the setup flow and Settings).
 
@@ -134,20 +140,28 @@ ForumThreadScreen: shared('ForumsTab', {
 | the linking config, `uuidPath`, `splitDestinationLinkScreens` (`Linking.ts`) | built by `getDestinationLinkConfigs` and the tab configs from each entry's place |
 | `TAB_ROOT_SCREENS` | derived from the `tabRoot` entries |
 | which list registers a screen | `withoutForeignDestinationRoots(..., list)` drops what the table does not place in that list |
+| `ScreenName` and the `*StackParamList` types (`RouteTypes.ts`) | `keyof typeof ROUTES`; `ParamListFor<stacks>` is each registered screen's `z.infer` of `params` |
+| the screen-name enums (`CommonStackComponents`, `ForumStackComponents`, ...) | `screenNamesOf(stack)` (`ScreenNames.ts`): an object of `forumThreadScreen: 'ForumThreadScreen'`, with a same-named type for the union of names |
+| the `AppPaths` builders' path filling | `buildPath(screen, params)` (`AppPaths.ts`): path params fill the pattern through `stringify`, the rest go on the query |
 
-**What is not.** The screen-name enums (`CommonStackComponents` and the rest) and the `*StackParamList` types stay where
-they are: hundreds of call sites use the enum members, and the param types need the domain types they are written with.
-The table is tied to them instead: its type is `Record<ScreenName, RouteSpec>` over the keys of every param list, so a
-screen in a param list without an entry, or an entry without a screen, fails typecheck; `TestRouteTable` checks every enum
-member has an entry and that each stack's source registers exactly the screens the table puts in it. `AppPaths` keeps one
-typed builder per screen (the call-site API, with its query types) and fills the pattern from the table. The drawer's
-rows and `TAB_ICONS` keep their labels, icons and role gates, which are presentation, keyed by the destination keys and
-tabs the table defines. The table is plain TypeScript, not generated: types can express every derivation, so there is no
-codegen step to forget.
+**Screen names.** `CommonStackComponents.forumThreadScreen` is a value (`'ForumThreadScreen'`) and its stack's name type
+(`CommonStackComponents` as a type is the union of names). The key is the screen name with a lowercase first letter, so
+there is no separate list to keep. TypeScript has no enum-member types for an object, so a screen's name as a type is
+`typeof CommonStackComponents.forumThreadScreen`, as in `StackScreenProps<CommonStackParamList, typeof
+CommonStackComponents.forumThreadScreen>`. Each stack's object holds the screens that stack registers itself (`common`
+holds the shared ones, `forum` the Forums-only lists), and each stack's `ParamList` is its own plus the common ones.
+`TestRouteTable` checks that each navigator's source registers exactly the screens the table puts in it.
 
-**Adding or moving a screen.** Add it to its stack's param list and navigator as before, then give it an entry. Choose its
-`place`, give it a `path` if a link can open it, and add rows to `specs/LinkTable.json` (`TestLinkTable` fails until the
-table has a row for it). Moving it between tabs or into a destination is an edit of its `place`, not of five tables.
+**What is not derived.** `AppPaths` keeps one named, typed builder per screen (the call-site API, with its query types);
+each is a one-line `buildPath` call, which refuses a param the screen does not have. The drawer's rows and `TAB_ICONS` keep
+their labels, icons and role gates, which are presentation, keyed by the destination keys and tabs the table defines. The
+table is plain TypeScript, not generated: types can express every derivation, so there is no codegen step to forget.
+
+**Adding or moving a screen.** Add an entry to `ROUTES` and register its component in the navigator or `CommonScreens` of
+the stack the entry names (`TestRouteTable` fails until both agree). The entry gives its name, its stack, its params type
+and its path; nothing else is written for the name or the `ParamList`. Choose its `place`, give it a `path` if a link can
+open it, add its params schema to `src/Navigation/RouteParams/` if it takes any, and add rows to `specs/LinkTable.json`
+(`TestLinkTable` fails until the table has a row for it). Moving it between tabs or into a destination is an edit of its `place`, not of five tables.
 Entries are read in order, so put a path that could match another's URL after it.
 
 **Screens without a path.** Setup flow steps (they need `mode`, a server and session state a link cannot carry), developer
@@ -165,15 +179,15 @@ openPath(AppPaths.forumThread(forumID, {initialReadCount}));
 openPath(AppPaths.fezChat(fezID, fezType, {initialReadCount}), {mode: 'popToOrPush'});
 ```
 
-- **Paths** come from `src/Libraries/AppPaths.ts`: one typed builder per screen, built from the pattern in the route table (`getPath`), so a path is written once and agrees with `resolveInAppLink` and with a link from outside. A param that is not in the path goes on the query, encoded for `QueryDecoding`. Its type is a `<Name>QuerySchema` in `src/Navigation/RouteParams/` (the screen's full `<Name>ParamsSchema`, which `useRouteParams` reads, extends it), and the route table's `query` entry reads it back with `queryParse(schema, ...keys)`, so a number, boolean or enum arrives as the type the screen expects. A new query param needs a schema field, a `query` key on its screen's entry in the route table, and a round-trip case in `TestAppPaths`. `asPrivilegedUser` and `intent` may only travel on paths the app builds: `externalLinkPath` (`InAppLink.ts`) strips them from links that arrive from outside and `openAppUrl` strips them from links in content.
+- **Paths** come from `src/Libraries/AppPaths.ts`: one typed builder per screen, each a `buildPath` call (`getPath` and the entry's `stringify`), so a path is written once and agrees with `resolveInAppLink` and with a link from outside. A param that is not in the path goes on the query, encoded for `QueryDecoding`. Its type is a `<Name>QuerySchema` in `src/Navigation/RouteParams/` (the screen's full `<Name>ParamsSchema`, which `useRouteParams` reads, extends it), and the route table's `query` entry reads it back with `queryParse(schema, ...keys)`, so a number, boolean or enum arrives as the type the screen expects. A new query param needs a schema field, a `query` key on its screen's entry in the route table, and a round-trip case in `TestAppPaths`. `asPrivilegedUser` and `intent` may only travel on paths the app builds: `externalLinkPath` (`InAppLink.ts`) strips them from links that arrive from outside and `openAppUrl` strips them from links in content.
 - **What opening does** (`planPath`, `src/Libraries/OpenPath.ts`), decided from `resolveInAppLink`: a drawer destination's root opens its tab with the `useOpenDestination` rules; a main tab's root, with no params, focuses the tab; a common screen, or one the current stack registers (a Forums-only list from the Forums tab), is pushed on the current stack; anything else navigates the way a link does, through the linking config.
 - **Modes** (`options.mode`), for a screen of the current stack: `push` (default), `replace` (a create form handing over to what it made: `navigation.replace`) and `popToOrPush`. `popToOrPush` walks the **current** stack backward and pops to the same screen with the same path params (LFG details from its chat, and the reverse), or pushes it. Same-stack only; it does not jump tabs. Do not use React Navigation 7 `navigation.popTo()` for this: when the target is missing, `POP_TO` **replaces** the current screen instead of pushing on top of it.
 - **Only screens with a path** go through it. Nearly every screen has one now (see "The route table"); call sites that still `push` a screen by name move over as they are touched.
-- **Not in a path**: a one-time effect (`scrollToTopIntent`, a timestamp `intent`) is not where a screen is, so it stays a `setParams`/`dispatchScrollToTop`. A secret (a token, `recoveryKey`) is never a param.
+- **Not in a path**: a one-time effect is not where a screen is. Scroll-to-top is an event (`requestScrollToTop`, see "Scroll-to-top"); a timestamp `intent` stays a `setParams`. A secret (a token, `recoveryKey`) is never a param.
 
 ## What to use instead (portal / non-stack code)
 
-[`src/Libraries/NavigationRef.ts`](../src/Libraries/NavigationRef.ts) holds `navigationRef` on `NavigationContainer`. Use it from code that is **not** inside a nested stack: LinkingProvider, CallProvider, NotificationDataListener, and cross-tab `setParams`.
+[`src/Libraries/NavigationRef.ts`](../src/Libraries/NavigationRef.ts) holds `navigationRef` on `NavigationContainer`. Use it from code that is **not** inside a nested stack: LinkingProvider, CallProvider and NotificationDataListener.
 
 Inside a menu, rely on `MenuContextBridge` (above) rather than NavigationRef. Outside a menu, do not call `useCommonStack()` / `useNavigation()` from a component that itself mounts in a portal unless something re-provides the context there.
 
@@ -181,7 +195,10 @@ Screens, headers, and `Alert.alert` callbacks in those parents should keep using
 
 ## Scroll-to-top
 
-`useScrollToTopIntent` dispatches `setParams` via `navigationRef` so it can find `lfgListScreen` (and similar) in another tab. The target route may not be in the caller's navigator, so stack hooks are not enough. `setParamsOnRoute` sets the action's `target` to the navigator that holds the route: React Navigation 7 passes an action down to child navigators only when it has a `target`, so without one a route in another tab's stack is never reached ("was not handled by any navigator").
+Asking a list to go back to its top is an event, not a place, so it is not a route param and does not go through the navigators. `src/Libraries/ScrollToTop.ts` is a small emitter:
+
+- **Sending.** `requestScrollToTop(screenName, ...)` asks every mounted screen with one of those route names, in any tab, for example a create form telling `lfgListScreen` that a row was added. An optional last argument limits it to screens whose route params match (`lfgJoinedListScrollFilter`). `requestScrollToTopOfRoute(routeKey)` asks exactly one route, which is what a press on the focused tab or drawer destination uses for its root. Both are plain functions, callable from anywhere.
+- **Receiving.** A screen calls `useScrollToTopSignal()` (`src/Hooks/List`) and passes the value to its list, which scrolls in an effect keyed on it. The hook matches requests against the screen's own route, so a list component shared by several screens only moves on the one that was asked. A screen that does not call it, or is not mounted, ignores the request.
 
 ## Session switches remount the root navigator
 
@@ -225,10 +242,10 @@ One root-level stack, `OobeStackNavigator`, serves first-run setup, boarding fro
 - **Expanded state persists.** `DrawerProvider` reads and writes `userPreferences.navRailExpanded` in the app config (`useConfig`), default collapsed. `railExpanded` / `setRailExpanded` / `toggleRailExpanded` come from `useDrawer()`. Navigating never collapses the rail, and a chrome flip leaves it alone.
 - **Contents.** Every drawer destination: `useDrawerSections` (the drawer's data and role gating, with Main first) through `buildRailEntries` (a fixed-height, 24pt band between sections: a hairline whose title fades in with the rail's width, so rows never shift) in one vertical `ScrollView`. Rows are `NavigationRailRow`. Presses are `useDrawerItemPress` (a destination opens its hidden destination tab, see "Drawer destinations").
 - **Header.** `useStackHeaderHeight` makes the rail's header block exactly a stack header tall, so its hairline lines up with each screen header's. The hamburger (`NavigationRailHamburger`, privileged alert dot while collapsed) is in its corner.
-- **Footer.** `NavigationRailFooter` is fixed below the scroll view: the pinned drawer items Help Manual then Settings (`RAIL_PINNED_ITEMS` / `findRailPinnedItems`; `buildRailEntries` leaves them out of the list, rail only; press is `useDrawerItemPress`, so each highlights while it is the More root), Notifications and Account, which are `NotificationsMenu` and `MainAccountMenu` with a `renderAnchor` prop. Those menus navigate through the `navigationRef` helpers (`push`, `navigate`), since the rail sits outside every stack. On the rail chrome the Today header omits both (`navChromeHasRailFooter`).
+- **Footer.** `NavigationRailFooter` is fixed below the scroll view: the pinned drawer items Help Manual then Settings (`RAIL_PINNED_ITEMS` / `findRailPinnedItems`; `buildRailEntries` leaves them out of the list, rail only; press is `useDrawerItemPress`, so each highlights while its destination tab is the focused one), Notifications and Account, which are `NotificationsMenu` and `MainAccountMenu` with a `renderAnchor` prop. Those menus navigate through the `navigationRef` helpers (`push`, `navigate`), since the rail sits outside every stack. On the rail chrome the Today header omits both (`navChromeHasRailFooter`).
 - **Right edge.** The rail's vertical hairline is on the body below the header block, so it starts at the header's hairline and never crosses the header band.
 - **Chrome color.** On the rail chrome `screenOptions` gives stack headers the rail's `elevation.level2` with no shadow and one hairline; phones are unchanged.
-- **Tab presses.** `useRailTabPress` (rule `getRailTapAction`): focused at its root scrolls to top (`useScrollToTopIntent` on the tab's root screen), focused but deep pops that stack to top, otherwise navigates. It emits `tabPress` first so `useBlockTabPress` guards still work.
+- **Tab presses.** `useRailTabPress` (rule `getRailTapAction`): focused at its root scrolls to top (`requestScrollToTopOfRoute` on the tab's root route), focused but deep pops that stack to top, otherwise navigates. It emits `tabPress` first so `useBlockTabPress` guards still work.
 - **No modal drawer.** `getLeftMainHeaderButtons` returns nothing on the rail chrome and `AppDrawer` never opens there (`DrawerProvider` closes it if the chrome flips to the rail while it is open). The phone's drawer opens by the hamburger only; edge swiping is off (`swipeEnabled={false}`).
 - **Swipe the rail.** The rail is itself the gesture surface (rail chrome only): a `Gesture.Pan()` over the whole rail (`activeOffsetX` 10, `failOffsetY` 10), so vertical list scrolling and taps still work. It drives the rail's Reanimated width on the UI thread, clamped to 56..256 plus the safe-area inset (`clampRailDragWidth`), and on release snaps by the midpoint or a fling over 500 pt/s (`getRailSnapExpanded`), persisting `railExpanded` through `setRailExpanded` and animating as the hamburger does (instantly under reduced motion). `RailInsetContext` stays on the settled width. It is not the content's left edge because that edge belongs to the iOS stack back swipe, which that gesture would fight on every pushed screen. Layout.md 7.1.
 - **Android Back gesture.** The left edge is the system Back gesture zone, so `useRailGestureExclusion` excludes a band from it: the vertical middle of the rail's list, at most 200dp (the system's per-edge cap), full rail width, via the native `setGestureExclusionRect` (Android only; iOS no-op; cleared on unmount). The middle is where a thumb rests and leaves the top and bottom to the system. Layout.md 7.1.
@@ -240,14 +257,14 @@ One root-level stack, `OobeStackNavigator`, serves first-run setup, boarding fro
 Every drawer destination is a **hidden tab of its own**, on every chrome (Bluesky's secondary tabs). The design record is [Layout](Specifications/Layout.md), section 7.2.
 
 - **The tabs.** `DESTINATION_SCREENS` (`src/Libraries/Drawer/Destinations.ts`) maps a drawer row key to its root screen. `BottomTabNavigator` renders a `<Key>Destination` tab for each one over `DestinationStackNavigator`, which starts at the destination its tab belongs to and holds `MainDestinationScreens` and `CommonScreens`. `getTabBarItems` / `getVisibleTabState` drop them from the bottom bar and the rail's Main section.
-- **One home per destination.** A root is registered only in its own tab's stack: `CommonScreens(Stack, ownRoot)` and `MainDestinationScreens(Stack, ownRoot)` drop every other destination root (`withoutForeignDestinationRoots`), and only `DestinationStackNavigator` passes an `ownRoot`. Never `push` a root, in a card, menu, banner or list row: call `useOpenDestination()` (or `navigateToSettingsScreen` for a Settings page). A root is not in `pushableRoutes`, so an in-app link to one resolves through the linking config into its tab. The exception is Deck Map (`PUSHED_DESTINATION_ROOTS`), which content screens push at a location. A menu that opens a destination from a screen on another tab closes itself, since switching tabs leaves it mounted. `TestDestinationRoots` guards all of this.
-- **Phone reset.** On the bottom bar chrome, pressing a main tab pops every destination tab's stack to its root (`getDestinationStacksToReset`, in `BottomTabNavigator`'s `tabPress` listener), the stack nested in Settings included; the rail chrome keeps each destination's history. Drawer opens and Back do not reset.
-- **Back.** `TAB_BACK_BEHAVIOR` (`Destinations.ts`) is the tab navigator's `backBehavior`, one switch: `'history'` (Back returns to the tab you came from, current) or `'firstRoute'` (Back goes to Today). On the bottom bar chrome a destination root's header shows a Back arrow instead of the hamburger (`DestinationRootBackButton`, from `DestinationStackNavigator` and the Settings stack's first page), calling `useDestinationBack`: back at the tab level, or Today when the tab has no history (a cold start into the destination). The hook also takes over the Android hardware Back on the root so it matches the arrow. Deeper screens use the stack's own back.
+- **One home per destination.** A root is registered only in its own tab's stack: `CommonScreens(Stack, ownRoot)` and `MainDestinationScreens(Stack, ownRoot)` drop every other destination root (`withoutForeignDestinationRoots`), and only `DestinationStackNavigator` passes an `ownRoot`. Never `push` a root, in a card, menu, banner or list row: call `useOpenDestination()` (or `openPath(AppPaths.settings())`, which does the same). A root is not in `pushableRoutes`, so an in-app link to one resolves through the linking config into its tab. The exception is Deck Map (`PUSHED_DESTINATION_ROOTS`), which content screens push at a location. A menu that opens a destination from a screen on another tab closes itself, since switching tabs leaves it mounted. `TestDestinationRoots` guards all of this.
+- **Phone reset.** On the bottom bar chrome, pressing a main tab pops every destination tab's stack to its root (`getDestinationStacksToReset`, in `BottomTabNavigator`'s `tabPress` listener), Settings included; the rail chrome keeps each destination's history. Drawer opens and Back do not reset.
+- **Back.** `TAB_BACK_BEHAVIOR` (`Destinations.ts`) is the tab navigator's `backBehavior`, one switch: `'history'` (Back returns to the tab you came from, current) or `'firstRoute'` (Back goes to Today). On the bottom bar chrome a destination root's header shows a Back arrow instead of the hamburger (`DestinationRootBackButton`, from `DestinationStackNavigator`), calling `useDestinationBack`: back at the tab level, or Today when the tab has no history (a cold start into the destination). The hook also takes over the Android hardware Back on the root so it matches the arrow. Deeper screens use the stack's own back.
 - **One route name per destination.** Destinations are told apart by route name alone. A new destination needs a route of its own, not a param mode of a shared screen (Favorite Users is `UserFavoritesScreen`).
-- **Pressing.** `useDrawerItemPress` calls `useOpenDestination` for a row with a `destination`: it emits `tabPress` for that tab, then switches to it (keeping its history), or pops it to its root when it is already focused, or at the root sets `scrollToTopIntent`.
+- **Pressing.** `useDrawerItemPress` calls `useOpenDestination` for a row with a `destination`: it emits `tabPress` for that tab, then switches to it (keeping its history), or pops it to its root when it is already focused, or at the root asks it to scroll to top (`requestScrollToTopOfRoute`).
 - **Highlight.** `useDrawerTabs().activeDestination` is the focused destination tab, from the tab navigator state that `AppTabBar` publishes to `TabBarPropsContext` on every chrome. The bottom bar draws no tab active meanwhile.
-- **Account menu and other Settings entry points.** `MainAccountMenu`'s Your Profile and Settings open their destination tabs. A Settings page opened from outside Settings (Manage Account, Login, Register, the notification items, the account switcher, `navigateToLogin`) goes through `navigateToSettingsScreen` (`src/Libraries/Navigation.ts`), which opens it in the Settings tab with the Settings root below it. Use it for any new link into Settings; do not push Settings pages onto another tab's stack.
-- **Settings root header.** Settings is a stack nested in its tab's stack, so its first page gets the destination root's Back arrow from `SettingsStackNavigator` when it is the root of its tab (`DestinationStackNavigator` does this for every other destination).
+- **Account menu and other Settings entry points.** `MainAccountMenu`'s Your Profile and Settings open their destination tabs. A Settings page opened from outside Settings (Manage Account, Login, Register, the notification items, the account switcher, a revoked-session sign-in) goes through `openPath` with an `AppPaths` builder (`AppPaths.login()`, `AppPaths.accountManagement()`, ...). From another tab the Settings pages are not in the current stack, so the plan is the linking config: it navigates into the Settings tab with the page on top of the Settings root (`initial: false`, so a tab that was never opened mounts its root first) and pops back to a copy of the page that is already open (`pop: true`). From inside the Settings tab the page is a screen of the stack, so the call sites that want no duplicate pass `{mode: 'popToOrPush'}`. Use it for any new link into Settings; do not push Settings pages onto another tab's stack.
+- **Settings is a destination like the rest.** Its root is `SettingsScreen` (path `settings`) in `MainDestinationScreens`, and its pages are registered in the same tab stack by `SettingsDestinationScreens`, which `DestinationStackNavigator` renders only for the Settings tab. There is no navigator nested in the root screen, so the destination rules (root Back arrow, phone reset, press to pop to root) need no Settings case.
 - **Deep links.** Plain linking config, built from the route table: a `destination` entry's path goes under its own tab's config, so `/photostream` resolves into `PhotostreamDestination` and a warm link pops back to the root (React Navigation's `pop: true`). The screens a destination pushes (its `child` entries, such as `/boardgames/guide` or `/quartermaster/create`) move into the same tab config, whose `initialRouteName` is the root, so a link to one opens it in that tab with the root beneath and Back goes to the root. Everything else, such as `/user/:id`, resolves as before. `openAppUrl` still pushes pushable routes onto the current stack.
 
 ### Screens without the tabs

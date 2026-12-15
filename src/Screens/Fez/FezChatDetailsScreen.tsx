@@ -16,16 +16,16 @@ import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {FezType} from '#src/Enums/FezType';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {WebSocketState} from '#src/Libraries/Network/Websockets';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.fezChatDetailsScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.fezChatDetailsScreen>;
 
 /**
  * @TODO This needs a proper DisabledFeatureScreen wrapper but we dont have unique routes.
@@ -47,7 +47,6 @@ const FezChatDetailsScreenInner = ({navigation}: Props) => {
   // just came from the chat screen the data is probably fresh enough to be just fine.
   const {fezData, refetch, isFetching, isOwner} = useFezData({fezID: params.fezID, queryOptions: {}});
   const {fezSockets} = useSocket();
-  const dispatchScrollToTop = useScrollToTopIntent();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
 
   const onParticipantRemove = (fezID: string, userID: string) => {
@@ -59,7 +58,7 @@ const FezChatDetailsScreenInner = ({navigation}: Props) => {
       },
       {
         onSuccess: () => {
-          dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
+          requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
         },
       },
     );

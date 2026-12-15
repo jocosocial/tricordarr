@@ -18,7 +18,7 @@ import {useDailyThemeData} from '#src/Hooks/UI/useDailyTheme';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {DailyThemeData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.dailyThemeScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.dailyThemeScreen>;
 
 /**
  * The details of the theme for one cruise day. Resolves the theme from the daily theme list cache by day.

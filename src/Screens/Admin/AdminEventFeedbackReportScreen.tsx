@@ -30,7 +30,7 @@ import {useEventFeedbackReportQuery} from '#src/Queries/Admin/EventFeedbackQueri
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminEventFeedbackReportScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminEventFeedbackReportScreen>;
 
 /**
  * Full details of a single shadow event feedback report.

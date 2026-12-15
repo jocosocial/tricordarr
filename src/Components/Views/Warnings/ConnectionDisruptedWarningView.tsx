@@ -15,7 +15,7 @@ export const ConnectionDisruptedWarningView = () => {
   const commonRoute = useCommonRoute();
 
   const onPress = () => {
-    commonNavigation.push(CommonStackComponents.configServerUrl);
+    commonNavigation.push(CommonStackComponents.configServerUrlScreen);
   };
 
   return (
@@ -24,7 +24,7 @@ export const ConnectionDisruptedWarningView = () => {
       title={'Connection Disrupted'}
       message={'Tap here for more information'}
       onPress={onPress}
-      disabled={commonRoute.name === CommonStackComponents.configServerUrl}
+      disabled={commonRoute.name === CommonStackComponents.configServerUrlScreen}
     />
   );
 };

@@ -12,8 +12,9 @@ export type MainTab = `${BottomTabComponents}`;
 
 /**
  * A stack, or group of stacks, that registers a screen. `common` is `CommonScreens`, which every content stack and the
- * setup flow render; `main` is `MainDestinationScreens`, which Today's stack and every destination tab's stack render.
- * The rest are the navigators that list their own screens.
+ * setup flow render; `main` is `MainDestinationScreens`, which Today's stack and every destination tab's stack render;
+ * `settings` is `SettingsDestinationScreens`, the pages only the Settings destination tab's stack renders. The rest are
+ * the navigators that list their own screens.
  */
 export type StackId = 'root' | 'oobe' | 'common' | 'main' | 'forum' | 'chat' | 'lfg' | 'schedule' | 'settings';
 
@@ -28,7 +29,6 @@ export type StackId = 'root' | 'oobe' | 'common' | 'main' | 'forum' | 'chat' | '
  * - `destination`: the root of a drawer destination, which is a hidden tab of its own. A link, or a tap, opens that
  *   tab. `pushed` is for the root content screens also push (Deck Map).
  * - `child`: a screen a destination pushes. A link opens the destination's tab with its root beneath.
- * - `settings`: a page of the Settings stack, nested in the Settings destination's root screen.
  * - `none`: registered, with no place in a link (the setup flow's steps, developer tools).
  */
 export type Place =
@@ -38,8 +38,10 @@ export type Place =
   | {kind: 'shared'; tab: MainTab}
   | {kind: 'destination'; key: string; pushed?: boolean}
   | {kind: 'child'; key: string}
-  | {kind: 'settings'}
   | {kind: 'none'};
+
+/** The param lists a screen can host the navigator of. See `RouteSpec.nested`. */
+export type NestedId = 'oobe' | 'tabs';
 
 /** A route's `parse` or `stringify` entries, as React Navigation's linking config takes them. */
 export type LinkCodec = Record<string, (value: any) => unknown>;
@@ -75,10 +77,16 @@ export interface RouteSpec {
   /** The reverse of `parse`, for writing a state back to a path. */
   stringify?: LinkCodec;
   /**
-   * The schema of all the route's params. When set, every param of `path` and `query.keys` must be one of its fields
-   * (checked by `TestRouteTable`).
+   * The schema of all the route's params, which `ParamListFor` (`RouteTypes.ts`) takes the type of: an object schema,
+   * wrapped in `.optional()` when the screen can open with no params at all. A screen with none leaves it out. Every
+   * param of `path` and `query.keys` must be one of its fields (checked by `TestRouteTable`).
    */
-  params?: z.ZodObject<any>;
+  params?: z.ZodType;
+  /**
+   * Set on a screen that hosts the navigator of another param list: the setup flow's, the tabs. Its
+   * params are that navigator's `NavigatorScreenParams`.
+   */
+  nested?: NestedId;
   /** Whether an in-app tap pushes the screen onto the current stack. Defaults to what `place` implies. */
   push?: boolean;
 }
@@ -87,46 +95,43 @@ export interface RouteSpec {
 export type RouteOptions = Omit<RouteSpec, 'place'>;
 
 /** The root of the app's navigation outside the tabs. */
-export const root = (options: RouteOptions & {navigator?: 'OobeStackNavigator'} = {}) => {
-  const {navigator, ...rest} = options;
-  return {...rest, place: {kind: 'root', navigator} as const};
+export const root = <const O extends RouteOptions & {navigator?: 'OobeStackNavigator'} = {}>(options?: O) => {
+  const {navigator, ...rest} = (options ?? {}) as O;
+  return {...rest, place: {kind: 'root', navigator}} as Omit<O, 'navigator'> & {
+    place: {kind: 'root'; navigator: O extends {navigator: infer N} ? N : undefined};
+  };
 };
 
 /** The first screen of a main tab's stack. */
-export const tabRoot = <const T extends MainTab>(tab: T, options: RouteOptions = {}) => ({
-  ...options,
-  place: {kind: 'tabRoot', tab} as const,
-});
+export const tabRoot = <const T extends MainTab, const O extends RouteOptions = {}>(tab: T, options?: O) =>
+  ({...options, place: {kind: 'tabRoot', tab}}) as O & {place: {kind: 'tabRoot'; tab: T}};
 
 /** A screen only one main tab's stack registers. */
-export const tabOnly = <const T extends MainTab>(tab: T, options: RouteOptions = {}) => ({
-  ...options,
-  place: {kind: 'tab', tab} as const,
-});
+export const tabOnly = <const T extends MainTab, const O extends RouteOptions = {}>(tab: T, options?: O) =>
+  ({...options, place: {kind: 'tab', tab}}) as O & {place: {kind: 'tab'; tab: T}};
 
 /** A content screen every stack registers; a link from outside opens it in `tab`. */
-export const shared = <const T extends MainTab>(tab: T, options: RouteOptions = {}) => ({
-  ...options,
-  place: {kind: 'shared', tab} as const,
-});
+export const shared = <const T extends MainTab, const O extends RouteOptions = {}>(tab: T, options?: O) =>
+  ({...options, place: {kind: 'shared', tab}}) as O & {place: {kind: 'shared'; tab: T}};
 
 /** The root of the drawer destination `key`. */
-export const destination = <const K extends string>(key: K, options: RouteOptions & {pushed?: boolean} = {}) => {
-  const {pushed, ...rest} = options;
-  return {...rest, place: {kind: 'destination', key, pushed} as const};
+export const destination = <const K extends string, const O extends RouteOptions & {pushed?: boolean} = {}>(
+  key: K,
+  options?: O,
+) => {
+  const {pushed, ...rest} = (options ?? {}) as O;
+  return {...rest, place: {kind: 'destination', key, pushed}} as Omit<O, 'pushed'> & {
+    place: {kind: 'destination'; key: K; pushed: boolean | undefined};
+  };
 };
 
 /** A screen the destination `key` pushes. */
-export const child = <const K extends string>(key: K, options: RouteOptions = {}) => ({
-  ...options,
-  place: {kind: 'child', key} as const,
-});
-
-/** A page of the Settings stack. */
-export const settingsPage = (options: RouteOptions = {}) => ({...options, place: {kind: 'settings'} as const});
+export const child = <const K extends string, const O extends RouteOptions = {}>(key: K, options?: O) =>
+  ({...options, place: {kind: 'child', key}}) as O & {place: {kind: 'child'; key: K}};
 
 /** A screen with no place in a link. */
-export const unlinked = (options: RouteOptions = {}) => ({...options, place: {kind: 'none'} as const});
+export const unlinked = <const O extends RouteOptions = {}>(options?: O) =>
+  ({...options, place: {kind: 'none'}}) as O & {place: {kind: 'none'}};
 
 /**
  * The stacks that register a screen, from its `stack` or else from its place: the common list for a shared screen, and
@@ -142,8 +147,6 @@ export const getRouteStacks = (spec: RouteSpec): readonly StackId[] => {
     case 'tabRoot':
     case 'tab':
       return [TAB_STACK[spec.place.tab]];
-    case 'settings':
-      return ['settings'];
     case 'none':
     case 'shared':
     case 'destination':
@@ -153,13 +156,13 @@ export const getRouteStacks = (spec: RouteSpec): readonly StackId[] => {
 };
 
 /** The stack of each main tab. Today's is `main`, which also holds the destination screens. */
-const TAB_STACK: Record<MainTab, StackId> = {
+export const TAB_STACK = {
   HomeTab: 'main',
   SeamailTab: 'chat',
   LfgTab: 'lfg',
   ScheduleTab: 'schedule',
   ForumsTab: 'forum',
-};
+} as const satisfies Record<MainTab, StackId>;
 
 /**
  * Whether an in-app tap pushes the screen onto the current stack even before that stack is known: a shared or child

@@ -22,7 +22,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {DailyReportListData} from '#src/Structs/DailyReportStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminDailyReportsScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminDailyReportsScreen>;
 
 /**
  * TwitarrTeam list of daily reports, newest reporting period first.

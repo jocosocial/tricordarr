@@ -39,7 +39,7 @@ import {useForumPostModerationQuery} from '#src/Queries/Moderation/ModerationQue
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import type {PostEditLogData} from '#src/Structs/ControllerStructs';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateForumPostScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateForumPostScreen>;
 
 /**
  * A single forum post for moderators.
