@@ -156,7 +156,14 @@ export const ContentText = ({
   const markdownIdentifier = '<Markdown>';
   if (forceMarkdown || sanitizedText.startsWith(markdownIdentifier)) {
     return (
-      <MarkdownText text={sanitizedText} textStyle={textStyle} textVariant={textVariant} selectable={selectable} />
+      <MarkdownText
+        text={sanitizedText}
+        textStyle={textStyle}
+        textVariant={textVariant}
+        selectable={selectable}
+        mentionOnPress={mentionOnPress}
+        hashtagOnPress={hashtagOnPress}
+      />
     );
   }
 
