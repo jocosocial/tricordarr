@@ -33,6 +33,11 @@ import {AdminEventFeedbackStatsScreen} from '#src/Screens/Admin/AdminEventFeedba
 import {AdminFeaturesScreen} from '#src/Screens/Admin/AdminFeaturesScreen';
 import {AdminHelpScreen} from '#src/Screens/Admin/AdminHelpScreen';
 import {AdminKaraokeScreen} from '#src/Screens/Admin/AdminKaraokeScreen';
+import {AdminPerformerBulkScreen} from '#src/Screens/Admin/AdminPerformerBulkScreen';
+import {AdminPerformerBulkVerifyScreen} from '#src/Screens/Admin/AdminPerformerBulkVerifyScreen';
+import {AdminPerformerLinkScreen} from '#src/Screens/Admin/AdminPerformerLinkScreen';
+import {AdminPerformersHelpScreen} from '#src/Screens/Admin/AdminPerformersHelpScreen';
+import {AdminPerformersScreen} from '#src/Screens/Admin/AdminPerformersScreen';
 import {AdminRollupScreen} from '#src/Screens/Admin/AdminRollupScreen';
 import {AdminScheduleLogScreen} from '#src/Screens/Admin/AdminScheduleLogScreen';
 import {AdminScheduleScreen} from '#src/Screens/Admin/AdminScheduleScreen';
@@ -1238,6 +1243,31 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.adminBulkUserScreen}
         component={AdminBulkUserScreen}
         options={{title: 'Bulk User Import'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformersScreen}
+        component={AdminPerformersScreen}
+        options={{title: 'Performers'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformerBulkScreen}
+        component={AdminPerformerBulkScreen}
+        options={{title: 'Bulk Performer Import'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformerBulkVerifyScreen}
+        component={AdminPerformerBulkVerifyScreen}
+        options={{title: 'Verify Performer Import'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformerLinkScreen}
+        component={AdminPerformerLinkScreen}
+        options={{title: 'Performer Links'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformersHelpScreen}
+        component={AdminPerformersHelpScreen}
+        options={{title: 'Performer Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminKaraokeScreen}

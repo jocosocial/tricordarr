@@ -97,6 +97,34 @@ export const alertApplyBulkUser = (onConfirm: () => void, onCancel?: () => void)
 };
 
 /**
+ * Confirms applying the staged bulk performer import.
+ */
+export const alertApplyPerformerBulk = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert(
+    'Apply Performer Import',
+    'This creates, updates, and optionally deletes performers to match the staged import. Continue?',
+    [
+      {text: 'Close', style: 'cancel', onPress: onCancel},
+      {text: 'Apply', style: 'destructive', onPress: onConfirm},
+    ],
+  );
+};
+
+/**
+ * Confirms applying the staged performer link spreadsheet.
+ */
+export const alertApplyPerformerLinks = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert(
+    'Apply Performer Links',
+    'This replaces every performer-event link that was not added by hand with the ones in the spreadsheet. Continue?',
+    [
+      {text: 'Close', style: 'cancel', onPress: onCancel},
+      {text: 'Apply', style: 'destructive', onPress: onConfirm},
+    ],
+  );
+};
+
+/**
  * Confirms promoting a user to a higher access level.
  */
 export const alertPromoteUser = (levelName: string, username: string, onConfirm: () => void): void => {

@@ -225,6 +225,12 @@ export interface AdminScheduleApplyFormValues {
   processDeletes: boolean;
 }
 
+export interface AdminPerformerBulkApplyFormValues {
+  linkEvents: boolean;
+  processUpdates: boolean;
+  processDeletes: boolean;
+}
+
 export interface HuntPuzzleCallInFormValues {
   puzzleAnswer: string;
 }

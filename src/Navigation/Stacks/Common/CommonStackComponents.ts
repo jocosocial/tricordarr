@@ -408,6 +408,11 @@ export type CommonStackParamList = {
     level?: 'moderator' | 'twitarrteam' | 'tho';
   };
   AdminBulkUserScreen: undefined;
+  AdminPerformersScreen: undefined;
+  AdminPerformerBulkScreen: undefined;
+  AdminPerformerBulkVerifyScreen: undefined;
+  AdminPerformerLinkScreen: undefined;
+  AdminPerformersHelpScreen: undefined;
   AdminKaraokeScreen: undefined;
   AdminBoardgamesScreen: undefined;
   HuntManageScreen: undefined;
@@ -657,6 +662,11 @@ export enum CommonStackComponents {
   adminUserRolesScreen = 'AdminUserRolesScreen',
   adminAccessLevelsScreen = 'AdminAccessLevelsScreen',
   adminBulkUserScreen = 'AdminBulkUserScreen',
+  adminPerformersScreen = 'AdminPerformersScreen',
+  adminPerformerBulkScreen = 'AdminPerformerBulkScreen',
+  adminPerformerBulkVerifyScreen = 'AdminPerformerBulkVerifyScreen',
+  adminPerformerLinkScreen = 'AdminPerformerLinkScreen',
+  adminPerformersHelpScreen = 'AdminPerformersHelpScreen',
   adminKaraokeScreen = 'AdminKaraokeScreen',
   adminBoardgamesScreen = 'AdminBoardgamesScreen',
   huntManageScreen = 'HuntManageScreen',
@@ -743,6 +753,7 @@ export type HelpScreenComponents =
   | CommonStackComponents.reportHelpScreen
   | CommonStackComponents.moderatorGuideScreen
   | CommonStackComponents.adminHelpScreen
+  | CommonStackComponents.adminPerformersHelpScreen
   | CommonStackComponents.announcementHelpScreen
   | CommonStackComponents.registrationCodeHelpScreen
   | CommonStackComponents.adminServerSettingsHelpScreen

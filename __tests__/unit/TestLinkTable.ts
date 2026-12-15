@@ -182,6 +182,8 @@ describe('link table', () => {
       '/admin/clients/create': '/admin/clients/undefined/edit',
       '/admin/dailytheme/create': '/admin/dailytheme/undefined/edit',
       '/admin/hunt/create': '/admin/hunt/undefined/edit',
+      // The link spreadsheet screen shows its verification on the same page, so the web UI's verify page is an alias.
+      '/admin/performer/link/verify': '/admin/performer/link',
       '/admin/dailythemes': '/dailyThemes',
       '/communitysupport/seamail': '/seamail?asPrivilegedUser=CommunitySupport',
       '/directory': '/users',
