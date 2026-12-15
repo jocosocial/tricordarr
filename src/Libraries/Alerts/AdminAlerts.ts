@@ -21,6 +21,20 @@ export const alertDeleteDailyTheme = (onConfirm: () => void, onCancel?: () => vo
 };
 
 /**
+ * Confirms applying the schedule's theme days to the daily themes.
+ */
+export const alertApplyDailyThemeSchedule = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert(
+    'Apply Theme Changes',
+    'Daily themes will be created, updated, and deleted to match the schedule, except where skipped. Existing images are kept. Continue?',
+    [
+      {text: 'Close', style: 'cancel', onPress: onCancel},
+      {text: 'Apply', style: 'destructive', onPress: onConfirm},
+    ],
+  );
+};
+
+/**
  * Confirms deleting a daily report.
  */
 export const alertDeleteDailyReport = (onConfirm: () => void, onCancel?: () => void): void => {

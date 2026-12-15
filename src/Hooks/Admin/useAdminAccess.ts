@@ -32,7 +32,7 @@ export const useAdminAccess = (): AdminAccess => {
   return useMemo(() => {
     return {
       canManageAnnouncements: hasTwitarrTeam,
-      canManageThemes: hasTHO,
+      canManageThemes: hasTwitarrTeam,
       canViewSettings: hasTwitarrTeam,
       canEditSettings: hasAdmin,
       canViewRollup: hasTwitarrTeam,
