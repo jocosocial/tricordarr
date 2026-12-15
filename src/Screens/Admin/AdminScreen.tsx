@@ -10,6 +10,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
+import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -33,6 +34,7 @@ export const AdminScreen = () => {
  */
 const AdminScreenInner = () => {
   const openPath = useOpenPath();
+  const openDestination = useOpenDestination();
   const navigation = useCommonStack();
   const access = useAdminAccess();
   const {data: userNotificationData} = useUserNotificationDataQuery();
@@ -63,7 +65,7 @@ const AdminScreenInner = () => {
               <NavigationListItem
                 title={'Daily Themes'}
                 description={'Set info for theme days, including explanatory text and pictures.'}
-                navComponent={CommonStackComponents.adminDailyThemesScreen}
+                onPress={() => openDestination('dailyThemes')}
               />
               <NavigationListItem
                 title={'TwitarrTeam Seamail'}

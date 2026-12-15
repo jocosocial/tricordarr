@@ -377,7 +377,6 @@ export type CommonStackParamList = {
     /** The announcement to edit. Omitted to create one. */
     announcementID?: number;
   };
-  AdminDailyThemesScreen: undefined;
   AdminDailyThemeScheduleScreen: undefined;
   AdminDailyThemeEditScreen: {
     /** The theme to edit. Omitted to create one. */
@@ -634,7 +633,6 @@ export enum CommonStackComponents {
   adminServerSettingsHelpScreen = 'AdminServerSettingsHelpScreen',
   adminAnnouncementsScreen = 'AdminAnnouncementsScreen',
   adminAnnouncementEditScreen = 'AdminAnnouncementEditScreen',
-  adminDailyThemesScreen = 'AdminDailyThemesScreen',
   adminDailyThemeScheduleScreen = 'AdminDailyThemeScheduleScreen',
   adminDailyThemeEditScreen = 'AdminDailyThemeEditScreen',
   adminServerSettingsScreen = 'AdminServerSettingsScreen',

@@ -178,7 +178,7 @@ account already has.
 **Admin** (each already has a web path under `admin/`)
 
 `AdminAnnouncementsScreen` → `admin/announcements`, `AdminAnnouncementEditScreen` → `admin/announcement/:id/edit`,
-`AdminDailyThemesScreen` → `admin/dailythemes`, `AdminDailyThemeEditScreen` → `admin/dailytheme/:id/edit`,
+`AdminDailyThemeEditScreen` → `admin/dailytheme/:id/edit`, `AdminDailyThemeScheduleScreen` → `admin/dailythemes/schedule`,
 `AdminServerSettingsScreen` → `admin/serversettings`, `AdminTimeZonesScreen` → `admin/timezonechanges`,
 `AdminScheduleScreen` → `admin/schedule`, `AdminScheduleVerifyScreen` → `admin/scheduleverify`,
 `AdminScheduleLogScreen` → `admin/schedulelogview/:id`, `AdminBulkUserScreen` → `admin/bulkuser`,
@@ -210,8 +210,8 @@ Where a proposal is not a web UI route it follows the existing shape: lowercase 
   state that a link cannot carry, so a link would drop the user mid-flow with nothing to show.
 - `PerformerCreateScreen` (`admin/performer/add`) got no path: its `performerType` is required and the screen has no way
   to ask for it.
-- `AdminDailyThemesScreen` is `admin/dailythemes/edit`, because the web UI's `admin/dailythemes` is already an alias of
-  the player-facing `DailyThemesScreen` and its row in the link table must not change.
+- There is no admin list of daily themes. The player-facing `DailyThemesScreen` is the list for everyone, and shows the
+  Daily Themes FAB to TwitarrTeam, so the web UI's `admin/dailythemes` stays an alias of it.
 - A screen that is both a create and an edit page takes the edit path and an alias for the web UI's create path
   (`admin/announcement/:announcementID/edit`, alias `admin/announcement/create`).
 - `QueryDataSettingsScreen` and `CheckpointPreviewSettingScreen` stay path-less: their params are a query hash and an

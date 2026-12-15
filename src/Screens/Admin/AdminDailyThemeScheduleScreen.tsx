@@ -1,13 +1,17 @@
-import {Formik} from 'formik';
+import {keepPreviousData} from '@tanstack/react-query';
+import {Formik, type FormikHelpers} from 'formik';
 import React, {useEffect, useState} from 'react';
 import {Text} from 'react-native-paper';
 
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
+import {DailyThemeCard} from '#src/Components/Cards/MainScreen/DailyThemeCard';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {DailyThemeCardList} from '#src/Components/Lists/DailyThemeCardList';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
@@ -15,6 +19,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
+import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
@@ -45,24 +50,29 @@ const ThemeChangeList = ({title, changes}: {title: string; changes: ThemeChange[
       <ListSection>
         <ListSubheader>{`${title} (${changes.length})`}</ListSubheader>
       </ListSection>
-      {changes.map(change => {
-        if ('proposed' in change) {
+      <DailyThemeCardList>
+        {changes.map(change => {
+          if ('proposed' in change) {
+            return (
+              <DailyThemeCard
+                key={change.proposed.cruiseDay}
+                dailyTheme={change.proposed}
+                cardTitle={`Theme for day #${change.proposed.cruiseDay}:`}
+                note={`Was: ${change.existing.title} — ${change.existing.info}`}
+                interactive={false}
+              />
+            );
+          }
           return (
-            <DataFieldListItem
-              key={change.proposed.cruiseDay}
-              title={`Day ${change.proposed.cruiseDay}: ${change.proposed.title}`}
-              description={`${change.proposed.info}\nWas: ${change.existing.title} — ${change.existing.info}`}
+            <DailyThemeCard
+              key={change.cruiseDay}
+              dailyTheme={change}
+              cardTitle={`Theme for day #${change.cruiseDay}:`}
+              interactive={false}
             />
           );
-        }
-        return (
-          <DataFieldListItem
-            key={change.cruiseDay}
-            title={`Day ${change.cruiseDay}: ${change.title}`}
-            description={change.info}
-          />
-        );
-      })}
+        })}
+      </DailyThemeCardList>
     </>
   );
 };
@@ -92,8 +102,13 @@ const validateOffset = (values: AdminDailyThemeScheduleOffsetFormValues) => {
 
 const AdminDailyThemeScheduleScreenInner = () => {
   const navigation = useCommonStack();
+  const {cruiseDayIndex} = useCruise();
   const [cruiseDayOffset, setCruiseDayOffset] = useState(0);
-  const {data, refetch, isLoading} = useDailyThemeScheduleVerifyQuery({cruiseDayOffset});
+  // Keep showing the last preview while a new offset loads, so the form is not replaced by a loading view.
+  const {data, refetch, isLoading, isPlaceholderData} = useDailyThemeScheduleVerifyQuery(
+    {cruiseDayOffset},
+    {placeholderData: keepPreviousData},
+  );
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const applyMutation = useDailyThemeScheduleApplyMutation();
   const {setSnackbarPayload} = useSnackbar();
@@ -105,9 +120,14 @@ const AdminDailyThemeScheduleScreenInner = () => {
     });
   }, [getNavButtons, navigation]);
 
-  const onPreview = (values: AdminDailyThemeScheduleOffsetFormValues) => {
+  // Formik only clears isSubmitting itself for an async handler, and a field is disabled while it is set.
+  const onPreview = (
+    values: AdminDailyThemeScheduleOffsetFormValues,
+    helpers: FormikHelpers<AdminDailyThemeScheduleOffsetFormValues>,
+  ) => {
     const trimmed = values.cruiseDayOffset.trim();
     setCruiseDayOffset(trimmed === '' ? 0 : parseInt(trimmed, 10));
+    helpers.setSubmitting(false);
   };
 
   const applyChanges = async (values: AdminDailyThemeScheduleApplyFormValues) => {
@@ -143,7 +163,9 @@ const AdminDailyThemeScheduleScreenInner = () => {
           validate={validateOffset}
           onSubmit={onPreview}>
           {({handleSubmit}) => (
-            <FormView>
+            <FormSection
+              title={'Offset'}
+              leading={<DataFieldListItem title={"Today's Cruise Day"} description={cruiseDayIndex} />}>
               <TextField
                 name={'cruiseDayOffset'}
                 testID={'cruiseDayOffset-field'}
@@ -158,7 +180,7 @@ const AdminDailyThemeScheduleScreenInner = () => {
                 buttonText={'Preview'}
                 onPress={handleSubmit}
               />
-            </FormView>
+            </FormSection>
           )}
         </Formik>
         {data && nothingToApply && (
@@ -185,7 +207,8 @@ const AdminDailyThemeScheduleScreenInner = () => {
                 testID={'themeScheduleApply-button'}
                 buttonText={'Apply'}
                 onPress={handleSubmit}
-                disabled={nothingToApply || applyMutation.isPending}
+                // The listed changes are for the previous offset until the new preview loads.
+                disabled={nothingToApply || isPlaceholderData || applyMutation.isPending}
                 isLoading={applyMutation.isPending}
               />
             </FormView>
