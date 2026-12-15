@@ -2292,6 +2292,29 @@ PODS:
     - React-utils (= 0.88.2)
     - ReactNativeDependencies
   - ReactNativeDependencies (0.88.2)
+  - ReactNativeEnrichedMarkdown (1.2.0):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-Core-prebuilt
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - RNCallKeep (4.6.1):
     - React
   - RNCClipboard (1.17.2):
@@ -2905,6 +2928,7 @@ DEPENDENCIES:
   - ReactCodegen (from `build/generated/ios/ReactCodegen`)
   - ReactCommon/turbomodule/core (from `../node_modules/react-native/ReactCommon`)
   - ReactNativeDependencies (from `../node_modules/react-native/third-party-podspecs/ReactNativeDependencies.podspec`)
+  - ReactNativeEnrichedMarkdown (from `../node_modules/react-native-enriched-markdown`)
   - RNCallKeep (from `../node_modules/react-native-callkeep`)
   - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
@@ -3175,6 +3199,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon"
   ReactNativeDependencies:
     :podspec: "../node_modules/react-native/third-party-podspecs/ReactNativeDependencies.podspec"
+  ReactNativeEnrichedMarkdown:
+    :path: "../node_modules/react-native-enriched-markdown"
   RNCallKeep:
     :path: "../node_modules/react-native-callkeep"
   RNCClipboard:
@@ -3330,6 +3356,7 @@ SPEC CHECKSUMS:
   ReactCodegen: cec16dc2b65be42eed8796b3c75f3db1f4b2d7c3
   ReactCommon: e82bb452445a5cd69894437db86bfa6730ea1e0a
   ReactNativeDependencies: fdca3950d3fa317e8fc97d7690e9385aacd44720
+  ReactNativeEnrichedMarkdown: 956cdeae3a3831a0213bec7479391e9d7aa47e93
   RNCallKeep: 4c59e58733e431d430782b258db426074501cd62
   RNCClipboard: bb66681a9db1a732ea041a46968699bb5e54ae55
   RNDeviceInfo: 4c852998208b60dc192ae3529e5867817719ad1e
