@@ -22,7 +22,19 @@ export const NotificationLogHelpScreen = () => {
             were muted.
           </HelpTopicView>
           <HelpTopicView>
-            Entries are kept for 7 days or the most recent 1000 events, whichever comes first.
+            Entries are kept on this device for 7 days or the most recent 1000 events, whichever comes first.
+          </HelpTopicView>
+          <HelpTopicView>
+            The list also includes the server's own log of what it sent you, including events from before you installed
+            the app or while it was closed. It keeps loading older entries as you scroll.
+          </HelpTopicView>
+          <HelpTopicView title={'Missed by this device'} icon={AppIcons.notificationMissed}>
+            The server logged this event while this device was recording, but the device never received it, for example
+            because the app was offline. Events from before this device started recording, or before you cleared the
+            log, are not marked.
+          </HelpTopicView>
+          <HelpTopicView title={'Not on server'} icon={AppIcons.notificationNotOnServer}>
+            This device received the event, but the server's log has no record of it. This should not normally happen.
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
@@ -30,14 +42,14 @@ export const NotificationLogHelpScreen = () => {
             Filters entries by their info text, type, or content ID. Press the search icon or submit to apply.
           </HelpTopicView>
           <HelpTopicView title={'Filter'} icon={AppIcons.filter}>
-            Narrow the list by notification type or time range. Tap a selected option again, or long press the icon, to
-            clear it.
+            Narrow the list by notification type, time range, or whether events were missed or not on the server. Tap a
+            selected option again, or long press the icon, to clear it.
           </HelpTopicView>
           <HelpTopicView title={'Save'} icon={AppIcons.save}>
             Saves or shares the currently visible (filtered) entries.
           </HelpTopicView>
           <HelpTopicView title={'Clear'} icon={AppIcons.delete}>
-            Deletes the entire notification log.
+            Deletes the notification log on this device. The server's log is not affected.
           </HelpTopicView>
         </HelpChapterTitleView>
       </ScrollingContentView>
