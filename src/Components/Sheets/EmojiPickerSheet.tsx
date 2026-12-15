@@ -7,6 +7,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {ReactionIcon} from '#src/Components/Reactions/ReactionIcon';
 import {BottomSheetSnackbarContainer} from '#src/Components/Sheets/BottomSheetSnackbarContainer';
+import {MeasuredBottomSheetContent} from '#src/Components/Sheets/MeasuredBottomSheetContent';
 import {useEmojiCatalog} from '#src/Context/Contexts/EmojiCatalogContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
@@ -114,71 +115,35 @@ const EmojiCell = memo(({item, held, onPress}: EmojiCellProps) => {
   );
 });
 
-interface EmojiPickerSheetProps {
-  isPresented: boolean;
-  onDismiss: () => void;
-  /** Called with the chosen emoji, a Unicode emoji or a custom token such as `:arr:`. The sheet then closes. */
-  onSelect: (reaction: string) => void;
-  /** Reactions the user already holds, which the picker highlights. */
+interface EmojiPickerContentProps {
+  search: string;
+  onSearchChange: (search: string) => void;
+  /** Empty until the Unicode emoji have loaded. */
+  unicodeGroups: UnicodeEmojiGroup[];
   heldReactions: ReadonlySet<string>;
+  onSelect: (reaction: string) => void;
 }
 
 /**
- * Bottom sheet for choosing a reaction: a few common emoji, the server's custom emoji, then every
- * Unicode emoji by group, with a search over names and keywords. It stays mounted (see
- * PostReactionProvider) and loads the Unicode emoji the first time it opens.
+ * The picker's search field and emoji list. A component of its own so its styles come from inside the sheet's
+ * MeasuredBottomSheetContent and follow the sheet's width.
  */
-export const EmojiPickerSheet = ({isPresented, onDismiss, onSelect, heldReactions}: EmojiPickerSheetProps) => {
+const EmojiPickerContent = ({
+  search,
+  onSearchChange,
+  unicodeGroups,
+  heldReactions,
+  onSelect,
+}: EmojiPickerContentProps) => {
   const {theme} = useAppTheme();
   const {commonStyles, styleDefaults} = useStyles();
   const insets = useSafeAreaInsets();
   const {customEmoji} = useEmojiCatalog();
-  const [search, setSearch] = useState('');
   const [width, setWidth] = useState(0);
-  const [unicodeGroups, setUnicodeGroups] = useState<UnicodeEmojiGroup[]>([]);
-
-  /** Clears the search for next time, then tells the owner the sheet has closed. */
-  const handleDismissed = useCallback(() => {
-    setSearch('');
-    onDismiss();
-  }, [onDismiss]);
-
-  const {
-    sheetRef,
-    dismissIfOpen,
-    backdropComponent,
-    onDismiss: handleDismiss,
-  } = useBottomSheetModalPresentation(isPresented, handleDismissed);
-
-  /**
-   * Load the Unicode emoji the first time the sheet opens, not at app start.
-   */
-  useEffect(() => {
-    if (!isPresented || unicodeGroups.length > 0) {
-      return;
-    }
-    let cancelled = false;
-    loadUnicodeEmojiGroups()
-      .then(groups => {
-        if (!cancelled) {
-          setUnicodeGroups(groups);
-        }
-      })
-      .catch(error => logger.error('Failed to load Unicode emoji', error));
-    return () => {
-      cancelled = true;
-    };
-  }, [isPresented, unicodeGroups.length]);
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        background: {
-          backgroundColor: theme.colors.surface,
-        },
-        handleIndicator: {
-          backgroundColor: theme.colors.onSurfaceVariant,
-        },
         searchRow: {
           ...commonStyles.flexRow,
           ...commonStyles.alignItemsCenter,
@@ -243,14 +208,6 @@ export const EmojiPickerSheet = ({isPresented, onDismiss, onSelect, heldReaction
     return toRows([{title: 'Results', items: [...customMatches, ...unicodeMatches]}], columns);
   }, [columns, customEmoji, search, unicodeGroups]);
 
-  const handleSelect = useCallback(
-    (reaction: string) => {
-      onSelect(reaction);
-      dismissIfOpen();
-    },
-    [dismissIfOpen, onSelect],
-  );
-
   const renderItem: ListRenderItem<PickerRow> = useCallback(
     ({item: row}) => {
       if ('title' in row) {
@@ -263,15 +220,120 @@ export const EmojiPickerSheet = ({isPresented, onDismiss, onSelect, heldReaction
       return (
         <View style={styles.row}>
           {row.items.map(item => (
-            <EmojiCell key={item.reaction} item={item} held={heldReactions.has(item.reaction)} onPress={handleSelect} />
+            <EmojiCell key={item.reaction} item={item} held={heldReactions.has(item.reaction)} onPress={onSelect} />
           ))}
         </View>
       );
     },
-    [handleSelect, heldReactions, styles.row, styles.title],
+    [heldReactions, onSelect, styles.row, styles.title],
   );
 
   const onLayout = useCallback((event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width), []);
+
+  return (
+    <>
+      <View style={styles.searchRow} onLayout={onLayout}>
+        <AppIcon icon={AppIcons.search} color={theme.colors.onSurfaceVariant} small={true} />
+        <BottomSheetTextInput
+          testID={'reactionPickerSearch-input'}
+          style={styles.searchInput}
+          value={search}
+          onChangeText={onSearchChange}
+          placeholder={'Search emoji'}
+          placeholderTextColor={theme.colors.onSurfaceVariant}
+          autoCorrect={false}
+          autoCapitalize={'none'}
+          returnKeyType={'search'}
+          clearButtonMode={'while-editing'}
+        />
+      </View>
+      <BottomSheetFlatList
+        data={rows}
+        keyExtractor={row => row.key}
+        renderItem={renderItem}
+        extraData={heldReactions}
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps={'handled'}
+        ListEmptyComponent={search ? <Text style={styles.empty}>No emoji match “{search}”.</Text> : undefined}
+      />
+    </>
+  );
+};
+
+interface EmojiPickerSheetProps {
+  isPresented: boolean;
+  onDismiss: () => void;
+  /** Called with the chosen emoji, a Unicode emoji or a custom token such as `:arr:`. The sheet then closes. */
+  onSelect: (reaction: string) => void;
+  /** Reactions the user already holds, which the picker highlights. */
+  heldReactions: ReadonlySet<string>;
+}
+
+/**
+ * Bottom sheet for choosing a reaction: a few common emoji, the server's custom emoji, then every
+ * Unicode emoji by group, with a search over names and keywords. It stays mounted (see
+ * PostReactionProvider) and loads the Unicode emoji the first time it opens.
+ */
+export const EmojiPickerSheet = ({isPresented, onDismiss, onSelect, heldReactions}: EmojiPickerSheetProps) => {
+  const {theme} = useAppTheme();
+  const insets = useSafeAreaInsets();
+  const [search, setSearch] = useState('');
+  const [unicodeGroups, setUnicodeGroups] = useState<UnicodeEmojiGroup[]>([]);
+
+  /** Clears the search for next time, then tells the owner the sheet has closed. */
+  const handleDismissed = useCallback(() => {
+    setSearch('');
+    onDismiss();
+  }, [onDismiss]);
+
+  const {
+    sheetRef,
+    dismissIfOpen,
+    backdropComponent,
+    onDismiss: handleDismiss,
+  } = useBottomSheetModalPresentation(isPresented, handleDismissed);
+
+  /**
+   * Load the Unicode emoji the first time the sheet opens, not at app start.
+   */
+  useEffect(() => {
+    if (!isPresented || unicodeGroups.length > 0) {
+      return;
+    }
+    let cancelled = false;
+    loadUnicodeEmojiGroups()
+      .then(groups => {
+        if (!cancelled) {
+          setUnicodeGroups(groups);
+        }
+      })
+      .catch(error => logger.error('Failed to load Unicode emoji', error));
+    return () => {
+      cancelled = true;
+    };
+  }, [isPresented, unicodeGroups.length]);
+
+  // Only colors: these style the sheet's frame, outside the measured content.
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        background: {
+          backgroundColor: theme.colors.surface,
+        },
+        handleIndicator: {
+          backgroundColor: theme.colors.onSurfaceVariant,
+        },
+      }),
+    [theme.colors],
+  );
+
+  const handleSelect = useCallback(
+    (reaction: string) => {
+      onSelect(reaction);
+      dismissIfOpen();
+    },
+    [dismissIfOpen, onSelect],
+  );
 
   return (
     <BottomSheetModal
@@ -292,30 +354,15 @@ export const EmojiPickerSheet = ({isPresented, onDismiss, onSelect, heldReaction
       backdropComponent={backdropComponent}
       backgroundStyle={styles.background}
       handleIndicatorStyle={styles.handleIndicator}>
-      <View style={styles.searchRow} onLayout={onLayout}>
-        <AppIcon icon={AppIcons.search} color={theme.colors.onSurfaceVariant} small={true} />
-        <BottomSheetTextInput
-          testID={'reactionPickerSearch-input'}
-          style={styles.searchInput}
-          value={search}
-          onChangeText={setSearch}
-          placeholder={'Search emoji'}
-          placeholderTextColor={theme.colors.onSurfaceVariant}
-          autoCorrect={false}
-          autoCapitalize={'none'}
-          returnKeyType={'search'}
-          clearButtonMode={'while-editing'}
+      <MeasuredBottomSheetContent>
+        <EmojiPickerContent
+          search={search}
+          onSearchChange={setSearch}
+          unicodeGroups={unicodeGroups}
+          heldReactions={heldReactions}
+          onSelect={handleSelect}
         />
-      </View>
-      <BottomSheetFlatList
-        data={rows}
-        keyExtractor={row => row.key}
-        renderItem={renderItem}
-        extraData={heldReactions}
-        contentContainerStyle={styles.list}
-        keyboardShouldPersistTaps={'handled'}
-        ListEmptyComponent={search ? <Text style={styles.empty}>No emoji match “{search}”.</Text> : undefined}
-      />
+      </MeasuredBottomSheetContent>
     </BottomSheetModal>
   );
 };
