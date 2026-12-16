@@ -58,14 +58,12 @@ A screen that's viewable while logged out must still hide (not just query-gate) 
 
 ```tsx
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
-import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 
-const keyboardVerticalOffset = useKeyboardVerticalOffset();
 const {commonStyles} = useStyles();
 
 return (
   <AppView>
-    <KeyboardAvoidingView style={commonStyles.flex} behavior={'padding'} keyboardVerticalOffset={keyboardVerticalOffset}>
+    <KeyboardAvoidingView style={commonStyles.flex} behavior={'padding'} automaticOffset>
       <ScrollingContentView>...</ScrollingContentView>  {/* or the list, in its own flex:1 View + overlay */}
       <ContentPostForm ... />
     </KeyboardAvoidingView>
@@ -77,7 +75,7 @@ Reference implementations: `FezChatScreen.tsx`, `ForumThreadScreenBase.tsx` (lis
 
 **Do NOT use `react-native-keyboard-controller`'s `KeyboardStickyView` / `useKeyboardChatComposerInset` for this.** They were tried for the chat composer and are broken for our layout: `KeyboardStickyView`'s `translateY` assumes the view's resting position is flush with the true screen bottom, but our composers sit above the bottom tab bar, so the computed shift falls short by roughly the tab bar's height and the composer ends up rendered behind the keyboard. Confirmed on-device (Android emulator, `uiautomator` bounds dump) before reverting to the plain `KeyboardAvoidingView` above. If you're tempted to reach for these components again, verify on a real device/emulator with the keyboard actually open — the bug does not show up in static review.
 
-`KeyboardAvoidingView`'s `keyboardVerticalOffset` is a heuristic (`insets.top + insets.bottom`, `+40` on home-button iPhones), not a true measurement — it approximates the distance from the top of the KAV to the top of the screen. It only works correctly when the KAV is mounted near the top of the screen's own render tree (directly inside `AppView`, not buried under several wrapper views) — see `useKeyboardVerticalOffset` (`src/Hooks/Keyboard/useKeyboardVerticalOffset.ts`) for the exact formula and rationale.
+Always pass `automaticOffset`. The KAV measures its own window position natively, so the header, banners, iPad insets and Split View are accounted for. The old `useKeyboardVerticalOffset` heuristic (`insets.top + insets.bottom`) under-compensated on iPad by about a composer's height (#741) and was removed.
 
 The bottom tab bar stays in the layout while the keyboard is open (`keyboardHidesNavigationBar={false}` in `AppBottomTabBar`). Paper's Android default hides the bar only after `keyboardDidShow` and restores it only after `keyboardDidHide`, so every composer screen resized a second time after each keyboard transition: a visible flicker on open, and on close the chat list drew at full height with the bar sliding over the composer. The keyboard covers the bar anyway, and the KAV padding is measured from its own frame, so the offset heuristic above is unaffected.
 

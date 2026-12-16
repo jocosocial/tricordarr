@@ -31,7 +31,6 @@ import {AppIcons} from '#src/Enums/Icons';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezData, useMarkFezReadEffect} from '#src/Hooks/Fez/useFezData';
 import {useFezSocket} from '#src/Hooks/Fez/useFezSocket';
-import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -299,8 +298,6 @@ const FezChatScreenInner = () => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
 
-  const keyboardVerticalOffset = useKeyboardVerticalOffset();
-
   // The list mounts once the chat is loaded and, when the cached copy is behind a fez list, once the
   // fresh fetch is back: a copy saved before other people posted reads as fully read and would open
   // the chat at its end instead of at the first unread post.
@@ -379,10 +376,7 @@ const FezChatScreenInner = () => {
       <ListTitleView title={fez.title} />
       <PostAsUserWarningView />
       {fez.members?.isMuted && <FezMutedView />}
-      <KeyboardAvoidingView
-        style={overlayStyles.keyboardView}
-        behavior={'padding'}
-        keyboardVerticalOffset={keyboardVerticalOffset}>
+      <KeyboardAvoidingView style={overlayStyles.keyboardView} behavior={'padding'} automaticOffset>
         <View style={commonStyles.flex}>
           <FezConversationListV2
             key={listKey}

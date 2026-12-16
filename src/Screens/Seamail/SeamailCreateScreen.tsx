@@ -20,7 +20,6 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
-import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
@@ -62,7 +61,6 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers}: Props & {in
   const [seamailFormValid, setSeamailFormValid] = useState(false);
   const {asPrivilegedUser} = useElevation();
   const {commonStyles} = useStyles();
-  const keyboardVerticalOffset = useKeyboardVerticalOffset();
 
   const initialFormValues: SeamailFormValues = {
     fezType: FezType.open,
@@ -154,10 +152,7 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers}: Props & {in
   return (
     <AppView disableSnackbar={true}>
       <PostAsUserWarningView />
-      <KeyboardAvoidingView
-        style={commonStyles.flex}
-        behavior={'padding'}
-        keyboardVerticalOffset={keyboardVerticalOffset}>
+      <KeyboardAvoidingView style={commonStyles.flex} behavior={'padding'} automaticOffset>
         <View style={commonStyles.flex}>
           <ScrollingContentView isStack={true} clearBottomInset={false}>
             <SeamailCreateForm
