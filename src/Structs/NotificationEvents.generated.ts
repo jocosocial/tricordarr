@@ -84,6 +84,7 @@ export namespace NotificationTypeData {
     | 'lfg'
     | 'announcements'
     | 'forums'
+    | 'krakentalkringing'
     | 'krakentalkcalls'
     | 'krakentalkmgmt'
     | 'events';
@@ -96,6 +97,7 @@ export namespace NotificationTypeData {
     lfg: 'LFG',
     announcements: 'Announcements',
     forums: 'Forums',
+    krakentalkringing: 'KrakenTalk Incoming Calls',
     krakentalkcalls: 'KrakenTalk Calls',
     krakentalkmgmt: 'KrakenTalk Call Management',
     events: 'Events',
@@ -176,7 +178,7 @@ export namespace NotificationTypeData {
     [NotificationTypeData.incomingPhoneCall]: {
       title: 'Incoming Call',
       doc: "Someone is trying to call this user via KrakenTalk.'",
-      channel: 'krakentalkcalls',
+      channel: 'krakentalkringing',
       url: '/phonecall/{contentID}/from/{callerUserID}/{callerUsername}',
     },
     [NotificationTypeData.phoneCallEnded]: {

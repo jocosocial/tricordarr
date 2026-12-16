@@ -110,6 +110,11 @@ vibration pattern, short-short-long (`[0, 120, 80, 120, 80, 400]` ms), so they d
 system default double buzz. Android freezes a channel's vibration once it exists, so the pattern only
 applies to fresh installs; there is no migration for existing channels.
 
+Importance is frozen the same way. A channel is `IMPORTANCE_DEFAULT` unless the JSON sets
+`"importance": "high"`, which only `krakentalkringing` does: a ringing call has to pop up over other apps.
+That is why the ringing call has its own channel instead of `krakentalkcalls`, which was created at default
+importance on every existing install and now only carries the silent in-call notification.
+
 Add a new event by adding it to the JSON (`events` or `unposted`), then run
 `npm run codegen:notifications`. No platform needs a hand edit for the enum, the setting or its
 default. Behaviour beyond posting is still hand-written: the cache invalidation per type in
@@ -128,6 +133,7 @@ after the app is swiped away or the device reboots.
 | `PushAccountStore`                            | Accounts and tokens, encrypted with an app-owned AndroidKeyStore AES-GCM key. JS replaces the list with `syncPushAccounts`; native never reads expo-secure-store.                                                                          |
 | `NotificationPlanner` / `NotificationBuilder` | Port of the old `generatePushNotificationFromEvent` / `generateContentNotification`. The planner is Android-free and unit tested.                                                                                                          |
 | `MarkAsReadReceiver`                          | The "Mark as Read" action: cancels the notification, calls the endpoint with the account's token, emits `onMarkAsRead` so JS refreshes caches.                                                                                             |
+| `CallActionReceiver`                          | Decline (ringing) and Hang Up (in call) on the KrakenTalk notifications: clears the call locally, then posts `/phone/decline/{callID}` with the account's token. Works with no JS running.                                                 |
 | `PushBootReceiver`                            | Restarts the service on `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED` (not `LOCKED_BOOT_COMPLETED`: Keystore needs first unlock).                                                                                                             |
 | `PushStatusStore`                             | Per-account health (`state`, last healthcheck, `failedCount`, `startedAt`). Native is the source of truth; JS pulls `getWebsocketStatus()`.                                                                                                |
 
@@ -248,6 +254,24 @@ changes) and `dismissCallForegroundNotification` when it ends; both go through
 `NativeTricordarrModule.showCallNotification` / `dismissCallNotification` to `CallServiceController`.
 The system counts the call duration from the start time, so nothing updates it each second. A tap opens
 the app (the call UI is an overlay). The module methods are no-ops on iOS, where CallKit presents the call.
+
+Both call notifications can end the call without JS. The ringing notification has Decline and Answer;
+the in-call one has Hang Up. Decline and Hang Up go to `CallActionReceiver`, which stops ringing (and, for
+Hang Up, stops `CallAudioEngine` and the service) before posting `/phone/decline/{callID}` for the
+account the call belongs to. The server answers by sending `phoneCallEnded` to every socket of both
+parties, which is how a running `CallProvider` on this device finds out (`callEndedRemotely`). Answer
+cannot be native, because answering needs the JS phone socket: it opens the incoming call screen with
+`?autoAnswer=true`, which answers once the call is ringing.
+
+The ringing notification is a plain high-priority notification with actions, not `CallStyle`. Android
+refuses a `CallStyle` notification unless it belongs to a foreground service or has a full-screen intent,
+and a full-screen intent needs `USE_FULL_SCREEN_INTENT`, which the manifest removes. Play only grants it
+to apps whose core function is calling or alarms.
+
+`CallAudioEngine` (Android) owns the call's `AudioRecord` / `AudioTrack`, transient audio focus and
+`MODE_IN_COMMUNICATION`, set before the streams exist and handed back when the call ends, so media that
+the call paused resumes. It is a process singleton so `CallActionReceiver` can release the microphone;
+`AudioEngineModule` is only the bridge to JS.
 
 ## iOS
 

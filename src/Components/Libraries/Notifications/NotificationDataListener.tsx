@@ -38,7 +38,7 @@ export const NotificationDataListener = () => {
   const appStateVisible = useAppState();
   const {notificationSocket} = useSocket();
   const {refetch: refetchAnnouncements} = useAnnouncementsQuery({enabled: false});
-  const {receiveCall, endCall, callAnsweredElsewhere} = useCall();
+  const {receiveCall, callEndedRemotely, callAnsweredElsewhere} = useCall();
   const {invalidateFez} = useFezCacheReducer();
 
   const wsMessageHandler = useCallback(
@@ -57,8 +57,11 @@ export const NotificationDataListener = () => {
       // Some kinds of socket events should update other areas of the state.
       switch (notificationType) {
         case NotificationTypeData.phoneCallEnded: {
-          // Initiator receives this when receiver declines or call ends - sync local call state
-          void endCall();
+          // The server sends this to both parties whenever a call ends: the other side hung up or
+          // declined, or this user ended it on another device or from the notification. The server
+          // has already torn the call down, so this only clears local state; endCall would POST a
+          // decline back, and would end whatever call is current even if the event is for an old one.
+          void callEndedRemotely(notificationData.contentID);
           break;
         }
         case NotificationTypeData.phoneCallAnswered: {
@@ -125,7 +128,7 @@ export const NotificationDataListener = () => {
       refetchAnnouncements,
       refetchUserNotificationData,
       receiveCall,
-      endCall,
+      callEndedRemotely,
       callAnsweredElsewhere,
     ],
   );

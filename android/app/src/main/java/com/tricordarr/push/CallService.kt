@@ -24,6 +24,8 @@ class CallService : Service() {
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     val notification = NotificationBuilder.callNotification(
       this,
+      intent?.getStringExtra(CallServiceController.EXTRA_CALL_ID).orEmpty(),
+      intent?.getStringExtra(CallServiceController.EXTRA_ACCOUNT_ID).orEmpty(),
       intent?.getStringExtra(CallServiceController.EXTRA_REMOTE_USERNAME).orEmpty(),
       intent?.getLongExtra(CallServiceController.EXTRA_STARTED_AT, System.currentTimeMillis())
         ?: System.currentTimeMillis(),

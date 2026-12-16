@@ -25,7 +25,8 @@ object PushChannels {
       manager.createNotificationChannelGroup(compat)
     }
     events.channels.forEach { channel ->
-      val builder = androidx.core.app.NotificationChannelCompat.Builder(channel.id, NotificationManager.IMPORTANCE_DEFAULT)
+      val importance = if (channel.highImportance) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT
+      val builder = androidx.core.app.NotificationChannelCompat.Builder(channel.id, importance)
         .setName(channel.name)
         .setDescription(channel.description)
         .setGroup(channel.groupId)

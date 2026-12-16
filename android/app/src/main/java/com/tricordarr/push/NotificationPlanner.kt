@@ -57,6 +57,7 @@ sealed class PlanResult {
 object NotificationPlanner {
   const val APP_LINK_PREFIX = "tricordarr://"
   private const val PHONE_CALL_ANSWERED = "phoneCallAnswered"
+  const val INCOMING_PHONE_CALL = "incomingPhoneCall"
 
   /** Notifications are tagged per account so one account's content IDs cannot collide with another's. */
   fun tagFor(accountID: String): String = "acct:$accountID"

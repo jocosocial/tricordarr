@@ -188,7 +188,7 @@ extension NotificationTypeData {
 				title: "Incoming Call",
 				url: "/phonecall/{contentID}/from/{callerUserID}/{callerUsername}",
 				markAsReadUrl: nil,
-				channel: "krakentalkcalls",
+				channel: "krakentalkringing",
 				autoCancel: false,
 				ongoing: true,
 				messaging: false
