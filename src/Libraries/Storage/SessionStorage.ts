@@ -78,6 +78,31 @@ export namespace SessionStorage {
   };
 
   /**
+   * The account's sched.com API key, or null when none is stored. A secret: never log it or put it in the
+   * query cache.
+   */
+  export const getSchedApiKeyForAccount = async (accountID: string): Promise<string | null> => {
+    try {
+      return await SecureStore.getItemAsync(AccountStorageKeys.schedApiKey(accountID));
+    } catch (error) {
+      logger.error('Error loading Sched API key for account', accountID, error);
+      return null;
+    }
+  };
+
+  /**
+   * Stores the account's sched.com API key. SecureStore rejects empty values, so a blank key deletes it.
+   */
+  export const setSchedApiKeyForAccount = async (accountID: string, value: string): Promise<void> => {
+    const key = value.trim();
+    if (!key) {
+      await SecureStore.deleteItemAsync(AccountStorageKeys.schedApiKey(accountID));
+      return;
+    }
+    await SecureStore.setItemAsync(AccountStorageKeys.schedApiKey(accountID), key);
+  };
+
+  /**
    * Load the whole account model. Null when none has been written yet.
    */
   export const loadAll = async (): Promise<LoadedSessionData | null> => {

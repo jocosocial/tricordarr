@@ -115,6 +115,8 @@ export interface CruiseSettingsFormValues {
   cruiseLength: string;
   portTimeZoneID: string;
   schedBaseUrl: string;
+  /** The admin's sched.com API key. Kept in secure storage on this device, never in the server profile. */
+  schedApiKey: string;
   shipCode: ShipCode;
 }
 

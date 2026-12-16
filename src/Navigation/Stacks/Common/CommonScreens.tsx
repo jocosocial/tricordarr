@@ -41,7 +41,10 @@ import {AdminPerformerLinkScreen} from '#src/Screens/Admin/AdminPerformerLinkScr
 import {AdminPerformersHelpScreen} from '#src/Screens/Admin/AdminPerformersHelpScreen';
 import {AdminPerformersScreen} from '#src/Screens/Admin/AdminPerformersScreen';
 import {AdminRollupScreen} from '#src/Screens/Admin/AdminRollupScreen';
+import {AdminScheduleHelpScreen} from '#src/Screens/Admin/AdminScheduleHelpScreen';
+import {AdminScheduleLogListScreen} from '#src/Screens/Admin/AdminScheduleLogListScreen';
 import {AdminScheduleLogScreen} from '#src/Screens/Admin/AdminScheduleLogScreen';
+import {AdminScheduleManageScreen} from '#src/Screens/Admin/AdminScheduleManageScreen';
 import {AdminScheduleScreen} from '#src/Screens/Admin/AdminScheduleScreen';
 import {AdminScheduleVerifyScreen} from '#src/Screens/Admin/AdminScheduleVerifyScreen';
 import {AdminScreen} from '#src/Screens/Admin/AdminScreen';
@@ -1218,7 +1221,22 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       <Stack.Screen
         name={CommonStackComponents.adminScheduleScreen}
         component={AdminScheduleScreen}
-        options={{title: 'Schedule Update'}}
+        options={{title: 'Schedule Manager'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminScheduleManageScreen}
+        component={AdminScheduleManageScreen}
+        options={{title: 'Manage Schedule'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminScheduleLogListScreen}
+        component={AdminScheduleLogListScreen}
+        options={{title: 'Update Log'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminScheduleHelpScreen}
+        component={AdminScheduleHelpScreen}
+        options={{title: 'Schedule Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminScheduleVerifyScreen}

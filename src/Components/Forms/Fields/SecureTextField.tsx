@@ -8,9 +8,13 @@ interface SecureTextFieldProps {
   name: string;
   testID: string;
   label: string;
-  textContentType?: 'password' | 'newPassword';
-  autoComplete?: 'password' | 'password-new';
+  textContentType?: 'password' | 'newPassword' | 'none';
+  autoComplete?: 'password' | 'password-new' | 'off';
   showErrorWithoutTouch?: boolean;
+  disabled?: boolean;
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  autoCorrect?: boolean;
+  spellCheck?: boolean;
 }
 
 export const SecureTextField = (props: SecureTextFieldProps) => {
@@ -30,6 +34,10 @@ export const SecureTextField = (props: SecureTextFieldProps) => {
       textContentType={props.textContentType}
       autoComplete={props.autoComplete}
       showErrorWithoutTouch={props.showErrorWithoutTouch}
+      disabled={props.disabled}
+      autoCapitalize={props.autoCapitalize}
+      autoCorrect={props.autoCorrect}
+      spellCheck={props.spellCheck}
     />
   );
 };

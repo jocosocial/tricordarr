@@ -219,6 +219,12 @@ export const HelpManualScreen = () => {
             onPress={() => commonNavigation.push(CommonStackComponents.adminDailyReportsHelpScreen)}
           />
           <DataFieldListItem
+            title={'Schedule Manager'}
+            description={'Update the schedule from Sched or an ICS file, and read the update log.'}
+            icon={AppIcons.schedImport}
+            onPress={() => commonNavigation.push(CommonStackComponents.adminScheduleHelpScreen)}
+          />
+          <DataFieldListItem
             title={'Audit Log'}
             description={'Settings, role, and access level changes, and other server events.'}
             icon={AppIcons.logView}

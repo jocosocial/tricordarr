@@ -10,6 +10,7 @@ Small scalar config: AsyncStorage via `StorageKeys` in `src/Libraries/Storage/in
 |---|---|---|
 | SecureStore | `ACCOUNT_TOKEN_V1_<accountID>` | account (secret) |
 | SecureStore | `ACCOUNT_COOKIE_V1_<accountID>` | account (secret): raw `swiftarr_session` webview cookie |
+| SecureStore | `ACCOUNT_SCHED_API_KEY_V1_<accountID>` | account (secret): the admin's sched.com API key, entered in Cruise Settings and never sent by Swiftarr; deleted with the token |
 | SecureStore | `LAST_SESSION_ID_V1` | device pointer; the one thing background code reads |
 | AsyncStorage | `ACCOUNTS_V2`, `SESSIONS_V3`, `SERVER_PROFILES_V1` | small metadata arrays; an account row carries its notification settings |
 | AsyncStorage | `APP_CONFIG_V4` | device-wide settings |

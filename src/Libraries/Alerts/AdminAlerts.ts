@@ -69,20 +69,6 @@ export const alertRegenerateDailyReport = (onConfirm: () => void, onCancel?: () 
 };
 
 /**
- * Confirms applying a schedule update.
- */
-export const alertApplySchedule = (onConfirm: () => void, onCancel?: () => void): void => {
-  Alert.alert(
-    'Apply Schedule Update',
-    'This will create, update, and optionally delete events to match the uploaded schedule. Continue?',
-    [
-      {text: 'Close', style: 'cancel', onPress: onCancel},
-      {text: 'Apply', style: 'destructive', onPress: onConfirm},
-    ],
-  );
-};
-
-/**
  * Confirms applying a bulk user import.
  */
 export const alertApplyBulkUser = (onConfirm: () => void, onCancel?: () => void): void => {

@@ -5,6 +5,7 @@ import * as Yup from 'yup';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DatePickerField} from '#src/Components/Forms/Fields/DatePickerField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
+import {SecureTextField} from '#src/Components/Forms/Fields/SecureTextField';
 import {ShipCodePickerField} from '#src/Components/Forms/Fields/ShipCodePickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
@@ -14,6 +15,8 @@ import type {CruiseSettingsFormValues} from '#src/Types/FormValues';
 interface CruiseSettingsFormProps {
   initialValues: CruiseSettingsFormValues;
   onSubmit: (values: CruiseSettingsFormValues, helpers: FormikHelpers<CruiseSettingsFormValues>) => void;
+  /** The Sched API key is stored per account, so an anonymous session has nowhere to keep one. */
+  schedApiKeyDisabled: boolean;
 }
 
 const validationSchema = Yup.object().shape({
@@ -47,6 +50,17 @@ export const CruiseSettingsForm = (props: CruiseSettingsFormProps) => {
           />
           <TextField name={'portTimeZoneID'} testID={'cruisePortTimeZone-input'} label={'Port Time Zone ID'} />
           <TextField name={'schedBaseUrl'} testID={'cruiseSchedUrl-input'} label={'Sched Base Url'} />
+          <SecureTextField
+            name={'schedApiKey'}
+            testID={'cruiseSchedApiKey-input'}
+            label={'Sched API Key'}
+            autoCapitalize={'none'}
+            autoCorrect={false}
+            spellCheck={false}
+            textContentType={'none'}
+            autoComplete={'off'}
+            disabled={props.schedApiKeyDisabled}
+          />
           <PrimaryActionButton
             disabled={!isValid || isSubmitting || !dirty}
             isLoading={isSubmitting}

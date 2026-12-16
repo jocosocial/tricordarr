@@ -58,6 +58,8 @@ export const persistSessionState = async (prev: SessionState | null, next: Sessi
       writes.push(SecureStore.deleteItemAsync(AccountStorageKeys.token(accountID)));
       // The webview cookie is the same credential under another name; it goes with the token.
       writes.push(SecureStore.deleteItemAsync(AccountStorageKeys.cookie(accountID)));
+      // The Sched API key is an admin secret kept beside the token, so it does not outlive the sign-in.
+      writes.push(SecureStore.deleteItemAsync(AccountStorageKeys.schedApiKey(accountID)));
     }
   }
 

@@ -40,6 +40,12 @@ export const AdminHelpScreen = () => {
             onPress={() => commonNavigation.push(CommonStackComponents.adminClientAppsHelpScreen)}
           />
           <DataFieldListItem
+            title={'Schedule Manager'}
+            description={'Update the schedule from Sched or an ICS file, and read the update log.'}
+            icon={AppIcons.schedImport}
+            onPress={() => commonNavigation.push(CommonStackComponents.adminScheduleHelpScreen)}
+          />
+          <DataFieldListItem
             title={'Performers'}
             description={'Import performers in bulk and link them to their events.'}
             icon={AppIcons.performer}

@@ -680,6 +680,9 @@ export const ROUTES = {
   AdminAuditLogHelpScreen: shared('HomeTab', {path: 'admin/auditlog/help'}),
   AdminTimeZonesScreen: child('admin', {path: 'admin/timezonechanges'}),
   AdminScheduleScreen: child('admin', {path: 'admin/schedule'}),
+  AdminScheduleManageScreen: child('admin', {path: 'admin/schedule/manage'}),
+  AdminScheduleLogListScreen: child('admin', {path: 'admin/schedule/log'}),
+  AdminScheduleHelpScreen: shared('HomeTab', {path: 'admin/schedule/help'}),
   AdminScheduleVerifyScreen: child('admin', {path: 'admin/scheduleverify'}),
   AdminScheduleLogScreen: child('admin', {
     path: 'admin/schedulelogview/:logID',
