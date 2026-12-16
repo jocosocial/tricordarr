@@ -13,7 +13,6 @@ import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
@@ -96,7 +95,6 @@ const ForumPostEditScreenInner = ({navigation, postDetail}: Props & {postDetail:
   const {maxForumPostImages} = useClientSettings();
   const {data: profilePublicData} = useUserProfileQuery();
   const {commonStyles} = useStyles();
-  const keyboardVerticalOffset = useKeyboardVerticalOffset();
 
   /**
    * Submit the edited post, then go back. The mutation hook patches the forum caches and, for a
@@ -140,10 +138,7 @@ const ForumPostEditScreenInner = ({navigation, postDetail}: Props & {postDetail:
   // just above the composer and rides up with it when the keyboard opens instead of covering it.
   return (
     <AppView disableSnackbar={true}>
-      <KeyboardAvoidingView
-        style={commonStyles.flex}
-        behavior={'padding'}
-        keyboardVerticalOffset={keyboardVerticalOffset}>
+      <KeyboardAvoidingView style={commonStyles.flex} behavior={'padding'} automaticOffset>
         <View style={commonStyles.flex}>
           <ScrollingContentView isStack={false} clearBottomInset={false} />
           <AppSnackbar ignoreBottomInset={true} />

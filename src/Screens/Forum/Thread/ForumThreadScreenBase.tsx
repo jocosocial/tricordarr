@@ -35,7 +35,6 @@ import {AppIcons} from '#src/Enums/Icons';
 import type {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useForumData} from '#src/Hooks/Forum/useForumData';
-import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -138,8 +137,6 @@ const ForumThreadScreenBaseInner = ({
   const [readyListKey, setReadyListKey] = useState<string>();
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
-
-  const keyboardVerticalOffset = useKeyboardVerticalOffset();
 
   // Derive unified ForumData from the React Query cache (no local state).
   const forumData = useForumData(data);
@@ -349,10 +346,7 @@ const ForumThreadScreenBaseInner = ({
           icon={forumData?.isFavorite ? <AppIcon icon={AppIcons.favorite} small={true} /> : undefined}
         />
         {forumData?.isLocked && <ForumLockedView />}
-        <KeyboardAvoidingView
-          style={overlayStyles.keyboardView}
-          behavior={'padding'}
-          keyboardVerticalOffset={keyboardVerticalOffset}>
+        <KeyboardAvoidingView style={overlayStyles.keyboardView} behavior={'padding'} automaticOffset>
           <View style={commonStyles.flex}>
             <ForumConversationListV2
               key={listKey}

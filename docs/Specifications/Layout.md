@@ -236,7 +236,7 @@ Trade-offs accepted:
 | Bullet | Fix | Where |
 |---|---|---|
 | Today too wide / header image / cards | `contentColumn`; `cardcover` mode gets `aspectRatio` via `commonStyles.cardCover`; two-column card grid on `expanded` only while both columns have a card showing, else one column. Today uses the wide (840) column only while its cards split, and the reading (640) column for a single stack (Phase 2, `shouldSplitTodayColumns`) | `AppView`, `AppImage`, `APIImage`, `TodayScreen` |
-| Bottom tab spacing | Clamp `safeAreaInsets.bottom` passed to `BottomNavigation.Bar` on tablet devices (`min(inset, 8)`); verify `useKeyboardVerticalOffset` and `footerHeight` consumers | `AppBottomTabBar.tsx` |
+| Bottom tab spacing | Clamp `safeAreaInsets.bottom` passed to `BottomNavigation.Bar` on tablet devices (`min(inset, 8)`); verify `footerHeight` consumers | `AppBottomTabBar.tsx` |
 | Photostream 1:1 too wide | `medium`/`expanded`: grid via `AppFlashList numColumns` from `gridMinItemWidth`; `compact`: unchanged. Add `maxWidth`/`maxHeight` to `AppScaledImage` | `PhotostreamScreenBase`, `PhotostreamListItem`, `AppScaledImage` |
 | Seamail / Forum too wide | `contentColumn` + `commonStyles.messageBubble` + `commonStyles.postImage` | `AppView`, `MessageView.tsx`, `ContentPostImages.tsx` |
 | LFG / Schedule list wide | `contentWidth='wide'`. Two-column (`numColumns={2}`) is deferred: FlashList drops separators with multi-column and `TimeDivider` needs rework (see Phase 2) | `LfgListScreen`, `ScheduleDayScreen`, `ScheduleFlatListBase` |
@@ -373,7 +373,7 @@ In the last case `AppView` provides the inset through `ScreenBottomInsetContext`
 - `BaseFAB` lifts by the inset; `BaseFABGroup` stops cancelling Paper's own bottom inset padding, which now does the clearing. `FloatingScrollButtonsView` takes a `bottomInset` from `AppFlashList`.
 - `AppSnackbar` already keeps Paper's own inset padding when nothing covers it, so it sits clear.
 
-Not changed: `useKeyboardVerticalOffset` (the heuristic, #741). Compact phones with the bottom bar are unchanged; the one visible difference in the phone drawer is that its list pads the safe-area insets inside its scroll content instead of around it.
+The `useKeyboardVerticalOffset` heuristic was replaced by the KAV's `automaticOffset` (#741). Compact phones with the bottom bar are unchanged; the one visible difference in the phone drawer is that its list pads the safe-area insets inside its scroll content instead of around it.
 
 ### 7.4 Tablet push animation
 

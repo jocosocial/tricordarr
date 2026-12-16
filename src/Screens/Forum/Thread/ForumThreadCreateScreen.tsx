@@ -19,7 +19,6 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -74,7 +73,6 @@ const ForumThreadCreateScreenInner = ({navigation}: Props) => {
   // Use a ref to store the created forum data immediately (synchronously) to avoid race condition
   const createdForumRef = useRef<ForumData | null>(null);
   const {commonStyles} = useStyles();
-  const keyboardVerticalOffset = useKeyboardVerticalOffset();
 
   const onForumSubmit = (values: ForumThreadValues, formikHelpers: FormikHelpers<ForumThreadValues>) => {
     if (!postFormRef.current) {
@@ -143,10 +141,7 @@ const ForumThreadCreateScreenInner = ({navigation}: Props) => {
   return (
     <AppView disableSnackbar={true}>
       <PostAsUserWarningView />
-      <KeyboardAvoidingView
-        style={commonStyles.flex}
-        behavior={'padding'}
-        keyboardVerticalOffset={keyboardVerticalOffset}>
+      <KeyboardAvoidingView style={commonStyles.flex} behavior={'padding'} automaticOffset>
         <View style={commonStyles.flex}>
           <ScrollingContentView isStack={true} clearBottomInset={false}>
             <ForumCreateForm onSubmit={onForumSubmit} formRef={forumFormRef} onValidationChange={setForumFormValid} />
