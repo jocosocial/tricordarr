@@ -112,8 +112,8 @@ ForumThreadScreen: shared('ForumsTab', {
   - `destination(key)`: the root of a drawer destination, a hidden tab of its own. `pushed: true` is Deck Map only.
   - `child(key)`: a screen a destination pushes. A link opens the destination's tab with its root beneath. The Settings
     pages are `child('settings', ...)` like any other: screens of the Settings tab's own stack, one level, with
-    `stack: 'settings'` for the ones only that tab registers (`SettingsDestinationScreens`) and `push: false` for the
-    common ones an in-app tap should still open in the Settings tab (Time, Cruise, Notification Log).
+    `stack: 'settings'` for the ones only that tab registers (`SettingsDestinationScreens`) and none for the
+    ones every stack registers (Image, Time, Cruise, Notification Log), which an in-app tap pushes in place like any common screen.
   - `unlinked()`: registered, no place in a link. Nothing uses it now: a screen no link may open is internal (below).
 - **`path`**: the pattern without the leading slash. Absent for a screen no path can open. `uuid: true` makes every param a
   UUID, so `/forum/search` does not open the thread screen; `constraints` gives a regex for a param that is not (a numeric
@@ -193,9 +193,7 @@ openPath(AppPaths.fezChat(fezID, fezType, {initialReadCount}), {mode: 'popToOrPu
   `BottomTabNavigator.tsx` and `RootStackNavigator.tsx`. A new call site uses `AppPaths`; a screen with a path but no builder
   gets one in `AppPaths.ts`. A create form that is an edit screen's `create` alias (`adminAnnouncementCreate`) is built with
   `buildAliasPath`. A few paths are written by hand because `buildPath` encodes slashes: the report form (`report`, whose
-  content type can be `lfg/post`) and the users list (`usersList`, the web UI's `blocks` and `mutes`). A Settings page marked
-  `push: false` (Time, Cruise, Notification Log) opens in the Settings tab from any stack, including one that registers it (every stack registers the common
-  screens), so `planPath` sends it through the linking config (`opensInDestination`). A screen with only a `linkPath`
+  content type can be `lfg/post`) and the users list (`usersList`, the web UI's `blocks` and `mutes`). A screen with only a `linkPath`
   (the report form, the users list) is still a screen of the current stack when that stack has it.
 - **`inTab`** (`options.inTab`) opens the screen in its own tab the way a link does, instead of pushing it onto the current
   stack or only focusing the tab: the Schedule from a Today card, the Home tab from the announcement notification, the

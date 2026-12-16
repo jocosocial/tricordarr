@@ -220,7 +220,7 @@ export const AppPaths = {
     return fez.fezType === FezType.privateEvent ? AppPaths.personalEvent(fez.fezID) : undefined;
   },
 
-  // Settings. A page opens in the Settings destination's tab with the Settings root beneath it, from any tab.
+  // Settings. A page is a screen of the current stack when that stack registers it, else it opens in the Settings destination's tab with the Settings root beneath it.
   settings: () => buildPath('SettingsScreen'),
   /** The login form, optionally pre-filled with a server and username (sign a revoked account back in). */
   login: (query?: AccountFormQuery) => buildPath('LoginScreen', query),

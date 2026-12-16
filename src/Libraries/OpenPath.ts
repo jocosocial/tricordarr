@@ -14,7 +14,7 @@ import {createLogger} from '#src/Libraries/Logger';
 import {navigateToDestinationTab} from '#src/Libraries/Navigation';
 import {getFocusedNavigatorState, navigationRef, type WalkableStackState} from '#src/Libraries/NavigationRef';
 import {stripLinkAccount} from '#src/Libraries/Notifications/AccountLink';
-import {getPathPattern, opensInDestination} from '#src/Libraries/RouteDefinitions';
+import {getPathPattern} from '#src/Libraries/RouteDefinitions';
 import {RootStackComponents} from '#src/Navigation/Stacks/Root/RootStackComponents';
 
 const logger = createLogger('OpenPath.ts');
@@ -94,7 +94,7 @@ const getTabOfRoot = (screen: string): string | undefined =>
  * 1. A drawer destination's root, with no params, opens its hidden tab (`destination`), as `useOpenDestination` does.
  * 2. A main tab's root, with no params, focuses the tab (`tab`).
  * 3. A common screen, or one registered in the current stack (a Forums-only list from the Forums tab), is a screen of
- *    that stack (except a destination's `push: false` page, which is rule 4) (`stack`): the same push the call site made on its own `navigation` before.
+ *    that stack (`stack`): the same push the call site made on its own `navigation` before.
  * 4. Anything else, such as a Forums-only list from another tab, navigates the way a link does, through the linking
  *    config (`link`).
  * A path that matches no route is `none`. With `options.inTab` every path but that is rule 4.
@@ -121,8 +121,7 @@ export const planPath = (path: string, routeNames?: readonly string[], options: 
   if (tab && !params) {
     return {kind: 'tab', tab};
   }
-  // A common screen marked `push: false` that belongs to a destination opens in that tab, though every stack registers it.
-  if (resolved.pushable || (routeNames?.includes(resolved.screen) && !opensInDestination(resolved.screen))) {
+  if (resolved.pushable || routeNames?.includes(resolved.screen)) {
     return {
       kind: 'stack',
       screen: resolved.screen,

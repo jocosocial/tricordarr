@@ -7,7 +7,7 @@ import {ReportContentType} from '#src/Enums/ReportContentType';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {resolveInAppLink} from '#src/Libraries/InAppLink';
 import {executePathPlan, type PathNavigator, planPath} from '#src/Libraries/OpenPath';
-import {allRoutes, opensInDestination} from '#src/Libraries/RouteDefinitions';
+import {allRoutes} from '#src/Libraries/RouteDefinitions';
 
 const ID = '0b7a5a52-1c2e-4b9a-9d6e-3f1f0c2a7b11';
 
@@ -54,9 +54,8 @@ describe('opening every path in the route table', () => {
         const plan = planPath(path, routeNames);
         expect(plan.kind).not.toBe('none');
         const isRootPlan = plan.kind === 'destination' || plan.kind === 'tab';
-        // A screen of the current stack is a push on it, except a destination's page that opens in its own tab.
-        const expectedKind = opensInDestination(opened) ? 'link' : 'stack';
-        expect(!routeNames.includes(opened) || isRootPlan || plan.kind === expectedKind).toBe(true);
+        // A screen of the current stack is a push on it.
+        expect(!routeNames.includes(opened) || isRootPlan || plan.kind === 'stack').toBe(true);
         expect(plan.kind !== 'stack' || plan.screen === opened).toBe(true);
         const openDestination = jest.fn(() => true);
         expect(() => executePathPlan(plan, path, {}, {navigator, openDestination})).not.toThrow();
@@ -66,9 +65,12 @@ describe('opening every path in the route table', () => {
     },
   );
 
-  it('opens the Settings pages marked push:false in their own tab even from a stack that registers them', () => {
-    const path = '/notifications';
-    expect(planPath(path, ['NotificationLogScreen']).kind).toBe('link');
+  it('pushes a Settings page that every stack registers, from any stack', () => {
+    for (const path of ['/notifications', '/settings/time', '/settings/cruise', '/settings/image']) {
+      const screen = resolveInAppLink(path)!.screen;
+      expect(planPath(path, [screen]).kind).toBe('stack');
+      expect(planPath(path, []).kind).toBe('stack');
+    }
   });
 
   it('pushes a link-only screen onto the current stack', () => {

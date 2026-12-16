@@ -132,8 +132,8 @@ export const destination = <const K extends string, const O extends RouteOptions
   };
 };
 
-/** A screen the destination `key` pushes. */
-export const child = <const K extends string, const O extends RouteOptions = {}>(key: K, options?: O) =>
+/** A screen the destination `key` pushes. It takes no `push` option: it is pushable exactly when the common list registers it. */
+export const child = <const K extends string, const O extends Omit<RouteOptions, 'push'> = {}>(key: K, options?: O) =>
   ({...options, place: {kind: 'child', key}}) as O & {place: {kind: 'child'; key: K}};
 
 /** A screen with no place in a link. */
