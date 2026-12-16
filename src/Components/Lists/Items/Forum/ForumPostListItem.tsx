@@ -1,8 +1,9 @@
-import React, {memo} from 'react';
+import React, {memo, useMemo} from 'react';
 
 import {AvatarImage} from '#src/Components/Images/AvatarImage';
 import {ContentPostImages} from '#src/Components/Images/ContentPostImages';
 import {ForumPostActionsMenu} from '#src/Components/Menus/Forum/ForumPostActionsMenu';
+import {ReactionBadges} from '#src/Components/Reactions/ReactionBadges';
 import {FlatListItemContent} from '#src/Components/Views/Content/FlatListItemContent';
 import {MessageAvatarContainerView} from '#src/Components/Views/MessageAvatarContainerView';
 import {MessageView} from '#src/Components/Views/MessageView';
@@ -11,6 +12,7 @@ import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
+import type {ReactionTarget} from '#src/Types/Reactions';
 
 // https://github.com/akveo/react-native-ui-kitten/issues/1167
 interface ForumPostListItemProps {
@@ -37,6 +39,10 @@ const ForumPostListItemInternal = ({
 }: ForumPostListItemProps) => {
   const openPath = useOpenPath();
   const {asPrivilegedUser} = useElevation();
+  const reactionTarget = useMemo<ReactionTarget>(
+    () => ({kind: 'forumPost', post: postData, forumID: forumData?.forumID}),
+    [forumData?.forumID, postData],
+  );
 
   const handleAuthorAvatarPress = () => {
     openPath(AppPaths.userProfile(postData.author.userID));
@@ -81,6 +87,7 @@ const ForumPostListItemInternal = ({
           showFavoriteAuthor={true}
           isBookmarked={postData.isBookmarked}
           isPinned={postData.isPinned}
+          reactionBadges={<ReactionBadges target={reactionTarget} />}
           onPress={enableShowInThread ? handleShowInThread : undefined}
           hashtagOnPress={handleHashtagPress}
           mentionOnPress={handleMentionPress}
@@ -93,6 +100,7 @@ const ForumPostListItemInternal = ({
               enableShowInThread={enableShowInThread}
               enablePinnedPosts={enablePinnedPosts}
               forumData={forumData}
+              reactionTarget={reactionTarget}
             />
           )}
         />

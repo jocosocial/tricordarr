@@ -5,6 +5,10 @@ scripts:
     # Copying node_modules took far longer since thats a single-threaded operation.
     # NPM pulls from its local cache with threads. ~7s vs ~27s on my MBP.
     npm ci
+    # The committed .bundle/config installs gems to the worktree's own vendor/bundle, which starts empty. Without
+    # this, pod-install can't use the Gemfile.lock CocoaPods and falls back to the global one, which rewrites
+    # the COCOAPODS version line in Podfile.lock.
+    bundle install
     npx pod-install
   archive: |
     "$ORCA_WORKTREE_PATH/scripts/stop-expo-servers.sh" "$ORCA_WORKTREE_PATH"

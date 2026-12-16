@@ -1,5 +1,5 @@
 import React, {useCallback, useMemo} from 'react';
-import type {StyleProp, TextStyle} from 'react-native';
+import {type StyleProp, StyleSheet, type TextStyle, useWindowDimensions} from 'react-native';
 import {Text} from 'react-native-paper';
 import type {VariantProp} from 'react-native-paper/lib/typescript/components/Typography/types';
 
@@ -8,8 +8,9 @@ import {HyperlinkText} from '#src/Components/Text/HyperlinkText';
 import {MarkdownText} from '#src/Components/Text/MarkdownText';
 import {stripObjectReplacementCharacters} from '#src/Components/Text/MarkdownUtils';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
+import {useEmojiCatalog} from '#src/Context/Contexts/EmojiCatalogContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {CustomEmoji} from '#src/Enums/Emoji';
+import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useUserKeywordQuery} from '#src/Queries/User/UserQueries';
 
 interface ContentTextProps {
@@ -61,7 +62,16 @@ export const ContentText = ({
   forceMarkdown,
   selectable = true,
 }: ContentTextProps) => {
-  const {commonStyles} = useStyles();
+  const {commonStyles, styleDefaults} = useStyles();
+  const {getCustomEmoji} = useEmojiCatalog();
+  const {theme} = useAppTheme();
+  const {fontScale} = useWindowDimensions();
+  // The size this text is actually drawn at, so custom emoji in it can match: an explicit style
+  // wins over the variant, and the system's text size setting scales both.
+  const variantFont = theme.fonts[textVariant ?? 'default'];
+  const textFontSize =
+    (StyleSheet.flatten(textStyle)?.fontSize ??
+      ('fontSize' in variantFont ? variantFont.fontSize : styleDefaults.fontSize)) * fontScale;
   const {data} = useUserKeywordQuery({
     keywordType: 'alertwords',
     options: {
@@ -88,8 +98,9 @@ export const ContentText = ({
         if (!token) {
           return;
         }
-        if (CustomEmoji[token as keyof typeof CustomEmoji]) {
-          return <Emoji key={key} emojiName={token as keyof typeof CustomEmoji} />;
+        const customEmoji = getCustomEmoji(token);
+        if (customEmoji) {
+          return <Emoji key={key} emoji={customEmoji} textFontSize={textFontSize} />;
         }
         if (hashtagOnPressFunction && token.startsWith('#')) {
           return (
@@ -117,7 +128,7 @@ export const ContentText = ({
         return token;
       });
     },
-    [appConfig.userPreferences.highlightForumAlertWords, commonStyles.linkText, undWords],
+    [appConfig.userPreferences.highlightForumAlertWords, commonStyles.linkText, getCustomEmoji, textFontSize, undWords],
   );
 
   const renderContentText = useCallback(
@@ -145,7 +156,14 @@ export const ContentText = ({
   const markdownIdentifier = '<Markdown>';
   if (forceMarkdown || sanitizedText.startsWith(markdownIdentifier)) {
     return (
-      <MarkdownText text={sanitizedText} textStyle={textStyle} textVariant={textVariant} selectable={selectable} />
+      <MarkdownText
+        text={sanitizedText}
+        textStyle={textStyle}
+        textVariant={textVariant}
+        selectable={selectable}
+        mentionOnPress={mentionOnPress}
+        hashtagOnPress={hashtagOnPress}
+      />
     );
   }
 

@@ -29,11 +29,13 @@ import {
   removeFezFromPages,
   startTimeAscComparator,
   withFezPostContent,
+  withFezPostReactions,
   withoutFezParticipant,
   withoutFezPost,
 } from '#src/Libraries/Fez/FezCacheReduction';
 import {publicFezField, publicFezPostImage, publicFezPostText} from '#src/Libraries/Moderation/Content';
 import {cancelContentNotification} from '#src/Libraries/Notifications/Content';
+import {withUserReaction} from '#src/Libraries/Reactions/ReactionCacheReduction';
 import {applyAppendedPostCounts, applyMarkReadCounts, postReadCountsUnchanged} from '#src/Libraries/UnreadCounts';
 import {
   FEZ_FAVORITE_FILTERABLE_ENDPOINTS,
@@ -53,6 +55,7 @@ import type {
   FezListData,
   FezModerationData,
   FezPostData,
+  ReactionData,
   UserHeader,
 } from '#src/Structs/ControllerStructs';
 
@@ -594,6 +597,36 @@ export const useFezCacheReducer = () => {
   );
 
   /**
+   * Add or remove the user's reaction on a chat post, optimistically. Calling it again with `active`
+   * inverted undoes it. Cancels a refetch of the chat that would overwrite it.
+   */
+  const updatePostReaction = useCallback(
+    (fezID: string, postID: number, user: UserHeader, reaction: string, active: boolean) => {
+      cancelQueriesWithData(queryClient, [getFezEndpoint(fezID)]);
+      updateFezDetailCache(fezID, fez =>
+        withFezPostReactions(fez, postID, reactions => withUserReaction(reactions, user, reaction, active)),
+      );
+    },
+    [queryClient, updateFezDetailCache],
+  );
+
+  /**
+   * Write a chat post's reactions as Swiftarr reported them, from a reaction response or a socket
+   * update. A snapshot older than the cached one is ignored. An update for a post that is not cached
+   * is dropped: the post arrives with its reactions when its page loads.
+   *
+   * Unlike `updatePostReaction` this does not cancel refetches. Socket updates arrive whenever anyone
+   * in the chat reacts, and a cancelled page load is not restarted. A refetch that lands afterwards
+   * carries the server's state, which is at least as new.
+   */
+  const setPostReactions = useCallback(
+    (fezID: string, postID: number, reactions: ReactionData[], revision: number) => {
+      updateFezDetailCache(fezID, fez => withFezPostReactions(fez, postID, () => reactions, revision));
+    },
+    [updateFezDetailCache],
+  );
+
+  /**
    * Mark a fez as cancelled across all caches.
    * The cancel mutation returns updated FezData, so replace with server response.
    */
@@ -917,12 +950,14 @@ export const useFezCacheReducer = () => {
     primeFezDetail,
     removeParticipant,
     removePost,
+    setPostReactions,
     updateFavorite,
     updateFez,
     updateFezModeration,
     updateFezVisibility,
     updateMembership,
     updateMute,
+    updatePostReaction,
     updatePostVisibility,
   };
 };

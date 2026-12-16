@@ -217,6 +217,12 @@ export const HelpManualScreen = () => {
             onPress={() => openPath(AppPaths.adminDailyReportsHelp())}
           />
           <DataFieldListItem
+            title={'Schedule Manager'}
+            description={'Update the schedule from Sched or an ICS file, and read the update log.'}
+            icon={AppIcons.schedImport}
+            onPress={() => openPath(AppPaths.adminScheduleHelp())}
+          />
+          <DataFieldListItem
             title={'Audit Log'}
             description={'Settings, role, and access level changes, and other server events.'}
             icon={AppIcons.logView}

@@ -8,7 +8,8 @@
       "ts": "src/Structs/ControllerStructs.generated.ts",
       "swift": [
         {"path": "Sources/swiftarr/Controllers/Structs/ControllerStructs.swift"},
-        {"path": "Sources/swiftarr/Models/ClientApp.swift", "include": ["ClientAppLink"]}
+        {"path": "Sources/swiftarr/Models/ClientApp.swift", "include": ["ClientAppLink"]},
+        {"path": "Sources/swiftarr/Site/Utilities/ReactionEmojiCatalog.swift", "include": ["CustomEmojiData"]}
       ]
     },
     {

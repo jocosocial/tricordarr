@@ -1,6 +1,5 @@
-import {BottomSheetBackdrop, type BottomSheetBackdropProps, BottomSheetModal} from '@gorhom/bottom-sheet';
-import {useBackHandler} from '@react-native-community/hooks';
-import React, {type PropsWithChildren, useCallback, useEffect, useMemo, useRef} from 'react';
+import {BottomSheetModal} from '@gorhom/bottom-sheet';
+import React, {type PropsWithChildren, useEffect, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -10,7 +9,7 @@ import {MeasuredBottomSheetView} from '#src/Components/Sheets/MeasuredBottomShee
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {styleDefaults} from '#src/Context/Providers/StyleProvider';
-import {navigationRef} from '#src/Libraries/NavigationRef';
+import {useBottomSheetModalPresentation} from '#src/Hooks/UI/useBottomSheetModalPresentation';
 
 const handleHeight = 24;
 const titleHeight = 24;
@@ -48,10 +47,12 @@ export const AppBottomSheet = ({
   enableOverDrag,
   children,
 }: AppBottomSheetProps) => {
-  const sheetRef = useRef<BottomSheetModal>(null);
-  // Gorhom's presented state, which can outlast isPresented when Open in Browser
-  // backgrounds the app.
-  const isSheetOpenRef = useRef(false);
+  const {
+    sheetRef,
+    isSheetOpenRef,
+    backdropComponent,
+    onDismiss: handleDismiss,
+  } = useBottomSheetModalPresentation(isPresented, onDismiss);
   const {theme} = useAppTheme();
   const {commonStyles} = useStyles();
   const insets = useSafeAreaInsets();
@@ -94,18 +95,6 @@ export const AppBottomSheet = ({
   );
 
   /**
-   * Present only when opening. Never call dismiss() while the modal is still
-   * unmounted — that leaves Gorhom stuck in DISMISSING so later present() calls
-   * never render.
-   */
-  useEffect(() => {
-    if (isPresented) {
-      sheetRef.current?.present();
-      isSheetOpenRef.current = true;
-    }
-  }, [isPresented]);
-
-  /**
    * Snap to the current (single) height after it changes, such as when content is shown or hidden.
    * Skip while closed so a dismiss-time reset does not present() from the bottom.
    */
@@ -114,48 +103,7 @@ export const AppBottomSheet = ({
       return;
     }
     sheetRef.current?.snapToIndex(0);
-  }, [snapPoints]);
-
-  /**
-   * Dismiss only while Gorhom has the sheet open, so it does not stick in DISMISSING.
-   */
-  const dismissIfOpen = useCallback(() => {
-    if (!isSheetOpenRef.current) {
-      return false;
-    }
-    sheetRef.current?.dismiss();
-    return true;
-  }, []);
-
-  // Close the sheet on Android Back before navigation or the root exit guard.
-  useBackHandler(dismissIfOpen);
-
-  /**
-   * Close the sheet on any navigation so it doesn't stay open over the new screen.
-   */
-  useEffect(() => {
-    if (!isPresented) {
-      return;
-    }
-    return navigationRef.addListener('state', () => {
-      dismissIfOpen();
-    });
-  }, [isPresented, dismissIfOpen]);
-
-  /**
-   * Overlay tap target so the sheet can be dismissed without dragging.
-   */
-  const renderBackdrop = useCallback((props: BottomSheetBackdropProps) => {
-    return <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior={'close'} />;
-  }, []);
-
-  /**
-   * Clear the presented ref only when Gorhom actually closes, then notify the owner.
-   */
-  const handleDismiss = useCallback(() => {
-    isSheetOpenRef.current = false;
-    onDismiss();
-  }, [onDismiss]);
+  }, [isSheetOpenRef, sheetRef, snapPoints]);
 
   return (
     <BottomSheetModal
@@ -167,7 +115,7 @@ export const AppBottomSheet = ({
       enablePanDownToClose={true}
       onDismiss={handleDismiss}
       containerComponent={BottomSheetSnackbarContainer}
-      backdropComponent={renderBackdrop}
+      backdropComponent={backdropComponent}
       backgroundStyle={styles.background}
       handleIndicatorStyle={styles.handleIndicator}>
       <MeasuredBottomSheetView>

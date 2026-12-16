@@ -6,7 +6,6 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
-import type {LikeType} from '#src/Enums/LikeType';
 import {
   cancelQueriesWithData,
   filterItemsFromPages,
@@ -23,17 +22,15 @@ import {
   compareCategoryForumListData,
   extractSortParams,
   getEffectiveDirection,
-  getUserLegacyReactions,
   insertThreadIntoCategoryPages,
   removeThreadFromPages,
   withPostContent,
   withPostDetailReactions,
   withPostReactions,
-  withReaction,
   withThreadCategory,
-  withUserLegacyReactions,
 } from '#src/Libraries/Forum/ForumCacheReduction';
 import {publicForumPostImages, publicForumPostText, publicForumTitle} from '#src/Libraries/Moderation/Content';
+import {withUserReaction} from '#src/Libraries/Reactions/ReactionCacheReduction';
 import {
   applyAppendedPostCounts,
   applyDeletedPostCounts,
@@ -877,34 +874,14 @@ export const useForumCacheReducer = () => {
   );
 
   /**
-   * Add or remove the user's like, laugh or love on a post, optimistically. Adding replaces the user's
-   * other legacy reaction, as the server does. Cancels refetches that would overwrite it.
+   * Add or remove the user's reaction on a post, optimistically. Calling it again with `active`
+   * inverted undoes it. Cancels refetches that would overwrite it.
    */
   const updatePostReaction = useCallback(
-    (postID: number, forumID: string | undefined, user: UserHeader, reaction: LikeType, active: boolean) => {
-      applyPostReactions(postID, forumID, user.userID, reactions => withReaction(reactions, user, reaction, active));
-    },
-    [applyPostReactions],
-  );
-
-  /**
-   * The legacy reactions a user holds on a post, read from the post detail cache. Taken before an
-   * optimistic reaction so a rollback can put back exactly what was replaced. Empty when not cached.
-   */
-  const getPostReactionsHeld = useCallback(
-    (postID: number, userID: string): LikeType[] => {
-      const detail = queryClient.getQueriesData<PostDetailData>({queryKey: [getForumPostEndpoint(postID)]})[0]?.[1];
-      return detail ? getUserLegacyReactions(detail.reactions, userID) : [];
-    },
-    [queryClient],
-  );
-
-  /**
-   * Undo an optimistic reaction by setting the user's legacy reactions on a post back to `held`.
-   */
-  const restorePostReactions = useCallback(
-    (postID: number, forumID: string | undefined, user: UserHeader, held: LikeType[]) => {
-      applyPostReactions(postID, forumID, user.userID, reactions => withUserLegacyReactions(reactions, user, held));
+    (postID: number, forumID: string | undefined, user: UserHeader, reaction: string, active: boolean) => {
+      applyPostReactions(postID, forumID, user.userID, reactions =>
+        withUserReaction(reactions, user, reaction, active),
+      );
     },
     [applyPostReactions],
   );
@@ -1244,8 +1221,6 @@ export const useForumCacheReducer = () => {
     updatePostBookmark,
     invalidatePost,
     updatePostReaction,
-    getPostReactionsHeld,
-    restorePostReactions,
     setPostReactions,
     updatePostModeration,
     updatePostPin,

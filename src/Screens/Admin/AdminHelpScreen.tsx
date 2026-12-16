@@ -41,6 +41,12 @@ export const AdminHelpScreen = () => {
             onPress={() => openPath(AppPaths.adminClientAppsHelp())}
           />
           <DataFieldListItem
+            title={'Schedule Manager'}
+            description={'Update the schedule from Sched or an ICS file, and read the update log.'}
+            icon={AppIcons.schedImport}
+            onPress={() => openPath(AppPaths.adminScheduleHelp())}
+          />
+          <DataFieldListItem
             title={'Performers'}
             description={'Import performers in bulk and link them to their events.'}
             icon={AppIcons.performer}

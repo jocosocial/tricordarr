@@ -11,6 +11,7 @@ import {MuteButtonHelpTopicView} from '#src/Components/Views/Help/Common/MuteBut
 import {PostAsCommunitySupportHelpTopicView} from '#src/Components/Views/Help/Common/PostAsCommunitySupportHelpTopicView';
 import {PostAsModeratorHelpTopicView} from '#src/Components/Views/Help/Common/PostAsModeratorHelpTopicView';
 import {PostAsTwitarrTeamHelpTopicView} from '#src/Components/Views/Help/Common/PostAsTwitarrTeamHelpTopicView';
+import {PostReactionHelpTopicView} from '#src/Components/Views/Help/Common/PostReactionHelpTopicView';
 import {ReloadButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReloadButtonHelpTopicView';
 import {ReportButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReportButtonHelpTopicView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
@@ -38,6 +39,7 @@ export const FezChatHelpScreen = () => {
         <HelpChapterTitleView title={'Post Actions'}>
           <HelpTopicView>Long-press on a message to access a menu of additional actions.</HelpTopicView>
           <CopyButtonHelpTopicView />
+          <PostReactionHelpTopicView />
           <ReportButtonHelpTopicView />
           <HelpTopicView>Messages made in Open seamails can be reported to the moderation team.</HelpTopicView>
         </HelpChapterTitleView>
