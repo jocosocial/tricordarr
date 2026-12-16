@@ -1,10 +1,7 @@
 import {useCallback, useEffect, useMemo, useState} from 'react';
 
 import {useSession} from '#src/Context/Contexts/SessionContext';
-import {createLogger} from '#src/Libraries/Logger';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
-
-const logger = createLogger('useSchedApiKey.ts');
 
 type SchedApiKeyListener = (accountID: string, schedApiKey: string | null) => void;
 
@@ -83,24 +80,8 @@ export const useSchedApiKey = () => {
     [accountID],
   );
 
-  /**
-   * Removes the stored key.
-   */
-  const clearSchedApiKey = useCallback(async () => {
-    if (!accountID) {
-      return;
-    }
-    try {
-      await SessionStorage.clearSchedApiKeyForAccount(accountID);
-    } catch (error) {
-      logger.error('Failed to clear the Sched API key');
-      throw error;
-    }
-    notifyListeners(accountID, null);
-  }, [accountID]);
-
   return useMemo(
-    () => ({schedApiKey, isLoading, hasAccount: !!accountID, setSchedApiKey, clearSchedApiKey}),
-    [schedApiKey, isLoading, accountID, setSchedApiKey, clearSchedApiKey],
+    () => ({schedApiKey, isLoading, hasAccount: !!accountID, setSchedApiKey}),
+    [schedApiKey, isLoading, accountID, setSchedApiKey],
   );
 };

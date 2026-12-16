@@ -56,7 +56,7 @@ const AdminScheduleLogScreenInner = ({route}: Props) => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        {data && <ScheduleDifferenceView diff={data} />}
+        {data && <ScheduleDifferenceView diff={data} showEmptySections={true} />}
       </ScrollingContentView>
     </AppView>
   );

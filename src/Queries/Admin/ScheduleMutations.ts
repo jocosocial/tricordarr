@@ -101,6 +101,12 @@ export const useSchedSessionRelayMutation = () => {
  * Relays the schedule's iCalendar file through this device: downloads `all.ics` from the Sched site
  * (no API key needed) and stages it on the server (`POST /admin/schedule/update`), instead of the admin
  * pasting the file.
+ *
+ * @deprecated Sched serves `all.ics` behind a Cloudflare security challenge that a plain HTTP request cannot
+ * pass (it answers 403 with a "Security verification" page, whatever the User-Agent), so this never gets the
+ * file. Nothing uses it. Without an API key, download the `.ics` in a browser and use the Upload ICS file
+ * picker on the Manage Schedule screen. The Sched API endpoints (`/api/...`) are not challenged, which is why
+ * `useSchedSessionRelayMutation` works.
  */
 export const useSchedIcsRelayMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();

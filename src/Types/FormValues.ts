@@ -227,10 +227,6 @@ export interface AdminScheduleApplyFormValues {
   processDeletes: boolean;
 }
 
-export interface AdminSchedSessionUploadFormValues {
-  sessions: string;
-}
-
 export interface AdminPerformerBulkApplyFormValues {
   linkEvents: boolean;
   processUpdates: boolean;

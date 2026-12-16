@@ -1,3 +1,8 @@
+const mockDebug = jest.fn();
+jest.mock('#src/Libraries/Logger', () => ({
+  createLogger: () => ({debug: (...args: unknown[]) => mockDebug(...args), error: jest.fn(), info: jest.fn()}),
+}));
+
 import {fetchSchedIcs, fetchSchedSessions, SchedClientError} from '#src/Libraries/Admin/SchedClient';
 
 const BASE = 'https://example.sched.com';
@@ -7,6 +12,7 @@ const mockFetch = jest.fn();
 
 beforeEach(() => {
   mockFetch.mockReset();
+  mockDebug.mockReset();
   global.fetch = mockFetch as unknown as typeof fetch;
 });
 
@@ -97,5 +103,30 @@ describe('fetchSchedIcs', () => {
     mockFetch.mockClear();
     await failure(() => fetchSchedIcs({baseUrl: ''}));
     expect(mockFetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('debug logging', () => {
+  const logged = () => mockDebug.mock.calls.map(call => call.join(' ')).join('\n');
+
+  it('logs the ICS request URL and the failing response', async () => {
+    mockFetch.mockResolvedValue(new Response('Forbidden by filter', {status: 403, statusText: 'Forbidden'}));
+    await failure(() => fetchSchedIcs({baseUrl: BASE}));
+    expect(logged()).toContain(`GET ${BASE}/all.ics`);
+    expect(logged()).toContain('403 Forbidden');
+    expect(logged()).toContain('Forbidden by filter');
+  });
+
+  it('logs the session request with the API key redacted, including from an error body that echoes it', async () => {
+    mockFetch.mockResolvedValue(new Response(`bad key ${KEY}`, {status: 403}));
+    await failure(() => fetchSchedSessions({baseUrl: BASE, apiKey: KEY}));
+    expect(logged()).toContain('/api/session/export?api_key=REDACTED');
+    expect(logged()).not.toContain(KEY);
+  });
+
+  it('redacts the key from a network failure message', async () => {
+    mockFetch.mockRejectedValue(new Error(`Network request failed: ${BASE}/api/session/export?api_key=${KEY}`));
+    await failure(() => fetchSchedSessions({baseUrl: BASE, apiKey: KEY}));
+    expect(logged()).not.toContain(KEY);
   });
 });

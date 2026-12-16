@@ -1,4 +1,7 @@
 import {parseSchedSessionExport} from '#src/Libraries/Admin/SchedSessionExport';
+import {createLogger} from '#src/Libraries/Logger';
+
+const logger = createLogger('SchedClient.ts');
 
 /**
  * A failure talking to sched.com. The message is safe to show and log: it never contains the request
@@ -35,17 +38,43 @@ const buildSchedUrl = (baseUrl: string, path: string): URL | undefined => {
 };
 
 /**
- * GETs a URL as text. Plain `fetch`, not the app's axios client, so no interceptor or logger ever sees
- * the URL. Every failure is rethrown as a SchedClientError without the URL.
+ * Hides the API key in text bound for the log: the `api_key` query parameter, and the key itself wherever
+ * it appears (an error body can echo it back).
  */
-const getText = async (url: URL, what: string): Promise<string> => {
+const redact = (text: string, apiKey?: string): string => {
+  let redacted = text.replace(/api_key=[^&\s"']*/g, 'api_key=REDACTED');
+  if (apiKey) {
+    redacted = redacted.split(apiKey).join('REDACTED');
+  }
+  return redacted;
+};
+
+/**
+ * GETs a URL as text. Plain `fetch`, not the app's axios client, so no interceptor ever sees the URL. The
+ * request and response are written to the debug log with the API key redacted. Every failure is rethrown as a
+ * SchedClientError without the URL.
+ */
+const getText = async (url: URL, what: string, apiKey?: string): Promise<string> => {
+  const loggedUrl = redact(url.toString(), apiKey);
+  logger.debug(`Sched ${what} request: GET ${loggedUrl}`);
   let response: Response;
   try {
     response = await fetch(url.toString(), {headers: {'User-Agent': SCHED_USER_AGENT}});
-  } catch {
-    throw new SchedClientError('Could not reach sched.com. Check this device’s connection.');
+  } catch (error) {
+    logger.debug(`Sched ${what} request to ${loggedUrl} failed before a response: ${redact(String(error), apiKey)}`);
+    throw new SchedClientError('Could not reach sched.com. Check this device\u2019s connection.');
   }
+  logger.debug(
+    `Sched ${what} response: ${response.status} ${response.statusText}, ` +
+      `content-type ${response.headers.get('content-type')}, server ${response.headers.get('server')}`,
+  );
   if (!response.ok) {
+    try {
+      const body = redact(await response.text(), apiKey);
+      logger.debug(`Sched ${what} error body: ${body.slice(0, 500)}`);
+    } catch {
+      logger.debug(`Sched ${what} error body could not be read.`);
+    }
     throw new SchedClientError(`Sched ${what} request failed with status ${response.status}.`);
   }
   try {
@@ -74,7 +103,7 @@ export const fetchSchedSessions = async ({baseUrl, apiKey}: {baseUrl: string; ap
   }
   url.searchParams.set('api_key', apiKey.trim());
   url.searchParams.set('format', 'json');
-  const body = (await getText(url, 'API')).trim();
+  const body = (await getText(url, 'API', apiKey.trim())).trim();
   if (body.startsWith('ERR:')) {
     throw new SchedClientError(`Sched API returned an error: ${body.slice(0, 200)}`);
   }
@@ -87,6 +116,10 @@ export const fetchSchedSessions = async ({baseUrl, apiKey}: {baseUrl: string; ap
 
 /**
  * Gets the schedule as an iCalendar file (`all.ics`) from the Sched site. Needs no API key.
+ *
+ * @deprecated Sched serves `all.ics` behind a Cloudflare security challenge that a plain HTTP request cannot
+ * pass: it answers 403 with a "Security verification" page, whatever the User-Agent. Use `fetchSchedSessions`,
+ * whose `/api/` endpoint is not challenged, or have the admin upload an `.ics` they downloaded in a browser.
  *
  * @param baseUrl The cruise's Sched site.
  * @returns The `.ics` text, ready to upload to Swiftarr.

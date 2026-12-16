@@ -1,4 +1,4 @@
-import React, {useCallback} from 'react';
+import React, {type ReactNode, useCallback} from 'react';
 import {View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
 
@@ -14,15 +14,18 @@ import {
 
 interface AdminHeaderButtonsProps {
   onHelp: () => void;
+  /** Screen-specific header `Item`s, shown to the left of Help. */
+  children?: ReactNode;
 }
 
 /**
- * Shared admin-screen header actions. Help is rightmost.
+ * Shared admin-screen header actions. Help is rightmost, with any screen-specific items to its left.
  */
-export const AdminHeaderButtons = ({onHelp}: AdminHeaderButtonsProps) => {
+export const AdminHeaderButtons = ({onHelp, children}: AdminHeaderButtonsProps) => {
   return (
     <View>
       <MaterialHeaderButtons>
+        {children}
         <Item title={'Help'} iconName={AppIcons.help} onPress={onHelp} />
       </MaterialHeaderButtons>
     </View>
@@ -32,14 +35,17 @@ export const AdminHeaderButtons = ({onHelp}: AdminHeaderButtonsProps) => {
 /**
  * Returns a `getNavButtons` callback that renders Help in the header.
  * Defaults to Server Admin help. Optional `params` are passed through to the
- * help screen (for example `{mode: 'admin'}`).
+ * help screen (for example `{mode: 'admin'}`). `renderExtraItems` supplies screen-specific
+ * header `Item`s that sit to the left of Help.
  */
 export const useAdminHeaderButtons = <T extends HelpScreenComponents>(
   helpScreen: T = CommonStackComponents.adminHelpScreen as T,
   params?: CommonStackParamList[T],
+  renderExtraItems?: () => ReactNode,
 ) => {
   const navigation = useCommonStack();
   const paramsRef = useLatestRef(params);
+  const renderExtraItemsRef = useLatestRef(renderExtraItems);
 
   return useCallback(
     () => (
@@ -49,9 +55,10 @@ export const useAdminHeaderButtons = <T extends HelpScreenComponents>(
             helpScreen,
             paramsRef.current,
           )
-        }
-      />
+        }>
+        {renderExtraItemsRef.current?.()}
+      </AdminHeaderButtons>
     ),
-    [helpScreen, navigation, paramsRef],
+    [helpScreen, navigation, paramsRef, renderExtraItemsRef],
   );
 };

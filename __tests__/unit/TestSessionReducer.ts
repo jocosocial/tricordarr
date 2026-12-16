@@ -685,16 +685,13 @@ describe('session persistence', () => {
     expect(loadedBack?.accounts.find(a => a.accountID === 'a1')?.status).toBe('signedOut');
   });
 
-  it('stores, reads and clears an account Sched API key; a blank key deletes it', async () => {
+  it('stores and reads an account Sched API key; a blank key deletes it', async () => {
     await SessionStorage.setSchedApiKeyForAccount('a1', '  abc123  ');
     expect(mockSecureStore.get('ACCOUNT_SCHED_API_KEY_V1_a1')).toBe('abc123');
     expect(await SessionStorage.getSchedApiKeyForAccount('a1')).toBe('abc123');
     expect(await SessionStorage.getSchedApiKeyForAccount('a2')).toBeNull();
     await SessionStorage.setSchedApiKeyForAccount('a1', '   ');
     expect(mockSecureStore.has('ACCOUNT_SCHED_API_KEY_V1_a1')).toBe(false);
-    await SessionStorage.setSchedApiKeyForAccount('a1', 'abc123');
-    await SessionStorage.clearSchedApiKeyForAccount('a1');
-    expect(await SessionStorage.getSchedApiKeyForAccount('a1')).toBeNull();
   });
 
   it('signing out or removing an account deletes its Sched API key and leaves other accounts alone', async () => {

@@ -33,7 +33,7 @@ export const CruiseSettingsScreen = () => {
   const [refreshing, setRefreshing] = useState(false);
   const {updateClientSettings} = useClientSettings();
   const {dismissMinAccessWarning, setDismissMinAccessWarning} = useDismissMinAccessWarning();
-  const {schedApiKey, hasAccount, setSchedApiKey, clearSchedApiKey} = useSchedApiKey();
+  const {schedApiKey, hasAccount, setSchedApiKey} = useSchedApiKey();
 
   const initialValues: CruiseSettingsFormValues = {
     portTimeZoneID: serverProfile.portTimeZoneID,
@@ -120,12 +120,7 @@ export const CruiseSettingsScreen = () => {
             buttonColor={theme.colors.twitarrNeutralButton}
           />
         </PaddedContentView>
-        <CruiseSettingsForm
-          onSubmit={onSubmit}
-          initialValues={initialValues}
-          onClearSchedApiKey={clearSchedApiKey}
-          schedApiKeyDisabled={!hasAccount}
-        />
+        <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} schedApiKeyDisabled={!hasAccount} />
         <ListSubheader>Pre-Registration</ListSubheader>
         <PaddedContentView padTop={true}>
           <PrimaryActionButton

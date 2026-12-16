@@ -103,13 +103,6 @@ export namespace SessionStorage {
   };
 
   /**
-   * Removes the account's sched.com API key.
-   */
-  export const clearSchedApiKeyForAccount = async (accountID: string): Promise<void> => {
-    await SecureStore.deleteItemAsync(AccountStorageKeys.schedApiKey(accountID));
-  };
-
-  /**
    * Load the whole account model. Null when none has been written yet.
    */
   export const loadAll = async (): Promise<LoadedSessionData | null> => {

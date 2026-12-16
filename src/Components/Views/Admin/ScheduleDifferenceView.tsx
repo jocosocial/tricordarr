@@ -10,18 +10,49 @@ import type {EventMinorChangeData, EventUpdateDifferenceData} from '#src/Structs
 import type {EventData} from '#src/Structs/ControllerStructs';
 
 /**
- * A titled list of the events in one category of a schedule update. Renders nothing when the
- * category is empty.
+ * The heading of one category, with how many changes are in it.
  */
-const EventChangeList = ({title, events}: {title: string; events: EventData[]}) => {
+const SectionHeader = ({title, count}: {title: string; count: number}) => (
+  <ListSection>
+    <ListSubheader>{`${title} (${count})`}</ListSubheader>
+  </ListSection>
+);
+
+/**
+ * Stands in for the rows of a category that has no changes, when empty categories are shown.
+ */
+const EmptySectionNote = () => {
+  const {commonStyles} = useStyles();
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        note: {
+          ...commonStyles.paddingHorizontalSmall,
+          ...commonStyles.paddingVerticalSmall,
+          ...commonStyles.onSurfaceVariant,
+        },
+      }),
+    [commonStyles],
+  );
+  return <Text style={styles.note}>None</Text>;
+};
+
+/**
+ * A titled list of the events in one category of a schedule update. An empty category renders nothing,
+ * or just its heading and a "None" note when `showEmpty` is set.
+ */
+const EventChangeList = ({title, events, showEmpty}: {title: string; events: EventData[]; showEmpty: boolean}) => {
   if (!events.length) {
-    return null;
+    return showEmpty ? (
+      <>
+        <SectionHeader title={title} count={0} />
+        <EmptySectionNote />
+      </>
+    ) : null;
   }
   return (
     <>
-      <ListSection>
-        <ListSubheader>{`${title} (${events.length})`}</ListSubheader>
-      </ListSection>
+      <SectionHeader title={title} count={events.length} />
       {events.map(event => (
         <DataFieldListItem
           key={event.eventID}
@@ -86,27 +117,36 @@ const EventMinorChangeItem = ({change}: {change: EventMinorChangeData}) => {
  * The events a schedule update would create, delete or change, grouped by kind. Minor changes show
  * each changed field's old and new value when the server provides them (`minorChanges`), and fall
  * back to a plain event list for older log entries and servers that don't.
+ *
+ * Categories with no changes are left out unless `showEmptySections` is set, which shows every category
+ * so a log entry with nothing in it still has the layout of one that does.
  */
-export const ScheduleDifferenceView = ({diff}: {diff: EventUpdateDifferenceData}) => {
+export const ScheduleDifferenceView = ({
+  diff,
+  showEmptySections = false,
+}: {
+  diff: EventUpdateDifferenceData;
+  showEmptySections?: boolean;
+}) => {
   return (
     <>
-      <EventChangeList title={'Created'} events={diff.createdEvents} />
-      <EventChangeList title={'Deleted'} events={diff.deletedEvents} />
-      <EventChangeList title={'Time Changes'} events={diff.timeChangeEvents} />
-      <EventChangeList title={'Location Changes'} events={diff.locationChangeEvents} />
+      <EventChangeList title={'Created'} events={diff.createdEvents} showEmpty={showEmptySections} />
+      <EventChangeList title={'Deleted'} events={diff.deletedEvents} showEmpty={showEmptySections} />
+      <EventChangeList title={'Time Changes'} events={diff.timeChangeEvents} showEmpty={showEmptySections} />
+      <EventChangeList title={'Location Changes'} events={diff.locationChangeEvents} showEmpty={showEmptySections} />
       {diff.minorChanges ? (
-        !!diff.minorChanges.length && (
+        diff.minorChanges.length ? (
           <>
-            <ListSection>
-              <ListSubheader>{`Minor Changes (${diff.minorChanges.length})`}</ListSubheader>
-            </ListSection>
+            <SectionHeader title={'Minor Changes'} count={diff.minorChanges.length} />
             {diff.minorChanges.map(change => (
               <EventMinorChangeItem key={change.event.eventID} change={change} />
             ))}
           </>
+        ) : (
+          <EventChangeList title={'Minor Changes'} events={[]} showEmpty={showEmptySections} />
         )
       ) : (
-        <EventChangeList title={'Minor Changes'} events={diff.minorChangeEvents} />
+        <EventChangeList title={'Minor Changes'} events={diff.minorChangeEvents} showEmpty={showEmptySections} />
       )}
     </>
   );

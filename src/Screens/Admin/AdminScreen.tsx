@@ -174,7 +174,7 @@ const AdminScreenInner = () => {
               <ListSubheader>Data Loading</ListSubheader>
               <NavigationListItem
                 title={'Schedule Manager'}
-                description={'Stage the schedule from Sched or an ICS file, verify the diff, and apply it.'}
+                description={'Update the schedule from Sched or an ICS file, and read the update log.'}
                 navComponent={CommonStackComponents.adminScheduleScreen}
               />
               <NavigationListItem
