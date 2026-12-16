@@ -17,12 +17,16 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {useSchedApiKey} from '#src/Hooks/Account/useSchedApiKey';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {parseSchedSessionExport} from '#src/Libraries/Admin/SchedSessionExport';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
+  useSchedIcsRelayMutation,
   useSchedSessionFetchMutation,
+  useSchedSessionRelayMutation,
   useSchedSessionUploadMutation,
   useScheduleReloadMutation,
   useScheduleUploadMutation,
@@ -66,6 +70,10 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
   const uploadMutation = useScheduleUploadMutation();
   const schedUploadMutation = useSchedSessionUploadMutation();
   const schedFetchMutation = useSchedSessionFetchMutation();
+  const schedRelayMutation = useSchedSessionRelayMutation();
+  const icsRelayMutation = useSchedIcsRelayMutation();
+  const {schedBaseUrl} = useServerProfile();
+  const {schedApiKey} = useSchedApiKey();
   const reloadMutation = useScheduleReloadMutation();
   const notifyMutation = useReloadNotificationsMutation();
   const {canReloadNotifications} = useAdminAccess();
@@ -73,7 +81,14 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
   const [uploaded, setUploaded] = useState(false);
   const getNavButtons = useAdminHeaderButtons();
   // Each staging action replaces the staged schedule, so only one may run at a time.
-  const staging = uploadMutation.isPending || schedUploadMutation.isPending || schedFetchMutation.isPending;
+  const staging =
+    uploadMutation.isPending ||
+    schedUploadMutation.isPending ||
+    schedFetchMutation.isPending ||
+    schedRelayMutation.isPending ||
+    icsRelayMutation.isPending;
+  const canRelayFromDevice = !!schedBaseUrl;
+  const canRelaySessionsFromDevice = canRelayFromDevice && !!schedApiKey;
 
   useEffect(() => {
     navigation.setOptions({
@@ -115,6 +130,46 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
     });
   };
 
+  /**
+   * Fetches the session export from Sched on this device and stages it on the server. For when the server
+   * cannot reach sched.com itself.
+   */
+  const onSchedRelay = () => {
+    if (!schedApiKey) {
+      return;
+    }
+    schedRelayMutation.mutate(
+      {baseUrl: schedBaseUrl, apiKey: schedApiKey},
+      {
+        onSuccess: () => {
+          setUploaded(true);
+          setSnackbarPayload({
+            message: 'Schedule fetched from Sched on this device. Verify the changes next.',
+            messageType: 'success',
+          });
+        },
+      },
+    );
+  };
+
+  /**
+   * Downloads the schedule's .ics from Sched on this device and stages it on the server. Needs no API key.
+   */
+  const onIcsRelay = () => {
+    icsRelayMutation.mutate(
+      {baseUrl: schedBaseUrl},
+      {
+        onSuccess: () => {
+          setUploaded(true);
+          setSnackbarPayload({
+            message: 'Calendar fetched from Sched on this device. Verify the changes next.',
+            messageType: 'success',
+          });
+        },
+      },
+    );
+  };
+
   return (
     <AppView>
       <ScrollingContentView
@@ -127,12 +182,43 @@ const AdminScheduleScreenInner = ({navigation}: Props) => {
           </Text>
         </PaddedContentView>
         <PaddedContentView>
+          <Text>
+            If the server cannot reach sched.com, let this device fetch the schedule from Sched and pass it to the
+            server instead. The Sched API key is stored on this device in Settings, Developer, Cruise Settings.
+          </Text>
+        </PaddedContentView>
+        <PaddedContentView>
           <PrimaryActionButton
             testID={'scheduleSchedFetch-button'}
             buttonText={'Fetch From Sched'}
             onPress={onSchedFetch}
             disabled={staging}
             isLoading={schedFetchMutation.isPending}
+          />
+        </PaddedContentView>
+        <PaddedContentView>
+          <PrimaryActionButton
+            testID={'scheduleSchedRelay-button'}
+            buttonText={'Fetch From Sched via This Device'}
+            onPress={onSchedRelay}
+            disabled={staging || !canRelaySessionsFromDevice}
+            isLoading={schedRelayMutation.isPending}
+          />
+          {!canRelaySessionsFromDevice && (
+            <Text>
+              {canRelayFromDevice
+                ? 'Add a Sched API key in Settings, Developer, Cruise Settings to use this.'
+                : 'Set the Sched base URL in Settings, Developer, Cruise Settings to use this.'}
+            </Text>
+          )}
+        </PaddedContentView>
+        <PaddedContentView>
+          <PrimaryActionButton
+            testID={'scheduleIcsRelay-button'}
+            buttonText={'Fetch ICS via This Device'}
+            onPress={onIcsRelay}
+            disabled={staging || !canRelayFromDevice}
+            isLoading={icsRelayMutation.isPending}
           />
         </PaddedContentView>
         <Formik initialValues={{sessions: ''}} validationSchema={schedSessionValidationSchema} onSubmit={onSchedUpload}>

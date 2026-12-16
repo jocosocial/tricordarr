@@ -685,6 +685,45 @@ describe('session persistence', () => {
     expect(loadedBack?.accounts.find(a => a.accountID === 'a1')?.status).toBe('signedOut');
   });
 
+  it('stores, reads and clears an account Sched API key; a blank key deletes it', async () => {
+    await SessionStorage.setSchedApiKeyForAccount('a1', '  abc123  ');
+    expect(mockSecureStore.get('ACCOUNT_SCHED_API_KEY_V1_a1')).toBe('abc123');
+    expect(await SessionStorage.getSchedApiKeyForAccount('a1')).toBe('abc123');
+    expect(await SessionStorage.getSchedApiKeyForAccount('a2')).toBeNull();
+    await SessionStorage.setSchedApiKeyForAccount('a1', '   ');
+    expect(mockSecureStore.has('ACCOUNT_SCHED_API_KEY_V1_a1')).toBe(false);
+    await SessionStorage.setSchedApiKeyForAccount('a1', 'abc123');
+    await SessionStorage.clearSchedApiKeyForAccount('a1');
+    expect(await SessionStorage.getSchedApiKeyForAccount('a1')).toBeNull();
+  });
+
+  it('signing out or removing an account deletes its Sched API key and leaves other accounts alone', async () => {
+    const store = await seed();
+    await SessionStorage.setSchedApiKeyForAccount('a1', 'key-one');
+    await SessionStorage.setSchedApiKeyForAccount('a2', 'key-two');
+    store.dispatch({type: 'account-signed-out', accountID: 'a1', newSessionID: 'anon', now: t(3)});
+    await store.flush();
+    expect(mockSecureStore.has('ACCOUNT_SCHED_API_KEY_V1_a1')).toBe(false);
+    expect(mockSecureStore.get('ACCOUNT_SCHED_API_KEY_V1_a2')).toBe('key-two');
+    store.dispatch({type: 'account-removed', accountID: 'a2', newSessionID: 'anon', now: t(4)});
+    await store.flush();
+    expect(mockSecureStore.has('ACCOUNT_SCHED_API_KEY_V1_a2')).toBe(false);
+  });
+
+  it('keeps the Sched API key when only the server profile changes', async () => {
+    const store = await seed();
+    await SessionStorage.setSchedApiKeyForAccount('a2', 'key-two');
+    store.dispatch({
+      type: 'server-profile-updated',
+      serverUrl: SERVER,
+      patch: {schedBaseUrl: 'https://example.sched.com'},
+      sourceSessionID: 's2',
+      now: t(3),
+    });
+    await store.flush();
+    expect(mockSecureStore.get('ACCOUNT_SCHED_API_KEY_V1_a2')).toBe('key-two');
+  });
+
   it('writes nothing for an ignored action', async () => {
     const store = await seed();
     const before = new Map(mockAsyncStore);

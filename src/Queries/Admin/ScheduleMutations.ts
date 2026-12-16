@@ -2,6 +2,7 @@ import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
+import {fetchSchedIcs, fetchSchedSessions} from '#src/Libraries/Admin/SchedClient';
 import {
   ADMIN_SCHEDULE_VERIFY_ENDPOINT,
   getScheduleDifferenceCacheKeys,
@@ -61,6 +62,54 @@ export const useSchedSessionFetchMutation = () => {
 
   const mutationFn = async () => {
     return await apiPost('/admin/schedule/fetch');
+  };
+
+  return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
+    onSuccess: () => {
+      // Staging returns no diff; the server computes it for /admin/schedule/verify, so refetch it.
+      getScheduleDifferenceCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+    },
+  });
+};
+
+/**
+ * Relays the schedule through this device: fetches the sessions from the Sched API with the admin's
+ * stored key, then stages them on the server (`POST /admin/schedule/upload`). For a ship network where
+ * the server cannot reach sched.com but this device can. A Sched failure surfaces through the usual
+ * mutation error snackbar with a message that never contains the key or the request URL.
+ */
+export const useSchedSessionRelayMutation = () => {
+  const {apiPost} = useSwiftarrQueryClient();
+  const queryClient = useQueryClient();
+
+  const mutationFn = async ({baseUrl, apiKey}: {baseUrl: string; apiKey: string}) => {
+    const sessions = await fetchSchedSessions({baseUrl, apiKey});
+    return await apiPost<void, unknown[]>('/admin/schedule/upload', sessions);
+  };
+
+  return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
+    onSuccess: () => {
+      // Staging returns no diff; the server computes it for /admin/schedule/verify, so refetch it.
+      getScheduleDifferenceCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+    },
+  });
+};
+
+/**
+ * Relays the schedule's iCalendar file through this device: downloads `all.ics` from the Sched site
+ * (no API key needed) and stages it on the server (`POST /admin/schedule/update`), instead of the admin
+ * pasting the file.
+ */
+export const useSchedIcsRelayMutation = () => {
+  const {apiPost} = useSwiftarrQueryClient();
+  const queryClient = useQueryClient();
+
+  const mutationFn = async ({baseUrl}: {baseUrl: string}) => {
+    const schedule = await fetchSchedIcs({baseUrl});
+    const data: EventsUpdateData = {schedule};
+    return await apiPost('/admin/schedule/update', data);
   };
 
   return useTokenAuthMutation(mutationFn, {

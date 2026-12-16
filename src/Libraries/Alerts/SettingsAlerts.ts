@@ -104,3 +104,17 @@ export const alertDismissTodayCardOrToday = (
     ],
   );
 };
+
+/**
+ * Confirms removing the stored Sched API key from this device.
+ */
+export const alertClearSchedApiKey = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert(
+    'Clear Sched API Key',
+    'The key will be removed from this device. You will need to enter it again to fetch the schedule from Sched through this device. Continue?',
+    [
+      {text: 'Cancel', style: 'cancel', onPress: onCancel},
+      {text: 'Clear', style: 'destructive', onPress: onConfirm},
+    ],
+  );
+};

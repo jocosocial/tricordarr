@@ -17,10 +17,13 @@ export const StorageKeys = {
 } as const;
 
 /**
- * Per-account storage keys: a token and cookie in SecureStore.
+ * Per-account storage keys: a token, cookie and Sched API key in SecureStore.
  */
 export const AccountStorageKeys = {
   token: (accountID: string) => `ACCOUNT_TOKEN_V1_${accountID}`,
+  // The admin's sched.com API key, kept on the device because Swiftarr never sends it. Used when the phone
+  // relays the schedule from sched.com to the server. A secret, so it goes with the token.
+  schedApiKey: (accountID: string) => `ACCOUNT_SCHED_API_KEY_V1_${accountID}`,
   // Raw swiftarr_session webview cookie value, so it can be put back when switching to the account.
   cookie: (accountID: string) => `ACCOUNT_COOKIE_V1_${accountID}`,
 } as const;
