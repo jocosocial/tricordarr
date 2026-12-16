@@ -9,9 +9,11 @@ import {
   type TextStyle,
   View,
 } from 'react-native';
-import {HelperText, TextInput} from 'react-native-paper';
+import {TextInput} from 'react-native-paper';
 
+import {HelperText} from '#src/Components/Text/HelperText';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import type {RNInputModeOptions} from '#src/Types';
 
@@ -145,9 +147,10 @@ export const TextField = ({
   const {theme} = useAppTheme();
   const [field, meta, helpers] = useField<string>(name);
   const {styleDefaults} = useStyles();
+  const {scale} = useTextScale();
 
   // Calculate minHeight based on numberOfLines
-  const calculatedMinHeight = styleDefaults.fontSize * numberOfLines + styleDefaults.marginSize * 2;
+  const calculatedMinHeight = 16 * scale * numberOfLines + styleDefaults.marginSize * 2;
 
   // Determine whether to show validation errors.
   // showErrorWithoutTouch=true (default): Show errors immediately, even if field hasn't been touched.

@@ -269,3 +269,17 @@ Open the `ios` directory in Xcode or `open` the `Tricordarr.xcworkspace` file.
 ### Expo Prebuild / app.json Plugins
 
 Do not include plugins in `app.json` since we have a custom native code structure. I'm open to changing this some day.
+
+## Text scaling
+
+See `docs/Specifications/Text Scaling.md` for the design.
+
+- Read sizes from `useStyles()` / `useTheme`, never a numeric `fontSize` literal in a component. A size the theme does
+  not cover comes from `useTextScale().toToken(px)`.
+- `styleDefaults.fontSize` is a text token. An icon next to text uses `styleDefaults.iconSizeSmall`.
+- Text containers use `minHeight`, never a fixed `height`, so they can grow.
+- Chrome and single-line controls (chips, segmented buttons, FABs, bars) go in `CappedTextScope` (`AppChip` already
+  does). Badges use `AppBadge`, helper text uses `HelperText` from `#src/Components/Text/HelperText`, and list rows use
+  `BaseListItem` or `ListItem`, never Paper's own.
+- Verify on Settings > Developers > Text Gallery, which has a stop picker and the Paper variants with their expected
+  and measured sizes.

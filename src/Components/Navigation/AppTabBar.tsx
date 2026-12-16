@@ -5,6 +5,7 @@ import {AppBottomTabBar} from '#src/Components/Navigation/AppBottomTabBar';
 import {AppNavigationRail} from '#src/Components/Navigation/AppNavigationRail';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {useTabBarProps} from '#src/Context/Contexts/TabBarPropsContext';
+import {CappedTextScope} from '#src/Context/Providers/CappedTextScope';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {navChromeHasBottomBar} from '#src/Libraries/Layout/ShellLayout';
 
@@ -39,8 +40,16 @@ export const AppTabBar = (props: BottomTabBarProps) => {
 
   switch (navChrome) {
     case 'bottomBar':
-      return <AppBottomTabBar {...props} />;
+      return (
+        <CappedTextScope>
+          <AppBottomTabBar {...props} />
+        </CappedTextScope>
+      );
     case 'rail':
-      return <AppNavigationRail />;
+      return (
+        <CappedTextScope>
+          <AppNavigationRail />
+        </CappedTextScope>
+      );
   }
 };

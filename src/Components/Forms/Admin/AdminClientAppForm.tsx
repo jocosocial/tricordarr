@@ -1,6 +1,5 @@
 import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
-import {HelperText} from 'react-native-paper';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -10,6 +9,7 @@ import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {UrlTextField} from '#src/Components/Forms/Fields/UrlTextField';
 import {FormView} from '#src/Components/Forms/FormView';
+import {HelperText} from '#src/Components/Text/HelperText';
 import {SwiftarrClientApp} from '#src/Enums/AppFeatures';
 import {SwiftarrClientAppHelpers} from '#src/Helpers/Enums/AppFeaturesHelpers';
 import {ClientAppPlatformHelpers} from '#src/Helpers/Enums/ClientAppPlatformHelpers';

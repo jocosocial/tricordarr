@@ -2,11 +2,12 @@ import type {StackScreenProps} from '@react-navigation/stack';
 import {formatDistanceToNow} from 'date-fns';
 import React, {useCallback, useEffect, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Chip, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {ScaledImageCard} from '#src/Components/Cards/ScaledImageCard';
+import {AppChip} from '#src/Components/Chips/AppChip';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
@@ -155,9 +156,9 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
           <PaddedContentView padTop={true}>
             {locked && (
               <View style={styles.header}>
-                <Chip compact={true} icon={AppIcons.locked}>
+                <AppChip compact={true} icon={AppIcons.locked}>
                   {ContentModerationStatusHelpers.getLabel(ContentModerationStatus.locked)}
-                </Chip>
+                </AppChip>
               </View>
             )}
             {restricted && !locked && (

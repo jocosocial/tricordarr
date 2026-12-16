@@ -1,8 +1,8 @@
 import React, {memo, useCallback} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
-import {List} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {BoardgameListItemSwipeable} from '#src/Components/Swipeables/BoardgameListItemSwipeable';
 import {useBoardgameData} from '#src/Context/Contexts/BoardgameDataContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
@@ -29,6 +29,7 @@ const ItemRightInternal = ({boardgame}: BoardgameListItemProps) => {
       ...commonStyles.alignItemsEnd,
     },
     text: {
+      ...commonStyles.fontSizeNative,
       ...commonStyles.onBackground,
     },
   });
@@ -62,6 +63,7 @@ const BoardgameListItemInternal = ({boardgame}: BoardgameListItemProps) => {
       ...commonStyles.paddingHorizontalSmall,
     },
     text: {
+      ...commonStyles.fontSizeNative,
       ...commonStyles.onBackground,
     },
     title: {
@@ -84,7 +86,7 @@ const BoardgameListItemInternal = ({boardgame}: BoardgameListItemProps) => {
 
   return (
     <BoardgameListItemSwipeable boardgame={boardgame}>
-      <List.Item
+      <BaseListItem
         contentStyle={styles.content}
         style={styles.item}
         title={boardgame.gameName}

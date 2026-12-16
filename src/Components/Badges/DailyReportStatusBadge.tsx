@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Badge} from 'react-native-paper';
 
+import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {DailyReportStatus} from '#src/Enums/DailyReportStatus';
@@ -36,7 +36,7 @@ export const DailyReportStatusBadge = ({status}: DailyReportStatusBadgeProps) =>
 
   return (
     <View style={styles.badgeContainer}>
-      <Badge style={styles.badge}>{isFinal ? 'Final' : 'Draft'}</Badge>
+      <AppBadge style={styles.badge}>{isFinal ? 'Final' : 'Draft'}</AppBadge>
     </View>
   );
 };

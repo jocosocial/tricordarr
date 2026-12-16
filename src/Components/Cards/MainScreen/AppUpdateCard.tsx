@@ -34,6 +34,8 @@ export const AppUpdateCard = (props: AppUpdateCardProps) => {
       ...commonStyles.marginBottomSmall,
     },
     headerText: {
+      ...commonStyles.flexShrink,
+      minWidth: 0,
       ...commonStyles.onTwitarrButton,
       ...commonStyles.bold,
     },

@@ -1,10 +1,11 @@
 import React, {type Dispatch, memo, type SetStateAction, useCallback, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Checkbox, IconButton, List} from 'react-native-paper';
+import {Checkbox, IconButton} from 'react-native-paper';
 import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {AvatarImage} from '#src/Components/Images/AvatarImage';
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSelectable} from '#src/Context/Contexts/SelectableContext';
 import {useSelection} from '#src/Context/Contexts/SelectionContext';
@@ -197,7 +198,7 @@ const UserListItemInternal = ({
   };
 
   return (
-    <List.Item
+    <BaseListItem
       style={styles.item}
       title={userHeader.username}
       description={preRegistrationMode ? undefined : userHeader.displayName}

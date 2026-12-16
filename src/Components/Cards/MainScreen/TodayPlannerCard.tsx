@@ -11,6 +11,7 @@ import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
+import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -19,9 +20,9 @@ import useDateTime from '#src/Libraries/DateTime';
 import {
   getTodayPlannerNeighborDay,
   getTodayPlannerNow,
+  getTodayPlannerNowLineOffset,
+  getTodayPlannerViewportHeight,
   getTodayPlannerWindow,
-  TODAY_PLANNER_NOW_LINE_OFFSET,
-  TODAY_PLANNER_VIEWPORT_HEIGHT,
 } from '#src/Libraries/TodayPlanner';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
@@ -50,6 +51,9 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
   const openPath = useOpenPath();
   const {buildDayPlannerItems} = useDayPlanner();
   const {tzAtTime} = useTimeZone();
+  const metrics = useDayPlannerMetrics();
+  const viewportHeight = getTodayPlannerViewportHeight(metrics.rowHeight);
+  const nowLineOffset = getTodayPlannerNowLineOffset(metrics.rowHeight);
   const {appConfig} = useConfig();
   const {startDate, endDate, cruiseLength} = useCruise();
   const {portTimeZoneID} = useServerProfile();
@@ -69,6 +73,7 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
   const {windowStart, windowEnd, timelineStart, timelineEnd, scrollOffset} = getTodayPlannerWindow(
     apparentNow,
     timeZoneID,
+    metrics.rowHeight,
   );
   const timelineStartMs = timelineStart.getTime();
   const timelineEndMs = timelineEnd.getTime();
@@ -247,7 +252,7 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
         // Clips the timeline to rounded corners, on the card's own surface color.
         viewport: {
           backgroundColor: theme.colors.elevation.level1,
-          height: TODAY_PLANNER_VIEWPORT_HEIGHT,
+          height: viewportHeight,
           overflow: 'hidden',
           borderRadius: theme.roundness * 3,
         },
@@ -270,18 +275,18 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
           position: 'absolute',
           left: 0,
           right: 0,
-          top: TODAY_PLANNER_NOW_LINE_OFFSET,
+          top: nowLineOffset,
           height: 2,
           backgroundColor: theme.colors.error,
         },
         loading: {
           backgroundColor: theme.colors.elevation.level1,
           borderRadius: theme.roundness * 3,
-          height: TODAY_PLANNER_VIEWPORT_HEIGHT,
+          height: viewportHeight,
           justifyContent: 'center',
         },
       }),
-    [theme, styleDefaults],
+    [theme, styleDefaults, viewportHeight, nowLineOffset],
   );
   const surfaceColor = theme.colors.elevation.level1;
 

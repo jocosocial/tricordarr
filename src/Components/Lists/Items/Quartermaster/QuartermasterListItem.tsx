@@ -1,7 +1,7 @@
 import React, {memo, useCallback, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Chip} from 'react-native-paper';
 
+import {AppChip} from '#src/Components/Chips/AppChip';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {APIImage} from '#src/Components/Images/APIImage';
 import {ListItem} from '#src/Components/Lists/ListItem';
@@ -110,7 +110,7 @@ const QuartermasterListItemInternal = ({item}: QuartermasterListItemProps) => {
       // Quarantined rows say so in their title; only the other restricted state (locked) needs a chip.
       restricted && !quarantined ? (
         <View style={styles.right}>
-          <Chip compact={true}>{ContentModerationStatusHelpers.getLabel(item.moderationStatus)}</Chip>
+          <AppChip compact={true}>{ContentModerationStatusHelpers.getLabel(item.moderationStatus)}</AppChip>
         </View>
       ) : null,
     [restricted, quarantined, item.moderationStatus, styles.right],

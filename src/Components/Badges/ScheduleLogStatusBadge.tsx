@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Badge} from 'react-native-paper';
 
+import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 
@@ -35,7 +35,7 @@ export const ScheduleLogStatusBadge = ({failed}: ScheduleLogStatusBadgeProps) =>
 
   return (
     <View style={styles.badgeContainer}>
-      <Badge style={styles.badge}>{failed ? 'Failed' : 'Success'}</Badge>
+      <AppBadge style={styles.badge}>{failed ? 'Failed' : 'Success'}</AppBadge>
     </View>
   );
 };

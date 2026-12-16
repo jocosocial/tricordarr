@@ -18,12 +18,27 @@ export const TODAY_PLANNER_WINDOW_HOURS = TODAY_PLANNER_HOURS_BEFORE + TODAY_PLA
  */
 const TODAY_PLANNER_TIMELINE_HOURS = TODAY_PLANNER_WINDOW_HOURS + 1;
 
-/** Fixed pixel height of the Today planner viewport (the 3-hour window). */
-export const TODAY_PLANNER_VIEWPORT_HEIGHT =
-  TODAY_PLANNER_WINDOW_HOURS * DAY_PLANNER_CONFIG.SLOTS_PER_HOUR * DAY_PLANNER_CONFIG.ROW_HEIGHT;
+/**
+ * Pixel height of the Today planner viewport (the 3-hour window).
+ *
+ * @param rowHeight Height of one 15-minute row. Defaults to the base size.
+ */
+export const getTodayPlannerViewportHeight = (rowHeight: number = DAY_PLANNER_CONFIG.ROW_HEIGHT): number =>
+  TODAY_PLANNER_WINDOW_HOURS * DAY_PLANNER_CONFIG.SLOTS_PER_HOUR * rowHeight;
 
-/** Pixel position of the "now" line inside the viewport: one third down. */
-export const TODAY_PLANNER_NOW_LINE_OFFSET = TODAY_PLANNER_VIEWPORT_HEIGHT / TODAY_PLANNER_WINDOW_HOURS;
+/**
+ * Pixel position of the "now" line inside the viewport: one third down.
+ *
+ * @param rowHeight Height of one 15-minute row. Defaults to the base size.
+ */
+export const getTodayPlannerNowLineOffset = (rowHeight: number = DAY_PLANNER_CONFIG.ROW_HEIGHT): number =>
+  getTodayPlannerViewportHeight(rowHeight) / TODAY_PLANNER_WINDOW_HOURS;
+
+/** Pixel height of the Today planner viewport at the base size. */
+export const TODAY_PLANNER_VIEWPORT_HEIGHT = getTodayPlannerViewportHeight();
+
+/** Pixel position of the "now" line inside the base size viewport. */
+export const TODAY_PLANNER_NOW_LINE_OFFSET = getTodayPlannerNowLineOffset();
 
 export interface TodayPlannerWindow {
   /** First instant visible in the viewport: one hour before now. */
@@ -46,14 +61,19 @@ export interface TodayPlannerWindow {
  *
  * @param now The current instant.
  * @param timeZoneID The ship's zone at now, used to floor the timeline start to a local hour.
+ * @param rowHeight Height of one 15-minute row, for the scroll offset. Defaults to the base size.
  */
-export const getTodayPlannerWindow = (now: Date, timeZoneID: string): TodayPlannerWindow => {
+export const getTodayPlannerWindow = (
+  now: Date,
+  timeZoneID: string,
+  rowHeight: number = DAY_PLANNER_CONFIG.ROW_HEIGHT,
+): TodayPlannerWindow => {
   const windowStart = new Date(now.getTime() - TODAY_PLANNER_HOURS_BEFORE * MS_PER_HOUR);
   const windowEnd = new Date(now.getTime() + TODAY_PLANNER_HOURS_AFTER * MS_PER_HOUR);
   const timelineStart = moment(windowStart).tz(timeZoneID).startOf('hour').toDate();
   const timelineEnd = new Date(timelineStart.getTime() + TODAY_PLANNER_TIMELINE_HOURS * MS_PER_HOUR);
   const minutesIntoTimeline = (windowStart.getTime() - timelineStart.getTime()) / MS_PER_MINUTE;
-  const scrollOffset = (minutesIntoTimeline / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * DAY_PLANNER_CONFIG.ROW_HEIGHT;
+  const scrollOffset = (minutesIntoTimeline / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * rowHeight;
   return {windowStart, windowEnd, timelineStart, timelineEnd, scrollOffset};
 };
 

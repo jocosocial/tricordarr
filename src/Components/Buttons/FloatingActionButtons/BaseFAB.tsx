@@ -8,6 +8,7 @@ import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetConte
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {CappedTextScope} from '#src/Context/Providers/CappedTextScope';
 
 interface BaseFABProps {
   icon?: IconSource;
@@ -56,13 +57,15 @@ export const BaseFAB = ({
   });
 
   return (
-    <FAB
-      testID={testID}
-      icon={icon}
-      style={[styles.fab, style]}
-      onPress={onPress}
-      color={colorInternal}
-      label={label && showLabel ? label : undefined}
-    />
+    <CappedTextScope>
+      <FAB
+        testID={testID}
+        icon={icon}
+        style={[styles.fab, style]}
+        onPress={onPress}
+        color={colorInternal}
+        label={label && showLabel ? label : undefined}
+      />
+    </CappedTextScope>
   );
 };

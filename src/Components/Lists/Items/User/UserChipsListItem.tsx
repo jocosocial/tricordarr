@@ -1,9 +1,9 @@
 import React from 'react';
 import {StyleSheet, type TextStyle, View, type ViewStyle} from 'react-native';
-import {List} from 'react-native-paper';
 
 import {UserChip} from '#src/Components/Chips/UserChip';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -55,7 +55,7 @@ export const UserChipsListItem = ({
   );
 
   return (
-    <List.Item
+    <BaseListItem
       onPress={onPress}
       title={title}
       titleStyle={styles.title}

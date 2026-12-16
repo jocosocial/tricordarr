@@ -18,6 +18,7 @@ import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
@@ -123,6 +124,7 @@ const DayPlannerPageComponent = ({
     getScrollOffsetForFirstItem,
     getScrollOffsetForTimeOfDay,
   } = useDayPlanner();
+  const metrics = useDayPlannerMetrics();
   const {visible: menuVisible, openMenu, closeMenu} = useMenu();
   const [menuTarget, setMenuTarget] = useState<DayPlannerMenuTarget | null>(null);
 
@@ -240,12 +242,12 @@ const DayPlannerPageComponent = ({
   }, []);
 
   const scrollToNow = useCallback(() => {
-    scrollTo(getScrollOffsetForTimeOfDay(boatTimeZoneID, dayStart), true);
-  }, [boatTimeZoneID, dayStart, getScrollOffsetForTimeOfDay, scrollTo]);
+    scrollTo(getScrollOffsetForTimeOfDay(boatTimeZoneID, dayStart, metrics), true);
+  }, [boatTimeZoneID, dayStart, getScrollOffsetForTimeOfDay, metrics, scrollTo]);
 
   const scrollToFirstItem = useCallback(() => {
-    scrollTo(getScrollOffsetForFirstItem(dayPlannerItems, dayStart), true);
-  }, [dayPlannerItems, dayStart, getScrollOffsetForFirstItem, scrollTo]);
+    scrollTo(getScrollOffsetForFirstItem(dayPlannerItems, dayStart, metrics), true);
+  }, [dayPlannerItems, dayStart, getScrollOffsetForFirstItem, metrics, scrollTo]);
 
   // The Shutternaut Calendar's fez queries are disabled, so only its events are refetched.
   const refresh = useCallback(async () => {

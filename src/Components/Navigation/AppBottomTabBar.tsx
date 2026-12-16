@@ -7,11 +7,18 @@ import {BottomNavigation} from 'react-native-paper';
 import {getTabBarItems, getVisibleTabState} from '#src/Components/Navigation/TabBarItems';
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
+import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
+import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {createLogger} from '#src/Libraries/Logger';
+import {TAB_LABEL_TEXT_SCALE_MAX} from '#src/Libraries/TextScale';
 
 const logger = createLogger('AppBottomTabBar.tsx');
 
 const TABLET_MAX_BOTTOM_INSET = 8;
+
+/** Paper's tab label: 12pt text in a 16pt box. */
+const TAB_LABEL_SIZE = 12;
+const TAB_LABEL_BOX = 16;
 
 /**
  * Holy fuck what a regression this was.
@@ -28,6 +35,29 @@ const TABLET_MAX_BOTTOM_INSET = 8;
 export const AppBottomTabBar = (props: BottomTabBarProps) => {
   const {footerHeight} = useLayout();
   const {isTabletDevice} = useFormFactor();
+  const {theme} = useAppTheme();
+  const {followsDevice, scale, deviceScale} = useTextScale();
+
+  // Paper pins a tab label's font multiplier at 1 (labelMaxFontSizeMultiplier), so the OS applies at most
+  // min(deviceScale, 1) to it. Compensate by that, not the full device scale, and hold the line height at the box
+  // height. Labels stop growing at TAB_LABEL_TEXT_SCALE_MAX so their descenders stay inside the box. At Default the
+  // theme's own label font is untouched.
+  const tabTheme = useMemo(() => {
+    if (followsDevice) {
+      return undefined;
+    }
+    const labelScale = Math.min(scale, TAB_LABEL_TEXT_SCALE_MAX);
+    const applied = Math.min(deviceScale, 1);
+    return {
+      fonts: {
+        labelMedium: {
+          ...theme.fonts.labelMedium,
+          fontSize: (TAB_LABEL_SIZE * labelScale) / applied,
+          lineHeight: TAB_LABEL_BOX / applied,
+        },
+      },
+    };
+  }, [deviceScale, followsDevice, scale, theme.fonts.labelMedium]);
 
   const items = useMemo(() => getTabBarItems(props), [props]);
   // The hidden destination tabs are routes of the navigator but never buttons of the bar.
@@ -56,6 +86,7 @@ export const AppBottomTabBar = (props: BottomTabBarProps) => {
         footerHeight.set(height);
       }}>
       <BottomNavigation.Bar
+        theme={tabTheme}
         navigationState={navigationState}
         safeAreaInsets={safeAreaInsets}
         keyboardHidesNavigationBar={false}

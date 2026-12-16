@@ -1,8 +1,9 @@
 import {File, Paths} from 'expo-file-system';
 import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {IconButton, List, ProgressBar, Text} from 'react-native-paper';
+import {IconButton, ProgressBar, Text} from 'react-native-paper';
 
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -116,7 +117,7 @@ export const MicroKaraokeSongListItem = ({mkSong}: MicroKaraokeSongListItemProps
 
   return (
     <View>
-      <List.Item
+      <BaseListItem
         title={mkSong.songName}
         titleStyle={styles.title}
         description={getDescription}

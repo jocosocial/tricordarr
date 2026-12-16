@@ -1,8 +1,8 @@
 import React, {useMemo} from 'react';
 import {StyleSheet} from 'react-native';
-import {List} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 interface LogListItemProps {
@@ -71,7 +71,7 @@ export const LogListItem = ({
   );
 
   return (
-    <List.Item
+    <BaseListItem
       title={title}
       titleNumberOfLines={0}
       description={description}

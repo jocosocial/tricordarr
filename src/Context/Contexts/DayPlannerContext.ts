@@ -30,6 +30,36 @@ export const DAY_PLANNER_CONFIG = {
   EXPANDED_VISIBLE_COLUMNS: 3,
 } as const;
 
+/**
+ * The Day Planner's pixel geometry at a text size. The planner is a dense visual, so its text is capped at
+ * PLANNER_TEXT_SCALE_MAX and the geometry grows by the same factor, keeping the same amount of text per card.
+ */
+export interface DayPlannerMetrics {
+  /** The planner scale these were built for (1 is the base size). */
+  scale: number;
+  /** Height of each 15-minute row. */
+  rowHeight: number;
+  /** Minimum height of an event card. */
+  minEventHeight: number;
+  /** Width of the time label column. */
+  timeColumnWidth: number;
+  /** Heights from which a card shows more than a title. */
+  cardHeightThresholds: {titleOnly: number; titleAndLocation: number};
+}
+
+/**
+ * The Day Planner geometry for a planner scale (1 is the base size).
+ *
+ * @param plannerScale The text scale after the planner cap.
+ */
+export const getDayPlannerMetrics = (plannerScale: number = 1): DayPlannerMetrics => ({
+  scale: plannerScale,
+  rowHeight: DAY_PLANNER_CONFIG.ROW_HEIGHT * plannerScale,
+  minEventHeight: DAY_PLANNER_CONFIG.MIN_EVENT_HEIGHT * plannerScale,
+  timeColumnWidth: 60 * plannerScale,
+  cardHeightThresholds: {titleOnly: 25 * plannerScale, titleAndLocation: 40 * plannerScale},
+});
+
 /** Display duration for compacted "Theme:" events on the Day Planner timeline. */
 export const COMPACT_THEME_DURATION_MINUTES = 90;
 /** Minutes at the bottom of a compacted theme card that fade from opaque to transparent. */
@@ -57,6 +87,7 @@ export interface DayPlannerContextType {
     dayEnd: Date,
     compactThemeEvents?: boolean,
     pinnedItemId?: string,
+    metrics?: DayPlannerMetrics,
   ) => DayPlannerItemWithLayout[];
   generateTimeSlotLabels: (
     dayStart: Date,
@@ -69,15 +100,16 @@ export interface DayPlannerContextType {
     enableLateDayFlip: boolean,
     timeZoneID: string,
   ) => {dayStart: Date; dayEnd: Date};
-  getTimelineHeight: (totalSlots?: number) => number;
+  getTimelineHeight: (totalSlots?: number, metrics?: DayPlannerMetrics) => number;
   getItemsTimelineWindow: (
     items: DayPlannerItem[],
     timeZoneID: string,
     compactThemeEvents?: boolean,
+    metrics?: DayPlannerMetrics,
   ) => {dayStart: Date; dayEnd: Date} | null;
-  getScrollOffsetForFirstItem: (items: {startTime: Date}[], dayStart: Date) => number;
+  getScrollOffsetForFirstItem: (items: {startTime: Date}[], dayStart: Date, metrics?: DayPlannerMetrics) => number;
   getMinutesFromDayStartForNow: (timeZoneID: string, dayStart: Date, now: Date) => number | null;
-  getScrollOffsetForTimeOfDay: (timeZoneID: string, dayStart: Date) => number;
+  getScrollOffsetForTimeOfDay: (timeZoneID: string, dayStart: Date, metrics?: DayPlannerMetrics) => number;
 }
 
 export const DayPlannerContext = createContext(<DayPlannerContextType>{});

@@ -2,10 +2,10 @@ import {useFormikContext} from 'formik';
 import React, {type Dispatch, type SetStateAction, useCallback, useEffect} from 'react';
 import {View} from 'react-native';
 import ImagePicker, {type Image} from 'react-native-image-crop-picker';
-import {List} from 'react-native-paper';
 import {PERMISSIONS, request as requestPermission} from 'react-native-permissions';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
@@ -123,22 +123,22 @@ export const ContentInsertMenuView = ({
       {visible && (
         <View>
           <ListSection>
-            <List.Item title={'Custom Emoji'} onPress={handleInsertEmoji} />
+            <BaseListItem title={'Custom Emoji'} onPress={handleInsertEmoji} />
             {enablePhotos && (
               <>
-                <List.Item
+                <BaseListItem
                   disabled={currentPhotoCount >= maxPhotos}
                   title={`Take a New Photo (Max: ${maxPhotos})`}
                   right={getIcon}
                   onPress={takeImage}
                 />
-                <List.Item
+                <BaseListItem
                   disabled={currentPhotoCount >= maxPhotos}
                   title={`Attach Existing Photo (Max: ${maxPhotos})`}
                   right={getIcon}
                   onPress={pickImage}
                 />
-                <List.Item
+                <BaseListItem
                   disabled={currentPhotoCount >= maxPhotos}
                   title={`Paste Image (Max: ${maxPhotos})`}
                   right={getIcon}

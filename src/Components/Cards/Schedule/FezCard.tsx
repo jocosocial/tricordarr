@@ -1,8 +1,8 @@
 import pluralize from 'pluralize';
 import React, {memo, useCallback} from 'react';
 import {StyleSheet} from 'react-native';
-import {Badge} from 'react-native-paper';
 
+import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {ScheduleItemStatusBadge} from '#src/Components/Badges/ScheduleItemStatusBadge';
 import {ScheduleItemCardBase} from '#src/Components/Cards/Schedule/ScheduleItemCardBase';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
@@ -131,7 +131,7 @@ const FezCardInternal = ({
         <>
           {joinedIcon}
           {favoriteIcon}
-          <Badge style={styles.badge}>Added To</Badge>
+          <AppBadge style={styles.badge}>Added To</AppBadge>
         </>
       );
     }
@@ -140,7 +140,7 @@ const FezCardInternal = ({
         <>
           {joinedIcon}
           {favoriteIcon}
-          <Badge style={styles.badge}>{`${unreadCount} new ${pluralize('post', unreadCount)}`}</Badge>
+          <AppBadge style={styles.badge}>{`${unreadCount} new ${pluralize('post', unreadCount)}`}</AppBadge>
         </>
       );
     }

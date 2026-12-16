@@ -5,6 +5,7 @@ import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {CappedTextScope} from '#src/Context/Providers/CappedTextScope';
 
 interface HelpFABProps {
   icon: IconSource;
@@ -23,13 +24,15 @@ export const HelpFAB = ({icon, label}: HelpFABProps) => {
   });
 
   return (
-    <FAB
-      testID={'help-fab'}
-      visible={true}
-      icon={icon}
-      color={theme.colors.inverseOnSurface}
-      style={styles.fab}
-      label={label}
-    />
+    <CappedTextScope>
+      <FAB
+        testID={'help-fab'}
+        visible={true}
+        icon={icon}
+        color={theme.colors.inverseOnSurface}
+        style={styles.fab}
+        label={label}
+      />
+    </CappedTextScope>
   );
 };

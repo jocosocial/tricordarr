@@ -46,6 +46,11 @@ export interface ScheduleConfig {
 export interface AccessibilityConfig {
   useSystemTheme: boolean;
   darkMode: boolean;
+  /**
+   * Text size as a fraction of the app's base sizes (1 to 2, one of TEXT_SCALE_STOPS), replacing the device text size.
+   * Null is Default: follow the device.
+   */
+  textScale: number | null;
 }
 
 /**
@@ -222,6 +227,7 @@ export const defaultAppConfig: AppConfig = {
   accessibility: {
     useSystemTheme: true,
     darkMode: false,
+    textScale: null,
   },
   skipThumbnails: true,
   imagePreloadDelaySeconds: 2,

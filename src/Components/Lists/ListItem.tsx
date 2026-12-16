@@ -1,8 +1,8 @@
 import {forwardRef} from 'react';
 import {StyleSheet, type View, type ViewStyle} from 'react-native';
-import {List} from 'react-native-paper';
 import type {Props as RNPListItemProps} from 'react-native-paper/lib/typescript/components/List/ListItem';
 
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 /**
@@ -30,5 +30,5 @@ export const ListItem = forwardRef<View, RNPListItemProps>((props, ref) => {
     },
   });
 
-  return <List.Item ref={ref} style={styles.item} contentStyle={styles.content} {...props} />;
+  return <BaseListItem ref={ref} style={styles.item} contentStyle={styles.content} {...props} />;
 });

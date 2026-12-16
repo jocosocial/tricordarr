@@ -2,8 +2,9 @@ import Slider from '@react-native-community/slider';
 import pluralize from 'pluralize';
 import React, {useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {HelperText, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 
+import {HelperText} from '#src/Components/Text/HelperText';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 
@@ -17,6 +18,8 @@ export interface SliderRowProps {
   step?: number;
   helperText?: string;
   unit?: string;
+  /** Formats the value shown in the label. Replaces the value and `unit` text. */
+  formatValue?: (value: number) => string;
   onValueChange?: (value: number) => void;
   onSlidingComplete?: (value: number) => void;
 }
@@ -37,7 +40,10 @@ export const SliderRow = (props: SliderRowProps) => {
   return (
     <View>
       <Text style={commonStyles.marginBottomSmall}>
-        {props.label}: {props.value} {props.unit && pluralize(props.unit, props.value)}
+        {props.label}:{' '}
+        {props.formatValue
+          ? props.formatValue(props.value)
+          : `${props.value} ${props.unit ? pluralize(props.unit, props.value) : ''}`}
       </Text>
       <Slider
         testID={props.testID}

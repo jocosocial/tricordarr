@@ -22,6 +22,7 @@ import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {useImage} from '#src/Context/Contexts/ImageContext';
 import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useContentImageAttachment} from '#src/Hooks/Image/useContentImageAttachment';
@@ -177,6 +178,7 @@ export const ContentPostForm = ({
     text: '',
   };
 
+  const {followsDevice, scale, toToken} = useTextScale();
   const bottomInset = useScreenBottomInset();
   const keyboardVisible = useKeyboardState(state => state.isVisible);
 
@@ -184,7 +186,7 @@ export const ContentPostForm = ({
     () =>
       StyleSheet.create({
         formOuterContainer: {
-          maxHeight: 300, // this number seemed good so I went with it
+          maxHeight: 300 * scale, // 300 seemed good at the base text size; grows with it
           // Clears the home indicator on a tablet without a bottom bar. The keyboard covers that inset, and the
           // surrounding KeyboardAvoidingView already rests the composer on the keyboard, so none while it shows.
           paddingBottom: keyboardVisible ? 0 : bottomInset,
@@ -208,6 +210,8 @@ export const ContentPostForm = ({
           ...commonStyles.onSecondaryContainer,
           // Needed for iOS
           ...commonStyles.paddingVerticalSmall,
+          // At Default the input keeps the platform's own size, as before the text size setting existed.
+          ...(followsDevice ? {} : {fontSize: toToken(16)}),
         },
         lengthHintContainer: {
           ...commonStyles.flexRow,
@@ -219,7 +223,7 @@ export const ContentPostForm = ({
           ...commonStyles.flexEnd,
         },
       }),
-    [bottomInset, commonStyles, keyboardVisible],
+    [bottomInset, commonStyles, followsDevice, keyboardVisible, scale, toToken],
   );
 
   const handleInsertPress = () => {

@@ -904,6 +904,7 @@ export const ROUTES = {
   RootContentScreen: root({nested: 'tabs'}),
   TestErrorScreen: child('settings', {stack: 'settings', path: 'settings/testerror', internal: true}),
   FormGalleryScreen: child('settings', {stack: 'settings', path: 'settings/formgallery', internal: true}),
+  TextGalleryScreen: child('settings', {stack: 'settings', path: 'settings/textgallery', internal: true}),
   TodayCardGalleryScreen: child('settings', {stack: 'settings', path: 'settings/todaycardgallery', internal: true}),
   SocketSettingsScreen: child('settings', {stack: 'settings', path: 'settings/socket'}),
   OobeSettingsScreen: child('settings', {stack: 'settings', path: 'settings/oobe'}),

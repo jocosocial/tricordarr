@@ -1,7 +1,7 @@
 import React from 'react';
 import type {StyleProp, ViewStyle} from 'react-native';
-import {Chip} from 'react-native-paper';
 
+import {AppChip} from '#src/Components/Chips/AppChip';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 interface KeywordChipProps {
@@ -17,8 +17,8 @@ export const KeywordChip = ({keyword, onPress, onClose, style}: KeywordChipProps
     ...commonStyles.marginRightSmall,
   };
   return (
-    <Chip onPress={onPress} onClose={onClose} style={[defaultChipStyle, style]}>
+    <AppChip onPress={onPress} onClose={onClose} style={[defaultChipStyle, style]}>
       {keyword}
-    </Chip>
+    </AppChip>
   );
 };

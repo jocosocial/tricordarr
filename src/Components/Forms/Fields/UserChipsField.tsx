@@ -1,10 +1,10 @@
 import {FastField, useField} from 'formik';
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
-import {HelperText} from 'react-native-paper';
 
 import {UserChip} from '#src/Components/Chips/UserChip';
 import {UserMatchSearchBar} from '#src/Components/Search/UserSearchBar/UserMatchSearchBar';
+import {HelperText} from '#src/Components/Text/HelperText';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import type {UserHeader} from '#src/Structs/ControllerStructs';

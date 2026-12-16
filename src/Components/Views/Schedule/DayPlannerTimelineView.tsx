@@ -28,6 +28,8 @@ import {DAY_PLANNER_CONFIG, useDayPlanner} from '#src/Context/Contexts/DayPlanne
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {CappedTextScope} from '#src/Context/Providers/CappedTextScope';
+import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
@@ -118,13 +120,14 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
     const {adjustedCruiseDayToday} = useCruise();
     const {preRegistrationMode} = usePreRegistration();
     const {calculateItemLayout, generateTimeSlotLabels, getTimelineHeight} = useDayPlanner();
+    const metrics = useDayPlannerMetrics();
     const {primeEventDetail} = useEventCacheReducer();
     const {primeFezDetail} = useFezCacheReducer();
 
     // Calculate layout for all items
     const layoutItems = useMemo(() => {
-      return calculateItemLayout(items, dayStart, dayEnd, appConfig.schedule.compactThemeEvents, pinnedItemId);
-    }, [items, dayStart, dayEnd, appConfig.schedule.compactThemeEvents, calculateItemLayout, pinnedItemId]);
+      return calculateItemLayout(items, dayStart, dayEnd, appConfig.schedule.compactThemeEvents, pinnedItemId, metrics);
+    }, [items, dayStart, dayEnd, appConfig.schedule.compactThemeEvents, calculateItemLayout, pinnedItemId, metrics]);
 
     // Width the events column actually has on screen, measured so expanded lanes can be sized to it.
     const [eventsViewportWidth, setEventsViewportWidth] = useState(0);
@@ -272,12 +275,12 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
             position: 'relative',
           },
           timeColumn: {
-            width: 60,
+            width: metrics.timeColumnWidth,
             paddingRight: 8,
             zIndex: 1,
           },
           timeSlot: {
-            height: DAY_PLANNER_CONFIG.ROW_HEIGHT,
+            height: metrics.rowHeight,
             justifyContent: 'flex-start',
             alignItems: 'flex-end',
           },
@@ -298,7 +301,7 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
             bottom: 0,
           },
           gridLine: {
-            height: DAY_PLANNER_CONFIG.ROW_HEIGHT,
+            height: metrics.rowHeight,
           },
           eventsContainer: {
             position: 'absolute',
@@ -317,9 +320,9 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
             color: theme.colors.onSurfaceVariant,
           },
         }),
-      [theme, commonStyles, backgroundColor],
+      [theme, commonStyles, backgroundColor, metrics],
     );
-    const timelineHeight = getTimelineHeight(displaySlots);
+    const timelineHeight = getTimelineHeight(displaySlots, metrics);
 
     // Sized separately from `styles` so measuring the viewport doesn't rebuild every other style.
     // Expanded, it clips the panned lanes so they slide under the time column rather than over it.
@@ -411,37 +414,39 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
           onMomentumScrollEnd={onScrollSettled}>
           <View style={styles.scrollColumn}>
             {header}
-            <View style={[styles.timelineRow, {height: timelineHeight}]}>
-              {/* Only today's page needs the divider; mounting it elsewhere just runs a minute timer to render null. */}
-              {selectedCruiseDay === adjustedCruiseDayToday && (
-                <DayPlannerNowDivider
-                  dayStart={dayStart}
-                  timelineHeight={getTimelineHeight(totalSlots)}
-                  selectedCruiseDay={selectedCruiseDay}
-                  boatTimeZoneID={timeZoneID ?? serverProfile.portTimeZoneID}
-                />
-              )}
+            <CappedTextScope>
+              <View style={[styles.timelineRow, {height: timelineHeight}]}>
+                {/* Only today's page needs the divider; mounting it elsewhere just runs a minute timer to render null. */}
+                {selectedCruiseDay === adjustedCruiseDayToday && (
+                  <DayPlannerNowDivider
+                    dayStart={dayStart}
+                    timelineHeight={getTimelineHeight(totalSlots, metrics)}
+                    selectedCruiseDay={selectedCruiseDay}
+                    boatTimeZoneID={timeZoneID ?? serverProfile.portTimeZoneID}
+                  />
+                )}
 
-              {/* Time labels column — zIndex so it renders above the now divider */}
-              <View style={[styles.timeColumn, {height: timelineHeight}]}>
-                {timeSlots.map((slot, index) => (
-                  <View key={index} style={[styles.timeSlot, getGridLineStyle(slot.slotType)]}>
-                    {slot.label ? (
-                      <Text style={styles.timeLabel} variant={'bodyMedium'}>
-                        {slot.label}
-                      </Text>
-                    ) : null}
-                  </View>
-                ))}
-              </View>
+                {/* Time labels column — zIndex so it renders above the now divider */}
+                <View style={[styles.timeColumn, {height: timelineHeight}]}>
+                  {timeSlots.map((slot, index) => (
+                    <View key={index} style={[styles.timeSlot, getGridLineStyle(slot.slotType)]}>
+                      {slot.label ? (
+                        <Text style={styles.timeLabel} variant={'bodyMedium'}>
+                          {slot.label}
+                        </Text>
+                      ) : null}
+                    </View>
+                  ))}
+                </View>
 
-              {/* Events column */}
-              <View style={sizedStyles.eventsColumn} onLayout={handleEventsLayout}>
-                <GestureDetector gesture={horizontalPanGesture}>
-                  <Animated.View style={pannedEventsStyle}>{eventsColumnContent}</Animated.View>
-                </GestureDetector>
+                {/* Events column */}
+                <View style={sizedStyles.eventsColumn} onLayout={handleEventsLayout}>
+                  <GestureDetector gesture={horizontalPanGesture}>
+                    <Animated.View style={pannedEventsStyle}>{eventsColumnContent}</Animated.View>
+                  </GestureDetector>
+                </View>
               </View>
-            </View>
+            </CappedTextScope>
           </View>
         </ScrollView>
       </GestureDetector>

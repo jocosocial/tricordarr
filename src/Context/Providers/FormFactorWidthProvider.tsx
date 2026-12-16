@@ -2,6 +2,7 @@ import React, {type PropsWithChildren, useContext, useMemo} from 'react';
 
 import {FormFactorContext, FormFactorWidthContext} from '#src/Context/Contexts/FormFactorContext';
 import {StyleContext} from '#src/Context/Contexts/StyleContext';
+import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {createCommonStyles, createLayout} from '#src/Context/Providers/StyleProvider';
 import {withContainerWidth} from '#src/Libraries/Layout/FormFactor';
@@ -21,6 +22,7 @@ export const FormFactorWidthProvider = ({width, children}: PropsWithChildren<For
   const windowFormFactor = useContext(FormFactorContext);
   const windowStyles = useContext(StyleContext);
   const {theme} = useAppTheme();
+  const textScale = useTextScale();
   const surfaceWidthClass =
     width === undefined ? windowFormFactor.widthClass : withContainerWidth(windowFormFactor, width).widthClass;
   const differs = surfaceWidthClass !== windowFormFactor.widthClass;
@@ -30,11 +32,11 @@ export const FormFactorWidthProvider = ({width, children}: PropsWithChildren<For
       differs
         ? {
             ...windowStyles,
-            commonStyles: createCommonStyles(theme, surfaceWidthClass),
+            commonStyles: createCommonStyles(theme, surfaceWidthClass, textScale),
             layout: createLayout(surfaceWidthClass),
           }
         : windowStyles,
-    [differs, surfaceWidthClass, theme, windowStyles],
+    [differs, surfaceWidthClass, textScale, theme, windowStyles],
   );
 
   return (

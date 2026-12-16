@@ -1,8 +1,9 @@
 import React, {type ReactNode, useCallback, useMemo, useState} from 'react';
 import {StyleSheet, type TextStyle, type ViewStyle} from 'react-native';
-import {List} from 'react-native-paper';
+import type {List} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {toSecureString} from '#src/Libraries/StringUtils';
@@ -104,7 +105,7 @@ export const DataFieldListItem = ({
     typeof displayDescription === 'string' && displayDescription ? () => setString(displayDescription) : undefined;
 
   return (
-    <List.Item
+    <BaseListItem
       left={left || getIcon}
       style={styles.item}
       titleStyle={styles.title}

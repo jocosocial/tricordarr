@@ -30,6 +30,7 @@ export const EmojiPickerHelpTopicView = () => {
       ...commonStyles.marginRightSmall,
     },
     emojiNameText: {
+      ...commonStyles.fontSizeNative,
       ...commonStyles.onBackground,
     },
   });
