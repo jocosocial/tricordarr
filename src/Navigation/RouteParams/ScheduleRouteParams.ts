@@ -82,10 +82,18 @@ export type SeamailCreateQuery = z.infer<typeof SeamailCreateQuerySchema>;
 export const SeamailCreateParamsSchema = SeamailCreateQuerySchema.optional();
 export const SeamailAddParticipantParamsSchema = z.object({fezID: uuidParam});
 export const SeamailEditParamsSchema = z.object({fezID: uuidParam, ...ModerateIntentParams});
+export const KrakenTalkReceiveQuerySchema = z.object({
+  /**
+   * Answer as soon as the screen opens. Set by the Answer button on the Android incoming call
+   * notification, so that one tap answers rather than opening a screen with a second Answer button.
+   */
+  autoAnswer: z.boolean().optional(),
+});
 export const KrakenTalkReceiveParamsSchema = z.object({
   callID: z.string(),
   callerUserID: z.string(),
   callerUsername: z.string(),
+  ...KrakenTalkReceiveQuerySchema.shape,
 });
 export const KrakenTalkCreateQuerySchema = z.object({
   /** The user to call at once. Omitted to pick one. */

@@ -111,6 +111,7 @@ import {
   KrakenTalkCreateParamsSchema,
   KrakenTalkCreateQuerySchema,
   KrakenTalkReceiveParamsSchema,
+  KrakenTalkReceiveQuerySchema,
   PersonalEventCreateParamsSchema,
   PersonalEventCreateQuerySchema,
   PersonalEventEditParamsSchema,
@@ -385,6 +386,7 @@ export const ROUTES = {
   }),
   KrakenTalkReceiveScreen: tabOnly('SeamailTab', {
     path: 'phonecall/:callID/from/:callerUserID/:callerUsername',
+    query: {schema: KrakenTalkReceiveQuerySchema, keys: ['autoAnswer']},
     params: KrakenTalkReceiveParamsSchema,
   }),
   LfgListScreen: tabRoot('LfgTab', {
