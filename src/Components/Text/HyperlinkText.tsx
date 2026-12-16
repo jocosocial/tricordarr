@@ -3,7 +3,7 @@ import React, {type ReactElement, type ReactNode} from 'react';
 import type {TextProps, ViewProps} from 'react-native';
 import {Hyperlink} from 'react-native-hyperlink';
 
-import {LinkPillText} from '#src/Components/Text/LinkPillText';
+import {TwitarrLinkPillText} from '#src/Components/Text/TwitarrLinkPillText';
 import {useLinking} from '#src/Context/Contexts/LinkingContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
@@ -39,7 +39,7 @@ const urlPathLabelMappings = [
   {pattern: /\/seamail.*/, label: 'Seamail Link', icon: AppIcons.seamail},
   {pattern: /\/lfg\/joined/, label: 'Joined LFGs Link', icon: AppIcons.lfg},
   {pattern: /\/lfg\/owned/, label: 'Your LFGs Link', icon: AppIcons.lfg},
-  {pattern: /\/lfg\/faq/, label: 'LFG FAQ Link]', icon: AppIcons.lfg},
+  {pattern: /\/lfg\/faq/, label: 'LFG FAQ Link', icon: AppIcons.lfg},
   {pattern: /\/lfg.*/, label: 'LFG Link', icon: AppIcons.lfg},
   {pattern: /\/events.*/, label: 'Events Link', icon: AppIcons.events},
   {pattern: /\/(user|profile).*/, label: 'User Link', icon: AppIcons.user},
@@ -97,9 +97,9 @@ export const HyperlinkText = ({children, disableLinkInterpolation = false}: Hype
         return mapping.pattern.test(linkUrl);
       });
       if (matchedMapping) {
-        return <LinkPillText icon={matchedMapping.icon} label={matchedMapping.label} />;
+        return <TwitarrLinkPillText url={linkUrl} icon={matchedMapping.icon} fallbackLabel={matchedMapping.label} />;
       } else {
-        return <LinkPillText icon={AppIcons.twitarr} label={'Twitarr Link'} />;
+        return <TwitarrLinkPillText url={linkUrl} icon={AppIcons.twitarr} fallbackLabel={'Twitarr Link'} />;
       }
     }
 
