@@ -6,20 +6,20 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {PhotostreamActionsMenu} from '#src/Components/Menus/Photostream/PhotostreamActionsMenu';
 import {PhotostreamFilterMenu} from '#src/Components/Menus/Photostream/PhotostreamFilterMenu';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePhotostreamQuery} from '#src/Queries/Photostream/PhotostreamQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {PhotostreamScreenBase} from '#src/Screens/Photostream/PhotostreamScreenBase';
 
-export type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.photostreamScreen>;
+export type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.photostreamScreen>;
 
 export const PhotostreamScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.photostreamHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.photostreamHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.photostream}>
           <PhotostreamScreenInner {...props} />
         </DisabledFeatureScreen>

@@ -2,11 +2,16 @@ import type {TokenStringData} from '#src/Structs/ControllerStructs';
 
 /**
  * A sign-in that has authenticated but is waiting on the user, such as a fresh registration held on the recovery key
- * screen until they acknowledge saving the key.
+ * screen until they acknowledge saving the key. It holds the recovery key too, which is as secret as the token: it
+ * resets the account's password.
  */
 export interface PendingSignIn {
   token: TokenStringData;
   siteCookie: string | null;
+  /** The new account's recovery key, shown once on the recovery key screen. */
+  recoveryKey: string;
+  /** The new account's username, shown beside its recovery key. */
+  username: string;
 }
 
 /**

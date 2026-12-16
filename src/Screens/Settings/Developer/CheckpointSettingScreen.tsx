@@ -5,7 +5,7 @@ import {ListSection} from '#src/Components/Lists/ListSection';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {CheckpointPreviewHelpers} from '#src/Helpers/Enums/CheckpointPreviewHelpers';
-import {SettingsStackScreenComponents} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 /**
  * Developer index of every checkpoint in `src/Screens/Checkpoint`, linking to a preview of the
@@ -22,8 +22,7 @@ export const CheckpointSettingScreen = () => {
               key={preview}
               title={CheckpointPreviewHelpers.getTitle(preview)}
               description={CheckpointPreviewHelpers.getDescription(preview)}
-              navComponent={SettingsStackScreenComponents.checkpointPreviewSettingScreen}
-              params={{preview: preview}}
+              navPath={AppPaths.checkpointPreviewSetting(preview)}
             />
           ))}
         </ListSection>

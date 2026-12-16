@@ -5,7 +5,8 @@ import {Text} from 'react-native-paper';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {ReportModerationData} from '#src/Structs/ControllerStructs';
 
 interface ModerationReportListItemProps {
@@ -16,7 +17,7 @@ interface ModerationReportListItemProps {
  * One report against a piece of content: reporter, handler, time, and optional message.
  */
 export const ModerationReportListItem = ({report}: ModerationReportListItemProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const styles = useMemo(
     () =>
@@ -60,15 +61,15 @@ export const ModerationReportListItem = ({report}: ModerationReportListItemProps
   );
 
   const onPressAuthor = useCallback(() => {
-    navigation.push(CommonStackComponents.userProfileScreen, {userID: report.author.userID});
-  }, [navigation, report.author.userID]);
+    openPath(AppPaths.userProfile(report.author.userID));
+  }, [openPath, report.author.userID]);
 
   const onPressHandler = useCallback(() => {
     if (!report.handledBy) {
       return;
     }
-    navigation.push(CommonStackComponents.userProfileScreen, {userID: report.handledBy.userID});
-  }, [navigation, report.handledBy]);
+    openPath(AppPaths.userProfile(report.handledBy.userID));
+  }, [openPath, report.handledBy]);
 
   return (
     <View style={styles.container}>

@@ -6,7 +6,8 @@ import {Text} from 'react-native-paper';
 import {ForumNewBadge} from '#src/Components/Badges/ForumNewBadge';
 import {ForumCategoryListItemBase} from '#src/Components/Lists/Items/Forum/ForumCategoryListItemBase';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {ForumStackComponents, useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 
 interface ForumAlertwordListItemProps {
@@ -14,7 +15,7 @@ interface ForumAlertwordListItemProps {
 }
 
 export const ForumAlertwordListItem = (props: ForumAlertwordListItemProps) => {
-  const navigation = useForumStackNavigation();
+  const openPath = useOpenPath();
   const {data: userNotificationData} = useUserNotificationDataQuery();
   const {commonStyles} = useStyles();
 
@@ -41,11 +42,7 @@ export const ForumAlertwordListItem = (props: ForumAlertwordListItemProps) => {
   return (
     <ForumCategoryListItemBase
       title={props.alertword}
-      onPress={() =>
-        navigation.push(ForumStackComponents.forumPostAlertwordScreen, {
-          alertWord: props.alertword,
-        })
-      }
+      onPress={() => openPath(AppPaths.forumPostAlertword(props.alertword))}
       right={getRight}
     />
   );

@@ -18,10 +18,12 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -34,6 +36,7 @@ type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComp
 const ModerateUserScreenInner = ({route}: Props) => {
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const openUserContent = useOpenUserContent();
   const {data, refetch, isLoading} = useUserModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
@@ -69,10 +72,7 @@ const ModerateUserScreenInner = ({route}: Props) => {
         <ListSection>
           <ListSubheader>Content</ListSubheader>
         </ListSection>
-        <UserListItem
-          userHeader={data.header}
-          onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: data.header.userID})}
-        />
+        <UserListItem userHeader={data.header} onPress={() => openPath(AppPaths.userProfile(data.header.userID))} />
         <ModerationUserAccessSectionView
           user={data.header}
           accessLevel={data.accessLevel}
@@ -85,17 +85,17 @@ const ModerateUserScreenInner = ({route}: Props) => {
           <NavigationListItem
             title={'All Forum Threads'}
             description={'View all forums by this user.'}
-            onPress={() => openUserContent(CommonStackComponents.forumThreadUserScreen, data.header)}
+            onPress={() => openUserContent('forumThreads', data.header)}
           />
           <NavigationListItem
             title={'All Photostream'}
             description={'View all photostream photos by this user.'}
-            onPress={() => openUserContent(CommonStackComponents.photostreamUserScreen, data.header)}
+            onPress={() => openUserContent('photostream', data.header)}
           />
           <NavigationListItem
             title={'All Forum Posts'}
             description={'View all forum posts by this user.'}
-            onPress={() => openUserContent(CommonStackComponents.forumPostUserScreen, data.header)}
+            onPress={() => openUserContent('forumPosts', data.header)}
           />
         </ModerationContentAuthorSectionView>
       </ScrollingContentView>

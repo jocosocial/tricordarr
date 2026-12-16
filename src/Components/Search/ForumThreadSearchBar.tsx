@@ -13,7 +13,9 @@ import {AppIcons} from '#src/Enums/Icons';
 import {ForumSortHelpers} from '#src/Helpers/Enums/ForumSortFilterHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useSafePagination} from '#src/Hooks/List/useSafePagination';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumSearchQuery} from '#src/Queries/Forum/ForumThreadSearchQueries';
 import type {ForumListData} from '#src/Structs/ControllerStructs';
 
@@ -49,6 +51,7 @@ export const ForumThreadSearchBar = (props: Props) => {
   const {commonStyles} = useStyles();
   const [forumList, setForumList] = useState<ForumListData[]>([]);
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {refreshing, setRefreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
@@ -98,13 +101,13 @@ export const ForumThreadSearchBar = (props: Props) => {
             title={'Help'}
             iconName={AppIcons.help}
             onPress={() => {
-              commonNavigation.push(CommonStackComponents.forumThreadSearchHelpScreen);
+              openPath(AppPaths.forumThreadSearchHelp());
             }}
           />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [commonNavigation]);
+  }, [openPath]);
 
   useEffect(() => {
     commonNavigation.setOptions({

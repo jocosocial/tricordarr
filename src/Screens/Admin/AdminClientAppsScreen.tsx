@@ -14,7 +14,9 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useClientAppsQuery} from '#src/Queries/Admin/ClientAppQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -37,9 +39,10 @@ export const AdminClientAppsScreen = (props: Props) => {
  * opens it for editing.
  */
 const AdminClientAppsScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data, refetch, isLoading} = useClientAppsQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminClientAppsHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminClientAppsHelp());
 
   useEffect(() => {
     navigation.setOptions({
@@ -76,7 +79,7 @@ const AdminClientAppsScreenInner = ({navigation}: Props) => {
       <BaseFAB
         testID={'clientAppCreate-fab'}
         label={'New App'}
-        onPress={() => navigation.push(CommonStackComponents.adminClientAppEditScreen, {})}
+        onPress={() => openPath(AppPaths.adminClientAppCreate())}
       />
     </AppView>
   );

@@ -40,7 +40,7 @@ const stacksDir = path.join(__dirname, '..', '..', 'src', 'Navigation', 'Stacks'
 /** The source files that register screens, by the stack they register them in. */
 const registrationSources: Record<StackId, string[]> = {
   common: ['Common/CommonScreens.tsx'],
-  main: ['Main/MainDestinationScreens.tsx', 'Main/MainStackNavigator.tsx'],
+  main: ['Main/MainStackNavigator.tsx'],
   forum: ['Forum/ForumStackNavigator.tsx'],
   chat: ['Chat/ChatStackNavigator.tsx'],
   lfg: ['Lfg/LfgStackNavigator.tsx'],
@@ -130,8 +130,8 @@ describe('route table', () => {
     expect(noPattern.map(([screen]) => screen)).toEqual([]);
   });
 
-  it('keeps developer tools and screens that need session state out of links', () => {
-    const unlinked = [
+  it('keeps developer tools and screens that need session state internal to the app', () => {
+    const internal = [
       'TestErrorScreen',
       'FormGalleryScreen',
       'TodayCardGalleryScreen',
@@ -141,9 +141,19 @@ describe('route table', () => {
       'RecoveryKeyScreen',
       'AccountRecoveryScreen',
       'ConfigServerUrlScreen',
+      'OobeLocationScreen',
       'OobeServerScreen',
       'OobeAccountScreen',
+      'OobeSessionScreen',
+      'OobePermissionsScreen',
+      'OobeFinishScreen',
+      'OobePreregistrationScreen',
+      'KrakenTalkCreateScreen',
+      'KrakenTalkActiveCallScreen',
+      'PerformerCreateScreen',
+      'PhotostreamImageCreateScreen',
+      'MicroKaraokeSongScreen',
     ];
-    expect(unlinked.filter(screen => (ROUTES[screen as ScreenName] as RouteSpec).path !== undefined)).toEqual([]);
+    expect(internal.filter(screen => (ROUTES[screen as ScreenName] as RouteSpec).internal !== true)).toEqual([]);
   });
 });

@@ -18,9 +18,10 @@ import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {isUserInFez} from '#src/Libraries/FezMembership';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {FezData} from '#src/Structs/ControllerStructs';
 import type {ScheduleCardMarkerType} from '#src/Types';
 
@@ -56,7 +57,7 @@ const FezCardInternal = ({
   const {commonStyles} = useStyles();
   const {currentUserID} = useSession();
   const isMember = isUserInFez(fez, currentUserID);
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {primeReportPreview} = useModerationCacheReducer();
   const {visible: menuVisible, openMenu, closeMenu} = useMenu();
   const {primeFezDetail} = useFezCacheReducer();
@@ -85,10 +86,7 @@ const FezCardInternal = ({
           icon={AppIcons.report}
           onPress={() => {
             primeReportPreview(ReportContentType.fez, fez.fezID, {kind: 'fez', data: fez});
-            commonNavigation.push(CommonStackComponents.reportScreen, {
-              contentType: ReportContentType.fez,
-              contentID: fez.fezID,
-            });
+            openPath(AppPaths.report(ReportContentType.fez, fez.fezID));
           }}
         />
       );

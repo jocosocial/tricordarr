@@ -22,10 +22,10 @@ jest.mock('#src/Components/Menus/PersonalEvents/PersonalEventScreenActionsMenu',
 jest.mock('#src/Components/Text/NavHeaderTitle', () => ({NavHeaderTitle: () => null}));
 jest.mock('#src/Components/Views/Static/PreRegistrationView', () => ({
   // Stands in for the real view's only relevant behavior: setting the help button from an effect.
-  PreRegistrationView: ({helpScreen}: {helpScreen: string}) => {
+  PreRegistrationView: ({helpPath}: {helpPath: string}) => {
     jest.requireActual('react').useEffect(() => {
-      mockSetOptions({headerRight: `help:${helpScreen}`});
-    }, [helpScreen]);
+      mockSetOptions({headerRight: `help:${helpPath}`});
+    }, [helpPath]);
     return 'PreRegistrationView';
   },
 }));
@@ -49,8 +49,11 @@ jest.mock('#src/Hooks/List/useRefresh', () => ({useRefresh: () => ({refreshing: 
 jest.mock('#src/Hooks/UI/useRouteParams', () => ({useRouteParamsValue: () => ({fezID: 'fez-1'})}));
 jest.mock('#src/Hooks/UI/useOpenPath', () => ({useOpenPath: () => jest.fn()}));
 jest.mock('#src/Libraries/Network/Websockets', () => ({parseSocketMessage: jest.fn()}));
+jest.mock('#src/Libraries/AppPaths', () => ({
+  AppPaths: {lfgHelp: () => 'lfgHelp', scheduleHelp: () => 'scheduleHelp'},
+}));
 jest.mock('#src/Navigation/Stacks/Common/CommonStackComponents', () => ({
-  CommonStackComponents: {lfgHelpScreen: 'lfgHelp', scheduleHelpScreen: 'scheduleHelp'},
+  CommonStackComponents: {},
 }));
 jest.mock('#src/Screens/Checkpoint/DisabledFeatureScreen', () => ({
   DisabledFeatureScreen: ({children}: React.PropsWithChildren) => children,

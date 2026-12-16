@@ -6,7 +6,8 @@ import {ListSection} from '#src/Components/Lists/ListSection';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
@@ -26,7 +27,7 @@ export const AdminScheduleScreen = () => {
 
 const AdminScheduleScreenInner = () => {
   const navigation = useCommonStack();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminScheduleHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminScheduleHelp());
 
   useEffect(() => {
     navigation.setOptions({
@@ -41,12 +42,12 @@ const AdminScheduleScreenInner = () => {
           <NavigationListItem
             title={'Manage Schedule'}
             description={'Stage a schedule from Sched or an ICS file, verify the changes, and apply them.'}
-            navComponent={CommonStackComponents.adminScheduleManageScreen}
+            navPath={AppPaths.adminScheduleManage()}
           />
           <NavigationListItem
             title={'Update Log'}
             description={'Every automatic and manual schedule update, and what each one changed.'}
-            navComponent={CommonStackComponents.adminScheduleLogListScreen}
+            navPath={AppPaths.adminScheduleLogList()}
           />
         </ListSection>
       </ScrollingContentView>

@@ -16,7 +16,6 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import useDateTime, {getTimeZoneOffset} from '#src/Libraries/DateTime';
 import {getScheduleItemMarker} from '#src/Libraries/Schedule';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 import type {ScheduleFlatListSeparator} from '#src/Types';
 
@@ -58,7 +57,6 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
   hasNextPage,
   highlightedItemId,
 }: ScheduleFlatListProps<TItem>): React.JSX.Element => {
-  const commonNavigation = useCommonStack();
   const openPath = useOpenPath();
   const {appConfig} = useConfig();
   const {startDate, endDate} = useCruise();
@@ -92,7 +90,7 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
           return (
             <PersonalEventCardListItem
               eventData={item}
-              onPress={() => commonNavigation.push(CommonStackComponents.personalEventScreen, {eventID: item.fezID})}
+              onPress={() => openPath(AppPaths.personalEvent(item.fezID))}
               marker={marker}
             />
           );
@@ -101,7 +99,7 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
         return (
           <EventCardListItem
             eventData={item}
-            onPress={() => commonNavigation.push(CommonStackComponents.eventScreen, {eventID: item.eventID})}
+            onPress={() => openPath(AppPaths.event(item.eventID))}
             marker={marker}
             setRefreshing={setRefreshing}
           />
@@ -117,7 +115,6 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
       endDate,
       appConfig.enableDeveloperOptions,
       appConfig.schedule.showMarkersOutsideCruiseWeek,
-      commonNavigation,
       openPath,
       setRefreshing,
     ],

@@ -1,37 +1,35 @@
 import {useCallback} from 'react';
 
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
-/** The screens that list one user's content: their forums, forum posts and photostream images. */
-export type UserContentScreen =
-  | typeof CommonStackComponents.forumThreadUserScreen
-  | typeof CommonStackComponents.forumPostUserScreen
-  | typeof CommonStackComponents.photostreamUserScreen;
+/** The kinds of one user's content a screen lists: their forums, forum posts and photostream images. */
+export type UserContentKind = 'forumThreads' | 'forumPosts' | 'photostream';
 
 /**
- * Returns a function that opens one of the per-user content screens for a user. It seeds the user header
+ * Returns a function that opens one of the per-user content screens (`UserContentKind`) for a user. It seeds the user header
  * cache first, so the screen renders its title at once from the `userID` route param.
  */
 export const useOpenUserContent = () => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {primeHeader} = useUserCacheReducer();
   return useCallback(
-    (screen: UserContentScreen, header: UserHeader) => {
+    (kind: UserContentKind, header: UserHeader) => {
       primeHeader(header);
-      switch (screen) {
-        case CommonStackComponents.forumThreadUserScreen:
-          navigation.push(CommonStackComponents.forumThreadUserScreen, {userID: header.userID});
+      switch (kind) {
+        case 'forumThreads':
+          openPath(AppPaths.forumThreadUser(header.userID));
           break;
-        case CommonStackComponents.forumPostUserScreen:
-          navigation.push(CommonStackComponents.forumPostUserScreen, {userID: header.userID});
+        case 'forumPosts':
+          openPath(AppPaths.forumPostUser(header.userID));
           break;
-        case CommonStackComponents.photostreamUserScreen:
-          navigation.push(CommonStackComponents.photostreamUserScreen, {userID: header.userID});
+        case 'photostream':
+          openPath(AppPaths.photostreamUser(header.userID));
           break;
       }
     },
-    [navigation, primeHeader],
+    [openPath, primeHeader],
   );
 };

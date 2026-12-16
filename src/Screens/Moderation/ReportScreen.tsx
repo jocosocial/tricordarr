@@ -16,7 +16,9 @@ import {ReportContentPreview} from '#src/Components/Views/Report/ReportContentPr
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useReportPreview} from '#src/Hooks/Moderation/useReportPreview';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useReportMutation} from '#src/Queries/Moderation/ModerationMutations';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -27,7 +29,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 export const ReportScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.reportHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.reportHelp()}>
         <ReportScreenInner {...props} />
       </PreRegistrationScreen>
     </LoggedInScreen>
@@ -35,6 +37,7 @@ export const ReportScreen = (props: Props) => {
 };
 
 const ReportScreenInner = ({route, navigation}: Props) => {
+  const openPath = useOpenPath();
   const reportMutation = useReportMutation();
   // Seeded by whoever opened the screen, so the reporter can confirm what they are reporting.
   const content = useReportPreview(route.params.contentType, route.params.contentID);
@@ -44,15 +47,11 @@ const ReportScreenInner = ({route, navigation}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.reportHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.reportHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

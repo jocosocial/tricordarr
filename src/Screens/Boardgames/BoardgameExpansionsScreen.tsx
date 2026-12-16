@@ -12,20 +12,21 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useBoardgameExpansionsQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.boardgameExpansionsScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.boardgameExpansionsScreen>;
 
 export const BoardgameExpansionsScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.boardgameHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
         <DisabledFeatureScreen
           feature={SwiftarrFeature.gameslist}
           urlPath={`/boardgames/${props.route.params.boardgameID}/expansions`}>
@@ -37,6 +38,7 @@ export const BoardgameExpansionsScreen = (props: Props) => {
 };
 
 const BoardgameExpansionsScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {
     data,
     hasNextPage,
@@ -64,15 +66,11 @@ const BoardgameExpansionsScreenInner = ({navigation, route}: Props) => {
     () => (
       <View>
         <MaterialHeaderButtons left>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.boardgameHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.boardgameHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [navigation],
+    [openPath],
   );
 
   useEffect(() => {

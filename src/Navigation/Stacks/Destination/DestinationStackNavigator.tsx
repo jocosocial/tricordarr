@@ -6,9 +6,8 @@ import {renderRootBackButton} from '#src/Components/Buttons/HeaderButtons/Destin
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {DESTINATION_SCREENS, getDestinationForTab} from '#src/Libraries/Drawer/Destinations';
 import {CommonScreens} from '#src/Navigation/Stacks/Common/CommonScreens';
+import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {DestinationStackParamList} from '#src/Navigation/Stacks/Destination/DestinationStackComponents';
-import {MainDestinationScreens} from '#src/Navigation/Stacks/Main/MainDestinationScreens';
-import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {SettingsDestinationScreens} from '#src/Navigation/Stacks/Settings/SettingsDestinationScreens';
 
 const DestinationStack = createStackNavigator<DestinationStackParamList>();
@@ -21,7 +20,7 @@ const DestinationStack = createStackNavigator<DestinationStackParamList>();
 export const DestinationStackNavigator = () => {
   const {screenOptions} = useStyles();
   const destination = getDestinationForTab(useRoute().name);
-  const initialRouteName = destination ? DESTINATION_SCREENS[destination] : MainStackComponents.settingsScreen;
+  const initialRouteName = destination ? DESTINATION_SCREENS[destination] : CommonStackComponents.settingsScreen;
 
   return (
     <DestinationStack.Navigator
@@ -32,7 +31,6 @@ export const DestinationStackNavigator = () => {
         ...screenOptions,
         ...(navigation?.getState().routes[0]?.key === route.key ? {headerLeft: renderRootBackButton} : undefined),
       })}>
-      {MainDestinationScreens(DestinationStack, initialRouteName)}
       {CommonScreens(DestinationStack, initialRouteName)}
       {destination === 'settings' ? SettingsDestinationScreens(DestinationStack) : null}
     </DestinationStack.Navigator>

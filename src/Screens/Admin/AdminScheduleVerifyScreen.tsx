@@ -15,7 +15,9 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useScheduleApplyMutation} from '#src/Queries/Admin/ScheduleMutations';
 import {useScheduleVerifyQuery} from '#src/Queries/Admin/ScheduleQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -35,6 +37,7 @@ export const AdminScheduleVerifyScreen = () => {
 
 const AdminScheduleVerifyScreenInner = () => {
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {data, refetch, isLoading} = useScheduleVerifyQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const applyMutation = useScheduleApplyMutation();
@@ -55,7 +58,7 @@ const AdminScheduleVerifyScreenInner = () => {
           setSnackbarPayload({message: 'Schedule update applied.', messageType: 'success'});
           // The diff just applied no longer means anything, so back out to Manage Schedule. popTo drops this
           // screen, or replaces it when Manage Schedule is not in the stack (a link straight to Verify).
-          navigation.popTo(CommonStackComponents.adminScheduleManageScreen);
+          openPath(AppPaths.adminScheduleManage(), {mode: 'popToOrPush'});
         },
       },
     );

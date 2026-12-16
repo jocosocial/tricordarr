@@ -24,7 +24,7 @@ export const useOpenPath = () => {
         dispatch: action => navigation.dispatch(action),
         getState: () => navigation.getState(),
       };
-      return executePathPlan(planPath(path, navigator.getState()?.routeNames), path, options, {
+      return executePathPlan(planPath(path, navigator.getState()?.routeNames, options), path, options, {
         navigator,
         openDestination,
       });

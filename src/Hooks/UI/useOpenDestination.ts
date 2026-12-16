@@ -1,7 +1,7 @@
 import {CommonActions, StackActions} from '@react-navigation/native';
 import {useCallback} from 'react';
 
-import {useTabBarProps} from '#src/Context/Contexts/TabBarPropsContext';
+import {useTabBarPropsRef} from '#src/Context/Contexts/TabBarPropsContext';
 import {
   type DestinationKey,
   getDestinationTabName,
@@ -20,13 +20,15 @@ const logger = createLogger('useOpenDestination.ts');
  * focused pops it to its root, or at the root asks the screen to scroll to top (a screen that does not listen
  * for it ignores it). It emits `tabPress` first, so a screen that guards tab presses (useBlockTabPress) still can.
  * Before the tab navigator has published its props it switches through the navigation container instead. Returns false
- * only when there is nothing to navigate yet.
+ * only when there is nothing to navigate yet. The function keeps one identity: it reads the tab navigator's props
+ * from a ref when called, so callers do not re-render on a tab change.
  */
 export const useOpenDestination = () => {
-  const {tabBarProps} = useTabBarProps();
+  const tabBarPropsRef = useTabBarPropsRef();
 
   return useCallback(
     (key: DestinationKey): boolean => {
+      const tabBarProps = tabBarPropsRef.current;
       if (!tabBarProps) {
         return navigateToDestinationTab(key);
       }
@@ -53,6 +55,6 @@ export const useOpenDestination = () => {
           return true;
       }
     },
-    [tabBarProps],
+    [tabBarPropsRef],
   );
 };

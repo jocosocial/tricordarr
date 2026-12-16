@@ -17,12 +17,13 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {assertPhotostreamCaptureDateAllowed} from '#src/Libraries/ImageCaptureDate';
 import {createLogger} from '#src/Libraries/Logger';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {saveImageQueryToLocal} from '#src/Libraries/Storage/ImageStorage';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePhotostreamImageUploadMutation} from '#src/Queries/Photostream/PhotostreamMutations';
 import {usePhotostreamLocationDataQuery} from '#src/Queries/Photostream/PhotostreamQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -32,11 +33,11 @@ import type {PhotostreamCreateFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('PhotostreamImageCreateScreen.tsx');
 
-export type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.photostreamImageCreateScreen>;
+export type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.photostreamImageCreateScreen>;
 
 export const PhotostreamImageCreateScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.photostreamHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.photostreamHelp()}>
       <DisabledFeatureScreen feature={SwiftarrFeature.photostream}>
         <PhotostreamImageCreateScreenInner {...props} />
       </DisabledFeatureScreen>
@@ -45,6 +46,7 @@ export const PhotostreamImageCreateScreen = (props: Props) => {
 };
 
 const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data: locationData, refetch: refetchLocationData, isFetching} = usePhotostreamLocationDataQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetchLocationData, isRefreshing: isFetching});
   const uploadMutation = usePhotostreamImageUploadMutation();
@@ -88,7 +90,7 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
 
       // Signal photostream screens to scroll to top when user navigates back
       requestScrollToTop(
-        MainStackComponents.photostreamScreen,
+        CommonStackComponents.photostreamScreen,
         CommonStackComponents.photostreamEventScreen,
         CommonStackComponents.photostreamUserScreen,
       );
@@ -106,15 +108,11 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.photostreamHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.photostreamHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

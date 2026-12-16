@@ -9,8 +9,9 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useCategoryData} from '#src/Hooks/Forum/useCategoryData';
 import {useForumData} from '#src/Hooks/Forum/useForumData';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ForumPostSearchParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumThreadQuery} from '#src/Queries/Forum/ForumThreadQueries';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -23,7 +24,7 @@ export type Props = StackScreenProps<CommonStackParamList, typeof CommonStackCom
  */
 export const ForumPostSearchScreen = () => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumPostSearchHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.forumPostSearchHelp()}>
       <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={'/forums'}>
         <ForumPostSearchScreenInner />
       </DisabledFeatureScreen>

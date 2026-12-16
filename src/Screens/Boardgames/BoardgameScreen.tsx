@@ -18,15 +18,16 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useBoardgameFavoriteMutation} from '#src/Queries/Boardgames/BoardgameMutations';
 import {useBoardgameQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.boardgameScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.boardgameScreen>;
 
 // This is kinda shady.
 const decodeHtml = (html?: string) => {
@@ -37,7 +38,7 @@ const decodeHtml = (html?: string) => {
 export const BoardgameScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.boardgameHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.gameslist} urlPath={'/boardgames'}>
           <BoardgameScreenInner {...props} />
         </DisabledFeatureScreen>
@@ -47,6 +48,7 @@ export const BoardgameScreen = (props: Props) => {
 };
 
 const BoardgameScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {isLoggedIn} = useSession();
   const {data, isFetching, isLoading, refetch} = useBoardgameQuery({boardgameID: route.params.boardgameID});
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
@@ -65,11 +67,9 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
 
   const onCreate = useCallback(() => {
     if (data) {
-      navigation.push(MainStackComponents.boardgameCreateLfgScreen, {
-        boardgameID: data.gameID,
-      });
+      openPath(AppPaths.boardgameCreateLfg(data.gameID));
     }
-  }, [data, navigation]);
+  }, [data, openPath]);
 
   const getNavButtons = useCallback(
     () => (
@@ -85,15 +85,11 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
               />
             </>
           )}
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.boardgameHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.boardgameHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [data, isLoggedIn, navigation, onCreate, onFavorite, favoriteMutation.isPending],
+    [data, isLoggedIn, onCreate, onFavorite, favoriteMutation.isPending, openPath],
   );
 
   useEffect(() => {
@@ -142,11 +138,7 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
             <PrimaryActionButton
               testID={'expansions-button'}
               buttonText={'Expansions'}
-              onPress={() =>
-                navigation.push(MainStackComponents.boardgameExpansionsScreen, {
-                  boardgameID: route.params.boardgameID,
-                })
-              }
+              onPress={() => openPath(AppPaths.boardgameExpansions(route.params.boardgameID))}
             />
           </PaddedContentView>
         )}

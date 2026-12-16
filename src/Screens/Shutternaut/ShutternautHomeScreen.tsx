@@ -13,7 +13,7 @@ import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumCategoriesQuery} from '#src/Queries/Forum/ForumCategoryQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -57,7 +57,7 @@ const ShutternautHomeScreenInner = ({navigation}: Props) => {
   const {hasTwitarrTeam} = usePrivilege();
   const {data: categories, refetch} = useForumCategoriesQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.shutternautHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.shutternautHelp());
 
   useEffect(() => {
     navigation.setOptions({
@@ -80,7 +80,7 @@ const ShutternautHomeScreenInner = ({navigation}: Props) => {
             description={
               'Group calendar showing what events are getting photographed and what you signed up to photograph.'
             }
-            navComponent={CommonStackComponents.shutternautCalendarScreen}
+            navPath={AppPaths.shutternautCalendar()}
           />
           {forumCategory && (
             <NavigationListItem
@@ -93,14 +93,14 @@ const ShutternautHomeScreenInner = ({navigation}: Props) => {
             <NavigationListItem
               title={'Photographer Report'}
               description={'Cruise-wide photography coverage of flagged and assigned events.'}
-              navComponent={CommonStackComponents.shutternautReportScreen}
+              navPath={AppPaths.shutternautReport()}
             />
           )}
           {(hasShutternautManager || hasTwitarrTeam) && (
             <NavigationListItem
               title={'Manage Shutternauts'}
               description={'Grant or revoke the Shutternaut role.'}
-              navComponent={CommonStackComponents.shutternautManageScreen}
+              navPath={AppPaths.shutternautManage()}
             />
           )}
         </ListSection>

@@ -16,7 +16,8 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useDailyReportsQuery} from '#src/Queries/Admin/DailyReportQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -43,7 +44,7 @@ const AdminDailyReportsScreenInner = ({navigation}: Props) => {
   const {data, refetch, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage} = useDailyReportsQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const {handleLoadNext} = usePagination({fetchNextPage, hasNextPage, isFetchingNextPage});
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminDailyReportsHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminDailyReportsHelp());
 
   const reports = useMemo(() => data?.pages.flatMap(page => page.items) ?? [], [data]);
 

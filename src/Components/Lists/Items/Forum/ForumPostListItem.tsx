@@ -11,8 +11,6 @@ import {MessageViewContainer} from '#src/Components/Views/MessageViewContainer';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
 import type {ReactionTarget} from '#src/Types/Reactions';
 
@@ -39,8 +37,6 @@ const ForumPostListItemInternal = ({
   enablePinnedPosts,
   forumData,
 }: ForumPostListItemProps) => {
-  const forumNavigation = useForumStackNavigation();
-  const commonNavigation = useCommonStack();
   const openPath = useOpenPath();
   const {asPrivilegedUser} = useElevation();
   const reactionTarget = useMemo<ReactionTarget>(
@@ -49,9 +45,7 @@ const ForumPostListItemInternal = ({
   );
 
   const handleAuthorAvatarPress = () => {
-    forumNavigation.push(CommonStackComponents.userProfileScreen, {
-      userID: postData.author.userID,
-    });
+    openPath(AppPaths.userProfile(postData.author.userID));
   };
 
   /**
@@ -65,9 +59,7 @@ const ForumPostListItemInternal = ({
    * Navigates to the hashtag search screen for a tapped hashtag in the post body.
    */
   const handleHashtagPress = (tag: string) => {
-    commonNavigation.push(CommonStackComponents.forumPostHashtagScreen, {
-      hashtag: tag,
-    });
+    openPath(AppPaths.forumPostHashtag(tag));
   };
 
   /**
@@ -75,9 +67,7 @@ const ForumPostListItemInternal = ({
    */
   const handleMentionPress = (username: string) => {
     const strippedName = username.replace('@', '');
-    commonNavigation.push(CommonStackComponents.usernameProfileScreen, {
-      username: strippedName,
-    });
+    openPath(AppPaths.usernameProfile(strippedName));
   };
 
   return (

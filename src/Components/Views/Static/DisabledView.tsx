@@ -9,11 +9,14 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 export const DisabledView = () => {
   const {serverUrl} = useSwiftarrQueryClient();
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   /**
    * Help for Disabled Features isn't really necessary, but it's here to secretly
@@ -28,15 +31,11 @@ export const DisabledView = () => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => commonNavigation.push(CommonStackComponents.disabledHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.disabledHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [commonNavigation]);
+  }, [openPath]);
 
   useEffect(() => {
     commonNavigation.setOptions({
@@ -51,10 +50,7 @@ export const DisabledView = () => {
           <Text>The server admins have temporarily disabled this section of Twitarr. It should be back up Soon™!</Text>
         </PaddedContentView>
         <PaddedContentView>
-          <Text
-            onPress={() =>
-              commonNavigation.push(CommonStackComponents.siteUIScreen, {timestamp: new Date().toISOString()})
-            }>
+          <Text onPress={() => openPath(AppPaths.siteUI({timestamp: new Date().toISOString()}))}>
             You could also check {serverUrl} to see if there is more information available.
           </Text>
         </PaddedContentView>

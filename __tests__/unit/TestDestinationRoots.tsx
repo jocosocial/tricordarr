@@ -23,7 +23,7 @@ const registeredNames = (elements: React.ReactNode): string[] =>
 
 /**
  * What a stack registers for a screen list holding every destination root beside a content screen. The real lists
- * (CommonScreens, MainDestinationScreens) apply this same filter on their way out; the source test below checks that.
+ * (CommonScreens) applies this same filter on their way out; the source test below checks that.
  */
 const stackScreens = (ownRoot?: string): string[] =>
   registeredNames(
@@ -67,7 +67,7 @@ describe('destination roots have one home', () => {
   });
 
   it('filters in the lists every stack registers its screens from', () => {
-    for (const file of ['Common/CommonScreens.tsx', 'Main/MainDestinationScreens.tsx']) {
+    for (const file of ['Common/CommonScreens.tsx']) {
       const source = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'Navigation', 'Stacks', file), 'utf8');
       expect(source).toMatch(/return withoutForeignDestinationRoots\(/);
     }

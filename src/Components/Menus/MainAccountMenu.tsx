@@ -12,9 +12,7 @@ import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {push} from '#src/Libraries/NavigationRef';
 import {openPath} from '#src/Libraries/OpenPath';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 
 // The avatar is small, so its touchable area is grown to the minimum touch target, centered on the avatar like the
@@ -75,7 +73,7 @@ export const MainAccountMenu = ({renderAnchor}: MainAccountMenuProps) => {
   };
 
   const handleHelp = () => {
-    push(CommonStackComponents.todayHelpScreen);
+    openPath(AppPaths.todayHelp());
   };
 
   const openSwitcher = () => setSwitcherOpen(true);

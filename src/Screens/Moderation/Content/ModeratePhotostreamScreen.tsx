@@ -22,7 +22,7 @@ import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
 import {alertDeleteModeratedContent} from '#src/Libraries/Alerts/ModerationAlerts';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -101,7 +101,7 @@ const ModeratePhotostreamScreenInner = ({route}: Props) => {
           <NavigationListItem
             title={'All Photostream'}
             description={'View all photostream photos by this user.'}
-            onPress={() => openUserContent(CommonStackComponents.photostreamUserScreen, data.photo.author)}
+            onPress={() => openUserContent('photostream', data.photo.author)}
           />
         </ModerationContentAuthorSectionView>
       </ScrollingContentView>

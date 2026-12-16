@@ -17,9 +17,11 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ForumUserParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumSearchQuery} from '#src/Queries/Forum/ForumThreadSearchQueries';
 import {useUsersHeaderQuery} from '#src/Queries/Users/UsersQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -34,7 +36,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const ForumThreadUserScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.forumHelp()}>
       <RouteParamsScreen
         schema={ForumUserParamsSchema}
         urlPath={`/forumpost/search?creatorid=${props.route.params.userID}`}>
@@ -53,6 +55,7 @@ export const ForumThreadUserScreen = (props: Props) => {
  * seeded, only supplies the title, which appears once it is available.
  */
 const ForumThreadUserScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const params = useRouteParamsValue(ForumUserParamsSchema);
   const {data: user} = useUsersHeaderQuery(params.userID);
   const {
@@ -78,15 +81,11 @@ const ForumThreadUserScreenInner = ({navigation}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.forumHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.forumHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

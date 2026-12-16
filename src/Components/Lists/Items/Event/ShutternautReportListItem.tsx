@@ -8,8 +8,9 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getDurationString} from '#src/Libraries/DateTime';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {ShutternautScheduleReportData} from '#src/Structs/ControllerStructs';
 
 interface ShutternautReportListItemProps {
@@ -22,7 +23,7 @@ interface ShutternautReportListItemProps {
  * Tapping opens the event so a manager can act on it.
  */
 export const ShutternautReportListItem = ({reportData}: ShutternautReportListItemProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {appConfig} = useConfig();
   const {tzAtTime} = useTimeZone();
@@ -79,14 +80,14 @@ export const ShutternautReportListItem = ({reportData}: ShutternautReportListIte
   );
 
   const onPress = useCallback(() => {
-    navigation.push(CommonStackComponents.eventScreen, {eventID: reportData.eventID});
-  }, [navigation, reportData.eventID]);
+    openPath(AppPaths.event(reportData.eventID));
+  }, [openPath, reportData.eventID]);
 
   const onPressPhotographer = useCallback(
     (userID: string) => {
-      navigation.push(CommonStackComponents.userProfileScreen, {userID: userID});
+      openPath(AppPaths.userProfile(userID));
     },
-    [navigation],
+    [openPath],
   );
 
   return (

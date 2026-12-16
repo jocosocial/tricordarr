@@ -27,7 +27,7 @@ import {alertDeleteModeratedContent} from '#src/Libraries/Alerts/ModerationAlert
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -142,7 +142,7 @@ const ModerateForumThreadScreenInner = ({route}: Props) => {
           <NavigationListItem
             title={'All Forum Threads'}
             description={'View all forums by this user.'}
-            onPress={() => openUserContent(CommonStackComponents.forumThreadUserScreen, data.creator)}
+            onPress={() => openUserContent('forumThreads', data.creator)}
           />
         </ModerationContentAuthorSectionView>
       </ScrollingContentView>

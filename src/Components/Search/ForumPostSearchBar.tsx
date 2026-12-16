@@ -11,7 +11,9 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useSafePagination} from '#src/Hooks/List/useSafePagination';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumPostSearchQuery} from '#src/Queries/Forum/ForumPostSearchQueries';
 import type {PostData} from '#src/Structs/ControllerStructs';
 
@@ -38,6 +40,7 @@ export const ForumPostSearchBar = (props: ForumPostSearchBarProps) => {
   const {commonStyles} = useStyles();
   const [forumPosts, setForumPosts] = useState<PostData[]>([]);
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const flatListRef = useRef<FlashListRef<PostData>>(null);
   const {refreshing, setRefreshing, onRefresh} = useRefresh({
     refresh: refetch,
@@ -81,13 +84,13 @@ export const ForumPostSearchBar = (props: ForumPostSearchBarProps) => {
             title={'Help'}
             iconName={AppIcons.help}
             onPress={() => {
-              commonNavigation.push(CommonStackComponents.forumPostSearchHelpScreen);
+              openPath(AppPaths.forumPostSearchHelp());
             }}
           />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [commonNavigation]);
+  }, [openPath]);
 
   useEffect(() => {
     commonNavigation.setOptions({

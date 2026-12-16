@@ -20,9 +20,11 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getEventTimeString} from '#src/Libraries/DateTime';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useHuntQuery} from '#src/Queries/Hunts/HuntQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
@@ -40,7 +42,7 @@ const MIN_UNLOCK_REFETCH_MS = 30_000;
 export const HuntScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.huntHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.huntHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.hunts} urlPath={`/hunt/${props.route.params.huntID}`}>
           <HuntScreenInner {...props} />
         </DisabledFeatureScreen>
@@ -53,6 +55,7 @@ export const HuntScreen = (props: Props) => {
  * Hunt detail body: description, unlocked puzzles, next unlock time.
  */
 const HuntScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const isFocused = useIsFocused();
   const {data, isLoading, error, refetch} = useHuntQuery({
     huntID: route.params.huntID,
@@ -88,12 +91,12 @@ const HuntScreenInner = ({navigation, route}: Props) => {
   const getNavButtons = useCallback(
     () => (
       <HuntHeaderButtons
-        onHelp={() => navigation.push(CommonStackComponents.huntHelpScreen)}
+        onHelp={() => openPath(AppPaths.huntHelp())}
         shareContentType={ShareContentType.hunt}
         shareContentID={route.params.huntID}
       />
     ),
-    [navigation, route.params.huntID],
+    [openPath, route.params.huntID],
   );
 
   useEffect(() => {

@@ -1,53 +1,36 @@
-import type {StackNavigationProp} from '@react-navigation/stack';
-
 import {ReportType} from '#src/Enums/ReportType';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 /**
- * Opens the native moderation screen for a piece of content.
+ * The path of the native moderation screen for a piece of content, for `openPath`.
  * Twarrts are not implemented in the app, so they fall back to the site UI.
+ *
+ * @param type What kind of content it is.
+ * @param id The content's ID.
  */
-export const pushModerateScreen = (
-  navigation: StackNavigationProp<CommonStackParamList>,
-  type: ReportType,
-  id: string,
-): void => {
+export const getModerateScreenPath = (type: ReportType, id: string): string => {
   switch (type) {
     case ReportType.twarrt:
-      navigation.push(CommonStackComponents.siteUIScreen, {
-        resource: 'twarrt',
-        id,
-        moderate: true,
-      });
-      return;
+      return AppPaths.siteUI({resource: 'twarrt', id, moderate: true});
     case ReportType.forumPost:
-      navigation.push(CommonStackComponents.moderateForumPostScreen, {id});
-      return;
+      return AppPaths.moderateForumPost(id);
     case ReportType.forum:
-      navigation.push(CommonStackComponents.moderateForumThreadScreen, {id});
-      return;
+      return AppPaths.moderateForumThread(id);
     case ReportType.fez:
-      navigation.push(CommonStackComponents.moderateLfgScreen, {id});
-      return;
+      return AppPaths.moderateLfg(id);
     case ReportType.fezPost:
-      navigation.push(CommonStackComponents.moderateFezPostScreen, {id});
-      return;
+      return AppPaths.moderateFezPost(id);
     case ReportType.userProfile:
-      navigation.push(CommonStackComponents.moderateProfileScreen, {id});
-      return;
+      return AppPaths.moderateProfile(id);
     case ReportType.mkSong:
     case ReportType.mkSongSnippet:
-      navigation.push(CommonStackComponents.moderateMicroKaraokeSongScreen, {id});
-      return;
+      return AppPaths.moderateMicroKaraokeSong(id);
     case ReportType.streamPhoto:
-      navigation.push(CommonStackComponents.moderatePhotostreamScreen, {id});
-      return;
+      return AppPaths.moderatePhotostream(id);
     case ReportType.privateEvent:
-      navigation.push(CommonStackComponents.moderatePrivateEventScreen, {id});
-      return;
+      return AppPaths.moderatePrivateEvent(id);
     case ReportType.quartermasterItem:
-      navigation.push(CommonStackComponents.moderateQuartermasterScreen, {id});
-      return;
+      return AppPaths.moderateQuartermaster(id);
   }
 };
 
@@ -67,43 +50,32 @@ export type ModerateResource =
   | 'quartermaster';
 
 /**
- * Maps site-UI moderate resource names to native screens.
+ * Maps site-UI moderate resource names to the path of the native screen, for `openPath`.
+ *
+ * @param resource The site UI's name for the kind of content.
+ * @param id The content's ID.
  */
-export const pushModerateResource = (
-  navigation: StackNavigationProp<CommonStackParamList>,
-  resource: ModerateResource,
-  id: string,
-): void => {
+export const getModerateResourcePath = (resource: ModerateResource, id: string): string => {
   switch (resource) {
     case 'forum':
-      pushModerateScreen(navigation, ReportType.forum, id);
-      return;
+      return getModerateScreenPath(ReportType.forum, id);
     case 'forumpost':
-      pushModerateScreen(navigation, ReportType.forumPost, id);
-      return;
+      return getModerateScreenPath(ReportType.forumPost, id);
     case 'photostream':
-      pushModerateScreen(navigation, ReportType.streamPhoto, id);
-      return;
+      return getModerateScreenPath(ReportType.streamPhoto, id);
     case 'lfg':
-      pushModerateScreen(navigation, ReportType.fez, id);
-      return;
+      return getModerateScreenPath(ReportType.fez, id);
     case 'fezpost':
-      pushModerateScreen(navigation, ReportType.fezPost, id);
-      return;
+      return getModerateScreenPath(ReportType.fezPost, id);
     case 'userprofile':
-      pushModerateScreen(navigation, ReportType.userProfile, id);
-      return;
+      return getModerateScreenPath(ReportType.userProfile, id);
     case 'user':
-      navigation.push(CommonStackComponents.moderateUserScreen, {id});
-      return;
+      return AppPaths.moderateUser(id);
     case 'personalevent':
-      pushModerateScreen(navigation, ReportType.privateEvent, id);
-      return;
+      return getModerateScreenPath(ReportType.privateEvent, id);
     case 'twarrt':
-      pushModerateScreen(navigation, ReportType.twarrt, id);
-      return;
+      return getModerateScreenPath(ReportType.twarrt, id);
     case 'quartermaster':
-      pushModerateScreen(navigation, ReportType.quartermasterItem, id);
-      return;
+      return getModerateScreenPath(ReportType.quartermasterItem, id);
   }
 };

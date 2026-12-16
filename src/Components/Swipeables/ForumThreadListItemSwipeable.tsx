@@ -8,7 +8,8 @@ import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {useForumMarkReadMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
 import {useForumPinMutation} from '#src/Queries/Forum/ForumThreadPinMutations';
 import {useForumRelationMutation} from '#src/Queries/Forum/ForumThreadRelationMutations';
@@ -30,7 +31,7 @@ export const ForumThreadListItemSwipeable = (props: ForumThreadListItemSwipeable
   const {theme} = useAppTheme();
   const favoriteMutation = useForumRelationMutation();
   const muteMutation = useForumRelationMutation();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {forumID, eventID, isFavorite, isMuted, isPinned} = props.forumListData;
   const {categoryID} = props;
   const {hasModerator} = usePrivilege();
@@ -126,9 +127,9 @@ export const ForumThreadListItemSwipeable = (props: ForumThreadListItemSwipeable
         return;
       }
       swipeable.close();
-      commonNavigation.push(CommonStackComponents.eventScreen, {eventID});
+      openPath(AppPaths.event(eventID));
     },
-    [commonNavigation, eventID],
+    [eventID, openPath],
   );
 
   const showPin = hasModerator && !!categoryID;

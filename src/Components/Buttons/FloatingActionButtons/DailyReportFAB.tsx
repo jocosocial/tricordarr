@@ -1,7 +1,8 @@
 import React from 'react';
 
 import {BaseFAB} from '#src/Components/Buttons/FloatingActionButtons/BaseFAB';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 interface DailyReportFABProps {
   showLabel?: boolean;
@@ -11,10 +12,10 @@ interface DailyReportFABProps {
  * Drafts a new daily report.
  */
 export const DailyReportFAB = ({showLabel}: DailyReportFABProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   return (
     <BaseFAB
-      onPress={() => navigation.push(CommonStackComponents.adminDailyReportCreateScreen)}
+      onPress={() => openPath(AppPaths.adminDailyReportCreate())}
       label={'New Report'}
       showLabel={showLabel}
       testID={'dailyReportCreate-fab'}

@@ -26,7 +26,7 @@ import {AppPaths} from '#src/Libraries/AppPaths';
 import {getFezPublicShare} from '#src/Libraries/Moderation/Share';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -111,16 +111,10 @@ const ModerateLfgScreenInner = ({route}: Props) => {
       return;
     }
     if (isPrivateEvent) {
-      navigation.push(CommonStackComponents.personalEventEditScreen, {
-        fezID: fez.fezID,
-        intent: 'moderate',
-      });
+      openPath(AppPaths.personalEventEdit(fez.fezID, {intent: 'moderate'}));
       return;
     }
-    navigation.push(CommonStackComponents.seamailEditScreen, {
-      fezID: fez.fezID,
-      intent: 'moderate',
-    });
+    openPath(AppPaths.seamailEdit(fez.fezID, {intent: 'moderate'}));
   };
 
   const onViewInContext = () => {
@@ -129,11 +123,11 @@ const ModerateLfgScreenInner = ({route}: Props) => {
       return;
     }
     if (isPrivateEvent) {
-      navigation.push(CommonStackComponents.personalEventScreen, {eventID: fez.fezID});
+      openPath(AppPaths.personalEvent(fez.fezID));
       return;
     }
     alertViewPrivateSeamail(() => {
-      navigation.push(CommonStackComponents.seamailChatScreen, {fezID: fez.fezID});
+      openPath(AppPaths.seamailChat(fez.fezID));
     });
   };
 

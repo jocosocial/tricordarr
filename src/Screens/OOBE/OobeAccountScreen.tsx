@@ -14,10 +14,12 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSignOut} from '#src/Context/Contexts/SignOutContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOnboardingCommit} from '#src/Hooks/Onboarding/useOnboardingCommit';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppConstants} from '#src/Libraries/AppConstants';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
-import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import type {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
 const logger = createLogger('OobeAccountScreen.tsx');
 
@@ -31,6 +33,7 @@ type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oob
  * choose and it confirms the account instead.
  */
 export const OobeAccountScreen = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {mode} = route.params;
   const serverUrl = normalizeServerUrl(route.params.serverUrl);
   const {isLoggedIn, currentAccount, currentSession} = useSession();
@@ -50,7 +53,7 @@ export const OobeAccountScreen = ({navigation, route}: Props) => {
   const onProceed = async () => {
     // Already browsing this server without an account: there is no session to change.
     if (onThisServer && !isLoggedIn) {
-      navigation.push(OobeStackComponents.oobeSessionScreen, {mode});
+      openPath(AppPaths.oobeSession({mode}));
       return;
     }
     setBusy(true);
@@ -91,10 +94,8 @@ export const OobeAccountScreen = ({navigation, route}: Props) => {
         </ScrollingContentView>
       ) : (
         <AccountChoiceView
-          onCreate={() => navigation.push(OobeStackComponents.registerConductScreen, {mode, serverUrl})}
-          onLogin={() =>
-            navigation.push(OobeStackComponents.loginScreen, {mode, serverUrl, username: boardingUsername})
-          }
+          onCreate={() => openPath(AppPaths.registerConduct({mode, serverUrl}))}
+          onLogin={() => openPath(AppPaths.login({mode, serverUrl, username: boardingUsername}))}
           onProceed={onProceed}
           preRegistrationMode={serverUrl === normalizeServerUrl(AppConstants.preRegistrationServerUrl)}
           disabled={busy}
@@ -103,7 +104,7 @@ export const OobeAccountScreen = ({navigation, route}: Props) => {
       )}
       <OobeButtonsView
         leftOnPress={() => navigation.goBack()}
-        rightOnPress={() => navigation.push(OobeStackComponents.oobeSessionScreen, {mode})}
+        rightOnPress={() => openPath(AppPaths.oobeSession({mode}))}
         rightDisabled={!confirmAccount}
       />
     </AppView>

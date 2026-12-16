@@ -43,7 +43,7 @@ const logger = createLogger('ForumThreadCreateScreen.tsx');
  */
 export const ForumThreadCreateScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadCreateHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.forumThreadCreateHelp()}>
       <RouteParamsScreen
         schema={ForumThreadCreateParamsSchema}
         urlPath={`/forums/${props.route.params.categoryId}/createForum`}>
@@ -126,15 +126,11 @@ const ForumThreadCreateScreenInner = ({navigation}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.forumThreadCreateHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.forumThreadCreateHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

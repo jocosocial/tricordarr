@@ -6,8 +6,8 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {push} from '#src/Libraries/NavigationRef';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {openPath} from '#src/Libraries/OpenPath';
 
 interface LightboxActionsMenuProps {
   onPressSave?: () => void;
@@ -58,7 +58,7 @@ export const LightboxActionsMenu = ({
         onPress={() => {
           closeMenu();
           onRequestClose();
-          push(CommonStackComponents.imageSettingsScreen);
+          openPath(AppPaths.imageSettings());
         }}
       />
       {onPressShare && (

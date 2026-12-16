@@ -12,7 +12,7 @@ export type MainTab = `${BottomTabComponents}`;
 
 /**
  * A stack, or group of stacks, that registers a screen. `common` is `CommonScreens`, which every content stack and the
- * setup flow render; `main` is `MainDestinationScreens`, which Today's stack and every destination tab's stack render;
+ * setup flow render; `main` is Today's own stack, which lists only Today's screens;
  * `settings` is `SettingsDestinationScreens`, the pages only the Settings destination tab's stack renders. The rest are
  * the navigators that list their own screens.
  */
@@ -24,8 +24,7 @@ export type StackId = 'root' | 'oobe' | 'common' | 'main' | 'forum' | 'chat' | '
  * - `tabRoot`: the first screen of a main tab's stack.
  * - `tab`: a screen only one main tab's stack registers (the Forums-only lists). A link opens that tab.
  * - `shared`: a content screen every stack registers, so it is pushed in place onto whichever stack the user is in. A
- *   link from outside opens it in `tab`, with that tab's root beneath. Set `push: false` for the few that are not
- *   offered to an in-app tap before the current stack is known (About, the web view).
+ *   link from outside opens it in `tab`, with that tab's root beneath.
  * - `destination`: the root of a drawer destination, which is a hidden tab of its own. A link, or a tap, opens that
  *   tab. `pushed` is for the root content screens also push (Deck Map).
  * - `child`: a screen a destination pushes. A link opens the destination's tab with its root beneath.
@@ -87,8 +86,13 @@ export interface RouteSpec {
    * params are that navigator's `NavigatorScreenParams`.
    */
   nested?: NestedId;
-  /** Whether an in-app tap pushes the screen onto the current stack. Defaults to what `place` implies. */
-  push?: boolean;
+  /**
+   * The path is for the app's own use (`AppPaths` and `openPath`) and no link opens it: a link from outside the app
+   * and a link in user content are refused when they resolve to it (`getExternalLinkState`, `openAppUrl`). For the
+   * screens that have no counterpart on the web UI and carry state a link must not be able to set: the setup flow's
+   * steps, a phone call, a form that is only reached from another screen.
+   */
+  internal?: boolean;
 }
 
 /** The options of a route besides where it lives. */
@@ -169,13 +173,13 @@ export const TAB_STACK = {
  * screen the common list registers everywhere, and a destination root that is `pushed`.
  */
 export const isPushable = (spec: RouteSpec): boolean => {
-  if (spec.path === undefined || spec.push === false) {
+  if (spec.path === undefined) {
     return false;
   }
   const stacks = getRouteStacks(spec);
   switch (spec.place.kind) {
     case 'shared':
-      return spec.push ?? true;
+      return true;
     case 'child':
       return stacks.includes('common');
     case 'destination':

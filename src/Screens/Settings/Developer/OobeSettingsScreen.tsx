@@ -9,13 +9,14 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppConstants} from '#src/Libraries/AppConstants';
-import {RootStackComponents, useRootStack} from '#src/Navigation/Stacks/Root/RootStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 export const OobeSettingsScreen = () => {
   const {appConfig, updateAppConfig} = useConfig();
   const {oobeCompletedVersion, setOobeCompletedVersion} = useOobe();
-  const navigation = useRootStack();
+  const openPath = useOpenPath();
   const {theme} = useAppTheme();
 
   async function resetOobeVersion() {
@@ -46,7 +47,7 @@ export const OobeSettingsScreen = () => {
             testID={'enterOOBE-button'}
             buttonText={'Enter OOBE'}
             buttonColor={theme.colors.twitarrNeutralButton}
-            onPress={() => navigation.push(RootStackComponents.oobeStackNavigator)}
+            onPress={() => openPath(AppPaths.oobe())}
           />
         </PaddedContentView>
       </ScrollingContentView>

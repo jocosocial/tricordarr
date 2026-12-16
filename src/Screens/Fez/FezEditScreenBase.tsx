@@ -14,9 +14,10 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {getScheduleItemStartEndTime} from '#src/Libraries/DateTime';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
-import {type HelpScreenComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezUpdateMutation} from '#src/Queries/Fez/FezMutations';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
@@ -34,7 +35,8 @@ export interface FezEditScreenBaseFormProps {
 interface FezEditScreenBaseProps {
   fezID: string;
   renderForm: (props: FezEditScreenBaseFormProps) => React.ReactNode;
-  helpScreen?: HelpScreenComponents;
+  /** The path of the help screen (`AppPaths`) the Help button opens. */
+  helpPath?: string;
   screenTitle?: string;
   intent?: 'moderate';
 }
@@ -60,8 +62,9 @@ interface FezEditScreenBaseInnerProps extends Omit<FezEditScreenBaseProps, 'fezI
 /**
  * The edit form and submit handling for a loaded fez.
  */
-const FezEditScreenBaseInner = ({fez, renderForm, helpScreen, screenTitle, intent}: FezEditScreenBaseInnerProps) => {
+const FezEditScreenBaseInner = ({fez, renderForm, helpPath, screenTitle, intent}: FezEditScreenBaseInnerProps) => {
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const updateMutation = useFezUpdateMutation();
   const participantMutation = useFezParticipantMutation();
   const {invalidateFez} = useFezCacheReducer();
@@ -69,26 +72,22 @@ const FezEditScreenBaseInner = ({fez, renderForm, helpScreen, screenTitle, inten
   const {data: profilePublicData} = useUserProfileQuery();
 
   const getNavButtons = useCallback(() => {
-    if (helpScreen === undefined) return undefined;
+    if (helpPath === undefined) return undefined;
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => (navigation.push as (name: HelpScreenComponents) => void)(helpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(helpPath)} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [helpScreen, navigation]);
+  }, [helpPath, openPath]);
 
   useEffect(() => {
     const options: {title?: string; headerRight?: () => React.ReactNode} = {};
     if (screenTitle !== undefined) options.title = screenTitle;
-    if (helpScreen !== undefined) options.headerRight = getNavButtons;
+    if (helpPath !== undefined) options.headerRight = getNavButtons;
     navigation.setOptions(options);
-  }, [navigation, screenTitle, helpScreen, getNavButtons]);
+  }, [navigation, screenTitle, helpPath, getNavButtons]);
 
   /**
    * Submit the edited fez, then go back. The mutation hooks patch the fez caches and, for a moderator

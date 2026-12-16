@@ -28,8 +28,9 @@ import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers'
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {alertClearAuthRateLimits} from '#src/Libraries/Alerts/AdminAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {IntegerValidation} from '#src/Libraries/ValidationSchema';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useClearAuthRateLimitsMutation} from '#src/Queries/Admin/AuthRateLimitMutations';
 import {useAdminSettingsUpdateMutation} from '#src/Queries/Admin/SettingsMutations';
 import {useAdminSettingsQuery} from '#src/Queries/Admin/SettingsQueries';
@@ -146,7 +147,7 @@ const AdminServerSettingsScreenInner = () => {
   const {setSnackbarPayload} = useSnackbar();
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminServerSettingsHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminServerSettingsHelp());
 
   useEffect(() => {
     navigation.setOptions({

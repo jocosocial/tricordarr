@@ -2,7 +2,8 @@ import React, {memo, useCallback} from 'react';
 
 import {ListItem} from '#src/Components/Lists/ListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {HuntListItemData} from '#src/Structs/ControllerStructs';
 
 interface HuntListItemProps {
@@ -14,11 +15,11 @@ interface HuntListItemProps {
  */
 const HuntListItemInternal = ({hunt}: HuntListItemProps) => {
   const {commonStyles} = useStyles();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const onPress = useCallback(() => {
-    navigation.push(CommonStackComponents.huntScreen, {huntID: hunt.huntID});
-  }, [hunt.huntID, navigation]);
+    openPath(AppPaths.hunt(hunt.huntID));
+  }, [hunt.huntID, openPath]);
 
   return <ListItem title={hunt.title} titleStyle={commonStyles.bold} onPress={onPress} />;
 };

@@ -3,8 +3,9 @@ import React from 'react';
 
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ForumUserParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUsersHeaderQuery} from '#src/Queries/Users/UsersQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -18,7 +19,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const ForumPostUserScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.forumHelp()}>
       <RouteParamsScreen
         schema={ForumUserParamsSchema}
         urlPath={`/forumpost/search?creatorid=${props.route.params.userID}`}>

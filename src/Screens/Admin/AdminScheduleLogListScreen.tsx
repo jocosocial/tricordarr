@@ -10,7 +10,8 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useScheduleLogQuery} from '#src/Queries/Admin/ScheduleQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -33,7 +34,7 @@ const AdminScheduleLogListScreenInner = () => {
   const navigation = useCommonStack();
   const {data: logs, refetch, isLoading} = useScheduleLogQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminScheduleHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminScheduleHelp());
 
   useEffect(() => {
     navigation.setOptions({

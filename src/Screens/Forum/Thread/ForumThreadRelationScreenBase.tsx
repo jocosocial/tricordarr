@@ -14,7 +14,8 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import {useForumCategoriesQuery} from '#src/Queries/Forum/ForumCategoryQueries';
 import type {ForumRelationQueryType} from '#src/Queries/Forum/ForumThreadRelationQueries';
@@ -41,7 +42,7 @@ interface ForumThreadRelationScreenBaseProps {
 export const ForumThreadRelationScreenBase = (props: ForumThreadRelationScreenBaseProps) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.forumCategoryHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.forumCategoryHelp()}>
         <DisabledFeatureScreen
           feature={SwiftarrFeature.forums}
           urlPath={props.categoryID ? `${props.urlPath}?cat=${props.categoryID}` : props.urlPath}>
@@ -81,6 +82,7 @@ const ForumThreadRelationScreenInner = ({
   category,
 }: ForumThreadRelationScreenBaseProps & {category?: CategoryData}) => {
   const navigation = useForumStackNavigation();
+  const openPath = useOpenPath();
   const scrollToTopIntent = useScrollToTopSignal();
   const [forumListData, setForumListData] = useState<ForumListData[]>([]);
   const {setRefreshing} = useRefresh({});
@@ -103,15 +105,11 @@ const ForumThreadRelationScreenInner = ({
       <View>
         <MaterialHeaderButtons>
           <ForumThreadScreenSortMenu />
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.forumCategoryHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.forumCategoryHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, forumListData, selectedItems, navigation, setRefreshing, category?.categoryID]);
+  }, [enableSelection, setRefreshing, category?.categoryID, forumListData, selectedItems, openPath]);
 
   useEffect(() => {
     navigation.setOptions({

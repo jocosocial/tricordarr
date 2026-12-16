@@ -47,7 +47,6 @@ import {FezChatParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {
   CommonStackComponents,
   type CommonStackParamList,
-  type HelpScreenComponents,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
@@ -79,24 +78,24 @@ export const FezChatScreen = (props: Props) => {
   // Fallback (shouldn't happen)
   let feature: SwiftarrFeature = SwiftarrFeature.seamail;
   let urlPath: string = '/seamail';
-  let helpScreen: HelpScreenComponents = CommonStackComponents.seamailHelpScreen;
+  let helpPath: string = AppPaths.seamailHelp();
 
   if (routeName === CommonStackComponents.seamailChatScreen) {
     feature = SwiftarrFeature.seamail;
     urlPath = `/seamail/${route.params.fezID}`;
-    helpScreen = CommonStackComponents.seamailHelpScreen;
+    helpPath = AppPaths.seamailHelp();
   } else if (routeName === CommonStackComponents.lfgChatScreen) {
     feature = SwiftarrFeature.friendlyfez;
     urlPath = `/lfg/${route.params.fezID}`;
-    helpScreen = CommonStackComponents.lfgHelpScreen;
+    helpPath = AppPaths.lfgHelp();
   } else if (routeName === CommonStackComponents.privateEventChatScreen) {
     feature = SwiftarrFeature.personalevents;
     urlPath = `/privateevent/${route.params.fezID}`;
-    helpScreen = CommonStackComponents.scheduleHelpScreen;
+    helpPath = AppPaths.scheduleHelp();
   }
 
   return (
-    <PreRegistrationScreen helpScreen={helpScreen}>
+    <PreRegistrationScreen helpPath={helpPath}>
       <RouteParamsScreen schema={FezChatParamsSchema} urlPath={urlPath}>
         <DisabledFeatureScreen feature={feature} urlPath={urlPath}>
           <FezChatElevationProvider isSeamail={routeName === CommonStackComponents.seamailChatScreen}>
@@ -209,9 +208,7 @@ const FezChatScreenInner = () => {
               iconName={AppIcons.eventCreate}
               onPress={() => {
                 primeHeaders(participants);
-                navigation.push(CommonStackComponents.personalEventCreateScreen, {
-                  initialUserIDs: joinHeaderUserIDs(participants),
-                });
+                openPath(AppPaths.personalEventCreate({initialUserIDs: joinHeaderUserIDs(participants)}));
               }}
             />
           )}
@@ -219,7 +216,7 @@ const FezChatScreenInner = () => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [fez, onMenuReload, navigation, openPath, params.fezID, primeHeaders]);
+  }, [fez, onMenuReload, openPath, params.fezID, primeHeaders]);
 
   const {handleLoadNext, handleLoadPrevious} = usePagination({
     fetchNextPage,
@@ -280,13 +277,10 @@ const FezChatScreenInner = () => {
 
   const getFezHeaderTitle = useCallback(() => {
     if (fez) {
-      const onPress = () =>
-        navigation.push(CommonStackComponents.fezChatDetailsScreen, {
-          fezID: fez.fezID,
-        });
+      const onPress = () => openPath(AppPaths.fezChatDetails(fez.fezID));
       return <NavHeaderTitle onPress={onPress} title={FezTypeHelpers.getChatTitle(fez.fezType)} />;
     }
-  }, [fez, navigation]);
+  }, [fez, openPath]);
 
   // Navigation useEffect
   useEffect(() => {

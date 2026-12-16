@@ -20,7 +20,9 @@ import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlocksQuery} from '#src/Queries/Users/UserBlockQueries';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
 import {useUserMutesQuery} from '#src/Queries/Users/UserMuteQueries';
@@ -70,12 +72,13 @@ const UsersListScreenBase = ({navigation, mode}: BaseProps) => {
 
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.userProfileHelpScreen}>{screen}</PreRegistrationScreen>
+      <PreRegistrationScreen helpPath={AppPaths.userProfileHelp()}>{screen}</PreRegistrationScreen>
     </LoggedInScreen>
   );
 };
 
 const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
+  const openPath = useOpenPath();
   const {preRegistrationMode} = usePreRegistration();
   const {hasModerator} = usePrivilege();
   const {selectedItems, enableSelection} = useSelection();
@@ -104,15 +107,11 @@ const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.userDirectoryHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.userDirectoryHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, mode, activeQuery.data, selectedItems, setRefreshing, navigation]);
+  }, [enableSelection, mode, activeQuery.data, selectedItems, setRefreshing, openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -126,11 +125,9 @@ const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
       if (preRegistrationMode && mode === 'favorite') {
         return;
       }
-      navigation.push(CommonStackComponents.userProfileScreen, {
-        userID: relatedUserHeader.userID,
-      });
+      openPath(AppPaths.userProfile(relatedUserHeader.userID));
     },
-    [preRegistrationMode, mode, navigation],
+    [preRegistrationMode, mode, openPath],
   );
 
   const renderListHeader = useCallback(() => {
@@ -158,16 +155,7 @@ const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
         swipeableMode={mode}
         scrollButtonRaised={!enableSelection}
       />
-      {!enableSelection && (
-        <UserListFAB
-          mode={mode}
-          onPress={() =>
-            navigation.push(CommonStackComponents.searchUsersScreen, {
-              mode: mode,
-            })
-          }
-        />
-      )}
+      {!enableSelection && <UserListFAB mode={mode} onPress={() => openPath(AppPaths.searchUsers(mode))} />}
     </AppView>
   );
 };

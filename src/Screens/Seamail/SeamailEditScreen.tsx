@@ -12,7 +12,9 @@ import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezUpdateMutation} from '#src/Queries/Fez/FezMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -23,7 +25,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 
 export const SeamailEditScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.seamailHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.seamailHelp()}>
       <DisabledFeatureScreen feature={SwiftarrFeature.seamail} urlPath={`/seamail/${props.route.params.fezID}/edit`}>
         <SeamailEditScreenInner {...props} />
       </DisabledFeatureScreen>
@@ -32,6 +34,7 @@ export const SeamailEditScreen = (props: Props) => {
 };
 
 const SeamailEditScreenInner = ({route, navigation}: Props) => {
+  const openPath = useOpenPath();
   const {fezData, error, refetch} = useFezData({fezID: route.params.fezID});
   const updateMutation = useFezUpdateMutation();
   const {data: profilePublicData} = useUserProfileQuery();
@@ -40,15 +43,11 @@ const SeamailEditScreenInner = ({route, navigation}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.seamailHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.seamailHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

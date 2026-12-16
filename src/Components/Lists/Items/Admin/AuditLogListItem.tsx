@@ -6,7 +6,8 @@ import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {AuditLogEntryData} from '#src/Structs/AdminControllerStructs';
 
 interface AuditLogListItemProps {
@@ -17,7 +18,7 @@ interface AuditLogListItemProps {
  * One audit log entry: what happened, who did it (or "Server"), who it was about, and its details.
  */
 export const AuditLogListItem = ({entry}: AuditLogListItemProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {theme} = useAppTheme();
   const {commonStyles} = useStyles();
   const styles = useMemo(
@@ -56,15 +57,15 @@ export const AuditLogListItem = ({entry}: AuditLogListItemProps) => {
 
   const onPressActor = useCallback(() => {
     if (entry.actor) {
-      navigation.push(CommonStackComponents.userProfileScreen, {userID: entry.actor.userID});
+      openPath(AppPaths.userProfile(entry.actor.userID));
     }
-  }, [entry.actor, navigation]);
+  }, [entry.actor, openPath]);
 
   const onPressTarget = useCallback(() => {
     if (entry.targetUser) {
-      navigation.push(CommonStackComponents.userProfileScreen, {userID: entry.targetUser.userID});
+      openPath(AppPaths.userProfile(entry.targetUser.userID));
     }
-  }, [entry.targetUser, navigation]);
+  }, [entry.targetUser, openPath]);
 
   return (
     <View style={styles.container}>

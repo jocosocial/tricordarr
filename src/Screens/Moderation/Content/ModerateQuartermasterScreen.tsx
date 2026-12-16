@@ -21,10 +21,12 @@ import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCate
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import {useQuartermasterDelete} from '#src/Hooks/Quartermaster/useQuartermasterDelete';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteModeratedContent} from '#src/Libraries/Alerts/ModerationAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -41,6 +43,7 @@ type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComp
 const ModerateQuartermasterScreenInner = ({route}: Props) => {
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {data, refetch, isLoading} = useQuartermasterModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const actions = useModerationContentActions(getQuartermasterModerationCacheKeys(id));
@@ -109,10 +112,7 @@ const ModerateQuartermasterScreenInner = ({route}: Props) => {
   };
 
   const onEdit = () => {
-    navigation.push(CommonStackComponents.quartermasterEditScreen, {
-      itemID: item.itemID,
-      intent: 'moderate',
-    });
+    openPath(AppPaths.quartermasterEdit(item.itemID, {intent: 'moderate'}));
   };
 
   return (
@@ -125,7 +125,7 @@ const ModerateQuartermasterScreenInner = ({route}: Props) => {
         <ModerationContentSectionView
           testIDPrefix={'quartermasterModerate'}
           disabled={data.isDeleted}
-          onViewInContext={() => navigation.push(CommonStackComponents.quartermasterItemScreen, {itemID: id})}>
+          onViewInContext={() => openPath(AppPaths.quartermasterItem(id))}>
           <DataFieldListItem title={'Item'} description={item.itemName} />
           <DataFieldListItem title={'Category'} description={QuartermasterCategoryHelpers.getLabel(item.category)} />
           {item.itemDescription ? <DataFieldListItem title={'Description'} description={item.itemDescription} /> : null}

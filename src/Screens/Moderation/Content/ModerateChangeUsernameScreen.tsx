@@ -7,9 +7,10 @@ import {Text} from 'react-native-paper';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -75,10 +76,7 @@ const ModerateChangeUsernameScreenInner = ({route}: Props) => {
       refetch={refetch}
       errorMessage={'Unable to load this user.'}>
       {username => (
-        <ChangeUsernameScreenBase
-          currentUsername={username}
-          onSubmit={onSubmit}
-          helpScreen={CommonStackComponents.moderatorHelpScreen}>
+        <ChangeUsernameScreenBase currentUsername={username} onSubmit={onSubmit} helpPath={AppPaths.moderatorHelp()}>
           <PaddedContentView>
             <Text>
               If you change a user's username and don't tell them, they can't log in. Sending a seamail informing them

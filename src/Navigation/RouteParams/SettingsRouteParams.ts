@@ -17,5 +17,8 @@ export const OobeServerParamsSchema = z.object({
   serverUrl: z.string().optional(),
   location: z.enum(OobeLocation).optional(),
 });
+export type OobeServerQuery = z.infer<typeof OobeServerParamsSchema>;
 export const OobeAccountParamsSchema = z.object({mode: onboardingModeParam, serverUrl: z.string()});
+export type OobeAccountQuery = z.infer<typeof OobeAccountParamsSchema>;
 export const OobeSessionParamsSchema = z.object({mode: onboardingModeParam});
+export type OobeSessionQuery = z.infer<typeof OobeSessionParamsSchema>;

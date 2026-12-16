@@ -15,8 +15,10 @@ import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {displayString} from '#src/Libraries/RegistrationCode';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUnlockRegCodeMutation} from '#src/Queries/Admin/RegCodeMutations';
 import {useRegCodeForUserQuery} from '#src/Queries/Admin/RegCodeQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -35,7 +37,7 @@ export const UserRegCodeScreen = (props: Props) => {
   const {hasTwitarrTeam} = usePrivilege();
 
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.registrationCodeHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.registrationCodeHelp()}>
       <DisabledFeatureScreen
         feature={SwiftarrFeature.users}
         urlPath={`/admin/regcodes/showuser/${props.route.params.userID}`}>
@@ -51,11 +53,12 @@ export const UserRegCodeScreen = (props: Props) => {
  * Per-user registration code, related accounts, and password-recovery unlock.
  */
 const UserRegCodeScreenInner = ({route, navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data} = useRegCodeForUserQuery({userID: route.params.userID});
   const {setSnackbarPayload} = useSnackbar();
   const unlockMutation = useUnlockRegCodeMutation();
   const {setString} = useClipboard();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.registrationCodeHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.registrationCodeHelp());
 
   useEffect(() => {
     navigation.setOptions({
@@ -111,11 +114,7 @@ const UserRegCodeScreenInner = ({route, navigation}: Props) => {
             <UserListItem
               key={user.userID}
               userHeader={user}
-              onPress={() =>
-                navigation.push(CommonStackComponents.userProfileScreen, {
-                  userID: user.userID,
-                })
-              }
+              onPress={() => openPath(AppPaths.userProfile(user.userID))}
             />
           ))}
         </View>

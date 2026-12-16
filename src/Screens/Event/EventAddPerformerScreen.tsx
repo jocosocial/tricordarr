@@ -11,8 +11,10 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {PerformerProfileWarningView} from '#src/Components/Views/Warnings/PerformerProfileWarningView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteProfile} from '#src/Libraries/Alerts/PerformerAlerts';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventQuery} from '#src/Queries/Events/EventQueries';
 import {
   usePerformerDeleteForEventMutation,
@@ -23,7 +25,8 @@ import {usePerformerSelfQuery} from '#src/Queries/Performer/PerformerQueries';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventAddPerformerScreen>;
 
-export const EventAddPerformerScreen = ({navigation, route}: Props) => {
+export const EventAddPerformerScreen = ({route}: Props) => {
+  const openPath = useOpenPath();
   const {
     data: performerData,
     refetch: refetchPerformer,
@@ -127,10 +130,7 @@ export const EventAddPerformerScreen = ({navigation, route}: Props) => {
                 buttonText={'View/Edit Performer Profile'}
                 buttonColor={theme.colors.twitarrPositiveButton}
                 onPress={() => {
-                  navigation.push(CommonStackComponents.performerScreen, {
-                    id: performerID,
-                    eventID: route.params.eventID,
-                  });
+                  openPath(AppPaths.performer(performerID, {eventID: route.params.eventID}));
                 }}
                 disabled={isMutating}
               />
@@ -178,10 +178,7 @@ export const EventAddPerformerScreen = ({navigation, route}: Props) => {
                 buttonText={'Create Profile'}
                 buttonColor={theme.colors.twitarrPositiveButton}
                 onPress={() =>
-                  navigation.push(CommonStackComponents.performerCreateScreen, {
-                    performerType: 'shadow',
-                    eventID: route.params.eventID,
-                  })
+                  openPath(AppPaths.performerCreate({performerType: 'shadow', eventID: route.params.eventID}))
                 }
                 disabled={isMutating}
               />

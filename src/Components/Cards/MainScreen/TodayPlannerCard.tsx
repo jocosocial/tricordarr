@@ -13,6 +13,8 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import useDateTime from '#src/Libraries/DateTime';
 import {
   getTodayPlannerNeighborDay,
@@ -21,7 +23,6 @@ import {
   TODAY_PLANNER_NOW_LINE_OFFSET,
   TODAY_PLANNER_VIEWPORT_HEIGHT,
 } from '#src/Libraries/TodayPlanner';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
 import type {DayPlannerItem} from '#src/Types/DayPlanner';
@@ -46,7 +47,7 @@ interface TodayPlannerCardInnerProps extends TodayPlannerCardProps {
 const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerProps) => {
   const {theme} = useAppTheme();
   const {styleDefaults, rgbToTransparent} = useStyles();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {buildDayPlannerItems} = useDayPlanner();
   const {tzAtTime} = useTimeZone();
   const {appConfig} = useConfig();
@@ -237,10 +238,8 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
   }, [isLoading, scrollOffset, timelineStart]);
 
   const openDayPlanner = useCallback(() => {
-    commonNavigation.push(CommonStackComponents.scheduleDayPlannerScreen, {
-      cruiseDay,
-    });
-  }, [commonNavigation, cruiseDay]);
+    openPath(AppPaths.scheduleDayPlanner({cruiseDay}));
+  }, [cruiseDay, openPath]);
 
   const styles = useMemo(
     () =>

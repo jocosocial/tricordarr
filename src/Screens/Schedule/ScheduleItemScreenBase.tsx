@@ -34,7 +34,6 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getDurationString} from '#src/Libraries/DateTime';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
 interface Props {
@@ -60,7 +59,6 @@ export const ScheduleItemScreenBase = ({
   initialReadCount,
   showLocationActions = false,
 }: Props) => {
-  const navigation = useCommonStack();
   const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {appConfig} = useConfig();
@@ -84,9 +82,7 @@ export const ScheduleItemScreenBase = ({
     if (!eventData) {
       return;
     }
-    navigation.push(CommonStackComponents.mapScreen, {
-      location: eventData.location,
-    });
+    openPath(AppPaths.map({location: eventData.location}));
   };
 
   const getChatDescription = () => {
@@ -197,9 +193,7 @@ export const ScheduleItemScreenBase = ({
                         icon={AppIcons.user}
                         description={getUserBylineString(eventData.owner, true, true)}
                         title={'Owner'}
-                        onPress={() =>
-                          navigation.push(CommonStackComponents.userProfileScreen, {userID: eventData.owner.userID})
-                        }
+                        onPress={() => openPath(AppPaths.userProfile(eventData.owner.userID))}
                       />
                     ))}
                   {showLfgChat && (
@@ -250,11 +244,7 @@ export const ScheduleItemScreenBase = ({
                     <DataFieldListItem
                       title={'Hosted By'}
                       icon={AppIcons.user}
-                      onPress={() =>
-                        navigation.push(CommonStackComponents.userProfileScreen, {
-                          userID: eventData.owner.userID,
-                        })
-                      }
+                      onPress={() => openPath(AppPaths.userProfile(eventData.owner.userID))}
                       description={getUserBylineString(eventData.owner, true, true)}
                     />
                   )}

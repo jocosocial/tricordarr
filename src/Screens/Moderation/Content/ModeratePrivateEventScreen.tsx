@@ -20,10 +20,12 @@ import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertRemovePrivateEventMember} from '#src/Libraries/Alerts/ModerationAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -38,6 +40,7 @@ type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComp
 const ModeratePrivateEventScreenInner = ({route}: Props) => {
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {setSnackbarPayload} = useSnackbar();
   const {data, refetch, isLoading} = usePrivateEventModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
@@ -111,7 +114,7 @@ const ModeratePrivateEventScreenInner = ({route}: Props) => {
    * Opens the public private-event screen for this item.
    */
   const onViewInContext = () => {
-    navigation.push(CommonStackComponents.personalEventScreen, {eventID: id});
+    openPath(AppPaths.personalEvent(id));
   };
 
   return (

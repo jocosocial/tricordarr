@@ -17,8 +17,10 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteProfile} from '#src/Libraries/Alerts/PerformerAlerts';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerDeleteMutation} from '#src/Queries/Performer/PerformerMutations';
 import {usePerformerSelfQuery} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -47,6 +49,7 @@ export const PerformerSelfScreen = (props: Props) => {
 };
 
 const PerformerSelfScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data: performerData, refetch, isLoading, isRefetching} = usePerformerSelfQuery();
   const performerDeleteMutation = usePerformerDeleteMutation();
   const {theme} = useAppTheme();
@@ -56,15 +59,11 @@ const PerformerSelfScreenInner = ({navigation}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.performerHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.performerHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -115,7 +114,7 @@ const PerformerSelfScreenInner = ({navigation}: Props) => {
                 testID={'viewEditPerformerProfile-button'}
                 buttonText={'View/Edit Performer Profile'}
                 buttonColor={theme.colors.twitarrPositiveButton}
-                onPress={() => navigation.push(CommonStackComponents.performerScreen, {id: performerID})}
+                onPress={() => openPath(AppPaths.performer(performerID))}
                 disabled={performerDeleteMutation.isPending}
               />
             </PaddedContentView>
@@ -140,7 +139,7 @@ const PerformerSelfScreenInner = ({navigation}: Props) => {
                 testID={'createProfile-button'}
                 buttonText={'Create Profile'}
                 buttonColor={theme.colors.twitarrPositiveButton}
-                onPress={() => navigation.push(CommonStackComponents.performerCreateScreen, {performerType: 'shadow'})}
+                onPress={() => openPath(AppPaths.performerCreate({performerType: 'shadow'}))}
               />
             </PaddedContentView>
           </>

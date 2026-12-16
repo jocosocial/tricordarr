@@ -5,8 +5,6 @@ import {FabGroupAction} from '#src/Components/Buttons/FloatingActionButtons/FABG
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useScheduleStackNavigation} from '#src/Navigation/Stacks/Schedule/ScheduleStackComponents';
 
 interface ScheduleDayPlannerFABProps {
   /** Cruise day currently shown in Day Planner; used to pre-fill create screens. */
@@ -17,17 +15,13 @@ interface ScheduleDayPlannerFABProps {
  * Expanding FAB on Day Planner for creating a private event or LFG on the selected day.
  */
 export const ScheduleDayPlannerFAB = ({cruiseDay}: ScheduleDayPlannerFABProps) => {
-  const navigation = useScheduleStackNavigation();
   const openPath = useOpenPath();
 
   const actions = [
     FabGroupAction({
       icon: AppIcons.eventCreate,
       label: 'Private Event',
-      onPress: () =>
-        navigation.push(CommonStackComponents.personalEventCreateScreen, {
-          cruiseDay,
-        }),
+      onPress: () => openPath(AppPaths.personalEventCreate({cruiseDay})),
       testID: 'dayPlannerPrivate-fab',
     }),
     FabGroupAction({

@@ -16,10 +16,12 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useSchedApiKey} from '#src/Hooks/Account/useSchedApiKey';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {usePickFile} from '#src/Hooks/UI/usePickFile';
 import {parseSchedSessionExport} from '#src/Libraries/Admin/SchedSessionExport';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useSchedSessionFetchMutation,
   useSchedSessionRelayMutation,
@@ -55,6 +57,7 @@ export const AdminScheduleManageScreen = (props: Props) => {
 };
 
 const AdminScheduleManageScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const uploadMutation = useScheduleUploadMutation();
   const schedUploadMutation = useSchedSessionUploadMutation();
   const schedFetchMutation = useSchedSessionFetchMutation();
@@ -67,12 +70,12 @@ const AdminScheduleManageScreenInner = ({navigation}: Props) => {
   const pickSchedExport = usePickFile('Sched export');
   const pickIcs = usePickFile('ICS file');
   const [reading, setReading] = useState(false);
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminScheduleHelpScreen, undefined, () => (
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminScheduleHelp(), () => (
     <Item
       title={'Cruise Settings'}
       iconName={AppIcons.settings}
       testID={'cruiseSettings-headerButton'}
-      onPress={() => navigation.push(CommonStackComponents.cruiseSettingsScreen)}
+      onPress={() => openPath(AppPaths.cruiseSettings())}
     />
   ));
   // Each staging action replaces the schedule staged on the server, so only one may run at a time. The reload
@@ -151,7 +154,7 @@ const AdminScheduleManageScreenInner = ({navigation}: Props) => {
 
   const onSchedFetch = () => {
     schedFetchMutation.mutate(undefined, {
-      onSuccess: () => navigation.push(CommonStackComponents.adminScheduleVerifyScreen),
+      onSuccess: () => openPath(AppPaths.adminScheduleVerify()),
     });
   };
 
@@ -165,7 +168,7 @@ const AdminScheduleManageScreenInner = ({navigation}: Props) => {
     }
     schedRelayMutation.mutate(
       {baseUrl: schedBaseUrl, apiKey: schedApiKey},
-      {onSuccess: () => navigation.push(CommonStackComponents.adminScheduleVerifyScreen)},
+      {onSuccess: () => openPath(AppPaths.adminScheduleVerify())},
     );
   };
 

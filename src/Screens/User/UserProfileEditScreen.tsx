@@ -13,8 +13,10 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import type {DinnerTeam} from '#src/Enums/DinnerTeam';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {profilePublicDataFromUpload} from '#src/Libraries/Moderation/Content';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useProfileModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {useUserProfileMutation} from '#src/Queries/User/UserProfileMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
@@ -73,6 +75,7 @@ const UserProfileEditModerationLoader = (props: Props) => {
 };
 
 const UserProfileEditScreenInner = ({navigation, user}: Props & {user: ProfilePublicData}) => {
+  const openPath = useOpenPath();
   const profileMutation = useUserProfileMutation();
   const {currentUserID} = useSession();
   const isSelf = user.header.userID === currentUserID;
@@ -93,15 +96,11 @@ const UserProfileEditScreenInner = ({navigation, user}: Props & {user: ProfilePu
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.userProfileSelfHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.userProfileSelfHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

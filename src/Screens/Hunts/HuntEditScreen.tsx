@@ -16,9 +16,11 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {parseHuntPuzzlesJson} from '#src/Libraries/Admin/HuntPuzzles';
 import {alertDeleteHunt} from '#src/Libraries/Alerts/AdminAlerts';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCreateHuntMutation, useDeleteHuntMutation, usePatchHuntMutation} from '#src/Queries/Admin/HuntMutations';
 import {useHuntAdminQuery} from '#src/Queries/Admin/HuntQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -45,6 +47,7 @@ export const HuntEditScreen = (props: Props) => {
 };
 
 const HuntEditScreenInner = ({route, navigation}: Props) => {
+  const openPath = useOpenPath();
   const huntID = route.params.huntID;
   const {data, isLoading} = useHuntAdminQuery({huntID: huntID ?? ''}, {enabled: !!huntID});
   const createMutation = useCreateHuntMutation();
@@ -52,7 +55,7 @@ const HuntEditScreenInner = ({route, navigation}: Props) => {
   const deleteMutation = useDeleteHuntMutation();
   const {setSnackbarPayload} = useSnackbar();
   const {theme} = useAppTheme();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.huntManageHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.huntManageHelp());
 
   useEffect(() => {
     navigation.setOptions({
@@ -127,12 +130,7 @@ const HuntEditScreenInner = ({route, navigation}: Props) => {
                 key={puzzle.puzzleID}
                 title={puzzle.title}
                 description={puzzle.answer ?? puzzle.body}
-                onPress={() =>
-                  navigation.push(CommonStackComponents.huntPuzzleEditScreen, {
-                    huntID: data.huntID,
-                    puzzleID: puzzle.puzzleID,
-                  })
-                }
+                onPress={() => openPath(AppPaths.huntPuzzleEdit(data.huntID, puzzle.puzzleID))}
               />
             ))}
             <PaddedContentView padTop={true}>

@@ -10,6 +10,8 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   buildDailyReportCreateData,
   combineDailyReportDateTime,
@@ -17,7 +19,7 @@ import {
   getDefaultDailyReportWindow,
   splitDailyReportDateTime,
 } from '#src/Libraries/DailyReport';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useDailyReportCreateMutation} from '#src/Queries/Admin/DailyReportMutations';
 import {useAdminSettingsQuery} from '#src/Queries/Admin/SettingsQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -41,11 +43,12 @@ export const AdminDailyReportCreateScreen = (props: Props) => {
 };
 
 const AdminDailyReportCreateScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const createMutation = useDailyReportCreateMutation();
   const {data: settings, isLoading: settingsLoading} = useAdminSettingsQuery();
   const {tzAtTime} = useTimeZone();
   const {setSnackbarPayload} = useSnackbar();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminDailyReportsHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminDailyReportsHelp());
   // Fixed for the life of the screen, so the form's starting period doesn't move under the user.
   const [now] = useState(() => new Date());
 
@@ -70,7 +73,7 @@ const AdminDailyReportCreateScreenInner = ({navigation}: Props) => {
     try {
       const response = await createMutation.mutateAsync(buildDailyReportCreateData(values.title, window));
       setSnackbarPayload({message: 'Daily report drafted.', messageType: 'success'});
-      navigation.replace(CommonStackComponents.adminDailyReportScreen, {reportID: response.data.id});
+      openPath(AppPaths.adminDailyReport(response.data.id), {mode: 'replace'});
     } catch {
       // useTokenAuthMutation already reports the error.
     } finally {

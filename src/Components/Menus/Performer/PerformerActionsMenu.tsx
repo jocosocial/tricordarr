@@ -8,8 +8,9 @@ import {PrivilegedMenuGroup} from '#src/Components/Menus/PrivilegedMenuGroup';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {PerformerData} from '#src/Structs/ControllerStructs';
 
 interface PerformerActionsMenuProps {
@@ -20,7 +21,7 @@ interface PerformerActionsMenuProps {
 export const PerformerActionsMenu = ({performerData, performerID}: PerformerActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const {hasTwitarrTeam, hasModerator} = usePrivilege();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
 
   // TypeScript + JSX = silly
   const creatorID = performerData?.user?.userID;
@@ -36,9 +37,7 @@ export const PerformerActionsMenu = ({performerData, performerID}: PerformerActi
             title={'View Creator Profile'}
             leadingIcon={AppIcons.moderator}
             onPress={() => {
-              navigation.push(CommonStackComponents.userProfileScreen, {
-                userID: creatorID,
-              });
+              openPath(AppPaths.userProfile(creatorID));
               closeMenu();
             }}
           />
@@ -48,11 +47,7 @@ export const PerformerActionsMenu = ({performerData, performerID}: PerformerActi
             title={'Edit Performer'}
             leadingIcon={AppIcons.twitarrteam}
             onPress={() => {
-              navigation.push(CommonStackComponents.siteUIScreen, {
-                resource: 'performer',
-                id: `add?performer=${performerID}`,
-                admin: true,
-              });
+              openPath(AppPaths.siteUI({resource: 'performer', id: `add?performer=${performerID}`, admin: true}));
               closeMenu();
             }}
           />
@@ -64,7 +59,7 @@ export const PerformerActionsMenu = ({performerData, performerID}: PerformerActi
         leadingIcon={AppIcons.help}
         onPress={() => {
           closeMenu();
-          navigation.push(CommonStackComponents.performerHelpScreen);
+          openPath(AppPaths.performerHelp());
         }}
       />
     </AppMenu>

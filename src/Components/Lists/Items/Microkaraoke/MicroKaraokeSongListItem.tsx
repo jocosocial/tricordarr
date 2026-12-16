@@ -6,8 +6,9 @@ import {IconButton, List, ProgressBar, Text} from 'react-native-paper';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useMicroKaraokeSongQuery} from '#src/Queries/MicroKaraoke/MicroKaraokeQueries';
 import type {MicroKaraokeCompletedSong} from '#src/Structs/ControllerStructs';
 
@@ -41,7 +42,7 @@ const downloadFile = async (url: string) => {
 
 export const MicroKaraokeSongListItem = ({mkSong}: MicroKaraokeSongListItemProps) => {
   const {commonStyles} = useStyles();
-  const mainStack = useMainStack();
+  const openPath = useOpenPath();
   const {data, refetch} = useMicroKaraokeSongQuery(mkSong.songID, false);
   const [downloadedSnippets, setDownloadedSnippets] = useState(0);
   const [downloading, setDownloading] = useState(false);
@@ -64,10 +65,7 @@ export const MicroKaraokeSongListItem = ({mkSong}: MicroKaraokeSongListItemProps
     );
   };
 
-  const onPress = () =>
-    mainStack.push(MainStackComponents.microKaraokeSongScreen, {
-      songID: mkSong.songID,
-    });
+  const onPress = () => openPath(AppPaths.microKaraokeSong(mkSong.songID));
 
   const onDownload = async () => {
     setDownloading(true);

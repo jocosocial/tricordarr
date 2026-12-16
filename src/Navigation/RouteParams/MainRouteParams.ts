@@ -12,17 +12,16 @@ export const QuartermasterListParamsSchema = z
   })
   .optional();
 export const QuartermasterItemParamsSchema = z.object({itemID: uuidParam});
-export const QuartermasterCreateParamsSchema = z
-  .object({category: z.enum(QuartermasterCategory).optional()})
-  .optional();
+export const QuartermasterCreateQuerySchema = z.object({category: z.enum(QuartermasterCategory).optional()});
+export type QuartermasterCreateQuery = z.infer<typeof QuartermasterCreateQuerySchema>;
+export const QuartermasterCreateParamsSchema = QuartermasterCreateQuerySchema.optional();
 export const QuartermasterEditParamsSchema = z.object({itemID: uuidParam, ...ModerateIntentParams});
 
 export const MicroKaraokeSongParamsSchema = z.object({songID: z.number()});
-export const KaraokeLogPerformanceParamsSchema = z.object({
-  songID: z.string(),
-  artist: z.string(),
-  songName: z.string(),
-});
+/** The song a performance is logged for, beside the `songID` of its path. */
+export const KaraokeLogPerformanceQuerySchema = z.object({artist: z.string(), songName: z.string()});
+export type KaraokeLogPerformanceQuery = z.infer<typeof KaraokeLogPerformanceQuerySchema>;
+export const KaraokeLogPerformanceParamsSchema = KaraokeLogPerformanceQuerySchema.extend({songID: z.string()});
 
 export const BoardgameParamsSchema = z.object({boardgameID: uuidParam});
 

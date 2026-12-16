@@ -2,7 +2,7 @@ import {CommonActions, useFocusEffect} from '@react-navigation/native';
 import {useCallback} from 'react';
 import {BackHandler} from 'react-native';
 
-import {useTabBarProps} from '#src/Context/Contexts/TabBarPropsContext';
+import {useTabBarPropsRef} from '#src/Context/Contexts/TabBarPropsContext';
 import {getDestinationBackAction} from '#src/Libraries/Drawer/Destinations';
 import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 
@@ -16,9 +16,10 @@ import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponen
  * destination's root screen: on a deeper screen Back must pop that screen's stack first.
  */
 export const useDestinationBack = () => {
-  const {tabBarProps} = useTabBarProps();
+  const tabBarPropsRef = useTabBarPropsRef();
 
   const goBack = useCallback(() => {
+    const tabBarProps = tabBarPropsRef.current;
     if (!tabBarProps) {
       return;
     }
@@ -28,7 +29,7 @@ export const useDestinationBack = () => {
     } else {
       navigation.dispatch({...CommonActions.navigate(BottomTabComponents.homeTab), target: state.key});
     }
-  }, [tabBarProps]);
+  }, [tabBarPropsRef]);
 
   useFocusEffect(
     useCallback(() => {

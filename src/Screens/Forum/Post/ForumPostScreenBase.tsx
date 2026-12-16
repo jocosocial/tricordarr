@@ -14,12 +14,9 @@ import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
-import {
-  CommonStackComponents,
-  type HelpScreenComponents,
-  useCommonStack,
-} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {useForumPostSearchQuery} from '#src/Queries/Forum/ForumPostSearchQueries';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
@@ -32,7 +29,7 @@ interface Props {
   title?: string;
   scrollToTopIntent?: number;
   header?: ReactNode;
-  helpScreen?: HelpScreenComponents;
+  helpPath?: string;
 }
 
 /**
@@ -45,7 +42,7 @@ export const ForumPostScreenBase = ({
   title,
   scrollToTopIntent,
   header,
-  helpScreen = CommonStackComponents.forumHelpScreen,
+  helpPath = AppPaths.forumHelp(),
 }: Props) => {
   const {asPrivilegedUser} = useElevation();
   const queryOptions = useMemo(
@@ -95,11 +92,11 @@ export const ForumPostScreenBase = ({
     return (
       <View>
         <MaterialHeaderButtons>
-          <ForumPostScreenActionsMenu helpScreen={helpScreen} />
+          <ForumPostScreenActionsMenu helpPath={helpPath} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [helpScreen]);
+  }, [helpPath]);
 
   const {handleLoadNext} = usePagination({
     fetchNextPage,

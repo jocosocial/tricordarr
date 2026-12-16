@@ -10,7 +10,7 @@ import {resolveInAppLink} from '#src/Libraries/InAppLink';
 import {navigationLinking} from '#src/Libraries/Linking';
 import {getLinkAccountID, stripLinkAccount} from '#src/Libraries/Notifications/AccountLink';
 import {type PathPlan, planPath} from '#src/Libraries/OpenPath';
-import {allRoutes} from '#src/Libraries/RouteDefinitions';
+import {allRoutes, isInternalScreen} from '#src/Libraries/RouteDefinitions';
 import {extractPathFromTricordarrUrl, extractPathFromWebUrl} from '#src/Libraries/UrlParser';
 
 /** A row of specs/LinkTable.json: a URL and what it opens. */
@@ -143,7 +143,10 @@ describe('link table', () => {
 
   it('has a row that opens every route in allRoutes', () => {
     const covered = new Set(linkTable.map(row => row.screen));
-    expect(allRoutes.map(route => route.screen).filter(screen => !covered.has(screen))).toEqual([]);
+    // The screens whose paths are internal to the app (`internal`) are in the config but no link opens them.
+    expect(
+      allRoutes.map(route => route.screen).filter(screen => !covered.has(screen) && !isInternalScreen(screen)),
+    ).toEqual([]);
   });
 
   it('has a row that opens every screen in the linking config', () => {
@@ -152,7 +155,13 @@ describe('link table', () => {
     // A navigator that only holds other screens is never the focused route.
     const containers = new Set(['OobeStackNavigator', 'RootContentScreen']);
     expect(
-      screens.filter(screen => !covered.has(screen) && !containers.has(screen) && !/(Tab|Destination)$/.test(screen)),
+      screens.filter(
+        screen =>
+          !covered.has(screen) &&
+          !containers.has(screen) &&
+          !/(Tab|Destination)$/.test(screen) &&
+          !isInternalScreen(screen),
+      ),
     ).toEqual([]);
   });
 

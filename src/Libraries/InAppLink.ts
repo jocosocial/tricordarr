@@ -2,7 +2,7 @@ import {findFocusedRoute, getStateFromPath} from '@react-navigation/native';
 
 import {navigationLinking} from '#src/Libraries/Linking';
 import {stripLinkAccount} from '#src/Libraries/Notifications/AccountLink';
-import {pushableRoutes} from '#src/Libraries/RouteDefinitions';
+import {isInternalScreen, pushableRoutes} from '#src/Libraries/RouteDefinitions';
 import {APP_ONLY_PARAM_NAMES} from '#src/Navigation/RouteParams/CommonRouteParams';
 
 /** The screen an in-app link opens, and the params to open it with. */
@@ -11,6 +11,8 @@ export interface ResolvedInAppLink {
   params?: object;
   /** Whether the screen is one of the common screens that can be pushed from any stack. */
   pushable: boolean;
+  /** Whether the screen's path is for the app's own use, which no link from outside or from content may open. */
+  internal: boolean;
 }
 
 /** A query key as the matcher reads it: percent-decoded, with `+` as a space. */
@@ -65,5 +67,24 @@ export const resolveInAppLink = (path: string): ResolvedInAppLink | undefined =>
     screen: route.name,
     params: route.params && Object.keys(route.params).length > 0 ? route.params : undefined,
     pushable: pushableRoutes.some(r => r.screen === route.name),
+    internal: isInternalScreen(route.name),
   };
+};
+
+/**
+ * The navigation state a link from outside the app opens (`externalLinkPath` applied), or undefined if it opens
+ * nothing: a path that matches no route, or one that resolves to a screen whose path is internal to the app. This is
+ * the `getStateFromPath` of the linking config, so every system link, universal link and tapped notification goes
+ * through it.
+ *
+ * @param path The URL path of the incoming link.
+ * @param options The options React Navigation passes to `getStateFromPath`: the linking config.
+ */
+export const getExternalLinkState = (
+  path: string,
+  options: Parameters<typeof getStateFromPath>[1] = navigationLinking.config,
+): ReturnType<typeof getStateFromPath> => {
+  const state = getStateFromPath(externalLinkPath(path), options);
+  const route = state ? findFocusedRoute(state) : undefined;
+  return route && isInternalScreen(route.name) ? undefined : state;
 };

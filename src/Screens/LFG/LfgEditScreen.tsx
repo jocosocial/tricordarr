@@ -4,8 +4,9 @@ import React from 'react';
 import {LfgForm} from '#src/Components/Forms/LfgForm';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {LfgEditParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
@@ -18,7 +19,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const LfgEditScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.lfgHelpScreen} allowed={true}>
+    <PreRegistrationScreen helpPath={AppPaths.lfgHelp()} allowed={true}>
       <RouteParamsScreen schema={LfgEditParamsSchema} urlPath={`/lfg/${props.route.params.fezID}/update`}>
         <DisabledFeatureScreen
           feature={SwiftarrFeature.friendlyfez}
@@ -37,7 +38,7 @@ const LfgEditScreenInner = () => {
     <FezEditScreenBase
       fezID={params.fezID}
       intent={params.intent}
-      helpScreen={CommonStackComponents.lfgHelpScreen}
+      helpPath={AppPaths.lfgHelp()}
       renderForm={({onSubmit, initialValues}) => (
         <LfgForm onSubmit={onSubmit} initialValues={initialValues} buttonText={'Save'} />
       )}

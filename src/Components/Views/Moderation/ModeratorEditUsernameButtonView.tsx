@@ -4,7 +4,8 @@ import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 interface ModeratorEditUsernameButtonViewProps {
   userID: string;
@@ -16,7 +17,7 @@ interface ModeratorEditUsernameButtonViewProps {
  * Navigates to the moderator change-username form from a profile moderate screen.
  */
 export const ModeratorEditUsernameButtonView = ({userID, username, disabled}: ModeratorEditUsernameButtonViewProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {theme} = useAppTheme();
 
   /**
@@ -26,7 +27,7 @@ export const ModeratorEditUsernameButtonView = ({userID, username, disabled}: Mo
     if (!username) {
       return;
     }
-    navigation.push(CommonStackComponents.moderateChangeUsernameScreen, {userID});
+    openPath(AppPaths.moderateChangeUsername(userID));
   };
 
   return (

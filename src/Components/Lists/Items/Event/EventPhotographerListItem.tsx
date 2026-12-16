@@ -5,7 +5,8 @@ import {UserChip} from '#src/Components/Chips/UserChip';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface EventPhotographerListItemProps {
@@ -16,7 +17,7 @@ interface EventPhotographerListItemProps {
 
 export const EventPhotographerListItem = (props: EventPhotographerListItemProps) => {
   const {commonStyles} = useStyles();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const getDescription = () => {
     return (
@@ -27,9 +28,7 @@ export const EventPhotographerListItem = (props: EventPhotographerListItemProps)
               key={photographer.userID}
               userHeader={photographer}
               onPress={() => {
-                navigation.push(CommonStackComponents.userProfileScreen, {
-                  userID: photographer.userID,
-                });
+                openPath(AppPaths.userProfile(photographer.userID));
               }}
             />
           );

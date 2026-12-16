@@ -10,8 +10,8 @@ import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ForumPostMentionParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -25,7 +25,7 @@ export const ForumPostMentionScreen = () => {
   const params = useRouteParamsValue(ForumPostMentionParamsSchema);
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.forumPostMentionHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.forumPostMentionHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={'/forumpost/mentions'}>
           <ElevationProvider key={params.asPrivilegedUser ?? 'self'} initialElevation={params.asPrivilegedUser}>
             <ForumPostMentionScreenInner />
@@ -86,7 +86,7 @@ const ForumPostMentionScreenInner = () => {
       queryParams={queryParams}
       header={header}
       scrollToTopIntent={userSwitchScrollToTopIntent}
-      helpScreen={CommonStackComponents.forumPostMentionHelpScreen}
+      helpPath={AppPaths.forumPostMentionHelp()}
     />
   );
 };

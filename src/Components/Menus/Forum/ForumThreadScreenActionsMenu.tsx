@@ -25,7 +25,6 @@ import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCach
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getShareLink, ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumRelationMutation} from '#src/Queries/Forum/ForumThreadRelationMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import type {ForumData} from '#src/Structs/ControllerStructs';
@@ -45,7 +44,6 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
   const {data: profilePublicData} = useUserProfileQuery();
   const {currentUserID} = useSession();
   const {serverUrl} = useSwiftarrQueryClient();
-  const commonNavigation = useCommonStack();
   const openPath = useOpenPath();
   const {primeReportPreview} = useModerationCacheReducer();
   const relationMutation = useForumRelationMutation();
@@ -116,7 +114,7 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
 
   const handleHelp = () => {
     closeMenu();
-    commonNavigation.push(CommonStackComponents.forumThreadHelpScreen);
+    openPath(AppPaths.forumThreadHelp());
   };
 
   return (
@@ -163,10 +161,7 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
             onPress={() => {
               closeMenu();
               primeReportPreview(ReportContentType.forum, forumData.forumID, {kind: 'forum', data: forumData});
-              commonNavigation.push(CommonStackComponents.reportScreen, {
-                contentType: ReportContentType.forum,
-                contentID: forumData.forumID,
-              });
+              openPath(AppPaths.report(ReportContentType.forum, forumData.forumID));
             }}
           />
         </>
@@ -194,7 +189,7 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
         leadingIcon={AppIcons.settings}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.forumSettingsScreen);
+          openPath(AppPaths.forumSettings());
         }}
       />
       <Menu.Item onPress={handleHelp} title={'Help'} leadingIcon={AppIcons.help} />

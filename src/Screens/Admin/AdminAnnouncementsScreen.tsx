@@ -14,7 +14,9 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAnnouncementCacheReducer} from '#src/Hooks/Admin/useAnnouncementCacheReducer';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useAnnouncementsQuery} from '#src/Queries/Alert/AnnouncementQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -36,11 +38,12 @@ export const AdminAnnouncementsScreen = (props: Props) => {
  * Lists all announcements as the same cards shown on Today, including inactive/deleted ones.
  */
 const AdminAnnouncementsScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data, refetch, isLoading} = useAnnouncementsQuery({}, true);
   const {primeAnnouncement} = useAnnouncementCacheReducer();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const {commonStyles} = useStyles();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.announcementHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.announcementHelp());
 
   useEffect(() => {
     navigation.setOptions({
@@ -74,7 +77,7 @@ const AdminAnnouncementsScreenInner = ({navigation}: Props) => {
               announcement={announcement}
               onPress={() => {
                 primeAnnouncement(announcement);
-                navigation.push(CommonStackComponents.adminAnnouncementEditScreen, {announcementID: announcement.id});
+                openPath(AppPaths.adminAnnouncementEdit(announcement.id));
               }}
             />
           </PaddedContentView>
@@ -83,7 +86,7 @@ const AdminAnnouncementsScreenInner = ({navigation}: Props) => {
       <BaseFAB
         testID={'announcementCreate-fab'}
         label={'New Announcement'}
-        onPress={() => navigation.push(CommonStackComponents.adminAnnouncementEditScreen, {})}
+        onPress={() => openPath(AppPaths.adminAnnouncementCreate())}
       />
     </AppView>
   );

@@ -7,7 +7,8 @@ import {PhotostreamActionsMenu} from '#src/Components/Menus/Photostream/Photostr
 import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePhotostreamUserQuery} from '#src/Queries/Photostream/PhotostreamQueries';
 import {useUsersHeaderQuery} from '#src/Queries/Users/UsersQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -20,7 +21,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 export const PhotostreamUserScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.photostreamHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.photostreamHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.photostream}>
           <PhotostreamUserScreenInner {...props} />
         </DisabledFeatureScreen>

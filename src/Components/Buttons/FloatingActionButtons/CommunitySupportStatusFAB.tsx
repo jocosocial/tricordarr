@@ -6,8 +6,9 @@ import {FabGroupAction} from '#src/Components/Buttons/FloatingActionButtons/FABG
 import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {AppIcons} from '#src/Enums/Icons';
 import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCommunitySupportStatusMutation} from '#src/Queries/CommunitySupport/CommunitySupportMutations';
 import type {CommunitySupportReportData} from '#src/Structs/ControllerStructs';
 
@@ -23,7 +24,7 @@ interface CommunitySupportStatusFABProps {
  * No changes the status straight away.
  */
 export const CommunitySupportStatusFAB = ({report}: CommunitySupportStatusFABProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const statusMutation = useCommunitySupportStatusMutation();
   const reportID = report.id;
 
@@ -64,13 +65,12 @@ export const CommunitySupportStatusFAB = ({report}: CommunitySupportStatusFABPro
           },
           {
             text: 'Yes',
-            onPress: () =>
-              navigation.push(CommonStackComponents.communitySupportReportStatusScreen, {reportID, status}),
+            onPress: () => openPath(AppPaths.communitySupportReportStatus(reportID, {status})),
           },
         ],
       );
     },
-    [statusMutation.isPending, changeStatus, navigation, reportID],
+    [statusMutation.isPending, changeStatus, openPath, reportID],
   );
 
   // FabGroupAction calls hooks, so it must run in the render body, not inside useMemo. The count is

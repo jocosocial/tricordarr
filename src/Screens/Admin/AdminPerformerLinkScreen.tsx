@@ -15,8 +15,9 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {usePickFile} from '#src/Hooks/UI/usePickFile';
 import {alertApplyPerformerLinks} from '#src/Libraries/Alerts/AdminAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerLinkApplyMutation, usePerformerLinkUploadMutation} from '#src/Queries/Admin/PerformerBulkMutations';
 import {usePerformerLinkVerifyQuery} from '#src/Queries/Admin/PerformerBulkQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -50,7 +51,7 @@ const AdminPerformerLinkScreenInner = () => {
   const uploadMutation = usePerformerLinkUploadMutation();
   const applyMutation = usePerformerLinkApplyMutation();
   const {setSnackbarPayload} = useSnackbar();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminPerformersHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminPerformersHelp());
   const pickFile = usePickFile('spreadsheet');
 
   useEffect(() => {

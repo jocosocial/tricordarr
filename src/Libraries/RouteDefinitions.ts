@@ -45,6 +45,19 @@ export const getPath = (screen: string): string => {
 };
 
 /**
+ * The pattern a screen's params are written into: its `path`, or for a screen only a link reaches (`ReportScreen`,
+ * `UsersListScreen`, which have a `linkPath` and no `path`) that link pattern. Undefined for a screen with neither.
+ */
+export const getPathPattern = (screen: string): string | undefined => {
+  const spec = (ROUTES as Record<string, RouteSpec>)[screen];
+  return spec?.path ?? spec?.linkPath;
+};
+
+/** The other patterns that open a screen (its `aliases`), without the leading slash. Empty for a screen with none. */
+export const getAliases = (screen: string): readonly string[] =>
+  (ROUTES as Record<string, RouteSpec>)[screen]?.aliases ?? [];
+
+/**
  * The functions that write a screen's route params as the path segments of its pattern (the entry's `stringify`), by
  * param name. Empty for a screen that writes them as they are.
  */
@@ -81,3 +94,10 @@ export const pathToRegex = (path: string): RegExp => {
 
   return new RegExp(`^${regexStr}$`);
 };
+
+/**
+ * Whether a screen's path is for the app's own use (`internal` in the route table), so no link from outside the app or
+ * from user content may open it.
+ */
+export const isInternalScreen = (screen: string): boolean =>
+  (ROUTES as Record<string, RouteSpec>)[screen]?.internal === true;

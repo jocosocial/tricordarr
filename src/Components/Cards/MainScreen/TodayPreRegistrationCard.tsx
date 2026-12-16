@@ -10,8 +10,8 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useTodayCard} from '#src/Hooks/Account/useTodayCard';
 import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {BottomTabComponents, useBottomTabNavigator} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 interface TodayPreRegistrationCardInnerProps {
   /** Called by the card's X. Undefined (no X) when the session has no account to remember the choice. */
@@ -24,7 +24,7 @@ interface TodayPreRegistrationCardInnerProps {
 const TodayPreRegistrationCardInner = ({onDismiss}: TodayPreRegistrationCardInnerProps) => {
   const {commonStyles} = useStyles();
   const openDestination = useOpenDestination();
-  const bottomTabNavigation = useBottomTabNavigator();
+  const openPath = useOpenPath();
   const {isLoggedIn} = useSession();
 
   return (
@@ -49,12 +49,7 @@ const TodayPreRegistrationCardInner = ({onDismiss}: TodayPreRegistrationCardInne
         <PreRegistrationListItem
           title={'View the Schedule'}
           iconName={AppIcons.events}
-          onPress={() =>
-            bottomTabNavigation.navigate(BottomTabComponents.scheduleTab, {
-              screen: CommonStackComponents.scheduleDayScreen,
-              params: {noDrawer: true},
-            })
-          }
+          onPress={() => openPath(AppPaths.scheduleDay({noDrawer: true}), {inTab: true})}
         />
         <PreRegistrationListItem
           title={'Read Performer Bios'}

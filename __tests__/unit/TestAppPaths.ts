@@ -5,7 +5,10 @@ jest.mock('#src/Libraries/Logger', () => ({
 
 import {StackActions} from '@react-navigation/native';
 
+import {CheckpointPreview} from '#src/Enums/CheckpointPreview';
 import {FezType} from '#src/Enums/FezType';
+import {OobeLocation} from '#src/Enums/OobeLocation';
+import {ReportContentType} from '#src/Enums/ReportContentType';
 import {AppPaths, fillPath, withQuery} from '#src/Libraries/AppPaths';
 import {resolveInAppLink} from '#src/Libraries/InAppLink';
 import {executePathPlan, planPath} from '#src/Libraries/OpenPath';
@@ -235,6 +238,18 @@ describe('planPath', () => {
     });
   });
 
+  it('goes to the screen in its own tab when asked, whatever the current stack holds', () => {
+    expect(planPath(AppPaths.scheduleDay({noDrawer: true}), ['MainScreen', 'ScheduleDayScreen'])).toMatchObject({
+      kind: 'stack',
+    });
+    expect(
+      planPath(AppPaths.scheduleDay({noDrawer: true}), ['MainScreen', 'ScheduleDayScreen'], {inTab: true}),
+    ).toEqual({
+      kind: 'link',
+    });
+    expect(planPath(AppPaths.home(), ['MainScreen'], {inTab: true})).toEqual({kind: 'link'});
+  });
+
   it('pushes a stack-only screen only where the stack has it', () => {
     expect(planPath(AppPaths.forumFavorites(), forumStack)).toMatchObject({
       kind: 'stack',
@@ -330,5 +345,186 @@ describe('executePathPlan', () => {
     const {result, dispatch} = run('', 'push', [{name: 'LfgScreen'}]);
     expect(result).toBe(false);
     expect(dispatch).not.toHaveBeenCalled();
+  });
+});
+
+describe('AppPaths builders for the screens that were opened by name', () => {
+  // Each builder resolves back to its screen and the params a call site used to pass, with the types the screen reads
+  // (numbers, booleans and enums are decoded from the query).
+  it.each([
+    ['userProfile', AppPaths.userProfile(FEZ_ID), 'UserProfileScreen', {userID: FEZ_ID}],
+    [
+      'login from the setup flow',
+      AppPaths.login({mode: 'boarding', serverUrl: 'https://twitarr.com', username: 'sam'}),
+      'LoginScreen',
+      {mode: 'boarding', serverUrl: 'https://twitarr.com', username: 'sam'},
+    ],
+    [
+      'registerConduct to view only',
+      AppPaths.registerConduct({mode: 'boarding', serverUrl: 'https://twitarr.com', viewOnly: true}),
+      'RegisterConductScreen',
+      {mode: 'boarding', serverUrl: 'https://twitarr.com', viewOnly: true},
+    ],
+    [
+      'register',
+      AppPaths.register({serverUrl: 'https://twitarr.com'}),
+      'RegisterScreen',
+      {serverUrl: 'https://twitarr.com'},
+    ],
+    ['cruiseSettings', AppPaths.cruiseSettings(), 'CruiseSettingsScreen', undefined],
+    ['timeSettings', AppPaths.timeSettings(), 'TimeSettingsScreen', undefined],
+    ['notificationLog', AppPaths.notificationLog(), 'NotificationLogScreen', undefined],
+    [
+      'report of a post in a chat',
+      AppPaths.report(ReportContentType.fezPost, 12),
+      'ReportScreen',
+      {contentType: ReportContentType.fezPost, contentID: '12'},
+    ],
+    [
+      'report of a forum',
+      AppPaths.report(ReportContentType.forum, FORUM_ID),
+      'ReportScreen',
+      {contentType: ReportContentType.forum, contentID: FORUM_ID},
+    ],
+    ['usersList of mutes', AppPaths.usersList('mute'), 'UsersListScreen', {mode: 'mute'}],
+    ['usersList of blocks', AppPaths.usersList('block'), 'UsersListScreen', {mode: 'block'}],
+    [
+      'siteUI at a page with a query in its ID',
+      AppPaths.siteUI({timestamp: 't1', resource: 'performer', id: 'add?performer=a/b', admin: true}),
+      'SiteUIScreen',
+      {timestamp: 't1', resource: 'performer', id: 'add?performer=a/b', admin: true},
+    ],
+    [
+      'siteUI at a resource with a slash',
+      AppPaths.siteUI({timestamp: 't1', resource: 'performer/add', admin: true}),
+      'SiteUIScreen',
+      {timestamp: 't1', resource: 'performer/add', admin: true},
+    ],
+    [
+      'seamailList as a privileged account',
+      AppPaths.seamailList({onlyNew: true, asPrivilegedUser: 'CommunitySupport', noDrawer: true}),
+      'SeamailListScreen',
+      {onlyNew: true, asPrivilegedUser: 'CommunitySupport', noDrawer: true},
+    ],
+    ['scheduleDay without a drawer', AppPaths.scheduleDay({noDrawer: true}), 'ScheduleDayScreen', {noDrawer: true}],
+    ['microKaraokeSong', AppPaths.microKaraokeSong(7), 'MicroKaraokeSongScreen', {songID: 7}],
+    [
+      'krakenTalkReceive',
+      AppPaths.krakenTalkReceive('c1', 'u1', 'sam'),
+      'KrakenTalkReceiveScreen',
+      {callID: 'c1', callerUserID: 'u1', callerUsername: 'sam'},
+    ],
+    [
+      'oobeServer',
+      AppPaths.oobeServer({mode: 'firstRun', location: OobeLocation.ship, serverUrl: 'https://twitarr.com'}),
+      'OobeServerScreen',
+      {mode: 'firstRun', location: OobeLocation.ship, serverUrl: 'https://twitarr.com'},
+    ],
+    [
+      'checkpointPreviewSetting',
+      AppPaths.checkpointPreviewSetting(CheckpointPreview.preRegistration),
+      'CheckpointPreviewSettingScreen',
+      {preview: CheckpointPreview.preRegistration},
+    ],
+    ['sessionDetails', AppPaths.sessionDetails(FEZ_ID), 'SessionDetailsScreen', {sessionID: FEZ_ID}],
+    ['eventHelp', AppPaths.eventHelp({mode: 'shadow'}), 'EventHelpScreen', {mode: 'shadow'}],
+    ['eventFeedbackHelp', AppPaths.eventFeedbackHelp({mode: 'admin'}), 'EventFeedbackHelpScreen', {mode: 'admin'}],
+    [
+      'quartermasterEdit as a moderator',
+      AppPaths.quartermasterEdit(FEZ_ID, {intent: 'moderate'}),
+      'QuartermasterEditScreen',
+      {itemID: FEZ_ID, intent: 'moderate'},
+    ],
+    [
+      'seamailEdit as a moderator',
+      AppPaths.seamailEdit(FEZ_ID, {intent: 'moderate'}),
+      'SeamailEditScreen',
+      {fezID: FEZ_ID, intent: 'moderate'},
+    ],
+    [
+      'personalEventEdit as a moderator',
+      AppPaths.personalEventEdit(FEZ_ID, {intent: 'moderate'}),
+      'PersonalEventEditScreen',
+      {fezID: FEZ_ID, intent: 'moderate'},
+    ],
+    ['editUserProfile', AppPaths.editUserProfile({userID: FEZ_ID}), 'EditUserProfileScreen', {userID: FEZ_ID}],
+    [
+      'performer from an event',
+      AppPaths.performer(FEZ_ID, {eventID: FORUM_ID}),
+      'PerformerScreen',
+      {id: FEZ_ID, eventID: FORUM_ID},
+    ],
+    [
+      'performerEdit from an event',
+      AppPaths.performerEdit(FEZ_ID, {eventID: FORUM_ID}),
+      'PerformerEditScreen',
+      {performerID: FEZ_ID, eventID: FORUM_ID},
+    ],
+    ['map at a room', AppPaths.map({room: '7000A'}), 'MapScreen', {room: '7000A'}],
+    ['map at a location', AppPaths.map({location: 'Lido & Pool'}), 'MapScreen', {location: 'Lido & Pool'}],
+    [
+      'personalEventCreate on a day',
+      AppPaths.personalEventCreate({cruiseDay: 3, initialUserIDs: 'a,b'}),
+      'PersonalEventCreateScreen',
+      {cruiseDay: 3, initialUserIDs: 'a,b'},
+    ],
+    [
+      'seamailCreate with a title and elevation',
+      AppPaths.seamailCreate({initialTitle: 'Hi there', initialUserIDs: 'a', asPrivilegedUser: 'moderator'}),
+      'SeamailCreateScreen',
+      {initialTitle: 'Hi there', initialUserIDs: 'a', asPrivilegedUser: 'moderator'},
+    ],
+    ['scheduleDayPlanner', AppPaths.scheduleDayPlanner({cruiseDay: 2}), 'ScheduleDayPlannerScreen', {cruiseDay: 2}],
+    ['scheduleOverlap', AppPaths.scheduleOverlap({fezID: FEZ_ID}), 'ScheduleOverlapScreen', {fezID: FEZ_ID}],
+    ['seamailSearch', AppPaths.seamailSearch({forUser: 'moderator'}), 'SeamailSearchScreen', {forUser: 'moderator'}],
+    [
+      'performerSearch',
+      AppPaths.performerSearch({performerType: 'shadow'}),
+      'PerformerSearchScreen',
+      {performerType: 'shadow'},
+    ],
+    [
+      'quartermasterCreate',
+      AppPaths.quartermasterCreate({category: undefined}),
+      'QuartermasterCreateScreen',
+      undefined,
+    ],
+    [
+      'communitySupportReportStatus',
+      AppPaths.communitySupportReportStatus(FEZ_ID, {status: undefined}),
+      'CommunitySupportReportStatusScreen',
+      {reportID: FEZ_ID},
+    ],
+    [
+      'karaokeLogPerformance',
+      AppPaths.karaokeLogPerformance('12', {artist: 'A & B', songName: 'Song?'}),
+      'KaraokeLogPerformanceScreen',
+      {songID: '12', artist: 'A & B', songName: 'Song?'},
+    ],
+    [
+      'adminEventFeedbackReports',
+      AppPaths.adminEventFeedbackReports({location: 'Lido', userID: FEZ_ID}),
+      'AdminEventFeedbackReportsScreen',
+      {location: 'Lido', userID: FEZ_ID},
+    ],
+    [
+      'eventLocation on a day',
+      AppPaths.eventLocation('Lido Deck', {cruiseDay: 4}),
+      'EventLocationScreen',
+      {location: 'Lido Deck', cruiseDay: 4},
+    ],
+    [
+      'lfgAddParticipant',
+      AppPaths.lfgAddParticipant(FEZ_ID, {fezType: FezType.open}),
+      'LfgAddParticipantScreen',
+      {fezID: FEZ_ID, fezType: FezType.open},
+    ],
+    ['adminAnnouncementEdit', AppPaths.adminAnnouncementEdit(12), 'AdminAnnouncementEditScreen', {announcementID: 12}],
+    ['adminAnnouncementCreate', AppPaths.adminAnnouncementCreate(), 'AdminAnnouncementEditScreen', undefined],
+    ['adminDailyThemeCreate', AppPaths.adminDailyThemeCreate(), 'AdminDailyThemeEditScreen', undefined],
+    ['adminClientAppCreate', AppPaths.adminClientAppCreate(), 'AdminClientAppEditScreen', undefined],
+    ['huntCreate', AppPaths.huntCreate(), 'HuntEditScreen', undefined],
+  ])('%s', (_name, path, screen, params) => {
+    expect(opens(path)).toEqual({screen, params});
   });
 });

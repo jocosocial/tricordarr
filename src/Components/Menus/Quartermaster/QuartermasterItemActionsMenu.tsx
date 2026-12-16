@@ -12,9 +12,11 @@ import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useQuartermasterDelete} from '#src/Hooks/Quartermaster/useQuartermasterDelete';
 import {useQuartermasterViewer} from '#src/Hooks/Quartermaster/useQuartermasterViewer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {canModifyQuartermasterItem, isOwnQuartermasterItem} from '#src/Libraries/Quartermaster/QuartermasterAccess';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
 interface QuartermasterItemActionsMenuProps {
@@ -28,6 +30,7 @@ interface QuartermasterItemActionsMenuProps {
 export const QuartermasterItemActionsMenu = ({item}: QuartermasterItemActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {primeReportPreview} = useModerationCacheReducer();
   const viewer = useQuartermasterViewer();
   const {confirmAndDelete, isPending: isDeleting} = useQuartermasterDelete();
@@ -37,15 +40,12 @@ export const QuartermasterItemActionsMenu = ({item}: QuartermasterItemActionsMen
   const canModify = isOwn && canModifyQuartermasterItem(item, viewer);
 
   const handleEdit = () => {
-    navigation.push(CommonStackComponents.quartermasterEditScreen, {itemID: item.itemID});
+    openPath(AppPaths.quartermasterEdit(item.itemID));
   };
 
   const handleReport = () => {
     primeReportPreview(ReportContentType.quartermasterItem, item.itemID, {kind: 'quartermaster', data: item});
-    navigation.push(CommonStackComponents.reportScreen, {
-      contentType: ReportContentType.quartermasterItem,
-      contentID: item.itemID,
-    });
+    openPath(AppPaths.report(ReportContentType.quartermasterItem, item.itemID));
   };
 
   /**
@@ -81,7 +81,7 @@ export const QuartermasterItemActionsMenu = ({item}: QuartermasterItemActionsMen
         dense={false}
         leadingIcon={AppIcons.help}
         title={'Help'}
-        onPress={() => navigation.push(CommonStackComponents.quartermasterHelpScreen)}
+        onPress={() => openPath(AppPaths.quartermasterHelp())}
       />
     </AppMenu>
   );

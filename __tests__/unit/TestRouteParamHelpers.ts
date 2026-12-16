@@ -28,6 +28,8 @@ describe('PendingSignIn', () => {
   const pending: PendingSignIn = {
     token: {userID: 'u1', accessLevel: UserAccessLevel.verified, token: 't'},
     siteCookie: null,
+    recoveryKey: 'abcd-efgh',
+    username: 'sam',
   };
 
   it('holds a sign-in under an ID until it is cleared', () => {

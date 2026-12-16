@@ -22,7 +22,9 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlocksQuery} from '#src/Queries/Users/UserBlockQueries';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
 import {useUserMutesQuery} from '#src/Queries/Users/UserMuteQueries';
@@ -53,6 +55,7 @@ const UserProfileScreenBaseInner = ({data, refetch, isLoading}: Props) => {
   const [isMuted, setIsMuted] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
   const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {setString} = useClipboard();
   const {preRegistrationMode} = usePreRegistration();
   // Swiftarr doesn't allow these lists during pre-registration.
@@ -141,12 +144,7 @@ const UserProfileScreenBaseInner = ({data, refetch, isLoading}: Props) => {
             <UserNoteCard
               user={data}
               // Notes can't be edited in pre-registration mode. Long press to copy still works.
-              onPress={
-                preRegistrationMode
-                  ? undefined
-                  : () =>
-                      commonNavigation.push(CommonStackComponents.userPrivateNoteScreen, {userID: data.header.userID})
-              }
+              onPress={preRegistrationMode ? undefined : () => openPath(AppPaths.userPrivateNote(data.header.userID))}
               onLongPress={() => {
                 if (data.note !== undefined) {
                   setString(data.note);

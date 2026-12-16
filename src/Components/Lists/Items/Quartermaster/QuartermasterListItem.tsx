@@ -13,12 +13,13 @@ import {AppIcons} from '#src/Enums/Icons';
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
 import {useQuartermasterViewer} from '#src/Hooks/Quartermaster/useQuartermasterViewer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   canInteractWithQuartermasterItem,
   isQuarantinedQuartermasterItem,
   isRestrictedQuartermasterItem,
 } from '#src/Libraries/Quartermaster/QuartermasterAccess';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
 interface QuartermasterListItemProps {
@@ -36,7 +37,7 @@ const THUMBNAIL_SIZE = 56;
 const QuartermasterListItemInternal = ({item}: QuartermasterListItemProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const viewer = useQuartermasterViewer();
   const canOpen = canInteractWithQuartermasterItem(item, viewer);
   const restricted = isRestrictedQuartermasterItem(item);
@@ -79,10 +80,7 @@ const QuartermasterListItemInternal = ({item}: QuartermasterListItemProps) => {
     .filter(Boolean)
     .join(' · ');
 
-  const onPress = useCallback(
-    () => navigation.push(CommonStackComponents.quartermasterItemScreen, {itemID: item.itemID}),
-    [navigation, item.itemID],
-  );
+  const onPress = useCallback(() => openPath(AppPaths.quartermasterItem(item.itemID)), [openPath, item.itemID]);
 
   const getLeft = useCallback(
     () => (

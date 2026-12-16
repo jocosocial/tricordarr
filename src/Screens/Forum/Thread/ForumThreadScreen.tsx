@@ -4,9 +4,10 @@ import React, {useMemo} from 'react';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {type ForumReadState, getForumThreadReadState} from '#src/Libraries/ChatList/InitialScroll';
 import {ForumThreadParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumThreadQuery} from '#src/Queries/Forum/ForumThreadQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -20,7 +21,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const ForumThreadScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.forumThreadHelp()}>
       <RouteParamsScreen schema={ForumThreadParamsSchema} urlPath={`/forum/${props.route.params.forumID}`}>
         <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={`/forum/${props.route.params.forumID}`}>
           <ForumThreadScreenInner />

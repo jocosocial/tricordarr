@@ -15,7 +15,8 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {ClientAppPlatform} from '#src/Enums/ClientAppPlatform';
 import {ClientAppPlatformHelpers} from '#src/Helpers/Enums/ClientAppPlatformHelpers';
 import {alertDeleteClientApp} from '#src/Libraries/Alerts/AdminAlerts';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useCreateClientAppMutation,
   useDeleteClientAppMutation,
@@ -79,7 +80,7 @@ const AdminClientAppEditScreenInner = ({navigation, app}: Props & {app: ClientAp
   const deleteMutation = useDeleteClientAppMutation();
   const {setSnackbarPayload} = useSnackbar();
   const {theme} = useAppTheme();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminClientAppsHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminClientAppsHelp());
 
   useEffect(() => {
     navigation.setOptions({

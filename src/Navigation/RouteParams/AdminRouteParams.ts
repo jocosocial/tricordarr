@@ -13,10 +13,12 @@ export const AdminClientAppEditParamsSchema = z.object({clientAppID: z.string().
 export const AdminScheduleLogParamsSchema = z.object({logID: z.number()});
 export const AdminUserRolesParamsSchema = z.object({role: z.enum(UserRoleType).optional()});
 export const AdminAccessLevelsParamsSchema = z.object({level: z.enum(['moderator', 'twitarrteam', 'tho']).optional()});
-export const AdminEventFeedbackReportsParamsSchema = z.object({
+export const AdminEventFeedbackReportsQuerySchema = z.object({
   location: z.string().optional(),
   userID: z.string().optional(),
 });
+export type AdminEventFeedbackReportsQuery = z.infer<typeof AdminEventFeedbackReportsQuerySchema>;
+export const AdminEventFeedbackReportsParamsSchema = AdminEventFeedbackReportsQuerySchema;
 export const AdminEventFeedbackReportParamsSchema = z.object({feedbackID: z.string()});
 
 /** The keys of a daily report's text sections (`DailyReportSectionKey`). */

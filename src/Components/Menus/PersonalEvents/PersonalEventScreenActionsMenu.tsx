@@ -14,10 +14,10 @@ import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
-import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useScheduleStackNavigation} from '#src/Navigation/Stacks/Schedule/ScheduleStackComponents';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
 interface PersonalEventScreenActionsMenuProps {
@@ -27,8 +27,7 @@ interface PersonalEventScreenActionsMenuProps {
 export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const {currentUserID} = useSession();
-  const navigation = useScheduleStackNavigation();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {primeReportPreview} = useModerationCacheReducer();
   const {hasModerator} = usePrivilege();
   const {confirmCancel, confirmDelete} = useFezAlert(props.event);
@@ -44,7 +43,7 @@ export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActions
         leadingIcon={AppIcons.calendarMultiple}
         onPress={() => {
           closeMenu();
-          navigation.push(CommonStackComponents.scheduleOverlapScreen, {fezID: props.event.fezID});
+          openPath(AppPaths.scheduleOverlap({fezID: props.event.fezID}));
         }}
       />
       <Divider bold={true} />
@@ -80,10 +79,7 @@ export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActions
           onPress={() => {
             closeMenu();
             primeReportPreview(ReportContentType.fez, props.event.fezID, {kind: 'fez', data: props.event});
-            navigation.push(CommonStackComponents.reportScreen, {
-              contentType: ReportContentType.fez,
-              contentID: props.event.fezID,
-            });
+            openPath(AppPaths.report(ReportContentType.fez, props.event.fezID));
           }}
         />
       )}
@@ -94,7 +90,7 @@ export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActions
             title={'Moderate'}
             onPress={() => {
               closeMenu();
-              pushModerateResource(commonNavigation, 'personalevent', props.event.fezID);
+              openPath(getModerateResourcePath('personalevent', props.event.fezID));
             }}
           />
         )}
@@ -105,7 +101,7 @@ export const PersonalEventScreenActionsMenu = (props: PersonalEventScreenActions
         title={'Help'}
         onPress={() => {
           closeMenu();
-          navigation.push(CommonStackComponents.personalEventHelpScreen);
+          openPath(AppPaths.personalEventHelp());
         }}
       />
     </AppMenu>

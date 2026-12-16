@@ -4,7 +4,8 @@ import {Text} from 'react-native-paper';
 import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {APIImage} from '#src/Components/Images/APIImage';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {DailyThemeData} from '#src/Structs/ControllerStructs';
 
 interface DailyThemeCardProps {
@@ -25,12 +26,10 @@ interface DailyThemeCardProps {
  */
 export const DailyThemeCard = (props: DailyThemeCardProps) => {
   const {commonStyles} = useStyles();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const onPress = () => {
-    commonNavigation.push(CommonStackComponents.dailyThemeScreen, {
-      cruiseDay: props.dailyTheme.cruiseDay,
-    });
+    openPath(AppPaths.dailyTheme(props.dailyTheme.cruiseDay));
   };
 
   return (

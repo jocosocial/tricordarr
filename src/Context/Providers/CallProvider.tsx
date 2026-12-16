@@ -5,6 +5,7 @@ import {v4 as uuidv4} from 'uuid';
 
 import {CallContext, CallState} from '#src/Context/Contexts/CallContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {decodeAudioPacket, encodeAudioPacket} from '#src/Libraries/Audio/AudioCodec';
 import {AudioJitterBuffer} from '#src/Libraries/Audio/AudioJitterBuffer';
 import {NativeAudioEngine} from '#src/Libraries/Audio/NativeAudioEngine';
@@ -14,10 +15,8 @@ import {
 } from '#src/Libraries/Call/CallForegroundService';
 import {CallEndReason, CallKitService} from '#src/Libraries/Call/CallKitService';
 import {createLogger} from '#src/Libraries/Logger';
-import {navigate as navigationNavigate} from '#src/Libraries/NavigationRef';
 import {buildPhoneCallWebSocket} from '#src/Libraries/Network/Websockets';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
+import {openPath} from '#src/Libraries/OpenPath';
 import {usePhoneCallAnswerMutation, usePhoneCallDeclineMutation} from '#src/Queries/PhoneCall/PhoneCallMutations';
 import {CallActions, callReducer, initialCallState} from '#src/Reducers/Call/CallReducer';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
@@ -1176,10 +1175,7 @@ export const CallProvider = ({children}: PropsWithChildren) => {
           // When device is unlocked, iOS hands control to the app after CallKit answer
           // Must navigate to the tab first since ActiveCallScreen is in a nested navigator
           logger.debug('[CallProvider] Navigating to ActiveCallScreen after CallKit answer');
-          navigationNavigate(BottomTabComponents.seamailTab, {
-            screen: CommonStackComponents.krakenTalkActiveCallScreen,
-            params: {callID: currentCallID!},
-          });
+          openPath(AppPaths.krakenTalkActiveCall({callID: currentCallID!}), {inTab: true});
         } else {
           logger.debug('[CallProvider] CallKit answerCall did NOT match current call - ignoring');
         }

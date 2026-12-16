@@ -18,9 +18,11 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {
-  type SettingsStackParamList,
+import type {
+  SettingsStackParamList,
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import {useHealthQuery} from '#src/Queries/Client/ClientQueries';
@@ -32,7 +34,8 @@ export type Props = StackScreenProps<SettingsStackParamList, typeof SettingsStac
 
 const generateNewCacheBuster = () => new Date().toString();
 
-export const QuerySettingsScreen = ({navigation}: Props) => {
+export const QuerySettingsScreen = () => {
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
   const queryClient = useQueryClient();
@@ -167,7 +170,7 @@ export const QuerySettingsScreen = ({navigation}: Props) => {
             <PrimaryActionButton
               testID={'queryKeys-button'}
               buttonText={'Query Keys'}
-              onPress={() => navigation.push(SettingsStackScreenComponents.queryKeysSettingsScreen)}
+              onPress={() => openPath(AppPaths.queryKeysSettings())}
               buttonColor={theme.colors.twitarrNeutralButton}
             />
           )}

@@ -19,7 +19,8 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {alertApplyPerformerBulk} from '#src/Libraries/Alerts/AdminAlerts';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerBulkApplyMutation} from '#src/Queries/Admin/PerformerBulkMutations';
 import {usePerformerBulkVerifyQuery} from '#src/Queries/Admin/PerformerBulkQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -54,7 +55,7 @@ const AdminPerformerBulkVerifyScreenInner = () => {
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const applyMutation = usePerformerBulkApplyMutation();
   const {setSnackbarPayload} = useSnackbar();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.adminPerformersHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminPerformersHelp());
 
   useEffect(() => {
     navigation.setOptions({

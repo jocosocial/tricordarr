@@ -14,7 +14,7 @@ import {createLogger} from '#src/Libraries/Logger';
 import {navigateToDestinationTab} from '#src/Libraries/Navigation';
 import {getFocusedNavigatorState, navigationRef, type WalkableStackState} from '#src/Libraries/NavigationRef';
 import {stripLinkAccount} from '#src/Libraries/Notifications/AccountLink';
-import {getPath} from '#src/Libraries/RouteDefinitions';
+import {getPathPattern} from '#src/Libraries/RouteDefinitions';
 import {RootStackComponents} from '#src/Navigation/Stacks/Root/RootStackComponents';
 
 const logger = createLogger('OpenPath.ts');
@@ -22,7 +22,8 @@ const logger = createLogger('OpenPath.ts');
 /**
  * How a path opens when it is a screen in the current stack:
  * - `push` (default): a new entry on top, `navigation.push`.
- * - `replace`: in place of the current screen, `navigation.replace`, for a form that hands over to what it created.
+ * - `replace`: in place of the current screen, `navigation.replace`, for a form that hands over to what it created. For a
+ *   main tab's root it replaces the root stack's current screen with the tabs, which is how the setup flow ends.
  * - `popToOrPush`: back to the same screen (same path params) if it is already below the current one, else a push, so a
  *   chat and its LFG do not stack up as the user moves between them. Same stack only, like `popToOrPush` in
  *   `Navigation.ts`, which this replaces for path callers.
@@ -34,6 +35,12 @@ export type OpenPathMode = 'push' | 'replace' | 'popToOrPush';
 /** Options of `openPath` and the function `useOpenPath` returns. */
 export interface OpenPathOptions {
   mode?: OpenPathMode;
+  /**
+   * Go to the screen in its own tab, the way a link does (`navigate` into the tab and onto the screen), instead of pushing
+   * it onto the current stack or only focusing a tab. For a tap that means "show me that tab's screen", such as the
+   * Schedule from a Today card.
+   */
+  inTab?: boolean;
 }
 
 /** What opening a path does, decided from the path and the screens of the current stack. See `planPath`. */
@@ -90,15 +97,19 @@ const getTabOfRoot = (screen: string): string | undefined =>
  *    that stack (`stack`): the same push the call site made on its own `navigation` before.
  * 4. Anything else, such as a Forums-only list from another tab, navigates the way a link does, through the linking
  *    config (`link`).
- * A path that matches no route is `none`.
+ * A path that matches no route is `none`. With `options.inTab` every path but that is rule 4.
  *
  * @param path The in-app path, e.g. `/forum/<id>?initialReadCount=3`.
  * @param routeNames The screens of the current stack, if it is known.
+ * @param options `inTab` navigates the way a link does, whatever the current stack holds.
  */
-export const planPath = (path: string, routeNames?: readonly string[]): PathPlan => {
+export const planPath = (path: string, routeNames?: readonly string[], options: OpenPathOptions = {}): PathPlan => {
   const resolved = resolveInAppLink(path);
   if (!resolved) {
     return {kind: 'none'};
+  }
+  if (options.inTab) {
+    return {kind: 'link'};
   }
   const params = compactParams(resolved.params);
   const destination = getDestinationOfRoot(resolved.screen);
@@ -115,7 +126,7 @@ export const planPath = (path: string, routeNames?: readonly string[]): PathPlan
       kind: 'stack',
       screen: resolved.screen,
       params,
-      pathParams: patternParamNames(getPath(resolved.screen)),
+      pathParams: patternParamNames(getPathPattern(resolved.screen) ?? ''),
     };
   }
   return {kind: 'link'};
@@ -163,12 +174,18 @@ export const executePathPlan = (
       return false;
     case 'destination':
       return context.openDestination(plan.key);
-    case 'tab':
+    case 'tab': {
+      if (options.mode === 'replace' && context.navigator) {
+        // The setup flow handing over to the app: the root stack's setup navigator is replaced, so Back cannot return to it.
+        context.navigator.dispatch(StackActions.replace(RootStackComponents.rootContentScreen, {screen: plan.tab}));
+        return true;
+      }
       if (!navigationRef.isReady()) {
         return false;
       }
       navigationRef.dispatch(CommonActions.navigate(RootStackComponents.rootContentScreen, {screen: plan.tab}));
       return true;
+    }
     case 'stack': {
       const {navigator} = context;
       if (!navigator) {
@@ -221,7 +238,7 @@ export const openPath = (path: string, options: OpenPathOptions = {}): boolean =
     dispatch: action => navigationRef.dispatch(action),
     getState: () => state,
   };
-  return executePathPlan(planPath(path, state?.routeNames), path, options, {
+  return executePathPlan(planPath(path, state?.routeNames, options), path, options, {
     navigator,
     openDestination: navigateToDestinationTab,
   });

@@ -8,7 +8,6 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserContentCardProps {
@@ -39,14 +38,14 @@ export const UserContentCard = ({user}: UserContentCardProps) => {
             left={() => getIcon(AppIcons.forum)}
             disabled={preRegistrationMode}
             style={linkStyle}
-            onPress={() => openUserContent(CommonStackComponents.forumThreadUserScreen, user.header)}
+            onPress={() => openUserContent('forumThreads', user.header)}
           />
           <List.Item
             title={'Photostream'}
             left={() => getIcon(AppIcons.photostream)}
             disabled={preRegistrationMode}
             style={linkStyle}
-            onPress={() => openUserContent(CommonStackComponents.photostreamUserScreen, user.header)}
+            onPress={() => openUserContent('photostream', user.header)}
           />
           {hasModerator && (
             <List.Item
@@ -54,7 +53,7 @@ export const UserContentCard = ({user}: UserContentCardProps) => {
               left={() => getIcon(AppIcons.moderator)}
               disabled={preRegistrationMode}
               style={linkStyle}
-              onPress={() => openUserContent(CommonStackComponents.forumPostUserScreen, user.header)}
+              onPress={() => openUserContent('forumPosts', user.header)}
             />
           )}
         </ListSection>

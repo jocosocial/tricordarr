@@ -8,7 +8,8 @@ import {useBoardgameData} from '#src/Context/Contexts/BoardgameDataContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {BoardgameData} from '#src/Structs/ControllerStructs';
 
 interface BoardgameListItemProps {
@@ -52,7 +53,7 @@ const ItemRight = memo(ItemRightInternal);
 const BoardgameListItemInternal = ({boardgame}: BoardgameListItemProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
-  const navigation = useMainStack();
+  const openPath = useOpenPath();
   const {getPlayers, getPlayingTime} = useBoardgameData();
 
   const styles = StyleSheet.create({
@@ -75,13 +76,7 @@ const BoardgameListItemInternal = ({boardgame}: BoardgameListItemProps) => {
   const getRight = useCallback(() => <ItemRight boardgame={boardgame} />, [boardgame]);
   const getLeft = useCallback(() => <ItemLeft boardgame={boardgame} />, [boardgame]);
 
-  const onPress = useCallback(
-    () =>
-      navigation.push(MainStackComponents.boardgameScreen, {
-        boardgameID: boardgame.gameID,
-      }),
-    [navigation, boardgame.gameID],
-  );
+  const onPress = useCallback(() => openPath(AppPaths.boardgame(boardgame.gameID)), [openPath, boardgame.gameID]);
 
   const players = getPlayers(boardgame);
   const playingTime = getPlayingTime(boardgame);

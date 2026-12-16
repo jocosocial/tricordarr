@@ -5,12 +5,12 @@ import {Item} from 'react-navigation-header-buttons';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 export const PhotostreamActionsMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const navigation = useMainStack();
+  const openPath = useOpenPath();
 
   return (
     <AppMenu
@@ -21,7 +21,7 @@ export const PhotostreamActionsMenu = () => {
         title={'Image Settings'}
         onPress={() => {
           closeMenu();
-          navigation.push(CommonStackComponents.imageSettingsScreen);
+          openPath(AppPaths.imageSettings());
         }}
         leadingIcon={AppIcons.settings}
       />
@@ -29,7 +29,7 @@ export const PhotostreamActionsMenu = () => {
         title={'Help'}
         onPress={() => {
           closeMenu();
-          navigation.push(CommonStackComponents.photostreamHelpScreen);
+          openPath(AppPaths.photostreamHelp());
         }}
         leadingIcon={AppIcons.help}
       />

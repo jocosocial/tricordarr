@@ -21,6 +21,8 @@ import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -39,7 +41,7 @@ const logger = createLogger('SeamailCreateScreen.tsx');
  */
 export const SeamailCreateScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.seamailCreateHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.seamailCreateHelp()}>
       <DisabledFeatureScreen feature={SwiftarrFeature.seamail} urlPath={'/seamail/create'}>
         <ElevationProvider initialElevation={props.route.params?.asPrivilegedUser}>
           <InitialUsersGate userIDs={props.route.params?.initialUserIDs}>
@@ -53,6 +55,7 @@ export const SeamailCreateScreen = (props: Props) => {
 
 // Chips: https://github.com/callstack/react-native-paper/issues/801
 const SeamailCreateScreenInner = ({navigation, route, initialUsers}: Props & {initialUsers: UserHeader[]}) => {
+  const openPath = useOpenPath();
   const seamailCreateFormRef = useRef<FormikProps<SeamailFormValues>>(null);
   const seamailPostFormRef = useRef<FormikProps<PostContentData>>(null);
   const fezMutation = useFezCreateMutation();
@@ -108,16 +111,13 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers}: Props & {in
         // members.posts, so priming the detail cache is enough -- no appendPost, which would double the counts.
         const response = await fezMutation.mutateAsync({fezContentData: contentData, forUser});
         requestScrollToTop(CommonStackComponents.seamailListScreen);
-        navigation.replace(CommonStackComponents.seamailChatScreen, {
-          fezID: response.data.fezID,
-          asPrivilegedUser,
-        });
+        openPath(AppPaths.seamailChat(response.data.fezID, {asPrivilegedUser}), {mode: 'replace'});
       } catch {
         // useTokenAuthMutation raises the error snackbar at the hook level. Swallow the
         // rejection so it doesn't escape into Formik's submit handling.
       }
     },
-    [fezMutation, navigation, asPrivilegedUser],
+    [fezMutation, openPath, asPrivilegedUser],
   );
 
   /**
@@ -137,15 +137,11 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers}: Props & {in
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.seamailCreateHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.seamailCreateHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

@@ -6,12 +6,13 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {ShareMenuItem} from '#src/Components/Menus/Items/ShareMenuItem';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
 import {alertClearCookies} from '#src/Libraries/Alerts/SiteUIAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {openInBrowser} from '#src/Libraries/Browser';
 import {createLogger} from '#src/Libraries/Logger';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 const logger = createLogger('SiteUIScreenActionsMenu.tsx');
 
@@ -23,7 +24,7 @@ interface SiteUIScreenActionsMenuProps {
 
 export const SiteUIScreenActionsMenu = ({onHome, getCurrentUrl, setKey}: SiteUIScreenActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {clearCookies} = useTwitarrWebview();
 
   const handleHome = () => {
@@ -33,7 +34,7 @@ export const SiteUIScreenActionsMenu = ({onHome, getCurrentUrl, setKey}: SiteUIS
 
   const handleHelp = () => {
     closeMenu();
-    commonNavigation.push(CommonStackComponents.siteUIHelpScreen);
+    openPath(AppPaths.siteUIHelp());
   };
 
   const handleClear = () => {

@@ -10,8 +10,9 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {useCall} from '#src/Context/Contexts/CallContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -21,7 +22,7 @@ type Props = StackScreenProps<ChatStackParamList, typeof ChatStackScreenComponen
 export const KrakenTalkReceiveScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.krakenTalkHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.krakenTalkHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.phone}>
           <KrakenTalkReceiveScreenInner {...props} />
         </DisabledFeatureScreen>
@@ -31,6 +32,7 @@ export const KrakenTalkReceiveScreen = (props: Props) => {
 };
 
 const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
+  const openPath = useOpenPath();
   const {answerCall, declineCall, receiveCall} = useCall();
   const {theme} = useAppTheme();
 
@@ -49,10 +51,8 @@ const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
     await answerCall(route.params.callID);
     // This is a replace instead of a push because we want to remove this screen
     // from the stack and never go back.
-    navigation.replace(CommonStackComponents.krakenTalkActiveCallScreen, {
-      callID: route.params.callID,
-    });
-  }, [answerCall, route.params.callID, navigation]);
+    openPath(AppPaths.krakenTalkActiveCall({callID: route.params.callID}), {mode: 'replace'});
+  }, [answerCall, route.params.callID, openPath]);
 
   const onDecline = useCallback(async () => {
     await declineCall(route.params.callID);

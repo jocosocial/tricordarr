@@ -5,12 +5,10 @@ import {MarkdownScreenBase} from '#src/Components/Screens/MarkdownScreenBase';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
-import {
-  OobeStackComponents,
-  type OobeStackParamList,
-  useOobeStack,
-} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {type OobeStackParamList, useOobeStack} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {useExplicitServerConductQuery} from '#src/Queries/PublicQueries';
 
 /**
@@ -22,6 +20,7 @@ export const RegisterConductScreen = () => {
   // Hooks rather than screen props, matching RegisterScreen. Both stacks name the next route the same.
   const route = useRoute<RouteProp<OobeStackParamList, 'RegisterConductScreen'>>();
   const navigation = useOobeStack();
+  const openPath = useOpenPath();
   const {serverUrl: sessionServerUrl} = useSwiftarrQueryClient();
   const mode = route.params?.mode;
   // Opened from the register form's consent checkbox: just read it and go back.
@@ -41,9 +40,7 @@ export const RegisterConductScreen = () => {
         <OobeButtonsView
           leftOnPress={mode && !viewOnly ? () => navigation.goBack() : undefined}
           rightText={viewOnly ? 'Done' : 'I Agree'}
-          rightOnPress={() =>
-            viewOnly ? navigation.goBack() : navigation.push(OobeStackComponents.registerScreen, {mode, serverUrl})
-          }
+          rightOnPress={() => (viewOnly ? navigation.goBack() : openPath(AppPaths.register({mode, serverUrl})))}
           rightDisabled={!data}
         />
       }

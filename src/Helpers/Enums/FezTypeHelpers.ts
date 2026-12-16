@@ -1,5 +1,4 @@
 import {FezChatCategory, FezType} from '#src/Enums/FezType';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 /**
  * User-facing name for a Fez type. Unlisted types are capitalized as-is.
@@ -89,22 +88,6 @@ const getChatTypeString = (fezType: FezType) => {
 };
 
 /**
- * Help screen route for a chat of this type.
- */
-const getHelpRoute = (fezType: FezType) => {
-  if (isLFGType(fezType)) {
-    return CommonStackComponents.lfgHelpScreen;
-  } else if (isSeamailType(fezType)) {
-    return CommonStackComponents.seamailHelpScreen;
-  } else if (isPrivateEventType(fezType)) {
-    return CommonStackComponents.scheduleHelpScreen;
-  }
-  // Default is gonna be Seamail. MainHelp isn't part of Common and I'm not sure
-  // yet if I want to do that just for this.
-  return CommonStackComponents.seamailHelpScreen;
-};
-
-/**
  * Joined-chat types shown in the Seamail inbox. Personal Events have no chat.
  */
 const chatTypes: FezType[] = [...seamailTypes, FezType.privateEvent, ...lfgTypes];
@@ -180,7 +163,6 @@ export const FezTypeHelpers = {
   isPrivateEventType,
   getChatTitle,
   getChatTypeString,
-  getHelpRoute,
   chatTypes,
   chatCategories,
   getChatCategoryLabel,

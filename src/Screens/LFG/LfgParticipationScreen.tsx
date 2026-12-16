@@ -21,10 +21,12 @@ import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezMembershipMutation} from '#src/Queries/Fez/FezMembershipQueries';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
@@ -40,7 +42,7 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const LfgParticipationScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.lfgHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.lfgHelp()}>
       <RouteParamsScreen schema={FezIDParamsSchema} urlPath={`/lfg/${props.route.params.fezID}`}>
         <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={`/lfg/${props.route.params.fezID}`}>
           <LfgParticipationScreenInner {...props} />
@@ -54,6 +56,7 @@ export const LfgParticipationScreen = (props: Props) => {
  * The participants and waitlist of the LFG in the route params.
  */
 const LfgParticipationScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const params = useRouteParamsValue(FezIDParamsSchema);
   const {
     fezData: lfg,
@@ -103,15 +106,11 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
     () => (
       <View>
         <MaterialHeaderButtons left>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.lfgParticipationHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.lfgParticipationHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [navigation],
+    [openPath],
   );
 
   const handleJoin = useCallback(() => {
@@ -174,11 +173,7 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
         <DataFieldListItem title={'Title'} description={lfg.title} />
         <DataFieldListItem title={'Hosted By'} />
         <FezParticipantListItem
-          onPress={() =>
-            navigation.push(CommonStackComponents.userProfileScreen, {
-              userID: lfg.owner.userID,
-            })
-          }
+          onPress={() => openPath(AppPaths.userProfile(lfg.owner.userID))}
           user={lfg.owner}
           owner={lfg.owner}
         />
@@ -196,12 +191,7 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
           <ListSection>
             {manageUsers && !isFull && (
               <FezParticipantAddItem
-                onPress={() =>
-                  navigation.push(CommonStackComponents.lfgAddParticipantScreen, {
-                    fezID: lfg.fezID,
-                    fezType: lfg.fezType,
-                  })
-                }
+                onPress={() => openPath(AppPaths.lfgAddParticipant(lfg.fezID, {fezType: lfg.fezType}))}
               />
             )}
             {!isMember && !isFull && FezTypeHelpers.isLFGType(lfg.fezType) && (
@@ -213,7 +203,7 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
                 key={u.userID}
                 user={u}
                 owner={lfg.owner}
-                onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: u.userID})}
+                onPress={() => openPath(AppPaths.userProfile(u.userID))}
               />
             ))}
           </ListSection>
@@ -225,12 +215,7 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
               <ListSection>
                 {manageUsers && (
                   <FezParticipantAddItem
-                    onPress={() =>
-                      navigation.push(CommonStackComponents.lfgAddParticipantScreen, {
-                        fezID: lfg.fezID,
-                        fezType: lfg.fezType,
-                      })
-                    }
+                    onPress={() => openPath(AppPaths.lfgAddParticipant(lfg.fezID, {fezType: lfg.fezType}))}
                   />
                 )}
                 {!isMember && !isWaitlist && isFull && FezTypeHelpers.isLFGType(lfg.fezType) && (
@@ -242,7 +227,7 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
                     key={u.userID}
                     user={u}
                     owner={lfg.owner}
-                    onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: u.userID})}
+                    onPress={() => openPath(AppPaths.userProfile(u.userID))}
                   />
                 ))}
               </ListSection>

@@ -10,7 +10,8 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {getEventFeedbackResponseRate} from '#src/Libraries/Admin/EventFeedbackCsv';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackStatsQuery} from '#src/Queries/Admin/EventFeedbackQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -33,7 +34,7 @@ const AdminEventFeedbackStatsScreenInner = () => {
   const navigation = useCommonStack();
   const {data: stats, refetch, isLoading} = useEventFeedbackStatsQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.eventFeedbackHelpScreen, {mode: 'admin'});
+  const getNavButtons = useAdminHeaderButtons(AppPaths.eventFeedbackHelp({mode: 'admin'}));
 
   useEffect(() => {
     navigation.setOptions({

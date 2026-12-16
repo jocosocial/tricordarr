@@ -1,4 +1,3 @@
-import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 import {Pressable, StyleSheet} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
@@ -13,30 +12,26 @@ import {useAppImage} from '#src/Context/Contexts/AppImageContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useSecretTrigger} from '#src/Hooks/UI/useSecretTrigger';
 import {AppConstants} from '#src/Libraries/AppConstants';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
-import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
-import {RootStackComponents, useRootStack} from '#src/Navigation/Stacks/Root/RootStackComponents';
-import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 
 // @ts-ignore
 import tricordarr from '#assets/PlayStore/tricordarr.jpg';
 
 const logger = createLogger('OobeWelcomeScreen.tsx');
 
-type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobeWelcomeScreen>;
-
 /**
  * First screen of first-run setup. No session exists yet; the account step creates it.
  */
-export const OobeWelcomeScreen = ({navigation}: Props) => {
+export const OobeWelcomeScreen = () => {
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {currentSession, switchToServer} = useSession();
   const {oobeFinish} = useOobe();
   const {fromAsset} = useAppImage();
-  const rootNavigation = useRootStack();
 
   const styles = StyleSheet.create({
     text: commonStyles.textCenter,
@@ -44,7 +39,7 @@ export const OobeWelcomeScreen = ({navigation}: Props) => {
   });
 
   const onPress = () => {
-    navigation.push(OobeStackComponents.oobeLocationScreen);
+    openPath(AppPaths.oobeLocation());
   };
 
   // Secret escape hatch, formerly a tap-the-header-title secret (via SecretHeaderTitle) on
@@ -60,12 +55,7 @@ export const OobeWelcomeScreen = ({navigation}: Props) => {
         switchToServer(AppConstants.serverUrl).catch(error => logger.error('Failed to create session:', error));
         return;
       }
-      rootNavigation.replace(RootStackComponents.rootContentScreen, {
-        screen: BottomTabComponents.homeTab,
-        params: {
-          screen: MainStackComponents.mainScreen,
-        },
-      });
+      openPath(AppPaths.home(), {mode: 'replace'});
     },
   });
 

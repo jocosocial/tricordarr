@@ -18,8 +18,9 @@ import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
 import {ScheduleOverlapViewModeHelpers} from '#src/Helpers/Enums/ScheduleOverlapViewModeHelpers';
 import {TimeZoneLabelModeHelpers} from '#src/Helpers/Enums/TimeZoneLabelModeHelpers';
 import {useAccountNotifications} from '#src/Hooks/Account/useAccountNotifications';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {contentNotificationCategories} from '#src/Libraries/Notifications/Content';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import type {SegmentedButtonType} from '#src/Types';
 
@@ -59,6 +60,7 @@ export const EventSettingsScreen = () => {
   const {canEdit, isPushEnabled, togglePush} = useAccountNotifications();
   const {hasNotificationPermission} = usePermissions();
   const navigation = useSettingsStack();
+  const openPath = useOpenPath();
   const [enableLateDayFlip, setEnableLateDayFlip] = useState(appConfig.schedule.enableLateDayFlip);
   const [compactThemeEvents, setCompactThemeEvents] = useState(appConfig.schedule.compactThemeEvents);
   const [expandTimelinesByDefault, setExpandTimelinesByDefault] = useState(appConfig.schedule.expandTimelinesByDefault);
@@ -167,15 +169,11 @@ export const EventSettingsScreen = () => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.scheduleHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.scheduleHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

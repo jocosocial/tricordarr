@@ -6,7 +6,8 @@ import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {CommunitySupportActionData} from '#src/Structs/ControllerStructs';
 
 interface CommunitySupportActionListItemProps {
@@ -21,7 +22,7 @@ interface CommunitySupportActionListItemProps {
  */
 const CommunitySupportActionListItemInternal = ({action, openReportOnPress}: CommunitySupportActionListItemProps) => {
   const {commonStyles} = useStyles();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -37,9 +38,9 @@ const CommunitySupportActionListItemInternal = ({action, openReportOnPress}: Com
   const reportID = action.reportID;
   const onPress = useCallback(() => {
     if (reportID) {
-      navigation.push(CommonStackComponents.communitySupportReportScreen, {reportID});
+      openPath(AppPaths.communitySupportReport(reportID));
     }
-  }, [navigation, reportID]);
+  }, [openPath, reportID]);
 
   const title =
     action.oldStatus && action.newStatus

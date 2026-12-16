@@ -34,7 +34,7 @@ import {SocketSettingsScreen} from '#src/Screens/Settings/SocketSettingsScreen';
 /**
  * The Settings pages that only the Settings destination tab's stack registers: Account Management, Push Notifications,
  * Login and the rest. They are screens of that tab's own stack, one level, beside the Settings root
- * (`MainDestinationScreens`) and the common screens. Used like CommonScreens: render the result inside a stack
+ * (`CommonScreens`) and the common screens. Used like CommonScreens: render the result inside a stack
  * navigator. The header titles live here rather than in the screens, so a title is the same wherever a page is listed.
  */
 export const SettingsDestinationScreens = (Stack: {Screen: React.ComponentType<any>}) =>

@@ -55,7 +55,13 @@ import {AdminUserRolesScreen} from '#src/Screens/Admin/AdminUserRolesScreen';
 import {AnnouncementHelpScreen} from '#src/Screens/Admin/AnnouncementHelpScreen';
 import {EventFeedbackHelpScreen} from '#src/Screens/Admin/EventFeedbackHelpScreen';
 import {RegistrationCodeHelpScreen} from '#src/Screens/Admin/RegistrationCodeHelpScreen';
+import {BoardgameCreateLfgScreen} from '#src/Screens/Boardgames/BoardgameCreateLfgScreen';
+import {BoardgameExpansionsScreen} from '#src/Screens/Boardgames/BoardgameExpansionsScreen';
 import {BoardgameHelpScreen} from '#src/Screens/Boardgames/BoardgameHelpScreen';
+import {BoardgameListScreen} from '#src/Screens/Boardgames/BoardgameListScreen';
+import {BoardgameRecommendScreen} from '#src/Screens/Boardgames/BoardgameRecommendScreen';
+import {BoardgameScreen} from '#src/Screens/Boardgames/BoardgameScreen';
+import {BoardgameSearchScreen} from '#src/Screens/Boardgames/BoardgameSearchScreen';
 import {CommunitySupportActionLogScreen} from '#src/Screens/CommunitySupport/CommunitySupportActionLogScreen';
 import {CommunitySupportHelpScreen} from '#src/Screens/CommunitySupport/CommunitySupportHelpScreen';
 import {CommunitySupportHomeScreen} from '#src/Screens/CommunitySupport/CommunitySupportHomeScreen';
@@ -106,12 +112,17 @@ import {ModeratorHelpScreen} from '#src/Screens/Help/ModeratorHelpScreen';
 import {ShutternautHelpScreen} from '#src/Screens/Help/ShutternautHelpScreen';
 import {HuntEditScreen} from '#src/Screens/Hunts/HuntEditScreen';
 import {HuntHelpScreen} from '#src/Screens/Hunts/HuntHelpScreen';
+import {HuntListScreen} from '#src/Screens/Hunts/HuntListScreen';
 import {HuntManageHelpScreen} from '#src/Screens/Hunts/HuntManageHelpScreen';
 import {HuntManageScreen} from '#src/Screens/Hunts/HuntManageScreen';
 import {HuntPuzzleEditScreen} from '#src/Screens/Hunts/HuntPuzzleEditScreen';
 import {HuntPuzzleScreen} from '#src/Screens/Hunts/HuntPuzzleScreen';
 import {HuntScreen} from '#src/Screens/Hunts/HuntScreen';
+import {KaraokeFavoritesListScreen} from '#src/Screens/Karaoke/KaraokeFavoritesListScreen';
 import {KaraokeHelpScreen} from '#src/Screens/Karaoke/KaraokeHelpScreen';
+import {KaraokeLogPerformanceScreen} from '#src/Screens/Karaoke/KaraokeLogPerformanceScreen';
+import {KaraokePerformanceListScreen} from '#src/Screens/Karaoke/KaraokePerformanceListScreen';
+import {KaraokeSearchScreen} from '#src/Screens/Karaoke/KaraokeSearchScreen';
 import {KrakenTalkActiveCallScreen} from '#src/Screens/KrakenTalk/KrakenTalkActiveCallScreen';
 import {KrakenTalkCreateScreen} from '#src/Screens/KrakenTalk/KrakenTalkCreateScreen';
 import {KrakenTalkHelpScreen} from '#src/Screens/KrakenTalk/KrakenTalkHelpScreen';
@@ -133,6 +144,8 @@ import {DailyThemeScreen} from '#src/Screens/Main/DailyThemeScreen';
 import {DailyThemesScreen} from '#src/Screens/Main/DailyThemesScreen';
 import {EasterEggHelpScreen} from '#src/Screens/Main/EasterEggHelpScreen';
 import {EasterEggScreen} from '#src/Screens/Main/EasterEggScreen';
+import {FaqScreen} from '#src/Screens/Main/FaqScreen';
+import {MainConductScreen} from '#src/Screens/Main/MainConductScreen';
 import {MainHelpScreen} from '#src/Screens/Main/MainHelpScreen';
 import {MainTimeZoneScreen} from '#src/Screens/Main/MainTimeZoneScreen';
 import {MapHelpScreen} from '#src/Screens/Main/MapHelpScreen';
@@ -141,6 +154,8 @@ import {PrivacyScreen} from '#src/Screens/Main/PrivacyScreen';
 import {TimeZoneHelpScreen} from '#src/Screens/Main/TimeZoneHelpScreen';
 import {TodayHelpScreen} from '#src/Screens/Main/TodayHelpScreen';
 import {MicroKaraokeHelpScreen} from '#src/Screens/MicroKaraoke/MicroKaraokeHelpScreen';
+import {MicroKaraokeListScreen} from '#src/Screens/MicroKaraoke/MicroKaraokeListScreen';
+import {MicroKaraokeSongScreen} from '#src/Screens/MicroKaraoke/MicroKaraokeSongScreen';
 import {ModerateChangeUsernameScreen} from '#src/Screens/Moderation/Content/ModerateChangeUsernameScreen';
 import {ModerateFezPostScreen} from '#src/Screens/Moderation/Content/ModerateFezPostScreen';
 import {ModerateForumPostScreen} from '#src/Screens/Moderation/Content/ModerateForumPostScreen';
@@ -162,18 +177,23 @@ import {ReportScreen} from '#src/Screens/Moderation/ReportScreen';
 import {PerformerCreateScreen} from '#src/Screens/Performer/PerformerCreateScreen';
 import {PerformerEditScreen} from '#src/Screens/Performer/PerformerEditScreen';
 import {PerformerHelpScreen} from '#src/Screens/Performer/PerformerHelpScreen';
+import {PerformerListScreen} from '#src/Screens/Performer/PerformerListScreen';
 import {PerformerScreen} from '#src/Screens/Performer/PerformerScreen';
+import {PerformerSearchScreen} from '#src/Screens/Performer/PerformerSearchScreen';
 import {PerformerSelfScreen} from '#src/Screens/Performer/PerformerSelfScreen';
 import {PersonalEventCreateScreen} from '#src/Screens/PersonalEvent/PersonalEventCreateScreen';
 import {PersonalEventEditScreen} from '#src/Screens/PersonalEvent/PersonalEventEditScreen';
 import {PersonalEventScreen} from '#src/Screens/PersonalEvent/PersonalEventScreen';
 import {PhotostreamEventScreen} from '#src/Screens/Photostream/PhotostreamEventScreen';
 import {PhotostreamHelpScreen} from '#src/Screens/Photostream/PhotostreamHelpScreen';
+import {PhotostreamImageCreateScreen} from '#src/Screens/Photostream/PhotostreamImageCreateScreen';
+import {PhotostreamScreen} from '#src/Screens/Photostream/PhotostreamScreen';
 import {PhotostreamUserScreen} from '#src/Screens/Photostream/PhotostreamUserScreen';
 import {QuartermasterCreateScreen} from '#src/Screens/Quartermaster/QuartermasterCreateScreen';
 import {QuartermasterEditScreen} from '#src/Screens/Quartermaster/QuartermasterEditScreen';
 import {QuartermasterHelpScreen} from '#src/Screens/Quartermaster/QuartermasterHelpScreen';
 import {QuartermasterItemScreen} from '#src/Screens/Quartermaster/QuartermasterItemScreen';
+import {QuartermasterListScreen} from '#src/Screens/Quartermaster/QuartermasterListScreen';
 import {RegCodeManageScreen} from '#src/Screens/RegCode/RegCodeManageScreen';
 import {RegCodeStatsScreen} from '#src/Screens/RegCode/RegCodeStatsScreen';
 import {EventHelpScreen} from '#src/Screens/Schedule/EventHelpScreen';
@@ -216,6 +236,7 @@ import {LoggingHelpScreen} from '#src/Screens/Settings/LoggingHelpScreen';
 import {NetworkHelpScreen} from '#src/Screens/Settings/NetworkHelpScreen';
 import {NotificationLogHelpScreen} from '#src/Screens/Settings/Notifications/NotificationLogHelpScreen';
 import {NotificationLogScreen} from '#src/Screens/Settings/Notifications/NotificationLogScreen';
+import {SettingsScreen} from '#src/Screens/Settings/SettingsScreen';
 import {ShutternautHomeScreen} from '#src/Screens/Shutternaut/ShutternautHomeScreen';
 import {ShutternautManageScreen} from '#src/Screens/Shutternaut/ShutternautManageScreen';
 import {SiteUIHelpScreen} from '#src/Screens/SiteUI/SiteUIHelpScreen';
@@ -223,6 +244,7 @@ import {SiteUILinkScreen} from '#src/Screens/SiteUI/SiteUILinkScreen';
 import {SiteUIScreen} from '#src/Screens/SiteUI/SiteUIScreen';
 import {SearchUsersScreen} from '#src/Screens/User/SearchUsersScreen';
 import {UserDirectoryHelpScreen} from '#src/Screens/User/UserDirectoryHelpScreen';
+import {UserDirectoryScreen} from '#src/Screens/User/UserDirectoryScreen';
 import {UsernameProfileScreen} from '#src/Screens/User/UsernameProfileScreen';
 import {UserPrivateNoteScreen} from '#src/Screens/User/UserPrivateNoteScreen';
 import {UserProfileEditScreen} from '#src/Screens/User/UserProfileEditScreen';
@@ -1414,6 +1436,112 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.notificationLogHelpScreen}
         component={NotificationLogHelpScreen}
         options={{title: 'Notification Log Help'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.settingsScreen}
+        component={SettingsScreen}
+        options={{title: 'Settings'}}
+      />
+      <Stack.Screen name={CommonStackComponents.faqScreen} component={FaqScreen} options={{title: 'FAQ'}} />
+      <Stack.Screen
+        name={CommonStackComponents.userDirectoryScreen}
+        component={UserDirectoryScreen}
+        options={{title: 'Directory'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.mainConductScreen}
+        component={MainConductScreen}
+        options={{title: 'Code of Conduct'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.photostreamScreen}
+        component={PhotostreamScreen}
+        options={{title: 'Photo Stream'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.quartermasterListScreen}
+        component={QuartermasterListScreen}
+        options={{title: 'Quartermastarr'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.photostreamImageCreateScreen}
+        component={PhotostreamImageCreateScreen}
+        options={{title: 'Upload'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.microKaraokeListScreen}
+        component={MicroKaraokeListScreen}
+        options={{title: 'Song List'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.microKaraokeSongScreen}
+        component={MicroKaraokeSongScreen}
+        options={{title: 'Song'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.performerListScreen}
+        component={PerformerListScreen}
+        options={{title: 'Performers'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.performerSearchScreen}
+        component={PerformerSearchScreen}
+        options={{title: 'Search Performers'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.boardgameListScreen}
+        component={BoardgameListScreen}
+        options={{title: 'Board Games'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.boardgameScreen}
+        component={BoardgameScreen}
+        options={{title: 'Board Game'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.boardgameSearchScreen}
+        component={BoardgameSearchScreen}
+        options={{title: 'Search'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.boardgameRecommendScreen}
+        component={BoardgameRecommendScreen}
+        options={{title: 'Game Guide'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.boardgameExpansionsScreen}
+        component={BoardgameExpansionsScreen}
+        options={{title: 'Expansions'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.boardgameCreateLfgScreen}
+        component={BoardgameCreateLfgScreen}
+        options={{title: 'Create LFG'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.karaokePerformanceListScreen}
+        component={KaraokePerformanceListScreen}
+        options={{title: 'Karaoke'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.karaokeSearchScreen}
+        component={KaraokeSearchScreen}
+        options={{title: 'Search Library'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.karaokeFavoritesListScreen}
+        component={KaraokeFavoritesListScreen}
+        options={{title: 'Favorites'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.karaokeLogPerformanceScreen}
+        component={KaraokeLogPerformanceScreen}
+        options={{title: 'Log Performance'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.huntListScreen}
+        component={HuntListScreen}
+        options={{title: 'Puzzle Hunts'}}
       />
     </>,
     ownRoot,

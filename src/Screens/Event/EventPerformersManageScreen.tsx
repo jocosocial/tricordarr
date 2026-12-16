@@ -21,8 +21,10 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {EventType} from '#src/Enums/EventType';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertLinkPerformer} from '#src/Libraries/Alerts/PerformerAlerts';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventQuery} from '#src/Queries/Events/EventQueries';
 import {usePerformerEventLinkMutation} from '#src/Queries/Performer/PerformerMutations';
 import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
@@ -54,6 +56,7 @@ export const EventPerformersManageScreen = (props: Props) => {
 };
 
 const EventPerformersManageScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {data: eventData, isLoading} = useEventQuery({eventID: route.params.eventID});
   // Undefined until the user picks a type; until then search the type matching the event.
   const [selectedPerformerType, setSelectedPerformerType] = useState<PerformerType>();
@@ -79,15 +82,11 @@ const EventPerformersManageScreenInner = ({navigation, route}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.performerHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.performerHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({
