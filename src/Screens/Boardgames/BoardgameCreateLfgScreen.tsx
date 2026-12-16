@@ -6,7 +6,7 @@ import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useBoardgameQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -15,7 +15,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import {LfgCreateScreenBase} from '#src/Screens/LFG/LfgCreateScreenBase';
 import type {BoardgameData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.boardgameCreateLfgScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.boardgameCreateLfgScreen>;
 
 /**
  * Pure write action (creates an LFG under the current user), so this stays behind

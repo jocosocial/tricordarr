@@ -11,9 +11,9 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
-export type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.settingsScreen>;
+export type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.settingsScreen>;
 
 export const SettingsScreen = ({navigation}: Props) => {
   const {appConfig} = useConfig();

@@ -23,8 +23,7 @@ import {assertPhotostreamCaptureDateAllowed} from '#src/Libraries/ImageCaptureDa
 import {createLogger} from '#src/Libraries/Logger';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {saveImageQueryToLocal} from '#src/Libraries/Storage/ImageStorage';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePhotostreamImageUploadMutation} from '#src/Queries/Photostream/PhotostreamMutations';
 import {usePhotostreamLocationDataQuery} from '#src/Queries/Photostream/PhotostreamQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -34,7 +33,7 @@ import type {PhotostreamCreateFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('PhotostreamImageCreateScreen.tsx');
 
-export type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.photostreamImageCreateScreen>;
+export type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.photostreamImageCreateScreen>;
 
 export const PhotostreamImageCreateScreen = (props: Props) => {
   return (
@@ -91,7 +90,7 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
 
       // Signal photostream screens to scroll to top when user navigates back
       requestScrollToTop(
-        MainStackComponents.photostreamScreen,
+        CommonStackComponents.photostreamScreen,
         CommonStackComponents.photostreamEventScreen,
         CommonStackComponents.photostreamUserScreen,
       );

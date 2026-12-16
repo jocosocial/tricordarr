@@ -17,14 +17,14 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useHuntsQuery} from '#src/Queries/Hunts/HuntQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.huntListScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.huntListScreen>;
 
 /**
  * Catalog of puzzle hunts. Readable without login; call-in is gated on the puzzle screen.

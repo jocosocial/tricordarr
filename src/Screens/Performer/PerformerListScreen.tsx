@@ -18,13 +18,13 @@ import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {type PerformerType, usePerformersQuery} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.performerListScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.performerListScreen>;
 
 export const PerformerListScreen = (props: Props) => {
   return (

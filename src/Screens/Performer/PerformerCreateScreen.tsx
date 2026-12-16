@@ -5,13 +5,12 @@ import {ShadowPerformerForm} from '#src/Components/Forms/Performer/ShadowPerform
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import type {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerUpsertMutation} from '#src/Queries/Performer/PerformerMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import type {PerformerUploadData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<MainStackParamList, typeof CommonStackComponents.performerCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.performerCreateScreen>;
 
 export const PerformerCreateScreen = (props: Props) => {
   return (

@@ -11,13 +11,13 @@ import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useKaraokeSongsQuery} from '#src/Queries/Karaoke/KaraokeQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.karaokeSearchScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.karaokeSearchScreen>;
 
 export const KaraokeSearchScreen = (props: Props) => {
   return (

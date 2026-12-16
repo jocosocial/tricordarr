@@ -21,14 +21,14 @@ import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getQuartermasterLinkParams} from '#src/Libraries/Quartermaster/QuartermasterLinks';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useQuartermasterListQuery} from '#src/Queries/Quartermaster/QuartermasterQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
-export type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.quartermasterListScreen>;
+export type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.quartermasterListScreen>;
 
 /**
  * Quartermastarr have/need board. Checkpoints wrap the inner screen in the standard order.

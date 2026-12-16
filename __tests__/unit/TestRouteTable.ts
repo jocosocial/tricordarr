@@ -40,7 +40,7 @@ const stacksDir = path.join(__dirname, '..', '..', 'src', 'Navigation', 'Stacks'
 /** The source files that register screens, by the stack they register them in. */
 const registrationSources: Record<StackId, string[]> = {
   common: ['Common/CommonScreens.tsx'],
-  main: ['Main/MainDestinationScreens.tsx', 'Main/MainStackNavigator.tsx'],
+  main: ['Main/MainStackNavigator.tsx'],
   forum: ['Forum/ForumStackNavigator.tsx'],
   chat: ['Chat/ChatStackNavigator.tsx'],
   lfg: ['Lfg/LfgStackNavigator.tsx'],

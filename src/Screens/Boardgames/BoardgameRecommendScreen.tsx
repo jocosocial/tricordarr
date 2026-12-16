@@ -16,7 +16,7 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useBoardgameRecommendMutation} from '#src/Queries/Boardgames/BoardgameMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
@@ -46,7 +46,7 @@ const ListHeader = ({
   </>
 );
 
-type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.boardgameRecommendScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.boardgameRecommendScreen>;
 
 export const BoardgameRecommendScreen = (props: Props) => {
   return (

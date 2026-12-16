@@ -12,13 +12,13 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.performerSearchScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.performerSearchScreen>;
 
 export const PerformerSearchScreen = (props: Props) => {
   return (
