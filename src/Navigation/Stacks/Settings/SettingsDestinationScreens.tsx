@@ -23,6 +23,7 @@ import {QueryDataSettingsScreen} from '#src/Screens/Settings/Developer/QueryData
 import {QueryKeysSettingsScreen} from '#src/Screens/Settings/Developer/QueryKeysSettingsScreen';
 import {QuerySettingsScreen} from '#src/Screens/Settings/Developer/QuerySettingsScreen';
 import {TestErrorScreen} from '#src/Screens/Settings/Developer/TestErrorScreen';
+import {TextGalleryScreen} from '#src/Screens/Settings/Developer/TextGalleryScreen';
 import {TodayCardGalleryScreen} from '#src/Screens/Settings/Developer/TodayCardGalleryScreen';
 import {LoggingSettingsScreen} from '#src/Screens/Settings/LoggingSettingsScreen';
 import {LogViewerScreen} from '#src/Screens/Settings/LogViewerScreen';
@@ -49,6 +50,11 @@ export const SettingsDestinationScreens = (Stack: {Screen: React.ComponentType<a
         name={SettingsStackScreenComponents.formGalleryScreen}
         component={FormGalleryScreen}
         options={{title: 'Form Gallery'}}
+      />
+      <Stack.Screen
+        name={SettingsStackScreenComponents.textGalleryScreen}
+        component={TextGalleryScreen}
+        options={{title: 'Text Gallery'}}
       />
       <Stack.Screen
         name={SettingsStackScreenComponents.todayCardGalleryScreen}

@@ -13,7 +13,12 @@ export const PreRegistrationCompleteCard = () => {
   const {fromAsset} = useAppImage();
   return (
     <Card>
-      <Card.Title title={'Pre-Registration Complete!'} titleVariant={'bodyLarge'} titleStyle={[commonStyles.bold]} />
+      <Card.Title
+        titleNumberOfLines={0}
+        title={'Pre-Registration Complete!'}
+        titleVariant={'bodyLarge'}
+        titleStyle={[commonStyles.bold]}
+      />
       <Card.Content style={commonStyles.marginBottom}>
         <Text>
           Parts of Twitarr aren't available until we're on the ship as we're currently busy scraping off the barnacles.

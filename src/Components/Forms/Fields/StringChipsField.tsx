@@ -1,8 +1,10 @@
 import {useField} from 'formik';
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Chip, HelperText, IconButton, Text, TextInput} from 'react-native-paper';
+import {IconButton, Text, TextInput} from 'react-native-paper';
 
+import {AppChip} from '#src/Components/Chips/AppChip';
+import {HelperText} from '#src/Components/Text/HelperText';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -79,9 +81,9 @@ export const StringChipsField = ({
       {helperText && <HelperText type={'info'}>{helperText}</HelperText>}
       <View style={styles.chipsContainer}>
         {field.value.flatMap(value => (
-          <Chip key={value} style={commonStyles.chip} onClose={() => removeValue(value)}>
+          <AppChip key={value} style={commonStyles.chip} onClose={() => removeValue(value)}>
             {value}
-          </Chip>
+          </AppChip>
         ))}
       </View>
       <View style={styles.inputContainer}>

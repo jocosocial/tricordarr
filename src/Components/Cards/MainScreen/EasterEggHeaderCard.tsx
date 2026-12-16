@@ -18,7 +18,12 @@ export const EasterEggHeaderCard = () => {
   return (
     <Card>
       <EasterEggImageCardCover />
-      <Card.Title titleVariant={'bodyLarge'} titleStyle={[commonStyles.bold]} title={formattedDate} />
+      <Card.Title
+        titleNumberOfLines={0}
+        titleVariant={'bodyLarge'}
+        titleStyle={[commonStyles.bold]}
+        title={formattedDate}
+      />
     </Card>
   );
 };

@@ -1,8 +1,9 @@
 import {type Query, useQueryClient} from '@tanstack/react-query';
 import React, {useCallback, useEffect} from 'react';
 import {Keyboard, StyleSheet, type ViewStyle} from 'react-native';
-import {HelperText, Searchbar} from 'react-native-paper';
+import {Searchbar} from 'react-native-paper';
 
+import {HelperText} from '#src/Components/Text/HelperText';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {createLogger} from '#src/Libraries/Logger';

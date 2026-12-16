@@ -1,8 +1,8 @@
 import pluralize from 'pluralize';
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Badge} from 'react-native-paper';
 
+import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 interface ForumNewBadgeProps {
@@ -38,7 +38,7 @@ export const ForumNewBadge = ({unreadCount, unit}: ForumNewBadgeProps) => {
 
   return (
     <View style={styles.badgeContainer}>
-      <Badge style={styles.badge}>{badgeText}</Badge>
+      <AppBadge style={styles.badge}>{badgeText}</AppBadge>
     </View>
   );
 };

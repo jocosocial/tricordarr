@@ -1,12 +1,19 @@
 import React, {useState} from 'react';
 
+import {SliderRow} from '#src/Components/Forms/Fields/SliderRow';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
-import {FormView} from '#src/Components/Forms/FormView';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {TextScalePreviewView} from '#src/Components/Views/Settings/TextScalePreviewView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
+import {
+  formatTextScale,
+  indexToTextScale,
+  resolveTextScale,
+  TEXT_SCALE_STOPS,
+  textScaleToIndex,
+} from '#src/Libraries/TextScale';
 
 export const AppearanceSettingsScreen = () => {
   const {appConfig, updateAppConfig} = useConfig();
@@ -16,6 +23,15 @@ export const AppearanceSettingsScreen = () => {
     appConfig.userPreferences.reverseSwipeOrientation,
   );
   const [showScrollButton, setShowScrollButton] = useState(appConfig.userPreferences.showScrollButton);
+  // The slider's position while dragging. The app changes only when it is released, so the preview shows the result.
+  const [textScaleIndex, setTextScaleIndex] = useState(
+    textScaleToIndex(resolveTextScale(appConfig.accessibility.textScale)),
+  );
+
+  /** Saves the text size when the slider is released. */
+  const handleTextScaleComplete = (value: number) => {
+    updateAppConfig({accessibility: {textScale: indexToTextScale(value)}});
+  };
 
   const toggleSystemTheme = () => {
     const newValue = !appConfig.accessibility.useSystemTheme;
@@ -59,10 +75,7 @@ export const AppearanceSettingsScreen = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ListSection>
-          <ListSubheader>Theme</ListSubheader>
-        </ListSection>
-        <FormView>
+        <FormSection title={'Theme'}>
           <SwitchRow
             testID={'useSystemTheme-switch'}
             label={'Use System Theme'}
@@ -78,11 +91,23 @@ export const AppearanceSettingsScreen = () => {
             helperText={'White or light text on black or dark background.'}
             disabled={useSystemTheme}
           />
-        </FormView>
-        <ListSection>
-          <ListSubheader>Lists</ListSubheader>
-        </ListSection>
-        <FormView>
+        </FormSection>
+        <FormSection title={'Text'}>
+          <SliderRow
+            testID={'textScale-slider'}
+            label={'Text Size'}
+            value={textScaleIndex}
+            minimumValue={0}
+            maximumValue={TEXT_SCALE_STOPS.length - 1}
+            step={1}
+            formatValue={value => formatTextScale(indexToTextScale(value))}
+            onValueChange={setTextScaleIndex}
+            onSlidingComplete={handleTextScaleComplete}
+            helperText={"Default follows your device's text size. Other sizes replace it."}
+          />
+          <TextScalePreviewView scale={indexToTextScale(textScaleIndex)} />
+        </FormSection>
+        <FormSection title={'Lists'}>
           <SwitchRow
             testID={'reverseSwipeOrientation-switch'}
             label={'Reverse Swipe Orientation'}
@@ -99,7 +124,7 @@ export const AppearanceSettingsScreen = () => {
             value={showScrollButton}
             helperText={'Show buttons to scroll to the top or bottom of long lists.'}
           />
-        </FormView>
+        </FormSection>
       </ScrollingContentView>
     </AppView>
   );

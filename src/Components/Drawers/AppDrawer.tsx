@@ -8,6 +8,7 @@ import {Drawer} from 'react-native-drawer-layout';
 import {DrawerSectionList} from '#src/Components/Drawers/DrawerSectionList';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {CappedTextScope} from '#src/Context/Providers/CappedTextScope';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {navChromeHasModalDrawer} from '#src/Libraries/Layout/ShellLayout';
 
@@ -74,7 +75,14 @@ export const AppDrawer = ({children}: PropsWithChildren) => {
 
   useBackHandler(handleDrawerBackPress);
 
-  const renderDrawerContent = useCallback(() => <DrawerSectionList padTop={true} />, []);
+  const renderDrawerContent = useCallback(
+    () => (
+      <CappedTextScope>
+        <DrawerSectionList padTop={true} />
+      </CappedTextScope>
+    ),
+    [],
+  );
 
   return (
     <Drawer

@@ -4,6 +4,8 @@ import {DAY_PLANNER_CONFIG} from '#src/Context/Contexts/DayPlannerContext';
 import {
   getTodayPlannerNeighborDay,
   getTodayPlannerNow,
+  getTodayPlannerNowLineOffset,
+  getTodayPlannerViewportHeight,
   getTodayPlannerWindow,
   TODAY_PLANNER_NOW_LINE_OFFSET,
   TODAY_PLANNER_VIEWPORT_HEIGHT,
@@ -160,5 +162,19 @@ describe('getTodayPlannerNeighborDay', () => {
   it('skips a neighbor that is not a day of the cruise', () => {
     const win = getTodayPlannerWindow(at('2025-03-01 03:30'), NY);
     expect(getTodayPlannerNeighborDay(win, at('2025-03-01 03:00'), 1, 8)).toBeNull();
+  });
+});
+
+describe('Today planner geometry at a row height', () => {
+  it('scales the viewport and keeps the now line a third of the way down', () => {
+    expect(getTodayPlannerViewportHeight()).toBe(TODAY_PLANNER_VIEWPORT_HEIGHT);
+    const rowHeight = DAY_PLANNER_CONFIG.ROW_HEIGHT * 1.3;
+    expect(getTodayPlannerViewportHeight(rowHeight)).toBeCloseTo(TODAY_PLANNER_VIEWPORT_HEIGHT * 1.3);
+    expect(getTodayPlannerNowLineOffset(rowHeight)).toBeCloseTo(getTodayPlannerViewportHeight(rowHeight) / 3);
+  });
+
+  it('scales the scroll offset with the row height', () => {
+    const rowHeight = DAY_PLANNER_CONFIG.ROW_HEIGHT * 1.3;
+    expect(getTodayPlannerWindow(at('2025-03-05 14:15'), NY, rowHeight).scrollOffset).toBe(rowHeight);
   });
 });

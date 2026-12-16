@@ -1,7 +1,7 @@
 import type {FlashListRef} from '@shopify/flash-list';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {View} from 'react-native';
-import {Divider, HelperText, Searchbar} from 'react-native-paper';
+import {Divider, Searchbar} from 'react-native-paper';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
@@ -12,6 +12,7 @@ import {
   NotificationLogFilterMenu,
   type NotificationLogTimeFilter,
 } from '#src/Components/Menus/Settings/NotificationLogFilterMenu';
+import {HelperText} from '#src/Components/Text/HelperText';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';

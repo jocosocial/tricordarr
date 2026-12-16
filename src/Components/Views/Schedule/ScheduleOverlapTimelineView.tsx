@@ -5,6 +5,7 @@ import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerT
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
@@ -43,6 +44,7 @@ export const ScheduleOverlapTimelineView = ({
   const {commonStyles} = useStyles();
   const {tzAtTime} = useTimeZone();
   const {fromEvent, fromFez, getItemsTimelineWindow} = useDayPlanner();
+  const metrics = useDayPlannerMetrics();
 
   // Convert, dedupe by id (the open and joined LFG queries can return the same fez), and sort by start time.
   const plannerItems = useMemo(() => {
@@ -63,8 +65,8 @@ export const ScheduleOverlapTimelineView = ({
   }, [plannerItems, tzAtTime, serverProfile.portTimeZoneID]);
 
   const timelineWindow = useMemo(() => {
-    return getItemsTimelineWindow(plannerItems, boatTimeZoneID, appConfig.schedule.compactThemeEvents);
-  }, [plannerItems, boatTimeZoneID, appConfig.schedule.compactThemeEvents, getItemsTimelineWindow]);
+    return getItemsTimelineWindow(plannerItems, boatTimeZoneID, appConfig.schedule.compactThemeEvents, metrics);
+  }, [plannerItems, boatTimeZoneID, appConfig.schedule.compactThemeEvents, getItemsTimelineWindow, metrics]);
 
   if (!timelineWindow) {
     return null;

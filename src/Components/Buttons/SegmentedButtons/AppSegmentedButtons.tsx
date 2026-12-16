@@ -3,6 +3,7 @@ import {StyleSheet, View} from 'react-native';
 import {SegmentedButtons} from 'react-native-paper';
 
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {CappedTextScope} from '#src/Context/Providers/CappedTextScope';
 
 const BORDER_WIDTH = 1;
 
@@ -65,7 +66,9 @@ export const AppSegmentedButtons = ({buttons, style, theme: themeOverride, ...re
   return (
     <View style={style}>
       <View style={styles.outer}>
-        <SegmentedButtons {...rest} theme={themeOverride} buttons={flatButtons} />
+        <CappedTextScope>
+          <SegmentedButtons {...rest} theme={themeOverride} buttons={flatButtons} />
+        </CappedTextScope>
         {dividerOffsets.map(left => (
           <View key={left} pointerEvents={'none'} style={{...styles.divider, left}} />
         ))}

@@ -234,6 +234,14 @@ Use `createLogger` rather than `console.log`
 - Helpers are plain functions, not hooks, because non-React code calls them. Use a `useX` hook (see Hooks) only for
   logic that needs React state
 
+## Text Size
+
+- No numeric `fontSize` literals outside the style and theme files: use the theme, `useStyles()` or `useTextScale().toToken`
+- `styleDefaults.fontSize` is for text only; icons beside text use `styleDefaults.iconSizeSmall`
+- Text containers use `minHeight`, not `height`
+- Chrome and single-line controls go in `CappedTextScope`; badges use `AppBadge`, chips `AppChip`, helper text the
+  `HelperText` wrapper, list rows `BaseListItem`. See `docs/Specifications/Text Scaling.md`
+
 ## Swiftarr Structs
 
 - Swiftarr structs are generated from Swiftarr's Swift DTOs into `src/Structs/*.generated.ts`: an interface plus a zod

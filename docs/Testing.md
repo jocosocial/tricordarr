@@ -242,3 +242,10 @@ Checklist of manual QA cases not yet covered by automated tests.
 ### Socket Events
 * new announcement generates notification
   * tapping notification opens home screen with announcement
+
+### Text size
+* Settings > Appearance > Text Size: dragging the slider resizes the preview live; the app changes on release
+* Default follows the device text size; 100% overrides a large device text size
+* At 150% and 200%: tab bar and header keep their height, chips and badges stop at 130%, nothing is clipped on the
+  Today, schedule, Day Planner, Seamail, forum thread and form screens, phone and tablet, both orientations
+* Settings > Developers > Text Gallery lists every Paper variant with its expected and measured size

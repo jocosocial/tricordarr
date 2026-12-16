@@ -1,8 +1,8 @@
 import {format} from 'date-fns';
 import React, {memo, useMemo} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
-import {List} from 'react-native-paper';
 
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {KaraokeListItemSwipeable} from '#src/Components/Swipeables/KaraokeListItemSwipeable';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
@@ -62,9 +62,11 @@ const KaraokeSongListItemInner = ({item, onPress, swipeableEnabled = false}: Kar
           fontWeight: 'bold',
         },
         text: {
+          ...commonStyles.fontSizeNative,
           ...commonStyles.onBackground,
         },
         performerLine: {
+          ...commonStyles.fontSizeNative,
           ...commonStyles.onBackground,
           fontStyle: 'italic',
         },
@@ -83,7 +85,7 @@ const KaraokeSongListItemInner = ({item, onPress, swipeableEnabled = false}: Kar
     );
 
   const listItem = (
-    <List.Item
+    <BaseListItem
       contentStyle={styles.content}
       style={styles.item}
       title={title}

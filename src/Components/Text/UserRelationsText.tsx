@@ -9,7 +9,7 @@ export const ModeratorBlockText = () => {
   const {commonStyles, styleDefaults} = useStyles();
   return (
     <Text style={[commonStyles.marginBottomSmall]}>
-      <AppIcon icon={AppIcons.moderator} size={styleDefaults.fontSize} />
+      <AppIcon icon={AppIcons.moderator} size={styleDefaults.iconSizeSmall} />
       &nbsp; You're a Moderator. You'll still see their content. Blocking does hide your non-Mod alt accounts from this
       person, and vice-versa.
     </Text>
@@ -29,7 +29,7 @@ export const ModeratorMuteText = () => {
   const {commonStyles, styleDefaults} = useStyles();
   return (
     <Text style={[commonStyles.marginBottomSmall]}>
-      <AppIcon icon={AppIcons.moderator} size={styleDefaults.fontSize} />
+      <AppIcon icon={AppIcons.moderator} size={styleDefaults.iconSizeSmall} />
       &nbsp; You're a Moderator. You'll still see their content.
     </Text>
   );

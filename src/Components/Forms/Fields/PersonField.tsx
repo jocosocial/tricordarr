@@ -1,13 +1,14 @@
 import {useField, useFormikContext} from 'formik';
 import React from 'react';
 import {TextInput as NativeTextInput, View} from 'react-native';
-import {HelperText, TextInput} from 'react-native-paper';
+import {TextInput} from 'react-native-paper';
 
 import {
   MentionTextFieldProvider,
   MentionTextFieldSuggestions,
   useMentionTextFieldContext,
 } from '#src/Components/Forms/Fields/MentionTextField';
+import {HelperText} from '#src/Components/Text/HelperText';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 
 interface PersonFieldProps {

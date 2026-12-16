@@ -26,7 +26,7 @@ export const UserProfileCard = ({user}: UserProfileCardProps) => {
     : undefined;
   return (
     <Card>
-      <Card.Title title={'User Profile'} />
+      <Card.Title titleNumberOfLines={0} title={'User Profile'} />
       <Card.Content style={[commonStyles.paddingHorizontalZero]}>
         <ListSection>
           {user.header.displayName && (

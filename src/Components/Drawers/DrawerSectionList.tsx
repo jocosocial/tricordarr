@@ -2,9 +2,10 @@ import * as React from 'react';
 import {useMemo} from 'react';
 import {ScrollView, StyleSheet} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
-import {Badge, Drawer as PaperDrawer} from 'react-native-paper';
+import {Drawer as PaperDrawer} from 'react-native-paper';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
+import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {useDrawerItemPress} from '#src/Hooks/UI/useDrawerItemPress';
 import {useDrawerSections} from '#src/Hooks/UI/useDrawerSections';
 import type {DrawerItem} from '#src/Libraries/Drawer/DrawerSections';
@@ -45,7 +46,7 @@ export const DrawerSectionList = ({padTop = false}: DrawerSectionListProps) => {
 
   const getBadge = React.useCallback((item: DrawerItem) => {
     const count = item.badge;
-    return count ? <Badge style={staticStyles.badge}>{count}</Badge> : undefined;
+    return count ? <AppBadge style={staticStyles.badge}>{count}</AppBadge> : undefined;
   }, []);
 
   return (

@@ -3,6 +3,8 @@ import {type ColorValue, type StyleProp, StyleSheet, View, type ViewStyle} from 
 import {Text} from 'react-native-paper';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
+import {capTextScale} from '#src/Libraries/TextScale';
 
 interface EventBannerViewProps {
   label: string;
@@ -22,13 +24,17 @@ interface EventBannerViewProps {
 export const EventCardMarkerView = ({label, color, backgroundColor, style}: EventBannerViewProps) => {
   const {commonStyles, styleDefaults} = useStyles();
 
-  const bannerWidth = styleDefaults.marginSize * 2;
+  // Chrome-sized: the strip is a fixed width beside the card, so its label stops growing at the chrome cap. The label
+  // and the strip grow together so a longer word still fits on one line.
+  const chromeTextScale = capTextScale(useTextScale());
+  const bannerWidth = styleDefaults.marginSize * 2 * chromeTextScale.scale;
   const styles = StyleSheet.create({
     markerView: {
       ...commonStyles.flexRow,
       ...commonStyles.roundedBorderCardLeft,
       ...commonStyles.heightFull,
-      ...commonStyles.cardBannerWidth,
+      minWidth: bannerWidth,
+      width: bannerWidth,
       minHeight: bannerWidth, // Avoid zero height on first paint (parent may not have laid out yet).
       backgroundColor: backgroundColor,
     },
@@ -43,8 +49,9 @@ export const EventCardMarkerView = ({label, color, backgroundColor, style}: Even
     },
     markerText: {
       color: color,
+      fontSize: chromeTextScale.toToken(16),
       ...commonStyles.paddingVertical,
-      ...commonStyles.cardBannerWidth,
+      width: bannerWidth,
       ...commonStyles.bold,
     },
   });
@@ -53,7 +60,9 @@ export const EventCardMarkerView = ({label, color, backgroundColor, style}: Even
     <View style={[styles.markerView, style]}>
       <View style={styles.markerContainer}>
         <View style={styles.rotatedWrapper}>
-          <Text style={styles.markerText}>{label}</Text>
+          <Text style={styles.markerText} numberOfLines={1}>
+            {label}
+          </Text>
         </View>
       </View>
     </View>

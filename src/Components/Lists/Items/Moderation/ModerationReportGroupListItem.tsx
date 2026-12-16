@@ -1,7 +1,7 @@
 import React, {useCallback, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Badge} from 'react-native-paper';
 
+import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {ListItem} from '#src/Components/Lists/ListItem';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {useModeration} from '#src/Context/Contexts/ModerationContext';
@@ -67,7 +67,7 @@ export const ModerationReportGroupListItem = ({group, showUnread = false}: Moder
     () => (
       <View style={styles.rightContainer}>
         <RelativeTimeTag date={new Date(group.firstReport.creationTime)} style={styles.time} />
-        {showUnread && unhandledCount > 0 && <Badge style={styles.badge}>{`${unhandledCount} unassigned`}</Badge>}
+        {showUnread && unhandledCount > 0 && <AppBadge style={styles.badge}>{`${unhandledCount} unassigned`}</AppBadge>}
       </View>
     ),
     [group.firstReport.creationTime, showUnread, styles.badge, styles.rightContainer, styles.time, unhandledCount],

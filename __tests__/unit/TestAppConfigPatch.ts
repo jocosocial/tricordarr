@@ -58,6 +58,14 @@ describe('applyAppConfigPatch', () => {
     expect(sortCleared.userPreferences.defaultForumSortOrder).toBeUndefined();
   });
 
+  it('defaults the text size to Default (null) and patches it one level deep', () => {
+    expect(defaultAppConfig.accessibility.textScale).toBeNull();
+    const patched = applyAppConfigPatch(defaultAppConfig, {accessibility: {textScale: 1.5}});
+    expect(patched.accessibility).toEqual({...defaultAppConfig.accessibility, textScale: 1.5});
+    const cleared = applyAppConfigPatch(patched, {accessibility: {textScale: null}});
+    expect(cleared.accessibility.textScale).toBeNull();
+  });
+
   it('does not mutate its input', () => {
     const before = JSON.stringify(defaultAppConfig);
     applyAppConfigPatch(defaultAppConfig, {accessibility: {darkMode: true}, userPreferences: {autosavePhotos: false}});

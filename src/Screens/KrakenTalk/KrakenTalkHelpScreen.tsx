@@ -19,6 +19,7 @@ export const KrakenTalkHelpScreen = () => {
           <PaddedContentView padTop={false}>
             <Card style={commonStyles.twitarrNegative}>
               <Card.Title
+                titleNumberOfLines={0}
                 title={'Warning: This is janky AF'}
                 titleStyle={[commonStyles.onTwitarrButton, commonStyles.bold]}
                 subtitleVariant={'bodyLarge'}

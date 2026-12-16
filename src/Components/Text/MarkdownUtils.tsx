@@ -6,6 +6,7 @@ import type {VariantProp} from 'react-native-paper/lib/typescript/components/Typ
 import {useLinking} from '#src/Context/Contexts/LinkingContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 
 export {stripMarkdownIdentifier, stripObjectReplacementCharacters} from '#src/Libraries/Markdown/MarkdownPreprocess';
@@ -72,6 +73,7 @@ export const useMarkdownStyles = (
 ): MarkdownStyle => {
   const {commonStyles, styleDefaults} = useStyles();
   const {theme} = useAppTheme();
+  const {toRendered} = useTextScale();
 
   return useMemo(() => {
     const flat = StyleSheet.flatten(textStyle) ?? {};
@@ -126,12 +128,13 @@ export const useMarkdownStyles = (
         checkmarkColor: theme.colors.onPrimary,
       },
       // Custom emoji are inline images, so this is the size they draw at.
-      inlineImage: {size: Math.round(fontSize * 1.3)},
+      inlineImage: {size: Math.round(toRendered(fontSize) * 1.3)},
       highlight: {backgroundColor: theme.colors.twitarrYellow, color: theme.colors.onTwitarrYellow},
     };
   }, [
     commonStyles.monospace.fontFamily,
     styleDefaults.fontSize,
+    toRendered,
     textStyle,
     textVariant,
     theme.colors.onBackground,

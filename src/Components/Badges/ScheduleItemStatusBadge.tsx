@@ -1,7 +1,7 @@
 import React from 'react';
 import {StyleSheet} from 'react-native';
-import {Badge} from 'react-native-paper';
 
+import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 interface ScheduleItemStatusBadgeProps {
@@ -27,5 +27,5 @@ export const ScheduleItemStatusBadge = ({align, status}: ScheduleItemStatusBadge
     return null;
   }
 
-  return <Badge style={styles.badge}>{status}</Badge>;
+  return <AppBadge style={styles.badge}>{status}</AppBadge>;
 };

@@ -132,6 +132,7 @@ export const OobeLocationCard = ({
     <Card elevation={0} style={styles.card} onPress={onPress} disabled={disabled} testID={testID}>
       <View style={styles.cardClip}>
         <Card.Title
+          titleNumberOfLines={0}
           title={title}
           titleVariant={'bodyLarge'}
           titleStyle={commonStyles.bold}

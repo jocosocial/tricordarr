@@ -489,6 +489,7 @@ export const AppPaths = {
   shutternautReport: () => buildPath('ShutternautReportScreen'),
   socketSettings: () => buildPath('SocketSettingsScreen'),
   testError: () => buildPath('TestErrorScreen'),
+  textGallery: () => buildPath('TextGalleryScreen'),
   todayCardGallery: () => buildPath('TodayCardGalleryScreen'),
   todaySettings: () => buildPath('TodaySettingsScreen'),
   logViewer: () => buildPath('LogViewerScreen'),

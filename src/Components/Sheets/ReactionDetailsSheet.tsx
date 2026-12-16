@@ -9,6 +9,7 @@ import {BottomSheetSnackbarContainer} from '#src/Components/Sheets/BottomSheetSn
 import {MeasuredBottomSheetContent} from '#src/Components/Sheets/MeasuredBottomSheetContent';
 import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useBottomSheetModalPresentation} from '#src/Hooks/UI/useBottomSheetModalPresentation';
 import type {ReactionData} from '#src/Structs/ControllerStructs';
@@ -27,6 +28,7 @@ const ReactionDetailsContent = ({reactions}: ReactionDetailsContentProps) => {
   const {theme} = useAppTheme();
   const {commonStyles, styleDefaults} = useStyles();
   const insets = useSafeAreaInsets();
+  const {toToken} = useTextScale();
 
   const styles = useMemo(
     () =>
@@ -39,7 +41,7 @@ const ReactionDetailsContent = ({reactions}: ReactionDetailsContentProps) => {
         title: {
           ...commonStyles.bold,
           color: theme.colors.onBackground,
-          fontSize: 18,
+          fontSize: toToken(18),
         },
         section: {
           ...commonStyles.flexRow,
@@ -50,7 +52,7 @@ const ReactionDetailsContent = ({reactions}: ReactionDetailsContentProps) => {
           gap: styleDefaults.marginSize / 4,
         },
       }),
-    [commonStyles, insets.bottom, styleDefaults.marginSize, theme.colors],
+    [commonStyles, insets.bottom, styleDefaults.marginSize, theme.colors, toToken],
   );
 
   return (

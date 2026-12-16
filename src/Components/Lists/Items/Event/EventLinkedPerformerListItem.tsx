@@ -1,9 +1,9 @@
 import React, {memo, useCallback, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {List} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {AvatarImage} from '#src/Components/Images/AvatarImage';
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -69,7 +69,7 @@ const EventLinkedPerformerListItemInternal = ({performer}: EventLinkedPerformerL
   }, [openPath, performer.id]);
 
   return (
-    <List.Item
+    <BaseListItem
       style={styles.item}
       title={performer.name}
       description={performer.isOfficialPerformer ? 'Official Performer' : 'Shadow Performer'}

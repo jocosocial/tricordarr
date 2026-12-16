@@ -1,5 +1,5 @@
 import React, {useCallback, useMemo} from 'react';
-import {type StyleProp, StyleSheet, type TextStyle, useWindowDimensions} from 'react-native';
+import {type StyleProp, StyleSheet, type TextStyle} from 'react-native';
 import {Text} from 'react-native-paper';
 import type {VariantProp} from 'react-native-paper/lib/typescript/components/Typography/types';
 
@@ -10,6 +10,7 @@ import {stripObjectReplacementCharacters} from '#src/Components/Text/MarkdownUti
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useEmojiCatalog} from '#src/Context/Contexts/EmojiCatalogContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useUserKeywordQuery} from '#src/Queries/User/UserQueries';
 
@@ -65,13 +66,14 @@ export const ContentText = ({
   const {commonStyles, styleDefaults} = useStyles();
   const {getCustomEmoji} = useEmojiCatalog();
   const {theme} = useAppTheme();
-  const {fontScale} = useWindowDimensions();
+  const {toRendered} = useTextScale();
   // The size this text is actually drawn at, so custom emoji in it can match: an explicit style
-  // wins over the variant, and the system's text size setting scales both.
+  // wins over the variant, and the OS applies the device's text size to both (see TextScale).
   const variantFont = theme.fonts[textVariant ?? 'default'];
-  const textFontSize =
-    (StyleSheet.flatten(textStyle)?.fontSize ??
-      ('fontSize' in variantFont ? variantFont.fontSize : styleDefaults.fontSize)) * fontScale;
+  const textFontSize = toRendered(
+    StyleSheet.flatten(textStyle)?.fontSize ??
+      ('fontSize' in variantFont ? variantFont.fontSize : styleDefaults.fontSize),
+  );
   const {data} = useUserKeywordQuery({
     keywordType: 'alertwords',
     options: {

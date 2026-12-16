@@ -103,7 +103,7 @@ export const PerformerScreenBase = ({performerData, onRefresh, isFetching = fals
         {performerData.events.length !== 0 && (
           <PaddedContentView>
             <Card>
-              <Card.Title title={'Hosted Events'} />
+              <Card.Title titleNumberOfLines={0} title={'Hosted Events'} />
               {performerData.events.map((event, index) => (
                 <View key={index} style={styles.eventCardContainer}>
                   <EventCard eventData={event} showDay={true} onPress={() => openPath(AppPaths.event(event.eventID))} />

@@ -34,7 +34,7 @@ export const MaintenanceModeCard = () => {
 
   return (
     <Card style={styles.card}>
-      <Card.Title title={'Maintenance Mode'} titleStyle={styles.title} />
+      <Card.Title titleNumberOfLines={0} title={'Maintenance Mode'} titleStyle={styles.title} />
       <Card.Content style={styles.content}>
         <Text style={styles.text}>
           The server is currently in maintenance mode. Only {UserAccessLevelHelpers.getLabel(minAccessLevel)} users and

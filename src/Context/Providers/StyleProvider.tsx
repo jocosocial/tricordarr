@@ -4,12 +4,14 @@ import {Platform, StyleSheet} from 'react-native';
 import {DefaultHeaderBackButton} from '#src/Components/Buttons/HeaderButtons/DefaultHeaderBackButton';
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {StyleContext} from '#src/Context/Contexts/StyleContext';
+import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import type {WidthClass} from '#src/Libraries/Layout/FormFactor';
 import {getTabletPushOptions} from '#src/Libraries/Layout/Transitions';
 import {isAndroid, isIOS} from '#src/Libraries/Platform/Detection';
+import {capTextScale, createTextScale, type TextScale} from '#src/Libraries/TextScale';
 import type {AppTheme} from '#src/Styles/Theme';
 
 /**
@@ -59,6 +61,22 @@ export const styleDefaults = {
 
 export type StyleDefaults = typeof styleDefaults;
 
+/** The text scale at Default with no device multiplier: every token equals its base size. */
+const baseTextScale = createTextScale({appScale: null, deviceScale: 1});
+
+/**
+ * The style defaults for a text size. `fontSize` is a text token (compensated so it renders at the chosen size) and
+ * `iconSizeSmall`, which sits inline with text, grows with the true scale. Everything else is unchanged by text size.
+ */
+export const createStyleDefaults = (textScale: TextScale = baseTextScale): StyleDefaults => ({
+  ...styleDefaults,
+  fontSize: textScale.toToken(styleDefaults.fontSize),
+  iconSizeSmall: styleDefaults.iconSizeSmall * textScale.scale,
+});
+
+/** The header title font size before text scaling. */
+const NAVIGATION_HEADER_TITLE_SIZE = Platform.select({ios: 17, android: 20, default: 20});
+
 /**
  * Resolved responsive layout numbers for components that must compute (grid column counts,
  * map sizing) rather than just apply a style. Max widths are undefined on compact (no cap).
@@ -83,9 +101,15 @@ export type Layout = ReturnType<typeof createLayout>;
  * cover) resolved for a width class.
  *
  * @param widthClass Responsive styles (content column, bubble and image caps) resolve against this.
+ * @param textScale Font size tokens and inline emoji size resolve against this.
  */
-export const createCommonStyles = (theme: AppTheme, widthClass: WidthClass = 'compact') => {
+export const createCommonStyles = (
+  theme: AppTheme,
+  widthClass: WidthClass = 'compact',
+  textScale: TextScale = baseTextScale,
+) => {
   const layout = createLayout(widthClass);
+  const chromeTextScale = capTextScale(textScale);
   return StyleSheet.create({
     margin: {
       margin: styleDefaults.marginSize,
@@ -117,6 +141,9 @@ export const createCommonStyles = (theme: AppTheme, widthClass: WidthClass = 'co
     },
     gapSmall: {
       gap: styleDefaults.marginSize / 2,
+    },
+    flexShrink: {
+      flexShrink: 1,
     },
     flexRow: {
       flexDirection: 'row',
@@ -305,15 +332,16 @@ export const createCommonStyles = (theme: AppTheme, widthClass: WidthClass = 'co
     backgroundTransparent: {
       backgroundColor: 'transparent',
     },
+    // Stack header title: transparent so it takes the header's color, at the chrome text size.
+    headerTitle: {
+      backgroundColor: 'transparent',
+      fontSize: chromeTextScale.toToken(NAVIGATION_HEADER_TITLE_SIZE),
+    },
     positionAbsolute: {
       position: 'absolute',
     },
     navigationHeaderTitle: {
-      fontSize: Platform.select({
-        ios: 17,
-        android: 20,
-        default: 20,
-      }),
+      fontSize: chromeTextScale.toToken(NAVIGATION_HEADER_TITLE_SIZE),
       lineHeight: undefined,
       fontFamily: 'sans-serif-medium',
     },
@@ -324,8 +352,8 @@ export const createCommonStyles = (theme: AppTheme, widthClass: WidthClass = 'co
       borderBottomWidth: 0,
     },
     emoji: {
-      width: 20, //styleDefaults.fontSize * 1.5,
-      height: 20, //styleDefaults.fontSize * 1.5,
+      width: 20 * textScale.scale,
+      height: 20 * textScale.scale,
     },
     textCenter: {
       textAlign: 'center',
@@ -341,10 +369,18 @@ export const createCommonStyles = (theme: AppTheme, widthClass: WidthClass = 'co
       width: styleDefaults.marginSize * 2,
     },
     fontSizeDefault: {
-      fontSize: styleDefaults.fontSize,
+      fontSize: textScale.toToken(styleDefaults.fontSize),
     },
     fontSizeLabel: {
-      fontSize: styleDefaults.fontSize * 0.75,
+      fontSize: textScale.toToken(styleDefaults.fontSize * 0.75),
+    },
+    // React Native's own Text (no Paper variant) draws at 14 unless given a size.
+    fontSizeNative: {
+      fontSize: textScale.toToken(14),
+    },
+    // Paper's HelperText is hardcoded to 12 and ignores the theme's fonts.
+    fontSizeHelper: {
+      fontSize: textScale.toToken(12),
     },
     fontFamilyNormal: {
       fontFamily: 'sans-serif',
@@ -599,7 +635,10 @@ export const StyleProvider = ({children}: PropsWithChildren) => {
   const {widthClass} = useFormFactor();
   const navChrome = useNavChrome();
 
-  const commonStyles = useMemo(() => createCommonStyles(theme, widthClass), [theme, widthClass]);
+  const textScale = useTextScale();
+
+  const commonStyles = useMemo(() => createCommonStyles(theme, widthClass, textScale), [theme, widthClass, textScale]);
+  const textStyleDefaults = useMemo(() => createStyleDefaults(textScale), [textScale]);
   const layout = useMemo(() => createLayout(widthClass), [widthClass]);
 
   // On the rail chrome the stack headers and the rail share one surface color (an L-shaped chrome around the content),
@@ -625,7 +664,7 @@ export const StyleProvider = ({children}: PropsWithChildren) => {
       ...(navChrome === 'rail' ? {headerShadowVisible: false} : {}),
       ...getTabletPushOptions(navChrome),
       // Transparent so the title takes whatever color the header is (the rail chrome tints it).
-      headerTitleStyle: commonStyles.backgroundTransparent,
+      headerTitleStyle: commonStyles.headerTitle,
       headerTintColor: theme.colors.onBackground,
       // Inset the header button containers from the screen edges. This is the only edge spacing in the header: header
       // buttons are padded out to the minimum touch target with the icon centered, so the icon sits this plus
@@ -649,8 +688,8 @@ export const StyleProvider = ({children}: PropsWithChildren) => {
   );
 
   const contextValue = useMemo(
-    () => ({commonStyles, styleDefaults, rgbToTransparent, screenOptions, layout}),
-    [commonStyles, screenOptions, layout],
+    () => ({commonStyles, styleDefaults: textStyleDefaults, rgbToTransparent, screenOptions, layout}),
+    [commonStyles, textStyleDefaults, screenOptions, layout],
   );
 
   return <StyleContext.Provider value={contextValue}>{children}</StyleContext.Provider>;

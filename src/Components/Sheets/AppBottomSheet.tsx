@@ -7,6 +7,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {BottomSheetSnackbarContainer} from '#src/Components/Sheets/BottomSheetSnackbarContainer';
 import {MeasuredBottomSheetView} from '#src/Components/Sheets/MeasuredBottomSheetView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {styleDefaults} from '#src/Context/Providers/StyleProvider';
 import {useBottomSheetModalPresentation} from '#src/Hooks/UI/useBottomSheetModalPresentation';
@@ -56,6 +57,7 @@ export const AppBottomSheet = ({
   const {theme} = useAppTheme();
   const {commonStyles} = useStyles();
   const insets = useSafeAreaInsets();
+  const {toToken} = useTextScale();
 
   const snapPoints = useMemo(() => {
     const paddingBottom = insets.bottom + styleDefaults.marginSize;
@@ -82,7 +84,7 @@ export const AppBottomSheet = ({
         title: {
           ...commonStyles.bold,
           color: theme.colors.onBackground,
-          fontSize: 18,
+          fontSize: toToken(18),
         },
         background: {
           backgroundColor: theme.colors.surface,
@@ -91,7 +93,14 @@ export const AppBottomSheet = ({
           backgroundColor: theme.colors.onSurfaceVariant,
         },
       }),
-    [commonStyles, insets.bottom, theme.colors.onBackground, theme.colors.onSurfaceVariant, theme.colors.surface],
+    [
+      commonStyles,
+      insets.bottom,
+      theme.colors.onBackground,
+      theme.colors.onSurfaceVariant,
+      theme.colors.surface,
+      toToken,
+    ],
   );
 
   /**

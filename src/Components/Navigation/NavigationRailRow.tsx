@@ -1,7 +1,8 @@
 import React, {type ReactNode, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Badge, Text, TouchableRipple} from 'react-native-paper';
+import {Text, TouchableRipple} from 'react-native-paper';
 
+import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {
   RAIL_EXPANDED_ROW_WIDTH,
@@ -115,9 +116,9 @@ export const NavigationRailRow = ({
         <View style={styles.iconSlot}>
           {renderIcon(iconColor)}
           {!expanded && !!badge && (
-            <Badge size={16} style={styles.cornerBadge}>
+            <AppBadge size={16} style={styles.cornerBadge}>
               {badge}
-            </Badge>
+            </AppBadge>
           )}
           {dot && <View style={styles.dot} testID={`${testID}-dot`} />}
         </View>
@@ -125,9 +126,9 @@ export const NavigationRailRow = ({
           {label}
         </Text>
         {expanded && !!badge && (
-          <Badge size={20} style={styles.trailingBadge}>
+          <AppBadge size={20} style={styles.trailingBadge}>
             {badge}
-          </Badge>
+          </AppBadge>
         )}
       </View>
     </TouchableRipple>

@@ -165,6 +165,11 @@ export const SettingsScreen = ({navigation}: Props) => {
                   navPath={AppPaths.formGallery()}
                 />
                 <NavigationListItem
+                  title={'Text Gallery'}
+                  description={'Preview every text style at the chosen text size.'}
+                  navPath={AppPaths.textGallery()}
+                />
+                <NavigationListItem
                   title={'Today Card Gallery'}
                   description={'Preview every Today card layout to check spacing.'}
                   navPath={AppPaths.todayCardGallery()}

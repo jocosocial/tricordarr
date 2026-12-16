@@ -15,6 +15,7 @@ import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
 import type {DayPlannerItemWithLayout} from '#src/Types/DayPlanner';
 
 const COMPACT_THEME_FADE_START = 1 - COMPACT_THEME_FADE_MINUTES / COMPACT_THEME_DURATION_MINUTES;
@@ -33,13 +34,6 @@ interface DayPlannerCardProps {
 // Layout constants for the day planner card
 // With 15-min rows at 25px: 30min=50px, 45min=75px, 60min=100px
 const LAYOUT = {
-  // Height thresholds for showing different content levels
-  heightThresholds: {
-    // Minimum height to show anything readable (title only, 1 line)
-    titleOnly: 25,
-    // Height needed to show title + location - allows 30min events to show location
-    titleAndLocation: 40,
-  },
   // Line heights used for calculating available space
   lineHeights: {
     title: 22,
@@ -66,6 +60,7 @@ export const DayPlannerCard = ({item, onPress, onLongPress, highlighted}: DayPla
   const {rgbToTransparent} = useStyles();
   const {hasShutternaut, hasShutternautManager} = useRoles();
   const {getBackgroundColor, getTextColor} = useDayPlanner();
+  const metrics = useDayPlannerMetrics();
 
   const showPhotographerIcon = useMemo(
     () =>
@@ -92,24 +87,27 @@ export const DayPlannerCard = ({item, onPress, onLongPress, highlighted}: DayPla
 
   // Determine what content to show based on available height
   const contentLevel = useMemo((): DayPlannerCardContentLevel => {
-    if (item.height >= LAYOUT.heightThresholds.titleAndLocation) {
+    // Height needed to show title + location - allows 30min events to show location
+    if (item.height >= metrics.cardHeightThresholds.titleAndLocation) {
       return 'titleAndLocation'; // Show title and location
     } else {
       return 'titleOnly'; // Show only the title
     }
-  }, [item.height]);
+  }, [item.height, metrics.cardHeightThresholds.titleAndLocation]);
 
   // Calculate how many lines the title can have based on available space
   const titleLines = useMemo(() => {
-    const availableHeight = item.height - LAYOUT.cardPadding;
+    const availableHeight = item.height - LAYOUT.cardPadding * metrics.scale;
     if (contentLevel === 'titleOnly') {
       // Use all available space for title when that's all we're showing
-      return Math.max(1, Math.floor(availableHeight / LAYOUT.lineHeights.title));
+      return Math.max(1, Math.floor(availableHeight / (LAYOUT.lineHeights.title * metrics.scale)));
     }
     // titleAndLocation: reserve two lines for location when present, else use all space for title
-    const spaceForTitle = item.location ? availableHeight - 2 * LAYOUT.lineHeights.location : availableHeight;
-    return Math.max(1, Math.floor(spaceForTitle / LAYOUT.lineHeights.title));
-  }, [contentLevel, item.height, item.location]);
+    const spaceForTitle = item.location
+      ? availableHeight - 2 * LAYOUT.lineHeights.location * metrics.scale
+      : availableHeight;
+    return Math.max(1, Math.floor(spaceForTitle / (LAYOUT.lineHeights.title * metrics.scale)));
+  }, [contentLevel, item.height, item.location, metrics.scale]);
 
   // Calculate how many lines the location can have based on remaining space
   const locationLines = useMemo(() => {
@@ -117,15 +115,15 @@ export const DayPlannerCard = ({item, onPress, onLongPress, highlighted}: DayPla
       return 0;
     }
     // Calculate space used by title
-    const titleSpace = titleLines * LAYOUT.lineHeights.title;
-    const usedSpace = LAYOUT.cardPadding + titleSpace;
+    const titleSpace = titleLines * LAYOUT.lineHeights.title * metrics.scale;
+    const usedSpace = LAYOUT.cardPadding * metrics.scale + titleSpace;
 
     // Calculate remaining space for location
     const remainingHeight = item.height - usedSpace;
-    const maxLocationLines = Math.max(2, Math.floor(remainingHeight / LAYOUT.lineHeights.location));
+    const maxLocationLines = Math.max(2, Math.floor(remainingHeight / (LAYOUT.lineHeights.location * metrics.scale)));
 
     return maxLocationLines;
-  }, [contentLevel, item.height, item.location, titleLines]);
+  }, [contentLevel, item.height, item.location, titleLines, metrics.scale]);
 
   // Dynamic styles specific to this card instance
   const dynamicStyles = useMemo(

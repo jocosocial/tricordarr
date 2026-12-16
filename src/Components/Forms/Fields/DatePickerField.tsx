@@ -2,10 +2,11 @@ import {format} from 'date-fns';
 import {useField, useFormikContext} from 'formik';
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Button, HelperText} from 'react-native-paper';
+import {Button} from 'react-native-paper';
 import {DatePickerModal} from 'react-native-paper-dates';
 import type {CalendarDate, ValidRangeType} from 'react-native-paper-dates/src/Date/Calendar';
 
+import {HelperText} from '#src/Components/Text/HelperText';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';

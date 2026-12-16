@@ -61,7 +61,7 @@ export const AnnouncementCard = ({announcement, onPress}: AnnouncementCardProps)
         </Text>
         <ContentText textStyle={styles.contentText} text={announcement.text} />
       </Card.Content>
-      <Card.Title title={`Display Until: ${displayUntilLabel}`} titleStyle={styles.untilTitle} />
+      <Card.Title titleNumberOfLines={0} title={`Display Until: ${displayUntilLabel}`} titleStyle={styles.untilTitle} />
     </Card>
   );
 };
