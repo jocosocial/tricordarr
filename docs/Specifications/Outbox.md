@@ -12,7 +12,7 @@ unreachable); private event creation is the only content type using it so far.
 - A queued event shows in its day on the Schedule day list and the Day Planner with a dashed yellow outline and a
   "Not Sent" badge. Tapping it opens Drafts & Pending.
 - Settings > Content > Drafts & Pending lists what is waiting to be sent and the drafts, with Send Now, Edit and
-  Discard on each, under a switch that turns the feature off.
+  Discard as swipe actions on each (Discard on the opposite side), and a tap to edit, under a switch that turns the feature off.
 - The Connection Disrupted banner says how many items will send when the server is back, and the Schedule tab,
   drawer row and rail show the count in a yellow badge. Drafts are not counted.
 - Nothing ever reads as "sent" until the server has answered. `getOutboxStatusText` is the one place the wording

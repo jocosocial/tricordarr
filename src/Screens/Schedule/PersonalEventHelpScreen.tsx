@@ -39,9 +39,10 @@ export const PersonalEventHelpScreen = () => {
           If Twitarr can't be reached when you save a new event, the event has NOT been created and you are asked what
           to do with it. Queue to Send keeps it on this device and sends it automatically once the server is back. Save
           as Draft keeps it without sending until you send it yourself. Both are listed under Drafts & Pending in
-          Settings. A queued event shows on your schedule marked "Not Sent". Signing out discards anything not sent.
-          This can be turned off with the Queue When Offline switch on the Drafts & Pending screen. Turning it off
-          discards anything waiting to be sent, but keeps drafts.
+          Settings, where swiping an item left or right lets you send it now, edit it or discard it. A queued event
+          shows on your schedule marked "Not Sent". Signing out discards anything not sent. This can be turned off with
+          the Queue When Offline switch on the Drafts & Pending screen. Turning it off discards anything waiting to be
+          sent, but keeps drafts.
         </HelpTopicView>
         <EventLocationHelpChapterView />
         <HelpChapterTitleView title={'Actions'} />

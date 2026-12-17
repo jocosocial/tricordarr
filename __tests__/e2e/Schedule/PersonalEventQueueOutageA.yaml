@@ -79,5 +79,4 @@ env:
       - waitForAnimationToEnd
 - assertVisible: 'Waiting to Send'
 - assertVisible: '(?s).*${PERSONAL_EVENT_TITLE}.*'
-- assertVisible:
-    id: 'outboxSend-button'
+# The actions (Send Now, Edit, Discard) are swipe actions on the row and are not asserted here.
