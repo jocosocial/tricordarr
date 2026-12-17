@@ -39,7 +39,7 @@ export const DraftsSettingsScreen = () => {
  */
 const DraftsSettingsScreenInner = () => {
   const openPath = useOpenPath();
-  const {drafts: composerDrafts, isLoading} = useComposerDrafts();
+  const {drafts: composerDrafts, isLoading, removeDraft} = useComposerDrafts();
   const {items, loaded} = useOutbox();
   const {updateAppConfig} = useConfig();
   const pendingContentEnabled = usePendingContentEnabled();
@@ -125,6 +125,7 @@ const DraftsSettingsScreenInner = () => {
                   key={`${entry.draft.target.kind}-${entry.draft.target.kind === 'forum' ? entry.draft.target.forumID : entry.draft.target.fezID}`}
                   draft={entry.draft}
                   onPress={() => openDraft(entry.draft)}
+                  onDiscard={() => removeDraft(entry.draft)}
                 />
               ),
             )}

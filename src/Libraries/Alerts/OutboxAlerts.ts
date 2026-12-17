@@ -55,6 +55,17 @@ export const alertDisablePendingContent = (count: number, onConfirm: () => void)
 };
 
 /**
+ * Confirms discarding the unsent reply saved for a forum thread or chat.
+ * @param title The thread or chat the draft belongs to.
+ */
+export const alertDiscardComposerDraft = (title: string, onDiscard: () => void): void => {
+  Alert.alert('Discard', `Discard your unsent draft in '${title}'? It cannot be recovered.`, [
+    {text: 'Cancel', style: 'cancel'},
+    {text: 'Discard', style: 'destructive', onPress: onDiscard},
+  ]);
+};
+
+/**
  * Confirms discarding content that was never sent. `mayExist` adds that an earlier send got no answer, so
  * discarding here does not remove anything the server already has.
  */

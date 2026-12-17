@@ -134,7 +134,7 @@ restores the draft into an untouched composer and saves changes back. One draft 
 - **Posting deletes the draft in the mutation hook's `onSuccess`** (`useFezPostMutation`, `useForumPostCreateMutation`),
   not in the screen, so it still happens when the user left the screen while the request was in flight.
 - **Drafts screen:** Settings > Content > Drafts & Pending (`DraftsSettingsScreen`) lists them via
-  `useComposerDrafts`, beside the outbox items.
+  `useComposerDrafts`, beside the outbox items. Swiping a draft gives Discard (`removeDraft`).
 
 ## Outbox
 
