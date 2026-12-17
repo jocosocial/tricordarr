@@ -56,6 +56,7 @@ describe('incoming link routes', () => {
     ['/events/photographerreport', 'ShutternautReportScreen'],
     ['/dayplanner', 'ScheduleDayPlannerScreen'],
     ['/dayplanner/shutternauts', 'ShutternautCalendarScreen'],
+    ['/dayplanner/subscribe', 'ScheduleDayPlannerSubscribeScreen'],
     ['/shutternauts', 'ShutternautHomeScreen'],
     ['/userrole/shutternaut/manage', 'ShutternautManageScreen'],
     ['/admin/regcodes', 'RegCodeManageScreen'],

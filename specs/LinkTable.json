@@ -111,6 +111,7 @@
     {"url": "tricordarr://events/notauuid", "tab": "HomeTab", "stack": ["MainScreen", "SiteUILinkScreen"], "screen": "SiteUILinkScreen", "tap": "linking"},
     {"url": "tricordarr://dayplanner", "tab": "ScheduleTab", "stack": ["ScheduleDayScreen", "ScheduleDayPlannerScreen"], "screen": "ScheduleDayPlannerScreen", "tap": "push"},
     {"url": "tricordarr://dayplanner/shutternauts", "tab": "ScheduleTab", "stack": ["ScheduleDayScreen", "ShutternautCalendarScreen"], "screen": "ShutternautCalendarScreen", "tap": "push"},
+    {"url": "tricordarr://dayplanner/subscribe", "tab": "ScheduleTab", "stack": ["ScheduleDayScreen", "ScheduleDayPlannerSubscribeScreen"], "screen": "ScheduleDayPlannerSubscribeScreen", "tap": "push"},
     {"url": "tricordarr://privateevent/B13F1F2C-6CAC-4A33-A0AC-A19873EF5A12", "tab": "ScheduleTab", "stack": ["ScheduleDayScreen", "PersonalEventScreen"], "screen": "PersonalEventScreen", "params": {"eventID": "B13F1F2C-6CAC-4A33-A0AC-A19873EF5A12"}, "tap": "push"},
     {"url": "tricordarr://privateevent/notauuid", "tab": "HomeTab", "stack": ["MainScreen", "SiteUILinkScreen"], "screen": "SiteUILinkScreen", "tap": "linking"},
     {"url": "tricordarr://privateevent/B13F1F2C-6CAC-4A33-A0AC-A19873EF5A12/update", "tab": "ScheduleTab", "stack": ["ScheduleDayScreen", "PersonalEventEditScreen"], "screen": "PersonalEventEditScreen", "params": {"fezID": "B13F1F2C-6CAC-4A33-A0AC-A19873EF5A12"}, "tap": "push"},
