@@ -109,7 +109,11 @@ export const useHalMenusQuery = (enabled = true) => {
     await refetchMenus();
   }, [refetchLocation, refetchMenus]);
 
-  return {...query, base, location, navigatorShipCode, refresh};
+  // While waiting on the probe the query is disabled and pending, which react-query reports as not loading. Report
+  // loading so screens show the loading state instead of falling through to the error view.
+  const isLoading = query.isLoading || (enabled && !!navigatorShipCode && query.isPending && !query.isError);
+
+  return {...query, isLoading, base, location, navigatorShipCode, refresh};
 };
 
 /**
