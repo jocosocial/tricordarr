@@ -41,3 +41,11 @@ Post Markdown is drawn by `react-native-enriched-markdown` (native text views, n
 the highlight style. `@mentions` and `#hashtags` use the library's `linkRecognition`, and server-relative links are
 resolved in `useMarkdownLinkHandler`. Raw HTML, including `<!-- comments -->`, is ignored by the library. Theme
 mapping is `useMarkdownStyles`. It is a native module, so adding or upgrading it needs a native rebuild.
+
+## PDF viewing
+
+Holland America dining menus are PDFs, shown in the app by `react-native-pdf-renderer` (`PdfRendererView`), which draws
+them with Android's `PdfRenderer` and iOS's PDFKit and has no third-party native dependencies. It reads local files
+only, so `useHalMenuPdfQuery` (`src/Queries/Dining/DiningQueries.ts`) downloads a menu into the cache directory
+(`dining-menus/`) first, under its hashed file name. On Android, text selection and links inside the PDF do not work.
+It is a native module, so adding or upgrading it needs a native rebuild (and `pod install` on iOS).

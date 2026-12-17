@@ -303,6 +303,7 @@ export const AppPaths = {
   lfgParticipationHelp: () => buildPath('LfgParticipationHelpScreen'),
   mainHelp: () => buildPath('MainHelpScreen'),
   mapHelp: () => buildPath('MapHelpScreen'),
+  diningHelp: () => buildPath('DiningHelpScreen'),
   microKaraokeHelp: () => buildPath('MicroKaraokeHelpScreen'),
   moderatorHelp: () => buildPath('ModeratorHelpScreen'),
   networkHelp: () => buildPath('NetworkHelpScreen'),
@@ -317,6 +318,7 @@ export const AppPaths = {
   reportHelp: () => buildPath('ReportHelpScreen'),
   scheduleDayHelp: () => buildPath('ScheduleDayHelpScreen'),
   scheduleDayPlannerHelp: () => buildPath('ScheduleDayPlannerHelpScreen'),
+  scheduleDayPlannerSubscribe: () => buildPath('ScheduleDayPlannerSubscribeScreen'),
   scheduleHelp: () => buildPath('ScheduleHelpScreen'),
   scheduleImportHelp: () => buildPath('ScheduleImportHelpScreen'),
   scheduleOverlapHelp: () => buildPath('ScheduleOverlapHelpScreen'),
@@ -369,6 +371,8 @@ export const AppPaths = {
 
   // Boardgames
   boardgameCreateLfg: (boardgameID: string) => buildPath('BoardgameCreateLfgScreen', {boardgameID}),
+  diningMenu: (menuID: string) => buildPath('DiningMenuScreen', {menuID}),
+  diningVenue: (venueKey: string) => buildPath('DiningVenueScreen', {venueKey}),
   boardgameExpansions: (boardgameID: string) => buildPath('BoardgameExpansionsScreen', {boardgameID}),
   boardgameRecommend: () => buildPath('BoardgameRecommendScreen'),
   boardgame: (boardgameID: string) => buildPath('BoardgameScreen', {boardgameID}),

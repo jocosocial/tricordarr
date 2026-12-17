@@ -9,4 +9,6 @@ export enum CheckpointPreview {
   kraken = 'kraken',
   maintenanceMode = 'maintenanceMode',
   noAccess = 'noAccess',
+  experiments = 'experiments',
+  diningDisclaimer = 'diningDisclaimer',
 }

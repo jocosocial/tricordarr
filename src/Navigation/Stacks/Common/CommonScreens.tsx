@@ -142,6 +142,10 @@ import {CruiseHelpScreen} from '#src/Screens/Main/CruiseHelpScreen';
 import {DailyThemeHelpScreen} from '#src/Screens/Main/DailyThemeHelpScreen';
 import {DailyThemeScreen} from '#src/Screens/Main/DailyThemeScreen';
 import {DailyThemesScreen} from '#src/Screens/Main/DailyThemesScreen';
+import {DiningHelpScreen} from '#src/Screens/Main/DiningHelpScreen';
+import {DiningMenuScreen} from '#src/Screens/Main/DiningMenuScreen';
+import {DiningMenusScreen} from '#src/Screens/Main/DiningMenusScreen';
+import {DiningVenueScreen} from '#src/Screens/Main/DiningVenueScreen';
 import {EasterEggHelpScreen} from '#src/Screens/Main/EasterEggHelpScreen';
 import {EasterEggScreen} from '#src/Screens/Main/EasterEggScreen';
 import {FaqScreen} from '#src/Screens/Main/FaqScreen';
@@ -201,6 +205,7 @@ import {PersonalEventHelpScreen} from '#src/Screens/Schedule/PersonalEventHelpSc
 import {ScheduleDayHelpScreen} from '#src/Screens/Schedule/ScheduleDayHelpScreen';
 import {ScheduleDayPlannerHelpScreen} from '#src/Screens/Schedule/ScheduleDayPlannerHelpScreen';
 import {ScheduleDayPlannerScreen} from '#src/Screens/Schedule/ScheduleDayPlannerScreen';
+import {ScheduleDayPlannerSubscribeScreen} from '#src/Screens/Schedule/ScheduleDayPlannerSubscribeScreen';
 import {ScheduleDayScreen} from '#src/Screens/Schedule/ScheduleDayScreen';
 import {ScheduleHelpScreen} from '#src/Screens/Schedule/ScheduleHelpScreen';
 import {ScheduleImportHelpScreen} from '#src/Screens/Schedule/ScheduleImportHelpScreen';
@@ -971,6 +976,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: FezTypeHelpers.getChatTitle(FezType.privateEvent)}}
       />
       <Stack.Screen
+        name={CommonStackComponents.scheduleDayPlannerSubscribeScreen}
+        component={ScheduleDayPlannerSubscribeScreen}
+        options={{title: 'Subscribe to Day Planner'}}
+      />
+      <Stack.Screen
         name={CommonStackComponents.scheduleImportScreen}
         component={ScheduleImportScreen}
         options={{title: 'Schedule Import'}}
@@ -1094,6 +1104,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.microKaraokeHelpScreen}
         component={MicroKaraokeHelpScreen}
         options={{title: 'Microkaraoke Help'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.diningHelpScreen}
+        component={DiningHelpScreen}
+        options={{title: 'Dining Menus Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.mapHelpScreen}
@@ -1443,6 +1458,21 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: 'Settings'}}
       />
       <Stack.Screen name={CommonStackComponents.faqScreen} component={FaqScreen} options={{title: 'FAQ'}} />
+      <Stack.Screen
+        name={CommonStackComponents.diningMenusScreen}
+        component={DiningMenusScreen}
+        options={{title: 'Dining Menus'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.diningVenueScreen}
+        component={DiningVenueScreen}
+        options={{title: 'Venue'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.diningMenuScreen}
+        component={DiningMenuScreen}
+        options={{title: 'Menu'}}
+      />
       <Stack.Screen
         name={CommonStackComponents.userDirectoryScreen}
         component={UserDirectoryScreen}

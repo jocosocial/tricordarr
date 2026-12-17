@@ -47,6 +47,10 @@ export const ScheduleDayPlannerHelpScreen = () => {
           <ReloadButtonHelpTopicView />
           <ScheduleImportHelpTopicView />
           <ScheduleSettingsHelpTopicView />
+          <HelpTopicView title={'Subscribe'} icon={AppIcons.calendarSync}>
+            Subscribe your phone's calendar app to your Day Planner so your events, LFGs and private events appear there
+            and stay up to date. Your calendar app will ask for your Twitarr username and password.
+          </HelpTopicView>
           <HelpButtonHelpTopicView />
         </HelpChapterTitleView>
       </ScrollingContentView>
