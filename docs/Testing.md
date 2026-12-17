@@ -83,9 +83,12 @@ also lists the variables it reads in its header comment; keep the two in sync.
 | `TWITARR_USER2`, `TWITARR_PASSWORD2` | `Accounts/AddSwitchRemove.yaml` | A second existing account to add, switch to and remove. It must already exist on the server, so the flow can repeat without using registration codes. |
 | `TWITARR_USER`, `TWITARR_PASSWORD` | `Accounts/CreateAltAccount.yaml` | The parent account the alt is created under. Swiftarr allows 6 alts per parent by default, and each run uses one. |
 | `TWITARR_ALT_USER`, `TWITARR_ALT_PASSWORD` | `Accounts/CreateAltAccount.yaml` | The alt to create. The username must be unused on the server, so pass a fresh one each run. |
+| `PERSONAL_EVENT_TITLE` | `Schedule/PersonalEventQueueOutageA.yaml`, `Schedule/PersonalEventQueueOutageB.yaml` | Optional. Title of the private event the pair queues and then watches being sent. Both flows must get the same value. |
 
 `OOBE/Anonymous.yaml` and `Navigation/DrawerDestinations.yaml` need only `APP_ID` (plus the optional ones above; the latter expects a signed-in app and runs on the phone bottom bar and the tablet rail). Note that `SetupApp.yaml` launches
-with `clearState: true`, so every run wipes the app's data. For running flows on Device Farm devices, see
+with `clearState: true`, so every run wipes the app's data. The `Schedule/PersonalEventQueueOutage` pair needs a
+Swiftarr you can make unreachable between steps: stop or pause it, run flow A, bring it back, run flow B. Each
+flow's header has the details. For running flows on Device Farm devices, see
 `docs/Device Farm/Server Selection.md`.
 
 On Android hardware, typing is unreliable with Gboard as the active keyboard (it can rewrite hyphens as spaces
@@ -228,6 +231,16 @@ Checklist of manual QA cases not yet covered by automated tests.
 ### Schedule
 * favorite event (should also update UND)
 * unfavorite event (should also update UND)
+
+### Outbox (offline private events)
+* Save a private event while the server hangs (not yet marked disrupted): after the timeout the prompt offers only Queue to Send and Keep Editing
+* Save as Draft: listed under Drafts, no badge, not sent after the server returns until Send Now
+* Edit a draft or a never-attempted queued event: the form reopens prefilled, and saving replaces the item
+* An event whose last send got no answer has Edit disabled and is sent once when the server returns
+* Kill and relaunch the app with something queued: it is still listed and still sends
+* Queued events show "Not Sent" on the Schedule day list and the Day Planner; drafts do not
+* Sign out with something queued: it is gone after signing back in
+* Tablet: the yellow count shows on the Schedule row of the drawer and rail
 
 ### LFG
 * favorite / unfavorite

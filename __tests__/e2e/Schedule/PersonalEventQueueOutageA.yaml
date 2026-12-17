@@ -1,0 +1,83 @@
+# Queues a private event while the server is unreachable. First half of a pair: run
+# PersonalEventQueueOutageB.yaml after bringing the server back.
+#
+# Precondition: the app is signed in (run ../OOBE/Login.yaml first) against a Swiftarr you control,
+# and that server is NOT answering when this flow starts. Stopping it works; so does pausing it
+# (`kill -STOP <pid>`, resumed with `kill -CONT <pid>`), which makes requests hang instead of being
+# refused and leaves the database connection alone.
+#
+# The flow relaunches the app so its startup queries fail and it marks the connection disrupted
+# on its own. That takes a couple of minutes: each query times out and is retried before it counts.
+#
+# Env (pass with `-e NAME=value`):
+#   APP_ID                Required. com.grantcohoe.tricordarr on iOS, com.tricordarr on Android.
+#   PERSONAL_EVENT_TITLE  Optional. Title of the event to queue. Use the same value for flow B.
+appId: ${APP_ID}
+env:
+  PERSONAL_EVENT_TITLE: 'Outage queue test'
+---
+# No clearState: the session is reused so the flow stays signed in. The launch argument suppresses
+# the Expo dev-menu sheet, same as SetupApp.yaml.
+- stopApp
+- launchApp:
+    stopApp: false
+    arguments:
+      '-EXDevMenuIsOnboardingFinished': true
+# The banner's text is its title plus a second line, so it needs wildcards.
+- extendedWaitUntil:
+    visible: '(?s).*Connection Disrupted.*'
+    timeout: 240000
+- openLink: 'tricordarr://privateevent/create'
+# iOS asks "Open in Tricordarr?" for the link.
+- repeat:
+    times: 2
+    while:
+      visible: 'Open'
+    commands:
+      - tapOn: 'Open'
+      - waitForAnimationToEnd
+- tapOn:
+    id: 'personalEventTitle-input'
+- inputText: ${PERSONAL_EVENT_TITLE}
+- tapOn:
+    id: 'personalEventInfo-input'
+- inputText: 'Queued by a test'
+- tapOn:
+    id: 'personalEventLocation-input'
+- inputText: 'Lido'
+# Return on the single-line Location field closes the keyboard, which otherwise covers Save.
+# `hideKeyboard` taps the screen instead and opens the time picker.
+- pressKey: Enter
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: 'personalEventSubmit-button'
+    direction: DOWN
+    # The form scrolls under the bottom tab bar, where Save counts as visible but a tap lands on a tab.
+    centerElement: true
+- tapOn:
+    id: 'personalEventSubmit-button'
+# Already marked unreachable, so the prompt comes at once and no request is sent.
+- extendedWaitUntil:
+    visible: "Can't Reach Twitarr"
+    timeout: 10000
+- assertVisible: 'Save as Draft'
+- tapOn: 'Queue to Send'
+- waitForAnimationToEnd
+# The yellow badge on the Schedule tab counts what is waiting. iOS folds a tab's icon, badge and label
+# into one accessibility element ("<glyph>, 1, <glyph>, 1, Schedule, Schedule"), so the count is
+# matched in that label; the badge's own testID is not reachable there.
+- assertVisible: '(?s).*, 1, .*Schedule.*'
+- assertVisible: '(?s).*1 item will send when the server is back.*'
+- openLink: 'tricordarr://settings/drafts'
+- repeat:
+    times: 2
+    while:
+      visible: 'Open'
+    commands:
+      - tapOn: 'Open'
+      - waitForAnimationToEnd
+- assertVisible: 'Waiting to Send'
+- assertVisible: '(?s).*${PERSONAL_EVENT_TITLE}.*'
+- assertVisible:
+    id: 'outboxSend-button'

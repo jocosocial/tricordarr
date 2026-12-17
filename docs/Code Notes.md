@@ -133,7 +133,16 @@ restores the draft into an untouched composer and saves changes back. One draft 
   removing an account takes its drafts too.
 - **Posting deletes the draft in the mutation hook's `onSuccess`** (`useFezPostMutation`, `useForumPostCreateMutation`),
   not in the screen, so it still happens when the user left the screen while the request was in flight.
-- **Drafts screen:** Settings > Content > Drafts (`DraftsSettingsScreen`) lists them via `useComposerDrafts`.
+- **Drafts screen:** Settings > Content > Drafts & Pending (`DraftsSettingsScreen`) lists them via
+  `useComposerDrafts`, beside the outbox items.
+
+## Outbox
+
+Content made while the server could not be reached (private event creation so far) is kept in a per-session outbox
+and sent when the server is back. A form opts in by handling an unreachable server in its submit handler;
+`OutboxRunner` does the sending. The store is the source of truth for anything unsent: an outbox item is never
+written into the query cache, and lists that show one merge it in at render time (`usePendingScheduleItems`). See
+`docs/Specifications/Outbox.md`.
 
 ## Floating promises
 

@@ -7,7 +7,7 @@ import {getFocusedDestination} from '#src/Libraries/Drawer/Destinations';
 import type {DrawerTabInput} from '#src/Libraries/Drawer/DrawerSections';
 
 /**
- * The five tabs for the drawer's Main section, and the handler that presses one by route name. Also
+ * The five tabs (badges and badge styles included) for the drawer's Main section, and the handler that presses one by route name. Also
  * `activeDestination`: the drawer destination whose hidden tab is focused, which draws its row active. All come from
  * the props the tab bar publishes (TabBarPropsContext), so they are empty before the tab navigator mounts.
  */
@@ -25,6 +25,7 @@ export const useDrawerTabs = () => {
           label: item.label,
           icon: item.focused ? icons.active : icons.inactive,
           badge: Number(item.badge) || undefined,
+          badgeStyle: item.badgeStyle,
           focused: item.focused,
         };
       }),

@@ -1,6 +1,7 @@
 import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
 import type {NavigationRoute, ParamListBase} from '@react-navigation/native';
 import type {ReactNode} from 'react';
+import {StyleSheet, type TextStyle} from 'react-native';
 
 import {AppIcons} from '#src/Enums/Icons';
 import {getDestinationForTab} from '#src/Libraries/Drawer/Destinations';
@@ -16,6 +17,11 @@ export interface TabBarItem {
   route: NavigationRoute<ParamListBase, string>;
   label: string;
   badge?: string | number;
+  /**
+   * Style for the badge when it is not the default one (the tab's `tabBarBadgeStyle` option), such as the warning
+   * color of the Schedule tab's unsent count.
+   */
+  badgeStyle?: TextStyle;
   focused: boolean;
   renderIcon: (focused: boolean, color: string) => ReactNode;
 }
@@ -42,7 +48,7 @@ export const getVisibleTabState = <S extends {index: number; routes: {key: strin
 
 /**
  * The tabs from the tab bar props, in navigator order, without the hidden destination tabs. Label is the `tabBarLabel`, else
- * the `title`, else the route name.
+ * the `title`, else the route name. Badge and badge style are the `tabBarBadge` and `tabBarBadgeStyle` options.
  */
 export const getTabBarItems = ({state, descriptors}: Pick<BottomTabBarProps, 'state' | 'descriptors'>): TabBarItem[] =>
   state.routes
@@ -59,6 +65,7 @@ export const getTabBarItems = ({state, descriptors}: Pick<BottomTabBarProps, 'st
         route,
         label,
         badge: options.tabBarBadge,
+        badgeStyle: StyleSheet.flatten(options.tabBarBadgeStyle) ?? undefined,
         focused: state.routes[state.index]?.key === route.key,
         renderIcon: (focused, color) => options.tabBarIcon?.({focused, color, size: 24}) ?? null,
       };

@@ -24,6 +24,10 @@ export const ScheduleHelpScreen = () => {
       <ScrollingContentView isStack={true} overScroll={true}>
         <HelpChapterTitleView title={'General'} />
         <HelpTopicView>Always confirm event times and locations as they are subject to change.</HelpTopicView>
+        <HelpTopicView title={'Yellow Badge'}>
+          A yellow number on the Schedule tab counts private events you made that have not reached Twitarr yet. They are
+          listed under Drafts & Pending in Settings.
+        </HelpTopicView>
         <HelpChapterTitleView title={'Event Types'}>
           <HelpTopicView>Tap on a card to learn more about each event type.</HelpTopicView>
           <PaddedContentView>

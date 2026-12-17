@@ -186,6 +186,16 @@ describe('drawer Main section', () => {
     expect(rows.filter(row => row.active).map(row => row.label)).toEqual(['Today']);
   });
 
+  it('passes a tab badge style through to its row and leaves the other rows without one', () => {
+    const badgeStyle = {backgroundColor: 'yellow', color: 'black'};
+    const styled = tabs.map(tab => (tab.routeName === 'ScheduleTab' ? {...tab, badge: 2, badgeStyle} : tab));
+    const rows = main('rail', {tabs: styled})?.items ?? [];
+    const schedule = rows.find(row => row.label === 'Schedule');
+    expect(schedule?.badge).toBe(2);
+    expect(schedule?.badgeStyle).toBe(badgeStyle);
+    expect(rows.find(row => row.label === 'Forums')?.badgeStyle).toBeUndefined();
+  });
+
   it('is left out until the tab navigator has published its tabs', () => {
     expect(main('rail', {tabs: []})).toBeUndefined();
   });

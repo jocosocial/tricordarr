@@ -35,6 +35,12 @@ export const PersonalEventHelpScreen = () => {
           You can make a private event unlisted, which allows anyone with a link to view and join the event. By default
           only the people you add can view the event.
         </HelpTopicView>
+        <HelpTopicView title={'Offline'}>
+          If Twitarr can't be reached when you save a new event, the event has NOT been created and you are asked what
+          to do with it. Queue to Send keeps it on this device and sends it automatically once the server is back. Save
+          as Draft keeps it without sending until you send it yourself. Both are listed under Drafts & Pending in
+          Settings. A queued event shows on your schedule marked "Not Sent". Signing out discards anything not sent.
+        </HelpTopicView>
         <EventLocationHelpChapterView />
         <HelpChapterTitleView title={'Actions'} />
         <OverlappingHelpTopicView />

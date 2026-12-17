@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {useMemo} from 'react';
-import {ScrollView, StyleSheet} from 'react-native';
+import {ScrollView, StyleSheet, type TextStyle} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import {Drawer as PaperDrawer} from 'react-native-paper';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -18,8 +18,24 @@ interface DrawerSectionListProps {
   padTop?: boolean;
 }
 
-// Paper's Badge is `alignSelf: 'flex-end'`, which sits it low beside the row label; center it.
-const staticStyles = StyleSheet.create({badge: {alignSelf: 'center'}});
+interface DrawerRowBadgeProps {
+  itemKey: string;
+  count: number;
+  badgeStyle?: TextStyle;
+}
+
+/**
+ * The count at the end of a drawer row, in the item's own badge style when it has one. Paper's Badge is
+ * `alignSelf: 'flex-end'`, which sits it low beside the row label, so this centers it.
+ */
+const DrawerRowBadge = ({itemKey, count, badgeStyle}: DrawerRowBadgeProps) => {
+  const styles = useMemo(() => StyleSheet.create({badge: {alignSelf: 'center', ...badgeStyle}}), [badgeStyle]);
+  return (
+    <AppBadge style={styles.badge} testID={`drawer-${itemKey}-badge`}>
+      {count}
+    </AppBadge>
+  );
+};
 
 /**
  * The drawer contents as one scrolling list: every section and row the user's roles allow (Main with the five tabs
@@ -46,7 +62,7 @@ export const DrawerSectionList = ({padTop = false}: DrawerSectionListProps) => {
 
   const getBadge = React.useCallback((item: DrawerItem) => {
     const count = item.badge;
-    return count ? <AppBadge style={staticStyles.badge}>{count}</AppBadge> : undefined;
+    return count ? <DrawerRowBadge itemKey={item.key} count={count} badgeStyle={item.badgeStyle} /> : undefined;
   }, []);
 
   return (

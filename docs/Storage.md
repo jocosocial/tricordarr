@@ -16,6 +16,7 @@ Small scalar config: AsyncStorage via `StorageKeys` in `src/Libraries/Storage/in
 | AsyncStorage | `APP_CONFIG_V4` | device-wide settings |
 | AsyncStorage | `APP_OOBE_COMPLETED_VERSION_V1` | device |
 | File | `query-cache-<sessionID>.json` | session; deleted with the session |
+| File | `outbox-<sessionID>.json` | session; content waiting to be sent and its drafts (`OutboxStorage.ts`). No version buster and no maximum age; deleted with the session |
 
 Tokens are in the Keychain/Keystore rather than AsyncStorage, one small value per account, which also sidesteps the ~2 KB value caution on older iOS that a single blob of every session was creeping toward.
 
