@@ -244,7 +244,8 @@ Checklist of manual QA cases not yet covered by automated tests.
 * Sign out with something queued: it is gone after signing back in
 * Swipe actions on Drafts & Pending: Send Now, Edit and Discard on unsent events; Discard on reply drafts (the composer in that thread opens empty afterwards)
 * Tablet: the yellow count shows on the Schedule row of the drawer and rail
-* Queue When Offline off: saving while unreachable fails with the usual error and no prompt
+* The gear in the Drafts & Pending header opens Query Client settings; both list sections always show, with an empty message when they have nothing
+* Queue When Offline (Settings > Query Client) off: saving while unreachable fails with the usual error and no prompt
 * Turning Queue When Offline off with items waiting asks first, then discards them and keeps drafts; the badge and Not Sent cards go away
 
 ### LFG

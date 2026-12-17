@@ -1,8 +1,10 @@
-import React, {useMemo} from 'react';
+import {useNavigation} from '@react-navigation/native';
+import React, {useCallback, useEffect, useMemo} from 'react';
+import {View} from 'react-native';
 import {Text} from 'react-native-paper';
+import {Item} from 'react-navigation-header-buttons';
 
-import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
-import {FormSection} from '#src/Components/Forms/FormSection';
+import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {DraftListItem} from '#src/Components/Lists/Items/DraftListItem';
 import {OutboxListItem} from '#src/Components/Lists/Items/OutboxListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
@@ -11,14 +13,12 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {useOutbox, useOutboxSessionID, usePendingContentEnabled} from '#src/Hooks/Outbox/useOutbox';
+import {AppIcons} from '#src/Enums/Icons';
+import {useOutbox} from '#src/Hooks/Outbox/useOutbox';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useComposerDrafts} from '#src/Hooks/Util/useComposerDrafts';
-import {alertDisablePendingContent} from '#src/Libraries/Alerts/OutboxAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {buildDraftsList} from '#src/Libraries/Outbox/DraftsList';
-import {OutboxStore} from '#src/Libraries/Outbox/OutboxStore';
 import type {ComposerDraft} from '#src/Libraries/Storage/ComposerDraftStorage';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 
@@ -35,38 +35,15 @@ export const DraftsSettingsScreen = () => {
 };
 
 /**
- * The list itself: what is waiting to be sent first, then the drafts.
+ * The list itself: what is waiting to be sent first, then the drafts. The header links to the Query Client
+ * settings, where queueing can be switched off.
  */
 const DraftsSettingsScreenInner = () => {
   const openPath = useOpenPath();
   const {drafts: composerDrafts, isLoading, removeDraft} = useComposerDrafts();
   const {items, loaded} = useOutbox();
-  const {updateAppConfig} = useConfig();
-  const pendingContentEnabled = usePendingContentEnabled();
-  const sessionID = useOutboxSessionID();
+  const navigation = useNavigation();
   const {waiting, drafts} = useMemo(() => buildDraftsList(composerDrafts, items), [composerDrafts, items]);
-
-  /**
-   * Turns pending content on or off. Turning it off discards whatever is waiting to be sent (drafts are
-   * kept), after asking when there is something to lose.
-   */
-  const onPendingContentChange = (value: boolean) => {
-    if (value) {
-      updateAppConfig({userPreferences: {enablePendingContent: true}});
-      return;
-    }
-    const turnOff = () => {
-      updateAppConfig({userPreferences: {enablePendingContent: false}});
-      if (sessionID) {
-        void OutboxStore.removePending(sessionID);
-      }
-    };
-    if (waiting.length > 0) {
-      alertDisablePendingContent(waiting.length, turnOff);
-    } else {
-      turnOff();
-    }
-  };
 
   const openDraft = (draft: ComposerDraft) => {
     if (draft.target.kind === 'forum') {
@@ -75,6 +52,26 @@ const DraftsSettingsScreenInner = () => {
       openPath(AppPaths.fezChat(draft.target.fezID, draft.target.fezType));
     }
   };
+
+  const getNavButtons = useCallback(() => {
+    return (
+      <View>
+        <MaterialHeaderButtons>
+          <Item
+            title={'Query Client Settings'}
+            iconName={AppIcons.settings}
+            onPress={() => openPath(AppPaths.querySettings())}
+          />
+        </MaterialHeaderButtons>
+      </View>
+    );
+  }, [openPath]);
+
+  useEffect(() => {
+    navigation.setOptions({
+      headerRight: getNavButtons,
+    });
+  }, [getNavButtons, navigation]);
 
   if (isLoading || !loaded) {
     return (
@@ -87,50 +84,37 @@ const DraftsSettingsScreenInner = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <FormSection title={'Pending Content'}>
-          <SwitchRow
-            testID={'pendingContentEnabled-switch'}
-            label={'Queue When Offline'}
-            value={pendingContentEnabled}
-            onValueChange={onPendingContentChange}
-            helperText={
-              'When Twitarr cannot be reached, offer to queue new content and send it automatically once the server is back, or to save it as a draft. Turn this off if queued content is misbehaving: saving will simply fail while offline. Turning it off discards anything waiting to be sent. Drafts are kept.'
-            }
-          />
-        </FormSection>
-        {waiting.length === 0 && drafts.length === 0 && (
-          <PaddedContentView>
-            <Text>
-              Nothing here. Text and photos you type into a forum thread or chat and leave unsent are saved here, and so
-              is anything you queue or save as a draft while Twitarr cannot be reached.
-            </Text>
-          </PaddedContentView>
-        )}
-        {waiting.length > 0 && (
-          <ListSection>
-            <ListSubheader>Waiting to Send</ListSubheader>
-            {waiting.map(item => (
-              <OutboxListItem key={item.id} item={item} />
-            ))}
-          </ListSection>
-        )}
-        {drafts.length > 0 && (
-          <ListSection>
-            <ListSubheader>Drafts</ListSubheader>
-            {drafts.map(entry =>
-              entry.source === 'outbox' ? (
-                <OutboxListItem key={entry.item.id} item={entry.item} />
-              ) : (
-                <DraftListItem
-                  key={`${entry.draft.target.kind}-${entry.draft.target.kind === 'forum' ? entry.draft.target.forumID : entry.draft.target.fezID}`}
-                  draft={entry.draft}
-                  onPress={() => openDraft(entry.draft)}
-                  onDiscard={() => removeDraft(entry.draft)}
-                />
-              ),
-            )}
-          </ListSection>
-        )}
+        <ListSection>
+          <ListSubheader>Waiting to Send</ListSubheader>
+          {waiting.length === 0 && (
+            <PaddedContentView padTop={true}>
+              <Text>Nothing is waiting to be sent.</Text>
+            </PaddedContentView>
+          )}
+          {waiting.map(item => (
+            <OutboxListItem key={item.id} item={item} />
+          ))}
+        </ListSection>
+        <ListSection>
+          <ListSubheader>Drafts</ListSubheader>
+          {drafts.length === 0 && (
+            <PaddedContentView padTop={true}>
+              <Text>No drafts.</Text>
+            </PaddedContentView>
+          )}
+          {drafts.map(entry =>
+            entry.source === 'outbox' ? (
+              <OutboxListItem key={entry.item.id} item={entry.item} />
+            ) : (
+              <DraftListItem
+                key={`${entry.draft.target.kind}-${entry.draft.target.kind === 'forum' ? entry.draft.target.forumID : entry.draft.target.fezID}`}
+                draft={entry.draft}
+                onPress={() => openDraft(entry.draft)}
+                onDiscard={() => removeDraft(entry.draft)}
+              />
+            ),
+          )}
+        </ListSection>
       </ScrollingContentView>
     </AppView>
   );

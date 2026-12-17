@@ -14,7 +14,9 @@ because they are one request (`POST /fez/create`) told apart by `fezType`.
   and a "Not Sent" badge. Tapping it opens Drafts & Pending. A queued LFG or Seamail is not shown in the LFG or
   Seamail list; it is listed under Drafts & Pending only.
 - Settings > Content > Drafts & Pending lists what is waiting to be sent and the drafts, with Send Now, Edit and
-  Discard as swipe actions on each (Discard on the opposite side), and a tap to edit, under a switch that turns the feature off.
+  Discard as swipe actions on each (Discard on the opposite side), and a tap to edit. Both sections always show,
+  with a line saying so when empty. A gear in its header opens Settings > Query Client, which has the switch that
+  turns the feature off.
 - The Connection Disrupted banner says how many items will send when the server is back, and the Schedule tab,
   drawer row and rail show a yellow badge counting the queued private events (`schedulePending`). Queued LFGs and
   Seamails are in the banner's count but have no tab badge: those tabs' badges are unread counts. Drafts are not
@@ -104,7 +106,7 @@ The server endpoint must be idempotent before a content type is queued.
 
 ## Off switch
 
-Settings > Content > Drafts & Pending has a Queue When Offline switch (`userPreferences.enablePendingContent`, on by
+Settings > Query Client has a Queue When Offline switch (`userPreferences.enablePendingContent`, on by
 default, read through `usePendingContentEnabled`). It exists so the feature can be turned off on board if it
 misbehaves. Off means:
 

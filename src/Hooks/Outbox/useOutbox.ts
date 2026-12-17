@@ -38,7 +38,7 @@ export const useOutbox = (): OutboxSnapshot => {
 };
 
 /**
- * Whether pending content is switched on (Settings > Content > Drafts & Pending). When off, forms do not offer
+ * Whether pending content is switched on (Settings > Query Client). When off, forms do not offer
  * to queue or draft, and nothing is sent without the user asking. A config saved before the setting existed
  * counts as on.
  */

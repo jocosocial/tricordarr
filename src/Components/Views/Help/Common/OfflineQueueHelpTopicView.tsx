@@ -21,8 +21,8 @@ export const OfflineQueueHelpTopicView = ({noun, children}: OfflineQueueHelpTopi
       automatically once the server is back. Save as Draft keeps it without sending until you send it yourself. Both are
       listed under Drafts & Pending in Settings, where swiping an item left or right lets you send it now, edit it or
       discard it.{children ? ` ${children}` : ''} Signing out discards anything not sent. This can be turned off with
-      the Queue When Offline switch on the Drafts & Pending screen. Turning it off discards anything waiting to be sent,
-      but keeps drafts.
+      the Queue When Offline switch in the Query Client settings (the gear icon on Drafts & Pending). Turning it off
+      discards anything waiting to be sent, but keeps drafts.
     </HelpTopicView>
   );
 };
