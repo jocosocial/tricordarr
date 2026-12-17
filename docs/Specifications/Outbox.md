@@ -28,8 +28,8 @@ because they are one request (`POST /fez/create`) told apart by `fezType`.
 
 - `onlineManager` is not wired, so mutations fail instead of pausing, and "offline" here means the server-specific
   disruption counter, not the device's network state.
-- Persisted mutations live in the query cache file, which is thrown away on every app update (`buster`) and after 24
-  hours (`maxAge`). Queued content would be lost without a word.
+- Persisted mutations live in the query cache file, which is thrown away on every app update (`buster`) and once
+  it is older than the cache time (`maxAge`). Queued content would be lost without a word.
 - Items have to be listed, edited, discarded and held for review, which the mutation cache does not offer.
 
 ## Pieces

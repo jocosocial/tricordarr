@@ -38,7 +38,7 @@ Android AsyncStorage's default export is still the legacy v2 Room/SQLite backend
 
 File writes are not atomic. The adapter writes a `.tmp` sibling, awaits that write, then moves it over the target. The await is load-bearing: moving while the native write is still in flight leaves an empty cache file and can reject the write with "it already exists". Every `File.write` caller must await it, or a failure escapes `try/catch` as an unhandled rejection.
 
-Restore is all-or-nothing: one corrupt file discards the whole cache. TanStack already does that cleanup in `persistQueryClientRestore`.
+Restore is all-or-nothing: one corrupt file discards the whole cache. TanStack already does that cleanup in `persistQueryClientRestore`. A saved cache older than the cache time (`apiClientConfig.cacheTime`, passed as the persister's `maxAge`) or written under a different `buster` is discarded the same way.
 
 Removing a session (or an account, which removes its sessions) deletes its cache file, and signing an account out or revoking it clears the cache of its sessions. `persistSessionState` does this by diffing the previous and next state, so no caller has to remember to.
 

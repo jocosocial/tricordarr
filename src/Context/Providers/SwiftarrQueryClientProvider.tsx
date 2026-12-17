@@ -415,6 +415,8 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
             shouldDehydrateQuery: shouldDehydrateQuery,
           },
           buster: appConfig.apiClientConfig.cacheBuster,
+          // Without this the library discards a saved cache older than 24 hours, whatever the cache time is.
+          maxAge: appConfig.apiClientConfig.cacheTime,
         }}
         onSuccess={onSuccess}>
         {children}
