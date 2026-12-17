@@ -435,6 +435,7 @@ export const ROUTES = {
     params: ScheduleDayPlannerParamsSchema,
   }),
   ShutternautCalendarScreen: shared('ScheduleTab', {path: 'dayplanner/shutternauts'}),
+  ScheduleDayPlannerSubscribeScreen: shared('ScheduleTab', {path: 'dayplanner/subscribe'}),
   PersonalEventScreen: shared('ScheduleTab', {
     path: 'privateevent/:eventID',
     uuid: true,

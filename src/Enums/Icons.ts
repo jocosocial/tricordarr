@@ -140,6 +140,7 @@ export enum AppIcons {
   calendarMultiple = 'calendar-multiple',
   schedImport = 'calendar-import',
   schedOpen = 'calendar-export',
+  calendarSync = 'calendar-sync',
   sortAscending = 'sort-ascending',
   sortDescending = 'sort-descending',
   selectAll = 'select-all',

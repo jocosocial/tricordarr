@@ -318,6 +318,7 @@ export const AppPaths = {
   reportHelp: () => buildPath('ReportHelpScreen'),
   scheduleDayHelp: () => buildPath('ScheduleDayHelpScreen'),
   scheduleDayPlannerHelp: () => buildPath('ScheduleDayPlannerHelpScreen'),
+  scheduleDayPlannerSubscribe: () => buildPath('ScheduleDayPlannerSubscribeScreen'),
   scheduleHelp: () => buildPath('ScheduleHelpScreen'),
   scheduleImportHelp: () => buildPath('ScheduleImportHelpScreen'),
   scheduleOverlapHelp: () => buildPath('ScheduleOverlapHelpScreen'),

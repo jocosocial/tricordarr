@@ -261,7 +261,11 @@ export const DayPlannerPagerView = ({variant}: DayPlannerPagerViewProps) => {
         <MaterialHeaderButtons>
           <ExpandHeaderButton expanded={expanded} onPress={() => setExpanded(!expanded)} />
           {variant === 'personal' ? (
-            <ScheduleDayScreenActionsMenu onRefresh={onRefresh} helpPath={AppPaths.scheduleDayPlannerHelp()} />
+            <ScheduleDayScreenActionsMenu
+              onRefresh={onRefresh}
+              helpPath={AppPaths.scheduleDayPlannerHelp()}
+              showSubscribe={true}
+            />
           ) : (
             <ShutternautCalendarScreenActionsMenu onRefresh={onRefresh} />
           )}
