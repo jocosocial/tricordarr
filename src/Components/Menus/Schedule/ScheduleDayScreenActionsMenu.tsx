@@ -14,10 +14,13 @@ interface ScheduleDayScreenActionsMenuProps {
   onRefresh?: () => void;
   /** Path of the help screen to open. Defaults to schedule help; the day planner passes its own. */
   helpPath?: string;
+  /** Shows the Subscribe item that opens the Day Planner calendar subscription screen. */
+  showSubscribe?: boolean;
 }
 export const ScheduleDayScreenActionsMenu = ({
   onRefresh,
   helpPath = AppPaths.scheduleHelp(),
+  showSubscribe = false,
 }: ScheduleDayScreenActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const openPath = useOpenPath();
@@ -39,6 +42,13 @@ export const ScheduleDayScreenActionsMenu = ({
         onPress={() => openPath(AppPaths.eventSettings())}
         disabled={!oobeCompleted}
       />
+      {showSubscribe && (
+        <Menu.Item
+          title={'Subscribe'}
+          leadingIcon={AppIcons.calendarSync}
+          onPress={() => openPath(AppPaths.scheduleDayPlannerSubscribe())}
+        />
+      )}
       <Menu.Item title={'Help'} leadingIcon={AppIcons.help} onPress={() => openPath(helpPath)} />
     </AppMenu>
   );

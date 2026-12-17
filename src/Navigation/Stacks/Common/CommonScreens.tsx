@@ -201,6 +201,7 @@ import {PersonalEventHelpScreen} from '#src/Screens/Schedule/PersonalEventHelpSc
 import {ScheduleDayHelpScreen} from '#src/Screens/Schedule/ScheduleDayHelpScreen';
 import {ScheduleDayPlannerHelpScreen} from '#src/Screens/Schedule/ScheduleDayPlannerHelpScreen';
 import {ScheduleDayPlannerScreen} from '#src/Screens/Schedule/ScheduleDayPlannerScreen';
+import {ScheduleDayPlannerSubscribeScreen} from '#src/Screens/Schedule/ScheduleDayPlannerSubscribeScreen';
 import {ScheduleDayScreen} from '#src/Screens/Schedule/ScheduleDayScreen';
 import {ScheduleHelpScreen} from '#src/Screens/Schedule/ScheduleHelpScreen';
 import {ScheduleImportHelpScreen} from '#src/Screens/Schedule/ScheduleImportHelpScreen';
@@ -969,6 +970,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         component={FezChatScreen}
         getId={getFezChatId}
         options={{title: FezTypeHelpers.getChatTitle(FezType.privateEvent)}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.scheduleDayPlannerSubscribeScreen}
+        component={ScheduleDayPlannerSubscribeScreen}
+        options={{title: 'Subscribe to Day Planner'}}
       />
       <Stack.Screen
         name={CommonStackComponents.scheduleImportScreen}
