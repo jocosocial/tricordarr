@@ -45,21 +45,24 @@ const outboxItemBase = {
 };
 
 /**
- * A private event waiting to be created. `body` is the exact request; `users` are the headers of
- * `body.initialUsers`, kept so the form can be rebuilt without the server.
+ * A chat waiting to be created: a Seamail, an LFG or a private event, told apart by `body.fezType`. `body`
+ * is the exact request; `users` are the headers of `body.initialUsers`, kept so the form can be rebuilt
+ * without the server. `forUser` is set when the chat is created as a privileged user ('TwitarrTeam',
+ * 'moderator', 'CommunitySupport'), so only that user's cached lists receive it.
  */
-export const PersonalEventCreateOutboxItemSchema = z.object({
+export const FezCreateOutboxItemSchema = z.object({
   ...outboxItemBase,
-  kind: z.literal('personalEventCreate'),
+  kind: z.literal('fezCreate'),
   body: FezContentDataSchema,
   users: z.array(UserHeaderSchema),
+  forUser: z.string().optional(),
 });
-export type PersonalEventCreateOutboxItem = z.infer<typeof PersonalEventCreateOutboxItemSchema>;
+export type FezCreateOutboxItem = z.infer<typeof FezCreateOutboxItemSchema>;
 
 /**
  * Content the user made that the server does not have yet. One member per content type, told apart by `kind`.
  */
-export const OutboxItemSchema = z.discriminatedUnion('kind', [PersonalEventCreateOutboxItemSchema]);
+export const OutboxItemSchema = z.discriminatedUnion('kind', [FezCreateOutboxItemSchema]);
 export type OutboxItem = z.infer<typeof OutboxItemSchema>;
 export type OutboxItemKind = OutboxItem['kind'];
 

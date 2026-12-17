@@ -2,6 +2,7 @@ import {useCallback, useMemo, useSyncExternalStore} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
+import {getOutboxKind} from '#src/Libraries/Outbox/OutboxKinds';
 import {EMPTY_OUTBOX_SNAPSHOT, type OutboxSnapshot, OutboxStore} from '#src/Libraries/Outbox/OutboxStore';
 
 /**
@@ -53,8 +54,10 @@ export interface OutboxCounts {
   needsReview: number;
   /** Items the user chose to keep unsent. */
   drafts: number;
-  /** What the navigation badge shows: everything not yet sent that the user did not park as a draft. */
+  /** Everything not yet sent that the user did not park as a draft. */
   pending: number;
+  /** The part of `pending` that has a place on the schedule, which is what the Schedule badge counts. */
+  schedulePending: number;
 }
 
 /**
@@ -66,6 +69,9 @@ export const useOutboxCounts = (): OutboxCounts => {
     const queued = items.filter(item => item.state === 'queued' || item.state === 'sending').length;
     const needsReview = items.filter(item => item.state === 'needsReview').length;
     const drafts = items.filter(item => item.state === 'draft').length;
-    return {queued, needsReview, drafts, pending: queued + needsReview};
+    const schedulePending = items.filter(
+      item => item.state !== 'draft' && getOutboxKind(item).getScheduleProjection?.(item) !== undefined,
+    ).length;
+    return {queued, needsReview, drafts, pending: queued + needsReview, schedulePending};
   }, [items]);
 };

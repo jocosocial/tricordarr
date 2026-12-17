@@ -44,7 +44,7 @@ export const OutboxListItem = ({item}: OutboxListItemProps) => {
 
   const getDescription = () => (
     <View>
-      <Text variant={'bodyMedium'}>{kind.label}</Text>
+      <Text variant={'bodyMedium'}>{kind.getLabel(item)}</Text>
       {summary !== undefined && (
         <Text variant={'bodyMedium'} numberOfLines={2}>
           {summary}

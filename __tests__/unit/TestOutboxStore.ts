@@ -63,7 +63,7 @@ const tempPath = (sessionID: string) => `${filePath(sessionID)}.tmp`;
 /** A valid outbox item, with any fields replaced. */
 const makeItem = (overrides: Partial<OutboxItem> = {}): OutboxItem => ({
   id: 'item-1',
-  kind: 'personalEventCreate',
+  kind: 'fezCreate',
   state: 'queued',
   idempotencyKey: 'key-1',
   attempts: 0,
@@ -145,7 +145,7 @@ describe('OutboxStorage', () => {
   });
 
   it('drops only the item that fails the schema', async () => {
-    seedFile(SESSION, [makeItem({id: 'good'}), {id: 'bad', kind: 'personalEventCreate', state: 'queued'}]);
+    seedFile(SESSION, [makeItem({id: 'good'}), {id: 'bad', kind: 'fezCreate', state: 'queued'}]);
     expect((await OutboxStorage.read(SESSION)).map(item => item.id)).toEqual(['good']);
   });
 

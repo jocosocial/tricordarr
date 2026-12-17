@@ -62,7 +62,7 @@ const now = () => NOW;
 /** A valid outbox item, with any fields replaced. */
 const makeItem = (overrides: Partial<OutboxItem> = {}): OutboxItem => ({
   id: 'item-1',
-  kind: 'personalEventCreate',
+  kind: 'fezCreate',
   state: 'queued',
   idempotencyKey: 'key-1',
   attempts: 0,

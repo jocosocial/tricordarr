@@ -138,7 +138,7 @@ restores the draft into an untouched composer and saves changes back. One draft 
 
 ## Outbox
 
-Content made while the server could not be reached (private event creation so far) is kept in a per-session outbox
+Content made while the server could not be reached (creating a Seamail, an LFG or a private event) is kept in a per-session outbox
 and sent when the server is back. A form opts in by handling an unreachable server in its submit handler;
 `OutboxRunner` does the sending. The store is the source of truth for anything unsent: an outbox item is never
 written into the query cache, and lists that show one merge it in at render time (`usePendingScheduleItems`). See

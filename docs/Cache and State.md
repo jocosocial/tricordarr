@@ -195,7 +195,7 @@ The key follows the content, not the form. The same parent with the same content
 
 Forum create and post edit decode the field but ignore it, so they do not send one. The key is held in memory for the life of the screen and is not saved with the composer draft: leaving after a failed send and coming back gets a new key. Mutations still never retry automatically (`retry: 0`); the key only makes the user's own re-send safe.
 
-Fez create (`POST /fez/create`) honors the key too (jocosocial/swiftarr#754), through `FezContentData.idempotencyKey`. `FezCreateScreenBase` sends it for every chat, LFG and private event, bound to the whole request body by `getFezContentFingerprint`, because the server compares only type, title and info. A queued private event keeps its key in the outbox, so this is the one place a key outlives the screen.
+Fez create (`POST /fez/create`) honors the key too (jocosocial/swiftarr#754), through `FezContentData.idempotencyKey`. `FezCreateScreenBase` sends it for every chat, LFG and private event, bound to the whole request body by `getFezContentFingerprint`, because the server compares only type, title and info. A queued chat keeps its key in the outbox, so this is the one place a key outlives the screen.
 
 ### Queued local mutations
 

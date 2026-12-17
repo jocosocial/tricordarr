@@ -1,3 +1,5 @@
+import type {FezType} from '#src/Enums/FezType';
+import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {OutboxItem, OutboxItemKind} from '#src/Libraries/Outbox/OutboxSchema';
 
@@ -19,7 +21,7 @@ export interface OutboxScheduleProjection {
  */
 export interface OutboxKindDefinition<TItem extends OutboxItem> {
   /** What the content is, as a noun: 'Private Event'. */
-  label: string;
+  getLabel: (item: TItem) => string;
   getTitle: (item: TItem) => string;
   /** One line under the title in a list. */
   getSummary: (item: TItem) => string | undefined;
@@ -28,6 +30,19 @@ export interface OutboxKindDefinition<TItem extends OutboxItem> {
   /** Omitted for content that has no place on the schedule. */
   getScheduleProjection?: (item: TItem) => OutboxScheduleProjection | undefined;
 }
+
+/**
+ * What kind of chat a fez type is, as the user knows it.
+ */
+export const getFezOutboxLabel = (fezType: FezType): string => {
+  if (FezTypeHelpers.isSeamailType(fezType)) {
+    return 'Seamail';
+  }
+  if (FezTypeHelpers.isLFGType(fezType)) {
+    return 'LFG';
+  }
+  return 'Private Event';
+};
 
 type OutboxKindDefinitions = {
   [K in OutboxItemKind]: OutboxKindDefinition<Extract<OutboxItem, {kind: K}>>;
@@ -38,13 +53,23 @@ type OutboxKindDefinitions = {
  * an entry here and a sender in `useOutboxSenders`; the compiler asks for the last two.
  */
 export const OutboxKinds: OutboxKindDefinitions = {
-  personalEventCreate: {
-    label: 'Private Event',
-    getTitle: item => item.body.title,
-    getSummary: item => item.body.location || item.body.info || undefined,
-    getEditPath: item => AppPaths.personalEventCreate({outboxID: item.id}),
+  fezCreate: {
+    getLabel: item => getFezOutboxLabel(item.body.fezType),
+    getTitle: item => item.body.title || item.users.map(user => user.username).join(', ') || 'Untitled',
+    getSummary: item => item.body.firstPost?.text || item.body.location || item.body.info || undefined,
+    getEditPath: item => {
+      if (FezTypeHelpers.isSeamailType(item.body.fezType)) {
+        return AppPaths.seamailCreate({outboxID: item.id});
+      }
+      if (FezTypeHelpers.isLFGType(item.body.fezType)) {
+        return AppPaths.lfgCreate({outboxID: item.id});
+      }
+      return AppPaths.personalEventCreate({outboxID: item.id});
+    },
+    // Only private events are placed on the schedule: an LFG or Seamail that is not sent yet is listed
+    // under Drafts & Pending.
     getScheduleProjection: item =>
-      item.body.startTime && item.body.endTime
+      FezTypeHelpers.isPrivateEventType(item.body.fezType) && item.body.startTime && item.body.endTime
         ? {
             title: item.body.title,
             startTime: item.body.startTime,

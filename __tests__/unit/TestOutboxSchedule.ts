@@ -1,5 +1,6 @@
 import {FezType} from '#src/Enums/FezType';
 import {buildDraftsList, getOutboxStatusText} from '#src/Libraries/Outbox/DraftsList';
+import {getOutboxKind} from '#src/Libraries/Outbox/OutboxKinds';
 import {getPendingScheduleItems, mergePendingScheduleItems} from '#src/Libraries/Outbox/OutboxSchedule';
 import type {OutboxItem} from '#src/Libraries/Outbox/OutboxSchema';
 import type {ComposerDraft} from '#src/Libraries/Storage/ComposerDraftStorage';
@@ -10,7 +11,7 @@ const makeItem = (overrides: Partial<OutboxItem> & {startTime?: string; title?: 
   const {startTime = '2027-03-08T15:00:00.000Z', title = 'Trivia', ...rest} = overrides;
   return {
     id: 'item-1',
-    kind: 'personalEventCreate',
+    kind: 'fezCreate',
     state: 'queued',
     idempotencyKey: 'key-1',
     attempts: 0,
@@ -159,5 +160,39 @@ describe('getOutboxStatusText', () => {
       lastError: {kind: 'rejected', status: 400, reason: 'title is too long', at: '2027-03-01T10:00:00.000Z'},
     });
     expect(getOutboxStatusText(item)).toContain('title is too long');
+  });
+});
+
+describe('OutboxKinds fezCreate', () => {
+  const withBody = (body: Partial<OutboxItem['body']>): OutboxItem => {
+    const item = makeItem();
+    return {...item, body: {...item.body, ...body}};
+  };
+
+  it('labels and routes each kind of chat', () => {
+    const event = withBody({fezType: FezType.privateEvent});
+    const lfg = withBody({fezType: FezType.activity});
+    const seamail = withBody({fezType: FezType.open});
+    expect(getOutboxKind(event).getLabel(event)).toBe('Private Event');
+    expect(getOutboxKind(lfg).getLabel(lfg)).toBe('LFG');
+    expect(getOutboxKind(seamail).getLabel(seamail)).toBe('Seamail');
+    expect(getOutboxKind(event).getEditPath(event)).toContain('privateevent/create');
+    expect(getOutboxKind(lfg).getEditPath(lfg)).toContain('lfg/create');
+    expect(getOutboxKind(seamail).getEditPath(seamail)).toContain('seamail/create');
+    for (const item of [event, lfg, seamail]) {
+      expect(getOutboxKind(item).getEditPath(item)).toContain(`outboxID=${item.id}`);
+    }
+  });
+
+  it('places only private events on the schedule', () => {
+    const lfg = withBody({fezType: FezType.activity});
+    const seamail = withBody({fezType: FezType.open, startTime: undefined, endTime: undefined});
+    expect(getPendingScheduleItems([makeItem(), lfg, seamail], options)).toHaveLength(1);
+  });
+
+  it("summarises a Seamail by its opening message and titles one without a subject by who it's to", () => {
+    const seamail = withBody({fezType: FezType.open, title: '', firstPost: {text: 'hello there', images: []}});
+    expect(getOutboxKind(seamail).getSummary(seamail)).toBe('hello there');
+    expect(getOutboxKind(seamail).getTitle(seamail)).toBe('Untitled');
   });
 });

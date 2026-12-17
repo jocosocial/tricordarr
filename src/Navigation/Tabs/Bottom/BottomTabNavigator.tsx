@@ -45,7 +45,7 @@ export const BottomTabNavigator = () => {
   const tabPressGuardRef = useRef<TabPressGuard | null>(null);
   const navChrome = useNavChrome();
   const railWidth = useRailWidth();
-  const {pending: outboxPending} = useOutboxCounts();
+  const {schedulePending: outboxPending} = useOutboxCounts();
   const {commonStyles} = useStyles();
 
   const getIcon = useCallback((routeName: string, focused: boolean) => {

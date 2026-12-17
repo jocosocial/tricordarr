@@ -1,6 +1,6 @@
 import {useMemo} from 'react';
 
-import {usePersonalEventOutboxSender} from '#src/Hooks/Fez/usePersonalEventOutbox';
+import {useFezOutboxSender} from '#src/Hooks/Fez/useFezOutbox';
 import type {OutboxItem, OutboxItemKind} from '#src/Libraries/Outbox/OutboxSchema';
 
 /**
@@ -16,6 +16,6 @@ export type OutboxSenders = {
  * the session's API client and cache reducers.
  */
 export const useOutboxSenders = (): OutboxSenders => {
-  const personalEventCreate = usePersonalEventOutboxSender();
-  return useMemo(() => ({personalEventCreate}), [personalEventCreate]);
+  const fezCreate = useFezOutboxSender();
+  return useMemo(() => ({fezCreate}), [fezCreate]);
 };

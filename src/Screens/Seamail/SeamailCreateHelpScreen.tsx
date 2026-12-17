@@ -5,6 +5,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {EmojiPickerHelpTopicView} from '#src/Components/Views/Help/Common/EmojiPickerHelpTopicView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
 import {InsertButtonHelpTopicView} from '#src/Components/Views/Help/Common/InsertButtonHelpTopicView';
+import {OfflineQueueHelpTopicView} from '#src/Components/Views/Help/Common/OfflineQueueHelpTopicView';
 import {PostAsCommunitySupportHelpTopicView} from '#src/Components/Views/Help/Common/PostAsCommunitySupportHelpTopicView';
 import {PostAsModeratorHelpTopicView} from '#src/Components/Views/Help/Common/PostAsModeratorHelpTopicView';
 import {PostAsTwitarrTeamHelpTopicView} from '#src/Components/Views/Help/Common/PostAsTwitarrTeamHelpTopicView';
@@ -22,6 +23,9 @@ export const SeamailCreateHelpScreen = () => {
             conversation should be open or closed. Then compose your initial message and submit to create the
             conversation.
           </HelpTopicView>
+          <OfflineQueueHelpTopicView noun={'Seamail'}>
+            A queued Seamail does not appear in the Seamail list, and nobody receives it, until it has been sent.
+          </OfflineQueueHelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Form Fields'}>
           <HelpTopicView title={'Participants'}>

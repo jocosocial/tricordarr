@@ -1,20 +1,24 @@
 # Outbox (queued local mutations)
 
 Content the user made that the server does not have yet. Built for #540 (create a private event while the server is
-unreachable); private event creation is the only content type using it so far.
+unreachable). Every chat create uses it: Seamail, LFG and private event, which are one content type (`fezCreate`)
+because they are one request (`POST /fez/create`) told apart by `fezType`.
 
 ## What the user sees
 
-- Saving a private event while the server is unreachable asks what to do: **Queue to Send**, **Save as Draft** or
+- Creating a Seamail, an LFG or a private event while the server is unreachable asks what to do: **Queue to Send**, **Save as Draft** or
   **Keep Editing**. The prompt says the event has NOT been created.
 - If a save was sent and got no answer (timeout, network error, 5XX), the prompt offers only Queue to Send and Keep
   Editing, because the event may already exist and only a retry with the same key is safe.
-- A queued event shows in its day on the Schedule day list and the Day Planner with a dashed yellow outline and a
-  "Not Sent" badge. Tapping it opens Drafts & Pending.
+- A queued private event shows in its day on the Schedule day list and the Day Planner with a dashed yellow outline
+  and a "Not Sent" badge. Tapping it opens Drafts & Pending. A queued LFG or Seamail is not shown in the LFG or
+  Seamail list; it is listed under Drafts & Pending only.
 - Settings > Content > Drafts & Pending lists what is waiting to be sent and the drafts, with Send Now, Edit and
   Discard as swipe actions on each (Discard on the opposite side), and a tap to edit, under a switch that turns the feature off.
 - The Connection Disrupted banner says how many items will send when the server is back, and the Schedule tab,
-  drawer row and rail show the count in a yellow badge. Drafts are not counted.
+  drawer row and rail show a yellow badge counting the queued private events (`schedulePending`). Queued LFGs and
+  Seamails are in the banner's count but have no tab badge: those tabs' badges are unread counts. Drafts are not
+  counted.
 - Nothing ever reads as "sent" until the server has answered. `getOutboxStatusText` is the one place the wording
   lives.
 
@@ -92,7 +96,7 @@ Against a server without #754 the key is ignored and a timed-out create that is 
 2. Add its entry to `OutboxKinds`. The compiler asks for it.
 3. Add its sender to `useOutboxSenders`: the request followed by the cache reducer, like a mutation hook's
    `onSuccess`. The compiler asks for this too.
-4. In the form's submit handler, call an offline handler like `usePersonalEventOfflineSubmit` when the server is
+4. In the form's submit handler, call an offline handler like `useFezOfflineSubmit` when the server is
    marked unreachable or the request got no answer (`isUnansweredError`), and set `meta.offlinePrompt` on the
    mutation so the error snackbar does not also fire.
 

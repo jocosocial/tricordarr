@@ -78,6 +78,8 @@ export const SeamailCreateQuerySchema = z.object({
   initialTitle: z.string().optional(),
   /** User IDs joined with `joinUserIDs`. */
   initialUserIDs: z.string().optional(),
+  /** An outbox item to reopen: the form is prefilled from it, and sending it removes it. */
+  outboxID: z.string().optional(),
   ...ElevationParams,
 });
 export type SeamailCreateQuery = z.infer<typeof SeamailCreateQuerySchema>;

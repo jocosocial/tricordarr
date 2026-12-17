@@ -232,7 +232,9 @@ Checklist of manual QA cases not yet covered by automated tests.
 * favorite event (should also update UND)
 * unfavorite event (should also update UND)
 
-### Outbox (offline private events)
+### Outbox (offline Seamail, LFG and private event creation)
+* Create a Seamail and an LFG while unreachable: each offers Queue to Send / Save as Draft, is listed under Drafts & Pending with the right label, reopens prefilled from Edit (the Seamail with its message), and sends on recovery
+* A Seamail queued while posting as moderator or TwitarrTeam arrives as that user
 * Save a private event while the server hangs (not yet marked disrupted): after the timeout the prompt offers only Queue to Send and Keep Editing
 * Save as Draft: listed under Drafts, no badge, not sent after the server returns until Send Now
 * Edit a draft or a never-attempted queued event: the form reopens prefilled, and saving replaces the item

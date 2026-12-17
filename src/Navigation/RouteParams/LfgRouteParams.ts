@@ -41,6 +41,8 @@ export const LfgCreateParamsSchema = z.object({
   info: z.string().optional(),
   fezType: z.enum(FezType).optional(),
   maxCapacity: z.number().optional(),
+  /** An outbox item to reopen: the form is prefilled from it, and sending it removes it. */
+  outboxID: z.string().optional(),
 });
 export type LfgCreateParams = z.infer<typeof LfgCreateParamsSchema>;
 export const LfgCreateQuerySchema = LfgCreateParamsSchema;

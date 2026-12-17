@@ -4,6 +4,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {EventLocationHelpChapterView} from '#src/Components/Views/Help/Common/EventLocationHelpChapterView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
+import {OfflineQueueHelpTopicView} from '#src/Components/Views/Help/Common/OfflineQueueHelpTopicView';
 import {OverlappingHelpTopicView} from '#src/Components/Views/Help/Common/OverlappingHelpTopicView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
@@ -35,15 +36,9 @@ export const PersonalEventHelpScreen = () => {
           You can make a private event unlisted, which allows anyone with a link to view and join the event. By default
           only the people you add can view the event.
         </HelpTopicView>
-        <HelpTopicView title={'Offline'}>
-          If Twitarr can't be reached when you save a new event, the event has NOT been created and you are asked what
-          to do with it. Queue to Send keeps it on this device and sends it automatically once the server is back. Save
-          as Draft keeps it without sending until you send it yourself. Both are listed under Drafts & Pending in
-          Settings, where swiping an item left or right lets you send it now, edit it or discard it. A queued event
-          shows on your schedule marked "Not Sent". Signing out discards anything not sent. This can be turned off with
-          the Queue When Offline switch on the Drafts & Pending screen. Turning it off discards anything waiting to be
-          sent, but keeps drafts.
-        </HelpTopicView>
+        <OfflineQueueHelpTopicView noun={'event'}>
+          A queued event shows on your schedule marked "Not Sent".
+        </OfflineQueueHelpTopicView>
         <EventLocationHelpChapterView />
         <HelpChapterTitleView title={'Actions'} />
         <OverlappingHelpTopicView />
