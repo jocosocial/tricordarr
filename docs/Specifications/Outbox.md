@@ -107,10 +107,12 @@ misbehaves. Off means:
 - Forms do not offer to queue or draft. A save that cannot reach the server fails with the usual error.
 - The runner sends nothing on its own: no drain on launch, recovery or foreground, no retry timer and no health
   probe. Send Now on an item still sends it.
-- Items already in the outbox stay listed and stay on the schedule, with wording that says they wait for Send Now.
-  The banner no longer promises that they will send.
+- Turning it off discards everything waiting to be sent (queued, in flight or held for review), after a
+  confirmation when there is something to lose. Drafts are kept. A request already in flight cannot be recalled.
+- A draft can still be sent with Send Now. If that send fails it stays listed, worded as waiting for Send Now, and
+  the banner does not promise that it will send.
 
-Turning it back on resumes automatic sending of whatever is queued.
+Turning it back on restores the prompt and automatic sending.
 
 ## Scope
 

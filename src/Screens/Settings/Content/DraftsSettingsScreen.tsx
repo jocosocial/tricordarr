@@ -12,11 +12,13 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {useOutbox, usePendingContentEnabled} from '#src/Hooks/Outbox/useOutbox';
+import {useOutbox, useOutboxSessionID, usePendingContentEnabled} from '#src/Hooks/Outbox/useOutbox';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useComposerDrafts} from '#src/Hooks/Util/useComposerDrafts';
+import {alertDisablePendingContent} from '#src/Libraries/Alerts/OutboxAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {buildDraftsList} from '#src/Libraries/Outbox/DraftsList';
+import {OutboxStore} from '#src/Libraries/Outbox/OutboxStore';
 import type {ComposerDraft} from '#src/Libraries/Storage/ComposerDraftStorage';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 
@@ -41,7 +43,30 @@ const DraftsSettingsScreenInner = () => {
   const {items, loaded} = useOutbox();
   const {updateAppConfig} = useConfig();
   const pendingContentEnabled = usePendingContentEnabled();
+  const sessionID = useOutboxSessionID();
   const {waiting, drafts} = useMemo(() => buildDraftsList(composerDrafts, items), [composerDrafts, items]);
+
+  /**
+   * Turns pending content on or off. Turning it off discards whatever is waiting to be sent (drafts are
+   * kept), after asking when there is something to lose.
+   */
+  const onPendingContentChange = (value: boolean) => {
+    if (value) {
+      updateAppConfig({userPreferences: {enablePendingContent: true}});
+      return;
+    }
+    const turnOff = () => {
+      updateAppConfig({userPreferences: {enablePendingContent: false}});
+      if (sessionID) {
+        void OutboxStore.removePending(sessionID);
+      }
+    };
+    if (waiting.length > 0) {
+      alertDisablePendingContent(waiting.length, turnOff);
+    } else {
+      turnOff();
+    }
+  };
 
   const openDraft = (draft: ComposerDraft) => {
     if (draft.target.kind === 'forum') {
@@ -67,9 +92,9 @@ const DraftsSettingsScreenInner = () => {
             testID={'pendingContentEnabled-switch'}
             label={'Queue When Offline'}
             value={pendingContentEnabled}
-            onValueChange={value => updateAppConfig({userPreferences: {enablePendingContent: value}})}
+            onValueChange={onPendingContentChange}
             helperText={
-              'When Twitarr cannot be reached, offer to queue new content and send it automatically once the server is back, or to save it as a draft. Turn this off if queued content is misbehaving: saving will simply fail while offline, and anything already waiting below stays here until you tap Send Now or Discard.'
+              'When Twitarr cannot be reached, offer to queue new content and send it automatically once the server is back, or to save it as a draft. Turn this off if queued content is misbehaving: saving will simply fail while offline. Turning it off discards anything waiting to be sent. Drafts are kept.'
             }
           />
         </FormSection>

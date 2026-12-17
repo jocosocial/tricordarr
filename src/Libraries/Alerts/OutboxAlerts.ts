@@ -40,6 +40,21 @@ export const alertOfflineSubmit = (noun: string, attempted: boolean): Promise<Of
   });
 
 /**
+ * Confirms turning pending content off while something is still waiting, since that discards it.
+ * @param count How many items would be discarded.
+ */
+export const alertDisablePendingContent = (count: number, onConfirm: () => void): void => {
+  Alert.alert(
+    'Turn Off and Discard',
+    `Turning this off discards ${count === 1 ? 'the 1 item' : `the ${count} items`} waiting to be sent. They have not been sent and cannot be recovered. Drafts are kept.`,
+    [
+      {text: 'Cancel', style: 'cancel'},
+      {text: 'Turn Off', style: 'destructive', onPress: onConfirm},
+    ],
+  );
+};
+
+/**
  * Confirms discarding content that was never sent. `mayExist` adds that an earlier send got no answer, so
  * discarding here does not remove anything the server already has.
  */

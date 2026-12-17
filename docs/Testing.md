@@ -241,7 +241,8 @@ Checklist of manual QA cases not yet covered by automated tests.
 * Queued events show "Not Sent" on the Schedule day list and the Day Planner; drafts do not
 * Sign out with something queued: it is gone after signing back in
 * Tablet: the yellow count shows on the Schedule row of the drawer and rail
-* Queue When Offline off: saving while unreachable fails with the usual error and no prompt; an item already waiting is not sent on recovery, and is sent by Send Now
+* Queue When Offline off: saving while unreachable fails with the usual error and no prompt
+* Turning Queue When Offline off with items waiting asks first, then discards them and keeps drafts; the badge and Not Sent cards go away
 
 ### LFG
 * favorite / unfavorite

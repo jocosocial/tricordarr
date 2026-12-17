@@ -42,7 +42,7 @@ export const getOutboxStatusText = (item: OutboxItem, automatic: boolean = true)
       return 'Sending…';
     case 'queued':
       if (!automatic) {
-        return 'Not sent yet. Pending content is turned off, so it will only be sent when you tap Send Now.';
+        return 'Not sent yet. Queue When Offline is turned off, so it will only be sent when you tap Send Now.';
       }
       return item.outcomeUnknown
         ? 'Not sent yet. The last try got no answer; it will be finished when Twitarr can be reached.'

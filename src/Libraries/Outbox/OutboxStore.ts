@@ -181,6 +181,21 @@ export const OutboxStore = {
   },
 
   /**
+   * Removes everything that is not a draft: what is queued, in flight or held for review. Drafts are
+   * kept. A request already in flight cannot be recalled, so its content may still reach the server.
+   * Resolves once the change is on disk.
+   */
+  removePending: async (sessionID: string): Promise<void> => {
+    await OutboxStore.hydrate(sessionID);
+    const session = getSession(sessionID);
+    if (session.snapshot.items.every(item => item.state === 'draft')) {
+      return;
+    }
+    publish(session, {items: session.snapshot.items.filter(item => item.state === 'draft')});
+    await persist(sessionID, session);
+  },
+
+  /**
    * Marks an item as open in a form, or no longer. Held in memory only: the hold ends with the app.
    */
   setEditing: (sessionID: string, id: string, editing: boolean): void => {

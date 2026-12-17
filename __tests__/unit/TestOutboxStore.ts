@@ -581,3 +581,24 @@ describe('OutboxStore removeAllForSession', () => {
     expect(readDisk(SESSION).map(item => item.id)).toEqual(['new']);
   });
 });
+
+describe('OutboxStore removePending', () => {
+  it('removes everything but drafts, in memory and on disk', async () => {
+    await OutboxStore.add(SESSION, makeItem({id: 'queued', state: 'queued'}));
+    await OutboxStore.add(SESSION, makeItem({id: 'sending', state: 'sending'}));
+    await OutboxStore.add(SESSION, makeItem({id: 'review', state: 'needsReview'}));
+    await OutboxStore.add(SESSION, makeItem({id: 'draft', state: 'draft'}));
+    await OutboxStore.removePending(SESSION);
+    expect(OutboxStore.getSnapshot(SESSION).items.map(item => item.id)).toEqual(['draft']);
+    OutboxStore.reset();
+    await OutboxStore.hydrate(SESSION);
+    expect(OutboxStore.getSnapshot(SESSION).items.map(item => item.id)).toEqual(['draft']);
+  });
+
+  it('leaves the snapshot alone when there are only drafts', async () => {
+    await OutboxStore.add(SESSION, makeItem({id: 'draft', state: 'draft'}));
+    const before = OutboxStore.getSnapshot(SESSION);
+    await OutboxStore.removePending(SESSION);
+    expect(OutboxStore.getSnapshot(SESSION)).toBe(before);
+  });
+});
