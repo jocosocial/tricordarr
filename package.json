@@ -107,7 +107,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.17",
-    "@babel/eslint-parser": "^7.25.1",
+    "@babel/eslint-parser": "^8.1.5",
     "@babel/runtime": "^7.29.17",
     "@react-native-community/cli": "20.2.0",
     "@react-native-community/cli-platform-android": "20.2.0",
