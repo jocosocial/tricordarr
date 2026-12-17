@@ -44,6 +44,8 @@ export const PersonalEventCreateQuerySchema = z.object({
   /** User IDs joined with `joinUserIDs`. */
   initialUserIDs: z.string().optional(),
   cruiseDay: z.number().optional(),
+  /** An outbox item to reopen: the form is prefilled from it, and sending it removes it. */
+  outboxID: z.string().optional(),
 });
 export type PersonalEventCreateQuery = z.infer<typeof PersonalEventCreateQuerySchema>;
 export const PersonalEventCreateParamsSchema = PersonalEventCreateQuerySchema.optional();

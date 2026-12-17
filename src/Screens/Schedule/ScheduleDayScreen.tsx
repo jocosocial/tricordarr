@@ -24,10 +24,12 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToNow} from '#src/Hooks/List/useScrollToNow';
+import {usePendingScheduleItems} from '#src/Hooks/Outbox/usePendingScheduleItems';
 import {useCruiseDayPicker} from '#src/Hooks/Time/useCruiseDayPicker';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
+import {mergePendingScheduleItems, type ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
 import {buildScheduleList, resolveScheduleSources} from '#src/Libraries/Schedule';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
@@ -60,7 +62,7 @@ const ScheduleDayScreenActual = ({
 }: ScheduleDayScreenActualProps) => {
   const openPath = useOpenPath();
   const {commonStyles} = useStyles();
-  const listRef = useRef<FlashListRef<EventData | FezData>>(null);
+  const listRef = useRef<FlashListRef<ScheduleListItem>>(null);
   const [scheduleList, setScheduleList] = useState<(EventData | FezData)[]>([]);
 
   const {selectedCruiseDay: contextCruiseDay, setSelectedCruiseDay: setContextCruiseDay} = useScheduleCruiseDay();
@@ -193,8 +195,19 @@ const ScheduleDayScreenActual = ({
     isRefreshing: isFetching,
   });
 
+  // Private events queued on this device and not yet on the server, shown in their place in the day. Left
+  // out when the list is narrowed to unread private events, which an unsent event cannot be.
+  const pendingItems = usePendingScheduleItems(
+    selectedCruiseDay === 0 ? undefined : selectedCruiseDay,
+    scheduleSources.has('privateEvents') && isLoggedIn && !scheduleFilterSettings.eventPersonalUnreadFilter,
+  );
+  const displayList = useMemo(
+    () => mergePendingScheduleItems(scheduleList, pendingItems),
+    [scheduleList, pendingItems],
+  );
+
   const {scrollToNow, scrollNowIndex} = useScrollToNow({
-    items: scheduleList,
+    items: displayList,
     listRef,
     selectedCruiseDay,
   });
@@ -307,7 +320,7 @@ const ScheduleDayScreenActual = ({
         ) : (
           <ScheduleFlatList
             listRef={listRef}
-            items={scheduleList}
+            items={displayList}
             showDayInDividers={selectedCruiseDay === 0}
             refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} enabled={false} />}
             setRefreshing={setRefreshing}

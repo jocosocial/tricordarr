@@ -10,6 +10,7 @@ import {ForeignLinkHandler} from '#src/Components/Libraries/ForeignLinkHandler';
 import {NotificationDataListener} from '#src/Components/Libraries/Notifications/NotificationDataListener';
 import {NotificationDataPoller} from '#src/Components/Libraries/Notifications/NotificationDataPoller';
 import {PushNotificationService} from '#src/Components/Libraries/Notifications/PushNotificationService';
+import {OutboxRunner} from '#src/Components/Libraries/OutboxRunner';
 import {RootStackNavigator} from '#src/Navigation/Stacks/Root/RootStackNavigator';
 
 /**
@@ -25,6 +26,7 @@ export const TricordarrApp = () => {
       <AppEventHandler />
       <AppFocusHandler />
       <ForeignLinkHandler />
+      <OutboxRunner />
       <PushNotificationService />
       <NotificationDataListener />
       <NotificationDataPoller />

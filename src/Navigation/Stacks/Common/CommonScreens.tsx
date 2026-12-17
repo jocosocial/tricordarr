@@ -711,7 +711,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       <Stack.Screen
         name={CommonStackComponents.draftsSettingsScreen}
         component={DraftsSettingsScreen}
-        options={{title: 'Drafts'}}
+        options={{title: 'Drafts & Pending'}}
       />
       <Stack.Screen
         name={CommonStackComponents.shareSettingsScreen}

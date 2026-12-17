@@ -453,7 +453,7 @@ export const ROUTES = {
   }),
   PersonalEventCreateScreen: shared('ScheduleTab', {
     path: 'privateevent/create',
-    query: {schema: PersonalEventCreateQuerySchema, keys: ['initialUserIDs', 'cruiseDay']},
+    query: {schema: PersonalEventCreateQuerySchema, keys: ['initialUserIDs', 'cruiseDay', 'outboxID']},
     params: PersonalEventCreateParamsSchema,
   }),
   ForumCategoriesScreen: tabRoot('ForumsTab', {path: 'forums'}),

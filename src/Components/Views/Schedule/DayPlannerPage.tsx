@@ -20,6 +20,7 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {usePendingScheduleItems} from '#src/Hooks/Outbox/usePendingScheduleItems';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
@@ -205,12 +206,37 @@ const DayPlannerPageComponent = ({
     isPersonalEventFetchingNextPage,
   ]);
 
+  // Private events queued on this device and not yet on the server take their place in the day too.
+  const pendingScheduleItems = usePendingScheduleItems(cruiseDay, !isShutternaut);
+  const pendingPlannerItems = useMemo(
+    () =>
+      pendingScheduleItems.map((item): DayPlannerItem => ({
+        id: `outbox-${item.outboxID}`,
+        title: item.title,
+        startTime: new Date(item.startTime),
+        endTime: new Date(item.endTime),
+        type: 'personalEvent',
+        color: 'personalEvent',
+        location: item.location,
+        pending: true,
+      })),
+    [pendingScheduleItems],
+  );
+
   const dayPlannerItems = useMemo(() => {
     if (isShutternaut) {
       return buildShutternautCalendarItems(eventData);
     }
-    return buildDayPlannerItems(eventData, lfgJoinedData, personalEventData);
-  }, [isShutternaut, eventData, lfgJoinedData, personalEventData, buildDayPlannerItems, buildShutternautCalendarItems]);
+    return [...buildDayPlannerItems(eventData, lfgJoinedData, personalEventData), ...pendingPlannerItems];
+  }, [
+    isShutternaut,
+    eventData,
+    lfgJoinedData,
+    personalEventData,
+    pendingPlannerItems,
+    buildDayPlannerItems,
+    buildShutternautCalendarItems,
+  ]);
 
   const {tzAtTime} = useTimeZone();
 

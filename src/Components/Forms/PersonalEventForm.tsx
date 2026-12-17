@@ -20,7 +20,7 @@ import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import type {FezFormValues} from '#src/Types/FormValues';
 
 interface PersonalEventFormProps {
-  onSubmit: (values: FezFormValues, helpers: FormikHelpers<FezFormValues>) => void;
+  onSubmit: (values: FezFormValues, helpers: FormikHelpers<FezFormValues>) => void | Promise<void>;
   initialValues: FezFormValues;
   buttonText?: string;
   create?: boolean;
@@ -37,6 +37,11 @@ interface PersonalEventFormProps {
    * mode the field is shown but disabled, since other users can't be added yet.
    */
   showParticipants?: boolean;
+  /**
+   * Let the form be submitted without a change. For a form reopened from an unsent event, where the values
+   * it opens with have never reached the server.
+   */
+  allowPristineSubmit?: boolean;
 }
 
 const validationSchema = Yup.object().shape({
@@ -53,6 +58,7 @@ export const PersonalEventForm = ({
   create = true,
   showVisibility = create,
   showParticipants = create,
+  allowPristineSubmit = false,
 }: PersonalEventFormProps) => {
   const {data: profilePublicData} = useUserProfileQuery();
   const {preRegistrationMode} = usePreRegistration();
@@ -114,7 +120,7 @@ export const PersonalEventForm = ({
             />
           )}
           <PrimaryActionButton
-            disabled={!values.title || isSubmitting || !isValid || !dirty}
+            disabled={!values.title || isSubmitting || !isValid || !(dirty || allowPristineSubmit)}
             isLoading={isSubmitting}
             onPress={handleSubmit}
             buttonText={buttonText}

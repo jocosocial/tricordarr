@@ -6,6 +6,7 @@ import {EventType} from '#src/Enums/EventType';
 import type {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
 import {AgeRatingHelpers} from '#src/Helpers/Enums/AgeRatingHelpers';
 import {getTimeZoneOffset} from '#src/Libraries/DateTime';
+import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
 import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
 import type {CruiseDayTime, ScheduleCardMarkerType, ScheduleFilterSettings} from '#src/Types';
 
@@ -150,7 +151,7 @@ export const buildScheduleList = (
  */
 export const getScheduleScrollIndex = (
   nowDayTime: CruiseDayTime,
-  itemList: (EventData | FezData)[],
+  itemList: ScheduleListItem[],
   calcDayTime: (date: Date) => CruiseDayTime,
   referenceTimeZoneID: string,
 ) => {
@@ -230,7 +231,7 @@ export const getScheduleScrollIndex = (
  * @param calcDayTime Computes the CruiseDayTime of an instant (see useCalcCruiseDayTime).
  */
 export const getScheduleItemMarker = (
-  item: EventData | FezData,
+  item: ScheduleListItem,
   tzOffset: number,
   nowDate: Date,
   startDate: Date,
