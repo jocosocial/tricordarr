@@ -3,6 +3,7 @@ import React, {type ReactElement, useCallback} from 'react';
 import {type RefreshControlProps, View} from 'react-native';
 
 import {FezCard} from '#src/Components/Cards/Schedule/FezCard';
+import {PendingScheduleItemCard} from '#src/Components/Cards/Schedule/PendingScheduleItemCard';
 import {EventCardListItem} from '#src/Components/Lists/Items/Event/EventCardListItem';
 import {PersonalEventCardListItem} from '#src/Components/Lists/Items/PersonalEvent/PersonalEventCardListItem';
 import {ScheduleFlatListBase} from '#src/Components/Lists/Schedule/ScheduleFlatListBase';
@@ -15,8 +16,8 @@ import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import useDateTime, {getTimeZoneOffset} from '#src/Libraries/DateTime';
+import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
 import {getScheduleItemMarker} from '#src/Libraries/Schedule';
-import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 import type {ScheduleFlatListSeparator} from '#src/Types';
 
 interface ScheduleFlatListProps<TItem> {
@@ -42,9 +43,14 @@ interface ScheduleFlatListProps<TItem> {
 /**
  * Get the ID of a schedule item, whichever kind it is.
  */
-const getItemId = (item: EventData | FezData) => ('fezID' in item ? item.fezID : item.eventID);
+const getItemId = (item: ScheduleListItem) => {
+  if ('outboxID' in item) {
+    return `outbox-${item.outboxID}`;
+  }
+  return 'fezID' in item ? item.fezID : item.eventID;
+};
 
-export const ScheduleFlatList = <TItem extends EventData | FezData>({
+export const ScheduleFlatList = <TItem extends ScheduleListItem>({
   items,
   refreshControl,
   separator = 'time',
@@ -83,6 +89,12 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
         appConfig.enableDeveloperOptions || appConfig.schedule.showMarkersOutsideCruiseWeek,
         calcDayTime,
       );
+      if ('outboxID' in item) {
+        // Not on the server yet. The Drafts & Pending screen is where it can be sent, changed or discarded.
+        return (
+          <PendingScheduleItemCard item={item} onPress={() => openPath(AppPaths.draftsSettings())} marker={marker} />
+        );
+      }
       if ('fezID' in item) {
         if (FezTypeHelpers.isLFGType(item.fezType)) {
           return <FezCard fez={item} onPress={() => openPath(AppPaths.lfg(item.fezID))} marker={marker} />;

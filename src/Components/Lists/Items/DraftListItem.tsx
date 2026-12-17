@@ -3,15 +3,18 @@ import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {ListItem} from '#src/Components/Lists/ListItem';
+import {ComposerDraftListItemSwipeable} from '#src/Components/Swipeables/ComposerDraftListItemSwipeable';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import type {ComposerDraft} from '#src/Libraries/Storage/ComposerDraftStorage';
+import {type ComposerDraft, getComposerDraftID} from '#src/Libraries/Storage/ComposerDraftStorage';
 
 interface DraftListItemProps {
   draft: ComposerDraft;
   onPress: () => void;
+  /** Discards the draft. Called after the user confirms. */
+  onDiscard: () => void;
 }
 
 /**
@@ -22,8 +25,9 @@ const getDraftKindLabel = (draft: ComposerDraft) =>
 
 /**
  * One saved draft: the thread or chat it belongs to, a snippet of what was typed, and when it was last saved.
+ * Tapping it opens the thread or chat; swiping it gives Discard.
  */
-export const DraftListItem = ({draft, onPress}: DraftListItemProps) => {
+export const DraftListItem = ({draft, onPress, onDiscard}: DraftListItemProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
 
@@ -54,15 +58,19 @@ export const DraftListItem = ({draft, onPress}: DraftListItemProps) => {
     </View>
   );
 
+  const draftID = getComposerDraftID(draft.target);
+
   return (
-    <ListItem
-      testID={`draft-${draft.target.kind}-${draft.target.kind === 'forum' ? draft.target.forumID : draft.target.fezID}`}
-      style={styles.item}
-      title={draft.target.title}
-      titleStyle={styles.title}
-      titleNumberOfLines={1}
-      description={getDescription}
-      onPress={onPress}
-    />
+    <ComposerDraftListItemSwipeable key={draftID} title={draft.target.title} onDiscard={onDiscard}>
+      <ListItem
+        testID={`draft-${draft.target.kind}-${draft.target.kind === 'forum' ? draft.target.forumID : draft.target.fezID}`}
+        style={styles.item}
+        title={draft.target.title}
+        titleStyle={styles.title}
+        titleNumberOfLines={1}
+        description={getDescription}
+        onPress={onPress}
+      />
+    </ComposerDraftListItemSwipeable>
   );
 };

@@ -495,6 +495,10 @@ export const createCommonStyles = (
     onTwitarrBanner: {
       color: theme.colors.onTwitarrYellow,
     },
+    badgeWarning: {
+      backgroundColor: theme.colors.twitarrYellow,
+      color: theme.colors.onTwitarrYellow,
+    },
     errorContainer: {
       backgroundColor: theme.colors.errorContainer,
       color: theme.colors.onErrorContainer,

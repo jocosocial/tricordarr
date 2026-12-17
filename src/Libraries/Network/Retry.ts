@@ -46,3 +46,15 @@ export const shouldRetryQuery =
     }
     return failureCount < maxRetries;
   };
+
+/**
+ * True when a request got no usable answer: no response at all (network error, timeout) or a 5XX. The
+ * server may or may not have acted on it. A 4XX, or a response that failed schema validation, is an answer.
+ */
+export const isUnansweredError = (error: unknown): boolean => {
+  if (!isAxiosError(error)) {
+    return false;
+  }
+  const status = error.response?.status;
+  return status === undefined || status >= 500;
+};

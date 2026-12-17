@@ -1,3 +1,5 @@
+import type {TextStyle} from 'react-native';
+
 import {AppIcons} from '#src/Enums/Icons';
 import {type DestinationKey, isDestinationKey} from '#src/Libraries/Drawer/Destinations';
 import {type NavChrome, navChromeShowsTabsInDrawer} from '#src/Libraries/Layout/ShellLayout';
@@ -34,6 +36,8 @@ export interface DrawerItem {
   destination?: DestinationKey;
   /** Count shown on the row. Omitted or zero shows nothing. */
   badge?: number;
+  /** Style for the badge when it is not the default one, such as a warning color. */
+  badgeStyle?: TextStyle;
   /** `tab` rows: the tab navigator's route name, which the press handler looks the tab up by. */
   tabRoute?: string;
   /** The row to draw active: the focused tab (`tab`), or the destination whose tab is focused. */
@@ -52,6 +56,8 @@ export interface DrawerTabInput {
   /** The icon for the tab's current state (the filled one when focused). */
   icon: string;
   badge?: number;
+  /** Style for the badge when it is not the default one (the tab's `tabBarBadgeStyle`). */
+  badgeStyle?: TextStyle;
   focused: boolean;
 }
 
@@ -101,7 +107,7 @@ const makeDestination =
   });
 
 /**
- * The Main section's rows: the five tabs with their unread badges, the focused one active.
+ * The Main section's rows: the five tabs with their badges (and any badge style), the focused one active.
  */
 const tabItems = (tabs: DrawerTabInput[]): DrawerItem[] =>
   tabs.map(tab => ({
@@ -110,6 +116,7 @@ const tabItems = (tabs: DrawerTabInput[]): DrawerItem[] =>
     icon: tab.icon,
     kind: 'tab',
     badge: tab.badge,
+    badgeStyle: tab.badgeStyle,
     tabRoute: tab.routeName,
     active: tab.focused,
   }));

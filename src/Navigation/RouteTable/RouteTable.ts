@@ -362,7 +362,7 @@ export const ROUTES = {
   }),
   SeamailCreateScreen: shared('SeamailTab', {
     path: 'seamail/create',
-    query: {schema: SeamailCreateQuerySchema, keys: ['initialTitle', 'initialUserIDs', 'asPrivilegedUser']},
+    query: {schema: SeamailCreateQuerySchema, keys: ['initialTitle', 'initialUserIDs', 'asPrivilegedUser', 'outboxID']},
     params: SeamailCreateParamsSchema,
   }),
   SeamailSearchScreen: shared('SeamailTab', {
@@ -402,7 +402,7 @@ export const ROUTES = {
   }),
   LfgCreateScreen: shared('LfgTab', {
     path: 'lfg/create',
-    query: {schema: LfgCreateQuerySchema, keys: ['cruiseDay', 'fezType', 'maxCapacity']},
+    query: {schema: LfgCreateQuerySchema, keys: ['cruiseDay', 'fezType', 'maxCapacity', 'outboxID']},
     params: LfgCreateParamsSchema.optional(),
   }),
   LfgChatScreen: shared('LfgTab', {
@@ -459,7 +459,7 @@ export const ROUTES = {
   }),
   PersonalEventCreateScreen: shared('ScheduleTab', {
     path: 'privateevent/create',
-    query: {schema: PersonalEventCreateQuerySchema, keys: ['initialUserIDs', 'cruiseDay']},
+    query: {schema: PersonalEventCreateQuerySchema, keys: ['initialUserIDs', 'cruiseDay', 'outboxID']},
     params: PersonalEventCreateParamsSchema,
   }),
   ForumCategoriesScreen: tabRoot('ForumsTab', {path: 'forums'}),

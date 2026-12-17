@@ -1,5 +1,10 @@
-import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {
+  type SwiftarrQueryClientContextType,
+  useSwiftarrQueryClient,
+} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
+import {useOutboxSessionID} from '#src/Hooks/Outbox/useOutbox';
+import {OutboxStore} from '#src/Libraries/Outbox/OutboxStore';
 import {getFezEndpoint} from '#src/Queries/Fez/FezCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {type FezContentData, type FezData, FezDataSchema, type UserHeader} from '#src/Structs/ControllerStructs';
@@ -12,23 +17,48 @@ interface FezCreateMutationProps {
    * only that user's cached lists receive it.
    */
   forUser?: string;
+  /** Set when the form was opened from an outbox item. A successful create removes that item. */
+  outboxID?: string;
+}
+
+interface FezCreateMutationOptions {
+  /**
+   * The calling screen asks the user what to do when the server cannot be reached, so the error snackbar
+   * is skipped for an unanswered request.
+   */
+  offlinePrompt?: boolean;
 }
 
 /**
- * Creates a chat (Seamail, LFG or Private Event). onSuccess inserts the returned fez into the cached lists
- * and seeds its detail cache. The response carries the opening post, so no `appendPost` follows.
+ * The create request itself, shared by the mutation hook and the outbox sender so both send the same thing.
  * POST /api/v3/fez/create
  */
-export const useFezCreateMutation = () => {
+export const postFezCreate = (apiPost: SwiftarrQueryClientContextType['apiPost'], fezContentData: FezContentData) =>
+  apiPost<FezData, FezContentData>('/fez/create', fezContentData, {schema: FezDataSchema});
+
+/**
+ * Creates a chat (Seamail, LFG or Private Event). onSuccess inserts the returned fez into the cached lists
+ * and seeds its detail cache, and removes the outbox item the form was opened from, if any. The response
+ * carries the opening post, so no `appendPost` follows.
+ * POST /api/v3/fez/create
+ */
+export const useFezCreateMutation = ({offlinePrompt}: FezCreateMutationOptions = {}) => {
   const {apiPost} = useSwiftarrQueryClient();
   const {createFez} = useFezCacheReducer();
+  const sessionID = useOutboxSessionID();
 
   const fezCreateQueryHandler = async ({fezContentData}: FezCreateMutationProps) => {
-    return await apiPost<FezData, FezContentData>('/fez/create', fezContentData, {schema: FezDataSchema});
+    return await postFezCreate(apiPost, fezContentData);
   };
 
   return useTokenAuthMutation(fezCreateQueryHandler, {
-    onSuccess: (response, {forUser}) => createFez(response.data, forUser),
+    meta: {offlinePrompt},
+    onSuccess: (response, {forUser, outboxID}) => {
+      createFez(response.data, forUser);
+      if (sessionID && outboxID) {
+        void OutboxStore.remove(sessionID, outboxID);
+      }
+    },
   });
 };
 

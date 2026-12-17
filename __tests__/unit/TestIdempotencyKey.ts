@@ -1,5 +1,10 @@
-import {createIdempotencyKeyTracker, getPostContentFingerprint} from '#src/Libraries/Network/IdempotencyKey';
-import type {PostContentData} from '#src/Structs/ControllerStructs';
+import {FezType} from '#src/Enums/FezType';
+import {
+  createIdempotencyKeyTracker,
+  getFezContentFingerprint,
+  getPostContentFingerprint,
+} from '#src/Libraries/Network/IdempotencyKey';
+import type {FezContentData, PostContentData} from '#src/Structs/ControllerStructs';
 
 const makePost = (overrides: Partial<PostContentData> = {}): PostContentData => ({
   text: 'hello',
@@ -82,5 +87,33 @@ describe('getPostContentFingerprint', () => {
     const first = tracker.keyFor(base);
     expect(tracker.keyFor(getPostContentFingerprint('forum-1', makePost()))).toBe(first);
     expect(tracker.keyFor(getPostContentFingerprint('forum-1', makePost({text: 'edited'})))).not.toBe(first);
+  });
+});
+
+describe('getFezContentFingerprint', () => {
+  const content: FezContentData = {
+    fezType: FezType.personalEvent,
+    title: 'Trivia',
+    info: 'Bring a pencil',
+    startTime: '2027-03-08T15:00:00.000Z',
+    endTime: '2027-03-08T15:30:00.000Z',
+    location: 'Lido',
+    minCapacity: 0,
+    maxCapacity: 0,
+    initialUsers: [],
+  };
+
+  it('is the same for the same content, whatever key rides along', () => {
+    expect(getFezContentFingerprint({...content, idempotencyKey: 'a'})).toBe(
+      getFezContentFingerprint({...content, idempotencyKey: 'b'}),
+    );
+  });
+
+  it('changes with fields the server does not compare, such as the time and the guests', () => {
+    const base = getFezContentFingerprint(content);
+    expect(getFezContentFingerprint({...content, startTime: '2027-03-08T16:00:00.000Z'})).not.toBe(base);
+    expect(getFezContentFingerprint({...content, location: 'Pool'})).not.toBe(base);
+    expect(getFezContentFingerprint({...content, initialUsers: ['user-1']})).not.toBe(base);
+    expect(getFezContentFingerprint({...content, fezType: FezType.privateEvent})).not.toBe(base);
   });
 });

@@ -6,10 +6,12 @@ import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {AppTabBar} from '#src/Components/Navigation/AppTabBar';
 import {TAB_ICONS} from '#src/Components/Navigation/TabBarItems';
 import {RailInsetContext} from '#src/Context/Contexts/RailInsetContext';
+import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {type TabPressGuard, TabPressGuardContext} from '#src/Context/Contexts/TabPressGuardContext';
 import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDataContext';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {useRailWidth} from '#src/Hooks/Layout/useRailWidth';
+import {useOutboxCounts} from '#src/Hooks/Outbox/useOutbox';
 import {
   DESTINATION_KEYS,
   getDestinationForTab,
@@ -32,8 +34,9 @@ import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueri
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
 /**
- * The five main tabs, with their unread badges, plus one hidden tab per drawer destination (Layout.md section 7.2). Its tab bar draws the bottom bar or the tablet
- * rail (AppTabBar), and it publishes the rail's width to the screens beside it (RailInsetContext).
+ * The five main tabs, with their unread badges (Schedule's is the outbox's unsent count, in the warning color), plus
+ * one hidden tab per drawer destination (Layout.md section 7.2). Its tab bar draws the bottom bar or the tablet rail
+ * (AppTabBar), and it publishes the rail's width to the screens beside it (RailInsetContext).
  */
 export const BottomTabNavigator = () => {
   const {data: userNotificationData} = useUserNotificationDataQuery({enabled: false});
@@ -42,6 +45,8 @@ export const BottomTabNavigator = () => {
   const tabPressGuardRef = useRef<TabPressGuard | null>(null);
   const navChrome = useNavChrome();
   const railWidth = useRailWidth();
+  const {schedulePending: outboxPending} = useOutboxCounts();
+  const {commonStyles} = useStyles();
 
   const getIcon = useCallback((routeName: string, focused: boolean) => {
     const icons = TAB_ICONS[routeName];
@@ -166,6 +171,8 @@ export const BottomTabNavigator = () => {
             options={{
               title: 'Schedule',
               tabBarIcon: ({focused}) => getIcon(BottomTabComponents.scheduleTab, focused),
+              tabBarBadge: getBadgeDisplayValue(outboxPending),
+              tabBarBadgeStyle: commonStyles.badgeWarning,
             }}
           />
           {DESTINATION_KEYS.map(key => (

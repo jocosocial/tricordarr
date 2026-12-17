@@ -4,8 +4,8 @@ import {useCallback, useEffect, useState} from 'react';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import useDateTime from '#src/Libraries/DateTime';
+import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
 import {getScheduleScrollIndex} from '#src/Libraries/Schedule';
-import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
 interface UseScrollToNowOptions<T> {
   /**
@@ -68,7 +68,7 @@ interface UseScrollToNowReturn {
  * />
  * ```
  */
-export function useScrollToNow<T extends EventData | FezData>({
+export function useScrollToNow<T extends ScheduleListItem>({
   items,
   listRef,
   selectedCruiseDay,

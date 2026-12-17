@@ -61,6 +61,7 @@ const RailDestinationRow = React.memo(({item, expanded, onItemPress}: RailDestin
       active={item.active}
       expanded={expanded}
       badge={item.badge}
+      badgeStyle={item.badgeStyle}
       renderIcon={renderIcon}
       onPress={onPress}
       testID={`navigationRail-${item.key}-button`}

@@ -224,6 +224,11 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
 
     const handleItemPress = useCallback(
       (item: DayPlannerItemWithLayout) => {
+        if (item.pending) {
+          // Not on the server yet. The Drafts & Pending screen is where it can be sent, changed or discarded.
+          openPath(AppPaths.draftsSettings());
+          return;
+        }
         if (item.eventData) {
           // Seed the detail cache from the data already in hand so EventScreen opens instantly
           // instead of spinning on a redundant fetch, mirroring EventCard's onPress.
@@ -392,7 +397,7 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
               key={item.id}
               item={item}
               onPress={() => handleItemPress(item)}
-              onLongPress={onItemLongPress ? event => onItemLongPress(item, event) : undefined}
+              onLongPress={onItemLongPress && !item.pending ? event => onItemLongPress(item, event) : undefined}
               highlighted={item.id === pinnedItemId}
             />
           ))}

@@ -4,6 +4,7 @@ import {useMemo} from 'react';
 import {View} from 'react-native';
 import {BottomNavigation} from 'react-native-paper';
 
+import {TabBarIconBadge} from '#src/Components/Navigation/TabBarIconBadge';
 import {getTabBarItems, getVisibleTabState} from '#src/Components/Navigation/TabBarItems';
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
@@ -71,6 +72,9 @@ export const AppBottomTabBar = (props: BottomTabBarProps) => {
     [isTabletDevice, props.insets],
   );
 
+  // Paper hardcodes its badge's color, so a tab with a badge style gets no Paper badge (getBadge) and draws its own
+  // over the icon instead (renderIcon).
+  //
   // keyboardHidesNavigationBar defaults to true on Android. Paper then pulls the bar out of the
   // layout (position absolute) only after keyboardDidShow and puts it back only after
   // keyboardDidHide, so every screen with a composer resizes twice per keyboard cycle and a chat
@@ -106,11 +110,30 @@ export const AppBottomTabBar = (props: BottomTabBarProps) => {
             });
           }
         }}
-        renderIcon={({route, focused, color}) =>
-          items.find(item => item.route.key === route.key)?.renderIcon(focused, color)
-        }
+        renderIcon={({route, focused, color}) => {
+          const item = items.find(candidate => candidate.route.key === route.key);
+          if (!item) {
+            return undefined;
+          }
+          if (item.badgeStyle && item.badge !== undefined) {
+            return (
+              <>
+                {item.renderIcon(focused, color)}
+                <TabBarIconBadge
+                  badge={item.badge}
+                  badgeStyle={item.badgeStyle}
+                  testID={`bottomTab-${route.name}-badge`}
+                />
+              </>
+            );
+          }
+          return item.renderIcon(focused, color);
+        }}
         getLabelText={({route}) => items.find(item => item.route.key === route.key)?.label ?? route.name}
-        getBadge={({route}) => items.find(item => item.route.key === route.key)?.badge}
+        getBadge={({route}) => {
+          const item = items.find(candidate => candidate.route.key === route.key);
+          return item?.badgeStyle ? undefined : item?.badge;
+        }}
       />
     </View>
   );

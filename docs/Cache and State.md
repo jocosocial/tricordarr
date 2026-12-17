@@ -193,7 +193,13 @@ A write that times out on the ship network may still have landed, and tapping Se
 
 The key follows the content, not the form. The same parent with the same content (text, images and the `postAs*` flags) always gets the same key; any change gets a new one, so edited text never collides with the earlier attempt. The key is cleared on success, so the next post is new, and on a 409. Every other failure (timeout, network error, 5xx) keeps it, because those are the cases where the first attempt may have landed. The server answers 201 for a new key, 200 with the existing post for the same key and the same parent and text (the app handles that like any success, and `appendPost` already tolerates a post it has seen), and 409 for the same key with different content or when the original post was deleted.
 
-Forum create, fez create and post edit decode the field but ignore it, so they do not send one. The key is held in memory for the life of the screen and is not saved with the composer draft: leaving after a failed send and coming back gets a new key. Mutations still never retry automatically (`retry: 0`); the key only makes the user's own re-send safe.
+Forum create and post edit decode the field but ignore it, so they do not send one. The key is held in memory for the life of the screen and is not saved with the composer draft: leaving after a failed send and coming back gets a new key. Mutations still never retry automatically (`retry: 0`); the key only makes the user's own re-send safe.
+
+Fez create (`POST /fez/create`) honors the key too (jocosocial/swiftarr#754), through `FezContentData.idempotencyKey`. `FezCreateScreenBase` sends it for every chat, LFG and private event, bound to the whole request body by `getFezContentFingerprint`, because the server compares only type, title and info. A queued chat keeps its key in the outbox, so this is the one place a key outlives the screen.
+
+### Queued local mutations
+
+A write the user makes while the server is unreachable can be kept in the outbox and sent later, instead of failing. This is the only automatic re-send in the app, it is opt-in per content type, and it requires an idempotent endpoint. The sender (`useOutboxSenders`) is the outbox's counterpart of a mutation hook: the same request followed by the same cache reducer. Outbox items never enter the query cache. See `docs/Specifications/Outbox.md`.
 
 ### Callbacks passed to `mutate()` die with the component
 

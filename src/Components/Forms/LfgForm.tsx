@@ -21,9 +21,14 @@ import {
 import type {FezFormValues} from '#src/Types/FormValues';
 
 interface LfgFormProps {
-  onSubmit: (values: FezFormValues, helpers: FormikHelpers<FezFormValues>) => void;
+  onSubmit: (values: FezFormValues, helpers: FormikHelpers<FezFormValues>) => void | Promise<void>;
   initialValues: FezFormValues;
   buttonText?: string;
+  /**
+   * Let the form be submitted without a change. For a form reopened from an unsent LFG, where the values
+   * it opens with have never reached the server.
+   */
+  allowPristineSubmit?: boolean;
 }
 
 const validationSchema = Yup.object().shape({
@@ -36,7 +41,12 @@ const validationSchema = Yup.object().shape({
   startDate: DateValidation,
 });
 
-export const LfgForm = ({onSubmit, initialValues, buttonText = 'Create'}: LfgFormProps) => {
+export const LfgForm = ({
+  onSubmit,
+  initialValues,
+  buttonText = 'Create',
+  allowPristineSubmit = false,
+}: LfgFormProps) => {
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting, isValid, dirty}) => (
@@ -73,7 +83,7 @@ export const LfgForm = ({onSubmit, initialValues, buttonText = 'Create'}: LfgFor
           />
           <TextField name={'info'} testID={'lfgInfo-input'} label={'Event Info'} multiline={true} numberOfLines={3} />
           <PrimaryActionButton
-            disabled={!values.title || isSubmitting || !isValid || !dirty}
+            disabled={!values.title || isSubmitting || !isValid || !(dirty || allowPristineSubmit)}
             isLoading={isSubmitting}
             onPress={handleSubmit}
             buttonText={buttonText}

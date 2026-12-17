@@ -145,6 +145,8 @@ export const DayPlannerCard = ({item, onPress, onLongPress, highlighted}: DayPla
           borderWidth: 1,
           borderColor: theme.colors.background,
           overflow: 'hidden',
+          // Something not on the server yet must not pass for a real event.
+          ...(item.pending && {borderStyle: 'dashed', borderColor: theme.colors.twitarrYellow, opacity: 0.75}),
         },
         text: {
           color: textColor,
@@ -158,11 +160,13 @@ export const DayPlannerCard = ({item, onPress, onLongPress, highlighted}: DayPla
       item.topOffset,
       item.height,
       item.compactedTheme,
+      item.pending,
       leftPosition,
       columnWidth,
       backgroundColor,
       textColor,
       theme.colors.background,
+      theme.colors.twitarrYellow,
     ],
   );
 
@@ -188,6 +192,7 @@ export const DayPlannerCard = ({item, onPress, onLongPress, highlighted}: DayPla
           )}
           <View style={staticStyles.content}>
             {item.cancelled && <ScheduleItemStatusBadge status={'Cancelled'} align={'left'} />}
+            {item.pending && <ScheduleItemStatusBadge status={'Not Sent'} align={'left'} warning={true} />}
             <Text style={dynamicStyles.text} numberOfLines={titleLines} ellipsizeMode={'tail'}>
               {showNeedsPhotographerIcon && (
                 <AppIcon icon={AppIcons.needsPhotographer} color={theme.colors.onTwitarrNegativeButton} small />

@@ -9,8 +9,8 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {getDayMarker, getTimeMarker} from '#src/Libraries/DateTime';
+import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
 import {getScheduleListTimeSeparatorID} from '#src/Libraries/Schedule';
-import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 import type {MaintainVisibleContentPosition} from '#src/Types/Lists';
 
 interface ScheduleFlatListBaseProps<TItem> {
@@ -36,7 +36,7 @@ interface ScheduleFlatListBaseProps<TItem> {
   maintainVisibleContentPosition?: MaintainVisibleContentPosition;
 }
 
-export const ScheduleFlatListBase = <TItem extends FezData | EventData>({
+export const ScheduleFlatListBase = <TItem extends ScheduleListItem>({
   items,
   separator,
   showDayInDividers = true,

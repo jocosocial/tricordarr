@@ -9,7 +9,7 @@ import type {z} from 'zod';
  */
 export type ApiRequestConfig<TResponseData> = AxiosRequestConfig & {schema?: z.ZodType<TResponseData>};
 
-interface SwiftarrQueryClientContextType {
+export interface SwiftarrQueryClientContextType {
   errorCount: number;
   setErrorCount: Dispatch<SetStateAction<number>>;
   disruptionDetected: boolean;

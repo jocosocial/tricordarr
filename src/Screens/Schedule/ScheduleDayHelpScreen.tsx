@@ -4,6 +4,7 @@ import {HelpFABView} from '#src/Components/Buttons/FloatingActionButtons/HelpFAB
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
+import {NotSentHelpTopicView} from '#src/Components/Views/Help/Common/NotSentHelpTopicView';
 import {OverlappingHelpTopicView} from '#src/Components/Views/Help/Common/OverlappingHelpTopicView';
 import {ReloadButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReloadButtonHelpTopicView';
 import {ScheduleDayButtonHelpTopicView} from '#src/Components/Views/Help/Common/ScheduleDayButtonHelpTopicView';
@@ -37,6 +38,7 @@ export const ScheduleDayHelpScreen = () => {
             Event" shows only favorited shadow events.
           </HelpTopicView>
           <ScheduleDayButtonHelpTopicView />
+          <NotSentHelpTopicView />
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Floating Action Button'}>
           <HelpFABView icon={AppIcons.dayPlanner} label={'Day Planner'} />

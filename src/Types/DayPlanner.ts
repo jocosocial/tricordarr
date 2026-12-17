@@ -28,6 +28,8 @@ export interface DayPlannerItem {
   location?: string;
   /** True when this item was capped to COMPACT_THEME_DURATION_MINUTES for display. */
   compactedTheme?: boolean;
+  /** True for something queued on this device that the server does not have yet. It has no original data. */
+  pending?: boolean;
   // Original data for navigation
   eventData?: EventData;
   fezData?: FezData;

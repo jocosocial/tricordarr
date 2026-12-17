@@ -75,8 +75,8 @@ export const SettingsScreen = ({navigation}: Props) => {
           <ListSection>
             <ListSubheader>Content</ListSubheader>
             <NavigationListItem
-              title={'Drafts'}
-              description={'Unsent forum posts and chat messages saved on this device.'}
+              title={'Drafts & Pending'}
+              description={'Unsent content saved on this device: drafts, and anything waiting to be sent.'}
               navPath={AppPaths.draftsSettings()}
             />
             <NavigationListItem

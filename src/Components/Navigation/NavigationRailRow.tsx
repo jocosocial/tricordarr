@@ -1,5 +1,5 @@
 import React, {type ReactNode, useMemo} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet, type TextStyle, View} from 'react-native';
 import {Text, TouchableRipple} from 'react-native-paper';
 
 import {AppBadge} from '#src/Components/Badges/AppBadge';
@@ -21,6 +21,8 @@ interface NavigationRailRowProps {
   expanded: boolean;
   /** Unread count. Zero or undefined shows no badge. */
   badge?: number | string;
+  /** Style merged over the badge's own, for a badge that is not the default color (a warning count, say). */
+  badgeStyle?: TextStyle;
   /** An empty alert dot on the icon's corner, for a row that has something new but no count to show. */
   dot?: boolean;
   onPress: () => void;
@@ -37,7 +39,7 @@ const DOT_SIZE = 10;
  * One row of the navigation rail: a 24pt icon in a 48pt slot, then the label. Collapsed, the rail is only as wide as the
  * slot and clips the label, so the row reads as the bare icon (Home Assistant's sidebar). The active row is the primary
  * color on a rounded rectangle tinted with it. Used for destinations and for the footer's persistent icons, such as
- * Settings. Paper's Badge sets `alignSelf: 'flex-end'`, so the trailing badge overrides it to center on the row.
+ * Settings. A `badgeStyle` recolors the badge wherever it sits. Paper's Badge sets `alignSelf: 'flex-end'`, so the trailing badge overrides it to center on the row.
  */
 export const NavigationRailRow = ({
   renderIcon,
@@ -45,6 +47,7 @@ export const NavigationRailRow = ({
   active = false,
   expanded,
   badge,
+  badgeStyle,
   dot = false,
   onPress,
   onLongPress,
@@ -81,11 +84,13 @@ export const NavigationRailRow = ({
           position: 'absolute',
           top: 3,
           right: 6,
+          ...badgeStyle,
         },
         trailingBadge: {
           position: 'absolute',
           alignSelf: 'center',
           right: RAIL_ROW_INSET * 2,
+          ...badgeStyle,
         },
         dot: {
           position: 'absolute',
@@ -99,7 +104,14 @@ export const NavigationRailRow = ({
           borderColor: theme.colors.elevation.level2,
         },
       }),
-    [active, theme.colors.elevation.level2, theme.colors.error, theme.colors.onSurface, theme.colors.primary],
+    [
+      active,
+      badgeStyle,
+      theme.colors.elevation.level2,
+      theme.colors.error,
+      theme.colors.onSurface,
+      theme.colors.primary,
+    ],
   );
   const iconColor = active ? theme.colors.primary : withAlpha(theme.colors.onSurface, 0.6);
 
@@ -116,7 +128,7 @@ export const NavigationRailRow = ({
         <View style={styles.iconSlot}>
           {renderIcon(iconColor)}
           {!expanded && !!badge && (
-            <AppBadge size={16} style={styles.cornerBadge}>
+            <AppBadge size={16} style={styles.cornerBadge} testID={`${testID}-badge`}>
               {badge}
             </AppBadge>
           )}
@@ -126,7 +138,7 @@ export const NavigationRailRow = ({
           {label}
         </Text>
         {expanded && !!badge && (
-          <AppBadge size={20} style={styles.trailingBadge}>
+          <AppBadge size={20} style={styles.trailingBadge} testID={`${testID}-badge`}>
             {badge}
           </AppBadge>
         )}
