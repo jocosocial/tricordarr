@@ -1,5 +1,6 @@
 import {useMemo} from 'react';
 
+import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
@@ -16,6 +17,8 @@ import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
  */
 export const useDrawerSections = (): DrawerSection[] => {
   const {oobeCompleted} = useOobe();
+  const {appConfig} = useConfig();
+  const enableExperiments = appConfig.enableExperiments;
   const {hasTwitarrTeam, hasModerator, hasVerified} = usePrivilege();
   const {hasShutternaut, hasShutternautManager, hasAccountManager, hasHuntManager, hasPerformerSelfEditor} = useRoles();
   const canAccessCommunitySupport = useCommunitySupportAccess();
@@ -40,6 +43,7 @@ export const useDrawerSections = (): DrawerSection[] => {
         hasHuntManager,
         hasPerformerSelfEditor,
         canAccessCommunitySupport,
+        enableExperiments,
         username,
         communitySupportBadge: badges.communitySupport,
         moderatorBadge: badges.moderator,
@@ -58,6 +62,7 @@ export const useDrawerSections = (): DrawerSection[] => {
       hasHuntManager,
       hasPerformerSelfEditor,
       canAccessCommunitySupport,
+      enableExperiments,
       username,
       badges,
     ],

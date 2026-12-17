@@ -88,6 +88,17 @@ LoggedInScreen
 - DisabledFeatureScreen(feature)
 - ScreenInner
 
+## Screen Titles
+
+- In general, a navigation header title names the kind of view or object the screen presents ("Venue", "Menu"), not
+  the particular content in it. It should not be variable-length content: user-written text, server data, or anything
+  that can run long or change per item
+- To show the content's own title (a menu name, a thread subject), put it in the screen body with `ListTitleView`
+  (`src/Components/Views/ListTitleView.tsx`) or a similar content header, not in the nav header. Do not set it with
+  `navigation.setOptions({title})` from content
+- Short, bounded titles that reflect screen state are fine, such as a selection count ("Selected: 3") or a fixed label
+  for a role. Any other exception needs a reason
+
 ## Platform
 
 - Use `src/Libraries/Platform/Detection.ts`

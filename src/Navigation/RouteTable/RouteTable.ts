@@ -47,6 +47,8 @@ import {
 } from '#src/Navigation/RouteParams/LfgRouteParams';
 import {
   BoardgameParamsSchema,
+  HalMenuParamsSchema,
+  HalVenueParamsSchema,
   HuntEditParamsSchema,
   HuntParamsSchema,
   HuntPuzzleEditParamsSchema,
@@ -206,6 +208,9 @@ export const ROUTES = {
   AboutTwitarrScreen: shared('HomeTab', {path: 'about'}),
   PrivacyScreen: shared('HomeTab', {path: 'privacy'}),
   FaqScreen: destination('faq', {path: 'faq'}),
+  DiningMenusScreen: destination('diningMenus', {path: 'dining'}),
+  DiningVenueScreen: child('diningMenus', {path: 'dining/:venueKey', params: HalVenueParamsSchema}),
+  DiningMenuScreen: child('diningMenus', {path: 'dining/menu/:menuID', params: HalMenuParamsSchema}),
   SiteUIScreen: shared('HomeTab', {
     path: 'twitarrtab/:timestamp?/:resource?/:id?/:action?',
     query: {schema: SiteUIQuerySchema, keys: ['moderate', 'admin']},
@@ -715,6 +720,7 @@ export const ROUTES = {
   KaraokeHelpScreen: shared('HomeTab', {path: 'karaoke/help'}),
   MicroKaraokeHelpScreen: shared('HomeTab', {path: 'microkaraoke/help'}),
   MapHelpScreen: shared('HomeTab', {path: 'map/help'}),
+  DiningHelpScreen: shared('HomeTab', {path: 'dining/help'}),
   CruiseHelpScreen: shared('HomeTab', {path: 'cruise/help'}),
   DailyThemeHelpScreen: shared('HomeTab', {path: 'dailyThemes/help'}),
   DailyThemeScreen: child('dailyThemes', {

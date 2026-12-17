@@ -83,6 +83,7 @@
     "react-native-pager-view": "9.0.7",
     "react-native-paper": "^5.15.5",
     "react-native-paper-dates": "^0.24.2",
+    "react-native-pdf-renderer": "^3.2.0",
     "react-native-permissions": "^5.7.0",
     "react-native-qrcode-styled": "^0.4.0",
     "react-native-reanimated": "4.7.1",

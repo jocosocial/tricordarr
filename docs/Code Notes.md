@@ -48,6 +48,8 @@ Outermost to innermost, checkpoints compose as:
 
 A screen that's viewable while logged out must still hide (not just query-gate) any control that only makes sense for a logged-in user — e.g. `BoardgameListScreen`'s Favorites toggle is hidden via `isLoggedIn` rather than relying on the query to reject an anonymous `favorite` filter. And a screen that's inherently per-user even though its feature area is otherwise open (e.g. `KaraokeFavoritesListScreen`) keeps `LoggedInScreen` rather than dropping it just because sibling screens in the same feature do.
 
+`ExperimentsScreen` gates a feature on `enableExperiments`. A checkpoint that asks for a one-time acknowledgement, like `DiningDisclaimerScreen`, stores it in `appConfig`. A feature's own wrapper (`DiningFeatureScreen`, `ModeratorFeatureScreen`) composes the checkpoints it needs.
+
 ## Keyboard Avoidance
 
 `AppView` no longer owns a global `KeyboardAvoidingView` (see issue #573) — it caused double compensation on form screens and fought the chat list's `maintainVisibleContentPosition` on chat screens. Keyboard handling is per-screen now. Pick based on what the screen actually contains:
