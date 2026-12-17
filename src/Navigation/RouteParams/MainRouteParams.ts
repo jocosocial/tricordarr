@@ -25,6 +25,11 @@ export const KaraokeLogPerformanceParamsSchema = KaraokeLogPerformanceQuerySchem
 
 export const BoardgameParamsSchema = z.object({boardgameID: uuidParam});
 
+/** A Holland America venue, by the last segment of its path. */
+export const HalVenueParamsSchema = z.object({venueKey: z.string()});
+/** A Holland America menu, by its ID. */
+export const HalMenuParamsSchema = z.object({menuID: z.string()});
+
 export const HuntParamsSchema = z.object({huntID: uuidParam});
 export const HuntPuzzleParamsSchema = z.object({puzzleID: uuidParam});
 export const HuntEditParamsSchema = z.object({huntID: z.string().optional()});

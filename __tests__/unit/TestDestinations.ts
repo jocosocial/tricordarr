@@ -31,6 +31,7 @@ const everyRole: DrawerSectionInputs = {
   hasHuntManager: true,
   hasPerformerSelfEditor: true,
   canAccessCommunitySupport: true,
+  enableExperiments: true,
   username: 'sam',
   communitySupportBadge: 0,
   moderatorBadge: 0,

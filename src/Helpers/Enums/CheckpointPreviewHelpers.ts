@@ -11,6 +11,8 @@ const getAll = (): CheckpointPreview[] => [
   CheckpointPreview.kraken,
   CheckpointPreview.maintenanceMode,
   CheckpointPreview.noAccess,
+  CheckpointPreview.experiments,
+  CheckpointPreview.diningDisclaimer,
 ];
 
 /**
@@ -30,6 +32,10 @@ const getTitle = (preview: CheckpointPreview): string => {
       return 'MaintenanceModeScreen';
     case CheckpointPreview.noAccess:
       return 'NoAccessScreen';
+    case CheckpointPreview.experiments:
+      return 'ExperimentsScreen';
+    case CheckpointPreview.diningDisclaimer:
+      return 'DiningDisclaimerScreen';
   }
 };
 
@@ -50,6 +56,10 @@ const getDescription = (preview: CheckpointPreview): string => {
       return 'Shown when the server restricts access below your access level. Renders MaintenanceModeView.';
     case CheckpointPreview.noAccess:
       return 'Shown when you lack a required privilege or role. Renders NoAccessView.';
+    case CheckpointPreview.experiments:
+      return 'Shown while experiments are not enabled. Renders ExperimentsView.';
+    case CheckpointPreview.diningDisclaimer:
+      return 'Shown until the dining menus disclaimer is accepted. Renders DiningDisclaimerView.';
   }
 };
 

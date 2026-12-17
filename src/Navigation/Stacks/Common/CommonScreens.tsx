@@ -142,6 +142,10 @@ import {CruiseHelpScreen} from '#src/Screens/Main/CruiseHelpScreen';
 import {DailyThemeHelpScreen} from '#src/Screens/Main/DailyThemeHelpScreen';
 import {DailyThemeScreen} from '#src/Screens/Main/DailyThemeScreen';
 import {DailyThemesScreen} from '#src/Screens/Main/DailyThemesScreen';
+import {DiningHelpScreen} from '#src/Screens/Main/DiningHelpScreen';
+import {DiningMenuScreen} from '#src/Screens/Main/DiningMenuScreen';
+import {DiningMenusScreen} from '#src/Screens/Main/DiningMenusScreen';
+import {DiningVenueScreen} from '#src/Screens/Main/DiningVenueScreen';
 import {EasterEggHelpScreen} from '#src/Screens/Main/EasterEggHelpScreen';
 import {EasterEggScreen} from '#src/Screens/Main/EasterEggScreen';
 import {FaqScreen} from '#src/Screens/Main/FaqScreen';
@@ -1096,6 +1100,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: 'Microkaraoke Help'}}
       />
       <Stack.Screen
+        name={CommonStackComponents.diningHelpScreen}
+        component={DiningHelpScreen}
+        options={{title: 'Dining Menus Help'}}
+      />
+      <Stack.Screen
         name={CommonStackComponents.mapHelpScreen}
         component={MapHelpScreen}
         options={{title: 'Map Help'}}
@@ -1443,6 +1452,21 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         options={{title: 'Settings'}}
       />
       <Stack.Screen name={CommonStackComponents.faqScreen} component={FaqScreen} options={{title: 'FAQ'}} />
+      <Stack.Screen
+        name={CommonStackComponents.diningMenusScreen}
+        component={DiningMenusScreen}
+        options={{title: 'Dining Menus'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.diningVenueScreen}
+        component={DiningVenueScreen}
+        options={{title: 'Venue'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.diningMenuScreen}
+        component={DiningMenuScreen}
+        options={{title: 'Menu'}}
+      />
       <Stack.Screen
         name={CommonStackComponents.userDirectoryScreen}
         component={UserDirectoryScreen}

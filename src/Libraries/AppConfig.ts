@@ -150,6 +150,11 @@ export interface AppConfig {
   timezoneWarningSnoozeUntil?: number;
   dismissWelcomeAboard: boolean;
   /**
+   * Whether the person has accepted the Holland America dining menus disclaimer (see `DINING_DISCLAIMERS`). Asked the
+   * first time any dining screen opens, and not again.
+   */
+  acknowledgedDiningDisclaimer: boolean;
+  /**
    * Whether the Android worker may restart itself on boot or app update after an
    * account's cruise is over. Off by default so phones do not keep launching it forever. Opening
    * the app still starts the worker either way. See selectPushAccounts.
@@ -250,6 +255,7 @@ export const defaultAppConfig: AppConfig = {
   forceShowTimezoneWarning: false,
   silenceTimezoneWarnings: false,
   dismissWelcomeAboard: false,
+  acknowledgedDiningDisclaimer: false,
   keepRunningAfterCruise: false,
   // logLevel: __DEV__ ? LogLevel.DEBUG : LogLevel.WARN,
   logLevel: LogLevel.DEBUG,
