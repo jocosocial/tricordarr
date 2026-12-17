@@ -34,12 +34,16 @@ export const buildDraftsList = (composerDrafts: ComposerDraft[], outboxItems: Ou
 /**
  * Where an outbox item stands, in words for the user. Never reads as "sent": until the server has the
  * content, every wording says it is still on this device.
+ * @param automatic False when pending content is switched off, so a queued item waits for the user.
  */
-export const getOutboxStatusText = (item: OutboxItem): string => {
+export const getOutboxStatusText = (item: OutboxItem, automatic: boolean = true): string => {
   switch (item.state) {
     case 'sending':
       return 'Sending…';
     case 'queued':
+      if (!automatic) {
+        return 'Not sent yet. Pending content is turned off, so it will only be sent when you tap Send Now.';
+      }
       return item.outcomeUnknown
         ? 'Not sent yet. The last try got no answer; it will be finished when Twitarr can be reached.'
         : 'Not sent yet. It will be sent when Twitarr can be reached.';

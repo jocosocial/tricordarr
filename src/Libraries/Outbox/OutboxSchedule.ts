@@ -34,6 +34,8 @@ interface PendingScheduleOptions {
   calcDayTime: (date: Date) => CruiseDayTime;
   /** The ship's time zone at an instant (see useTimeZone). */
   tzAtTime: (time?: Date) => string;
+  /** False when pending content is switched off and queued items wait for the user. Defaults to true. */
+  automatic?: boolean;
 }
 
 /**
@@ -44,7 +46,7 @@ interface PendingScheduleOptions {
  */
 export const getPendingScheduleItems = (
   items: OutboxItem[],
-  {cruiseDay, calcDayTime, tzAtTime}: PendingScheduleOptions,
+  {cruiseDay, calcDayTime, tzAtTime, automatic = true}: PendingScheduleOptions,
 ): PendingScheduleItem[] => {
   const pending: PendingScheduleItem[] = [];
   for (const item of items) {
@@ -70,7 +72,7 @@ export const getPendingScheduleItems = (
       endTime: projection.endTime,
       timeZoneID: tzAtTime(start),
       location: projection.location,
-      statusText: getOutboxStatusText(item),
+      statusText: getOutboxStatusText(item, automatic),
     });
   }
   return pending.sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());

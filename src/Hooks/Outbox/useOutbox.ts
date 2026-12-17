@@ -1,5 +1,6 @@
 import {useCallback, useMemo, useSyncExternalStore} from 'react';
 
+import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {EMPTY_OUTBOX_SNAPSHOT, type OutboxSnapshot, OutboxStore} from '#src/Libraries/Outbox/OutboxStore';
 
@@ -33,6 +34,16 @@ export const useOutbox = (): OutboxSnapshot => {
     [sessionID],
   );
   return useSyncExternalStore(subscribe, getSnapshot);
+};
+
+/**
+ * Whether pending content is switched on (Settings > Content > Drafts & Pending). When off, forms do not offer
+ * to queue or draft, and nothing is sent without the user asking. A config saved before the setting existed
+ * counts as on.
+ */
+export const usePendingContentEnabled = (): boolean => {
+  const {appConfig} = useConfig();
+  return appConfig.userPreferences.enablePendingContent ?? true;
 };
 
 export interface OutboxCounts {

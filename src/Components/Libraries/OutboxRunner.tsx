@@ -3,7 +3,7 @@ import {AppState} from 'react-native';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {useOutbox, useOutboxSessionID} from '#src/Hooks/Outbox/useOutbox';
+import {useOutbox, useOutboxSessionID, usePendingContentEnabled} from '#src/Hooks/Outbox/useOutbox';
 import {type OutboxSenders, useOutboxSenders} from '#src/Hooks/Outbox/useOutboxSenders';
 import {createLogger} from '#src/Libraries/Logger';
 import {drainOutbox, getNextAttemptTime, getSendableItems} from '#src/Libraries/Outbox/OutboxDrain';
@@ -32,11 +32,13 @@ const sendWith = (senders: OutboxSenders, item: OutboxItem): Promise<void> =>
  * Sends what is waiting in the outbox whenever it can be sent: when something is queued, when the server
  * comes back, when the app returns to the foreground and when the user asks. While the server is marked
  * unreachable, queries are off and nothing else would notice it returning, so the runner probes the
- * healthcheck itself, but only while something is waiting. Renders nothing.
+ * healthcheck itself, but only while something is waiting. With pending content switched off it sends only
+ * what the user asks for with Send Now. Renders nothing.
  */
 export const OutboxRunner = () => {
   const sessionID = useOutboxSessionID();
   const {items, editing, kick, loaded} = useOutbox();
+  const enabled = usePendingContentEnabled();
   const {disruptionDetected, apiGet, setErrorCount} = useSwiftarrQueryClient();
   const senders = useOutboxSenders();
   const {setSnackbarPayload} = useSnackbar();
@@ -77,6 +79,10 @@ export const OutboxRunner = () => {
     }
     const kicked = kick !== lastKick.current;
     lastKick.current = kick;
+    // Switched off, nothing is sent on the runner's own initiative. Send Now still works.
+    if (!enabled && !kicked) {
+      return;
+    }
 
     /**
      * One pass over the outbox, after checking that the server is back if it was marked unreachable.
@@ -99,13 +105,26 @@ export const OutboxRunner = () => {
       }
     };
     run().catch(error => logger.error('Outbox pass failed', error));
-  }, [sessionID, loaded, items, editing, kick, wake, disruptionDetected, probeServer, senders, onSent, setErrorCount]);
+  }, [
+    sessionID,
+    loaded,
+    enabled,
+    items,
+    editing,
+    kick,
+    wake,
+    disruptionDetected,
+    probeServer,
+    senders,
+    onSent,
+    setErrorCount,
+  ]);
 
   // Wake up when the next thing can happen: the next probe while the server is unreachable, otherwise the
   // end of the nearest retry delay. No timer runs while nothing is queued.
   useEffect(() => {
     const queued = items.filter(item => item.state === 'queued');
-    if (!sessionID || queued.length === 0) {
+    if (!sessionID || !enabled || queued.length === 0) {
       return undefined;
     }
     const nextAttempt = getNextAttemptTime(items, editing, Date.now());
@@ -119,7 +138,7 @@ export const OutboxRunner = () => {
     }
     const timer = setTimeout(() => setWake(value => value + 1), delay);
     return () => clearTimeout(timer);
-  }, [sessionID, items, editing, disruptionDetected, wake]);
+  }, [sessionID, enabled, items, editing, disruptionDetected, wake]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', state => {

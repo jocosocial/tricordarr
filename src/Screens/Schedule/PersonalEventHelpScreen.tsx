@@ -40,6 +40,7 @@ export const PersonalEventHelpScreen = () => {
           to do with it. Queue to Send keeps it on this device and sends it automatically once the server is back. Save
           as Draft keeps it without sending until you send it yourself. Both are listed under Drafts & Pending in
           Settings. A queued event shows on your schedule marked "Not Sent". Signing out discards anything not sent.
+          This can be turned off with the Queue When Offline switch on the Drafts & Pending screen.
         </HelpTopicView>
         <EventLocationHelpChapterView />
         <HelpChapterTitleView title={'Actions'} />

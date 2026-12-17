@@ -69,6 +69,11 @@ export interface UserPreferences {
   shareOpensSheet: boolean;
   seamailIncludeLfgs: boolean;
   seamailIncludePrivateEvents: boolean;
+  /**
+   * Offer to queue or draft content when the server cannot be reached, and send queued content
+   * automatically. An off switch in case the feature misbehaves on board.
+   */
+  enablePendingContent: boolean;
   /** The tablet navigation rail is docked open (labels visible) rather than collapsed to icons. Per device. */
   navRailExpanded: boolean;
 }
@@ -243,6 +248,7 @@ export const defaultAppConfig: AppConfig = {
     shareOpensSheet: false,
     seamailIncludeLfgs: true,
     seamailIncludePrivateEvents: true,
+    enablePendingContent: true,
     navRailExpanded: false,
   },
   markReadCancelPush: true,

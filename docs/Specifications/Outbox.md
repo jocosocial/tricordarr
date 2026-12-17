@@ -12,7 +12,7 @@ unreachable); private event creation is the only content type using it so far.
 - A queued event shows in its day on the Schedule day list and the Day Planner with a dashed yellow outline and a
   "Not Sent" badge. Tapping it opens Drafts & Pending.
 - Settings > Content > Drafts & Pending lists what is waiting to be sent and the drafts, with Send Now, Edit and
-  Discard on each.
+  Discard on each, under a switch that turns the feature off.
 - The Connection Disrupted banner says how many items will send when the server is back, and the Schedule tab,
   drawer row and rail show the count in a yellow badge. Drafts are not counted.
 - Nothing ever reads as "sent" until the server has answered. `getOutboxStatusText` is the one place the wording
@@ -97,6 +97,20 @@ Against a server without #754 the key is ignored and a timed-out create that is 
    mutation so the error snackbar does not also fire.
 
 The server endpoint must be idempotent before a content type is queued.
+
+## Off switch
+
+Settings > Content > Drafts & Pending has a Queue When Offline switch (`userPreferences.enablePendingContent`, on by
+default, read through `usePendingContentEnabled`). It exists so the feature can be turned off on board if it
+misbehaves. Off means:
+
+- Forms do not offer to queue or draft. A save that cannot reach the server fails with the usual error.
+- The runner sends nothing on its own: no drain on launch, recovery or foreground, no retry timer and no health
+  probe. Send Now on an item still sends it.
+- Items already in the outbox stay listed and stay on the schedule, with wording that says they wait for Send Now.
+  The banner no longer promises that they will send.
+
+Turning it back on resumes automatic sending of whatever is queued.
 
 ## Scope
 

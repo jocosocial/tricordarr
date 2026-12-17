@@ -13,7 +13,7 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
 import {usePersonalEventOfflineSubmit} from '#src/Hooks/Fez/usePersonalEventOutbox';
-import {useOutbox, useOutboxSessionID} from '#src/Hooks/Outbox/useOutbox';
+import {useOutbox, useOutboxSessionID, usePendingContentEnabled} from '#src/Hooks/Outbox/useOutbox';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {PersonalEventCreateOutboxItem} from '#src/Libraries/Outbox/OutboxSchema';
@@ -146,6 +146,8 @@ const PersonalEventCreateForm = ({initialValues, outboxID}: PersonalEventCreateF
   const openPath = useOpenPath();
   const {personalEventRequiresPrivate} = useFezForm();
   const onOfflineSubmit = usePersonalEventOfflineSubmit(outboxID);
+  // With pending content switched off the form behaves as it did before the outbox: a failed save is an error.
+  const pendingContentEnabled = usePendingContentEnabled();
 
   return (
     <FezCreateScreenBase
@@ -167,7 +169,7 @@ const PersonalEventCreateForm = ({initialValues, outboxID}: PersonalEventCreateF
       onSuccess={response => {
         openPath(AppPaths.personalEvent(response.fezID), {mode: 'replace'});
       }}
-      onOfflineSubmit={onOfflineSubmit}
+      onOfflineSubmit={pendingContentEnabled ? onOfflineSubmit : undefined}
       outboxID={outboxID}
       helpPath={AppPaths.personalEventHelp()}
       renderForm={({onSubmit, initialValues: formInitialValues}) => (

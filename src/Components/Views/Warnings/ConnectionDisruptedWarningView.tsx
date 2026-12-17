@@ -2,7 +2,7 @@ import pluralize from 'pluralize';
 import React from 'react';
 
 import {BaseWarningView} from '#src/Components/Views/Warnings/BaseWarningView';
-import {useOutboxCounts} from '#src/Hooks/Outbox/useOutbox';
+import {useOutboxCounts, usePendingContentEnabled} from '#src/Hooks/Outbox/useOutbox';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {CommonStackComponents, useCommonRoute} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -15,8 +15,9 @@ export const ConnectionDisruptedWarningView = () => {
   const openPath = useOpenPath();
   const commonRoute = useCommonRoute();
   const {queued} = useOutboxCounts();
+  const automatic = usePendingContentEnabled();
   const message =
-    queued > 0
+    queued > 0 && automatic
       ? `${pluralize('item', queued, true)} will send when the server is back. Tap here for more information`
       : 'Tap here for more information';
 

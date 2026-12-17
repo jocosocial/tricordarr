@@ -146,6 +146,13 @@ describe('getOutboxStatusText', () => {
     }
   });
 
+  it('says a queued item waits for Send Now when pending content is switched off', () => {
+    const text = getOutboxStatusText(makeItem({state: 'queued'}), false);
+    expect(text).toContain('Send Now');
+    expect(text).not.toContain('when Twitarr can be reached');
+    expect(getPendingScheduleItems([makeItem()], {...options, automatic: false})[0].statusText).toBe(text);
+  });
+
   it("gives the server's reason for an item that needs review", () => {
     const item = makeItem({
       state: 'needsReview',

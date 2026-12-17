@@ -7,7 +7,7 @@ import {ListItem} from '#src/Components/Lists/ListItem';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {useOutboxSessionID} from '#src/Hooks/Outbox/useOutbox';
+import {useOutboxSessionID, usePendingContentEnabled} from '#src/Hooks/Outbox/useOutbox';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDiscardOutboxItem} from '#src/Libraries/Alerts/OutboxAlerts';
 import {getOutboxStatusText} from '#src/Libraries/Outbox/DraftsList';
@@ -27,6 +27,7 @@ export const OutboxListItem = ({item}: OutboxListItemProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
   const sessionID = useOutboxSessionID();
+  const automatic = usePendingContentEnabled();
   const openPath = useOpenPath();
   const kind = getOutboxKind(item);
   const title = kind.getTitle(item);
@@ -77,7 +78,7 @@ export const OutboxListItem = ({item}: OutboxListItemProps) => {
         </Text>
       )}
       <Text variant={'bodyMedium'} testID={`outbox-${item.id}-status`}>
-        {getOutboxStatusText(item)}
+        {getOutboxStatusText(item, automatic)}
       </Text>
       <Text variant={'bodyMedium'}>
         Saved <RelativeTimeTag date={new Date(item.updatedAt)} variant={'bodyMedium'} />

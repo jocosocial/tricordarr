@@ -1,6 +1,8 @@
 import React, {useMemo} from 'react';
 import {Text} from 'react-native-paper';
 
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {DraftListItem} from '#src/Components/Lists/Items/DraftListItem';
 import {OutboxListItem} from '#src/Components/Lists/Items/OutboxListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
@@ -9,7 +11,8 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
-import {useOutbox} from '#src/Hooks/Outbox/useOutbox';
+import {useConfig} from '#src/Context/Contexts/ConfigContext';
+import {useOutbox, usePendingContentEnabled} from '#src/Hooks/Outbox/useOutbox';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useComposerDrafts} from '#src/Hooks/Util/useComposerDrafts';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -36,6 +39,8 @@ const DraftsSettingsScreenInner = () => {
   const openPath = useOpenPath();
   const {drafts: composerDrafts, isLoading} = useComposerDrafts();
   const {items, loaded} = useOutbox();
+  const {updateAppConfig} = useConfig();
+  const pendingContentEnabled = usePendingContentEnabled();
   const {waiting, drafts} = useMemo(() => buildDraftsList(composerDrafts, items), [composerDrafts, items]);
 
   const openDraft = (draft: ComposerDraft) => {
@@ -57,8 +62,19 @@ const DraftsSettingsScreenInner = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
+        <FormSection title={'Pending Content'}>
+          <SwitchRow
+            testID={'pendingContentEnabled-switch'}
+            label={'Queue When Offline'}
+            value={pendingContentEnabled}
+            onValueChange={value => updateAppConfig({userPreferences: {enablePendingContent: value}})}
+            helperText={
+              'When Twitarr cannot be reached, offer to queue new content and send it automatically once the server is back, or to save it as a draft. Turn this off if queued content is misbehaving: saving will simply fail while offline, and anything already waiting below stays here until you tap Send Now or Discard.'
+            }
+          />
+        </FormSection>
         {waiting.length === 0 && drafts.length === 0 && (
-          <PaddedContentView padTop={true}>
+          <PaddedContentView>
             <Text>
               Nothing here. Text and photos you type into a forum thread or chat and leave unsent are saved here, and so
               is anything you queue or save as a draft while Twitarr cannot be reached.
