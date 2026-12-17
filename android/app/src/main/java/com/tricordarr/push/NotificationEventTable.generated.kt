@@ -18,6 +18,7 @@ object NotificationEventTable {
         description = "Server connection events.",
         badge = true,
         vibrationPattern = null,
+        highImportance = false,
       ),
       ChannelSpec(
         id = "service",
@@ -26,6 +27,7 @@ object NotificationEventTable {
         description = "Background processes associated with Tricordarr.",
         badge = false,
         vibrationPattern = null,
+        highImportance = false,
       ),
       ChannelSpec(
         id = "seamail",
@@ -34,6 +36,7 @@ object NotificationEventTable {
         description = "Seamail content from the Twitarr server.",
         badge = true,
         vibrationPattern = longArrayOf(0L, 120L, 80L, 120L, 80L, 400L),
+        highImportance = false,
       ),
       ChannelSpec(
         id = "lfg",
@@ -42,6 +45,7 @@ object NotificationEventTable {
         description = "LFG content from the Twitarr server.",
         badge = true,
         vibrationPattern = longArrayOf(0L, 120L, 80L, 120L, 80L, 400L),
+        highImportance = false,
       ),
       ChannelSpec(
         id = "announcements",
@@ -50,6 +54,7 @@ object NotificationEventTable {
         description = "Announcements from the Twitarr server.",
         badge = true,
         vibrationPattern = longArrayOf(0L, 120L, 80L, 120L, 80L, 400L),
+        highImportance = false,
       ),
       ChannelSpec(
         id = "forums",
@@ -58,14 +63,25 @@ object NotificationEventTable {
         description = "Forum content from the Twitarr server.",
         badge = true,
         vibrationPattern = longArrayOf(0L, 120L, 80L, 120L, 80L, 400L),
+        highImportance = false,
+      ),
+      ChannelSpec(
+        id = "krakentalkringing",
+        name = "KrakenTalk Incoming Calls",
+        groupId = "content",
+        description = "Ringing KrakenTalk calls through Twitarr.",
+        badge = true,
+        vibrationPattern = longArrayOf(1L, 500L, 500L, 500L, 500L, 500L, 1500L, 500L, 500L, 500L, 500L, 500L, 1500L, 1L),
+        highImportance = true,
       ),
       ChannelSpec(
         id = "krakentalkcalls",
         name = "KrakenTalk Calls",
         groupId = "content",
-        description = "KrakenTalk calls through Twitarr.",
+        description = "A KrakenTalk call in progress.",
         badge = true,
-        vibrationPattern = longArrayOf(1L, 500L, 500L, 500L, 500L, 500L, 1500L, 500L, 500L, 500L, 500L, 500L, 1500L, 1L),
+        vibrationPattern = null,
+        highImportance = false,
       ),
       ChannelSpec(
         id = "krakentalkmgmt",
@@ -74,6 +90,7 @@ object NotificationEventTable {
         description = "Signalling messages for KrakenTalk.",
         badge = true,
         vibrationPattern = null,
+        highImportance = false,
       ),
       ChannelSpec(
         id = "events",
@@ -82,6 +99,7 @@ object NotificationEventTable {
         description = "Event content from the Twitarr server.",
         badge = true,
         vibrationPattern = longArrayOf(0L, 120L, 80L, 120L, 80L, 400L),
+        highImportance = false,
       ),
     ),
     events = mapOf(
@@ -177,7 +195,7 @@ object NotificationEventTable {
       ),
       "incomingPhoneCall" to EventSpec(
         type = "incomingPhoneCall",
-        channel = "krakentalkcalls",
+        channel = "krakentalkringing",
         title = "Incoming Call",
         url = "/phonecall/{contentID}/from/{callerUserID}/{callerUsername}",
         markAsReadUrl = null,

@@ -46,11 +46,17 @@
       "description": "Forum content from the Twitarr server.",
       "vibrationPattern": [0, 120, 80, 120, 80, 400]
     },
+    "krakentalkringing": {
+      "name": "KrakenTalk Incoming Calls",
+      "group": "content",
+      "description": "Ringing KrakenTalk calls through Twitarr.",
+      "importance": "high",
+      "vibrationPattern": [1, 500, 500, 500, 500, 500, 1500, 500, 500, 500, 500, 500, 1500, 1]
+    },
     "krakentalkcalls": {
       "name": "KrakenTalk Calls",
       "group": "content",
-      "description": "KrakenTalk calls through Twitarr.",
-      "vibrationPattern": [1, 500, 500, 500, 500, 500, 1500, 500, 500, 500, 500, 500, 1500, 1]
+      "description": "A KrakenTalk call in progress."
     },
     "krakentalkmgmt": {
       "name": "KrakenTalk Call Management",
@@ -148,7 +154,7 @@
       "url": "/forum/containingpost/{contentID}"
     },
     "incomingPhoneCall": {
-      "channel": "krakentalkcalls",
+      "channel": "krakentalkringing",
       "title": "Incoming Call",
       "doc": "Someone is trying to call this user via KrakenTalk.'",
       "url": "/phonecall/{contentID}/from/{callerUserID}/{callerUsername}",

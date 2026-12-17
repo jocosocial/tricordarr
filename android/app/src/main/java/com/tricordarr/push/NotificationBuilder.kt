@@ -128,6 +128,10 @@ object NotificationBuilder {
       builder.setStyle(style)
     }
 
+    if (plan.type == NotificationPlanner.INCOMING_PHONE_CALL) {
+      addIncomingCallActions(context, builder, plan)
+    }
+
     if (plan.markAsReadUrl != null) {
       val markRead = Intent(context, MarkAsReadReceiver::class.java)
         .setAction(ACTION_MARK_AS_READ)
@@ -143,6 +147,38 @@ object NotificationBuilder {
     }
 
     notify(context, plan.tag, plan.id, builder.build())
+  }
+
+  /**
+   * Gives a ringing call Decline and Answer buttons. Decline is handled natively by
+   * [CallActionReceiver] so it works with the app swiped away. Answer needs the JS call stack (the
+   * phone socket and audio), so it opens the incoming call screen with `autoAnswer`, which answers
+   * on arrival instead of showing a second Answer button.
+   */
+  private fun addIncomingCallActions(context: Context, builder: NotificationCompat.Builder, plan: NotificationPlan) {
+    builder
+      .setCategory(NotificationCompat.CATEGORY_CALL)
+      .setPriority(NotificationCompat.PRIORITY_HIGH)
+    builder.addAction(
+      0,
+      "Decline",
+      callActionIntent(context, CallActionReceiver.ACTION_DECLINE, plan.accountID, plan.contentID),
+    )
+    val deepLink = plan.deepLink ?: return
+    val answerLink = Uri.parse(deepLink).buildUpon().appendQueryParameter("autoAnswer", "true").build().toString()
+    // A request code apart from the body tap's (plan.id), which opens the same screen without answering.
+    builder.addAction(0, "Answer", activityPendingIntent(context, plan.id + 1, answerLink))
+  }
+
+  /** A broadcast to [CallActionReceiver] that ends [callID] for [accountID] without opening the app. */
+  private fun callActionIntent(context: Context, action: String, accountID: String, callID: String): PendingIntent {
+    val intent = Intent(context, CallActionReceiver::class.java)
+      .setAction(action)
+      // Unique data keeps one call's PendingIntent from being reused for another.
+      .setData(Uri.parse("tricordarr-call://${Uri.encode(accountID)}/${Uri.encode(callID)}"))
+      .putExtra(EXTRA_ACCOUNT_ID, accountID)
+      .putExtra(EXTRA_CONTENT_ID, callID)
+    return PendingIntent.getBroadcast(context, NotificationPlanner.idFor(callID), intent, immutableUpdate)
   }
 
   /**
@@ -216,7 +252,14 @@ object NotificationBuilder {
    * The ongoing notification for an active call. The chronometer is counted by the system from
    * [startedAtMs], so nothing has to update it every second.
    */
-  fun callNotification(context: Context, remoteUsername: String, startedAtMs: Long, muted: Boolean): Notification =
+  fun callNotification(
+    context: Context,
+    callID: String,
+    accountID: String,
+    remoteUsername: String,
+    startedAtMs: Long,
+    muted: Boolean,
+  ): Notification =
     NotificationCompat.Builder(context, CALL_CHANNEL)
       .setGroup(STATUS_GROUP)
       .setSmallIcon(R.drawable.ic_notification)
@@ -232,11 +275,24 @@ object NotificationBuilder {
       .setWhen(startedAtMs)
       .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
       .setContentIntent(activityPendingIntent(context, CALL_NOTIFICATION_ID, HOME_LINK))
+      .apply {
+        // Hang Up works with the app swiped away, like Decline on the ringing notification.
+        if (callID.isNotEmpty() && accountID.isNotEmpty()) {
+          addAction(0, "Hang Up", callActionIntent(context, CallActionReceiver.ACTION_HANG_UP, accountID, callID))
+        }
+      }
       .build()
 
   /** Refreshes the already-showing call notification, e.g. when the mute state changes. */
-  fun updateCallNotification(context: Context, remoteUsername: String, startedAtMs: Long, muted: Boolean) {
-    notify(context, null, CALL_NOTIFICATION_ID, callNotification(context, remoteUsername, startedAtMs, muted))
+  fun updateCallNotification(
+    context: Context,
+    callID: String,
+    accountID: String,
+    remoteUsername: String,
+    startedAtMs: Long,
+    muted: Boolean,
+  ) {
+    notify(context, null, CALL_NOTIFICATION_ID, callNotification(context, callID, accountID, remoteUsername, startedAtMs, muted))
   }
 
   fun cancelCallNotification(context: Context) {

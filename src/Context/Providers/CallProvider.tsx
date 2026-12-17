@@ -1,9 +1,10 @@
-import React, {type PropsWithChildren, useCallback, useEffect, useReducer, useRef} from 'react';
+import React, {type PropsWithChildren, useCallback, useEffect, useReducer, useRef, useState} from 'react';
 import {Platform} from 'react-native';
 import type ReconnectingWebSocket from 'reconnecting-websocket';
 import {v4 as uuidv4} from 'uuid';
 
 import {CallContext, CallState} from '#src/Context/Contexts/CallContext';
+import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {decodeAudioPacket, encodeAudioPacket} from '#src/Libraries/Audio/AudioCodec';
@@ -50,7 +51,16 @@ export const CallProvider = ({children}: PropsWithChildren) => {
   // (due to duration timer updating state), cascading through CallContext
   // consumers and thrashing the NotificationDataListener WebSocket handler.
   const phoneSocketRef = useRef<ReconnectingWebSocket | null>(null);
+  // Re-entrancy guards for the call controls. A second tap while a native mute or route change is
+  // still being applied started a second reconfiguration on top of the first, which is how a
+  // speaker toggle dropped the audio stream (#433). The refs guard; the state disables the buttons.
+  const muteChangeInFlightRef = useRef<boolean>(false);
+  const speakerChangeInFlightRef = useRef<boolean>(false);
+  const [isMutePending, setMutePending] = useState(false);
+  const [isSpeakerPending, setSpeakerPending] = useState(false);
   const {setSnackbarPayload} = useSnackbar();
+  const {currentAccount} = useSession();
+  const currentAccountID = currentAccount?.accountID;
 
   // Keep refs in sync with state
   useEffect(() => {
@@ -982,6 +992,40 @@ export const CallProvider = ({children}: PropsWithChildren) => {
     [state.currentCall, state.state],
   );
 
+  /**
+   * Tears down the call after the server reports it over (`phoneCallEnded`): the other party hung
+   * up or declined, or this user ended it from another device or the notification. Unlike endCall
+   * it does not POST a decline back for a call the server has already ended, and it ignores an
+   * event for any call but the current one, so a late event for an old call cannot end a new one.
+   */
+  const callEndedRemotely = useCallback(
+    async (callID: string) => {
+      const currentCallID = currentCallIDRef.current;
+      // Compare UUIDs case-insensitively (CallKit returns lowercase, server returns uppercase)
+      if (!currentCallID || currentCallID.toLowerCase() !== callID.toLowerCase()) {
+        logger.debug('[CallProvider] Ignoring call ended event for a call that is not current:', callID);
+        return;
+      }
+      if (callStateRef.current === CallState.ENDED || callStateRef.current === CallState.IDLE) {
+        return;
+      }
+      logger.debug('[CallProvider] Call ended by the server', callID);
+      phoneSocketRef.current?.close();
+      if (Platform.OS === 'ios' && callUsesCallKitRef.current) {
+        CallKitService.reportEndCallWithReason(currentCallID, CallEndReason.RemoteEnded);
+      }
+      callUsesCallKitRef.current = false;
+      callKitAudioSessionActiveRef.current = false;
+      pendingAudioStartSocketRef.current = null;
+      await stopAudioStreaming();
+      if (Platform.OS === 'android') {
+        dismissCallForegroundNotification();
+      }
+      dispatch({type: CallActions.END});
+    },
+    [stopAudioStreaming],
+  );
+
   const endCall = useCallback(async () => {
     const callID = currentCallIDRef.current;
     const callState = callStateRef.current;
@@ -1041,6 +1085,12 @@ export const CallProvider = ({children}: PropsWithChildren) => {
   }, [declineMutation, stopAudioStreaming]);
 
   const toggleMute = useCallback(async () => {
+    if (muteChangeInFlightRef.current) {
+      logger.debug('[CallProvider] toggleMute ignored, a change is already in flight');
+      // Do not let a dropped CallKit toggle mark the next, user-initiated one as coming from CallKit.
+      muteChangeFromCallKitRef.current = false;
+      return;
+    }
     const newMutedState = !state.isMuted;
     const fromCallKit = muteChangeFromCallKitRef.current;
     logger.debug('[CallProvider] toggleMute called - newMutedState:', newMutedState, 'fromCallKit:', fromCallKit);
@@ -1049,40 +1099,56 @@ export const CallProvider = ({children}: PropsWithChildren) => {
     // This ensures that when CallKit fires its callback, the ref already has the new value
     // and we can correctly detect that the state matches (preventing feedback loop)
     isMutedRef.current = newMutedState;
+    muteChangeInFlightRef.current = true;
+    setMutePending(true);
 
-    dispatch({type: CallActions.TOGGLE_MUTE});
-
-    // Update native audio engine
-    if (audioEngineRef.current) {
-      try {
+    try {
+      // Apply to the native engine first, so a rejected change leaves the UI showing the state the
+      // microphone is actually in.
+      if (audioEngineRef.current) {
         await audioEngineRef.current.setMuted(newMutedState);
-      } catch (error) {
-        logger.error('[CallProvider] Failed to toggle mute:', error);
       }
-    }
 
-    // Sync mute state with CallKit on iOS, but only if change didn't originate from CallKit
-    // This prevents a feedback loop: CallKit -> app -> CallKit -> app...
-    if (Platform.OS === 'ios' && state.currentCall?.callID && !fromCallKit) {
-      logger.debug('[CallProvider] Syncing mute state to CallKit:', newMutedState);
-      CallKitService.setMuted(state.currentCall.callID, newMutedState);
-    }
+      dispatch({type: CallActions.TOGGLE_MUTE});
 
-    // Reset the flag after processing
-    muteChangeFromCallKitRef.current = false;
+      // Sync mute state with CallKit on iOS, but only if change didn't originate from CallKit
+      // This prevents a feedback loop: CallKit -> app -> CallKit -> app...
+      if (Platform.OS === 'ios' && state.currentCall?.callID && !fromCallKit) {
+        logger.debug('[CallProvider] Syncing mute state to CallKit:', newMutedState);
+        CallKitService.setMuted(state.currentCall.callID, newMutedState);
+      }
+    } catch (error) {
+      logger.error('[CallProvider] Failed to toggle mute:', error);
+      isMutedRef.current = !newMutedState;
+    } finally {
+      // Reset the flag after processing
+      muteChangeFromCallKitRef.current = false;
+      muteChangeInFlightRef.current = false;
+      setMutePending(false);
+    }
   }, [state.isMuted, state.currentCall]);
 
   const toggleSpeaker = useCallback(async () => {
+    if (speakerChangeInFlightRef.current) {
+      logger.debug('[CallProvider] toggleSpeaker ignored, a change is already in flight');
+      return;
+    }
     const newSpeakerState = !state.isSpeakerOn;
-    dispatch({type: CallActions.TOGGLE_SPEAKER});
+    speakerChangeInFlightRef.current = true;
+    setSpeakerPending(true);
 
-    // Update native audio engine
-    if (audioEngineRef.current) {
-      try {
+    try {
+      // Only show the new route once the native side has accepted it. Dispatching first left the
+      // button showing a route the audio was not on whenever the change failed.
+      if (audioEngineRef.current) {
         await audioEngineRef.current.setSpeakerOn(newSpeakerState);
-      } catch (error) {
-        logger.error('[CallProvider] Failed to toggle speaker:', error);
       }
+      dispatch({type: CallActions.TOGGLE_SPEAKER});
+    } catch (error) {
+      logger.error('[CallProvider] Failed to toggle speaker:', error);
+    } finally {
+      speakerChangeInFlightRef.current = false;
+      setSpeakerPending(false);
     }
   }, [state.isSpeakerOn]);
 
@@ -1116,11 +1182,11 @@ export const CallProvider = ({children}: PropsWithChildren) => {
       return;
     }
     if (state.state === CallState.ACTIVE && state.currentCall?.startTime) {
-      showCallForegroundNotification(state.currentCall.remoteUser, state.currentCall.startTime, state.isMuted);
+      showCallForegroundNotification(state.currentCall, currentAccountID, state.currentCall.startTime, state.isMuted);
     } else if (state.state === CallState.ENDED) {
       dismissCallForegroundNotification();
     }
-  }, [state.state, state.currentCall, state.isMuted]);
+  }, [state.state, state.currentCall, state.isMuted, currentAccountID]);
 
   // Sync call state with CallKit on iOS
   useEffect(() => {
@@ -1258,11 +1324,14 @@ export const CallProvider = ({children}: PropsWithChildren) => {
     isMuted: state.isMuted,
     isSpeakerOn: state.isSpeakerOn,
     callDuration: state.duration,
+    isMutePending,
+    isSpeakerPending,
     initiateCall,
     receiveCall,
     answerCall,
     declineCall,
     callAnsweredElsewhere,
+    callEndedRemotely,
     endCall,
     toggleMute,
     toggleSpeaker,

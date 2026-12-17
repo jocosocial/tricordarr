@@ -1,5 +1,5 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {IconButton, Text} from 'react-native-paper';
 
@@ -41,10 +41,22 @@ export const KrakenTalkActiveCallScreen = (props: Props) => {
 };
 
 const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
-  const {currentCall, callState, callDuration, isMuted, isSpeakerOn, toggleMute, toggleSpeaker, endCall} = useCall();
+  const {
+    currentCall,
+    callState,
+    callDuration,
+    isMuted,
+    isSpeakerOn,
+    isMutePending,
+    isSpeakerPending,
+    toggleMute,
+    toggleSpeaker,
+    endCall,
+  } = useCall();
   const {theme} = useAppTheme();
   const {setSnackbarPayload} = useSnackbar();
   const endedByUserRef = useRef(false);
+  const [isEnding, setIsEnding] = useState(false);
   const remoteUsernameRef = useRef<string | undefined>(undefined);
 
   useEffect(() => {
@@ -66,6 +78,8 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
 
   const handleEndCall = async () => {
     endedByUserRef.current = true;
+    // Disabled for the rest of the screen's life: the call is over once hang-up starts.
+    setIsEnding(true);
     await endCall();
   };
 
@@ -102,6 +116,7 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
                 selected={isMuted}
                 containerColor={isMuted ? theme.colors.errorContainer : theme.colors.surfaceVariant}
                 onPress={toggleMute}
+                disabled={isMutePending}
               />
               <Text variant={'labelSmall'} style={styles.controlLabel}>
                 {isMuted ? 'Muted' : 'Mute'}
@@ -116,6 +131,7 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
                 selected={isSpeakerOn}
                 containerColor={isSpeakerOn ? theme.colors.primaryContainer : theme.colors.surfaceVariant}
                 onPress={toggleSpeaker}
+                disabled={isSpeakerPending}
               />
               <Text variant={'labelSmall'} style={styles.controlLabel}>
                 Speaker
@@ -131,6 +147,7 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
               containerColor={theme.colors.error}
               iconColor={theme.colors.onError}
               onPress={handleEndCall}
+              disabled={isEnding}
             />
           </View>
         </View>

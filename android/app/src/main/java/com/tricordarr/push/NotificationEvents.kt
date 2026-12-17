@@ -9,6 +9,8 @@ data class ChannelSpec(
   val description: String,
   val badge: Boolean,
   val vibrationPattern: LongArray?,
+  /** Heads-up importance, which a ringing call needs to pop up over other apps. Fixed at creation. */
+  val highImportance: Boolean = false,
 )
 
 data class EventSpec(

@@ -1,5 +1,5 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import React, {useCallback, useEffect} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Button, Text} from 'react-native-paper';
 
@@ -7,7 +7,7 @@ import {AvatarImage} from '#src/Components/Images/AvatarImage';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {useCall} from '#src/Context/Contexts/CallContext';
+import {CallState, useCall} from '#src/Context/Contexts/CallContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -33,8 +33,16 @@ export const KrakenTalkReceiveScreen = (props: Props) => {
 
 const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
   const openPath = useOpenPath();
-  const {answerCall, declineCall, receiveCall} = useCall();
+  const {answerCall, declineCall, receiveCall, callState, currentCall} = useCall();
   const {theme} = useAppTheme();
+  // Set once Answer or Decline is pressed (or auto-answer fires), so neither can run twice and the
+  // screen does not also leave on its own when this device's choice ends the ringing.
+  const respondedRef = useRef(false);
+  const [responding, setResponding] = useState(false);
+  // Whether this call has reached RINGING here. The call state on mount is still left over from
+  // before receiveCall() runs (IDLE, or ENDED from a previous call), which must not close the screen.
+  const hasRungRef = useRef(false);
+  const isThisCall = currentCall?.callID.toLowerCase() === route.params.callID.toLowerCase();
 
   useEffect(() => {
     receiveCall(
@@ -48,6 +56,11 @@ const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
   }, [route.params.callID, route.params.callerUserID, route.params.callerUsername, receiveCall]);
 
   const onAnswer = useCallback(async () => {
+    if (respondedRef.current) {
+      return;
+    }
+    respondedRef.current = true;
+    setResponding(true);
     await answerCall(route.params.callID);
     // This is a replace instead of a push because we want to remove this screen
     // from the stack and never go back.
@@ -55,9 +68,41 @@ const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
   }, [answerCall, route.params.callID, openPath]);
 
   const onDecline = useCallback(async () => {
+    if (respondedRef.current) {
+      return;
+    }
+    respondedRef.current = true;
+    setResponding(true);
     await declineCall(route.params.callID);
     navigation.goBack();
   }, [declineCall, route.params.callID, navigation]);
+
+  // Leave when the call stops ringing for any reason other than a choice made here: the caller hung
+  // up, it was declined or answered on another device, or declined from the notification. Without
+  // this the screen stayed on "Incoming Call..." for a call that no longer exists.
+  useEffect(() => {
+    if (callState === CallState.RINGING && isThisCall) {
+      hasRungRef.current = true;
+      return;
+    }
+    if (!hasRungRef.current || respondedRef.current) {
+      return;
+    }
+    if (callState === CallState.ENDED || callState === CallState.IDLE) {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    }
+  }, [callState, isThisCall, navigation]);
+
+  // The Answer button on the Android notification opens this screen with autoAnswer, so that one
+  // tap answers. It waits for RINGING, when receiveCall() has set up the call answerCall() needs.
+  const autoAnswer = route.params.autoAnswer === true;
+  useEffect(() => {
+    if (autoAnswer && callState === CallState.RINGING && isThisCall) {
+      void onAnswer();
+    }
+  }, [autoAnswer, callState, isThisCall, onAnswer]);
 
   return (
     <AppView>
@@ -85,6 +130,7 @@ const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
               <Button
                 mode={'contained'}
                 onPress={onDecline}
+                disabled={responding}
                 buttonColor={theme.colors.error}
                 icon={'phone-hangup'}
                 style={styles.button}
@@ -95,6 +141,7 @@ const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
               <Button
                 mode={'contained'}
                 onPress={onAnswer}
+                disabled={responding}
                 buttonColor={theme.colors.twitarrPositiveButton}
                 icon={'phone'}
                 style={styles.button}

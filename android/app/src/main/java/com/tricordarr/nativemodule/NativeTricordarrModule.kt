@@ -162,8 +162,14 @@ class NativeTricordarrModule(reactContext: ReactApplicationContext) : NativeTric
     PushServiceController.stop(reactApplicationContext)
   }
 
-  override fun showCallNotification(remoteUsername: String, startedAtMs: Double, isMuted: Boolean) {
-    CallServiceController.show(reactApplicationContext, remoteUsername, startedAtMs.toLong(), isMuted)
+  override fun showCallNotification(
+    callID: String,
+    accountID: String,
+    remoteUsername: String,
+    startedAtMs: Double,
+    isMuted: Boolean,
+  ) {
+    CallServiceController.show(reactApplicationContext, callID, accountID, remoteUsername, startedAtMs.toLong(), isMuted)
   }
 
   override fun dismissCallNotification() {
