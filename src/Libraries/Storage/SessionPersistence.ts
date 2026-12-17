@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 
 import type {SessionState} from '#src/Context/State/SessionState';
 import {createLogger} from '#src/Libraries/Logger';
+import {OutboxStore} from '#src/Libraries/Outbox/OutboxStore';
 import {AccountStorageKeys, StorageKeys} from '#src/Libraries/Storage';
 import {ComposerDraftStorage} from '#src/Libraries/Storage/ComposerDraftStorage';
 import {getQueryCacheKey, queryCacheStorage} from '#src/Libraries/Storage/QueryCacheStorage';
@@ -26,7 +27,7 @@ const EMPTY_STATE: SessionState = {
  * makes exact.
  *
  * Also owns the cleanup that must follow state changes: deleting a removed session's cache file,
- * and clearing the cache and composer drafts of an account that just signed out or was revoked so a
+ * and clearing the cache, composer drafts and outbox of an account that just signed out or was revoked so a
  * signed-out user's data does not stay on disk.
  *
  * `prev` null writes everything, as when seeding storage from a whole state.
@@ -86,6 +87,8 @@ export const persistSessionState = async (prev: SessionState | null, next: Sessi
     }
     // Unsent composer drafts are the session's data too: a signed-out user's text and photos must not stay on disk.
     writes.push(ComposerDraftStorage.removeAllForSession(sessionID));
+    // So is the outbox: content still waiting to be sent, and the drafts kept beside it.
+    writes.push(OutboxStore.removeAllForSession(sessionID));
   });
 
   await Promise.all(writes);

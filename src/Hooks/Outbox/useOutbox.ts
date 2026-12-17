@@ -1,0 +1,60 @@
+import {useCallback, useMemo, useSyncExternalStore} from 'react';
+
+import {useSession} from '#src/Context/Contexts/SessionContext';
+import {EMPTY_OUTBOX_SNAPSHOT, type OutboxSnapshot, OutboxStore} from '#src/Libraries/Outbox/OutboxStore';
+
+/**
+ * The session whose outbox the app is showing, or undefined when nobody is signed in: content waiting to be
+ * sent belongs to an account.
+ */
+export const useOutboxSessionID = (): string | undefined => {
+  const {currentSession} = useSession();
+  return currentSession?.accountID ? currentSession.sessionID : undefined;
+};
+
+/**
+ * The current session's outbox, live: the component re-renders when an item is added, sent or changed.
+ * Subscribing also loads the session's file if nothing has yet.
+ */
+export const useOutbox = (): OutboxSnapshot => {
+  const sessionID = useOutboxSessionID();
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      if (!sessionID) {
+        return () => undefined;
+      }
+      void OutboxStore.hydrate(sessionID);
+      return OutboxStore.subscribe(sessionID, listener);
+    },
+    [sessionID],
+  );
+  const getSnapshot = useCallback(
+    () => (sessionID ? OutboxStore.getSnapshot(sessionID) : EMPTY_OUTBOX_SNAPSHOT),
+    [sessionID],
+  );
+  return useSyncExternalStore(subscribe, getSnapshot);
+};
+
+export interface OutboxCounts {
+  /** Items that will be sent without the user doing anything, the one in flight included. */
+  queued: number;
+  /** Items that stopped and need the user. */
+  needsReview: number;
+  /** Items the user chose to keep unsent. */
+  drafts: number;
+  /** What the navigation badge shows: everything not yet sent that the user did not park as a draft. */
+  pending: number;
+}
+
+/**
+ * How many items of each standing the current session's outbox holds.
+ */
+export const useOutboxCounts = (): OutboxCounts => {
+  const {items} = useOutbox();
+  return useMemo(() => {
+    const queued = items.filter(item => item.state === 'queued' || item.state === 'sending').length;
+    const needsReview = items.filter(item => item.state === 'needsReview').length;
+    const drafts = items.filter(item => item.state === 'draft').length;
+    return {queued, needsReview, drafts, pending: queued + needsReview};
+  }, [items]);
+};

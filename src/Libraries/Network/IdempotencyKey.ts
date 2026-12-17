@@ -1,4 +1,4 @@
-import type {PostContentData} from '#src/Structs/ControllerStructs';
+import type {FezContentData, PostContentData} from '#src/Structs/ControllerStructs';
 
 /** Remembers one idempotency key for the content it was minted for. */
 export interface IdempotencyKeyTracker {
@@ -44,5 +44,30 @@ export const getPostContentFingerprint = (parentID: string, postData: PostConten
     postData.postAsModerator,
     postData.postAsTwitarrTeam,
     postData.postAsCommunitySupport,
+  ]);
+};
+
+/**
+ * Describes a chat, LFG or private event to be created as a string, so two creates can be compared for
+ * equality. Every field of the request counts, because the server only compares some of them: a retry that
+ * reused a key after, say, the start time changed would get the original back unchanged. Any
+ * `idempotencyKey` on the input is ignored.
+ */
+export const getFezContentFingerprint = (content: FezContentData): string => {
+  return JSON.stringify([
+    content.fezType,
+    content.visibility,
+    content.title,
+    content.info,
+    content.startTime,
+    content.endTime,
+    content.location,
+    content.minCapacity,
+    content.maxCapacity,
+    content.initialUsers,
+    content.createdByModerator,
+    content.createdByTwitarrTeam,
+    content.createdByCommunitySupport,
+    content.firstPost ? getPostContentFingerprint('', content.firstPost) : undefined,
   ]);
 };

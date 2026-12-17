@@ -12,6 +12,7 @@ export const AuditEventTypeHelpers = {
     AuditEventType.roleRevoked,
     AuditEventType.accessLevelChanged,
     AuditEventType.authRateLimitsCleared,
+    AuditEventType.locationsSynced,
   ] as const,
 
   /** User-readable name for an event type, matching Swiftarr's `AuditEventType.visibleName()`. */
@@ -29,6 +30,8 @@ export const AuditEventTypeHelpers = {
         return 'Access Level Changed';
       case AuditEventType.authRateLimitsCleared:
         return 'Auth Rate Limits Cleared';
+      case AuditEventType.locationsSynced:
+        return 'Locations Synced from Sched';
     }
   },
 };
