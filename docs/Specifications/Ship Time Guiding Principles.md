@@ -4,7 +4,8 @@ How Swiftarr and Tricordarr should think about time on a ship that changes time 
 [issue #645](https://github.com/jocosocial/tricordarr/issues/645). Covers the vocabulary, how
 Swiftarr stores and serves schedule times today, how Tricordarr consumes them, and the principles
 both sides should hold to. Written 2026-12-05 against `40a3a295` (Tricordarr), `c6e9ae76`
-(Swiftarr) and `26898bc` (twitarr-prod seeds).
+(Swiftarr) and `26898bc` (twitarr-prod seeds). Updated 2026-12-16: the device clock is untrusted
+as well as the device zone (principle 7).
 
 This document is the model. Where today's code departs from it, the companion
 [Ship Time Findings Analysis](Ship%20Time%20Findings%20Analysis.md) says where, how badly, and
@@ -41,6 +42,8 @@ after the time was entered.
 | Port-encoded instant | Swiftarr's storage form for a floating time: the instant at which the port zone reads that wall clock. Called "port time" in the code. It is not the instant the thing happens unless the ship is on port time that day. |
 | Display instant | The instant the thing really happens: the instant at which the ship zone for that day reads the wall clock. This is what the API emits. |
 | Device zone | Whatever the phone or browser thinks its zone is. Untrusted. |
+| Device clock | The instant the phone or browser thinks it is now (`Date.now()`). Usually right, but a user can set it by hand. Untrusted until checked against the server. |
+| Clock skew | Server now minus device now, measured when a response carrying `serverTime` arrives. |
 | Cruise day | Day number within the sailing. 1-based for Events and personal events, 0-based for LFG filters. |
 | Late day flip | Treating 03:00 as the start of the day, so 01:00 belongs to the night before. |
 | Virtual cruise week | Outside the sailing dates, "now" is mapped onto the sailing week by weekday so the apps can be demoed and tested all year. |
@@ -58,8 +61,9 @@ instant at which zone `Z` reads wall clock `W`. `zoneAt(t)` is the ship zone at 
 2. `EventParser` stores that instant unchanged in `Event.startTime` / `endTime`
    (`EventParser.swift:204`). It is a port-encoded instant: "2:00 PM" on any February day is stored
    as 19:00Z, whatever zone the ship is in that day.
-3. On output `EventData` converts with `portTimeToDisplayTime` and adds `timeZoneID` and
-   `timeZone` for the ship zone at the converted start (`ControllerStructs.swift:394-397`).
+3. On output `EventData` converts the start with `portTimeToDisplayTime` and adds `timeZoneID` and
+   `timeZone` for the ship zone at the converted start (`ControllerStructs.swift:394-397`). The
+   end is the converted start plus the listed length; see principle 9.
 
 The rationale is in the comments in `TimeZoneChange.swift`. The database column is a timestamp, a
 string would sort badly, and storing "as if in the port zone" keeps every stored value within an
@@ -140,7 +144,7 @@ An event listed at Wednesday Feb 24, 2:00 PM:
 - **Schedule times** (event, LFG, personal event start and end; anything a human reads off a
   program) are floating. They have a wall clock and get an instant from the zone table.
 - **Device time** is for the device: log lines, "connection lost at". It never decides which day
-  it is on the ship.
+  it is on the ship, and its "now" is not ship now until it has been checked (principle 7).
 
 A value that mixes these is a bug waiting for a zone change. Name variables and document fields
 for which one they are.
@@ -184,7 +188,10 @@ thing happens.
 - Never add or subtract an offset from an instant to "convert" it. Reinterpret calendar components
   in the target zone. `TimeZoneChange.swift` already says this; it applies to clients too.
 - Compare instants with instants. "Is it happening now" is `start <= now < end` on real instants.
-  It needs no zone at all.
+  It needs no zone at all. It does need a correct `now`: see principle 7.
+
+There is one deliberate exception, for display only: the end of a schedule item is shown in the
+zone in force at its start. See principle 9.
 
 `serverTimeToPortTime` breaks this rule by design, and it is the root of
 [tricordarr#418](https://github.com/jocosocial/tricordarr/issues/418) (finding C1).
@@ -218,10 +225,15 @@ computed in. Options are in the findings document.
 - Always show a label next to a schedule time, and prefer the offset form (`GMT-4`), which is
   unambiguous.
 
-### 7. The device zone is untrusted
+### 7. The device zone is untrusted, and so is the device clock
 
 Phones at sea hold their last zone, jump to a shore tower's zone, or follow the ship late. The app
 must be right anyway.
+
+The clock is a separate problem from the zone. A user whose phone shows the wrong hour often fixes
+it by changing the time, not the zone. The phone then reads the right wall clock, and its instant
+is wrong by the size of the zone difference. Nothing looks wrong to the user, and a zone-aware app
+that trusts `Date.now()` puts the now-line, "happening now" and "today" an hour off.
 
 - Which day it is, where the day starts, the now-line, the default day, "today" labels and cruise
   day all come from an instant plus the zone table. `calcCruiseDayTime` is the model.
@@ -229,6 +241,14 @@ must be right anyway.
   `differenceInCalendarDays`, and `toLocale*` all read the device zone. Each use on a schedule
   path needs a reason.
 - The mismatch warning is a courtesy. No correctness may depend on the user obeying it.
+- The server's clock is the reference for now. Every `UserNotificationData` carries `serverTime`;
+  a client should measure the clock skew whenever one arrives, and when it is more than a few
+  minutes, either use device now plus the skew as ship now, or tell the user their clock is wrong.
+  Preferably both. Measure on a fresh response, not a cached one, and allow for whole-second
+  precision and network delay.
+- A skew check and a zone check are different checks. The zone warning compares offsets and
+  cannot see a wrong clock; a phone with the wrong zone and a hand-set clock fails both, and
+  fixing the zone alone leaves the clock wrong.
 
 ### 8. One zone table, with one owner, and an explicit answer for when it is missing
 
@@ -257,10 +277,21 @@ On the 2027 sailing Tuesday Feb 23 is 23 hours long and Thursday Feb 25 is 25.
   - **The skipped hour** (Feb 23, 02:00 to 02:59). The time does not exist on ship clocks.
   - **The repeated hour** (Feb 25, 01:00 to 01:59). The time happens twice.
 
-  Today Swiftarr resolves both implicitly: a skipped-hour time comes back an hour early, and a
-  repeated-hour time always means the second pass. RFC 5545 picks the first occurrence and moves
-  skipped times forward. Whichever is chosen, choose it on purpose, and prefer not to schedule
-  anything in those hours.
+  Swiftarr follows RFC 5545: a skipped-hour time moves forward an hour, and a repeated-hour time
+  means the first pass. An LFG or personal event can be placed on the second pass by sending the
+  zone its time was read in. Before the ship time overhaul both were resolved implicitly, the
+  other way (an hour early, and always the second pass). Prefer not to schedule anything in those
+  hours.
+- A schedule item keeps its length when the clocks change during it. This holds for official
+  events, LFGs and personal events alike. Sched is the source of truth for an official event, so
+  its length is the length Sched lists: an item listed 1:55 to 2:00 AM on the night the clocks go
+  back lasts 5 minutes, not 65.
+- Show both of an item's times in the zone in force at its **start**, with one zone label:
+  "11:30 PM - 2:30 AM GMT-4". The end then reads as the start plus the length, which is the end
+  time Sched lists or the user entered. This is the exception to principle 4. Its cost is
+  accepted: when the clocks change during an item, the ship's clocks read an hour different from
+  the displayed end when it really ends. "Quiet Zone 10:00 PM - 3:00 AM" on the night the clocks
+  go forward ends when they read 4:00 AM.
 - A day view draws wall-clock rows for the day as it really is: 23 rows, or 25 with the repeated
   hour labelled by zone.
 
@@ -305,7 +336,9 @@ was tested. Do not rely on the calendar.
 
 - Schedule times are in ship time and labelled.
 - Forms say which zone they are in.
-- When the device disagrees with the ship, say so, and say which one the app is using.
+- When the device disagrees with the ship, say so, and say which one the app is using. That
+  covers a wrong clock as well as a wrong zone, and the message should tell the two apart: "set
+  your time zone" is the wrong advice for someone whose zone is right and whose clock is not.
 - Announce changes ahead of time. The table is already published to clients; the Time Zone screen
   shows it.
 
@@ -346,7 +379,11 @@ table Swiftarr now has). The nearest practice elsewhere:
   ([OSDM](https://osdm.io/spec/dates-and-times/)). Guidebook locks the guide time zone.
 - **Ship time.** The captain sets it and it need not match geography
   ([Nautical time](https://en.wikipedia.org/wiki/Nautical_time)). Cruise-line apps put the ship
-  clock on the home screen. JoCo's own guidance:
+  clock on the home screen. Holland America's Navigator (Android client 26.34.00, client code
+  read only) never uses the device clock or zone for ship now: it fetches the ship's time and
+  offset from the server every 15 minutes and ticks forward from that. It has no zone table, so
+  it cannot represent the repeated hour, but the server-as-clock idea is the source of the clock
+  rule in principle 7. JoCo's own guidance:
   [2026 schedule email](https://www.jococruise.wiki/wiki/Mar_6,_2026_-_2026_Schedule;_Dinner;_Time_Changes;_%22Pride_in_Space%22;_and_More!).
 - **Devices at sea.** Android's location detector does not pick a zone in international waters and
   the telephony signal is offset-only

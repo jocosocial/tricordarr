@@ -6,6 +6,7 @@ Bugs, edge cases and quirks found while reviewing time handling in Swiftarr and 
 nothing here has been changed. Written 2026-12-05 against `40a3a295` (Tricordarr), `c6e9ae76`
 (Swiftarr) and `26898bc` (twitarr-prod seeds), for the Feb 20 to 27, 2027 sailing. Updated
 2026-12-06 with maintainer answers to the open questions and a read of the Kraken at `4b10502`.
+Updated 2026-12-16 with T11 (the device clock is never checked).
 
 The model these findings are measured against, the vocabulary, and the notation (`wall`, `inst`,
 `zoneAt`) are in [Ship Time Guiding Principles](Ship%20Time%20Guiding%20Principles.md).
@@ -561,6 +562,34 @@ all pass. Not covered: the form path at all, `CruiseProvider` under any device z
 `TZ=UTC`, which hides T1), `getDayBoundaries` across a change, markers with a real table, day 8,
 the warning, and anything using the 2027 table.
 
+### T11. Nothing checks the device clock
+
+Medium, for the users it happens to. Read.
+
+Every "now" in Tricordarr is the device's (`new Date()`, `Date.now()`). The zone table makes that
+safe against a wrong device zone, and nothing makes it safe against a wrong device clock.
+
+- The case is real: the maintainer has seen users correct a phone showing the wrong hour by
+  changing the time instead of the zone. The phone then shows ship wall clock and holds an instant
+  that is an hour off.
+- With that phone, the now-line, "now" and "soon" markers, the default day near a day boundary,
+  and "hide past" style decisions made on the client are all an hour off. Times of items are
+  still shown correctly, which makes it harder to notice.
+- `useTimeZoneWarning` compares offsets only. It still fires for this phone, because the zone is
+  still wrong, but the user has already "fixed" the clock they can see and has every reason to
+  silence it. If they later fix the zone and leave the clock, it stops firing and the clock stays
+  wrong.
+- `UserNotificationData.serverTime` is already polled and is used only as a field on the Time
+  Zone screen (`MainTimeZoneScreen.tsx:110`). A commented-out comparison is in
+  `MainImageCardCover.tsx:34`.
+- Swiftarr's own decisions (reminders, day filters, "next" times) use the server clock and are
+  not affected. Swiftarr's web pages compare against the browser clock and are.
+
+Measuring `serverTime - Date.now()` when a fresh notification response arrives gives the skew.
+Above a few minutes the client can correct its own "now" by the skew, warn that the clock (not
+the zone) is wrong, or both. `serverTime` has whole-second precision and the response has network
+delay, so the threshold should be minutes, not seconds.
+
 ## Checked and found correct
 
 - Sched's `Z` times parse and store correctly on macOS and Linux. ICS export emits real instants.
@@ -651,6 +680,7 @@ Grouped as they might be filed. Ordered by value for this sailing.
 | Tricordarr | Show the warning, or at least the zone label, in pre-registration | C2 |
 | Tricordarr | Day Planner: real day length, per-row zone labels, no dropped hour | T2, T3 |
 | Tricordarr | Markers: compare instants | T4 |
+| Tricordarr | Measure clock skew from `serverTime`; correct "now" by it and warn when the device clock, as distinct from the zone, is wrong | T11 |
 | Tricordarr | Zone table freshness: shorter `staleTime`, refetch with the notification poll or on a zone-change socket event, explicit `maxAge` | T6 |
 | Swiftarr | Startup validation of table, port zone and start date; transactional reload | S8 |
 | Both | Keep the skipped and repeated hours schedulable with a stable mapping; reject an end before a start | C1, S6, S9 |
