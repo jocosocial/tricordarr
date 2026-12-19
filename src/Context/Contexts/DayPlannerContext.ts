@@ -97,7 +97,7 @@ export interface DayPlannerContextType {
   getDayBoundaries: (
     cruiseStartDate: Date,
     cruiseDay: number,
-    enableLateDayFlip: boolean,
+    dayBoundaryHour: number,
     timeZoneID: string,
   ) => {dayStart: Date; dayEnd: Date};
   getTimelineHeight: (totalSlots?: number, metrics?: DayPlannerMetrics) => number;

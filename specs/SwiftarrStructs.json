@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jocosocial/swiftarr",
-    "ref": "d6c0ec06fa0263a7011992ba77ff29e82fc7a629"
+    "ref": "a036d73cdd31fc89883a5280865b6c121796c07f"
   },
   "outputs": [
     {
@@ -81,6 +81,12 @@
     "UserRoleType": {"import": "#src/Enums/UserRoleType", "swift": "Sources/swiftarr/Enumerations/UserRoleType.swift"}
   },
   "overrides": {
+    "ClientSettingsData.dayBoundaryHour": {
+      "ts": "number",
+      "zod": "z.number()",
+      "optional": true,
+      "doc": "Servers that predate this field do not send it, so it is optional here. Read it through `getDayBoundaryHour`, which falls back to 3."
+    },
     "SocketNotificationData.type": {
       "ts": "{[key: string]: {}}",
       "zod": "z.record(z.string(), z.looseObject({}))",

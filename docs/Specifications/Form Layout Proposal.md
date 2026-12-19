@@ -86,8 +86,8 @@ replaces the hand-assembled `ListSection` + `ListSubheader` + `FormView` + per-f
 
 ```tsx
 <FormSection title={'General'}>
-  <BooleanField name={'enableLateDayFlip'} ... />
   <BooleanField name={'compactThemeEvents'} ... />
+  <BooleanField name={'expandTimelinesByDefault'} ... />
 </FormSection>
 ```
 

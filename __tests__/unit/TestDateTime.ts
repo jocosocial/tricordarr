@@ -1,18 +1,18 @@
 import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
-import {calcCruiseDayTime, getDurationString, getTimeZoneLabel} from '#src/Libraries/DateTime';
+import {calcCruiseDayTime, getDayBoundaryHour, getDurationString, getTimeZoneLabel} from '#src/Libraries/DateTime';
 
 describe('calcCruiseDayTime', () => {
   // Cruise starts Sunday 2025-03-02 00:00 EST. 2025 US DST begins Sunday Mar 9, the end date.
   const portTimeZoneID = 'America/New_York';
   const cruiseStartDate = new Date('2025-03-02T05:00:00.000Z');
   const cruiseEndDate = new Date('2025-03-09T05:00:00.000Z');
-  const flipOn = {lateDayFlip: true, portTimeZoneID};
-  const flipOff = {lateDayFlip: false, portTimeZoneID};
+  const boundary3 = {dayBoundaryHour: 3, portTimeZoneID};
+  const boundary0 = {dayBoundaryHour: 0, portTimeZoneID};
   const ny = () => 'America/New_York';
   // The ship moves to Puerto Rico (AST, UTC-4) at the start of Mar 5 EST.
   const shipChange = new Date('2025-03-05T05:00:00.000Z');
   const switching = (date: Date) => (date >= shipChange ? 'America/Puerto_Rico' : 'America/New_York');
-  const calc = (iso: string, tzFn: ((d: Date) => string) | undefined = ny, options = flipOn) =>
+  const calc = (iso: string, tzFn: ((d: Date) => string) | undefined = ny, options = boundary3) =>
     calcCruiseDayTime(new Date(iso), cruiseStartDate, cruiseEndDate, tzFn, options);
 
   it('embarkation 00:00-03:00 is still the previous day (day 7)', () => {
@@ -78,11 +78,44 @@ describe('calcCruiseDayTime', () => {
     expect(calc('2025-07-06T07:00:00.000Z')).toEqual({cruiseDay: 1, dayMinutes: 0});
   });
 
-  it('flip off: midnight to midnight', () => {
-    expect(calc('2025-03-02T05:00:00.000Z', ny, flipOff)).toEqual({cruiseDay: 1, dayMinutes: 0});
-    expect(calc('2025-03-03T04:59:00.000Z', ny, flipOff)).toEqual({cruiseDay: 1, dayMinutes: 1439});
-    expect(calc('2025-03-03T05:00:00.000Z', ny, flipOff)).toEqual({cruiseDay: 2, dayMinutes: 0});
-    expect(calc('2025-03-02T04:59:00.000Z', ny, flipOff).cruiseDay).toBe(7);
+  it('boundary 0: midnight to midnight', () => {
+    expect(calc('2025-03-02T05:00:00.000Z', ny, boundary0)).toEqual({cruiseDay: 1, dayMinutes: 0});
+    expect(calc('2025-03-03T04:59:00.000Z', ny, boundary0)).toEqual({cruiseDay: 1, dayMinutes: 1439});
+    expect(calc('2025-03-03T05:00:00.000Z', ny, boundary0)).toEqual({cruiseDay: 2, dayMinutes: 0});
+    expect(calc('2025-03-02T04:59:00.000Z', ny, boundary0).cruiseDay).toBe(7);
+  });
+});
+
+describe('calcCruiseDayTime with another boundary hour', () => {
+  const portTimeZoneID = 'America/New_York';
+  const cruiseStartDate = new Date('2025-03-02T05:00:00.000Z');
+  const cruiseEndDate = new Date('2025-03-09T05:00:00.000Z');
+  const ny = () => 'America/New_York';
+
+  it('flips at the hour the server gives', () => {
+    const calc = (iso: string, dayBoundaryHour: number) =>
+      calcCruiseDayTime(new Date(iso), cruiseStartDate, cruiseEndDate, ny, {dayBoundaryHour, portTimeZoneID});
+    // 5 AM EST on Mar 3 is 10:00Z. With a 6 AM boundary it is still day 1; with 5 it has flipped.
+    expect(calc('2025-03-03T10:59:00.000Z', 6)).toEqual({cruiseDay: 1, dayMinutes: 1439});
+    expect(calc('2025-03-03T11:00:00.000Z', 6)).toEqual({cruiseDay: 2, dayMinutes: 0});
+    expect(calc('2025-03-03T10:00:00.000Z', 5)).toEqual({cruiseDay: 2, dayMinutes: 0});
+  });
+});
+
+describe('getDayBoundaryHour', () => {
+  it('uses the hour the server sent', () => {
+    expect(getDayBoundaryHour(0)).toBe(0);
+    expect(getDayBoundaryHour(3)).toBe(3);
+    expect(getDayBoundaryHour(23)).toBe(23);
+  });
+
+  it('falls back to 3 when the server does not send it or sends nonsense', () => {
+    expect(getDayBoundaryHour(undefined)).toBe(3);
+    expect(getDayBoundaryHour(null)).toBe(3);
+    expect(getDayBoundaryHour(24)).toBe(3);
+    expect(getDayBoundaryHour(-1)).toBe(3);
+    expect(getDayBoundaryHour(2.5)).toBe(3);
+    expect(getDayBoundaryHour(NaN)).toBe(3);
   });
 });
 

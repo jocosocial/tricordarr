@@ -44,6 +44,8 @@ export interface ServerProfile {
   cruiseStartDateStr?: string;
   cruiseLength?: number;
   portTimeZoneID?: string;
+  /** From /client/settings; absent for a server that predates it. */
+  dayBoundaryHour?: number;
   schedBaseUrl?: string;
   canonicalHostnames?: string[];
   shipCode?: ShipCode;

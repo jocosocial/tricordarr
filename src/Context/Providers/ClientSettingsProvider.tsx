@@ -85,6 +85,7 @@ export const ClientSettingsProvider = ({children}: PropsWithChildren) => {
             cruiseLength: settings.cruiseLengthInDays,
             cruiseStartDateStr: parseCruiseStartDate(settings.cruiseStartDate),
             portTimeZoneID: settings.portTimeZoneID,
+            dayBoundaryHour: settings.dayBoundaryHour,
             schedBaseUrl: settings.schedBaseUrl,
             canonicalHostnames: settings.canonicalHostnames,
             preRegistrationMode: settings.enablePreregistration,

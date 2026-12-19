@@ -5,7 +5,6 @@ import {ActivityIndicator} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
@@ -54,10 +53,8 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
   const metrics = useDayPlannerMetrics();
   const viewportHeight = getTodayPlannerViewportHeight(metrics.rowHeight);
   const nowLineOffset = getTodayPlannerNowLineOffset(metrics.rowHeight);
-  const {appConfig} = useConfig();
   const {startDate, endDate, cruiseLength} = useCruise();
-  const {portTimeZoneID} = useServerProfile();
-  const lateDayFlip = appConfig.schedule.enableLateDayFlip;
+  const {portTimeZoneID, dayBoundaryHour} = useServerProfile();
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const hasPositioned = useRef(false);
 
@@ -69,7 +66,7 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
     cruiseDay,
     dayStart: cruiseDayStart,
     timeZoneID,
-  } = getTodayPlannerNow(realNow, startDate, endDate, tzAtTime, {lateDayFlip, portTimeZoneID});
+  } = getTodayPlannerNow(realNow, startDate, endDate, tzAtTime, {dayBoundaryHour, portTimeZoneID});
   const {windowStart, windowEnd, timelineStart, timelineEnd, scrollOffset} = getTodayPlannerWindow(
     apparentNow,
     timeZoneID,
