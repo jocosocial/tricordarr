@@ -13,7 +13,6 @@ import {
   type DayPlannerMenuTarget,
 } from '#src/Components/Menus/Schedule/DayPlannerCardActionsMenu';
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
@@ -109,7 +108,6 @@ const DayPlannerPageComponent = ({
   onMenuVisibleChange,
 }: DayPlannerPageProps) => {
   const {startDate} = useCruise();
-  const {appConfig} = useConfig();
   const serverProfile = useServerProfile();
   const {commonStyles} = useStyles();
   const scrollViewRef = useRef<ScrollViewInstance>(null);
@@ -241,16 +239,16 @@ const DayPlannerPageComponent = ({
   const {tzAtTime} = useTimeZone();
 
   const preliminaryBoundaries = useMemo(() => {
-    return getDayBoundaries(startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, serverProfile.portTimeZoneID);
-  }, [startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, serverProfile.portTimeZoneID, getDayBoundaries]);
+    return getDayBoundaries(startDate, cruiseDay, serverProfile.dayBoundaryHour, serverProfile.portTimeZoneID);
+  }, [startDate, cruiseDay, serverProfile.dayBoundaryHour, serverProfile.portTimeZoneID, getDayBoundaries]);
 
   const boatTimeZoneID = useMemo(() => {
     return tzAtTime(preliminaryBoundaries.dayStart);
   }, [preliminaryBoundaries.dayStart, tzAtTime]);
 
   const {dayStart, dayEnd} = useMemo(() => {
-    return getDayBoundaries(startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, boatTimeZoneID);
-  }, [startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, boatTimeZoneID, getDayBoundaries]);
+    return getDayBoundaries(startDate, cruiseDay, serverProfile.dayBoundaryHour, boatTimeZoneID);
+  }, [startDate, cruiseDay, serverProfile.dayBoundaryHour, boatTimeZoneID, getDayBoundaries]);
 
   // Not-yet-enabled queries report isLoading=false (they're inactive, not loading), so treat
   // "not enabled yet" as loading too - otherwise a not-yet-staged day would flash as a

@@ -101,7 +101,7 @@ describe('calcCruiseDayTime TZ-aware path with port-TZ midnight start date', () 
   const cruiseStartDate = buildCruiseStartDate('2025-03-02', portTZ);
   const cruiseEndDate = moment.tz('2025-03-09', 'YYYY-MM-DD', portTZ).toDate();
 
-  const dayTimeOptions = {lateDayFlip: true, portTimeZoneID: portTZ};
+  const dayTimeOptions = {dayBoundaryHour: 3, portTimeZoneID: portTZ};
   const getBoatTzEST = () => 'America/New_York';
   const getBoatTzAST = () => 'America/Puerto_Rico';
 

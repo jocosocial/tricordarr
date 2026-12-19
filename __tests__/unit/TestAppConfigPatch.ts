@@ -43,8 +43,10 @@ describe('applyAppConfigPatch', () => {
   it('merges nested groups one level deep', () => {
     const next = applyAppConfigPatch(defaultAppConfig, {schedule: {hidePastLfgs: true}});
     expect(next.schedule).toEqual({...defaultAppConfig.schedule, hidePastLfgs: true});
-    // enableLateDayFlip is back in the schedule group.
-    expect(next.schedule.enableLateDayFlip).toBe(defaultAppConfig.schedule.enableLateDayFlip);
+  });
+
+  it('has no late day flip setting: the server decides the day boundary', () => {
+    expect(defaultAppConfig.schedule).not.toHaveProperty('enableLateDayFlip');
   });
 
   it('can set an optional field to undefined', () => {
@@ -157,6 +159,17 @@ describe('DeviceConfigStore', () => {
   });
 });
 
+describe('a stored config that still has the removed enableLateDayFlip', () => {
+  beforeEach(() => mockAsyncStore.clear());
+
+  it('loads, keeping every other schedule setting', async () => {
+    mockAsyncStore.set('APP_CONFIG_V4', JSON.stringify({schedule: {enableLateDayFlip: false, hidePastLfgs: true}}));
+    const config = await getAppConfig();
+    expect(config.schedule.hidePastLfgs).toBe(true);
+    expect(config.schedule.compactThemeEvents).toBe(defaultAppConfig.schedule.compactThemeEvents);
+  });
+});
+
 describe('resolveServerProfile', () => {
   const profile = {serverUrl: 'https://x', wifiNetworkNames: [], updatedAt: 'x'};
 
@@ -165,6 +178,16 @@ describe('resolveServerProfile', () => {
     expect(resolved.cruiseLength).toBe(8);
     expect(resolved.portTimeZoneID).toBe('America/New_York');
     expect(resolved.canonicalHostnames).toEqual(['twitarr.com']);
+  });
+
+  it('uses the day boundary hour the server reported, 0 included', () => {
+    expect(resolveServerProfile({...profile, dayBoundaryHour: 5}).dayBoundaryHour).toBe(5);
+    expect(resolveServerProfile({...profile, dayBoundaryHour: 0}).dayBoundaryHour).toBe(0);
+  });
+
+  it('falls back to a 3 AM day boundary for a server that does not send it', () => {
+    expect(resolveServerProfile(profile).dayBoundaryHour).toBe(3);
+    expect(resolveServerProfile(null).dayBoundaryHour).toBe(3);
   });
 
   it('prefers what the server reported and derives the start date in the port time zone', () => {

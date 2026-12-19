@@ -32,7 +32,7 @@ pretends they are one object, and the decision to scope every UI preference per 
 | Store | Persisted as | Holds |
 |---|---|---|
 | `DeviceConfig` | AsyncStorage `APP_CONFIG_V3` | Everything not claimed by the other two, plus `defaultPreferences` |
-| `AccountPreferences` | AsyncStorage `ACCOUNT_PREFS_V1_<accountID>` | Push toggles, mute, `markReadCancelPush`, `userPreferences.*`, `schedule.*` except `enableLateDayFlip`, `dismissWelcomeAboard`, `backgroundNotifications` |
+| `AccountPreferences` | AsyncStorage `ACCOUNT_PREFS_V1_<accountID>` | Push toggles, mute, `markReadCancelPush`, `userPreferences.*`, `schedule.*`, `dismissWelcomeAboard`, `backgroundNotifications` |
 | `ServerProfile` | AsyncStorage `SERVER_PROFILES_V1` (array) | Cruise dates, time zone, sched URL, ship code, canonical hostnames, wifi names, `dismissMinAccessWarning`, pre-registration mode |
 
 `DeviceConfig` is loaded by `ConfigProvider`. The other two live in `SessionStore` next to
@@ -154,9 +154,10 @@ These are the reasons the design feels nondeterministic, separate from the bugs 
   server field must be listed by hand in `ServerConfigFields`, `ServerProfile`,
   `ServerProfileFields`, `pickServerProfileFields`, `pickProfileConfig`, the `splitAppConfig`
   destructure, and `defaultAppConfig`.
-- **One group is split across two stores.** `schedule.enableLateDayFlip` is device-wide and the
-  rest of `schedule` is per account, so adjacent switches on the Event settings screen write to
-  different places.
+- **One group was split across two stores.** `schedule.enableLateDayFlip` was device-wide and the
+  rest of `schedule` per account, so adjacent switches on the Event settings screen wrote to
+  different places. The setting has since been removed: the day boundary hour comes from the
+  server (`ClientSettingsData.dayBoundaryHour`, stored on the `ServerProfile`).
 - **Server facts are presented as settings.** Cruise dates and the port time zone are not
   something a user configures, but they sit in the object that settings screens spread and write.
 - **Resetting is partial.** `CriticalErrorView` calls `updateAppConfig(defaultAppConfig)`. When
@@ -241,9 +242,9 @@ fields.
 
 | Destination | Fields |
 |---|---|
-| Settings | `accessibility.*`, `userPreferences.*`, all of `schedule.*` (with `enableLateDayFlip` back in the group), `markReadCancelPush`, `dismissWelcomeAboard`, `skipThumbnails`, `imagePreloadDelaySeconds`, `manualTimeOffset`, timezone-warning flags, `enableBackgroundWorker`, `keepRunningAfterCruise`, `fgsWorkerHealthTimer`, polling settings, `logLevel`, developer flags, the tunable `apiClientConfig.*` values |
+| Settings | `accessibility.*`, `userPreferences.*`, all of `schedule.*`, `markReadCancelPush`, `dismissWelcomeAboard`, `skipThumbnails`, `imagePreloadDelaySeconds`, `manualTimeOffset`, timezone-warning flags, `enableBackgroundWorker`, `keepRunningAfterCruise`, `fgsWorkerHealthTimer`, polling settings, `logLevel`, developer flags, the tunable `apiClientConfig.*` values |
 | Account notifications | `pushNotifications`, `muteNotifications`, `backgroundNotifications` |
-| Server profile | `cruiseStartDateStr`, `cruiseLength`, `portTimeZoneID`, `schedBaseUrl`, `canonicalHostnames`, `shipCode`, `preRegistrationMode`, `preRegistrationOverride`, `installationID`, `wifiNetworkNames`, `dismissMinAccessWarning` |
+| Server profile | `cruiseStartDateStr`, `cruiseLength`, `portTimeZoneID`, `dayBoundaryHour`, `schedBaseUrl`, `canonicalHostnames`, `shipCode`, `preRegistrationMode`, `preRegistrationOverride`, `installationID`, `wifiNetworkNames`, `dismissMinAccessWarning` |
 | Constants | the seven never-written fields listed under defect 5 |
 
 Reasons for the less obvious placements:
@@ -327,7 +328,7 @@ Each step leaves the app working.
    - [ ] Pass `sourceSessionID` from `ClientSettingsProvider`.
    - [ ] Remove `ServerConfigFields` from `AppConfig` and the server half of split and merge.
 3. **Collapse preferences.**
-   - [ ] Move UI preferences into device settings; put `enableLateDayFlip` back in `schedule`.
+   - [ ] Move UI preferences into device settings.
    - [ ] Add notification settings to `Account`; add `useAccountNotifications()`; move the 8
          readers; disable the controls for anonymous sessions.
    - [ ] In `account-signed-in`, give a new account the notification settings of the account

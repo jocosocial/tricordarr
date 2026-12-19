@@ -61,7 +61,6 @@ export const EventSettingsScreen = () => {
   const {hasNotificationPermission} = usePermissions();
   const navigation = useSettingsStack();
   const openPath = useOpenPath();
-  const [enableLateDayFlip, setEnableLateDayFlip] = useState(appConfig.schedule.enableLateDayFlip);
   const [compactThemeEvents, setCompactThemeEvents] = useState(appConfig.schedule.compactThemeEvents);
   const [expandTimelinesByDefault, setExpandTimelinesByDefault] = useState(appConfig.schedule.expandTimelinesByDefault);
   const [showMarkersOutsideCruiseWeek, setShowMarkersOutsideCruiseWeek] = useState(
@@ -90,15 +89,6 @@ export const EventSettingsScreen = () => {
       },
     });
     setJoined(!appConfig.schedule.eventsShowJoinedLfgs);
-  };
-
-  const handleEnableLateDayFlip = () => {
-    updateAppConfig({
-      schedule: {
-        enableLateDayFlip: !appConfig.schedule.enableLateDayFlip,
-      },
-    });
-    setEnableLateDayFlip(!appConfig.schedule.enableLateDayFlip);
   };
 
   const handleCompactThemeEvents = () => {
@@ -185,15 +175,6 @@ export const EventSettingsScreen = () => {
     <AppView>
       <ScrollingContentView isStack={true}>
         <FormSection title={'General'}>
-          <SwitchRow
-            testID={'enableLateDayFlip-switch'}
-            label={'Enable Late-Night Day Flip'}
-            helperText={
-              'Start and end your days at 3:00AM rather than 12:00AM midnight. Affects schedule viewing, the day planner, and daily themes.'
-            }
-            onValueChange={handleEnableLateDayFlip}
-            value={enableLateDayFlip}
-          />
           <SwitchRow
             testID={'compactThemeEvents-switch'}
             label={'Compact Theme Events'}

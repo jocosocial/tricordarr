@@ -66,7 +66,7 @@ function startOfThreshold(threshold: keyof typeof thresholdMap) {
  * An AppState listener forces an immediate refresh when the app returns to foreground.
  * On iOS/Android, setTimeout callbacks are suspended while the app is backgrounded or
  * the device is asleep, so the recursive timer alone can miss hour boundaries (e.g. the
- * 3 AM lateDayFlip rollover). See https://github.com/jocosocial/tricordarr/issues/282
+ * 3 AM day boundary rollover). See https://github.com/jocosocial/tricordarr/issues/282
  */
 export default function useDateTime(threshold: keyof typeof thresholdMap) {
   const [date, setDate] = useState(startOfThreshold(threshold));
@@ -148,10 +148,19 @@ export const getCruiseDayData = (startDate: Date, cruiseDayIndex: number): Cruis
 };
 
 /**
- * Hours the cruise day is pushed back when the late day flip is on: the day runs 03:00 to 03:00 so
- * people who stay up late still see the previous day's schedule. Swiftarr does the same.
+ * The hour (ship time) a cruise day starts and ends when the server has not said: the day runs 03:00 to 03:00 so
+ * people who stay up late still see the previous day's schedule. Swiftarr's own default, and the value used against a
+ * server that predates `ClientSettingsData.dayBoundaryHour`.
  */
-export const LATE_DAY_FLIP_HOURS = 3;
+export const DEFAULT_DAY_BOUNDARY_HOUR = 3;
+
+/**
+ * The day boundary hour to use for what a server reported: the hour when it is a whole number 0-23, otherwise
+ * DEFAULT_DAY_BOUNDARY_HOUR (a server that does not send it, or sends nonsense).
+ * @param hour `ClientSettingsData.dayBoundaryHour`, if any.
+ */
+export const getDayBoundaryHour = (hour?: number | null): number =>
+  typeof hour === 'number' && Number.isInteger(hour) && hour >= 0 && hour <= 23 ? hour : DEFAULT_DAY_BOUNDARY_HOUR;
 
 const MS_PER_MINUTE = 60 * 1000;
 const MS_PER_HOUR = 60 * MS_PER_MINUTE;
@@ -161,15 +170,15 @@ const MS_PER_DAY = 24 * MS_PER_HOUR;
  * Options for calcCruiseDayTime.
  */
 export interface CruiseDayTimeOptions {
-  /** Whether the day rolls over at LATE_DAY_FLIP_HOURS (true) or at midnight (false). */
-  lateDayFlip: boolean;
+  /** The hour (0-23, ship time) the day rolls over, from the server. 0 is midnight to midnight. */
+  dayBoundaryHour: number;
   /** Port time zone. Used for the cruise start calendar day, and as the zone when no getBoatTzAt is given. */
   portTimeZoneID: string;
 }
 
 /**
  * Wall-clock calendar math for an instant in a zone. The wall clock is read as if it were UTC, so
- * that shifting it (the late day flip) and splitting it into a calendar day and minutes is plain
+ * that shifting it (back to the day boundary) and splitting it into a calendar day and minutes is plain
  * integer math that DST and zone changes cannot skew.
  * @returns Whole days since the epoch of the wall-clock date, and minutes into that wall-clock day.
  */
@@ -184,21 +193,21 @@ const getWallClockDay = (instant: Date, timeZoneID: string, shiftHours: number) 
  * Calculate the cruise day and day-minutes for a given date/time.
  *
  * The instant is read in the ship's zone at that instant (getBoatTzAt), or the port zone when no
- * function is given. The late day flip then moves the wall clock back LATE_DAY_FLIP_HOURS as a
- * calendar shift, so the result is 0..1439 minutes since the local flip hour and does not depend on
+ * function is given. The day boundary then moves the wall clock back dayBoundaryHour hours as a
+ * calendar shift, so the result is 0..1439 minutes since the local boundary hour and does not depend on
  * DST or zone changes in between.
  *
  * Within the cruise (the shifted local date is on or after the port calendar day of cruiseStartDate
  * and before that of cruiseEndDate) cruiseDay is the calendar-date difference + 1. Outside it the
  * date maps onto the cruise week by weekday ("virtual" cruise day, all year round), mirroring
- * Swiftarr's Settings.getDateInCruiseWeek. So 01:00 on embarkation morning with the flip on is
+ * Swiftarr's Settings.getDateInCruiseWeek. So 01:00 on embarkation morning before the boundary hour is
  * still the previous day, and maps to day 7.
  *
  * @param dateValue The date/time to compute cruise day for
  * @param cruiseStartDate The start date of the cruise (midnight in the port zone)
  * @param cruiseEndDate The end date of the cruise
  * @param getBoatTzAt Optional function to get boat timezone at a given time (e.g., tzAtTime from useTimeZone)
- * @param options Late day flip setting and port zone
+ * @param options Day boundary hour and port zone
  * @returns CruiseDayTime with cruiseDay (1-indexed) and dayMinutes (minutes since the local day start)
  */
 export const calcCruiseDayTime: (
@@ -208,10 +217,9 @@ export const calcCruiseDayTime: (
   getBoatTzAt: ((date: Date) => string) | undefined,
   options: CruiseDayTimeOptions,
 ) => CruiseDayTime = (dateValue, cruiseStartDate, cruiseEndDate, getBoatTzAt, options) => {
-  const {lateDayFlip, portTimeZoneID} = options;
-  const flipHours = lateDayFlip ? LATE_DAY_FLIP_HOURS : 0;
+  const {dayBoundaryHour, portTimeZoneID} = options;
   const boatTz = getBoatTzAt ? getBoatTzAt(dateValue) : portTimeZoneID;
-  const {dayNumber, dayMinutes} = getWallClockDay(dateValue, boatTz, flipHours);
+  const {dayNumber, dayMinutes} = getWallClockDay(dateValue, boatTz, dayBoundaryHour);
   const startDayNumber = getWallClockDay(cruiseStartDate, portTimeZoneID, 0).dayNumber;
   const endDayNumber = getWallClockDay(cruiseEndDate, portTimeZoneID, 0).dayNumber;
 

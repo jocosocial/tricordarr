@@ -7,9 +7,9 @@ export interface TimeContextType {
   /** Whether the timezone warnings should be shown. */
   showTimeZoneWarning: boolean;
   /**
-   * Return a moment in the boat's timezone, adjusted for lateDayFlip.
-   * When lateDayFlip is enabled, subtracts 3 hours so that timestamps between
-   * midnight and 3:00 AM are grouped with the previous day.
+   * Return a moment in the boat's timezone, adjusted for the server's day boundary hour.
+   * Subtracts that many hours so that timestamps between midnight and the boundary
+   * (3:00 AM by default) are grouped with the previous day.
    */
   getAdjustedMoment: (timestamp: string) => Moment;
 }

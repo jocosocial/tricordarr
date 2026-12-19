@@ -32,7 +32,6 @@ export interface ScheduleConfig {
   eventsShowJoinedLfgs: boolean;
   eventsShowOpenLfgs: boolean;
   hidePastLfgs: boolean;
-  enableLateDayFlip: boolean;
   overlapExcludeDurationHours: number;
   overlapViewMode: ScheduleOverlapViewMode;
   overlapOnlyYourEvents: boolean;
@@ -213,7 +212,6 @@ export const defaultAppConfig: AppConfig = {
   manualTimeOffset: 0,
   schedule: {
     hidePastLfgs: false,
-    enableLateDayFlip: true,
     eventsShowJoinedLfgs: true,
     eventsShowOpenLfgs: false,
     overlapExcludeDurationHours: 4,

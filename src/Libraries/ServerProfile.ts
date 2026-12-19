@@ -1,6 +1,7 @@
 import moment from 'moment-timezone';
 
 import {ShipCode} from '#src/Enums/ShipCode';
+import {getDayBoundaryHour} from '#src/Libraries/DateTime';
 import type {ServerProfile} from '#src/Structs/SessionStructs';
 
 /**
@@ -13,6 +14,8 @@ export interface ResolvedServerProfile {
   cruiseStartDate: Date;
   cruiseLength: number;
   portTimeZoneID: string;
+  /** The hour (0-23, ship time) a cruise day starts and ends. 3 when the server has not said. */
+  dayBoundaryHour: number;
   schedBaseUrl: string;
   /**
    * Which ship's deck maps to fetch from /public/ship/<code>/. Hardcoded client-side for now;
@@ -60,6 +63,7 @@ export const resolveServerProfile = (profile?: Partial<ServerProfile> | null): R
     cruiseStartDate: buildCruiseStartDateFromStr(cruiseStartDateStr, portTimeZoneID),
     cruiseLength: profile?.cruiseLength ?? defaultServerProfileValues.cruiseLength,
     portTimeZoneID,
+    dayBoundaryHour: getDayBoundaryHour(profile?.dayBoundaryHour),
     schedBaseUrl: profile?.schedBaseUrl ?? defaultServerProfileValues.schedBaseUrl,
     shipCode: profile?.shipCode ?? defaultServerProfileValues.shipCode,
     canonicalHostnames: profile?.canonicalHostnames ?? defaultServerProfileValues.canonicalHostnames,
