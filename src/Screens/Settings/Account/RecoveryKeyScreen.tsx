@@ -16,13 +16,14 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useOnboardingCommit} from '#src/Hooks/Onboarding/useOnboardingCommit';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {useBlockTabPress} from '#src/Hooks/Util/useBlockTabPress';
+import {clearPendingSignIn, getPendingSignIn} from '#src/Libraries/Account/PendingSignIn';
 import {createLogger} from '#src/Libraries/Logger';
 import {saveImageToCameraRoll} from '#src/Libraries/Storage/ImageStorage';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 const logger = createLogger('RecoveryKeyScreen.tsx');
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.recoveryKeyScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.recoveryKeyScreen>;
 
 /**
  * Shows a new account's recovery key, once, and holds the user here until they acknowledge it. For
@@ -39,12 +40,14 @@ export const RecoveryKeyScreen = ({navigation, route}: Props) => {
   const [signingIn, setSigningIn] = useState(false);
   // Height of the Acknowledged button area, so snackbars draw above it rather than over it.
   const [footerHeight, setFooterHeight] = useState(0);
-  const recoveryKey = route.params.recoveryKey;
-  const username = route.params.username;
-  const pendingSignIn = route.params.pendingSignIn;
+  const {pendingSignInID, mode} = route.params;
+  // Read once: committing the sign-in clears the held entry, and the key stays on screen until the user leaves.
+  const [held] = useState(() => getPendingSignIn(pendingSignInID));
+  const recoveryKey = held?.recoveryKey ?? '';
+  const username = held?.username ?? '';
   const {serverUrl: sessionServerUrl} = useSwiftarrQueryClient();
   const serverUrl = route.params.serverUrl ?? sessionServerUrl;
-  const {commitSignIn} = useOnboardingCommit(pendingSignIn?.mode);
+  const {commitSignIn} = useOnboardingCommit(mode);
   // The sign-in remounts the session scope, taking this screen with it.
   const mounted = useRef(true);
   useEffect(() => {
@@ -82,10 +85,12 @@ export const RecoveryKeyScreen = ({navigation, route}: Props) => {
   }, [navigation, showAcknowledgeReminder]);
 
   const onAcknowledge = async () => {
+    const pendingSignIn = getPendingSignIn(pendingSignInID);
     if (pendingSignIn) {
       setSigningIn(true);
       try {
         await commitSignIn(serverUrl, pendingSignIn.token, pendingSignIn.siteCookie);
+        clearPendingSignIn(pendingSignInID);
       } catch (error) {
         logger.error('Failed to sign in after registration', error);
       }
@@ -154,7 +159,7 @@ export const RecoveryKeyScreen = ({navigation, route}: Props) => {
   );
 
   return (
-    <AppView disablePreRegistrationWarning={!!pendingSignIn?.mode} snackbarBottomOffset={footerHeight}>
+    <AppView disablePreRegistrationWarning={!!mode} snackbarBottomOffset={footerHeight}>
       <ScrollingContentView isStack={true}>
         <View ref={screenshotRef} collapsable={false} style={styles.capture}>
           <PaddedContentView padTop={true}>

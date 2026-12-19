@@ -3,8 +3,8 @@ import {Menu} from 'react-native-paper';
 
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
-import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
 import type {PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostActionsModerateItemProps {
@@ -14,7 +14,7 @@ interface ForumPostActionsModerateItemProps {
 
 export const ForumPostActionsModerateItem = ({forumPost, closeMenu}: ForumPostActionsModerateItemProps) => {
   const {hasModerator} = usePrivilege();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
 
   if (!hasModerator) {
     return null;
@@ -27,7 +27,7 @@ export const ForumPostActionsModerateItem = ({forumPost, closeMenu}: ForumPostAc
       leadingIcon={AppIcons.moderator}
       onPress={() => {
         closeMenu();
-        pushModerateResource(navigation, 'forumpost', forumPost.postID.toString());
+        openPath(getModerateResourcePath('forumpost', forumPost.postID.toString()));
       }}
     />
   );

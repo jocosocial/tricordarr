@@ -14,11 +14,11 @@ import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {findInPages, type PageItemAccessor} from '#src/Libraries/CacheReduction';
 import {cancelContentNotification} from '#src/Libraries/Notifications/Content';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
+import {FEZ_LIST_ENDPOINTS, getFezEndpoint} from '#src/Queries/Fez/FezCacheKeys';
 import {defaultFezQueryOptions, useFezQuery} from '#src/Queries/Fez/FezQueries';
 import type {TokenAuthPaginationQueryOptionsTypeV2} from '#src/Queries/TokenAuthQuery';
 import type {ErrorResponse, FezData, FezListData, MembersOnlyData} from '#src/Structs/ControllerStructs';
 
-const fezListKeyPrefixes = ['/fez/joined', '/fez/owner', '/fez/open', '/fez/former'];
 const fezListAccessor: PageItemAccessor<FezListData, FezData> = {
   get: page => page.fezzes,
   set: (page, items) => ({...page, fezzes: items}),
@@ -33,7 +33,7 @@ const fezListAccessor: PageItemAccessor<FezListData, FezData> = {
  */
 function getListCacheMembers(queryClient: QueryClient, fezID: string): MembersOnlyData | undefined {
   const matchesFez = (f: FezData) => f.fezID === fezID;
-  for (const keyPrefix of fezListKeyPrefixes) {
+  for (const keyPrefix of FEZ_LIST_ENDPOINTS) {
     const entries = queryClient.getQueriesData<InfiniteData<FezListData>>({queryKey: [keyPrefix]});
     for (const [, data] of entries) {
       if (data) {
@@ -198,7 +198,7 @@ export const useFezData = ({fezID, initialReadCountHint, queryOptions}: UseFezDa
   // message), instead of depending on React's re-render scheduling to observe them.
   const resetInitialReadCount = useCallback(() => {
     const detailReadCount = queryClient
-      .getQueriesData<InfiniteData<FezData>>({queryKey: [`/fez/${fezID}`]})
+      .getQueriesData<InfiniteData<FezData>>({queryKey: [getFezEndpoint(fezID)]})
       .map(([, entryData]) => entryData?.pages[entryData.pages.length - 1]?.members?.readCount)
       .find(value => value !== undefined);
     const listReadCount = getListCacheReadCount(queryClient, fezID);

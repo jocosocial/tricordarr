@@ -35,15 +35,16 @@ import {AppIcons} from '#src/Enums/Icons';
 import type {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useForumData} from '#src/Hooks/Forum/useForumData';
-import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {paginatedHighWaterMark} from '#src/Libraries/CacheReduction';
 import {type ForumReadState, getForumInitialScrollIndex} from '#src/Libraries/ChatList/InitialScroll';
 import {createLogger} from '#src/Libraries/Logger';
 import {cancelSecondaryNotifications} from '#src/Libraries/Notifications/Content';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ForumStackComponents} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import {useForumPostCreateMutation} from '#src/Queries/Forum/ForumPostMutations';
@@ -99,6 +100,9 @@ export const ForumThreadScreenBase = ({initialElevation, ...props}: Props) => {
   );
 };
 
+/**
+ * The thread list, composer and header shared by the screens that show a thread.
+ */
 const ForumThreadScreenBaseInner = ({
   data,
   refetch,
@@ -115,6 +119,7 @@ const ForumThreadScreenBaseInner = ({
   startFromPost,
 }: Props) => {
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const postFormRef = useRef<FormikProps<PostContentData>>(null);
   const postInputRef = useRef<TextInputInstance | null>(null);
   const postCreateMutation = useForumPostCreateMutation();
@@ -133,8 +138,6 @@ const ForumThreadScreenBaseInner = ({
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
 
-  const keyboardVerticalOffset = useKeyboardVerticalOffset();
-
   // Derive unified ForumData from the React Query cache (no local state).
   const forumData = useForumData(data);
   const forumPosts = forumData?.posts ?? [];
@@ -144,8 +147,7 @@ const ForumThreadScreenBaseInner = ({
     pinnedPostCount > 0 ? `${pinnedPostCount} pinned ${pluralize('post', pinnedPostCount)}` : undefined;
 
   // Cache reducer -- operates directly on queryClient.
-  const {appendPost, markRead} = useForumCacheReducer();
-  const dispatchScrollToTop = useScrollToTopIntent();
+  const {markRead} = useForumCacheReducer();
 
   // Mark forum as read in local caches when thread data loads.
   // Only mark as many posts read as have actually been fetched.
@@ -213,16 +215,16 @@ const ForumThreadScreenBaseInner = ({
             <Item
               title={'Event'}
               iconName={AppIcons.events}
-              onPress={() => navigation.push(CommonStackComponents.eventScreen, {eventID: forumData.eventID!})}
+              onPress={() => openPath(AppPaths.event(forumData.eventID!))}
             />
           )}
           <ForumThreadPinnedPostsItem forumID={forumData.forumID} navigation={navigation} />
-          <ForumThreadSearchPostsItem navigation={navigation} forum={forumData} />
+          <ForumThreadSearchPostsItem forum={forumData} />
           <ForumThreadScreenActionsMenu forumData={forumData} onRefresh={onRefresh} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [forumData, navigation, onRefresh]);
+  }, [forumData, navigation, onRefresh, openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -242,9 +244,10 @@ const ForumThreadScreenBaseInner = ({
     }
     values.text = replaceTriggerValues(values.text, ({name}) => `@${name}`);
     try {
-      const response = await postCreateMutation.mutateAsync({
+      await postCreateMutation.mutateAsync({
         forumID: forumData.forumID,
         postData: values,
+        categoryID: forumData.categoryID,
       });
 
       formikHelpers.resetForm({
@@ -257,12 +260,8 @@ const ForumThreadScreenBaseInner = ({
         },
       });
 
-      // Update React Query caches (instant, no network).
-      // This triggers a re-render via the derived useForumData.
-      appendPost(forumData.forumID, forumData.categoryID, response.data);
-
       // Signal screens to scroll to the top when the user navigates back.
-      dispatchScrollToTop(
+      requestScrollToTop(
         CommonStackComponents.forumCategoryScreen,
         ForumStackComponents.forumPostSelfScreen,
         ForumStackComponents.forumFavoritesScreen,
@@ -272,7 +271,7 @@ const ForumThreadScreenBaseInner = ({
       );
 
       // Clear server unread status (fire-and-forget).
-      markReadMutation.mutate({forumID: forumData.forumID});
+      markReadMutation.mutate({forumID: forumData.forumID, categoryID: forumData.categoryID});
 
       // No scroll here: ChatList scrolls to the user's own post itself once it reaches the list
       // (it knows when the data landed; this handler fires a render or more too early).
@@ -347,10 +346,7 @@ const ForumThreadScreenBaseInner = ({
           icon={forumData?.isFavorite ? <AppIcon icon={AppIcons.favorite} small={true} /> : undefined}
         />
         {forumData?.isLocked && <ForumLockedView />}
-        <KeyboardAvoidingView
-          style={overlayStyles.keyboardView}
-          behavior={'padding'}
-          keyboardVerticalOffset={keyboardVerticalOffset}>
+        <KeyboardAvoidingView style={overlayStyles.keyboardView} behavior={'padding'} automaticOffset>
           <View style={commonStyles.flex}>
             <ForumConversationListV2
               key={listKey}
@@ -384,6 +380,7 @@ const ForumThreadScreenBaseInner = ({
               enableMentions={true}
               maxLength={2000}
               maxPhotos={maxForumPostImages}
+              draftTarget={forumData ? {kind: 'forum', forumID: forumData.forumID, title: forumData.title} : undefined}
             />
           )}
         </KeyboardAvoidingView>

@@ -8,6 +8,7 @@ import {UsernameLookupForm} from '#src/Components/Forms/User/UsernameLookupForm'
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {RateLimitWarningView} from '#src/Components/Views/Warnings/RateLimitWarningView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
@@ -18,7 +19,7 @@ import {useUsernameLookupMutation} from '#src/Queries/Auth/RecoveryMutations';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 import type {UsernameLookupFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.usernameLookupScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.usernameLookupScreen>;
 
 /**
  * Recovers a forgotten username from a registration code plus the account password or
@@ -102,6 +103,7 @@ export const UsernameLookupScreen = ({route}: Props) => {
 
   return (
     <AppView disablePreRegistrationWarning={inSetupFlow}>
+      <RateLimitWarningView error={lookupMutation.error} submittedAt={lookupMutation.submittedAt} />
       <ScrollingContentView isStack={true}>
         <PaddedContentView padTop={true} padBottom={false}>
           <Text>

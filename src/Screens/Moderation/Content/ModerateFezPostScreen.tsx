@@ -17,10 +17,11 @@ import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/Moder
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {FezPostModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteModeratedContent, alertViewPrivateSeamail} from '#src/Libraries/Alerts/ModerationAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getFezPublicShare} from '#src/Libraries/Moderation/Share';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
@@ -29,19 +30,24 @@ import {
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezPostDeleteMutation} from '#src/Queries/Fez/FezPostMutations';
+import {getFezPostModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {useFezPostModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateFezPostScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateFezPostScreen>;
 
+/**
+ * A single chat post for moderators.
+ */
 const ModerateFezPostScreenInner = ({route}: Props) => {
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {setSnackbarPayload} = useSnackbar();
   const {commonStyles} = useStyles();
   const {data, refetch, isLoading} = useFezPostModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(FezPostModerationDataHelpers.getCacheKeys(id));
+  const actions = useModerationContentActions(getFezPostModerationCacheKeys(id));
   const deleteMutation = useFezPostDeleteMutation();
   const fezShare = data ? getFezPublicShare(data.fezType, data.fezID) : undefined;
   const getNavButtons = useModerationHeaderButtons({
@@ -79,7 +85,7 @@ const ModerateFezPostScreenInner = ({route}: Props) => {
   const onDelete = () => {
     alertDeleteModeratedContent('post', () => {
       deleteMutation.mutate(
-        {postID: id},
+        {postID: id, fezID: data.fezID},
         {
           onSuccess: async () => {
             await actions.invalidate();
@@ -92,9 +98,7 @@ const ModerateFezPostScreenInner = ({route}: Props) => {
 
   const onViewInContext = () => {
     const openChat = () => {
-      navigation.push(FezTypeHelpers.getChatScreen(data.fezType), {
-        fezID: data.fezID,
-      });
+      openPath(AppPaths.fezChat(data.fezID, data.fezType));
     };
     if (FezTypeHelpers.isSeamailType(data.fezType)) {
       alertViewPrivateSeamail(openChat);

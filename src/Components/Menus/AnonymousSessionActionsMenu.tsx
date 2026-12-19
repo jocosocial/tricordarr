@@ -7,10 +7,11 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {anonymousSessionLabel} from '#src/Libraries/Account';
 import {alertRemoveAnonymousSession} from '#src/Libraries/Alerts/AuthAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {SettingsStackScreenComponents, useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import type {Session} from '#src/Structs/SessionStructs';
 
 const logger = createLogger('AnonymousSessionActionsMenu.tsx');
@@ -31,7 +32,7 @@ export const AnonymousSessionActionsMenu = ({session}: AnonymousSessionActionsMe
   const {visible, openMenu, closeMenu} = useMenu();
   const {removeSession} = useSession();
   const {appConfig} = useConfig();
-  const settingsNavigation = useSettingsStack();
+  const openPath = useOpenPath();
   const [busy, setBusy] = useState(false);
 
   const onRemove = () => {
@@ -49,7 +50,7 @@ export const AnonymousSessionActionsMenu = ({session}: AnonymousSessionActionsMe
   };
 
   const onDetails = () => {
-    settingsNavigation.push(SettingsStackScreenComponents.sessionDetails, {sessionID: session.sessionID});
+    openPath(AppPaths.sessionDetails(session.sessionID));
   };
 
   return (

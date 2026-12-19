@@ -18,31 +18,37 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/ModerationDeletedWarningView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {FezModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteModeratedContent, alertViewPrivateSeamail} from '#src/Libraries/Alerts/ModerationAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getFezPublicShare} from '#src/Libraries/Moderation/Share';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezDeleteMutation} from '#src/Queries/Fez/FezMutations';
+import {getFezModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {useFezModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import type {FezEditLogData} from '#src/Structs/ControllerStructs';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateLfgScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateLfgScreen>;
 
+/**
+ * A single LFG for moderators.
+ */
 const ModerateLfgScreenInner = ({route}: Props) => {
+  const openPath = useOpenPath();
   const {id} = route.params;
   const navigation = useCommonStack();
   const {setSnackbarPayload} = useSnackbar();
   const {data, refetch, isLoading} = useFezModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(FezModerationDataHelpers.getCacheKeys(id));
+  const actions = useModerationContentActions(getFezModerationCacheKeys(id));
   const deleteMutation = useFezDeleteMutation();
   const fezShare = data ? getFezPublicShare(data.fez.fezType, data.fez.fezID) : undefined;
   const getNavButtons = useModerationHeaderButtons({
@@ -101,36 +107,27 @@ const ModerateLfgScreenInner = ({route}: Props) => {
 
   const onEdit = () => {
     if (isLfg) {
-      navigation.push(CommonStackComponents.lfgEditScreen, {
-        fez,
-        intent: 'moderate',
-      });
+      openPath(AppPaths.lfgEdit(fez.fezID, {intent: 'moderate'}));
       return;
     }
     if (isPrivateEvent) {
-      navigation.push(CommonStackComponents.personalEventEditScreen, {
-        personalEvent: fez,
-        intent: 'moderate',
-      });
+      openPath(AppPaths.personalEventEdit(fez.fezID, {intent: 'moderate'}));
       return;
     }
-    navigation.push(CommonStackComponents.seamailEditScreen, {
-      fezID: fez.fezID,
-      intent: 'moderate',
-    });
+    openPath(AppPaths.seamailEdit(fez.fezID, {intent: 'moderate'}));
   };
 
   const onViewInContext = () => {
     if (isLfg) {
-      navigation.push(CommonStackComponents.lfgScreen, {fezID: fez.fezID});
+      openPath(AppPaths.lfg(fez.fezID));
       return;
     }
     if (isPrivateEvent) {
-      navigation.push(CommonStackComponents.personalEventScreen, {eventID: fez.fezID});
+      openPath(AppPaths.personalEvent(fez.fezID));
       return;
     }
     alertViewPrivateSeamail(() => {
-      navigation.push(CommonStackComponents.seamailChatScreen, {fezID: fez.fezID});
+      openPath(AppPaths.seamailChat(fez.fezID));
     });
   };
 

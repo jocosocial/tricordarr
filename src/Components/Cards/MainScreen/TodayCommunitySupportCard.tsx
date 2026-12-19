@@ -3,11 +3,9 @@ import React from 'react';
 import {Text} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
-import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
+import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useTodayCard} from '#src/Hooks/Account/useTodayCard';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
+import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import type {UserNotificationData} from '#src/Structs/ControllerStructs';
 
 interface TodayCommunitySupportCardInnerProps {
@@ -20,14 +18,14 @@ interface TodayCommunitySupportCardInnerProps {
  * Body of the Community Support summary: the counts that are non-zero, or a note that there is nothing new.
  */
 const TodayCommunitySupportCardInner = ({summary, onDismiss}: TodayCommunitySupportCardInnerProps) => {
-  const commonNavigation = useCommonStack();
+  const openDestination = useOpenDestination();
   const {openReportCount, newSeamailMessageCount, newForumMentionCount} = summary;
 
   return (
     <TodayCard
       icon={AppIcons.communitySupport}
       title={'Community Support Summary'}
-      onPress={() => commonNavigation.push(CommonStackComponents.communitySupportHomeScreen)}
+      onPress={() => openDestination('communitySupport')}
       onDismiss={onDismiss}
       dismissTestID={'todayCommunitySupportCardDismiss'}>
       {openReportCount || newSeamailMessageCount || newForumMentionCount ? (
@@ -61,14 +59,13 @@ const TodayCommunitySupportCardInner = ({summary, onDismiss}: TodayCommunitySupp
  * the notification data the screen already loads, so it adds no queries.
  */
 export const TodayCommunitySupportCard = () => {
-  const {preRegistrationMode} = usePreRegistration();
-  const {visible, canDismiss, dismiss} = useTodayCard('communitySupport');
-  const {data} = useUserNotificationDataQuery();
+  const shown = useTodayCardsShownContext()?.communitySupport;
 
-  const summary = data?.communitySupportData;
-  if (preRegistrationMode || !visible || !summary) {
+  if (!shown) {
     return null;
   }
 
-  return <TodayCommunitySupportCardInner summary={summary} onDismiss={canDismiss ? dismiss : undefined} />;
+  return (
+    <TodayCommunitySupportCardInner summary={shown.summary} onDismiss={shown.canDismiss ? shown.dismiss : undefined} />
+  );
 };

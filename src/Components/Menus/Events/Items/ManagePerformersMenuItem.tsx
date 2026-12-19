@@ -2,7 +2,8 @@ import React from 'react';
 import {Menu} from 'react-native-paper';
 
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 interface ManagePerformersMenuItemProps {
   eventID: string;
@@ -13,12 +14,12 @@ interface ManagePerformersMenuItemProps {
  * on navigation. Must render inside a MenuContextBridge.
  */
 export const ManagePerformersMenuItem = ({eventID}: ManagePerformersMenuItemProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   return (
     <Menu.Item
       title={'Manage Performers'}
       leadingIcon={AppIcons.twitarrteam}
-      onPress={() => navigation.push(CommonStackComponents.eventPerformersManageScreen, {eventID})}
+      onPress={() => openPath(AppPaths.eventPerformersManage(eventID))}
     />
   );
 };

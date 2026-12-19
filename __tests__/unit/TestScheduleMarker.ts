@@ -25,7 +25,7 @@ describe('getScheduleItemMarker', () => {
     const startDate = new Date('2025-03-02T05:00:00.000Z');
     const endDate = new Date('2025-03-09T05:00:00.000Z');
     const calcDayTime = (date: Date) =>
-      calcCruiseDayTime(date, startDate, endDate, () => portTimeZoneID, {lateDayFlip: true, portTimeZoneID});
+      calcCruiseDayTime(date, startDate, endDate, () => portTimeZoneID, {dayBoundaryHour: 3, portTimeZoneID});
     // As ScheduleFlatList does: the offset from the boat's zone to the event's (+60 minutes here,
     // New York in EST vs Lower Prince's Quarter in AST), so 16:29Z reads as 29 minutes before the start.
     const tzOffset = getTimeZoneOffset(portTimeZoneID, testEvent.timeZoneID, testEvent.startTime);

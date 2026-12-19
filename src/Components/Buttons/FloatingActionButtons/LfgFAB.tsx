@@ -3,7 +3,8 @@ import * as React from 'react';
 import {BaseFAB} from '#src/Components/Buttons/FloatingActionButtons/BaseFAB';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {LfgStackComponents, useLFGStackNavigation} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 interface LfgFABProps {
   showLabel?: boolean;
@@ -15,7 +16,7 @@ interface LfgFABProps {
  * Single "New LFG" FAB. Find/Joined/Owned selection now lives in the LfgFilterMenu, not here.
  */
 export const LfgFAB = (props: LfgFABProps) => {
-  const navigation = useLFGStackNavigation();
+  const openPath = useOpenPath();
   const {adjustedCruiseDayToday} = useCruise();
 
   const effectiveCruiseDay =
@@ -27,7 +28,7 @@ export const LfgFAB = (props: LfgFABProps) => {
       label={'New LFG'}
       showLabel={props.showLabel}
       testID={'lfgCreate-fab'}
-      onPress={() => navigation.push(LfgStackComponents.lfgCreateScreen, {cruiseDay: effectiveCruiseDay})}
+      onPress={() => openPath(AppPaths.lfgCreate({cruiseDay: effectiveCruiseDay}))}
     />
   );
 };

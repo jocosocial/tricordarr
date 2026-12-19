@@ -13,11 +13,14 @@ import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {BatteryOptimizationSettingsView} from '#src/Components/Views/Settings/BatteryOptimizationSettingsView';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
-type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobePermissionsScreen>;
+type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobePermissionsScreen>;
 
 export const OobePermissionsScreen = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {
     setHasNotificationPermission,
@@ -50,7 +53,7 @@ export const OobePermissionsScreen = ({navigation}: Props) => {
   };
 
   const onNextPress = () => {
-    navigation.push(OobeStackComponents.oobeFinishScreen);
+    openPath(AppPaths.oobeFinish());
   };
 
   return (

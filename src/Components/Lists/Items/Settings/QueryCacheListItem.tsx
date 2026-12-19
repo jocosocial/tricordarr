@@ -1,8 +1,8 @@
 import type {Query, QueryKey} from '@tanstack/react-query';
 import React, {useMemo} from 'react';
 import {StyleSheet} from 'react-native';
-import {List} from 'react-native-paper';
 
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 
@@ -119,7 +119,7 @@ export const QueryCacheListItem = ({query, onPress}: QueryCacheListItemProps) =>
   };
 
   return (
-    <List.Item
+    <BaseListItem
       title={parsed.endpoint || 'Unknown'}
       titleNumberOfLines={0}
       description={description}

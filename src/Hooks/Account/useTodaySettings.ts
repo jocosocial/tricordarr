@@ -49,26 +49,8 @@ export const useTodaySettings = () => {
     [accountID, updateAccountToday],
   );
 
-  /**
-   * Dismiss one announcement. `activeIDs` are the announcements the server currently lists; dismissed IDs not among
-   * them have expired and are dropped so the list does not grow forever.
-   */
-  const dismissAnnouncement = useCallback(
-    (id: number, activeIDs: number[]) => {
-      if (!accountID) {
-        logger.warn('No account, cannot change Today settings.');
-        return;
-      }
-      const kept = today.dismissedAnnouncements.filter(d => activeIDs.includes(d) && d !== id);
-      updateAccountToday(accountID, {dismissedAnnouncements: [...kept, id]}).catch(error =>
-        logger.error('Failed to update Today settings:', error),
-      );
-    },
-    [accountID, today.dismissedAnnouncements, updateAccountToday],
-  );
-
   return useMemo(
-    () => ({today, canEdit: !!currentAccount, setCardShown, snoozeCard, dismissAnnouncement}),
-    [today, currentAccount, setCardShown, snoozeCard, dismissAnnouncement],
+    () => ({today, canEdit: !!currentAccount, setCardShown, snoozeCard}),
+    [today, currentAccount, setCardShown, snoozeCard],
   );
 };

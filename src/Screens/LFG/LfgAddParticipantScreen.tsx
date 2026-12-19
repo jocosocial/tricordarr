@@ -10,41 +10,53 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {LfgAddParticipantParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.lfgAddParticipantScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.lfgAddParticipantScreen>;
 
+/**
+ * Adds users to an LFG. Wraps the form in the route-params gate.
+ */
 export const LfgAddParticipantScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.lfgHelpScreen}>
-      <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={`/lfg/${props.route.params.fezID}/members`}>
-        <LfgAddParticipantScreenInner {...props} />
-      </DisabledFeatureScreen>
+    <PreRegistrationScreen helpPath={AppPaths.lfgHelp()}>
+      <RouteParamsScreen schema={LfgAddParticipantParamsSchema} urlPath={`/lfg/${props.route.params.fezID}/members`}>
+        <DisabledFeatureScreen
+          feature={SwiftarrFeature.friendlyfez}
+          urlPath={`/lfg/${props.route.params.fezID}/members`}>
+          <LfgAddParticipantScreenInner {...props} />
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
 
-const LfgAddParticipantScreenInner = ({route, navigation}: Props) => {
+/**
+ * The form for adding participants to the LFG in the route params.
+ */
+const LfgAddParticipantScreenInner = ({navigation}: Props) => {
+  const params = useRouteParamsValue(LfgAddParticipantParamsSchema);
   const participantMutation = useFezParticipantMutation();
-  const {fezData: lfg} = useFezData({fezID: route.params.fezID});
-  const {updateMembership} = useFezCacheReducer();
+  const {fezData: lfg} = useFezData({fezID: params.fezID});
 
   const onPress = (user: UserHeader) => {
     participantMutation.mutate(
       {
         action: 'add',
-        fezID: route.params.fezID,
+        fezID: params.fezID,
         userID: user.userID,
       },
       {
-        onSuccess: response => {
-          updateMembership(route.params.fezID, response.data);
+        onSuccess: () => {
           navigation.goBack();
         },
       },
@@ -64,8 +76,8 @@ const LfgAddParticipantScreenInner = ({route, navigation}: Props) => {
       <ScrollingContentView refreshControl={<AppRefreshControl refreshing={participantMutation.isPending} />}>
         <PaddedContentView>
           <Text>
-            Don't just add random people to your {FezTypeHelpers.getChatTypeString(route.params.fezType)}. It's not
-            nice. Anyone you add should already expect to be added or know you.
+            Don't just add random people to your {FezTypeHelpers.getChatTypeString(params.fezType)}. It's not nice.
+            Anyone you add should already expect to be added or know you.
           </Text>
         </PaddedContentView>
         <PaddedContentView>

@@ -1,6 +1,5 @@
-import {useFocusEffect} from '@react-navigation/native';
 import type {StackScreenProps} from '@react-navigation/stack';
-import React, {useCallback, useRef, useState} from 'react';
+import React, {useState} from 'react';
 
 import {MinorActionListItem} from '#src/Components/Lists/Items/MinorActionListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
@@ -12,14 +11,13 @@ import {NotLoggedInView} from '#src/Components/Views/Static/NotLoggedInView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSignOut} from '#src/Context/Contexts/SignOutContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {alertLoginAsAlt} from '#src/Libraries/Alerts/AuthAlerts';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {
-  type SettingsStackParamList,
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {
+  SettingsStackParamList,
   SettingsStackScreenComponents,
-  useSettingsStack,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
-type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.accountManagement>;
+type Props = StackScreenProps<SettingsStackParamList, typeof SettingsStackScreenComponents.accountManagementScreen>;
 
 /**
  * Account settings and logout. Do not wrap in LoggedInScreen: that checkpoint
@@ -33,24 +31,10 @@ type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenCompone
  * stack when opened from MainAccountMenu) is already logged-out when revealed.
  */
 export const AccountManagementScreen = ({navigation}: Props) => {
-  const settingsNavigation = useSettingsStack();
-  const {isLoggedIn, currentUserID, currentSession} = useSession();
+  const openPath = useOpenPath();
+  const {isLoggedIn, currentUserID} = useSession();
   const {confirmLogout} = useSignOut();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  // Set when the Create Alt Account web page is opened, so coming back can offer to log in to it.
-  const altPendingRef = useRef(false);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (!altPendingRef.current) {
-        return;
-      }
-      altPendingRef.current = false;
-      alertLoginAsAlt(() =>
-        settingsNavigation.push(SettingsStackScreenComponents.login, {serverUrl: currentSession?.serverUrl}),
-      );
-    }, [settingsNavigation, currentSession?.serverUrl]),
-  );
 
   const logoutOptions = {
     onLogoutStart: () => setIsLoggingOut(true),
@@ -72,22 +56,17 @@ export const AccountManagementScreen = ({navigation}: Props) => {
                 <MinorActionListItem
                   title={'Change Username'}
                   icon={AppIcons.edituser}
-                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.changeUsername)}
+                  onPress={() => openPath(AppPaths.changeUsername())}
                 />
                 <MinorActionListItem
                   title={'Change Password'}
                   icon={AppIcons.password}
-                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.changePassword)}
+                  onPress={() => openPath(AppPaths.changePassword())}
                 />
                 <MinorActionListItem
                   title={'Create Alt Account'}
                   icon={AppIcons.altAccount}
-                  onPress={() => {
-                    altPendingRef.current = true;
-                    navigation.push(CommonStackComponents.siteUIScreen, {
-                      resource: 'createAltAccount',
-                    });
-                  }}
+                  onPress={() => openPath(AppPaths.createAltAccount())}
                 />
               </ListSection>
               <ListSection>
@@ -95,7 +74,7 @@ export const AccountManagementScreen = ({navigation}: Props) => {
                 <MinorActionListItem
                   title={'Account Info'}
                   icon={AppIcons.info}
-                  onPress={() => settingsNavigation.push(SettingsStackScreenComponents.accountInfoSettingsScreen)}
+                  onPress={() => openPath(AppPaths.userInfoSettings())}
                 />
               </ListSection>
             </>

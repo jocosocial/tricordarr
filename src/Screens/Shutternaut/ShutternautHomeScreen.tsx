@@ -11,12 +11,14 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumCategoriesQuery} from '#src/Queries/Forum/ForumCategoryQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.shutternautHomeScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.shutternautHomeScreen>;
 
 /**
  * Title of the Shutternaut-only forum category, from Swiftarr's `Migrations/Categories.swift`.
@@ -46,12 +48,16 @@ export const ShutternautHomeScreen = (props: Props) => {
   );
 };
 
+/**
+ * The home screen for shutternauts.
+ */
 const ShutternautHomeScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {hasShutternautManager} = useRoles();
   const {hasTwitarrTeam} = usePrivilege();
   const {data: categories, refetch} = useForumCategoriesQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.shutternautHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.shutternautHelp());
 
   useEffect(() => {
     navigation.setOptions({
@@ -74,28 +80,27 @@ const ShutternautHomeScreenInner = ({navigation}: Props) => {
             description={
               'Group calendar showing what events are getting photographed and what you signed up to photograph.'
             }
-            navComponent={CommonStackComponents.shutternautCalendarScreen}
+            navPath={AppPaths.shutternautCalendar()}
           />
           {forumCategory && (
             <NavigationListItem
               title={'Shutternaut Forums'}
               description={'Dedicated forum category for Shutternaut internal discussion'}
-              navComponent={CommonStackComponents.forumCategoryScreen}
-              params={{categoryID: forumCategory.categoryID}}
+              onPress={() => openPath(AppPaths.forumCategory(forumCategory.categoryID))}
             />
           )}
           {(hasShutternautManager || hasTwitarrTeam) && (
             <NavigationListItem
               title={'Photographer Report'}
               description={'Cruise-wide photography coverage of flagged and assigned events.'}
-              navComponent={CommonStackComponents.shutternautReportScreen}
+              navPath={AppPaths.shutternautReport()}
             />
           )}
           {(hasShutternautManager || hasTwitarrTeam) && (
             <NavigationListItem
               title={'Manage Shutternauts'}
               description={'Grant or revoke the Shutternaut role.'}
-              navComponent={CommonStackComponents.shutternautManageScreen}
+              navPath={AppPaths.shutternautManage()}
             />
           )}
         </ListSection>

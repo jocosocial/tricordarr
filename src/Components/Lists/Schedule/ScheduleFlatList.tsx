@@ -3,6 +3,7 @@ import React, {type ReactElement, useCallback} from 'react';
 import {type RefreshControlProps, View} from 'react-native';
 
 import {FezCard} from '#src/Components/Cards/Schedule/FezCard';
+import {PendingScheduleItemCard} from '#src/Components/Cards/Schedule/PendingScheduleItemCard';
 import {EventCardListItem} from '#src/Components/Lists/Items/Event/EventCardListItem';
 import {PersonalEventCardListItem} from '#src/Components/Lists/Items/PersonalEvent/PersonalEventCardListItem';
 import {ScheduleFlatListBase} from '#src/Components/Lists/Schedule/ScheduleFlatListBase';
@@ -12,10 +13,11 @@ import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import useDateTime, {getTimeZoneOffset} from '#src/Libraries/DateTime';
+import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
 import {getScheduleItemMarker} from '#src/Libraries/Schedule';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 import type {ScheduleFlatListSeparator} from '#src/Types';
 
 interface ScheduleFlatListProps<TItem> {
@@ -41,9 +43,14 @@ interface ScheduleFlatListProps<TItem> {
 /**
  * Get the ID of a schedule item, whichever kind it is.
  */
-const getItemId = (item: EventData | FezData) => ('fezID' in item ? item.fezID : item.eventID);
+const getItemId = (item: ScheduleListItem) => {
+  if ('outboxID' in item) {
+    return `outbox-${item.outboxID}`;
+  }
+  return 'fezID' in item ? item.fezID : item.eventID;
+};
 
-export const ScheduleFlatList = <TItem extends EventData | FezData>({
+export const ScheduleFlatList = <TItem extends ScheduleListItem>({
   items,
   refreshControl,
   separator = 'time',
@@ -56,7 +63,7 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
   hasNextPage,
   highlightedItemId,
 }: ScheduleFlatListProps<TItem>): React.JSX.Element => {
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {appConfig} = useConfig();
   const {startDate, endDate} = useCruise();
   const {tzAtTime} = useTimeZone();
@@ -82,24 +89,20 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
         appConfig.enableDeveloperOptions || appConfig.schedule.showMarkersOutsideCruiseWeek,
         calcDayTime,
       );
+      if ('outboxID' in item) {
+        // Not on the server yet. The Drafts & Pending screen is where it can be sent, changed or discarded.
+        return (
+          <PendingScheduleItemCard item={item} onPress={() => openPath(AppPaths.draftsSettings())} marker={marker} />
+        );
+      }
       if ('fezID' in item) {
         if (FezTypeHelpers.isLFGType(item.fezType)) {
-          return (
-            <FezCard
-              fez={item}
-              onPress={() =>
-                commonNavigation.push(CommonStackComponents.lfgScreen, {
-                  fezID: item.fezID,
-                })
-              }
-              marker={marker}
-            />
-          );
+          return <FezCard fez={item} onPress={() => openPath(AppPaths.lfg(item.fezID))} marker={marker} />;
         } else {
           return (
             <PersonalEventCardListItem
               eventData={item}
-              onPress={() => commonNavigation.push(CommonStackComponents.personalEventScreen, {eventID: item.fezID})}
+              onPress={() => openPath(AppPaths.personalEvent(item.fezID))}
               marker={marker}
             />
           );
@@ -108,7 +111,7 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
         return (
           <EventCardListItem
             eventData={item}
-            onPress={() => commonNavigation.push(CommonStackComponents.eventScreen, {eventID: item.eventID})}
+            onPress={() => openPath(AppPaths.event(item.eventID))}
             marker={marker}
             setRefreshing={setRefreshing}
           />
@@ -124,7 +127,7 @@ export const ScheduleFlatList = <TItem extends EventData | FezData>({
       endDate,
       appConfig.enableDeveloperOptions,
       appConfig.schedule.showMarkersOutsideCruiseWeek,
-      commonNavigation,
+      openPath,
       setRefreshing,
     ],
   );

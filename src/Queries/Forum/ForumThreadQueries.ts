@@ -1,11 +1,17 @@
 import {z} from 'zod';
 
 import {
+  getForumPinnedPostsEndpoint,
+  getForumThreadByPostEndpoint,
+  getForumThreadEndpoint,
+} from '#src/Queries/Forum/ForumCacheKeys';
+import {
   type TokenAuthPaginationQueryOptionsTypeV2,
   useTokenAuthPaginationQuery,
   useTokenAuthQuery,
 } from '#src/Queries/TokenAuthQuery';
 import {type ForumData, ForumDataSchema, type PostData, PostDataSchema} from '#src/Structs/ControllerStructs';
+import type {ForumThreadQuery} from '#src/Structs/QueryStructs';
 
 /**
  * Loads a forum thread, optionally starting at a specific post.
@@ -27,14 +33,14 @@ export const useForumThreadQuery = (
 ) => {
   // With neither ID there is nothing to fetch. Return a disabled query rather than throwing during render.
   const missingIDs = !forumID && !postID;
-  let endpoint = `/forum/${forumID}`;
-  let queryParams: {startPost?: number} | undefined;
+  let endpoint = getForumThreadEndpoint(forumID ?? '');
+  let queryParams: ForumThreadQuery | undefined;
   if (forumID && postID) {
     queryParams = {startPost: Number(postID)};
   } else if (postID) {
-    endpoint = `/forum/post/${postID}/forum`;
+    endpoint = getForumThreadByPostEndpoint(postID);
   }
-  return useTokenAuthPaginationQuery<ForumData>(
+  return useTokenAuthPaginationQuery<ForumData, ForumThreadQuery>(
     endpoint,
     {...(missingIDs ? {...options, enabled: false} : options), schema: ForumDataSchema},
     queryParams,
@@ -42,7 +48,7 @@ export const useForumThreadQuery = (
 };
 
 export const useForumThreadPinnedPostsQuery = (forumID?: string) => {
-  return useTokenAuthQuery<PostData[]>(`/forum/${forumID}/pinnedposts`, {
+  return useTokenAuthQuery<PostData[]>(getForumPinnedPostsEndpoint(forumID ?? ''), {
     schema: z.array(PostDataSchema),
     enabled: !!forumID,
   });

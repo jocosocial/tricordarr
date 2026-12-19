@@ -13,19 +13,22 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useMicroKaraokeModerationSongListQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateMicroKaraokeSongsScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateMicroKaraokeSongsScreen>;
 
 const ModerateMicroKaraokeSongsScreenInner = () => {
   const {commonStyles} = useStyles();
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {data, refetch, isLoading} = useMicroKaraokeModerationSongListQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const getNavButtons = useModerationHeaderButtons();
@@ -79,11 +82,7 @@ const ModerateMicroKaraokeSongsScreenInner = () => {
                     key={String(song.songID)}
                     title={`${song.songName} — ${song.artistName}`}
                     description={status}
-                    onPress={() =>
-                      navigation.push(CommonStackComponents.moderateMicroKaraokeSongScreen, {
-                        id: String(song.songID),
-                      })
-                    }
+                    onPress={() => openPath(AppPaths.moderateMicroKaraokeSong(String(song.songID)))}
                   />
                 );
               })}

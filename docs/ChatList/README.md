@@ -147,7 +147,7 @@ and the `TConversationListV2Ref = LegendListRef` type.
 `FezChatScreen` (`src/Screens/Fez/FezChatScreen.tsx`):
 - `getInitialScrollIndex` (`:58-68`): `length-1` when read, else `clamp(readCount - paginator.start)`.
   Frozen in a ref and used in `key={\`${fezID}-${initialScrollIndex}\`}` to remount on change.
-- Layout: `AppView > ListTitleView … > KeyboardAvoidingView(padding, useKeyboardVerticalOffset) > [View{list+overlay}, ContentPostForm]`.
+- Layout: `AppView > ListTitleView … > KeyboardAvoidingView(padding, automaticOffset) > [View{list+overlay}, ContentPostForm]`.
 - Pull-to-refresh `enabled={false}`; refresh only via actions menu.
 - Pagination: `usePagination`; plus a proactive `if (hasNextPage) handleLoadNext()` effect (`:235-239`)
   because socket appends only land on the last page.
@@ -185,7 +185,7 @@ and the `TConversationListV2Ref = LegendListRef` type.
 #### Keyboard
 
 Per `docs/Code Notes.md` and PR #607: no global KAV; chat screens wrap list and `ContentPostForm` as flex
-siblings in a local `KeyboardAvoidingView` (`behavior='padding'`, `useKeyboardVerticalOffset`).
+siblings in a local `KeyboardAvoidingView` (`behavior='padding'`, `automaticOffset`).
 `KeyboardStickyView` / `KeyboardAwareLegendList` / `useKeyboardChatComposerInset` are confirmed broken for a
 composer above the bottom tab bar (translateY assumes flush-with-screen-bottom). Bluesky avoids this only
 because its chat runs with `minimalShell` (no tab bar). `AppView.tsx:35-36` still has a stale comment

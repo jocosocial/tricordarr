@@ -7,13 +7,10 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {
-  ForumModerationDataHelpers,
-  ModeratorActionLogResponseDataHelpers,
-} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {useForumCategoriesQuery} from '#src/Queries/Forum/ForumCategoryQueries';
+import {getForumModerationCacheKeys, getModerationLogCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {useForumSetCategoryMutation} from '#src/Queries/Moderation/ModerationMutations';
 
 interface ModeratorForumThreadChangeCategoryButtonViewProps {
@@ -40,14 +37,14 @@ export const ModeratorForumThreadChangeCategoryButtonView = ({
   const onSetCategory = (categoryID: string) => {
     closeMenu();
     setCategoryMutation.mutate(
-      {forumID, categoryID},
+      {forumID, categoryID, fromCategoryID: currentCategoryID},
       {
         onSuccess: async () => {
+          // Rule 7.1: the thread's moderation view and the action log are server-generated. The category
+          // lists were already updated by the mutation (moveThread).
           await invalidateQueryKeys(
             queryClient,
-            ForumModerationDataHelpers.getCacheKeys(forumID, currentCategoryID)
-              .concat([[`/forum/categories/${categoryID}`]])
-              .concat(ModeratorActionLogResponseDataHelpers.getCacheKeys()),
+            getForumModerationCacheKeys(forumID).concat(getModerationLogCacheKeys()),
           );
           setSnackbarPayload({message: 'Forum category updated.', messageType: 'info'});
         },

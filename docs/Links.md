@@ -50,11 +50,32 @@ decides what happens:
 A path with no native route falls through to `SiteUILinkScreen`. ID params only match UUIDs, so pages like `/forum/search`
 reach it too.
 
+The web UI reaches `/forum/unread`, `/forum/favorites`, `/forum/owned` and `/forum/mutes` from a forum category's "Only show"
+menu, always with `?cat=<categoryID>`. A query parameter becomes a route param of the same name, so those screens take `cat`
+and limit their list to that category (`ForumThreadRelationScreenBase`). Without `cat` they list every category.
+
 Claiming every path has known gaps. Downloads like `.ics` files and vCards load in the WebView, and a link to `/` opens the app
 without navigating.
 
 To leave the app, use `openInBrowser` in `src/Libraries/Browser.ts`. `Linking.openURL` on a claimed URL comes straight back to the
 app, and so does a Custom Tab that doesn't name a browser.
+
+## Keeping Up With Swiftarr's Pages
+
+`specs/SiteRoutes.generated.json` lists every page (GET route) of Swiftarr's web UI, read from the Swift source in
+`Sources/swiftarr/Site` by `scripts/generate-site-routes.js`. `npm run codegen:site-routes` refreshes it, from the ref in
+`specs/SwiftarrStructs.json` by default, or `-- --swiftarr-dir=<path>` for a local checkout. `-- --check` fails when the file
+is stale.
+
+`__tests__/unit/TestSiteRouteCoverage.ts` checks each listed page against the link config. A page must open a native screen,
+or be listed with a reason in `specs/SiteRouteFallThroughs.json` as one the site UI is meant to handle. So:
+
+- A page Swiftarr adds or renames fails the test until it is given an entry in the route table (`RouteTable.ts`), or added to the
+  fall-through list.
+- Mapping a page that is on the fall-through list fails the test until its entry is removed.
+
+The generator reads route registrations by pattern, not as Swift. It reports a route segment it doesn't understand instead of
+guessing, and `__tests__/unit/TestSiteRoutesGenerator.ts` covers the shapes it handles.
 
 ## Checking What Devices See
 

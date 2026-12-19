@@ -16,19 +16,21 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useBoardgamesQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.boardgameListScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.boardgameListScreen>;
 
 export const BoardgameListScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.boardgameHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.gameslist} urlPath={'/boardgames'}>
           <BoardgameListScreenInner {...props} />
         </DisabledFeatureScreen>
@@ -38,6 +40,7 @@ export const BoardgameListScreen = (props: Props) => {
 };
 
 const BoardgameListScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {isLoggedIn} = useSession();
   const [favorites, setFavorites] = useState(false);
   const {
@@ -69,11 +72,7 @@ const BoardgameListScreenInner = ({navigation}: Props) => {
     () => (
       <View>
         <MaterialHeaderButtons left>
-          <Item
-            title={'Search'}
-            iconName={AppIcons.search}
-            onPress={() => navigation.push(MainStackComponents.boardgameSearchScreen)}
-          />
+          <Item title={'Search'} iconName={AppIcons.search} onPress={() => openPath(AppPaths.boardgameSearch())} />
           {isLoggedIn && (
             <MenuAnchor
               title={'Favorites'}
@@ -82,15 +81,11 @@ const BoardgameListScreenInner = ({navigation}: Props) => {
               active={favorites}
             />
           )}
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.boardgameHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.boardgameHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [favorites, isLoggedIn, navigation],
+    [favorites, isLoggedIn, openPath],
   );
 
   useEffect(() => {
@@ -107,7 +102,13 @@ const BoardgameListScreenInner = ({navigation}: Props) => {
     );
   }
 
-  const items = data?.pages.flatMap(p => p.gameArray) || [];
+  const items = data
+    ? flattenPagesUnique(
+        data,
+        p => p.gameArray,
+        g => g.gameID,
+      )
+    : [];
 
   return (
     <AppView>

@@ -7,9 +7,12 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
+import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
 interface PersonalEventCardActionsMenuItemsProps {
@@ -25,7 +28,9 @@ interface PersonalEventCardActionsMenuItemsProps {
  */
 export const PersonalEventCardActionsMenuItems = ({eventData, closeMenu}: PersonalEventCardActionsMenuItemsProps) => {
   const {currentUserID} = useSession();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
+  const {primeReportPreview} = useModerationCacheReducer();
+  const {primeFezDetail} = useFezCacheReducer();
   const {confirmDelete} = useFezAlert(eventData);
   const {preRegistrationMode} = usePreRegistration();
 
@@ -34,18 +39,17 @@ export const PersonalEventCardActionsMenuItems = ({eventData, closeMenu}: Person
       <Menu.Item
         leadingIcon={AppIcons.calendarMultiple}
         title={'Overlapping'}
-        onPress={() => navigation.push(CommonStackComponents.scheduleOverlapScreen, {eventData: eventData})}
+        onPress={() => {
+          primeFezDetail(eventData);
+          openPath(AppPaths.scheduleOverlap({fezID: eventData.fezID}));
+        }}
       />
       {eventData.owner.userID === currentUserID && (
         <>
           <Menu.Item
             leadingIcon={AppIcons.edit}
             title={'Edit'}
-            onPress={() =>
-              navigation.push(CommonStackComponents.personalEventEditScreen, {
-                personalEvent: eventData,
-              })
-            }
+            onPress={() => openPath(AppPaths.personalEventEdit(eventData.fezID))}
           />
           <Menu.Item
             leadingIcon={AppIcons.delete}
@@ -63,13 +67,10 @@ export const PersonalEventCardActionsMenuItems = ({eventData, closeMenu}: Person
         <Menu.Item
           leadingIcon={AppIcons.report}
           title={'Report'}
-          onPress={() =>
-            navigation.push(CommonStackComponents.reportScreen, {
-              contentType: ReportContentType.fez,
-              contentID: eventData.fezID,
-              content: {kind: 'fez', data: eventData},
-            })
-          }
+          onPress={() => {
+            primeReportPreview(ReportContentType.fez, eventData.fezID, {kind: 'fez', data: eventData});
+            openPath(AppPaths.report(ReportContentType.fez, eventData.fezID));
+          }}
         />
       )}
     </>

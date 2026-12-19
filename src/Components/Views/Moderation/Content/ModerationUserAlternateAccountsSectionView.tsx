@@ -6,7 +6,8 @@ import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface ModerationUserAlternateAccountsSectionViewProps {
@@ -19,7 +20,7 @@ interface ModerationUserAlternateAccountsSectionViewProps {
 export const ModerationUserAlternateAccountsSectionView = ({
   accounts,
 }: ModerationUserAlternateAccountsSectionViewProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
 
   return (
     <View>
@@ -35,7 +36,7 @@ export const ModerationUserAlternateAccountsSectionView = ({
           <UserListItem
             key={account.userID}
             userHeader={account}
-            onPress={() => navigation.push(CommonStackComponents.moderateUserScreen, {id: account.userID})}
+            onPress={() => openPath(AppPaths.moderateUser(account.userID))}
           />
         ))
       )}

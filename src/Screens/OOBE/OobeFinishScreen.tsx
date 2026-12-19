@@ -10,17 +10,16 @@ import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {startPushProvider} from '#src/Libraries/Notifications/Push';
-import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import type {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
-import {RootStackComponents, useRootStack} from '#src/Navigation/Stacks/Root/RootStackComponents';
-import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 
 const logger = createLogger('OobeFinishScreen.tsx');
 
-type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobeFinishScreen>;
+type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobeFinishScreen>;
 
 export const OobeFinishScreen = ({navigation}: Props) => {
   const {updateServerProfile} = useServerProfile();
@@ -33,7 +32,7 @@ export const OobeFinishScreen = ({navigation}: Props) => {
   const {data: userNotificationData} = useUserNotificationDataQuery({
     enabled: !preRegistrationMode && isLoggedIn,
   });
-  const rootNavigation = useRootStack();
+  const openPath = useOpenPath();
 
   const onFinish = async () => {
     oobeFinish();
@@ -45,12 +44,7 @@ export const OobeFinishScreen = ({navigation}: Props) => {
     if (!preRegistrationMode && isLoggedIn) {
       startPushProvider().catch(error => logger.error('Failed to start the push provider', error));
     }
-    rootNavigation.replace(RootStackComponents.rootContentScreen, {
-      screen: BottomTabComponents.homeTab,
-      params: {
-        screen: MainStackComponents.mainScreen,
-      },
-    });
+    openPath(AppPaths.home(), {mode: 'replace'});
   };
 
   return (

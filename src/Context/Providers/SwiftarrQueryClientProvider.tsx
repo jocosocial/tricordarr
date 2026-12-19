@@ -10,13 +10,16 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {type ApiRequestConfig, SwiftarrQueryClientContext} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useServerUrl} from '#src/Hooks/Server/useServerUrl';
 import {AppConstants} from '#src/Libraries/AppConstants';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {navigateToLogin} from '#src/Libraries/Navigation';
 import {BadResponseFormatError, createQueryClient, createSessionPersister} from '#src/Libraries/Network/APIClient';
 import {getApiClientHeaders, getClientIdentityHeaders} from '#src/Libraries/Network/ClientHeaders';
 import {isHttpClientError, isResponseValidationError, shouldRetryQuery} from '#src/Libraries/Network/Retry';
 import {withValidatedData} from '#src/Libraries/Network/Validation';
+import {openPath} from '#src/Libraries/OpenPath';
 import {joinUrl} from '#src/Libraries/UrlParser';
+import {CLIENT_HEALTH_ENDPOINT} from '#src/Queries/Client/ClientCacheKeys';
+import {REPORT_PREVIEW_ENDPOINT} from '#src/Queries/Moderation/ModerationCacheKeys';
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('SwiftarrQueryClientProvider.tsx');
@@ -288,7 +291,8 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
             messageType: 'error',
             action: {
               label: 'Sign In',
-              onPress: () => navigateToLogin({serverUrl: currentAccount.serverUrl, username: currentAccount.username}),
+              onPress: () =>
+                openPath(AppPaths.login({serverUrl: currentAccount.serverUrl, username: currentAccount.username})),
             },
           });
           return;
@@ -340,7 +344,7 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
     }
 
     // Endpoints that should not be dehydrated (aka cached).
-    const noDehydrateEndpoints = ['/client/health'];
+    const noDehydrateEndpoints = [CLIENT_HEALTH_ENDPOINT, REPORT_PREVIEW_ENDPOINT];
     // The .meta is arbitrary but our convention is to use .noDehydrate=true for queries that should not be cached.
     // https://github.com/TanStack/query/discussions/3568
     // Query key structure: [endpoint, queryParams, ...queryKeyExtraData]
@@ -411,6 +415,8 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
             shouldDehydrateQuery: shouldDehydrateQuery,
           },
           buster: appConfig.apiClientConfig.cacheBuster,
+          // Without this the library discards a saved cache older than 24 hours, whatever the cache time is.
+          maxAge: appConfig.apiClientConfig.cacheTime,
         }}
         onSuccess={onSuccess}>
         {children}

@@ -10,13 +10,10 @@ import {SettingsHeaderTitle} from '#src/Components/Navigation/SettingsHeaderTitl
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {
-  type SettingsStackParamList,
-  SettingsStackScreenComponents,
-} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
-export type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.settings>;
+export type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.settingsScreen>;
 
 export const SettingsScreen = ({navigation}: Props) => {
   const {appConfig} = useConfig();
@@ -37,17 +34,17 @@ export const SettingsScreen = ({navigation}: Props) => {
             <NavigationListItem
               title={'Accounts'}
               description={'Switch between, add and remove the accounts on this device.'}
-              navComponent={SettingsStackScreenComponents.accountsSettings}
+              navPath={AppPaths.accountsSettings()}
             />
             <NavigationListItem
               title={'Server URL'}
               description={'URL of the Twitarr server.'}
-              navComponent={CommonStackComponents.configServerUrl}
+              navPath={AppPaths.configServerUrl()}
             />
             <NavigationListItem
               title={'Appearance'}
               description={'Theme and styling options for this app.'}
-              navComponent={CommonStackComponents.appearanceSettingsScreen}
+              navPath={AppPaths.appearanceSettings()}
             />
           </ListSection>
           <Divider bold={true} />
@@ -56,61 +53,66 @@ export const SettingsScreen = ({navigation}: Props) => {
             <NavigationListItem
               title={'Push Notifications'}
               description={'Configure what events you wish to trigger a push notification.'}
-              navComponent={SettingsStackScreenComponents.pushNotificationSettings}
+              navPath={AppPaths.pushNotificationSettings()}
             />
             <NavigationListItem
               title={'Background Worker'}
               description={'Manage the worker that maintains a connection to the server when this app is not running.'}
-              navComponent={SettingsStackScreenComponents.backgroundConnectionSettings}
+              navPath={AppPaths.backgroundConnectionSettings()}
             />
             <NavigationListItem
               title={'Polling'}
               description={'Configure periodic notification updates that happen while the app is running.'}
-              navComponent={SettingsStackScreenComponents.notificationPollerSettingsScreen}
+              navPath={AppPaths.notificationPollerSettings()}
             />
             <NavigationListItem
               title={'Notification Log'}
               description={'A record of every event this device received from the Twitarr server.'}
-              navComponent={CommonStackComponents.notificationLogScreen}
+              navPath={AppPaths.notificationLog()}
             />
           </ListSection>
           <Divider bold={true} />
           <ListSection>
             <ListSubheader>Content</ListSubheader>
             <NavigationListItem
+              title={'Drafts & Pending'}
+              description={'Unsent content saved on this device: drafts, and anything waiting to be sent.'}
+              navPath={AppPaths.draftsSettings()}
+            />
+            <NavigationListItem
               title={'Chat Settings'}
               description={'Settings for Seamail and KrakenTalk.'}
-              navComponent={CommonStackComponents.chatSettingsScreen}
+              navPath={AppPaths.chatSettings()}
             />
             <NavigationListItem
               title={'Forum Settings'}
               description={'Settings for Forum threads and categories.'}
-              navComponent={CommonStackComponents.forumSettingsScreen}
+              navPath={AppPaths.forumSettings()}
             />
             <NavigationListItem
               title={'Image Settings'}
               description={'Manage settings for images.'}
-              navComponent={CommonStackComponents.imageSettingsScreen}
+              navPath={AppPaths.imageSettings()}
             />
             <NavigationListItem
               title={'LFG Settings'}
               description={'Settings for community organized events.'}
-              navComponent={CommonStackComponents.lfgSettingsScreen}
+              navPath={AppPaths.lfgSettings()}
             />
             <NavigationListItem
               title={'Schedule Settings'}
               description={'Settings related to the day and schedule.'}
-              navComponent={CommonStackComponents.eventSettingsScreen}
+              navPath={AppPaths.eventSettings()}
             />
             <NavigationListItem
               title={'Share Settings'}
               description={'Setings for sharing content with other users and apps.'}
-              navComponent={CommonStackComponents.shareSettingsScreen}
+              navPath={AppPaths.shareSettings()}
             />
             <NavigationListItem
               title={'Today Settings'}
               description={'Choose which cards appear on the Today screen.'}
-              navComponent={CommonStackComponents.todaySettingsScreen}
+              navPath={AppPaths.todaySettings()}
             />
           </ListSection>
           <Divider bold={true} />
@@ -119,32 +121,32 @@ export const SettingsScreen = ({navigation}: Props) => {
             <NavigationListItem
               title={'Logging'}
               description={'Configure app logging and export log files.'}
-              navComponent={SettingsStackScreenComponents.loggingSettings}
+              navPath={AppPaths.loggingSettings()}
             />
             <NavigationListItem
               title={'Time'}
               description={'Clock and time settings for this app.'}
-              navComponent={SettingsStackScreenComponents.timeSettingsScreen}
+              navPath={AppPaths.timeSettings()}
             />
             <NavigationListItem
               title={'Cruise Settings'}
               description={'Settings for the cruise.'}
-              navComponent={SettingsStackScreenComponents.cruiseSettingsScreen}
+              navPath={AppPaths.cruiseSettings()}
             />
             <NavigationListItem
               title={'Manage Features'}
               description={'Show server feature state and manage experiments.'}
-              navComponent={SettingsStackScreenComponents.featureSettingsScreen}
+              navPath={AppPaths.featureSettings()}
             />
             <NavigationListItem
               title={'Query Client'}
               description={'Settings for the Twitarr API client.'}
-              navComponent={SettingsStackScreenComponents.querySettingsScreen}
+              navPath={AppPaths.querySettings()}
             />
             <NavigationListItem
               title={'About'}
               description={'Show version information about this app and your device.'}
-              navComponent={SettingsStackScreenComponents.aboutSettingsScreen}
+              navPath={AppPaths.aboutSettings()}
             />
           </ListSection>
           {appConfig.enableDeveloperOptions && (
@@ -155,32 +157,37 @@ export const SettingsScreen = ({navigation}: Props) => {
                 <NavigationListItem
                   title={'Errors'}
                   description={'Generate test error messages.'}
-                  navComponent={SettingsStackScreenComponents.testError}
+                  navPath={AppPaths.testError()}
                 />
                 <NavigationListItem
                   title={'Form Gallery'}
                   description={'Preview every form field to check layout and spacing.'}
-                  navComponent={SettingsStackScreenComponents.formGallery}
+                  navPath={AppPaths.formGallery()}
+                />
+                <NavigationListItem
+                  title={'Text Gallery'}
+                  description={'Preview every text style at the chosen text size.'}
+                  navPath={AppPaths.textGallery()}
                 />
                 <NavigationListItem
                   title={'Today Card Gallery'}
                   description={'Preview every Today card layout to check spacing.'}
-                  navComponent={SettingsStackScreenComponents.todayCardGallery}
+                  navPath={AppPaths.todayCardGallery()}
                 />
                 <NavigationListItem
                   title={'Sockets'}
                   description={'Manage websocket internals.'}
-                  navComponent={SettingsStackScreenComponents.socketSettings}
+                  navPath={AppPaths.socketSettings()}
                 />
                 <NavigationListItem
                   title={'Checkpoints'}
                   description={'Preview each of the checkpoint screens.'}
-                  navComponent={SettingsStackScreenComponents.checkpointSettingScreen}
+                  navPath={AppPaths.checkpointSetting()}
                 />
                 <NavigationListItem
                   title={'Out-of-box Experience'}
                   description={'Internal OOBE information.'}
-                  navComponent={SettingsStackScreenComponents.oobeSettings}
+                  navPath={AppPaths.oobeSettings()}
                 />
               </ListSection>
             </>

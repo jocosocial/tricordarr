@@ -12,16 +12,32 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {ForumPostPinnedParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumThreadPinnedPostsQuery, useForumThreadQuery} from '#src/Queries/Forum/ForumThreadQueries';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {PostData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumPostPinnedScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumPostPinnedScreen>;
 
-export const ForumPostPinnedScreen = ({route}: Props) => {
-  const {data, refetch, isFetching} = useForumThreadPinnedPostsQuery(route.params.forumID);
+/**
+ * The pinned posts of one thread. Wraps the list in the route-params gate.
+ */
+export const ForumPostPinnedScreen = (props: Props) => {
+  return (
+    <RouteParamsScreen schema={ForumPostPinnedParamsSchema} urlPath={`/forum/${props.route.params.forumID}`}>
+      <ForumPostPinnedScreenInner />
+    </RouteParamsScreen>
+  );
+};
+
+/** The pinned posts of one thread once the route params are known to be valid. */
+const ForumPostPinnedScreenInner = () => {
+  const params = useRouteParamsValue(ForumPostPinnedParamsSchema);
+  const {data, refetch, isFetching} = useForumThreadPinnedPostsQuery(params.forumID);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
-  const {data: forumData} = useForumThreadQuery(route.params.forumID);
+  const {data: forumData} = useForumThreadQuery(params.forumID);
   const {commonStyles} = useStyles();
   const flatListRef = useRef<FlashListRef<PostData>>(null);
 

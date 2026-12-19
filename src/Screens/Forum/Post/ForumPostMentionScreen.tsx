@@ -1,4 +1,3 @@
-import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 
@@ -10,24 +9,25 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {ForumStackComponents, ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {ForumPostMentionParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {ForumPostScreenBase} from '#src/Screens/Forum/Post/ForumPostScreenBase';
 
-type Props = StackScreenProps<ForumStackParamList, ForumStackComponents.forumPostMentionScreen>;
-
-export const ForumPostMentionScreen = (props: Props) => {
+/**
+ * The posts that mention the user, or the privileged account chosen in the route params.
+ */
+export const ForumPostMentionScreen = () => {
+  const params = useRouteParamsValue(ForumPostMentionParamsSchema);
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.forumPostMentionHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.forumPostMentionHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={'/forumpost/mentions'}>
-          <ElevationProvider
-            key={props.route.params?.asPrivilegedUser ?? 'self'}
-            initialElevation={props.route.params?.asPrivilegedUser}>
+          <ElevationProvider key={params.asPrivilegedUser ?? 'self'} initialElevation={params.asPrivilegedUser}>
             <ForumPostMentionScreenInner />
           </ElevationProvider>
         </DisabledFeatureScreen>
@@ -86,7 +86,7 @@ const ForumPostMentionScreenInner = () => {
       queryParams={queryParams}
       header={header}
       scrollToTopIntent={userSwitchScrollToTopIntent}
-      helpScreen={CommonStackComponents.forumPostMentionHelpScreen}
+      helpPath={AppPaths.forumPostMentionHelp()}
     />
   );
 };

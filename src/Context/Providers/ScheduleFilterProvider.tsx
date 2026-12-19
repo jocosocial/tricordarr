@@ -4,6 +4,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {ScheduleFilterContext} from '#src/Context/Contexts/ScheduleFilterContext';
+import type {AgeRatingFilterKey} from '#src/Enums/AgeRating';
 import type {EventType} from '#src/Enums/EventType';
 import type {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
 import type {ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
@@ -11,7 +12,7 @@ import type {ScheduleFilterSettings} from '#src/Types';
 
 /**
  * Provides the schedule filter state (see #458): sources (which lists contribute items —
- * additive/OR) and refinements (event type, favorite, shutternaut status, unread — narrow a
+ * additive/OR) and refinements (event type, favorite, shutternaut status, age rating, unread — narrow a
  * source, AND). Selecting a refinement implies its source; deselecting a source clears its
  * refinements. See resolveScheduleSources() in src/Libraries/Schedule.ts for how eventSources
  * resolves to a concrete set.
@@ -24,6 +25,7 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
   const [eventTypeFilter, setEventTypeFilter] = useState('');
   const [eventFavoriteFilter, setEventFavoriteFilter] = useState(false);
   const [eventShutternautFilter, setEventShutternautFilter] = useState<ShutternautFilterKey | undefined>(undefined);
+  const [eventAgeRatingFilter, setEventAgeRatingFilter] = useState<AgeRatingFilterKey | undefined>(undefined);
   const [eventPersonalUnreadFilter, setEventPersonalUnreadFilter] = useState(false);
 
   // Shutternaut filters only make sense for users holding one of the roles. If the role is
@@ -89,6 +91,19 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
     [addSource],
   );
 
+  const setEventAgeRatingFilterWithSource = useCallback(
+    (value: React.SetStateAction<AgeRatingFilterKey | undefined>) => {
+      setEventAgeRatingFilter(prev => {
+        const next = typeof value === 'function' ? value(prev) : value;
+        if (next !== undefined) {
+          addSource('officialEvents');
+        }
+        return next;
+      });
+    },
+    [addSource],
+  );
+
   const setEventPersonalUnreadFilterWithSource = useCallback(
     (value: React.SetStateAction<boolean>) => {
       setEventPersonalUnreadFilter(prev => {
@@ -112,6 +127,7 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
             setEventTypeFilter('');
             setEventFavoriteFilter(false);
             setEventShutternautFilter(undefined);
+            setEventAgeRatingFilter(undefined);
           }
           if (source === 'privateEvents') {
             setEventPersonalUnreadFilter(false);
@@ -129,6 +145,7 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
     setEventTypeFilter('');
     setEventFavoriteFilter(false);
     setEventShutternautFilter(undefined);
+    setEventAgeRatingFilter(undefined);
     setEventPersonalUnreadFilter(false);
   }, []);
 
@@ -138,6 +155,7 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
       eventTypeFilter: eventTypeFilter ? (eventTypeFilter as keyof typeof EventType) : undefined,
       eventFavoriteFilter,
       eventShutternautFilter,
+      eventAgeRatingFilter,
       eventPersonalUnreadFilter,
       showJoinedLfgs: appConfig.schedule.eventsShowJoinedLfgs,
       showOpenLfgs: appConfig.schedule.eventsShowOpenLfgs,
@@ -148,6 +166,7 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
       eventTypeFilter,
       eventFavoriteFilter,
       eventShutternautFilter,
+      eventAgeRatingFilter,
       eventPersonalUnreadFilter,
       appConfig.schedule.eventsShowJoinedLfgs,
       appConfig.schedule.eventsShowOpenLfgs,
@@ -160,6 +179,7 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
     eventTypeFilter ||
     eventFavoriteFilter ||
     eventShutternautFilter !== undefined ||
+    eventAgeRatingFilter !== undefined ||
     eventPersonalUnreadFilter
   );
 
@@ -175,6 +195,8 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
         setEventFavoriteFilter: setEventFavoriteFilterWithSource,
         eventShutternautFilter,
         setEventShutternautFilter: setEventShutternautFilterWithSource,
+        eventAgeRatingFilter,
+        setEventAgeRatingFilter: setEventAgeRatingFilterWithSource,
         eventPersonalUnreadFilter,
         setEventPersonalUnreadFilter: setEventPersonalUnreadFilterWithSource,
         scheduleFilterSettings,

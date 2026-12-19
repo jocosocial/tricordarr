@@ -1,6 +1,7 @@
 import type {UseQueryOptions} from '@tanstack/react-query';
 import type {AxiosError} from 'axios';
 
+import {getHuntEndpoint, getHuntPuzzleEndpoint, HUNT_LIST_ENDPOINT} from '#src/Queries/Hunts/HuntCacheKeys';
 import {useOpenQuery} from '#src/Queries/OpenQuery';
 import {
   type ErrorResponse,
@@ -24,7 +25,7 @@ export type HuntOpenQueryOptions<TData> = Omit<
  * `useOpenQuery`. The API client still sends a bearer token when logged in.
  */
 export const useHuntsQuery = (options?: HuntOpenQueryOptions<HuntListData>) => {
-  return useOpenQuery<HuntListData>('/hunts', {...options, schema: HuntListDataSchema});
+  return useOpenQuery<HuntListData>(HUNT_LIST_ENDPOINT, {...options, schema: HuntListDataSchema});
 };
 
 interface HuntQueryOptions {
@@ -36,7 +37,7 @@ interface HuntQueryOptions {
  * Single hunt with currently unlocked puzzles.
  */
 export const useHuntQuery = ({huntID, options}: HuntQueryOptions) => {
-  return useOpenQuery<HuntData>(`/hunts/${huntID}`, {...options, schema: HuntDataSchema});
+  return useOpenQuery<HuntData>(getHuntEndpoint(huntID), {...options, schema: HuntDataSchema});
 };
 
 interface HuntPuzzleQueryOptions {
@@ -48,7 +49,7 @@ interface HuntPuzzleQueryOptions {
  * Puzzle detail including the current user's call-in history.
  */
 export const useHuntPuzzleQuery = ({puzzleID, options}: HuntPuzzleQueryOptions) => {
-  return useOpenQuery<HuntPuzzleDetailData>(`/hunts/puzzles/${puzzleID}`, {
+  return useOpenQuery<HuntPuzzleDetailData>(getHuntPuzzleEndpoint(puzzleID), {
     ...options,
     schema: HuntPuzzleDetailDataSchema,
   });

@@ -11,15 +11,15 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
-import {useQuartermasterCacheReducer} from '#src/Hooks/Quartermaster/useQuartermasterCacheReducer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {
   getEmptyQuartermasterFormValues,
   toQuartermasterCreateData,
 } from '#src/Libraries/Quartermaster/QuartermasterForm';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useQuartermasterCreateMutation} from '#src/Queries/Quartermaster/QuartermasterMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -28,7 +28,7 @@ import type {QuartermasterFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('QuartermasterCreateScreen.tsx');
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.quartermasterCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.quartermasterCreateScreen>;
 
 /**
  * Create screen for a Quartermastarr item, wrapped in the standard checkpoints.
@@ -36,7 +36,7 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.quarte
 export const QuartermasterCreateScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.quartermasterHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.quartermasterHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.quartermaster} urlPath={'/quartermaster/create'}>
           <QuartermasterCreateScreenInner {...props} />
         </DisabledFeatureScreen>
@@ -49,29 +49,27 @@ export const QuartermasterCreateScreen = (props: Props) => {
  * Create form with Save and Save & Add Another. Both create exactly one item per request.
  */
 const QuartermasterCreateScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const createMutation = useQuartermasterCreateMutation();
-  const {createItems} = useQuartermasterCacheReducer();
-  const dispatchScrollToTop = useScrollToTopIntent();
   const {setSnackbarPayload} = useSnackbar();
   const initialValues = getEmptyQuartermasterFormValues(route.params?.category);
 
   /**
-   * Creates the item and patches the list caches from the response. Resolves `true` on success;
+   * Creates the item (the mutation hook patches the list caches from the response). Resolves `true` on success;
    * a failure has already raised the error snackbar via useTokenAuthMutation, so it is only
    * logged here and swallowed rather than escaping into Formik's submit handling.
    */
   const create = useCallback(
     async (values: QuartermasterFormValues): Promise<boolean> => {
       try {
-        const response = await createMutation.mutateAsync({createData: toQuartermasterCreateData(values)});
-        createItems(response.data);
+        await createMutation.mutateAsync({createData: toQuartermasterCreateData(values)});
         return true;
       } catch (error) {
         logger.error('Quartermastarr create failed.', error);
         return false;
       }
     },
-    [createMutation, createItems],
+    [createMutation],
   );
 
   /**
@@ -79,7 +77,7 @@ const QuartermasterCreateScreenInner = ({navigation, route}: Props) => {
    */
   const onSave = async (values: QuartermasterFormValues) => {
     if (await create(values)) {
-      dispatchScrollToTop(MainStackComponents.quartermasterListScreen);
+      requestScrollToTop(CommonStackComponents.quartermasterListScreen);
       navigation.goBack();
     }
   };
@@ -102,15 +100,11 @@ const QuartermasterCreateScreenInner = ({navigation, route}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.quartermasterHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.quartermasterHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({headerRight: getNavButtons});

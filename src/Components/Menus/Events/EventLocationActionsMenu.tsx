@@ -5,8 +5,9 @@ import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getRoomName} from '#src/Libraries/Ship';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 interface EventLocationActionsMenuProps {
   location: string;
@@ -28,18 +29,15 @@ export const EventLocationActionsMenu = ({
   enableReports = false,
 }: EventLocationActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const roomName = getRoomName(location);
 
   const handleReports = () => {
-    navigation.push(CommonStackComponents.adminEventFeedbackReportsScreen, {location: roomName});
+    openPath(AppPaths.adminEventFeedbackReports({location: roomName}));
   };
 
   const handleEvents = () => {
-    navigation.push(CommonStackComponents.eventLocationScreen, {
-      location: roomName,
-      cruiseDay,
-    });
+    openPath(AppPaths.eventLocation(roomName, {cruiseDay}));
   };
 
   return (

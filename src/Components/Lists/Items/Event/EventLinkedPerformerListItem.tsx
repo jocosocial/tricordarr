@@ -1,13 +1,14 @@
 import React, {memo, useCallback, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {List} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {AvatarImage} from '#src/Components/Images/AvatarImage';
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 interface EventLinkedPerformerListItemProps {
@@ -22,7 +23,7 @@ interface EventLinkedPerformerListItemProps {
 const EventLinkedPerformerListItemInternal = ({performer}: EventLinkedPerformerListItemProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const styles = useMemo(
     () =>
@@ -63,12 +64,12 @@ const EventLinkedPerformerListItemInternal = ({performer}: EventLinkedPerformerL
 
   const onPress = useCallback(() => {
     if (performer.id) {
-      navigation.push(CommonStackComponents.performerScreen, {id: performer.id});
+      openPath(AppPaths.performer(performer.id));
     }
-  }, [navigation, performer.id]);
+  }, [openPath, performer.id]);
 
   return (
-    <List.Item
+    <BaseListItem
       style={styles.item}
       title={performer.name}
       description={performer.isOfficialPerformer ? 'Official Performer' : 'Shadow Performer'}

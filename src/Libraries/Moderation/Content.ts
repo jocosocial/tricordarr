@@ -57,6 +57,41 @@ export const publicFezField = (
   return `${FezTypeHelpers.getChatTypeString(fezType)} is under moderator review`;
 };
 
+/** Text Swiftarr returns in place of a quarantined forum post's text. */
+export const FORUM_POST_QUARANTINED_TEXT = 'This post is under moderator review.';
+
+/** Text Swiftarr returns in place of a quarantined fez post's text. */
+export const FEZ_POST_QUARANTINED_TEXT = 'Post is under moderator review.';
+
+/**
+ * Text of a forum post as the thread and search endpoints return it: the placeholder when the post is
+ * quarantined, the real text otherwise.
+ */
+export const publicForumPostText = (realText: string, status: ContentModerationStatus): string => {
+  return ContentModerationStatusHelpers.showsContent(status) ? realText : FORUM_POST_QUARANTINED_TEXT;
+};
+
+/** Images of a forum post as the thread and search endpoints return them: none when quarantined. */
+export const publicForumPostImages = (
+  realImages: string[] | undefined,
+  status: ContentModerationStatus,
+): string[] | undefined => {
+  return ContentModerationStatusHelpers.showsContent(status) ? realImages : undefined;
+};
+
+/** Text of a fez post as the fez endpoint returns it: the placeholder when quarantined, the real text otherwise. */
+export const publicFezPostText = (realText: string, status: ContentModerationStatus): string => {
+  return ContentModerationStatusHelpers.showsContent(status) ? realText : FEZ_POST_QUARANTINED_TEXT;
+};
+
+/** Image of a fez post as the fez endpoint returns it: none when quarantined. */
+export const publicFezPostImage = (
+  realImage: string | undefined,
+  status: ContentModerationStatus,
+): string | undefined => {
+  return ContentModerationStatusHelpers.showsContent(status) ? realImage : undefined;
+};
+
 /**
  * Minimal ForumData so ForumThreadEditScreen can rename a thread from moderation.
  * Uses ForumModerationData.title (the original), not public ForumData, which

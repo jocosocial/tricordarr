@@ -14,29 +14,42 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {FezType} from '#src/Enums/FezType';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {WebSocketState} from '#src/Libraries/Network/Websockets';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
+import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.fezChatDetailsScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.fezChatDetailsScreen>;
 
 /**
  * @TODO This needs a proper DisabledFeatureScreen wrapper but we dont have unique routes.
  * Consider passing the entire FezData for typing? or just FezType?
  */
-export const FezChatDetailsScreen = ({route, navigation}: Props) => {
+export const FezChatDetailsScreen = (props: Props) => {
+  return (
+    <RouteParamsScreen schema={FezIDParamsSchema} urlPath={`/lfg/${props.route.params.fezID}`}>
+      <FezChatDetailsScreenInner {...props} />
+    </RouteParamsScreen>
+  );
+};
+
+/** The details screen once its route params are known to be valid. */
+const FezChatDetailsScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
+  const params = useRouteParamsValue(FezIDParamsSchema);
   const participantMutation = useFezParticipantMutation();
   // This overrides the default query options of refetchOnFocus and refetchOnMount. Since the user
   // just came from the chat screen the data is probably fresh enough to be just fine.
-  const {fezData, refetch, isFetching, isOwner} = useFezData({fezID: route.params.fezID, queryOptions: {}});
+  const {fezData, refetch, isFetching, isOwner} = useFezData({fezID: params.fezID, queryOptions: {}});
   const {fezSockets} = useSocket();
-  const {updateMembership} = useFezCacheReducer();
-  const dispatchScrollToTop = useScrollToTopIntent();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
 
   const onParticipantRemove = (fezID: string, userID: string) => {
@@ -47,9 +60,8 @@ export const FezChatDetailsScreen = ({route, navigation}: Props) => {
         userID: userID,
       },
       {
-        onSuccess: response => {
-          updateMembership(fezID, response.data);
-          dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
+        onSuccess: () => {
+          requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
         },
       },
     );
@@ -103,7 +115,7 @@ export const FezChatDetailsScreen = ({route, navigation}: Props) => {
           {manageUsers && (
             <FezParticipantAddItem
               onPress={() => {
-                navigation.push(CommonStackComponents.seamailAddParticipantScreen, {fez: fezData});
+                openPath(AppPaths.seamailAddParticipant(fezData.fezID));
               }}
             />
           )}
@@ -114,7 +126,7 @@ export const FezChatDetailsScreen = ({route, navigation}: Props) => {
                 key={u.userID}
                 user={u}
                 owner={fezData.owner}
-                onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: u.userID})}
+                onPress={() => openPath(AppPaths.userProfile(u.userID))}
               />
             ))}
         </ListSection>

@@ -10,7 +10,10 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -30,6 +33,8 @@ export const AdminScreen = () => {
  * Server Admin hub, grouped to match Swiftarr's `/admin` root: Communication, Configuration, and Data Loading.
  */
 const AdminScreenInner = () => {
+  const openPath = useOpenPath();
+  const openDestination = useOpenDestination();
   const navigation = useCommonStack();
   const access = useAdminAccess();
   const {data: userNotificationData} = useUserNotificationDataQuery();
@@ -55,28 +60,19 @@ const AdminScreenInner = () => {
               <NavigationListItem
                 title={'Announcements'}
                 description={'Create, edit, and delete system-wide announcements.'}
-                navComponent={CommonStackComponents.adminAnnouncementsScreen}
+                navPath={AppPaths.adminAnnouncements()}
               />
               <NavigationListItem
                 title={'Daily Themes'}
-                description={
-                  access.canManageThemes
-                    ? 'Set info for theme days, including explanatory text and pictures.'
-                    : 'View all daily themes, including explanatory text and pictures.'
-                }
-                navComponent={
-                  access.canManageThemes
-                    ? CommonStackComponents.adminDailyThemesScreen
-                    : CommonStackComponents.dailyThemesScreen
-                }
+                description={'Set info for theme days, including explanatory text and pictures.'}
+                onPress={() => openDestination('dailyThemes')}
               />
               <NavigationListItem
                 title={'TwitarrTeam Seamail'}
                 description={
                   ttSeamailCount ? `Seamail to @twitarrteam. ${ttSeamailCount} new.` : 'Seamail to @twitarrteam.'
                 }
-                navComponent={CommonStackComponents.seamailListScreen}
-                params={{asPrivilegedUser: PrivilegedUserAccounts.TwitarrTeam, noDrawer: true}}
+                navPath={AppPaths.seamailList({asPrivilegedUser: PrivilegedUserAccounts.TwitarrTeam, noDrawer: true})}
               />
               <NavigationListItem
                 title={'TwitarrTeam Forum Mentions'}
@@ -85,14 +81,22 @@ const AdminScreenInner = () => {
                     ? `Mentions of @twitarrteam in forum posts. ${ttMentionCount} new.`
                     : 'Mentions of @twitarrteam in forum posts.'
                 }
-                navComponent={CommonStackComponents.forumPostMentionScreen}
-                params={{asPrivilegedUser: PrivilegedUserAccounts.TwitarrTeam}}
+                onPress={() =>
+                  openPath(AppPaths.forumPostMentions({asPrivilegedUser: PrivilegedUserAccounts.TwitarrTeam}))
+                }
               />
               <NavigationListItem
                 title={'Event Feedback'}
                 description={'Print room signs, view host reports, and download CSV.'}
-                navComponent={CommonStackComponents.adminEventFeedbackScreen}
+                navPath={AppPaths.adminEventFeedback()}
               />
+              {access.canManageDailyReports && (
+                <NavigationListItem
+                  title={'Daily Reports'}
+                  description={'Draft, edit, and export the daily report for JoCo Cruise Operations.'}
+                  navPath={AppPaths.adminDailyReports()}
+                />
+              )}
             </ListSection>
           </>
         )}
@@ -108,39 +112,55 @@ const AdminScreenInner = () => {
                     ? 'Limits, notifications, Wi-Fi, and related server options.'
                     : 'View server settings. Only the admin account can change them.'
                 }
-                navComponent={CommonStackComponents.adminServerSettingsScreen}
+                navPath={AppPaths.adminServerSettings()}
               />
               <NavigationListItem
                 title={'Disabled Features'}
                 description={'Enable or disable features per client. Disabling for All Clients turns the API off.'}
-                navComponent={CommonStackComponents.adminFeaturesScreen}
+                navPath={AppPaths.adminFeatures()}
               />
+              {access.canManageClientApps && (
+                <NavigationListItem
+                  title={'Client Apps'}
+                  description={'Manage the list of suggested client apps.'}
+                  navPath={AppPaths.adminClientApps()}
+                />
+              )}
               {access.canAssignDiscordRegCodes && (
                 <NavigationListItem
                   title={'Assign Reg Code'}
                   description={'Allocate a pre-prod registration code to a Discord user. Does not work on boat.'}
-                  navComponent={CommonStackComponents.adminDiscordRegCodeScreen}
+                  navPath={AppPaths.adminDiscordRegCode()}
                 />
               )}
               {access.canManageAccessLevels && (
                 <NavigationListItem
                   title={'Access Levels'}
                   description={'Promote or demote Moderators, TwitarrTeam, and THO.'}
-                  navComponent={CommonStackComponents.adminAccessLevelsScreen}
+                  navPath={AppPaths.adminAccessLevels()}
                 />
               )}
               {access.canManageRoles && (
                 <NavigationListItem
                   title={'User Roles'}
                   description={'Assign roles such as Account Manager, Shutternaut, and Karaoke Manager.'}
-                  navComponent={CommonStackComponents.adminUserRolesScreen}
+                  navPath={AppPaths.adminUserRoles()}
                 />
               )}
               {access.canViewRollup && (
                 <NavigationListItem
                   title={'Show Table Counts'}
                   description={'Database row counts for users, posts, reports, and more.'}
-                  navComponent={CommonStackComponents.adminRollupScreen}
+                  navPath={AppPaths.adminRollup()}
+                />
+              )}
+              {access.canViewAuditLog && (
+                <NavigationListItem
+                  title={'Audit Log'}
+                  description={
+                    'Settings changes, role and access level changes, auto-quarantines, and other server events.'
+                  }
+                  navPath={AppPaths.adminAuditLog()}
                 />
               )}
             </ListSection>
@@ -153,37 +173,35 @@ const AdminScreenInner = () => {
               <ListSubheader>Data Loading</ListSubheader>
               <NavigationListItem
                 title={'Schedule Manager'}
-                description={'Upload an ICS file, verify the diff, and apply it.'}
-                navComponent={CommonStackComponents.siteUIScreen}
-                params={{resource: 'schedule', admin: true}}
+                description={'Update the schedule from Sched or an ICS file, and read the update log.'}
+                navPath={AppPaths.adminSchedule()}
               />
               <NavigationListItem
                 title={'Performers'}
-                description={'Manage performers and link them to their events.'}
-                navComponent={CommonStackComponents.siteUIScreen}
-                params={{resource: 'performer/root', admin: true}}
+                description={'Import performers in bulk and link them to their events.'}
+                navPath={AppPaths.adminPerformers()}
               />
               {access.canBulkUser && (
                 <>
                   <NavigationListItem
                     title={'User'}
                     description={'Download or upload a user archive. Server should be in admin-only mode for import.'}
-                    navComponent={CommonStackComponents.adminBulkUserScreen}
+                    navPath={AppPaths.adminBulkUser()}
                   />
                   <NavigationListItem
                     title={'Karaoke'}
                     description={'Reload karaoke songs from the server seed files.'}
-                    navComponent={CommonStackComponents.adminKaraokeScreen}
+                    navPath={AppPaths.adminKaraoke()}
                   />
                   <NavigationListItem
                     title={'Board Games'}
                     description={'Reload board games from the server seed files.'}
-                    navComponent={CommonStackComponents.adminBoardgamesScreen}
+                    navPath={AppPaths.adminBoardgames()}
                   />
                   <NavigationListItem
                     title={'Time Zones'}
                     description={'Every time zone change we undergo during the cruise.'}
-                    navComponent={CommonStackComponents.adminTimeZonesScreen}
+                    navPath={AppPaths.adminTimeZones()}
                   />
                 </>
               )}

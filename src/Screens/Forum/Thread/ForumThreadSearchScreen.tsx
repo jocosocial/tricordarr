@@ -5,27 +5,40 @@ import {ForumThreadSearchBar} from '#src/Components/Search/ForumThreadSearchBar'
 import {AppView} from '#src/Components/Views/AppView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCategoryData} from '#src/Hooks/Forum/useCategoryData';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {ForumThreadSearchParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-export type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadSearchScreen>;
+export type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumThreadSearchScreen>;
 
-export const ForumThreadSearchScreen = (props: Props) => {
+/**
+ * Thread search, optionally limited to a category.
+ */
+export const ForumThreadSearchScreen = () => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadSearchHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.forumThreadSearchHelp()}>
       <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={'/forums'}>
-        <ForumThreadSearchScreenInner {...props} />
+        <ForumThreadSearchScreenInner />
       </DisabledFeatureScreen>
     </PreRegistrationScreen>
   );
 };
 
-const ForumThreadSearchScreenInner = ({route}: Props) => {
+/**
+ * The thread search form and results, scoped by the route params.
+ */
+const ForumThreadSearchScreenInner = () => {
+  const params = useRouteParamsValue(ForumThreadSearchParamsSchema);
+  const categoryID = params.categoryID;
+  const category = useCategoryData(categoryID);
   return (
     <AppView>
-      {route.params.category && <ListTitleView title={route.params.category.title} />}
-      <ForumThreadSearchBar category={route.params.category} />
+      {category && <ListTitleView title={category.title} />}
+      <ForumThreadSearchBar categoryID={categoryID} />
     </AppView>
   );
 };

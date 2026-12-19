@@ -5,8 +5,8 @@ import {Text} from 'react-native-paper';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {PhotostreamImageData} from '#src/Structs/ControllerStructs';
 
 interface PhotostreamImageBodyViewProps {
@@ -15,20 +15,16 @@ interface PhotostreamImageBodyViewProps {
 
 export const PhotostreamImageBodyView = (props: PhotostreamImageBodyViewProps) => {
   const {commonStyles} = useStyles();
-  const navigation = useMainStack();
+  const openPath = useOpenPath();
 
   const onEventPress = () => {
     if (props.image.event) {
-      navigation.push(CommonStackComponents.eventScreen, {
-        eventID: props.image.event.eventID,
-      });
+      openPath(AppPaths.event(props.image.event.eventID));
     }
   };
 
   const onLocationPress = () => {
-    navigation.push(CommonStackComponents.mapScreen, {
-      location: props.image.location,
-    });
+    openPath(AppPaths.map({location: props.image.location}));
   };
 
   const styles = StyleSheet.create({
@@ -43,6 +39,10 @@ export const PhotostreamImageBodyView = (props: PhotostreamImageBodyViewProps) =
     icon: {
       ...commonStyles.marginRightSmall,
     },
+    text: {
+      ...commonStyles.flexShrink,
+      minWidth: 0,
+    },
   });
 
   return (
@@ -51,7 +51,9 @@ export const PhotostreamImageBodyView = (props: PhotostreamImageBodyViewProps) =
         <TouchableOpacity onPress={onLocationPress}>
           <View style={styles.rowContainer}>
             <AppIcon icon={AppIcons.map} style={styles.icon} />
-            <Text variant={'bodyMedium'}>{props.image.location}</Text>
+            <Text variant={'bodyMedium'} style={styles.text}>
+              {props.image.location}
+            </Text>
           </View>
         </TouchableOpacity>
       )}
@@ -59,7 +61,9 @@ export const PhotostreamImageBodyView = (props: PhotostreamImageBodyViewProps) =
         <TouchableOpacity onPress={onEventPress}>
           <View style={styles.rowContainer}>
             <AppIcon icon={AppIcons.events} style={styles.icon} />
-            <Text variant={'bodyMedium'}>{props.image.event.title}</Text>
+            <Text variant={'bodyMedium'} style={styles.text}>
+              {props.image.event.title}
+            </Text>
           </View>
         </TouchableOpacity>
       )}

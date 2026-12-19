@@ -1,23 +1,32 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import React from 'react';
+import React, {useMemo} from 'react';
 
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
-import {getForumThreadReadState} from '#src/Libraries/ChatList/InitialScroll';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {type ForumReadState, getForumThreadReadState} from '#src/Libraries/ChatList/InitialScroll';
+import {ForumThreadParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumThreadQuery} from '#src/Queries/Forum/ForumThreadQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import {ForumThreadScreenBase} from '#src/Screens/Forum/Thread/ForumThreadScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumThreadScreen>;
 
+/**
+ * A forum thread. Wraps the thread in the route-params gate.
+ */
 export const ForumThreadScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadHelpScreen}>
-      <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={`/forum/${props.route.params.forumID}`}>
-        <ForumThreadScreenInner {...props} />
-      </DisabledFeatureScreen>
+    <PreRegistrationScreen helpPath={AppPaths.forumThreadHelp()}>
+      <RouteParamsScreen schema={ForumThreadParamsSchema} urlPath={`/forum/${props.route.params.forumID}`}>
+        <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={`/forum/${props.route.params.forumID}`}>
+          <ForumThreadScreenInner />
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
@@ -27,7 +36,8 @@ export const ForumThreadScreen = (props: Props) => {
  * was opened from or, when there is none (a link, an event forum, a moderation screen), from the
  * thread fetch itself (`ForumData.readCount`, jocosocial/swiftarr#688).
  */
-const ForumThreadScreenInner = ({route}: Props) => {
+const ForumThreadScreenInner = () => {
+  const params = useRouteParamsValue(ForumThreadParamsSchema);
   const {
     data,
     refetch,
@@ -40,8 +50,15 @@ const ForumThreadScreenInner = ({route}: Props) => {
     isFetchingPreviousPage,
     hasNextPage,
     hasPreviousPage,
-  } = useForumThreadQuery(route.params.forumID);
-  const listReadState = route.params.forumListData;
+  } = useForumThreadQuery(params.forumID);
+  const {initialReadCount, initialPostCount} = params;
+  const listReadState = useMemo(
+    (): ForumReadState | undefined =>
+      initialReadCount !== undefined && initialPostCount !== undefined
+        ? {readCount: initialReadCount, postCount: initialPostCount}
+        : undefined,
+    [initialReadCount, initialPostCount],
+  );
   // Only a fetch made since this screen mounted counts: a thread restored from the persisted cache
   // carries the read count from an earlier visit. Frozen, because each later fetch moves the server's
   // read marker and would move the New divider with it.
@@ -66,8 +83,8 @@ const ForumThreadScreenInner = ({route}: Props) => {
       hasNextPage={hasNextPage}
       hasPreviousPage={hasPreviousPage}
       readState={listReadState ?? fetchedReadState}
-      titleOverride={route.params.titleOverride}
-      initialElevation={route.params.asPrivilegedUser}
+      titleOverride={params.titleOverride}
+      initialElevation={params.asPrivilegedUser}
     />
   );
 };

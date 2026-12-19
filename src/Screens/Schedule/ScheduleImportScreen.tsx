@@ -1,4 +1,3 @@
-import {useQueryClient} from '@tanstack/react-query';
 import type {FormikHelpers} from 'formik';
 import type {VEvent} from 'node-ical';
 import pluralize from 'pluralize';
@@ -15,8 +14,6 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
-import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {createLogger} from '#src/Libraries/Logger';
 import {getCalFeedFromUrl, getEventUid} from '#src/Libraries/Schedule';
@@ -32,11 +29,9 @@ export const ScheduleImportScreen = () => {
   const {schedBaseUrl, updateServerProfile} = useServerProfile();
   const {data: twitarrEvents, refetch} = useEventsQuery({});
   const eventFavoriteMutation = useEventFavoriteMutation();
-  const {updateFavorite} = useEventCacheReducer();
   const [log, setLog] = useState<string[]>([]);
   const {setSnackbarPayload} = useSnackbar();
   const {commonStyles} = useStyles();
-  const queryClient = useQueryClient();
 
   const writeLog = (line: string) => setLog(prevLogs => [...prevLogs, line]);
 
@@ -93,24 +88,14 @@ export const ScheduleImportScreen = () => {
         continue;
       }
       mutations.push(
-        eventFavoriteMutation
-          .mutateAsync({
-            eventID: twitarrEvent.eventID,
-            action: 'favorite',
-          })
-          .then(() => updateFavorite(twitarrEvent, true)),
+        eventFavoriteMutation.mutateAsync({
+          event: twitarrEvent,
+          action: 'favorite',
+        }),
       );
     }
     await Promise.allSettled(mutations);
     successCount = mutations.length;
-    if (successCount > 0) {
-      // Favoriting changes server-side notification/countdown state that can't be derived
-      // locally, so this one still needs a refetch.
-      const invalidations = UserNotificationDataHelpers.getCacheKeys().map(key =>
-        queryClient.invalidateQueries({queryKey: key}),
-      );
-      await Promise.all(invalidations);
-    }
     writeLog('');
     if (successCount === 0 && skipCount === 0) {
       writeLog('Found no events to import. Check username and prerequisites above.');

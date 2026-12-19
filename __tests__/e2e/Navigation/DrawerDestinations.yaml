@@ -1,0 +1,118 @@
+# Drawer destinations are hidden tabs of their own (docs/Specifications/Layout.md, section 7.2), on the
+# phone's bottom bar and on the tablet rail alike. Each keeps its own history while the user is elsewhere,
+# pressing the open destination again pops it to its root (rail), a link to it pops back to its root, and Android
+# Back at its root leaves it.
+#
+# Settings is the destination under test because its pages are local and need no server content. iOS folds
+# a settings row's description into its accessibility text ("Server URL, URL of the Twitarr server."), so
+# row selectors end in `.*`.
+#
+# Precondition: the app is running and signed in (run ../OOBE/Login.yaml first).
+#
+# Env (pass with `-e NAME=value`; see docs/Testing.md, "Flow environment variables"): APP_ID
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: '(?s).*Forums.*'
+    timeout: 120000
+# Start from a known place: Settings at its root (a destination keeps its history from an earlier run) and then Today, whose root shows the drawer toggle on the phone.
+- openLink: "tricordarr://settings"
+- waitForAnimationToEnd
+- openLink: "tricordarr://home"
+- waitForAnimationToEnd
+
+# Open Settings and go one level deeper.
+- runFlow:
+    file: subflows/OpenDestination.yaml
+    env:
+      RAIL_ID: "navigationRailSettings-button"
+      LABEL: "Settings"
+      SCROLL: "DOWN"
+- assertVisible: "Server URL.*"
+# On the phone a destination's root has a Back arrow in place of the drawer toggle, Settings included (its pages
+# are screens of the tab's own stack, like every other destination's).
+- runFlow:
+    when:
+      notVisible:
+        id: "navigationRail-view"
+    commands:
+      - assertVisible:
+          id: "headerBack-headerButton"
+      - assertNotVisible:
+          id: "drawerToggle-button"
+- tapOn: "Appearance.*"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "useSystemTheme-switch"
+
+# Leave for another destination, then come back: Settings is still on Appearance.
+- runFlow:
+    file: subflows/OpenDestination.yaml
+    env:
+      RAIL_ID: "navigationRail-directory-button"
+      LABEL: "Directory"
+      SCROLL: "UP"
+- assertNotVisible:
+    id: "useSystemTheme-switch"
+- runFlow:
+    file: subflows/OpenDestination.yaml
+    env:
+      RAIL_ID: "navigationRailSettings-button"
+      LABEL: "Settings"
+      SCROLL: "DOWN"
+- assertVisible:
+    id: "useSystemTheme-switch"
+
+# Pressing the open destination again pops it to its root. Only the rail can do that from a deeper screen:
+# the phone's drawer toggle is only on root screens, so there the flow goes back to the root instead.
+- runFlow:
+    when:
+      visible:
+        id: "navigationRail-view"
+    commands:
+      - tapOn:
+          id: "navigationRailSettings-button"
+      - waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible:
+        id: "navigationRail-view"
+    commands:
+      - runFlow:
+          when:
+            platform: Android
+          commands:
+            - back
+      # iOS has no system Back; tap the header's back button.
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            - tapOn: "Go back"
+      - waitForAnimationToEnd
+- assertVisible: "Server URL.*"
+- assertNotVisible:
+    id: "useSystemTheme-switch"
+
+# A link to the destination pops back to its root rather than pushing a second Settings.
+- tapOn: "Appearance.*"
+- waitForAnimationToEnd
+- openLink: "tricordarr://settings"
+- waitForAnimationToEnd
+- assertVisible: "Server URL.*"
+- assertNotVisible:
+    id: "useSystemTheme-switch"
+
+# Android Back: deeper screens pop first, and at the root Back leaves the destination (for Today).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Appearance.*"
+      - waitForAnimationToEnd
+      - back
+      - waitForAnimationToEnd
+      - assertVisible: "Server URL.*"
+      - back
+      - waitForAnimationToEnd
+      - assertNotVisible: "Server URL.*"

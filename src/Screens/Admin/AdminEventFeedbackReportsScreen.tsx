@@ -19,14 +19,16 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getRoomName, getUniqueRoomNames} from '#src/Libraries/Ship';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackReportsQuery} from '#src/Queries/Admin/EventFeedbackQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {EventFeedbackReport} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminEventFeedbackReportsScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminEventFeedbackReportsScreen>;
 
 type EventFeedbackReportWithId = EventFeedbackReport & {id: string};
 
@@ -45,6 +47,7 @@ export const AdminEventFeedbackReportsScreen = (props: Props) => {
 };
 
 const AdminEventFeedbackReportsScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const listRef = useRef<FlashListRef<EventFeedbackReportWithId>>(null);
   const {data: reports, refetch, isLoading} = useEventFeedbackReportsQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
@@ -93,7 +96,7 @@ const AdminEventFeedbackReportsScreenInner = ({navigation, route}: Props) => {
               <Item
                 title={'Stats'}
                 iconName={AppIcons.statistics}
-                onPress={() => navigation.push(CommonStackComponents.adminEventFeedbackStatsScreen)}
+                onPress={() => openPath(AppPaths.adminEventFeedbackStats())}
               />
               <EventFeedbackLocationFilterMenu
                 locations={locations}
@@ -105,12 +108,12 @@ const AdminEventFeedbackReportsScreenInner = ({navigation, route}: Props) => {
           <Item
             title={'Help'}
             iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.eventFeedbackHelpScreen, {mode: 'admin'})}
+            onPress={() => openPath(AppPaths.eventFeedbackHelp({mode: 'admin'}))}
           />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [hasQueryFilter, locationName, locations, navigation]);
+  }, [hasQueryFilter, locationName, locations, openPath]);
 
   const renderItem = useCallback(({item}: {item: EventFeedbackReportWithId}) => {
     return <EventFeedbackReportListItem report={item} />;

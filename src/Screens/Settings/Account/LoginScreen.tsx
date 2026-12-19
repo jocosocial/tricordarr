@@ -1,4 +1,4 @@
-import {type RouteProp, StackActions, useNavigation, useRoute} from '@react-navigation/native';
+import {type RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import type {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect, useMemo, useRef} from 'react';
 import {Text} from 'react-native-paper';
@@ -8,13 +8,16 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
+import {RateLimitWarningView} from '#src/Components/Views/Warnings/RateLimitWarningView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useOnboardingCommit} from '#src/Hooks/Onboarding/useOnboardingCommit';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
-import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import type {OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {useLoginMutation} from '#src/Queries/Auth/LoginMutations';
 import type {LoginFormValues} from '#src/Types/FormValues';
 
@@ -28,6 +31,7 @@ export const LoginScreen = () => {
   // Hooks rather than screen props: the setup stack renders this screen too. Its params are a
   // superset of the Settings stack's.
   const navigation = useNavigation();
+  const openPath = useOpenPath();
   const route = useRoute<RouteProp<OobeStackParamList, 'LoginScreen'>>();
   const mode = route.params?.mode;
   const {commonStyles} = useStyles();
@@ -66,7 +70,7 @@ export const LoginScreen = () => {
         // Inside the setup flow that still moves on to the session step.
         if (mounted.current) {
           if (mode) {
-            navigation.dispatch(StackActions.replace(OobeStackComponents.oobeSessionScreen, {mode}));
+            openPath(AppPaths.oobeSession({mode}), {mode: 'replace'});
           } else {
             navigation.goBack();
           }
@@ -77,11 +81,12 @@ export const LoginScreen = () => {
         formikHelpers.setSubmitting(false);
       }
     },
-    [loginMutation, serverUrl, siteLogin, commitSignIn, navigation, setSnackbarPayload, mode],
+    [loginMutation, serverUrl, siteLogin, commitSignIn, navigation, openPath, setSnackbarPayload, mode],
   );
 
   return (
     <AppView disablePreRegistrationWarning={!!mode}>
+      <RateLimitWarningView error={loginMutation.error} submittedAt={loginMutation.submittedAt} />
       <ScrollingContentView isStack={true}>
         <PaddedContentView padTop={true} padBottom={false}>
           <Text style={commonStyles.marginBottom}>Logging in to {serverUrl}.</Text>

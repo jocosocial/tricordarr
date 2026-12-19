@@ -15,8 +15,9 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
 import {useFezFavoriteMutation} from '#src/Queries/Fez/FezFavoriteMutations';
 import {useFezMuteMutation} from '#src/Queries/Fez/FezMuteMutations';
 
@@ -28,22 +29,21 @@ interface FezChatActionsMenuProps {
 export const FezChatScreenActionsMenu = ({fezID, onRefresh}: FezChatActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const {isChatEditable, isParticipant, isMuted, isFavorite} = useFezData({fezID: fezID});
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {hasModerator, hasTwitarrTeam} = usePrivilege();
   const canAccessCommunitySupport = useCommunitySupportAccess();
   const muteMutation = useFezMuteMutation();
   const favoriteMutation = useFezFavoriteMutation();
-  const commonNavigation = useCommonStack();
   const [muteRefreshing, setMuteRefreshing] = React.useState(false);
   const [favoriteRefreshing, setFavoriteRefreshing] = React.useState(false);
 
   const detailsAction = () => {
-    navigation.push(CommonStackComponents.fezChatDetailsScreen, {fezID: fezID});
+    openPath(AppPaths.fezChatDetails(fezID));
     closeMenu();
   };
 
   const editAction = () => {
-    navigation.push(CommonStackComponents.seamailEditScreen, {fezID: fezID});
+    openPath(AppPaths.seamailEdit(fezID));
     closeMenu();
   };
 
@@ -122,7 +122,7 @@ export const FezChatScreenActionsMenu = ({fezID, onRefresh}: FezChatActionsMenuP
             title={'Moderate'}
             onPress={() => {
               closeMenu();
-              pushModerateResource(navigation, 'lfg', fezID);
+              openPath(getModerateResourcePath('lfg', fezID));
             }}
           />
         )}
@@ -132,7 +132,7 @@ export const FezChatScreenActionsMenu = ({fezID, onRefresh}: FezChatActionsMenuP
         leadingIcon={AppIcons.help}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.fezChatHelpScreen);
+          openPath(AppPaths.fezChatHelp());
         }}
       />
     </AppMenu>

@@ -8,8 +8,10 @@ import {
 } from 'react-navigation-header-buttons';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppConstants} from '#src/Libraries/AppConstants';
+import {capTextScale} from '#src/Libraries/TextScale';
 
 /** Size of a header button's icon. The button's touch target is larger (`AppConstants.minTouchTarget`). */
 export const HEADER_ICON_SIZE = 23;
@@ -31,6 +33,7 @@ export const MaterialHeaderButton: HeaderButtonsComponentType = props => {
   const {theme} = useAppTheme();
 
   const {commonStyles} = useStyles();
+  const chromeTextScale = capTextScale(useTextScale());
   // A disabled button gets the theme's disabled tone so it reads as inert.
   const disabledColor = props.disabled ? theme.colors.onSurfaceDisabled : undefined;
   const color = disabledColor ?? (props.color || theme.colors.onBackground);
@@ -51,9 +54,9 @@ export const MaterialHeaderButton: HeaderButtonsComponentType = props => {
           ...(StyleSheet.flatten(itemStyle) as ViewStyle | undefined),
         },
         // Follows the icon's color, so an Item given an explicit color keeps its label legible too.
-        title: {color, fontSize: 17, marginLeft: 4},
+        title: {color, fontSize: chromeTextScale.toToken(17), marginLeft: 4},
       }),
-    [commonStyles, itemStyle, color],
+    [commonStyles, itemStyle, color, chromeTextScale],
   );
 
   // the `props` here come from <Item ... />

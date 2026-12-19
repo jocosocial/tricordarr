@@ -5,7 +5,6 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
 import {ModerateButtonHelpTopicView} from '#src/Components/Views/Help/Common/ModerateButtonHelpTopicView';
-import {ReloadButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReloadButtonHelpTopicView';
 import {ReportButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReportButtonHelpTopicView';
 import {ShareButtonHelpTopicView} from '#src/Components/Views/Help/Common/ShareButtonHelpTopicView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
@@ -42,10 +41,6 @@ export const QuartermasterHelpScreen = () => {
           <HelpTopicView title={'Clean Up'}>
             Items do not expire. Please delete your items once you no longer have or need them.
           </HelpTopicView>
-          <HelpTopicView title={'Moderated Items'}>
-            Items that a moderator has quarantined show a notice instead of their contents, and you cannot open them.
-            Locked items can still be viewed, but their owner can no longer change or delete them.
-          </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Swipe Actions'}>
           <HelpTopicView title={'Your Items'} icon={AppIcons.delete}>
@@ -64,11 +59,10 @@ export const QuartermasterHelpScreen = () => {
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
-          <HelpTopicView title={'Filter'} icon={AppIcons.filter}>
-            "My Items" limits the list to things you posted, within Have or Need. A filter is active if the menu icon is
-            blue. Long press the filter menu button to clear any active filters.
+          <HelpTopicView title={'My Items'} icon={AppIcons.user}>
+            Limits the list to things you posted, within Have or Need. The button is blue while it is on. Press it again
+            to turn it off.
           </HelpTopicView>
-          <ReloadButtonHelpTopicView />
           <HelpTopicView title={'Send Seamail'} icon={AppIcons.seamail}>
             On an item, starts a Seamail with the person who posted it, with the item name as the subject. This is not
             available for your own items or anonymous items.

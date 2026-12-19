@@ -20,35 +20,41 @@ import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/Moder
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {ForumPostModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
-import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
 import {alertDeleteModeratedContent} from '#src/Libraries/Alerts/ModerationAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {postDataFromDetail} from '#src/Libraries/Moderation/Content';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumPostDeleteMutation} from '#src/Queries/Forum/ForumPostMutations';
+import {getForumPostModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {useForumPostModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import type {PostEditLogData} from '#src/Structs/ControllerStructs';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateForumPostScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateForumPostScreen>;
 
+/**
+ * A single forum post for moderators.
+ */
 const ModerateForumPostScreenInner = ({route}: Props) => {
+  const openPath = useOpenPath();
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openUserContent = useOpenUserContent();
   const {setSnackbarPayload} = useSnackbar();
   const {commonStyles} = useStyles();
   const {data, refetch, isLoading} = useForumPostModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(ForumPostModerationDataHelpers.getCacheKeys(id));
+  const actions = useModerationContentActions(getForumPostModerationCacheKeys(id));
   const deleteMutation = useForumPostDeleteMutation();
-  const {deletePost} = useForumCacheReducer();
   const getNavButtons = useModerationHeaderButtons({
     contentType: ShareContentType.forumPost,
     contentID: id,
@@ -97,10 +103,9 @@ const ModerateForumPostScreenInner = ({route}: Props) => {
   const onDelete = () => {
     alertDeleteModeratedContent('forum post', () => {
       deleteMutation.mutate(
-        {postID: id},
+        {postID: id, forumID: data.forumPost.forumID},
         {
           onSuccess: async () => {
-            deletePost(data.forumPost.postID, data.forumPost.forumID, undefined);
             await actions.invalidate();
             setSnackbarPayload({message: 'Forum post deleted.', messageType: 'info'});
           },
@@ -110,11 +115,7 @@ const ModerateForumPostScreenInner = ({route}: Props) => {
   };
 
   const onEdit = () => {
-    navigation.push(CommonStackComponents.forumPostEditScreen, {
-      postData,
-      forumID: data.forumPost.forumID,
-      intent: 'moderate',
-    });
+    openPath(AppPaths.forumPostEdit(data.forumPost.postID, {intent: 'moderate'}));
   };
 
   /**
@@ -122,10 +123,7 @@ const ModerateForumPostScreenInner = ({route}: Props) => {
    * instead of /forum/post/{id}/forum, which 404s on deleted posts.
    */
   const onViewInContext = () => {
-    navigation.push(CommonStackComponents.forumThreadPostScreen, {
-      postID: String(data.forumPost.postID),
-      forumID: data.forumPost.forumID,
-    });
+    openPath(AppPaths.forumThreadPost(data.forumPost.postID, {forumID: data.forumPost.forumID}));
   };
 
   return (
@@ -153,7 +151,7 @@ const ModerateForumPostScreenInner = ({route}: Props) => {
           <NavigationListItem
             title={'All Forum Posts'}
             description={'View all forum posts by this user.'}
-            onPress={() => navigation.push(CommonStackComponents.forumPostUserScreen, {user: data.forumPost.author})}
+            onPress={() => openUserContent('forumPosts', data.forumPost.author)}
           />
         </ModerationContentAuthorSectionView>
       </ScrollingContentView>

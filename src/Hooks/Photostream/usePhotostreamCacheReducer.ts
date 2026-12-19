@@ -1,15 +1,16 @@
 import {type InfiniteData, useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
 
-import {filterItemsFromPages, findInPages, insertAtEdge, type PageItemAccessor} from '#src/Libraries/CacheReduction';
+import {
+  adjustPaginatorTotal,
+  cancelQueriesWithData,
+  filterItemsFromPages,
+  findInPages,
+  insertAtEdge,
+  type PageItemAccessor,
+} from '#src/Libraries/CacheReduction';
+import {PHOTOSTREAM_LIST_ENDPOINT} from '#src/Queries/Photostream/PhotostreamCacheKeys';
 import type {PhotostreamImageData, PhotostreamListData} from '#src/Structs/ControllerStructs';
-
-/**
- * Key prefix shared by every `/photostream` list query (global, event-, user- and
- * location-scoped). Matching on the prefix does not touch `/photostream/placenames`:
- * TanStack compares key elements, and those are distinct strings.
- */
-const PHOTOSTREAM_LIST_KEY = '/photostream';
 
 /** Accessor for PhotostreamListData pages (photos is required). */
 const photostreamAccessor: PageItemAccessor<PhotostreamListData, PhotostreamImageData> = {
@@ -47,6 +48,20 @@ function queryParamsIncludeImage(params: PhotostreamQueryParams | undefined, ima
 }
 
 /**
+ * Remove an image from every page of a stream cache and lower the paginator total by the number of
+ * rows actually removed.
+ */
+function removeImageFromPages(
+  data: InfiniteData<PhotostreamListData>,
+  postID: number,
+): InfiniteData<PhotostreamListData> {
+  const filtered = filterItemsFromPages(data, photostreamAccessor, p => p.postID !== postID);
+  const countRows = (d: InfiniteData<PhotostreamListData>) =>
+    d.pages.reduce((sum, page) => sum + page.photos.length, 0);
+  return adjustPaginatorTotal(filtered, countRows(filtered) - countRows(data));
+}
+
+/**
  * Hook that exposes discrete actions for updating React Query caches after
  * photostream mutations. Each action calls setQueryData and always returns new
  * objects so React Query detects the change and triggers re-renders.
@@ -76,9 +91,9 @@ export const usePhotostreamCacheReducer = () => {
       // An already-in-flight refetch would otherwise resolve after this write and
       // stomp it back to the pre-upload stream. Fire-and-forget: this stays a
       // synchronous cache write for callers.
-      void queryClient.cancelQueries({queryKey: [PHOTOSTREAM_LIST_KEY]});
+      cancelQueriesWithData(queryClient, [PHOTOSTREAM_LIST_ENDPOINT]);
 
-      for (const query of queryClient.getQueryCache().findAll({queryKey: [PHOTOSTREAM_LIST_KEY]})) {
+      for (const query of queryClient.getQueryCache().findAll({queryKey: [PHOTOSTREAM_LIST_ENDPOINT]})) {
         if (!queryParamsIncludeImage(query.queryKey[1] as PhotostreamQueryParams | undefined, image)) {
           continue;
         }
@@ -86,7 +101,8 @@ export const usePhotostreamCacheReducer = () => {
           if (!oldData || findInPages(oldData, photostreamAccessor, p => p.postID === image.postID)) {
             return oldData;
           }
-          return insertAtEdge(oldData, photostreamAccessor, image, 'start');
+          // The upload is a new row for this list, so the paginator total grows with it.
+          return adjustPaginatorTotal(insertAtEdge(oldData, photostreamAccessor, image, 'start'), 1);
         });
       }
     },
@@ -100,10 +116,10 @@ export const usePhotostreamCacheReducer = () => {
    */
   const removeImage = useCallback(
     (postID: number) => {
-      void queryClient.cancelQueries({queryKey: [PHOTOSTREAM_LIST_KEY]});
+      cancelQueriesWithData(queryClient, [PHOTOSTREAM_LIST_ENDPOINT]);
 
-      queryClient.setQueriesData<InfiniteData<PhotostreamListData>>({queryKey: [PHOTOSTREAM_LIST_KEY]}, oldData =>
-        oldData ? filterItemsFromPages(oldData, photostreamAccessor, p => p.postID !== postID) : oldData,
+      queryClient.setQueriesData<InfiniteData<PhotostreamListData>>({queryKey: [PHOTOSTREAM_LIST_ENDPOINT]}, oldData =>
+        oldData ? removeImageFromPages(oldData, postID) : oldData,
       );
     },
     [queryClient],

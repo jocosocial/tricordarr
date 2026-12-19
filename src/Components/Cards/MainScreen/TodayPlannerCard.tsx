@@ -5,27 +5,24 @@ import {ActivityIndicator} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
-import {useFeature} from '#src/Context/Contexts/FeatureContext';
-import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
-import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {useTodayCard} from '#src/Hooks/Account/useTodayCard';
+import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
+import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import useDateTime from '#src/Libraries/DateTime';
 import {
   getTodayPlannerNeighborDay,
   getTodayPlannerNow,
+  getTodayPlannerNowLineOffset,
+  getTodayPlannerViewportHeight,
   getTodayPlannerWindow,
-  TODAY_PLANNER_NOW_LINE_OFFSET,
-  TODAY_PLANNER_VIEWPORT_HEIGHT,
 } from '#src/Libraries/TodayPlanner';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
 import type {DayPlannerItem} from '#src/Types/DayPlanner';
@@ -45,18 +42,19 @@ interface TodayPlannerCardInnerProps extends TodayPlannerCardProps {
 
 /**
  * A small, non-scrolling Day Planner of the user's own day: a fixed 3-hour window that slides with the clock, with
- * "now" a third of the way down, in a Today card. Tapping the card opens the full Day Planner.
+ * "now" a third of the way down, in a Today card. Only the header opens the full Day Planner; the card background does nothing, so stray taps between items are harmless.
  */
 const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerProps) => {
   const {theme} = useAppTheme();
   const {styleDefaults, rgbToTransparent} = useStyles();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {buildDayPlannerItems} = useDayPlanner();
   const {tzAtTime} = useTimeZone();
-  const {appConfig} = useConfig();
+  const metrics = useDayPlannerMetrics();
+  const viewportHeight = getTodayPlannerViewportHeight(metrics.rowHeight);
+  const nowLineOffset = getTodayPlannerNowLineOffset(metrics.rowHeight);
   const {startDate, endDate, cruiseLength} = useCruise();
-  const {portTimeZoneID} = useServerProfile();
-  const lateDayFlip = appConfig.schedule.enableLateDayFlip;
+  const {portTimeZoneID, dayBoundaryHour} = useServerProfile();
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const hasPositioned = useRef(false);
 
@@ -68,10 +66,11 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
     cruiseDay,
     dayStart: cruiseDayStart,
     timeZoneID,
-  } = getTodayPlannerNow(realNow, startDate, endDate, tzAtTime, {lateDayFlip, portTimeZoneID});
+  } = getTodayPlannerNow(realNow, startDate, endDate, tzAtTime, {dayBoundaryHour, portTimeZoneID});
   const {windowStart, windowEnd, timelineStart, timelineEnd, scrollOffset} = getTodayPlannerWindow(
     apparentNow,
     timeZoneID,
+    metrics.rowHeight,
   );
   const timelineStartMs = timelineStart.getTime();
   const timelineEndMs = timelineEnd.getTime();
@@ -241,10 +240,8 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
   }, [isLoading, scrollOffset, timelineStart]);
 
   const openDayPlanner = useCallback(() => {
-    commonNavigation.push(CommonStackComponents.scheduleDayPlannerScreen, {
-      cruiseDay,
-    });
-  }, [commonNavigation, cruiseDay]);
+    openPath(AppPaths.scheduleDayPlanner({cruiseDay}));
+  }, [cruiseDay, openPath]);
 
   const styles = useMemo(
     () =>
@@ -252,7 +249,7 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
         // Clips the timeline to rounded corners, on the card's own surface color.
         viewport: {
           backgroundColor: theme.colors.elevation.level1,
-          height: TODAY_PLANNER_VIEWPORT_HEIGHT,
+          height: viewportHeight,
           overflow: 'hidden',
           borderRadius: theme.roundness * 3,
         },
@@ -275,25 +272,25 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
           position: 'absolute',
           left: 0,
           right: 0,
-          top: TODAY_PLANNER_NOW_LINE_OFFSET,
+          top: nowLineOffset,
           height: 2,
           backgroundColor: theme.colors.error,
         },
         loading: {
           backgroundColor: theme.colors.elevation.level1,
           borderRadius: theme.roundness * 3,
-          height: TODAY_PLANNER_VIEWPORT_HEIGHT,
+          height: viewportHeight,
           justifyContent: 'center',
         },
       }),
-    [theme, styleDefaults],
+    [theme, styleDefaults, viewportHeight, nowLineOffset],
   );
   const surfaceColor = theme.colors.elevation.level1;
 
   return (
     <TodayCard
       title={'Planner'}
-      onPress={openDayPlanner}
+      onHeaderPress={openDayPlanner}
       onDismiss={onDismiss}
       dismissTestID={'todayDayPlannerCardDismiss'}
       contentInset={false}>
@@ -336,14 +333,11 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
  * pre-registration. Off season it shows the same time of day on the matching day of the cruise week.
  */
 export const TodayPlannerCard = ({refetchRef}: TodayPlannerCardProps) => {
-  const {isLoggedIn} = useSession();
-  const {preRegistrationMode} = usePreRegistration();
-  const {getIsDisabled} = useFeature();
-  const {visible, canDismiss, dismiss} = useTodayCard('dayPlanner');
+  const shown = useTodayCardsShownContext()?.planner;
 
-  if (!isLoggedIn || preRegistrationMode || getIsDisabled(SwiftarrFeature.personalevents) || !visible) {
+  if (!shown) {
     return null;
   }
 
-  return <TodayPlannerCardInner refetchRef={refetchRef} onDismiss={canDismiss ? dismiss : undefined} />;
+  return <TodayPlannerCardInner refetchRef={refetchRef} onDismiss={shown.canDismiss ? shown.dismiss : undefined} />;
 };

@@ -5,11 +5,13 @@ public enum MarkdownText {
 	/**
 	 Strips Markdown syntax (headers, emphasis, links, code) so a notification body reads as plain text.
 	 Blocks (paragraphs, headers, list items) are separated by a newline, since Foundation keeps that
-	 structure in attributes rather than in the text. Returns `markdown` unchanged if it cannot be parsed.
+	 structure in attributes rather than in the text. The literal `<Markdown>` marker the server may put at the
+	 start of a body is removed before parsing. Returns the marker-stripped `markdown` if it cannot be parsed.
 	 */
 	public static func plainText(_ markdown: String) -> String {
-		guard let attributed = try? AttributedString(markdown: markdown) else {
-			return markdown
+		let stripped = markdown.replacingOccurrences(of: "<Markdown>", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
+		guard let attributed = try? AttributedString(markdown: stripped) else {
+			return stripped
 		}
 		var result = ""
 		var previousBlock: Int?

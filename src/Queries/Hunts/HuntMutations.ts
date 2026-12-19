@@ -18,7 +18,8 @@ const plaintextPostConfig = {
 /**
  * Submit a puzzle answer as `text/plain` (Swiftarr `PlaintextDecoder`).
  *
- * Always invalidate puzzle + hunt on settle. 201 (new), 200 (duplicate, which can
+ * Always invalidate puzzle + hunt on settle (rule 7.1, outcome unknown: the response may be lost
+ * after the server wrote the call-in, and its status does not say what the puzzle or hunt now show). 201 (new), 200 (duplicate, which can
  * still be a correct answer), 409 (already solved), and a lost response after the
  * server wrote a row all need a refetch — status-branching `setQueryData` misses
  * the 200-with-correct retry path.
@@ -35,6 +36,7 @@ export const useHuntPuzzleCallInMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Rule 7.1, outcome unknown: invalidate on success and on error alike, never write from the response.
     onSettled: (_data, _error, variables) => {
       getHuntPuzzleCacheKeys({puzzleID: variables.puzzleID}).forEach(queryKey => {
         void queryClient.invalidateQueries({queryKey});

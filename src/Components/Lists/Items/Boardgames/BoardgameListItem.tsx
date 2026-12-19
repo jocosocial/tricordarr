@@ -1,14 +1,15 @@
 import React, {memo, useCallback} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
-import {List} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {BoardgameListItemSwipeable} from '#src/Components/Swipeables/BoardgameListItemSwipeable';
 import {useBoardgameData} from '#src/Context/Contexts/BoardgameDataContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {BoardgameData} from '#src/Structs/ControllerStructs';
 
 interface BoardgameListItemProps {
@@ -28,6 +29,7 @@ const ItemRightInternal = ({boardgame}: BoardgameListItemProps) => {
       ...commonStyles.alignItemsEnd,
     },
     text: {
+      ...commonStyles.fontSizeNative,
       ...commonStyles.onBackground,
     },
   });
@@ -52,7 +54,7 @@ const ItemRight = memo(ItemRightInternal);
 const BoardgameListItemInternal = ({boardgame}: BoardgameListItemProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
-  const navigation = useMainStack();
+  const openPath = useOpenPath();
   const {getPlayers, getPlayingTime} = useBoardgameData();
 
   const styles = StyleSheet.create({
@@ -61,6 +63,7 @@ const BoardgameListItemInternal = ({boardgame}: BoardgameListItemProps) => {
       ...commonStyles.paddingHorizontalSmall,
     },
     text: {
+      ...commonStyles.fontSizeNative,
       ...commonStyles.onBackground,
     },
     title: {
@@ -75,13 +78,7 @@ const BoardgameListItemInternal = ({boardgame}: BoardgameListItemProps) => {
   const getRight = useCallback(() => <ItemRight boardgame={boardgame} />, [boardgame]);
   const getLeft = useCallback(() => <ItemLeft boardgame={boardgame} />, [boardgame]);
 
-  const onPress = useCallback(
-    () =>
-      navigation.push(MainStackComponents.boardgameScreen, {
-        boardgame: boardgame,
-      }),
-    [navigation, boardgame],
-  );
+  const onPress = useCallback(() => openPath(AppPaths.boardgame(boardgame.gameID)), [openPath, boardgame.gameID]);
 
   const players = getPlayers(boardgame);
   const playingTime = getPlayingTime(boardgame);
@@ -89,7 +86,7 @@ const BoardgameListItemInternal = ({boardgame}: BoardgameListItemProps) => {
 
   return (
     <BoardgameListItemSwipeable boardgame={boardgame}>
-      <List.Item
+      <BaseListItem
         contentStyle={styles.content}
         style={styles.item}
         title={boardgame.gameName}

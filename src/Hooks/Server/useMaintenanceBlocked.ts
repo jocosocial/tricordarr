@@ -2,12 +2,7 @@ import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
-
-/**
- * Endpoints the server keeps answering while in maintenance mode. They are how the app learns
- * (and re-checks) that the server is restricted, so they must never be gated on it.
- */
-const MAINTENANCE_EXEMPT_ENDPOINTS = ['/client/health', '/client/settings'];
+import {MAINTENANCE_EXEMPT_ENDPOINTS} from '#src/Queries/Client/ClientCacheKeys';
 
 /**
  * Whether the server's maintenance mode currently blocks the current user (logged out: any

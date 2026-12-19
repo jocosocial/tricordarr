@@ -1,9 +1,10 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
-import {SegmentedButtons, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
+import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppSegmentedButtons';
 import {SliderRow} from '#src/Components/Forms/Fields/SliderRow';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
@@ -17,8 +18,9 @@ import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
 import {ScheduleOverlapViewModeHelpers} from '#src/Helpers/Enums/ScheduleOverlapViewModeHelpers';
 import {TimeZoneLabelModeHelpers} from '#src/Helpers/Enums/TimeZoneLabelModeHelpers';
 import {useAccountNotifications} from '#src/Hooks/Account/useAccountNotifications';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {contentNotificationCategories} from '#src/Libraries/Notifications/Content';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import type {SegmentedButtonType} from '#src/Types';
 
@@ -58,7 +60,7 @@ export const EventSettingsScreen = () => {
   const {canEdit, isPushEnabled, togglePush} = useAccountNotifications();
   const {hasNotificationPermission} = usePermissions();
   const navigation = useSettingsStack();
-  const [enableLateDayFlip, setEnableLateDayFlip] = useState(appConfig.schedule.enableLateDayFlip);
+  const openPath = useOpenPath();
   const [compactThemeEvents, setCompactThemeEvents] = useState(appConfig.schedule.compactThemeEvents);
   const [expandTimelinesByDefault, setExpandTimelinesByDefault] = useState(appConfig.schedule.expandTimelinesByDefault);
   const [showMarkersOutsideCruiseWeek, setShowMarkersOutsideCruiseWeek] = useState(
@@ -87,15 +89,6 @@ export const EventSettingsScreen = () => {
       },
     });
     setJoined(!appConfig.schedule.eventsShowJoinedLfgs);
-  };
-
-  const handleEnableLateDayFlip = () => {
-    updateAppConfig({
-      schedule: {
-        enableLateDayFlip: !appConfig.schedule.enableLateDayFlip,
-      },
-    });
-    setEnableLateDayFlip(!appConfig.schedule.enableLateDayFlip);
   };
 
   const handleCompactThemeEvents = () => {
@@ -166,15 +159,11 @@ export const EventSettingsScreen = () => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.scheduleHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.scheduleHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -186,15 +175,6 @@ export const EventSettingsScreen = () => {
     <AppView>
       <ScrollingContentView isStack={true}>
         <FormSection title={'General'}>
-          <SwitchRow
-            testID={'enableLateDayFlip-switch'}
-            label={'Enable Late-Night Day Flip'}
-            helperText={
-              'Start and end your days at 3:00AM rather than 12:00AM midnight. Affects schedule viewing, the day planner, and daily themes.'
-            }
-            onValueChange={handleEnableLateDayFlip}
-            value={enableLateDayFlip}
-          />
           <SwitchRow
             testID={'compactThemeEvents-switch'}
             label={'Compact Theme Events'}
@@ -228,7 +208,7 @@ export const EventSettingsScreen = () => {
           />
         </FormSection>
         <FormSection title={'Timezone Labels'}>
-          <SegmentedButtons
+          <AppSegmentedButtons
             buttons={timeZoneLabelButtons}
             value={appConfig.schedule.timeZoneLabelMode}
             onValueChange={handleTimeZoneLabelMode}
@@ -291,7 +271,7 @@ export const EventSettingsScreen = () => {
             value={overlapOnlyYourEvents}
           />
           <Text>Overlapping View</Text>
-          <SegmentedButtons
+          <AppSegmentedButtons
             buttons={overlapViewModeButtons}
             value={appConfig.schedule.overlapViewMode}
             onValueChange={handleOverlapViewMode}

@@ -1,4 +1,4 @@
-import type {InfiniteData} from '@tanstack/react-query';
+import type {InfiniteData, QueryClient, QueryKey} from '@tanstack/react-query';
 
 /**
  * Accessor pair for extracting and replacing a list of items within a page.
@@ -135,6 +135,26 @@ export const sortedInsertIntoPages = <TPage, TItem>(
 };
 
 /**
+ * Insert an item in sorted position into a paginated list the client holds only the first pages of,
+ * and add one to the paginator total. When the item sorts after everything loaded and more pages
+ * remain on the server, it is not inserted (appending it to the last loaded page would put it ahead
+ * of rows the server returns before it); it arrives with the page that contains it, and the raised
+ * total keeps that page reachable. Callers check that `data` has at least one page.
+ */
+export const insertSortedWithinLoaded = <TPage extends {paginator: {total: number; start: number}}, TItem>(
+  data: InfiniteData<TPage>,
+  accessor: PageItemAccessor<TPage, TItem>,
+  newItem: TItem,
+  compareFn: (a: TItem, b: TItem) => number,
+): InfiniteData<TPage> => {
+  const hasLaterItem = data.pages.some(page => (accessor.get(page) ?? []).some(item => compareFn(newItem, item) <= 0));
+  const lastPage = data.pages[data.pages.length - 1];
+  const loadedAll = lastPage.paginator.start + (accessor.get(lastPage) ?? []).length >= lastPage.paginator.total;
+  const inserted = hasLaterItem || loadedAll ? sortedInsertIntoPages(data, accessor, newItem, compareFn) : data;
+  return adjustPaginatorTotal(inserted, 1);
+};
+
+/**
  * Re-sort all items across pages: flatten, sort with compareFn, then re-split
  * using the original page sizes so InfiniteData shape is preserved.
  */
@@ -166,4 +186,61 @@ export const paginatedHighWaterMark = <TPage>(
   getItemCount: (page: TPage) => number,
 ): number => {
   return data.pages.reduce((max, page) => Math.max(max, getStart(page) + getItemCount(page)), 0);
+};
+
+/**
+ * Cancel in-flight refetches under `queryKey`, leaving first loads alone. A query with no data yet is
+ * an initial load, not a stale refetch: cancelling it aborts the only request that would fill that
+ * screen and nothing restarts it. Fire-and-forget on purpose: `cancelQueries` cancels each matching
+ * fetch synchronously and never rejects, and callers must stay synchronous so the optimistic write
+ * runs before `mutate()`. Never `await` it.
+ */
+export const cancelQueriesWithData = (queryClient: QueryClient, queryKey: QueryKey): void => {
+  void queryClient.cancelQueries({queryKey, predicate: query => query.state.data !== undefined});
+};
+
+/**
+ * Add `delta` to the paginator total of every page. The item helpers above never touch the
+ * paginator, so an insert or removal in a list paginated for the current user must call this or the
+ * next page's `start` is computed from a stale total and returns a row the client already holds.
+ * Totals are clamped at zero. Returns the same reference when `delta` is zero.
+ */
+export const adjustPaginatorTotal = <TPage extends {paginator: {total: number}}>(
+  data: InfiniteData<TPage>,
+  delta: number,
+): InfiniteData<TPage> => {
+  if (delta === 0) {
+    return data;
+  }
+  return {
+    ...data,
+    pages: data.pages.map(page => ({
+      ...page,
+      paginator: {...page.paginator, total: Math.max(0, page.paginator.total + delta)},
+    })),
+  };
+};
+
+/**
+ * Flatten the items of every page into one list, keeping the first occurrence of each key. A reducer
+ * insert shifts every later row by one, so the next page can return a row the client already holds
+ * (see `adjustPaginatorTotal`); de-duplicating on read keeps that from becoming a duplicate list key.
+ */
+export const flattenPagesUnique = <TPage, TItem, TKey>(
+  data: InfiniteData<TPage>,
+  getItems: (page: TPage) => TItem[] | undefined,
+  getKey: (item: TItem) => TKey,
+): TItem[] => {
+  const seen = new Set<TKey>();
+  const result: TItem[] = [];
+  for (const page of data.pages) {
+    for (const item of getItems(page) ?? []) {
+      const key = getKey(item);
+      if (!seen.has(key)) {
+        seen.add(key);
+        result.push(item);
+      }
+    }
+  }
+  return result;
 };

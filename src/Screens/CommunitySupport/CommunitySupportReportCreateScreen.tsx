@@ -8,13 +8,14 @@ import {AppView} from '#src/Components/Views/AppView';
 import {getMentionSuggestionsMaxHeight} from '#src/Components/Views/Content/ContentPostMentionSuggestionsView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useCommunitySupportCacheReducer} from '#src/Hooks/CommunitySupport/useCommunitySupportCacheReducer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   getEmptyCommunitySupportReportFormValues,
   toCommunitySupportReportCreateData,
 } from '#src/Libraries/CommunitySupport/CommunitySupportForm';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCommunitySupportReportCreateMutation} from '#src/Queries/CommunitySupport/CommunitySupportMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {CommunitySupportFeatureScreen} from '#src/Screens/Checkpoint/CommunitySupportFeatureScreen';
@@ -22,14 +23,14 @@ import type {CommunitySupportReportFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('CommunitySupportReportCreateScreen.tsx');
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.communitySupportReportCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.communitySupportReportCreateScreen>;
 
 /**
  * Form for filing a Community Support report. On success the user lands on the new report.
  */
 const CommunitySupportReportCreateScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const createMutation = useCommunitySupportReportCreateMutation();
-  const {createReport} = useCommunitySupportCacheReducer();
   const {data: profilePublicData} = useUserProfileQuery();
   const getNavButtons = useCommunitySupportHelpHeaderButtons();
   const {styleDefaults} = useStyles();
@@ -39,7 +40,7 @@ const CommunitySupportReportCreateScreenInner = ({navigation}: Props) => {
   const initialValues = getEmptyCommunitySupportReportFormValues(profilePublicData?.header.username);
 
   /**
-   * Files the report and patches the caches from the response, then replaces this screen with the new
+   * Files the report (the mutation hook patches the caches), then replaces this screen with the new
    * report. A failure has already raised the error snackbar via useTokenAuthMutation, so it is only
    * logged here and swallowed rather than escaping into Formik's submit handling.
    */
@@ -50,13 +51,12 @@ const CommunitySupportReportCreateScreenInner = ({navigation}: Props) => {
     ): Promise<void> => {
       try {
         const response = await createMutation.mutateAsync({createData: toCommunitySupportReportCreateData(values)});
-        createReport(response.data);
-        navigation.replace(CommonStackComponents.communitySupportReportScreen, {reportID: response.data.id});
+        openPath(AppPaths.communitySupportReport(response.data.id), {mode: 'replace'});
       } catch (error) {
         logger.error('Community Support report create failed.', error);
       }
     },
-    [createMutation, createReport, navigation],
+    [createMutation, openPath],
   );
 
   useEffect(() => {

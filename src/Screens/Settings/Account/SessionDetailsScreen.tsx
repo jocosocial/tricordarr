@@ -1,11 +1,12 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useEffect, useMemo, useState} from 'react';
-import {ScrollView, View} from 'react-native';
+import {View} from 'react-native';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
+import {AppScrollView} from '#src/Components/Views/Content/AppScrollView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
@@ -20,7 +21,7 @@ import type {TokenStringData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('SessionDetailsScreen.tsx');
 
-type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.sessionDetails>;
+type Props = StackScreenProps<SettingsStackParamList, typeof SettingsStackScreenComponents.sessionDetailsScreen>;
 
 /**
  * Developer screen: the raw Session, its Account and the stored token.
@@ -82,11 +83,11 @@ export const SessionDetailsScreen = ({route, navigation}: Props) => {
   if (!session) {
     return (
       <AppView>
-        <ScrollView>
+        <AppScrollView>
           <PaddedContentView>
             <DataFieldListItem title={'Session'} description={'Session not found'} />
           </PaddedContentView>
-        </ScrollView>
+        </AppScrollView>
       </AppView>
     );
   }
@@ -101,7 +102,7 @@ export const SessionDetailsScreen = ({route, navigation}: Props) => {
 
   return (
     <AppView>
-      <ScrollView>
+      <AppScrollView>
         <View>
           <ListSubheader>Session Information</ListSubheader>
           <DataFieldListItem title={'Session ID'} description={session.sessionID} />
@@ -139,7 +140,7 @@ export const SessionDetailsScreen = ({route, navigation}: Props) => {
             disabled={busy}
           />
         </PaddedContentView>
-      </ScrollView>
+      </AppScrollView>
     </AppView>
   );
 };

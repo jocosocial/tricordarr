@@ -11,13 +11,15 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {type HelpScreenComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {ChangeUsernameFormValues} from '#src/Types/FormValues';
 
 interface ChangeUsernameScreenBaseProps extends PropsWithChildren {
   currentUsername: string;
   onSubmit: (values: ChangeUsernameFormValues, helpers: FormikHelpers<ChangeUsernameFormValues>) => void;
-  helpScreen?: HelpScreenComponents;
+  /** The path of the help screen (`AppPaths`) the Help button opens. */
+  helpPath?: string;
 }
 
 /**
@@ -26,37 +28,34 @@ interface ChangeUsernameScreenBaseProps extends PropsWithChildren {
 export const ChangeUsernameScreenBase = ({
   currentUsername,
   onSubmit,
-  helpScreen,
+  helpPath,
   children,
 }: ChangeUsernameScreenBaseProps) => {
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {serverUrl} = useSwiftarrQueryClient();
 
   const getNavButtons = useCallback(() => {
-    if (helpScreen === undefined) {
+    if (helpPath === undefined) {
       return undefined;
     }
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => (navigation.push as (name: HelpScreenComponents) => void)(helpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(helpPath)} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [helpScreen, navigation]);
+  }, [helpPath, openPath]);
 
   useEffect(() => {
-    if (helpScreen === undefined) {
+    if (helpPath === undefined) {
       return;
     }
     navigation.setOptions({
       headerRight: getNavButtons,
     });
-  }, [getNavButtons, helpScreen, navigation]);
+  }, [getNavButtons, helpPath, navigation]);
 
   return (
     <AppView>

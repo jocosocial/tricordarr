@@ -18,13 +18,15 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToNow} from '#src/Hooks/List/useScrollToNow';
 import {useCruiseDayPicker} from '#src/Hooks/Time/useCruiseDayPicker';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventLocationScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventLocationScreen>;
 
 /**
  * Events whose location matches a room name. Native counterpart to `/events?location=`.
@@ -40,6 +42,7 @@ export const EventLocationScreen = (props: Props) => {
 };
 
 const EventLocationScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {location, cruiseDay: cruiseDayInitial} = route.params;
   const {commonStyles} = useStyles();
   const listRef = useRef<FlashListRef<EventData>>(null);
@@ -66,15 +69,11 @@ const EventLocationScreenInner = ({navigation, route}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.eventHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.eventHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

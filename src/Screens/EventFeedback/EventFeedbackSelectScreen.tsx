@@ -22,8 +22,10 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getRoomName, matchRoomName} from '#src/Libraries/EventFeedbackRooms';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackEventListQuery} from '#src/Queries/EventFeedback/EventFeedbackQueries';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -31,7 +33,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventFeedbackSelectScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventFeedbackSelectScreen>;
 
 /**
  * Native replacement for `/eventfeedback`: pick a completed shadow/workshop event, then open the host form.
@@ -42,7 +44,7 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventF
 export const EventFeedbackSelectScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.eventFeedbackHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.eventFeedbackHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.eventFeedback} urlPath={'/eventfeedback'}>
           <EventFeedbackSelectScreenInner {...props} />
         </DisabledFeatureScreen>
@@ -56,6 +58,7 @@ export const EventFeedbackSelectScreen = (props: Props) => {
  * location. The location starts from the `room` route param (room poster QR links).
  */
 const EventFeedbackSelectScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const room = route.params?.room ? String(route.params.room).replace(/\+/g, ' ') : undefined;
   const {data, refetch, isLoading, isFetching} = useEventFeedbackEventListQuery(room);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
@@ -103,15 +106,11 @@ const EventFeedbackSelectScreenInner = ({navigation, route}: Props) => {
             locationName={locationName}
             onLocationChange={onLocationChange}
           />
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.eventFeedbackHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.eventFeedbackHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [locationName, locations, navigation, onLocationChange]);
+  }, [locationName, locations, onLocationChange, openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -126,16 +125,12 @@ const EventFeedbackSelectScreenInner = ({navigation, route}: Props) => {
           <EventCard
             eventData={item}
             hideFavorite={true}
-            onPress={() =>
-              navigation.push(CommonStackComponents.eventFeedbackFormScreen, {
-                eventUID: item.uid,
-              })
-            }
+            onPress={() => openPath(AppPaths.eventFeedbackForm(item.uid))}
           />
         </View>
       );
     },
-    [navigation, styles.cardContainer],
+    [openPath, styles.cardContainer],
   );
 
   const renderListHeader = useCallback(() => {

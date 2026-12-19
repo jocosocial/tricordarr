@@ -14,7 +14,8 @@ import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {combineDateAndTime, splitIsoDateTime} from '#src/Libraries/Admin/AdminDateTime';
 import {hintsToJson, parseHintsJson} from '#src/Libraries/Admin/HuntPuzzles';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePatchHuntPuzzleMutation} from '#src/Queries/Admin/HuntMutations';
 import {useHuntAdminQuery} from '#src/Queries/Admin/HuntQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -22,7 +23,7 @@ import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {HuntPuzzlePatchData} from '#src/Structs/AdminControllerStructs';
 import type {AdminHuntPuzzleFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.huntPuzzleEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.huntPuzzleEditScreen>;
 
 /**
  * Edits one puzzle within a hunt. Same Hunt Manager or TwitarrTeam checkpoint as HuntManageScreen.
@@ -45,7 +46,7 @@ const HuntPuzzleEditScreenInner = ({route, navigation}: Props) => {
   const {data, isLoading} = useHuntAdminQuery({huntID});
   const mutation = usePatchHuntPuzzleMutation();
   const {setSnackbarPayload} = useSnackbar();
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.huntManageHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.huntManageHelp());
 
   useEffect(() => {
     navigation.setOptions({

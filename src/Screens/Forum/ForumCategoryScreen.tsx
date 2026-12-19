@@ -24,13 +24,18 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {ForumFilterHelpers} from '#src/Helpers/Enums/ForumSortFilterHelpers';
 import {useForumListData} from '#src/Hooks/Forum/useForumListData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {ForumCategoryParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumCategoryQuery} from '#src/Queries/Forum/ForumCategoryQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumCategoryScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumCategoryScreen>;
 
 /**
  * Forum category thread list. Takes `categoryID` only so in-app navigation and
@@ -39,12 +44,14 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumC
 export const ForumCategoryScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.forumCategoryHelpScreen}>
-        <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={`/forums/${props.route.params.categoryID}`}>
-          <SelectionProvider>
-            <ForumCategoryScreenInner {...props} />
-          </SelectionProvider>
-        </DisabledFeatureScreen>
+      <PreRegistrationScreen helpPath={AppPaths.forumCategoryHelp()}>
+        <RouteParamsScreen schema={ForumCategoryParamsSchema} urlPath={`/forums/${props.route.params.categoryID}`}>
+          <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={`/forums/${props.route.params.categoryID}`}>
+            <SelectionProvider>
+              <ForumCategoryScreenInner {...props} />
+            </SelectionProvider>
+          </DisabledFeatureScreen>
+        </RouteParamsScreen>
       </PreRegistrationScreen>
     </LoggedInScreen>
   );
@@ -53,7 +60,9 @@ export const ForumCategoryScreen = (props: Props) => {
 /**
  * Loads threads for `route.params.categoryID` and renders the category list, filters, and FAB.
  */
-const ForumCategoryScreenInner = ({route, navigation}: Props) => {
+const ForumCategoryScreenInner = ({navigation}: Props) => {
+  const params = useRouteParamsValue(ForumCategoryParamsSchema);
+  const scrollToTopIntent = useScrollToTopSignal();
   const {forumFilter, forumSortOrder, forumSortDirection} = useForumFilter();
   const isFocused = useIsFocused();
   const {
@@ -67,7 +76,7 @@ const ForumCategoryScreenInner = ({route, navigation}: Props) => {
     fetchNextPage,
     isLoading,
     isFetching,
-  } = useForumCategoryQuery(route.params.categoryID, {
+  } = useForumCategoryQuery(params.categoryID, {
     ...(forumSortOrder ? {sort: forumSortOrder} : undefined),
     ...(forumSortDirection ? {order: forumSortDirection} : undefined),
   });
@@ -85,7 +94,7 @@ const ForumCategoryScreenInner = ({route, navigation}: Props) => {
         <View>
           <ForumSelectionHeaderButtons
             setRefreshing={setRefreshing}
-            categoryID={route.params.categoryID}
+            categoryID={params.categoryID}
             items={forumListData}
             selectedItems={selectedItems}
           />
@@ -102,7 +111,7 @@ const ForumCategoryScreenInner = ({route, navigation}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, route.params.categoryID, category, forumListData, selectedItems, setRefreshing]);
+  }, [enableSelection, params.categoryID, category, forumListData, selectedItems, setRefreshing]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -164,7 +173,7 @@ const ForumCategoryScreenInner = ({route, navigation}: Props) => {
         enableFAB={!isUserRestricted}
         title={category.title}
         subtitle={`${category.paginator.total} ${pluralize('forum', category.paginator.total)}`}
-        scrollToTopIntent={route.params.scrollToTopIntent}
+        scrollToTopIntent={scrollToTopIntent}
       />
     </AppView>
   );

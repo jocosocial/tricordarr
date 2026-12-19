@@ -7,13 +7,17 @@ import {Text} from 'react-native-paper';
 
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {AppView} from '#src/Components/Views/AppView';
+import {AppScrollView} from '#src/Components/Views/Content/AppScrollView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import type {
   SettingsStackParamList,
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 
-export type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.queryDataSettingsScreen>;
+export type Props = StackScreenProps<
+  SettingsStackParamList,
+  typeof SettingsStackScreenComponents.queryDataSettingsScreen
+>;
 
 export const QueryDataSettingsScreen = ({route}: Props) => {
   const queryClient = useQueryClient();
@@ -60,11 +64,11 @@ export const QueryDataSettingsScreen = ({route}: Props) => {
 
   return (
     <AppView>
-      <ScrollView refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={refetch} />}>
+      <AppScrollView refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={refetch} />}>
         <ScrollView horizontal={true}>
           <JSONTree data={query.state as any} hideRoot={true} shouldExpandNode={() => true} />
         </ScrollView>
-      </ScrollView>
+      </AppScrollView>
     </AppView>
   );
 };

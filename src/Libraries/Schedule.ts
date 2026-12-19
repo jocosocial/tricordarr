@@ -4,7 +4,9 @@ import ical, {type VEvent} from 'node-ical';
 
 import {EventType} from '#src/Enums/EventType';
 import type {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
+import {AgeRatingHelpers} from '#src/Helpers/Enums/AgeRatingHelpers';
 import {getTimeZoneOffset} from '#src/Libraries/DateTime';
+import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
 import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
 import type {CruiseDayTime, ScheduleCardMarkerType, ScheduleFilterSettings} from '#src/Types';
 
@@ -38,7 +40,7 @@ export const resolveScheduleSources = (filterSettings: ScheduleFilterSettings): 
  * This array should be ordered by start time.
  *
  * Sources (which lists contribute items) are additive/OR. Refinements (event type, favorite,
- * shutternaut status, unread) narrow the source they belong to and are combined with AND. See
+ * shutternaut status, age rating, unread) narrow the source they belong to and are combined with AND. See
  * resolveScheduleSources() and #458.
  * @param filterSettings
  * @param lfgJoinedData
@@ -77,6 +79,7 @@ export const buildScheduleList = (
         ? event.eventType === EventType[filterSettings.eventTypeFilter]
         : true;
       const matchesFavorite = filterSettings.eventFavoriteFilter ? event.isFavorite : true;
+      const matchesAgeRating = AgeRatingHelpers.matchesFilter(event.ageRating, filterSettings.eventAgeRatingFilter);
       let matchesShutternaut = true;
       if (filterSettings.eventShutternautFilter) {
         matchesShutternaut = false;
@@ -100,7 +103,7 @@ export const buildScheduleList = (
       }
       // Refinements narrow (AND), not widen (OR) — a filtered view should only ever be a
       // subset of the unfiltered one. See #458.
-      if (matchesType && matchesFavorite && matchesShutternaut) {
+      if (matchesType && matchesFavorite && matchesShutternaut && matchesAgeRating) {
         eventList.push(event);
       }
     });
@@ -148,7 +151,7 @@ export const buildScheduleList = (
  */
 export const getScheduleScrollIndex = (
   nowDayTime: CruiseDayTime,
-  itemList: (EventData | FezData)[],
+  itemList: ScheduleListItem[],
   calcDayTime: (date: Date) => CruiseDayTime,
   referenceTimeZoneID: string,
 ) => {
@@ -228,7 +231,7 @@ export const getScheduleScrollIndex = (
  * @param calcDayTime Computes the CruiseDayTime of an instant (see useCalcCruiseDayTime).
  */
 export const getScheduleItemMarker = (
-  item: EventData | FezData,
+  item: ScheduleListItem,
   tzOffset: number,
   nowDate: Date,
   startDate: Date,

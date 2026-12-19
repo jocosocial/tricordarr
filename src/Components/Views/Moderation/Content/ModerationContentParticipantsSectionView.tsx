@@ -6,8 +6,9 @@ import {FezParticipantListItem} from '#src/Components/Lists/Items/Fez/FezPartici
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
-import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface ModerationContentParticipantsSectionViewProps {
@@ -29,7 +30,7 @@ export const ModerationContentParticipantsSectionView = ({
   isRemoving = false,
   onRemove,
 }: ModerationContentParticipantsSectionViewProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const canRemove = !isDeleted && !isRemoving;
 
   return (
@@ -49,12 +50,8 @@ export const ModerationContentParticipantsSectionView = ({
             owner={owner}
             allowRemove={canRemove}
             onRemove={canRemove ? () => onRemove(participant) : undefined}
-            onPress={() =>
-              navigation.push(CommonStackComponents.userProfileScreen, {
-                userID: participant.userID,
-              })
-            }
-            onModerate={() => pushModerateResource(navigation, 'user', participant.userID)}
+            onPress={() => openPath(AppPaths.userProfile(participant.userID))}
+            onModerate={() => openPath(getModerateResourcePath('user', participant.userID))}
           />
         ))
       )}

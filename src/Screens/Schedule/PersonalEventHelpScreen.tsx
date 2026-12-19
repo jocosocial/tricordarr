@@ -4,6 +4,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {EventLocationHelpChapterView} from '#src/Components/Views/Help/Common/EventLocationHelpChapterView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
+import {OfflineQueueHelpTopicView} from '#src/Components/Views/Help/Common/OfflineQueueHelpTopicView';
 import {OverlappingHelpTopicView} from '#src/Components/Views/Help/Common/OverlappingHelpTopicView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
@@ -35,6 +36,9 @@ export const PersonalEventHelpScreen = () => {
           You can make a private event unlisted, which allows anyone with a link to view and join the event. By default
           only the people you add can view the event.
         </HelpTopicView>
+        <OfflineQueueHelpTopicView noun={'event'}>
+          A queued event shows on your schedule marked "Not Sent".
+        </OfflineQueueHelpTopicView>
         <EventLocationHelpChapterView />
         <HelpChapterTitleView title={'Actions'} />
         <OverlappingHelpTopicView />

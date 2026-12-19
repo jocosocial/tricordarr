@@ -32,7 +32,6 @@ export interface ScheduleConfig {
   eventsShowJoinedLfgs: boolean;
   eventsShowOpenLfgs: boolean;
   hidePastLfgs: boolean;
-  enableLateDayFlip: boolean;
   overlapExcludeDurationHours: number;
   overlapViewMode: ScheduleOverlapViewMode;
   overlapOnlyYourEvents: boolean;
@@ -46,6 +45,11 @@ export interface ScheduleConfig {
 export interface AccessibilityConfig {
   useSystemTheme: boolean;
   darkMode: boolean;
+  /**
+   * Text size as a fraction of the app's base sizes (1 to 2, one of TEXT_SCALE_STOPS), replacing the device text size.
+   * Null is Default: follow the device.
+   */
+  textScale: number | null;
 }
 
 /**
@@ -64,6 +68,13 @@ export interface UserPreferences {
   shareOpensSheet: boolean;
   seamailIncludeLfgs: boolean;
   seamailIncludePrivateEvents: boolean;
+  /**
+   * Offer to queue or draft content when the server cannot be reached, and send queued content
+   * automatically. An off switch in case the feature misbehaves on board.
+   */
+  enablePendingContent: boolean;
+  /** The tablet navigation rail is docked open (labels visible) rather than collapsed to icons. Per device. */
+  navRailExpanded: boolean;
 }
 
 /**
@@ -84,7 +95,7 @@ export interface AccountNotifications {
 
 /**
  * The cards on the Today screen that the user can hide from the card itself or from Today Settings. Announcements
- * are dismissed one at a time (`dismissedAnnouncements`) and the app update card cannot be dismissed, so neither is here. The time zone
+ * and the app update card cannot be dismissed, so neither is here. The time zone
  * warning, the welcome card and the maintenance banner are not here: they are older settings that live where they
  * always have (see TodaySettingsScreen).
  */
@@ -101,8 +112,6 @@ export interface AccountToday {
   hidden: Partial<Record<TodayCardKey, boolean>>;
   /** Epoch milliseconds until which a card is hidden ("dismiss for today"). Past or missing means not snoozed. */
   snoozedUntil: Partial<Record<TodayCardKey, number>>;
-  /** IDs of announcements the user dismissed. Announcements expire on their own, so these can never be permanent. */
-  dismissedAnnouncements: number[];
 }
 
 /**
@@ -112,8 +121,6 @@ export interface AccountToday {
 export interface AccountTodayPatch {
   hidden?: Partial<Record<TodayCardKey, boolean>>;
   snoozedUntil?: Partial<Record<TodayCardKey, number | undefined>>;
-  /** Replaces the whole list. */
-  dismissedAnnouncements?: number[];
 }
 
 /**
@@ -146,6 +153,11 @@ export interface AppConfig {
    */
   timezoneWarningSnoozeUntil?: number;
   dismissWelcomeAboard: boolean;
+  /**
+   * Whether the person has accepted the Holland America dining menus disclaimer (see `DINING_DISCLAIMERS`). Asked the
+   * first time any dining screen opens, and not again.
+   */
+  acknowledgedDiningDisclaimer: boolean;
   /**
    * Whether the Android worker may restart itself on boot or app update after an
    * account's cruise is over. Off by default so phones do not keep launching it forever. Opening
@@ -200,7 +212,6 @@ export const defaultAppConfig: AppConfig = {
   manualTimeOffset: 0,
   schedule: {
     hidePastLfgs: false,
-    enableLateDayFlip: true,
     eventsShowJoinedLfgs: true,
     eventsShowOpenLfgs: false,
     overlapExcludeDurationHours: 4,
@@ -224,6 +235,7 @@ export const defaultAppConfig: AppConfig = {
   accessibility: {
     useSystemTheme: true,
     darkMode: false,
+    textScale: null,
   },
   skipThumbnails: true,
   imagePreloadDelaySeconds: 2,
@@ -239,12 +251,15 @@ export const defaultAppConfig: AppConfig = {
     shareOpensSheet: false,
     seamailIncludeLfgs: true,
     seamailIncludePrivateEvents: true,
+    enablePendingContent: true,
+    navRailExpanded: false,
   },
   markReadCancelPush: true,
   enableExperiments: false,
   forceShowTimezoneWarning: false,
   silenceTimezoneWarnings: false,
   dismissWelcomeAboard: false,
+  acknowledgedDiningDisclaimer: false,
   keepRunningAfterCruise: false,
   // logLevel: __DEV__ ? LogLevel.DEBUG : LogLevel.WARN,
   logLevel: LogLevel.DEBUG,
@@ -278,7 +293,7 @@ export const applyAppConfigPatch = (config: AppConfig, patch: AppConfigPatch): A
 /**
  * The Today settings a new account starts from: every card shown. Fresh object each call.
  */
-export const defaultAccountToday = (): AccountToday => ({hidden: {}, snoozedUntil: {}, dismissedAnnouncements: []});
+export const defaultAccountToday = (): AccountToday => ({hidden: {}, snoozedUntil: {}});
 
 /**
  * Apply a patch to an account's Today settings without mutating either.
@@ -286,11 +301,11 @@ export const defaultAccountToday = (): AccountToday => ({hidden: {}, snoozedUnti
 export const applyAccountTodayPatch = (today: AccountToday, patch: AccountTodayPatch): AccountToday => ({
   hidden: {...today.hidden, ...patch.hidden},
   snoozedUntil: {...today.snoozedUntil, ...patch.snoozedUntil} as AccountToday['snoozedUntil'],
-  dismissedAnnouncements: patch.dismissedAnnouncements ?? today.dismissedAnnouncements,
 });
 
 /**
- * Fill in Today settings that a stored account lacks (an account saved before they existed).
+ * Fill in Today settings that a stored account lacks (an account saved before they existed). Only known fields are
+ * copied, so stale ones such as the removed `dismissedAnnouncements` are dropped.
  */
 export const reviveAccountToday = (raw?: Partial<AccountToday>): AccountToday =>
   applyAccountTodayPatch(defaultAccountToday(), raw ?? {});

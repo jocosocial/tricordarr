@@ -2,22 +2,22 @@ import React from 'react';
 
 import {BaseFAB} from '#src/Components/Buttons/FloatingActionButtons/BaseFAB';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useScheduleStackNavigation} from '#src/Navigation/Stacks/Schedule/ScheduleStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 interface DayPlannerFABProps {
   selectedDay?: number;
 }
 
 export const DayPlannerFAB = ({selectedDay}: DayPlannerFABProps) => {
-  const navigation = useScheduleStackNavigation();
+  const openPath = useOpenPath();
 
   return (
     <BaseFAB
       icon={AppIcons.dayPlanner}
       label={'Day Planner'}
       showLabel={true}
-      onPress={() => navigation.push(CommonStackComponents.scheduleDayPlannerScreen, {cruiseDay: selectedDay})}
+      onPress={() => openPath(AppPaths.scheduleDayPlanner({cruiseDay: selectedDay}))}
       testID={'dayPlanner-fab'}
     />
   );

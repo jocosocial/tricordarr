@@ -2,6 +2,7 @@ import type {InfiniteData} from '@tanstack/react-query';
 import {useMemo} from 'react';
 
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
+import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import type {CategoryData, ForumListData} from '#src/Structs/ControllerStructs';
 
 /**
@@ -21,7 +22,11 @@ export const useForumListData = (
     if (!data || data.pages.length === 0) {
       return {forumListData: [], isUserRestricted: false};
     }
-    const forumListData = data.pages.flatMap(p => p.forumThreads || []);
+    const forumListData = flattenPagesUnique(
+      data,
+      p => p.forumThreads,
+      thread => thread.forumID,
+    );
     const firstPage = data.pages[0];
     const isUserRestricted = hasModerator ? false : firstPage.isEventCategory || firstPage.isRestricted;
     return {forumListData, isUserRestricted};

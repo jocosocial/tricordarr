@@ -1,5 +1,4 @@
 import type {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
-import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 /**
  * Generic type for route params that support intent-based navigation.
@@ -7,14 +6,6 @@ import type {UserHeader} from '#src/Structs/ControllerStructs';
  */
 export type WithIntent<TParams = Optional<{}>, TIntent = string> = TParams & {
   intent?: TIntent;
-};
-
-/**
- * Generic type for route params that support scroll-to-top intent.
- * A numeric timestamp that triggers a one-time scroll-to-top effect via useEffect.
- */
-export type WithScrollToTopIntent<T = {}> = T & {
-  scrollToTopIntent?: number;
 };
 
 /**
@@ -43,10 +34,12 @@ export type WithElevation<T = {}> = T & {
 };
 
 /**
- * Generic type for route params that seed initial participants on create screens.
+ * Generic type for route params that seed initial participants on create screens. The IDs are joined into one
+ * string with `joinUserIDs` (`src/Libraries/Users/UserIDList.ts`) so the param can live in a URL; the screen
+ * resolves them to headers through the user header cache the caller seeded.
  */
-export type WithInitialUserHeaders<T = {}> = T & {
-  initialUserHeaders?: UserHeader[];
+export type WithInitialUserIDs<T = {}> = T & {
+  initialUserIDs?: string;
 };
 
 /**

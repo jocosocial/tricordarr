@@ -2,12 +2,16 @@ import {type InfiniteData, useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
 
 import {useSession} from '#src/Context/Contexts/SessionContext';
+import type {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
+import {cancelQueriesWithData} from '#src/Libraries/CacheReduction';
 import {isQuartermasterItemOwner} from '#src/Libraries/Quartermaster/QuartermasterAccess';
 import {
   applyCreatedItems,
   applyDeletedItem,
+  applyItemVisibility,
   applyUpdatedItem,
   type QuartermasterListParams,
+  withItemVisibility,
 } from '#src/Libraries/Quartermaster/QuartermasterCacheReduction';
 import {getQuartermasterItemEndpoint, QUARTERMASTER_LIST_KEY} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
 import type {QuartermasterData, QuartermasterListData} from '#src/Structs/ControllerStructs';
@@ -30,7 +34,7 @@ export const useQuartermasterCacheReducer = () => {
    */
   const createItems = useCallback(
     (items: QuartermasterData[]) => {
-      void queryClient.cancelQueries({queryKey: [QUARTERMASTER_LIST_KEY]});
+      cancelQueriesWithData(queryClient, [QUARTERMASTER_LIST_KEY]);
       for (const query of queryClient.getQueryCache().findAll({queryKey: [QUARTERMASTER_LIST_KEY]})) {
         const params = query.queryKey[1] as QuartermasterListParams | undefined;
         queryClient.setQueryData<InfiniteData<QuartermasterListData>>(query.queryKey, oldData =>
@@ -47,7 +51,7 @@ export const useQuartermasterCacheReducer = () => {
    */
   const updateItem = useCallback(
     (item: QuartermasterData) => {
-      void queryClient.cancelQueries({queryKey: [QUARTERMASTER_LIST_KEY]});
+      cancelQueriesWithData(queryClient, [QUARTERMASTER_LIST_KEY]);
       queryClient.setQueriesData<QuartermasterData>({queryKey: [getQuartermasterItemEndpoint(item.itemID)]}, oldData =>
         oldData ? item : oldData,
       );
@@ -63,19 +67,45 @@ export const useQuartermasterCacheReducer = () => {
   );
 
   /**
-   * Remove a deleted item from every list cache and drop its detail cache.
+   * Remove a deleted item from every list cache and drop its detail cache. A detail cache that a mounted
+   * screen still observes is kept (its screen's unmount lets gcTime collect it): removing it makes that
+   * observer refetch the deleted item and raise an error snackbar.
    * @param itemID The ID of the deleted item.
    */
   const deleteItem = useCallback(
     (itemID: string) => {
-      void queryClient.cancelQueries({queryKey: [QUARTERMASTER_LIST_KEY]});
+      cancelQueriesWithData(queryClient, [QUARTERMASTER_LIST_KEY]);
       queryClient.setQueriesData<InfiniteData<QuartermasterListData>>({queryKey: [QUARTERMASTER_LIST_KEY]}, oldData =>
         oldData ? applyDeletedItem(oldData, itemID) : oldData,
       );
-      queryClient.removeQueries({queryKey: [getQuartermasterItemEndpoint(itemID)]});
+      queryClient.removeQueries({
+        queryKey: [getQuartermasterItemEndpoint(itemID)],
+        predicate: query => query.getObserversCount() === 0,
+      });
     },
     [queryClient],
   );
 
-  return {createItems, updateItem, deleteItem};
+  /**
+   * After Set State on an item, patch its detail cache and every list cache with the name, description,
+   * location and image the public endpoints show for the new state (the quarantine placeholder vs the
+   * real content). Patches in place; the owner and sort position are untouched. Does not touch
+   * `/mod/quartermaster/{id}`.
+   * @param real The unmasked item from the moderation payload.
+   * @param status The state just set.
+   */
+  const updateItemVisibility = useCallback(
+    (real: QuartermasterData, status: ContentModerationStatus) => {
+      cancelQueriesWithData(queryClient, [QUARTERMASTER_LIST_KEY]);
+      queryClient.setQueriesData<QuartermasterData>({queryKey: [getQuartermasterItemEndpoint(real.itemID)]}, oldData =>
+        oldData ? withItemVisibility(oldData, real, status) : oldData,
+      );
+      queryClient.setQueriesData<InfiniteData<QuartermasterListData>>({queryKey: [QUARTERMASTER_LIST_KEY]}, oldData =>
+        oldData ? applyItemVisibility(oldData, real, status) : oldData,
+      );
+    },
+    [queryClient],
+  );
+
+  return {createItems, updateItem, deleteItem, updateItemVisibility};
 };

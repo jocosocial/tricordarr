@@ -15,8 +15,9 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserBlocksQuery} from '#src/Queries/Users/UserBlockQueries';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
@@ -33,7 +34,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.searchUsers>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.searchUsersScreen>;
 
 export const SearchUsersScreen = (props: Props) => {
   const {mode} = props.route.params;
@@ -49,16 +50,16 @@ export const SearchUsersScreen = (props: Props) => {
 
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.userProfileHelpScreen}>{screen}</PreRegistrationScreen>
+      <PreRegistrationScreen helpPath={AppPaths.userProfileHelp()}>{screen}</PreRegistrationScreen>
     </LoggedInScreen>
   );
 };
 
 const SearchUsersScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {preRegistrationMode} = usePreRegistration();
   const {setSnackbarPayload} = useSnackbar();
   const mode = route.params.mode;
-  const {addRelation} = useUserCacheReducer();
   const favoriteMutation = useUserFavoriteMutation();
   const muteMutation = useUserMuteMutation();
   const blockMutation = useUserBlockMutation();
@@ -72,15 +73,11 @@ const SearchUsersScreenInner = ({navigation, route}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.userDirectoryHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.userDirectoryHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -89,7 +86,13 @@ const SearchUsersScreenInner = ({navigation, route}: Props) => {
     });
   }, [getNavButtons, mode, navigation]);
 
+  const isPending = favoriteMutation.isPending || muteMutation.isPending || blockMutation.isPending;
+
+  /** Add the picked user to the list for this screen's mode. Ignored, and the search disabled, while a request is in flight. */
   const handleAddRelation = (userHeader: UserHeader) => {
+    if (isPending) {
+      return;
+    }
     const successMessages: Record<typeof mode, string> = {
       favorite: `Added ${userHeader.username} to favorites`,
       mute: `Muted ${userHeader.username}`,
@@ -100,11 +103,10 @@ const SearchUsersScreenInner = ({navigation, route}: Props) => {
       favoriteMutation.mutate(
         {
           action: USER_RELATION_ACTIONS[mode].add as 'favorite',
-          userID: userHeader.userID,
+          header: userHeader,
         },
         {
           onSuccess: () => {
-            addRelation(mode, userHeader);
             setSnackbarPayload({message: successMessages.favorite, messageType: 'success'});
           },
         },
@@ -116,11 +118,10 @@ const SearchUsersScreenInner = ({navigation, route}: Props) => {
       muteMutation.mutate(
         {
           action: USER_RELATION_ACTIONS[mode].add as 'mute',
-          userID: userHeader.userID,
+          header: userHeader,
         },
         {
           onSuccess: () => {
-            addRelation(mode, userHeader);
             setSnackbarPayload({message: successMessages.mute, messageType: 'success'});
           },
         },
@@ -131,11 +132,10 @@ const SearchUsersScreenInner = ({navigation, route}: Props) => {
     blockMutation.mutate(
       {
         action: USER_RELATION_ACTIONS[mode].add as 'block',
-        userID: userHeader.userID,
+        header: userHeader,
       },
       {
         onSuccess: () => {
-          addRelation(mode, userHeader);
           setSnackbarPayload({message: successMessages.block, messageType: 'success'});
         },
       },
@@ -165,6 +165,7 @@ const SearchUsersScreenInner = ({navigation, route}: Props) => {
               excludeHeaders={activeQuery.data}
               onPress={handleAddRelation}
               clearOnPress={true}
+              disabled={isPending}
             />
           ) : (
             <UserMatchSearchBar
@@ -172,6 +173,7 @@ const SearchUsersScreenInner = ({navigation, route}: Props) => {
               excludeHeaders={activeQuery.data}
               onPress={handleAddRelation}
               clearOnPress={true}
+              disabled={isPending}
             />
           )}
         </PaddedContentView>

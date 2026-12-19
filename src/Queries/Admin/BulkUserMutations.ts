@@ -1,7 +1,7 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {BulkUserUpdateVerificationDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
+import {getBulkUserVerificationCacheKeys} from '#src/Queries/Admin/AdminCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {
   type BulkUserUpdateVerificationData,
@@ -41,10 +41,9 @@ export const useBulkUserUploadMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
-      BulkUserUpdateVerificationDataHelpers.getCacheKeys().forEach(key =>
-        queryClient.invalidateQueries({queryKey: key}),
-      );
+      getBulkUserVerificationCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };
@@ -63,10 +62,9 @@ export const useBulkUserApplyMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
-      BulkUserUpdateVerificationDataHelpers.getCacheKeys().forEach(key =>
-        queryClient.invalidateQueries({queryKey: key}),
-      );
+      getBulkUserVerificationCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };

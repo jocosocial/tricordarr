@@ -1,26 +1,26 @@
-import type {StackNavigationProp} from '@react-navigation/stack';
 import React from 'react';
 import {Item} from 'react-navigation-header-buttons';
 
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {ForumData, ForumListData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadSearchPostsItemProps {
-  navigation: StackNavigationProp<CommonStackParamList>;
   forum: ForumListData | ForumData;
 }
 
-export const ForumThreadSearchPostsItem = ({navigation, forum}: ForumThreadSearchPostsItemProps) => {
+/**
+ * A thread menu item that opens a post search limited to that thread.
+ */
+export const ForumThreadSearchPostsItem = ({forum}: ForumThreadSearchPostsItemProps) => {
+  const openPath = useOpenPath();
+
   return (
     <Item
       title={'Search Posts'}
       iconName={AppIcons.postSearch}
-      onPress={() => {
-        navigation.push(CommonStackComponents.forumPostSearchScreen, {
-          forum: forum,
-        });
-      }}
+      onPress={() => openPath(AppPaths.forumPostSearch({forumID: forum.forumID}))}
     />
   );
 };

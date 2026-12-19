@@ -9,9 +9,8 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
-import {openFezParentScreen} from '#src/Libraries/Navigation';
-import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {useFezFavoriteMutation} from '#src/Queries/Fez/FezFavoriteMutations';
 import {useFezMarkReadMutation} from '#src/Queries/Fez/FezMutations';
 import {useFezMuteMutation} from '#src/Queries/Fez/FezMuteMutations';
@@ -32,8 +31,7 @@ export const FezChatListItemSwipeable = (props: FezChatListItemSwipeableProps) =
   const muteMutation = useFezMuteMutation();
   const favoriteMutation = useFezFavoriteMutation();
   const markReadMutation = useFezMarkReadMutation();
-  const {markRead} = useFezCacheReducer();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {fez} = props;
   const {fezID, members} = fez;
   const isLfg = FezTypeHelpers.isLFGType(fez.fezType);
@@ -86,17 +84,17 @@ export const FezChatListItemSwipeable = (props: FezChatListItemSwipeableProps) =
   );
 
   /**
-   * Mark the chat read. Applied eagerly with no rollback: markRead collapses readCount toward
-   * postCount and can't be un-applied without capturing the prior counts. A failed request
-   * self-heals on the next refetch. Closes up front so the row is already shut when it re-renders.
+   * Mark the chat read. The mutation hook applies the cache update eagerly with no rollback: markRead
+   * collapses readCount toward postCount and can't be un-applied without capturing the prior counts.
+   * A failed request self-heals on the next refetch. Closes up front so the row is already shut when
+   * it re-renders.
    */
   const handleMarkAsRead = useCallback(
     (swipeable: SwipeableMethods) => {
       swipeable.close();
-      markRead(fezID);
       markReadMutation.mutate({fezID});
     },
-    [markRead, markReadMutation, fezID],
+    [markReadMutation, fezID],
   );
 
   /**
@@ -105,9 +103,12 @@ export const FezChatListItemSwipeable = (props: FezChatListItemSwipeableProps) =
   const handleOpenParent = useCallback(
     (swipeable: SwipeableMethods) => {
       swipeable.close();
-      openFezParentScreen(commonNavigation, fez);
+      const parentPath = AppPaths.fezParent(fez);
+      if (parentPath) {
+        openPath(parentPath, {mode: 'popToOrPush'});
+      }
     },
-    [commonNavigation, fez],
+    [openPath, fez],
   );
 
   /** LFG or Event, whichever parent this chat belongs to. */

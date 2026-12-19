@@ -1,6 +1,6 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import type {FormikHelpers} from 'formik';
-import React from 'react';
+import React, {useMemo} from 'react';
 import {View} from 'react-native';
 import {replaceTriggerValues} from 'react-native-controlled-mentions';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
@@ -9,46 +9,96 @@ import {ContentPostForm} from '#src/Components/Forms/ContentPostForm';
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
-import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {postDataFromDetail} from '#src/Libraries/Moderation/Content';
+import {ForumPostEditParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumPostUpdateMutation} from '#src/Queries/Forum/ForumPostMutations';
+import {useForumPostQuery} from '#src/Queries/Forum/ForumPostQueries';
+import {useForumPostModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-import type {ImageUploadData, PostContentData} from '#src/Structs/ControllerStructs';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
+import type {ImageUploadData, PostContentData, PostDetailData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('ForumPostEditScreen.tsx');
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumPostEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumPostEditScreen>;
 
+/**
+ * Edit screen for a forum post. Loads the post by ID, so it can open from a link as well as from another screen.
+ * A moderator edit loads the moderation payload instead, because it works for a deleted post.
+ */
 export const ForumPostEditScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadHelpScreen}>
-      <DisabledFeatureScreen
-        feature={SwiftarrFeature.forums}
-        urlPath={`/forumpost/edit/${props.route.params.postData.postID}`}>
-        <ForumPostEditScreenInner {...props} />
-      </DisabledFeatureScreen>
+    <PreRegistrationScreen helpPath={AppPaths.forumThreadHelp()}>
+      <RouteParamsScreen schema={ForumPostEditParamsSchema} urlPath={`/forumpost/edit/${props.route.params.postID}`}>
+        <DisabledFeatureScreen
+          feature={SwiftarrFeature.forums}
+          urlPath={`/forumpost/edit/${props.route.params.postID}`}>
+          <ForumPostEditLoaderByIntent {...props} />
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
 
-const ForumPostEditScreenInner = ({route, navigation}: Props) => {
+/**
+ * Picks the moderator's or the author's loader from the `intent` route param.
+ */
+const ForumPostEditLoaderByIntent = (props: Props) => {
+  const params = useRouteParamsValue(ForumPostEditParamsSchema);
+  const Loader = params.intent === 'moderate' ? ForumPostEditModerationLoader : ForumPostEditLoader;
+  return <Loader {...props} />;
+};
+
+/**
+ * Loads the post and renders the edit form.
+ */
+const ForumPostEditLoader = (props: Props) => {
+  const params = useRouteParamsValue(ForumPostEditParamsSchema);
+  const {data, error, refetch} = useForumPostQuery(params.postID);
+  return (
+    <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this post.'}>
+      {detail => <ForumPostEditScreenInner {...props} postDetail={detail} />}
+    </LoadGateView>
+  );
+};
+
+/**
+ * Loads the post's moderation payload and renders the edit form.
+ */
+const ForumPostEditModerationLoader = (props: Props) => {
+  const params = useRouteParamsValue(ForumPostEditParamsSchema);
+  const {data, error, refetch} = useForumPostModerationQuery(params.postID);
+  return (
+    <LoadGateView data={data?.forumPost} error={error} refetch={refetch} errorMessage={'Unable to load this post.'}>
+      {detail => <ForumPostEditScreenInner {...props} postDetail={detail} />}
+    </LoadGateView>
+  );
+};
+
+/**
+ * The form for editing a forum post, once the post has loaded.
+ */
+const ForumPostEditScreenInner = ({navigation, postDetail}: Props & {postDetail: PostDetailData}) => {
+  const params = useRouteParamsValue(ForumPostEditParamsSchema);
+  const postData = useMemo(() => postDataFromDetail(postDetail), [postDetail]);
   const postUpdateMutation = useForumPostUpdateMutation();
-  const {updatePost, updatePostModeration} = useForumCacheReducer();
   const {maxForumPostImages} = useClientSettings();
   const {data: profilePublicData} = useUserProfileQuery();
   const {commonStyles} = useStyles();
-  const keyboardVerticalOffset = useKeyboardVerticalOffset();
 
   /**
-   * Submit the edited post, then patch forum caches and (when launched from
-   * the moderate screen) the forum-post moderation cache before going back.
+   * Submit the edited post, then go back. The mutation hook patches the forum caches and, for a
+   * moderator edit, the forum-post moderation cache.
    *
    * Awaits the mutation so Formik holds isSubmitting (and the submit button stays disabled)
    * for the full round trip. See #533.
@@ -56,20 +106,15 @@ const ForumPostEditScreenInner = ({route, navigation}: Props) => {
   const onSubmit = async (values: PostContentData, _helpers: FormikHelpers<PostContentData>) => {
     values.text = replaceTriggerValues(values.text, ({name}) => `@${name}`);
     try {
-      const response = await postUpdateMutation.mutateAsync({
-        postID: route.params.postData.postID.toString(),
+      await postUpdateMutation.mutateAsync({
+        postID: postDetail.postID.toString(),
         postContentData: values,
+        forumID: postDetail.forumID,
+        moderation:
+          params.intent === 'moderate' && profilePublicData
+            ? {previousPost: postData, editor: profilePublicData.header}
+            : undefined,
       });
-      updatePost(route.params.postData.postID, route.params.forumID, response.data);
-      if (route.params.intent === 'moderate' && profilePublicData) {
-        updatePostModeration(
-          route.params.postData.postID,
-          route.params.postData,
-          values.text,
-          values.images.map(image => image.filename).filter((filename): filename is string => Boolean(filename)),
-          profilePublicData.header,
-        );
-      }
       navigation.goBack();
     } catch (error) {
       // The error snackbar is raised by useTokenAuthMutation's onError. Swallow here so the
@@ -79,9 +124,9 @@ const ForumPostEditScreenInner = ({route, navigation}: Props) => {
   };
 
   const initialValues: PostContentData = {
-    text: route.params.postData.text,
+    text: postData.text,
     images:
-      route.params.postData.images?.map((fileName: string): ImageUploadData => {
+      postData.images?.map((fileName: string): ImageUploadData => {
         return {filename: fileName};
       }) || [],
     postAsModerator: false,
@@ -93,12 +138,9 @@ const ForumPostEditScreenInner = ({route, navigation}: Props) => {
   // just above the composer and rides up with it when the keyboard opens instead of covering it.
   return (
     <AppView disableSnackbar={true}>
-      <KeyboardAvoidingView
-        style={commonStyles.flex}
-        behavior={'padding'}
-        keyboardVerticalOffset={keyboardVerticalOffset}>
+      <KeyboardAvoidingView style={commonStyles.flex} behavior={'padding'} automaticOffset>
         <View style={commonStyles.flex}>
-          <ScrollingContentView isStack={false} />
+          <ScrollingContentView isStack={false} clearBottomInset={false} />
           <AppSnackbar ignoreBottomInset={true} />
         </View>
         <ContentPostForm

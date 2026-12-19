@@ -29,7 +29,7 @@ export type ModeratedContentData =
   | QuartermasterModerationData;
 
 /**
- * Set-state path, content ID, and cache keys derived from a moderate-screen payload.
+ * Set-state path, content ID, and moderation cache keys derived from a moderate-screen payload.
  */
 export interface ModerationStateContext {
   path: ModerationSetStatePath;

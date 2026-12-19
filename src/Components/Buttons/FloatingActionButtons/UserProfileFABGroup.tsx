@@ -3,7 +3,10 @@ import * as React from 'react';
 import {BaseFABGroup} from '#src/Components/Buttons/FloatingActionButtons/BaseFABGroup';
 import {FabGroupAction} from '#src/Components/Buttons/FloatingActionButtons/FABGroupAction';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserProfileFABGroupProps {
@@ -12,43 +15,41 @@ interface UserProfileFABGroupProps {
 }
 
 export const UserProfileFABGroup = ({profile, showLabel}: UserProfileFABGroupProps) => {
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
+  const {primeHeaders} = useUserCacheReducer();
 
   const actions = [
     FabGroupAction({
       icon: AppIcons.seamailCreate,
       label: 'Seamail',
-      onPress: () =>
-        commonNavigation.push(CommonStackComponents.seamailCreateScreen, {
-          initialUserHeaders: [profile.header],
-        }),
+      onPress: () => {
+        primeHeaders([profile.header]);
+        openPath(AppPaths.seamailCreate({initialUserIDs: joinHeaderUserIDs([profile.header])}));
+      },
       testID: 'userProfileSeamail-fab',
     }),
     FabGroupAction({
       icon: AppIcons.krakentalkCreate,
       label: 'Call',
-      onPress: () =>
-        commonNavigation.push(CommonStackComponents.krakenTalkCreateScreen, {
-          initialUserHeader: profile.header,
-        }),
+      onPress: () => {
+        primeHeaders([profile.header]);
+        openPath(AppPaths.krakenTalkCreate({initialUserID: profile.header.userID}));
+      },
       testID: 'userProfileCall-fab',
     }),
     FabGroupAction({
       icon: AppIcons.eventCreate,
       label: 'Private Event',
-      onPress: () =>
-        commonNavigation.push(CommonStackComponents.personalEventCreateScreen, {
-          initialUserHeaders: [profile.header],
-        }),
+      onPress: () => {
+        primeHeaders([profile.header]);
+        openPath(AppPaths.personalEventCreate({initialUserIDs: joinHeaderUserIDs([profile.header])}));
+      },
       testID: 'userProfileEvent-fab',
     }),
     FabGroupAction({
       icon: AppIcons.privateNoteEdit,
       label: 'Private Note',
-      onPress: () =>
-        commonNavigation.push(CommonStackComponents.userPrivateNoteScreen, {
-          user: profile,
-        }),
+      onPress: () => openPath(AppPaths.userPrivateNote(profile.header.userID)),
       testID: 'userProfileNote-fab',
     }),
   ];

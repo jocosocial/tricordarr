@@ -1,5 +1,5 @@
 import {useBackHandler} from '@react-native-community/hooks';
-import {getStateFromPath, type LinkingOptions, NavigationContainer} from '@react-navigation/native';
+import {type LinkingOptions, NavigationContainer} from '@react-navigation/native';
 import React, {type PropsWithChildren, type ReactElement, useCallback, useMemo} from 'react';
 import {PaperProvider} from 'react-native-paper';
 import {HeaderButtonsProvider} from 'react-navigation-header-buttons/HeaderButtonsProvider';
@@ -10,15 +10,19 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {closeAllMenus} from '#src/Hooks/Menu/useMenu';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useServerUrl} from '#src/Hooks/Server/useServerUrl';
+import {getExternalLinkState} from '#src/Libraries/InAppLink';
 import {navigationLinking} from '#src/Libraries/Linking';
 import {createLogger} from '#src/Libraries/Logger';
 import {navigationRef} from '#src/Libraries/NavigationRef';
-import {isOtherAccountLink, stripLinkAccount} from '#src/Libraries/Notifications/AccountLink';
+import {isOtherAccountLink} from '#src/Libraries/Notifications/AccountLink';
 import {shouldRouteIncomingLink} from '#src/Libraries/UrlParser';
 import type {RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
 
 const logger = createLogger('NavigationProvider.tsx');
 
+/**
+ * The navigation container, with the linking config and the checks that decide which incoming links it routes.
+ */
 export const NavigationProvider = ({children}: PropsWithChildren) => {
   const {navTheme, theme} = useAppTheme();
   const serverProfile = useServerProfile();
@@ -48,8 +52,10 @@ export const NavigationProvider = ({children}: PropsWithChildren) => {
         }
         return shouldRoute;
       },
-      // The account marker on a notification link picks the session, it is not a route param.
-      getStateFromPath: (path, options) => getStateFromPath(stripLinkAccount(path), options),
+      // The account marker on a notification link picks the session, it is not a route param. Params only the app may
+      // set (elevation, the moderator intent) are dropped, and so is a link to a screen whose path is internal to the app, since
+      // this is where links from outside arrive.
+      getStateFromPath: getExternalLinkState,
     }),
     [oobeCompleted, serverUrl, canonicalHostnames, currentAccountID],
   );

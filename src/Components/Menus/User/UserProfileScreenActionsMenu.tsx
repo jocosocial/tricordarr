@@ -1,4 +1,3 @@
-import {useQueryClient} from '@tanstack/react-query';
 import * as React from 'react';
 import {Divider, Menu} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
@@ -11,12 +10,13 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
-import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertBlock, alertMute} from '#src/Libraries/Alerts/UserAlerts';
-import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserMuteMutation} from '#src/Queries/Users/UserMuteMutations';
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
@@ -33,49 +33,36 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
   const blockMutation = useUserBlockMutation();
   const {hasTwitarrTeam, hasModerator} = usePrivilege();
   const {hasAccountManager} = useRoles();
-  const commonNavigation = useCommonStack();
-  const queryClient = useQueryClient();
+  const openPath = useOpenPath();
+  const {primeReportPreview} = useModerationCacheReducer();
 
   const handleModerate = () => {
     closeMenu();
-    pushModerateResource(commonNavigation, 'userprofile', profile.header.userID);
+    openPath(getModerateResourcePath('userprofile', profile.header.userID));
   };
   const handleModerateUser = () => {
     closeMenu();
-    pushModerateResource(commonNavigation, 'user', profile.header.userID);
+    openPath(getModerateResourcePath('user', profile.header.userID));
   };
   const handleReport = () => {
     closeMenu();
-    commonNavigation.push(CommonStackComponents.reportScreen, {
-      contentType: ReportContentType.users,
-      contentID: profile.header.userID,
-      content: {kind: 'user', data: profile.header},
-    });
+    primeReportPreview(ReportContentType.users, profile.header.userID, {kind: 'user', data: profile.header});
+    openPath(AppPaths.report(ReportContentType.users, profile.header.userID));
   };
   const handleRegCode = () => {
     closeMenu();
-    commonNavigation.push(CommonStackComponents.userRegCodeScreen, {
-      userID: profile.header.userID,
-    });
+    openPath(AppPaths.userRegCode(profile.header.userID));
   };
   const handleHelp = () => {
     closeMenu();
-    commonNavigation.push(CommonStackComponents.userProfilesHelpScreen);
-  };
-
-  const invalidateRelations = () => {
-    const invalidations = UserHeaderHelpers.getRelationKeys().map(key => {
-      return queryClient.invalidateQueries({queryKey: key});
-    });
-    void Promise.all(invalidations);
+    openPath(AppPaths.userProfilesHelp());
   };
 
   const handleBlock = () => {
     if (isBlocked) {
       blockMutation.mutate(
-        {userID: profile.header.userID, action: 'unblock'},
+        {header: profile.header, action: 'unblock'},
         {
-          onSuccess: invalidateRelations,
           onSettled: closeMenu,
         },
       );
@@ -85,9 +72,8 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
       hasModerator,
       () => {
         blockMutation.mutate(
-          {userID: profile.header.userID, action: 'block'},
+          {header: profile.header, action: 'block'},
           {
-            onSuccess: invalidateRelations,
             onSettled: closeMenu,
           },
         );
@@ -99,9 +85,8 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
   const handleMute = () => {
     if (isMuted) {
       muteMutation.mutate(
-        {userID: profile.header.userID, action: 'unmute'},
+        {header: profile.header, action: 'unmute'},
         {
-          onSuccess: invalidateRelations,
           onSettled: closeMenu,
         },
       );
@@ -111,9 +96,8 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
       hasModerator,
       () => {
         muteMutation.mutate(
-          {userID: profile.header.userID, action: 'mute'},
+          {header: profile.header, action: 'mute'},
           {
-            onSuccess: invalidateRelations,
             onSettled: closeMenu,
           },
         );
@@ -133,11 +117,13 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
         leadingIcon={isBlocked ? AppIcons.unblock : AppIcons.block}
         title={isBlocked ? 'Unblock' : 'Block'}
         onPress={handleBlock}
+        disabled={blockMutation.isPending}
       />
       <Menu.Item
         leadingIcon={isMuted ? AppIcons.unmute : AppIcons.mute}
         title={isMuted ? 'Unmute' : 'Mute'}
         onPress={handleMute}
+        disabled={muteMutation.isPending}
       />
       <Menu.Item leadingIcon={AppIcons.report} title={'Report'} onPress={handleReport} />
       <PrivilegedMenuGroup>

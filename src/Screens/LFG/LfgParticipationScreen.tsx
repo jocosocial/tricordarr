@@ -12,39 +12,55 @@ import {ListSection} from '#src/Components/Lists/ListSection';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
+import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezMembershipMutation} from '#src/Queries/Fez/FezMembershipQueries';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.lfgParticipationScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.lfgParticipationScreen>;
 
+/**
+ * Who is in an LFG. Wraps the list in the route-params gate.
+ */
 export const LfgParticipationScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.lfgHelpScreen}>
-      <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={`/lfg/${props.route.params.fezID}`}>
-        <LfgParticipationScreenInner {...props} />
-      </DisabledFeatureScreen>
+    <PreRegistrationScreen helpPath={AppPaths.lfgHelp()}>
+      <RouteParamsScreen schema={FezIDParamsSchema} urlPath={`/lfg/${props.route.params.fezID}`}>
+        <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={`/lfg/${props.route.params.fezID}`}>
+          <LfgParticipationScreenInner {...props} />
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
 
-const LfgParticipationScreenInner = ({navigation, route}: Props) => {
+/**
+ * The participants and waitlist of the LFG in the route params.
+ */
+const LfgParticipationScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
+  const params = useRouteParamsValue(FezIDParamsSchema);
   const {
     fezData: lfg,
+    error,
     refetch,
     isFetching,
     isParticipant,
@@ -52,7 +68,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
     isFull,
     isMember,
   } = useFezData({
-    fezID: route.params.fezID,
+    fezID: params.fezID,
   });
   const {refreshing, setRefreshing, onRefresh} = useRefresh({
     refresh: refetch,
@@ -62,8 +78,6 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
   const {currentUserID} = useSession();
   const {confirmLeave} = useFezAlert(lfg);
   const membershipMutation = useFezMembershipMutation();
-  const {updateMembership} = useFezCacheReducer();
-  const dispatchScrollToTop = useScrollToTopIntent();
 
   const onParticipantRemove = (fezData: FezData, userID: string) => {
     // Call the join/unjoin if you are working on yourself.
@@ -80,9 +94,8 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
         userID: userID,
       },
       {
-        onSuccess: response => {
-          updateMembership(fezData.fezID, response.data);
-          dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
+        onSuccess: () => {
+          requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
         },
         onSettled: () => setRefreshing(false),
       },
@@ -93,15 +106,11 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
     () => (
       <View>
         <MaterialHeaderButtons left>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.lfgParticipationHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.lfgParticipationHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [navigation],
+    [openPath],
   );
 
   const handleJoin = useCallback(() => {
@@ -118,24 +127,14 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
           action: 'join',
         },
         {
-          onSuccess: response => {
-            updateMembership(lfg.fezID, response.data, 'join');
-            dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
+          onSuccess: () => {
+            requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
           },
           onSettled: () => setRefreshing(false),
         },
       );
     }
-  }, [
-    lfg,
-    membershipMutation,
-    isParticipant,
-    updateMembership,
-    confirmLeave,
-    dispatchScrollToTop,
-    setRefreshing,
-    currentUserID,
-  ]);
+  }, [lfg, membershipMutation, isParticipant, confirmLeave, setRefreshing, currentUserID]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -144,6 +143,18 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
   }, [getNavButtons, navigation]);
 
   if (!lfg || !lfg.members) {
+    // A group the user can't see fails to load, and one they aren't in comes back without its members. Either would
+    // otherwise load forever, which a link to this screen can reach.
+    if (lfg || error) {
+      return (
+        <ErrorView
+          message={lfg ? 'Only participants can see who is in this group.' : 'Unable to load this group.'}
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          onRetry={lfg ? undefined : onRefresh}
+        />
+      );
+    }
     return (
       <AppView>
         <LoadingView />
@@ -162,11 +173,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
         <DataFieldListItem title={'Title'} description={lfg.title} />
         <DataFieldListItem title={'Hosted By'} />
         <FezParticipantListItem
-          onPress={() =>
-            navigation.push(CommonStackComponents.userProfileScreen, {
-              userID: lfg.owner.userID,
-            })
-          }
+          onPress={() => openPath(AppPaths.userProfile(lfg.owner.userID))}
           user={lfg.owner}
           owner={lfg.owner}
         />
@@ -184,12 +191,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
           <ListSection>
             {manageUsers && !isFull && (
               <FezParticipantAddItem
-                onPress={() =>
-                  navigation.push(CommonStackComponents.lfgAddParticipantScreen, {
-                    fezID: lfg.fezID,
-                    fezType: lfg.fezType,
-                  })
-                }
+                onPress={() => openPath(AppPaths.lfgAddParticipant(lfg.fezID, {fezType: lfg.fezType}))}
               />
             )}
             {!isMember && !isFull && FezTypeHelpers.isLFGType(lfg.fezType) && (
@@ -201,7 +203,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
                 key={u.userID}
                 user={u}
                 owner={lfg.owner}
-                onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: u.userID})}
+                onPress={() => openPath(AppPaths.userProfile(u.userID))}
               />
             ))}
           </ListSection>
@@ -213,12 +215,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
               <ListSection>
                 {manageUsers && (
                   <FezParticipantAddItem
-                    onPress={() =>
-                      navigation.push(CommonStackComponents.lfgAddParticipantScreen, {
-                        fezID: lfg.fezID,
-                        fezType: lfg.fezType,
-                      })
-                    }
+                    onPress={() => openPath(AppPaths.lfgAddParticipant(lfg.fezID, {fezType: lfg.fezType}))}
                   />
                 )}
                 {!isMember && !isWaitlist && isFull && FezTypeHelpers.isLFGType(lfg.fezType) && (
@@ -230,7 +227,7 @@ const LfgParticipationScreenInner = ({navigation, route}: Props) => {
                     key={u.userID}
                     user={u}
                     owner={lfg.owner}
-                    onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: u.userID})}
+                    onPress={() => openPath(AppPaths.userProfile(u.userID))}
                   />
                 ))}
               </ListSection>

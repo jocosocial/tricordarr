@@ -1,6 +1,8 @@
 const mockAsyncStore = new Map<string, string>();
 const mockSecureStore = new Map<string, string>();
 const mockRemovedCacheKeys: string[] = [];
+const mockRemovedDraftSessions: string[] = [];
+const mockRemovedOutboxSessions: string[] = [];
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
@@ -25,6 +27,20 @@ jest.mock('expo-secure-store', () => ({
   }),
 }));
 
+jest.mock('#src/Libraries/Storage/ComposerDraftStorage', () => ({
+  ComposerDraftStorage: {
+    removeAllForSession: jest.fn(async (sessionID: string) => {
+      mockRemovedDraftSessions.push(sessionID);
+    }),
+  },
+}));
+jest.mock('#src/Libraries/Outbox/OutboxStore', () => ({
+  OutboxStore: {
+    removeAllForSession: jest.fn(async (sessionID: string) => {
+      mockRemovedOutboxSessions.push(sessionID);
+    }),
+  },
+}));
 jest.mock('#src/Libraries/Storage/QueryCacheStorage', () => ({
   getQueryCacheKey: (sessionID: string) => `query-cache-${sessionID}`,
   queryCacheStorage: {
@@ -422,7 +438,6 @@ describe('sessionReducer', () => {
     expect(state.accounts.find(a => a.accountID === 'a1')?.today).toEqual({
       hidden: {moderator: true},
       snoozedUntil: {dailyTheme: 99},
-      dismissedAnnouncements: [],
     });
     expect(state.accounts.find(a => a.accountID === 'a2')?.today).toEqual(defaultAccountToday());
     state = signIn(state, 'a1-again', 'u1', 's1b', 3);
@@ -614,6 +629,8 @@ describe('session persistence', () => {
     mockAsyncStore.clear();
     mockSecureStore.clear();
     mockRemovedCacheKeys.length = 0;
+    mockRemovedDraftSessions.length = 0;
+    mockRemovedOutboxSessions.length = 0;
   });
 
   const seed = async () => {
@@ -662,6 +679,8 @@ describe('session persistence', () => {
     await store.flush();
     expect(mockSecureStore.has('ACCOUNT_TOKEN_V1_a1')).toBe(false);
     expect(mockRemovedCacheKeys).toEqual(['query-cache-s1']);
+    expect(mockRemovedDraftSessions).toEqual(['s1']);
+    expect(mockRemovedOutboxSessions).toEqual(['s1']);
     expect(mockSecureStore.has('ACCOUNT_TOKEN_V1_a2')).toBe(true);
   });
 
@@ -671,8 +690,46 @@ describe('session persistence', () => {
     await store.flush();
     expect(mockSecureStore.has('ACCOUNT_TOKEN_V1_a1')).toBe(false);
     expect(mockRemovedCacheKeys).toEqual(['query-cache-s1']);
+    expect(mockRemovedDraftSessions).toEqual(['s1']);
+    expect(mockRemovedOutboxSessions).toEqual(['s1']);
     const loadedBack = await SessionStorage.loadAll();
     expect(loadedBack?.accounts.find(a => a.accountID === 'a1')?.status).toBe('signedOut');
+  });
+
+  it('stores and reads an account Sched API key; a blank key deletes it', async () => {
+    await SessionStorage.setSchedApiKeyForAccount('a1', '  abc123  ');
+    expect(mockSecureStore.get('ACCOUNT_SCHED_API_KEY_V1_a1')).toBe('abc123');
+    expect(await SessionStorage.getSchedApiKeyForAccount('a1')).toBe('abc123');
+    expect(await SessionStorage.getSchedApiKeyForAccount('a2')).toBeNull();
+    await SessionStorage.setSchedApiKeyForAccount('a1', '   ');
+    expect(mockSecureStore.has('ACCOUNT_SCHED_API_KEY_V1_a1')).toBe(false);
+  });
+
+  it('signing out or removing an account deletes its Sched API key and leaves other accounts alone', async () => {
+    const store = await seed();
+    await SessionStorage.setSchedApiKeyForAccount('a1', 'key-one');
+    await SessionStorage.setSchedApiKeyForAccount('a2', 'key-two');
+    store.dispatch({type: 'account-signed-out', accountID: 'a1', newSessionID: 'anon', now: t(3)});
+    await store.flush();
+    expect(mockSecureStore.has('ACCOUNT_SCHED_API_KEY_V1_a1')).toBe(false);
+    expect(mockSecureStore.get('ACCOUNT_SCHED_API_KEY_V1_a2')).toBe('key-two');
+    store.dispatch({type: 'account-removed', accountID: 'a2', newSessionID: 'anon', now: t(4)});
+    await store.flush();
+    expect(mockSecureStore.has('ACCOUNT_SCHED_API_KEY_V1_a2')).toBe(false);
+  });
+
+  it('keeps the Sched API key when only the server profile changes', async () => {
+    const store = await seed();
+    await SessionStorage.setSchedApiKeyForAccount('a2', 'key-two');
+    store.dispatch({
+      type: 'server-profile-updated',
+      serverUrl: SERVER,
+      patch: {schedBaseUrl: 'https://example.sched.com'},
+      sourceSessionID: 's2',
+      now: t(3),
+    });
+    await store.flush();
+    expect(mockSecureStore.get('ACCOUNT_SCHED_API_KEY_V1_a2')).toBe('key-two');
   });
 
   it('writes nothing for an ignored action', async () => {
@@ -738,5 +795,75 @@ describe('stale server profile writes', () => {
       now: t(3),
     });
     expect(after).toBe(state);
+  });
+});
+
+describe('adding an account without switching', () => {
+  const addWithoutSwitch = (state: SessionState, id: string, userID: string, sessionID: string, now: number) =>
+    sessionReducer(state, {
+      type: 'account-signed-in',
+      account: makeAccount(id, userID),
+      token: token(userID),
+      newSessionID: sessionID,
+      activate: false,
+      now: t(now),
+    });
+
+  it('stores the account, token and session but leaves the current session alone', () => {
+    const base = signIn(loaded(), 'a1', 'u1', 's1', 1);
+    const state = addWithoutSwitch(base, 'a2', 'u2', 's2', 2);
+    expect(state.accounts.map(a => a.accountID).sort()).toEqual(['a1', 'a2']);
+    expect(state.tokens.a2).toEqual(token('u2'));
+    expect(state.sessions.map(s => s.sessionID).sort()).toEqual(['s1', 's2']);
+    expect(state.currentSessionID).toBe('s1');
+    expect(selectCurrentSession(state)?.accountID).toBe('a1');
+  });
+
+  it('does not remove an anonymous current session on the same server', () => {
+    const anon = sessionReducer(loaded(), {
+      type: 'switched-to-server',
+      serverUrl: SERVER,
+      newSessionID: 'anon',
+      now: t(1),
+    });
+    const state = addWithoutSwitch(anon, 'a2', 'u2', 's2', 2);
+    expect(state.currentSessionID).toBe('anon');
+    expect(state.sessions.map(s => s.sessionID).sort()).toEqual(['anon', 's2']);
+    expect(state.accounts).toHaveLength(1);
+  });
+
+  it('re-adding an existing account keeps its accountID and settings', () => {
+    let state = signIn(loaded(), 'a1', 'u1', 's1', 1);
+    state = sessionReducer(state, {type: 'account-settings-updated', accountID: 'a1', patch: {enableEasterEgg: true}});
+    state = addWithoutSwitch(state, 'fresh-id', 'u1', 'fresh-session', 2);
+    expect(state.accounts).toHaveLength(1);
+    expect(state.accounts[0]).toMatchObject({accountID: 'a1', enableEasterEgg: true});
+    expect(state.sessions).toHaveLength(1);
+    expect(state.currentSessionID).toBe('s1');
+  });
+
+  it('writes the token to secure storage and does not move the last session pointer', async () => {
+    mockAsyncStore.clear();
+    mockSecureStore.clear();
+    const store = new SessionStore();
+    store.dispatch({type: 'loaded', accounts: [], sessions: [], serverProfiles: [], tokens: {}, lastSessionID: null});
+    store.dispatch({
+      type: 'account-signed-in',
+      account: makeAccount('a1', 'u1'),
+      token: token('u1'),
+      newSessionID: 's1',
+      now: t(1),
+    });
+    store.dispatch({
+      type: 'account-signed-in',
+      account: makeAccount('a2', 'u2'),
+      token: token('u2'),
+      newSessionID: 's2',
+      activate: false,
+      now: t(2),
+    });
+    await store.flush();
+    expect(mockSecureStore.has('ACCOUNT_TOKEN_V1_a2')).toBe(true);
+    expect(mockSecureStore.get('LAST_SESSION_ID_V1')).toBe('s1');
   });
 });

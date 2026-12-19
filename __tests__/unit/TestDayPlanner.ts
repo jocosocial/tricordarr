@@ -1,6 +1,6 @@
 import moment from 'moment-timezone';
 
-import {DAY_PLANNER_CONFIG} from '#src/Context/Contexts/DayPlannerContext';
+import {DAY_PLANNER_CONFIG, getDayPlannerMetrics} from '#src/Context/Contexts/DayPlannerContext';
 import {
   calculateItemLayout,
   getItemsTimelineWindow,
@@ -202,5 +202,38 @@ describe('getShutternautCalendarColor', () => {
   it('uses the schedule blue for everything else, shadow events included', () => {
     expect(getShutternautCalendarColor(makeEvent('Karaoke', false))).toBe('schedule');
     expect(getShutternautCalendarColor(makeEvent('Knitting', false, 'Shadow Event'))).toBe('schedule');
+  });
+});
+
+describe('day planner geometry at a text size', () => {
+  const tz = 'America/Lower_Princes';
+  const at = (value: string) => moment.tz(`2025-03-06 ${value}`, tz).toDate();
+  const item: DayPlannerItem = {
+    id: 'a',
+    title: 'a',
+    startTime: at('10:00'),
+    endTime: at('11:00'),
+    type: 'event',
+    color: 'schedule',
+  };
+
+  it('is the base geometry at scale 1', () => {
+    const metrics = getDayPlannerMetrics(1);
+    expect(metrics.rowHeight).toBe(DAY_PLANNER_CONFIG.ROW_HEIGHT);
+    expect(metrics.minEventHeight).toBe(DAY_PLANNER_CONFIG.MIN_EVENT_HEIGHT);
+  });
+
+  it('scales card positions and heights by the planner scale', () => {
+    const [base] = calculateItemLayout([item], at('08:00'), at('20:00'), false);
+    const [scaled] = calculateItemLayout([item], at('08:00'), at('20:00'), false, undefined, getDayPlannerMetrics(1.3));
+    expect(scaled.topOffset).toBeCloseTo(base.topOffset * 1.3);
+    expect(scaled.height).toBeCloseTo(base.height * 1.3);
+  });
+
+  it('keeps the minimum card duration in the timeline window', () => {
+    const short = {...item, endTime: at('10:05')};
+    const base = getItemsTimelineWindow([short], tz, false);
+    const scaled = getItemsTimelineWindow([short], tz, false, getDayPlannerMetrics(1.3));
+    expect(scaled?.dayEnd.getTime()).toBe(base?.dayEnd.getTime());
   });
 });

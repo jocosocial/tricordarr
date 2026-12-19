@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {HelperText, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
@@ -8,6 +8,7 @@ import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {HelperText} from '#src/Components/Text/HelperText';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -69,7 +70,7 @@ export const BackgroundConnectionSettingsAndroidView = () => {
   }, [fetchStatus]);
 
   // useBackHandler(() => {
-  //   navigation.replace(SettingsStackScreenComponents.settings);
+  //   navigation.replace(SettingsStackScreenComponents.settingsScreen);
   //   return true;
   // });
 

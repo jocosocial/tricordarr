@@ -7,7 +7,8 @@ import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {useEventPhotographerReportDownloadMutation} from '#src/Queries/Events/EventPhotographerMutations';
 
 interface ShutternautReportHeaderButtonsProps {
@@ -25,7 +26,7 @@ const REPORT_CSV_BASENAME = 'shutternaut_schedule_report';
  * There is no reload button: the list's pull-to-refresh covers that.
  */
 export const ShutternautReportHeaderButtons = ({selectedCruiseDay}: ShutternautReportHeaderButtonsProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {openDownloadSheet} = useDownloadSheet();
   const {snackbarTry} = useSnackbar();
   const {commonStyles} = useStyles();
@@ -48,8 +49,8 @@ export const ShutternautReportHeaderButtons = ({selectedCruiseDay}: ShutternautR
   }, [mutate, openDownloadSheet, selectedCruiseDay]);
 
   const onHelp = useCallback(() => {
-    navigation.push(CommonStackComponents.shutternautHelpScreen);
-  }, [navigation]);
+    openPath(AppPaths.shutternautHelp());
+  }, [openPath]);
 
   return (
     <View>

@@ -14,10 +14,12 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {EventType} from '#src/Enums/EventType';
 import {AppIcons} from '#src/Enums/Icons';
+import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
 interface EventCardActionsMenuItemsProps {
@@ -32,16 +34,15 @@ interface EventCardActionsMenuItemsProps {
  * Must render inside a MenuContextBridge.
  */
 export const EventCardActionsMenuItems = ({eventData, closeMenu}: EventCardActionsMenuItemsProps) => {
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
+  const {primeEventDetail} = useEventCacheReducer();
   const {hasShutternaut, hasShutternautManager} = useRoles();
   const {hasTwitarrTeam} = usePrivilege();
   const isShadow = eventData.eventType === EventType.shadow;
 
   const handleForumPress = () => {
     if (eventData.forum) {
-      commonNavigation.push(CommonStackComponents.forumThreadScreen, {
-        forumID: eventData.forum,
-      });
+      openPath(AppPaths.forumThread(eventData.forum));
     }
   };
 
@@ -51,16 +52,15 @@ export const EventCardActionsMenuItems = ({eventData, closeMenu}: EventCardActio
       <Menu.Item
         title={'Overlapping'}
         leadingIcon={AppIcons.calendarMultiple}
-        onPress={() => commonNavigation.push(CommonStackComponents.scheduleOverlapScreen, {eventData: eventData})}
+        onPress={() => {
+          primeEventDetail(eventData);
+          openPath(AppPaths.scheduleOverlap({eventID: eventData.eventID}));
+        }}
       />
       <Menu.Item
         title={'Photostream'}
         leadingIcon={AppIcons.photostream}
-        onPress={() =>
-          commonNavigation.push(CommonStackComponents.photostreamEventScreen, {
-            eventID: eventData.eventID,
-          })
-        }
+        onPress={() => openPath(AppPaths.photostreamEvent(eventData.eventID))}
       />
       <Divider bold={true} />
       <EventDownloadMenuItem closeMenu={closeMenu} event={eventData} />

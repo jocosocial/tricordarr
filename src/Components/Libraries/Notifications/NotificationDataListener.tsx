@@ -9,13 +9,12 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {SocketNotificationDataHelpers} from '#src/Helpers/Structs/SocketStructsHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {navigate as navigationNavigate} from '#src/Libraries/NavigationRef';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {recordNotificationEvent} from '#src/Libraries/NotificationLog';
+import {openPath} from '#src/Libraries/OpenPath';
 import {isEmulator, isIOS} from '#src/Libraries/Platform/Detection';
-import {ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
-import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
 import {useAnnouncementsQuery} from '#src/Queries/Alert/AnnouncementQueries';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {NotificationTypeData, SocketNotificationDataSchema} from '#src/Structs/SocketStructs';
@@ -83,14 +82,10 @@ export const NotificationDataListener = () => {
               isEmulator()
                 .then(isSim => {
                   if (isSim) {
-                    navigationNavigate(BottomTabComponents.seamailTab, {
-                      screen: ChatStackScreenComponents.krakenTalkReceiveScreen,
-                      params: {
-                        callID: notificationData.contentID,
-                        callerUserID: String(caller.userID),
-                        callerUsername: caller.username,
-                      },
-                    });
+                    openPath(
+                      AppPaths.krakenTalkReceive(notificationData.contentID, String(caller.userID), caller.username),
+                      {inTab: true},
+                    );
                     receiveCall(
                       notificationData.contentID,
                       {userID: caller.userID, username: caller.username},

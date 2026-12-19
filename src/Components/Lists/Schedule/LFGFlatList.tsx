@@ -5,8 +5,8 @@ import type {RefreshControlProps} from 'react-native';
 import {FezCard} from '#src/Components/Cards/Schedule/FezCard';
 import {ScheduleFlatListBase} from '#src/Components/Lists/Schedule/ScheduleFlatListBase';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useLFGStackNavigation} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {FezData} from '#src/Structs/ControllerStructs';
 import type {ScheduleFlatListSeparator} from '#src/Types';
 
@@ -31,6 +31,9 @@ interface LFGFlatListProps {
   overScroll?: boolean;
 }
 
+/**
+ * A list of LFGs grouped under day or time dividers.
+ */
 export const LFGFlatList = ({
   items,
   refreshControl,
@@ -47,7 +50,7 @@ export const LFGFlatList = ({
   listHeader,
   overScroll,
 }: LFGFlatListProps) => {
-  const navigation = useLFGStackNavigation();
+  const openPath = useOpenPath();
 
   const renderItemDefault = useCallback(
     ({item}: {item: FezData}) => {
@@ -57,16 +60,16 @@ export const LFGFlatList = ({
           showDay={showDayInCard}
           onPress={() => {
             if (FezTypeHelpers.isLFGType(item.fezType)) {
-              navigation.push(CommonStackComponents.lfgScreen, {fezID: item.fezID});
+              openPath(AppPaths.lfg(item.fezID));
             } else if (FezTypeHelpers.isPrivateEventType(item.fezType)) {
-              navigation.push(CommonStackComponents.personalEventScreen, {eventID: item.fezID});
+              openPath(AppPaths.personalEvent(item.fezID));
             }
           }}
           enableReportOnly={enableReportOnly}
         />
       );
     },
-    [navigation, enableReportOnly, showDayInCard],
+    [openPath, enableReportOnly, showDayInCard],
   );
 
   const keyExtractor = useCallback((item: FezData) => item.fezID, []);

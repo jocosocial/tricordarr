@@ -5,11 +5,12 @@ import {Item} from 'react-navigation-header-buttons';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 export const ForumCategoriesScreenActionsMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   return (
     <AppMenu
@@ -22,7 +23,7 @@ export const ForumCategoriesScreenActionsMenu = () => {
         leadingIcon={AppIcons.alertword}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.alertKeywords);
+          openPath(AppPaths.alertKeywords());
         }}
       />
       <Menu.Item
@@ -31,7 +32,7 @@ export const ForumCategoriesScreenActionsMenu = () => {
         leadingIcon={AppIcons.mute}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.muteKeywords);
+          openPath(AppPaths.muteKeywords());
         }}
       />
       <Menu.Item
@@ -40,7 +41,7 @@ export const ForumCategoriesScreenActionsMenu = () => {
         leadingIcon={AppIcons.settings}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.forumSettingsScreen);
+          openPath(AppPaths.forumSettings());
         }}
       />
       <Divider bold={true} />
@@ -49,7 +50,7 @@ export const ForumCategoriesScreenActionsMenu = () => {
         title={'Help'}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.forumHelpScreen);
+          openPath(AppPaths.forumHelp());
         }}
       />
     </AppMenu>

@@ -8,7 +8,8 @@ import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {PhotostreamImageData} from '#src/Structs/ControllerStructs';
 
 interface PhotostreamAuthorViewProps {
@@ -21,7 +22,7 @@ export const PhotostreamImageHeaderView = ({image, hideMenuButton}: PhotostreamA
   const [menuVisible, setMenuVisible] = React.useState(false);
   const openMenu = () => setMenuVisible(true);
   const closeMenu = () => setMenuVisible(false);
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const styles = StyleSheet.create({
     viewContainer: {
@@ -41,10 +42,7 @@ export const PhotostreamImageHeaderView = ({image, hideMenuButton}: PhotostreamA
     },
   });
 
-  const onHeaderPress = () =>
-    commonNavigation.push(CommonStackComponents.userProfileScreen, {
-      userID: image.author.userID,
-    });
+  const onHeaderPress = () => openPath(AppPaths.userProfile(image.author.userID));
 
   return (
     <View style={styles.viewContainer}>

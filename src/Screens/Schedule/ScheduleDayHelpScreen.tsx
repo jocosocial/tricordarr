@@ -4,6 +4,7 @@ import {HelpFABView} from '#src/Components/Buttons/FloatingActionButtons/HelpFAB
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
+import {NotSentHelpTopicView} from '#src/Components/Views/Help/Common/NotSentHelpTopicView';
 import {OverlappingHelpTopicView} from '#src/Components/Views/Help/Common/OverlappingHelpTopicView';
 import {ReloadButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReloadButtonHelpTopicView';
 import {ScheduleDayButtonHelpTopicView} from '#src/Components/Views/Help/Common/ScheduleDayButtonHelpTopicView';
@@ -31,12 +32,13 @@ export const ScheduleDayHelpScreen = () => {
             Private Events + Joined LFGs shows both.
           </HelpTopicView>
           <HelpTopicView>
-            The sections below narrow a single source instead of adding to the list: Favorites, event type, and
-            photographer status all narrow Events, while Unread narrows Private Events. Picking a narrowing filter
+            The sections below narrow a single source instead of adding to the list: Favorites, event type, age rating,
+            and photographer status all narrow Events, while Unread narrows Private Events. Picking a narrowing filter
             automatically selects the source it applies to, and these combine with each other, e.g. Favorites + "Shadow
             Event" shows only favorited shadow events.
           </HelpTopicView>
           <ScheduleDayButtonHelpTopicView />
+          <NotSentHelpTopicView />
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Floating Action Button'}>
           <HelpFABView icon={AppIcons.dayPlanner} label={'Day Planner'} />

@@ -5,11 +5,12 @@ import {Item} from 'react-navigation-header-buttons';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 export const ForumCategoryScreenActionsMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   return (
     <AppMenu
@@ -21,7 +22,7 @@ export const ForumCategoryScreenActionsMenu = () => {
         leadingIcon={AppIcons.settings}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.forumSettingsScreen);
+          openPath(AppPaths.forumSettings());
         }}
       />
       <Menu.Item
@@ -29,7 +30,7 @@ export const ForumCategoryScreenActionsMenu = () => {
         leadingIcon={AppIcons.help}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.forumCategoryHelpScreen);
+          openPath(AppPaths.forumCategoryHelp());
         }}
       />
     </AppMenu>

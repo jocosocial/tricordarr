@@ -25,14 +25,15 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
+import {AgeRatingHelpers} from '#src/Helpers/Enums/AgeRatingHelpers';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {FezVisibilityHelpers} from '#src/Helpers/Enums/FezVisibilityHelpers';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getDurationString} from '#src/Libraries/DateTime';
-import {openFezChatScreen} from '#src/Libraries/Navigation';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
 interface Props {
@@ -47,6 +48,9 @@ interface Props {
   showLocationActions?: boolean;
 }
 
+/**
+ * The details of an event or personal event, shared by the screens that show one.
+ */
 export const ScheduleItemScreenBase = ({
   refreshing = false,
   onRefresh,
@@ -55,7 +59,7 @@ export const ScheduleItemScreenBase = ({
   initialReadCount,
   showLocationActions = false,
 }: Props) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {appConfig} = useConfig();
   const {preRegistrationMode} = usePreRegistration();
@@ -78,9 +82,7 @@ export const ScheduleItemScreenBase = ({
     if (!eventData) {
       return;
     }
-    navigation.push(CommonStackComponents.mapScreen, {
-      location: eventData.location,
-    });
+    openPath(AppPaths.map({location: eventData.location}));
   };
 
   const getChatDescription = () => {
@@ -167,6 +169,13 @@ export const ScheduleItemScreenBase = ({
               {'eventID' in eventData && (
                 <>
                   <DataFieldListItem icon={AppIcons.type} description={eventData.eventType} title={'Type'} />
+                  {eventData.ageRating && (
+                    <DataFieldListItem
+                      icon={AppIcons.ageRating}
+                      description={AgeRatingHelpers.getLabel(eventData.ageRating)}
+                      title={'Age Rating'}
+                    />
+                  )}
                   {eventData.description && (
                     <DataFieldListItem icon={AppIcons.description} description={getInfoContent} title={'Description'} />
                   )}
@@ -184,9 +193,7 @@ export const ScheduleItemScreenBase = ({
                         icon={AppIcons.user}
                         description={getUserBylineString(eventData.owner, true, true)}
                         title={'Owner'}
-                        onPress={() =>
-                          navigation.push(CommonStackComponents.userProfileScreen, {userID: eventData.owner.userID})
-                        }
+                        onPress={() => openPath(AppPaths.userProfile(eventData.owner.userID))}
                       />
                     ))}
                   {showLfgChat && (
@@ -195,7 +202,9 @@ export const ScheduleItemScreenBase = ({
                       description={getChatDescription}
                       title={'Chat'}
                       onPress={() =>
-                        openFezChatScreen(navigation, eventData.fezID, eventData.fezType, initialReadCount)
+                        openPath(AppPaths.fezChat(eventData.fezID, eventData.fezType, {initialReadCount}), {
+                          mode: 'popToOrPush',
+                        })
                       }
                     />
                   )}
@@ -206,12 +215,7 @@ export const ScheduleItemScreenBase = ({
                       title={'Participants'}
                       // Participant management isn't available to pre-registration users.
                       onPress={
-                        preRegistrationMode
-                          ? undefined
-                          : () =>
-                              navigation.push(CommonStackComponents.lfgParticipationScreen, {
-                                fezID: eventData.fezID,
-                              })
+                        preRegistrationMode ? undefined : () => openPath(AppPaths.lfgParticipation(eventData.fezID))
                       }
                     />
                   )}
@@ -220,9 +224,7 @@ export const ScheduleItemScreenBase = ({
                       icon={AppIcons.group}
                       description={getParticipantLabel(eventData)}
                       title={'Participation'}
-                      onPress={() =>
-                        navigation.push(CommonStackComponents.lfgParticipationScreen, {fezID: eventData.fezID})
-                      }
+                      onPress={() => openPath(AppPaths.lfgParticipation(eventData.fezID))}
                     />
                   )}
                   <DataFieldListItem
@@ -242,11 +244,7 @@ export const ScheduleItemScreenBase = ({
                     <DataFieldListItem
                       title={'Hosted By'}
                       icon={AppIcons.user}
-                      onPress={() =>
-                        navigation.push(CommonStackComponents.userProfileScreen, {
-                          userID: eventData.owner.userID,
-                        })
-                      }
+                      onPress={() => openPath(AppPaths.userProfile(eventData.owner.userID))}
                       description={getUserBylineString(eventData.owner, true, true)}
                     />
                   )}

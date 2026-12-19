@@ -13,7 +13,9 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserKeywordMutation} from '#src/Queries/User/UserMutations';
 import {useUserKeywordQuery} from '#src/Queries/User/UserQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -29,9 +31,9 @@ export const MuteKeywordsScreen = () => {
 
 const MuteKeywordsScreenInner = () => {
   const [refreshing, setIsRefreshing] = useState(false);
-  const [keywords, setKeywords] = useState<string[]>([]);
   const {commonStyles} = useStyles();
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const {data, refetch} = useUserKeywordQuery({
     keywordType: 'mutewords',
@@ -39,16 +41,15 @@ const MuteKeywordsScreenInner = () => {
   const keywordMutation = useUserKeywordMutation();
 
   const handleChipPress = (keyword: string) => {
-    keywordMutation.mutate(
-      {
-        keywordType: 'mutewords',
-        keyword: keyword,
-        action: 'remove',
-      },
-      {
-        onSuccess: () => setKeywords(keywords.filter(kw => kw !== keyword)),
-      },
-    );
+    if (keywordMutation.isPending) {
+      return;
+    }
+    // The mutation hook writes the returned keyword list to the query, which this screen reads.
+    keywordMutation.mutate({
+      keywordType: 'mutewords',
+      keyword: keyword,
+      action: 'remove',
+    });
   };
 
   const handleNewWord = (values: KeywordFormValues, helpers: FormikHelpers<KeywordFormValues>) => {
@@ -60,7 +61,6 @@ const MuteKeywordsScreenInner = () => {
       },
       {
         onSuccess: () => {
-          setKeywords([keywords, values.keyword].flat());
           helpers.resetForm();
         },
         onSettled: () => helpers.setSubmitting(false),
@@ -76,15 +76,11 @@ const MuteKeywordsScreenInner = () => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.keywordsHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.keywordsHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -92,11 +88,7 @@ const MuteKeywordsScreenInner = () => {
     });
   }, [getNavButtons, navigation]);
 
-  useEffect(() => {
-    if (data) {
-      setKeywords(data.keywords);
-    }
-  }, [data]);
+  const keywords = data?.keywords ?? [];
 
   return (
     <AppView>

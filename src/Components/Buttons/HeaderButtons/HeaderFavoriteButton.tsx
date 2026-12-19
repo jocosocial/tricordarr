@@ -7,6 +7,8 @@ import {AppIcons} from '#src/Enums/Icons';
 interface HeaderFavoriteButtonProps {
   onPress?: () => void;
   isFavorite?: boolean;
+  /** Block taps, for example while the favorite mutation is in flight. */
+  disabled?: boolean;
 }
 
 export const HeaderFavoriteButton = (props: HeaderFavoriteButtonProps) => {
@@ -17,6 +19,7 @@ export const HeaderFavoriteButton = (props: HeaderFavoriteButtonProps) => {
       color={props.isFavorite ? theme.colors.twitarrYellow : undefined}
       iconName={props.isFavorite ? AppIcons.favorite : AppIcons.toggleFavorite}
       onPress={props.onPress}
+      disabled={props.disabled}
       testID={'headerFavorite-headerButton'}
     />
   );

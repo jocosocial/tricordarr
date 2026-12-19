@@ -1,6 +1,6 @@
 import React from 'react';
-import {SegmentedButtons} from 'react-native-paper';
 
+import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppSegmentedButtons';
 import {AppIcons} from '#src/Enums/Icons';
 import {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
@@ -22,5 +22,5 @@ export const QuartermasterCategoryButtons = ({category, setCategory}: Quartermas
     testID: `quartermaster${QuartermasterCategoryHelpers.getLabel(c)}-button`,
   }));
   const onChange = (value: string) => setCategory(value as QuartermasterCategory);
-  return <SegmentedButtons buttons={buttons} value={category} onValueChange={onChange} />;
+  return <AppSegmentedButtons buttons={buttons} value={category} onValueChange={onChange} />;
 };

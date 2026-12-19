@@ -16,18 +16,21 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCommunitySupportReportsQuery} from '#src/Queries/CommunitySupport/CommunitySupportQueries';
 import {CommunitySupportFeatureScreen} from '#src/Screens/Checkpoint/CommunitySupportFeatureScreen';
 import type {CommunitySupportReportListData} from '#src/Structs/ControllerStructs';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.communitySupportReportsScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.communitySupportReportsScreen>;
 
 /**
  * The Community Support report queue, newest first, narrowed by the status filter in
  * `CommunitySupportFilterContext`.
  */
 const CommunitySupportReportsScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {communitySupportStatuses} = useCommunitySupportFilter();
   const listRef = useRef<FlashListRef<CommunitySupportReportListData>>(null);
@@ -48,13 +51,13 @@ const CommunitySupportReportsScreenInner = ({navigation}: Props) => {
           <Item
             title={'Help'}
             iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.communitySupportHelpScreen)}
+            onPress={() => openPath(AppPaths.communitySupportHelp())}
             testID={'headerHelp-headerButton'}
           />
         </MaterialHeaderButtons>
       </View>
     ),
-    [navigation],
+    [openPath],
   );
 
   useEffect(() => {

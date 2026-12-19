@@ -15,6 +15,7 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useDismissMinAccessWarning} from '#src/Hooks/Account/useDismissMinAccessWarning';
+import {useSchedApiKey} from '#src/Hooks/Account/useSchedApiKey';
 import {useDisablePreRegistration} from '#src/Hooks/Onboarding/useDisablePreRegistration';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {createLogger} from '#src/Libraries/Logger';
@@ -32,15 +33,21 @@ export const CruiseSettingsScreen = () => {
   const [refreshing, setRefreshing] = useState(false);
   const {updateClientSettings} = useClientSettings();
   const {dismissMinAccessWarning, setDismissMinAccessWarning} = useDismissMinAccessWarning();
+  const {schedApiKey, hasAccount, setSchedApiKey} = useSchedApiKey();
 
   const initialValues: CruiseSettingsFormValues = {
     portTimeZoneID: serverProfile.portTimeZoneID,
     cruiseLength: serverProfile.cruiseLength.toString(),
     startDate: serverProfile.cruiseStartDate,
     schedBaseUrl: serverProfile.schedBaseUrl,
+    schedApiKey: schedApiKey ?? '',
     shipCode: serverProfile.shipCode,
   };
 
+  /**
+   * Saves the cruise settings. The Sched API key goes to secure storage on this device, never into the
+   * server profile, so reloading from the server cannot overwrite it.
+   */
   const onSubmit = (values: CruiseSettingsFormValues, helpers: FormikHelpers<CruiseSettingsFormValues>) => {
     let startDate = values.startDate;
     startDate.setHours(0);
@@ -57,6 +64,9 @@ export const CruiseSettingsScreen = () => {
       schedBaseUrl: values.schedBaseUrl,
       shipCode: values.shipCode,
     });
+    if (hasAccount && values.schedApiKey.trim() !== (schedApiKey ?? '')) {
+      setSchedApiKey(values.schedApiKey).catch(() => logger.error('Failed to save the Sched API key.'));
+    }
     helpers.setSubmitting(false);
     helpers.resetForm({
       values: {
@@ -64,6 +74,7 @@ export const CruiseSettingsScreen = () => {
         cruiseLength: values.cruiseLength,
         startDate: values.startDate,
         schedBaseUrl: values.schedBaseUrl,
+        schedApiKey: values.schedApiKey.trim(),
         shipCode: values.shipCode,
       },
     });
@@ -109,7 +120,7 @@ export const CruiseSettingsScreen = () => {
             buttonColor={theme.colors.twitarrNeutralButton}
           />
         </PaddedContentView>
-        <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} />
+        <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} schedApiKeyDisabled={!hasAccount} />
         <ListSubheader>Pre-Registration</ListSubheader>
         <PaddedContentView padTop={true}>
           <PrimaryActionButton

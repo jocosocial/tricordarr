@@ -1,5 +1,11 @@
 import {useOpenPaginationQuery, useOpenQuery} from '#src/Queries/OpenQuery';
 import type {PaginationQueryOptionsType} from '#src/Queries/Pagination';
+import {
+  getPerformerEndpoint,
+  getPerformerListEndpoint,
+  PERFORMER_SELF_ENDPOINT,
+  type PerformerType,
+} from '#src/Queries/Performer/PerformerCacheKeys';
 import {useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
   type PerformerData,
@@ -7,8 +13,9 @@ import {
   type PerformerResponseData,
   PerformerResponseDataSchema,
 } from '#src/Structs/ControllerStructs';
+import type {PerformerListQuery} from '#src/Structs/QueryStructs';
 
-export type PerformerType = 'official' | 'shadow';
+export type {PerformerType};
 
 interface PerformersQueryOptions {
   performerType: PerformerType;
@@ -25,20 +32,21 @@ interface PerformersQueryOptions {
  * screens have to work for a logged-out user browsing during pre-registration.
  */
 export const usePerformersQuery = ({performerType, search, options}: PerformersQueryOptions) => {
-  return useOpenPaginationQuery<PerformerResponseData>(
-    `/performer/${performerType}`,
+  const queryParams: PerformerListQuery = {
+    ...(search && search.trim() && {search: search.trim()}),
+  };
+  return useOpenPaginationQuery<PerformerResponseData, PerformerListQuery>(
+    getPerformerListEndpoint(performerType),
     {...options, schema: PerformerResponseDataSchema},
-    {
-      ...(search && search.trim() && {search: search.trim()}),
-    },
+    queryParams,
   );
 };
 
 /** Optional-auth, like the lists above. */
 export const usePerformerQuery = (performer: string) => {
-  return useOpenQuery<PerformerData>(`/performer/${performer}`, {schema: PerformerDataSchema});
+  return useOpenQuery<PerformerData>(getPerformerEndpoint(performer), {schema: PerformerDataSchema});
 };
 
 export const usePerformerSelfQuery = () => {
-  return useTokenAuthQuery<PerformerData>('/performer/self', {schema: PerformerDataSchema});
+  return useTokenAuthQuery<PerformerData>(PERFORMER_SELF_ENDPOINT, {schema: PerformerDataSchema});
 };

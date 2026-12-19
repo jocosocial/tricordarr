@@ -5,6 +5,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ExpandButtonHelpTopicView} from '#src/Components/Views/Help/Common/ExpandButtonHelpTopicView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
+import {NotSentHelpTopicView} from '#src/Components/Views/Help/Common/NotSentHelpTopicView';
 import {ReloadButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReloadButtonHelpTopicView';
 import {ScheduleDayButtonHelpTopicView} from '#src/Components/Views/Help/Common/ScheduleDayButtonHelpTopicView';
 import {ScheduleImportHelpTopicView} from '#src/Components/Views/Help/Common/ScheduleImportHelpTopicView';
@@ -23,6 +24,7 @@ export const ScheduleDayPlannerHelpScreen = () => {
             and joined LFGs. Once you've picked your events, this is your main screen for keeping track of your days
             onboard.
           </HelpTopicView>
+          <NotSentHelpTopicView />
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Navigation'}>
           <ScheduleDayButtonHelpTopicView />
@@ -45,6 +47,10 @@ export const ScheduleDayPlannerHelpScreen = () => {
           <ReloadButtonHelpTopicView />
           <ScheduleImportHelpTopicView />
           <ScheduleSettingsHelpTopicView />
+          <HelpTopicView title={'Subscribe'} icon={AppIcons.calendarSync}>
+            Subscribe your phone's calendar app to your Day Planner so your events, LFGs and private events appear there
+            and stay up to date. Your calendar app will ask for your Twitarr username and password.
+          </HelpTopicView>
           <HelpButtonHelpTopicView />
         </HelpChapterTitleView>
       </ScrollingContentView>

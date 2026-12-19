@@ -1,11 +1,12 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {type ScrollViewInstance, View, type ViewInstance} from 'react-native';
-import {DataTable, SegmentedButtons, Text} from 'react-native-paper';
+import {DataTable, Text} from 'react-native-paper';
 import {requestNotifications, RESULTS} from 'react-native-permissions';
 import Animated from 'react-native-reanimated';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
+import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppSegmentedButtons';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
 import {ListSection} from '#src/Components/Lists/ListSection';
@@ -31,7 +32,10 @@ import type {SegmentedButtonType} from '#src/Types';
 
 const logger = createLogger('PushNotificationSettingsScreen.tsx');
 
-export type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.pushNotificationSettings>;
+export type Props = StackScreenProps<
+  SettingsStackParamList,
+  typeof SettingsStackScreenComponents.pushNotificationSettingsScreen
+>;
 
 export const PushNotificationSettingsScreen = ({route}: Props) => {
   const {appConfig, updateAppConfig} = useConfig();
@@ -254,7 +258,7 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
             )}
           </PaddedContentView>
           <PaddedContentView>
-            <SegmentedButtons
+            <AppSegmentedButtons
               buttons={muteButtons}
               value={muteDuration.toString()}
               onValueChange={toggleMuteDuration}

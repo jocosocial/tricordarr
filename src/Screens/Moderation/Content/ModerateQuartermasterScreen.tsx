@@ -18,23 +18,24 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/ModerationDeletedWarningView';
 import {AppIcons} from '#src/Enums/Icons';
 import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
-import {ReportModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import {useQuartermasterDelete} from '#src/Hooks/Quartermaster/useQuartermasterDelete';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteModeratedContent} from '#src/Libraries/Alerts/ModerationAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {getQuartermasterModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {useQuartermasterModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
-import {getQuartermasterCacheKeys} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import type {QuartermasterEditLogData} from '#src/Structs/ControllerStructs';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateQuartermasterScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateQuartermasterScreen>;
 
 /**
  * Moderator view of an item: unmasked content and owner, state, edit history, and reports.
@@ -42,11 +43,10 @@ type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.
 const ModerateQuartermasterScreenInner = ({route}: Props) => {
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {data, refetch, isLoading} = useQuartermasterModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(
-    getQuartermasterCacheKeys({itemID: id}).concat(ReportModerationDataHelpers.getCacheKeys()),
-  );
+  const actions = useModerationContentActions(getQuartermasterModerationCacheKeys(id));
   const {deleteNow, isPending: isDeleting} = useQuartermasterDelete();
   const getNavButtons = useModerationHeaderButtons({
     moderateType: ShareContentType.quartermasterModerate,
@@ -112,7 +112,7 @@ const ModerateQuartermasterScreenInner = ({route}: Props) => {
   };
 
   const onEdit = () => {
-    navigation.push(CommonStackComponents.quartermasterEditScreen, {item});
+    openPath(AppPaths.quartermasterEdit(item.itemID, {intent: 'moderate'}));
   };
 
   return (
@@ -125,7 +125,7 @@ const ModerateQuartermasterScreenInner = ({route}: Props) => {
         <ModerationContentSectionView
           testIDPrefix={'quartermasterModerate'}
           disabled={data.isDeleted}
-          onViewInContext={() => navigation.push(CommonStackComponents.quartermasterItemScreen, {itemID: id})}>
+          onViewInContext={() => openPath(AppPaths.quartermasterItem(id))}>
           <DataFieldListItem title={'Item'} description={item.itemName} />
           <DataFieldListItem title={'Category'} description={QuartermasterCategoryHelpers.getLabel(item.category)} />
           {item.itemDescription ? <DataFieldListItem title={'Description'} description={item.itemDescription} /> : null}

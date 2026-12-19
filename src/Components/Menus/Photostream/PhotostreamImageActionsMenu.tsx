@@ -8,7 +8,9 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {PhotostreamImageData} from '#src/Structs/ControllerStructs';
 
 interface PhotostreamImageActionsMenuProps {
@@ -25,15 +27,13 @@ export const PhotostreamImageActionsMenu = ({visible, closeMenu, anchor, image}:
   const {hasModerator} = usePrivilege();
   const bridged = useMenuContextBridge();
   const bottomInset = useMenuBottomInset();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
+  const {primeReportPreview} = useModerationCacheReducer();
 
   const handleReport = () => {
     closeMenu();
-    commonNavigation.push(CommonStackComponents.reportScreen, {
-      contentType: ReportContentType.photostreamImage,
-      contentID: image.postID,
-      content: {kind: 'photostream', data: image},
-    });
+    primeReportPreview(ReportContentType.photostreamImage, image.postID, {kind: 'photostream', data: image});
+    openPath(AppPaths.report(ReportContentType.photostreamImage, image.postID));
   };
 
   return (

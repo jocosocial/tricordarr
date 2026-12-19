@@ -9,7 +9,8 @@ import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {MainStackComponents, useMainStack} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {useKaraokeFavoriteMutation} from '#src/Queries/Karaoke/KaraokeMutations';
 import type {KaraokePerformedSongsData, KaraokeSongData} from '#src/Structs/ControllerStructs';
 
@@ -34,13 +35,13 @@ export const KaraokeListItemSwipeable = ({
   showLogButton: showLogButtonProp,
 }: KaraokeListItemSwipeableProps) => {
   const {theme} = useAppTheme();
-  const navigation = useMainStack();
+  const openPath = useOpenPath();
   const {hasKaraokeManager} = useRoles();
   const {isLoggedIn} = useSession();
   const favoriteMutation = useKaraokeFavoriteMutation();
   const {songID, artist, songName, isFavorite} = song;
 
-  const favoriteRefreshing = favoriteMutation.isPending && favoriteMutation.variables?.songID === songID;
+  const favoriteRefreshing = favoriteMutation.isPending && favoriteMutation.variables?.song.songID === songID;
   const showLogButton = showLogButtonProp !== false && hasKaraokeManager;
 
   const styles = useMemo(
@@ -52,24 +53,24 @@ export const KaraokeListItemSwipeable = ({
     [theme],
   );
 
-  /** Toggle favorite. Disabled in the panel while in flight. */
+  /** Toggle favorite. The mutation hook owns the cache update and its rollback. Disabled in the panel while in flight. */
   const handleFavorite = useCallback(
     (swipeable: SwipeableMethods) => {
       favoriteMutation.mutate(
-        {songID, action: isFavorite ? 'unfavorite' : 'favorite'},
+        {song, action: isFavorite ? 'unfavorite' : 'favorite'},
         {onSettled: () => swipeable.close()},
       );
     },
-    [favoriteMutation, songID, isFavorite],
+    [favoriteMutation, song, isFavorite],
   );
 
   /** Open the log-performance screen for this song, then close the swipeable. */
   const handleLog = useCallback(
     (swipeable: SwipeableMethods) => {
       swipeable.close();
-      navigation.push(MainStackComponents.karaokeLogPerformanceScreen, {songID, artist, songName});
+      openPath(AppPaths.karaokeLogPerformance(songID, {artist, songName}));
     },
-    [navigation, songID, artist, songName],
+    [openPath, songID, artist, songName],
   );
 
   /** Favorite, plus Log for karaoke managers. */

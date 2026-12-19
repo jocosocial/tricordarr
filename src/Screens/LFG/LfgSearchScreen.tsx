@@ -9,13 +9,17 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {LfgSearchParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import type {LfgStackComponents, LfgStackParamList} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {LfgListEndpoint} from '#src/Types';
 
-type Props = StackScreenProps<LfgStackParamList, LfgStackComponents.lfgSearchScreen>;
+type Props = StackScreenProps<LfgStackParamList, typeof LfgStackComponents.lfgSearchScreen>;
 
 // Matches the labels in LfgFilterMenu's source group.
 const sourceLabels: Record<LfgListEndpoint, string> = {
@@ -25,20 +29,30 @@ const sourceLabels: Record<LfgListEndpoint, string> = {
   former: 'Former',
 };
 
+/**
+ * Search over one LFG list. Wraps the search in the route-params gate.
+ */
 export const LfgSearchScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.lfgHelpScreen}>
-      <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={'/lfg'}>
-        <LfgSearchScreenInner {...props} />
-      </DisabledFeatureScreen>
+    <PreRegistrationScreen helpPath={AppPaths.lfgHelp()}>
+      <RouteParamsScreen schema={LfgSearchParamsSchema} urlPath={'/lfg'}>
+        <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={'/lfg'}>
+          <LfgSearchScreenInner {...props} />
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
 
-const LfgSearchScreenInner = ({navigation, route}: Props) => {
+/**
+ * The LFG search bar and results for the list in the route params.
+ */
+const LfgSearchScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
+  const params = useRouteParamsValue(LfgSearchParamsSchema);
   const getTitle = () => {
-    if (route.params.endpoint) {
-      return `Search ${sourceLabels[route.params.endpoint]} LFGs`;
+    if (params.endpoint) {
+      return `Search ${sourceLabels[params.endpoint]} LFGs`;
     }
     return 'Search LFGs';
   };
@@ -47,15 +61,11 @@ const LfgSearchScreenInner = ({navigation, route}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.lfgHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.lfgHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -66,7 +76,7 @@ const LfgSearchScreenInner = ({navigation, route}: Props) => {
   return (
     <AppView>
       <ListTitleView title={getTitle()} />
-      <LFGSearchBar endpoint={route.params.endpoint} />
+      <LFGSearchBar endpoint={params.endpoint} />
     </AppView>
   );
 };

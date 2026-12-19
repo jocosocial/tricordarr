@@ -7,7 +7,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {AppConstants} from '#src/Libraries/AppConstants';
 
-export type WarningViewVariant = 'error' | 'negative' | 'neutral';
+export type WarningViewVariant = 'error' | 'negative' | 'neutral' | 'grey';
 
 interface BaseWarningViewProps {
   variant?: WarningViewVariant;
@@ -55,7 +55,9 @@ export const BaseWarningView = ({
         ? commonStyles.twitarrNegative
         : variant === 'neutral'
           ? commonStyles.twitarrNeutral
-          : commonStyles.errorContainer;
+          : variant === 'grey'
+            ? commonStyles.twitarrGrey
+            : commonStyles.errorContainer;
     const textStyle = variant === 'error' ? commonStyles.errorContainer : commonStyles.onTwitarrButton;
 
     return StyleSheet.create({

@@ -13,15 +13,17 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {styleDefaults} from '#src/Context/Providers/StyleProvider';
 import {OobeLocation} from '#src/Enums/OobeLocation';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppConstants} from '#src/Libraries/AppConstants';
-import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 
 // @ts-ignore
 import mainviewDay from '#assets/mainview_day.jpg';
 // @ts-ignore
 import preregistration from '#assets/preregistration.jpg';
 
-type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobeLocationScreen>;
+type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobeLocationScreen>;
 
 // A plain View with its own style rather than PaddedContentView: this screen wants wider side
 // margins than PaddedContentView's default (marginSize / 2), so most of its behavior would be
@@ -44,6 +46,7 @@ const screenStyles = StyleSheet.create({
  * First-run setup asks where the user is, which decides the server the next step starts on.
  */
 export const OobeLocationScreen = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {currentSession} = useSession();
   const {oobeCompleted} = useOobe();
@@ -63,7 +66,7 @@ export const OobeLocationScreen = ({navigation}: Props) => {
     // Preserve the existing server when re-running setup after completion. Otherwise start on the
     // chosen location's server. Nothing is switched here; the account step does that.
     const serverUrl = oobeCompleted && currentSession ? currentSession.serverUrl : locationServerUrl;
-    navigation.push(OobeStackComponents.oobeServerScreen, {mode: 'firstRun', location: selectedLocation, serverUrl});
+    openPath(AppPaths.oobeServer({mode: 'firstRun', location: selectedLocation, serverUrl}));
   };
 
   const onBackPress = () => {

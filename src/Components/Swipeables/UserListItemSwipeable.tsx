@@ -8,8 +8,10 @@ import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
 import {useUserMuteMutation} from '#src/Queries/Users/UserMuteMutations';
@@ -25,8 +27,8 @@ interface UserListItemSwipeableProps extends PropsWithChildren {
 export const UserListItemSwipeable = ({userHeader, mode, children, enabled = true}: UserListItemSwipeableProps) => {
   const {theme} = useAppTheme();
   const {preRegistrationMode} = usePreRegistration();
-  const commonNavigation = useCommonStack();
-  const {removeRelation} = useUserCacheReducer();
+  const openPath = useOpenPath();
+  const {primeHeaders} = useUserCacheReducer();
   const favoriteMutation = useUserFavoriteMutation();
   const muteMutation = useUserMuteMutation();
   const blockMutation = useUserBlockMutation();
@@ -34,9 +36,9 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
   // different user never inherits another user's spinner.
   const userID = userHeader.userID;
   const removeRefreshing =
-    (favoriteMutation.isPending && favoriteMutation.variables?.userID === userID) ||
-    (muteMutation.isPending && muteMutation.variables?.userID === userID) ||
-    (blockMutation.isPending && blockMutation.variables?.userID === userID);
+    (favoriteMutation.isPending && favoriteMutation.variables?.header.userID === userID) ||
+    (muteMutation.isPending && muteMutation.variables?.header.userID === userID) ||
+    (blockMutation.isPending && blockMutation.variables?.header.userID === userID);
 
   const styles = useMemo(
     () =>
@@ -54,32 +56,21 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
 
   /**
    * Close the swipeable and remove the user from this relation list (favorite/mute/block).
-   * Closes before mutating: onSuccess drops the row from the cache via removeRelation, which
-   * unmounts this swipeable, so an onSettled close would act on a torn-down view.
+   * Closes before mutating: the mutation hook drops the row from the cache, which unmounts this
+   * swipeable, so an onSettled close would act on a torn-down view.
    */
   const handleRemoveRelation = useCallback(
     (swipeable: SwipeableMethods) => {
       swipeable.close();
-      const onSuccess = () => removeRelation(mode, userHeader);
-
       if (mode === 'favorite') {
-        favoriteMutation.mutate(
-          {action: USER_RELATION_ACTIONS[mode].remove as 'unfavorite', userID: userHeader.userID},
-          {onSuccess},
-        );
+        favoriteMutation.mutate({action: USER_RELATION_ACTIONS[mode].remove as 'unfavorite', header: userHeader});
       } else if (mode === 'mute') {
-        muteMutation.mutate(
-          {action: USER_RELATION_ACTIONS[mode].remove as 'unmute', userID: userHeader.userID},
-          {onSuccess},
-        );
+        muteMutation.mutate({action: USER_RELATION_ACTIONS[mode].remove as 'unmute', header: userHeader});
       } else {
-        blockMutation.mutate(
-          {action: USER_RELATION_ACTIONS[mode].remove as 'unblock', userID: userHeader.userID},
-          {onSuccess},
-        );
+        blockMutation.mutate({action: USER_RELATION_ACTIONS[mode].remove as 'unblock', header: userHeader});
       }
     },
-    [mode, userHeader, removeRelation, favoriteMutation, muteMutation, blockMutation],
+    [mode, userHeader, favoriteMutation, muteMutation, blockMutation],
   );
 
   /**
@@ -89,12 +80,11 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
    */
   const handleSeamail = useCallback(
     (swipeable: SwipeableMethods) => {
-      commonNavigation.push(CommonStackComponents.seamailCreateScreen, {
-        initialUserHeaders: [userHeader],
-      });
+      primeHeaders([userHeader]);
+      openPath(AppPaths.seamailCreate({initialUserIDs: joinHeaderUserIDs([userHeader])}));
       swipeable.close();
     },
-    [commonNavigation, userHeader],
+    [primeHeaders, userHeader, openPath],
   );
 
   /**
@@ -103,12 +93,11 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
    */
   const handleCall = useCallback(
     (swipeable: SwipeableMethods) => {
-      commonNavigation.push(CommonStackComponents.krakenTalkCreateScreen, {
-        initialUserHeader: userHeader,
-      });
+      primeHeaders([userHeader]);
+      openPath(AppPaths.krakenTalkCreate({initialUserID: userHeader.userID}));
       swipeable.close();
     },
-    [commonNavigation, userHeader],
+    [primeHeaders, userHeader, openPath],
   );
 
   /**
@@ -117,12 +106,11 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
    */
   const handleScheduleEvent = useCallback(
     (swipeable: SwipeableMethods) => {
-      commonNavigation.push(CommonStackComponents.personalEventCreateScreen, {
-        initialUserHeaders: [userHeader],
-      });
+      primeHeaders([userHeader]);
+      openPath(AppPaths.personalEventCreate({initialUserIDs: joinHeaderUserIDs([userHeader])}));
       swipeable.close();
     },
-    [commonNavigation, userHeader],
+    [primeHeaders, userHeader, openPath],
   );
 
   /**

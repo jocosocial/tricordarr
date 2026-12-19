@@ -1,5 +1,5 @@
 import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
-import {getQuartermasterItemEndpoint} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
+import {getQuartermasterItemEndpoint, QUARTERMASTER_LIST_KEY} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
   type QuartermasterData,
@@ -7,6 +7,7 @@ import {
   type QuartermasterListData,
   QuartermasterListDataSchema,
 } from '#src/Structs/ControllerStructs';
+import type {QuartermasterListQuery} from '#src/Structs/QueryStructs';
 
 interface QuartermasterListQueryOptions {
   category: QuartermasterCategory;
@@ -23,13 +24,13 @@ interface QuartermasterListQueryOptions {
  * judges each cached list on `queryKey[1]`.
  */
 export const useQuartermasterListQuery = ({category, mine, search, enabled = true}: QuartermasterListQueryOptions) => {
-  const queryParams = {
+  const queryParams: QuartermasterListQuery = {
     category,
     ...(mine && {mine: true}),
     ...(search && {search}),
   };
   return useTokenAuthPaginationQuery<QuartermasterListData>(
-    '/quartermaster',
+    QUARTERMASTER_LIST_KEY,
     {schema: QuartermasterListDataSchema, enabled},
     queryParams,
   );

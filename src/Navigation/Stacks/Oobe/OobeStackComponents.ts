@@ -1,39 +1,14 @@
 import {useNavigation} from '@react-navigation/native';
 import type {StackNavigationProp} from '@react-navigation/stack';
 
-import type {OobeLocation} from '#src/Enums/OobeLocation';
-import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {OnboardingMode} from '#src/Types/RouteParams';
+import type {ParamListFor, ScreensOf} from '#src/Navigation/RouteTable/RouteTypes';
+import {screenNamesOf} from '#src/Navigation/RouteTable/ScreenNames';
 
-export type OobeStackParamList = CommonStackParamList & {
-  OobeWelcomeScreen: undefined;
-  OobeLocationScreen: undefined;
-  // serverUrl is the server to start on; defaults to the active session's.
-  OobeServerScreen: {mode: OnboardingMode; serverUrl?: string; location?: OobeLocation};
-  OobeAccountScreen: {mode: OnboardingMode; serverUrl: string};
-  LoginScreen: {serverUrl?: string; username?: string; mode?: OnboardingMode} | undefined;
-  OobeFinishScreen: undefined;
-  RegisterConductScreen: {serverUrl?: string; mode?: OnboardingMode; viewOnly?: boolean} | undefined;
-  RegisterScreen: {serverUrl?: string; mode?: OnboardingMode} | undefined;
-  OobeSessionScreen: {mode: OnboardingMode};
-  OobePermissionsScreen: undefined;
-  OobePreregistrationScreen: undefined;
-  OobeScheduleDayScreen: undefined;
-};
+/** The params of every screen the stack registers, read off the route table. */
+export type OobeStackParamList = ParamListFor<'common' | 'oobe'>;
 
-export enum OobeStackComponents {
-  oobeWelcomeScreen = 'OobeWelcomeScreen',
-  oobeLocationScreen = 'OobeLocationScreen',
-  oobeServerScreen = 'OobeServerScreen',
-  oobeAccountScreen = 'OobeAccountScreen',
-  oobeRegisterConductScreen = 'RegisterConductScreen',
-  oobeRegisterScreen = 'RegisterScreen',
-  oobeFinishScreen = 'OobeFinishScreen',
-  oobeLoginScreen = 'LoginScreen',
-  oobeSessionScreen = 'OobeSessionScreen',
-  oobePermissionsScreen = 'OobePermissionsScreen',
-  oobePreregistrationScreen = 'OobePreregistrationScreen',
-  oobeScheduleDayScreen = 'OobeScheduleDayScreen',
-}
+/** The name of each screen the stack registers by itself, read off the route table: `OobeStackComponents.x` is `'X'`. */
+export const OobeStackComponents = screenNamesOf('oobe');
+export type OobeStackComponents = ScreensOf<'oobe'>;
 
 export const useOobeStack = () => useNavigation<StackNavigationProp<OobeStackParamList>>();

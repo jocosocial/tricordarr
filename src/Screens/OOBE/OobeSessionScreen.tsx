@@ -13,18 +13,19 @@ import {SignedInAccountView} from '#src/Components/Views/SignedInAccountView';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {MainStackComponents} from '#src/Navigation/Stacks/Main/MainStackComponents';
-import {OobeStackComponents, type OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
-import {RootStackComponents, useRootStack} from '#src/Navigation/Stacks/Root/RootStackComponents';
-import {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
+import {useRootStack} from '#src/Navigation/Stacks/Root/RootStackComponents';
 
-type Props = StackScreenProps<OobeStackParamList, OobeStackComponents.oobeSessionScreen>;
+type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobeSessionScreen>;
 
 /**
  * The step after every setup flow's commit: shows the session it ended up in, signed in or not,
  * before carrying on. Account changes are left to Settings > Accounts.
  */
 export const OobeSessionScreen = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {mode} = route.params;
   const {currentAccount, currentSession} = useSession();
   const {setResumeMode} = useOobe();
@@ -63,15 +64,10 @@ export const OobeSessionScreen = ({navigation, route}: Props) => {
         rootNavigation.goBack();
         return;
       }
-      rootNavigation.replace(RootStackComponents.rootContentScreen, {
-        screen: BottomTabComponents.homeTab,
-        params: {
-          screen: MainStackComponents.mainScreen,
-        },
-      });
+      openPath(AppPaths.home(), {mode: 'replace'});
       return;
     }
-    navigation.push(OobeStackComponents.oobePermissionsScreen);
+    openPath(AppPaths.oobePermissions());
   };
 
   return (

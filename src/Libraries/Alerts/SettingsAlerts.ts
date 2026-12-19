@@ -86,16 +86,6 @@ export const alertDismissTodayCard = (title: string, onConfirm: () => void, onCa
 };
 
 /**
- * Confirms hiding one announcement from the Today screen. It cannot be brought back.
- */
-export const alertDismissAnnouncement = (onConfirm: () => void, onCancel?: () => void): void => {
-  Alert.alert('Hide Announcement', 'Hide this announcement from the Today screen?', [
-    {text: 'Cancel', style: 'cancel', onPress: onCancel},
-    {text: 'Hide', onPress: onConfirm},
-  ]);
-};
-
-/**
  * Asks whether to hide a Today card for the rest of the day or permanently.
  */
 export const alertDismissTodayCardOrToday = (

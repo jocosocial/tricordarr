@@ -1,16 +1,14 @@
-import {type ParamListBase, useNavigation} from '@react-navigation/native';
-import type {StackNavigationProp} from '@react-navigation/stack';
 import React, {type ReactNode, useMemo} from 'react';
 import {StyleSheet} from 'react-native';
 
 import {ForumNewBadge} from '#src/Components/Badges/ForumNewBadge';
 import {ListItem} from '#src/Components/Lists/ListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 
 interface NavigationListItemBaseProps {
   title: string;
   description: string;
-  params?: object;
   right?: () => ReactNode;
   unreadCount?: number;
   unreadUnit?: string;
@@ -18,27 +16,26 @@ interface NavigationListItemBaseProps {
 }
 
 /**
- * Require one of `navComponent` or `onPress`.
+ * Require one of `navPath` or `onPress`.
  */
 type NavigationListItemProps = NavigationListItemBaseProps &
-  ({navComponent: string; onPress?: () => void} | {navComponent?: string; onPress: () => void});
+  ({navPath: string; onPress?: () => void} | {navPath?: string; onPress: () => void});
 
 /**
- * List row that either pushes a screen on the current navigation stack or runs a custom press handler.
- * At least one of `navComponent` or `onPress` is required.
+ * List row that either opens a path (`AppPaths`) or runs a custom press handler.
+ * At least one of `navPath` or `onPress` is required.
  */
 export const NavigationListItem = ({
   title,
   description,
-  navComponent,
-  params,
+  navPath,
   right,
   unreadCount,
   unreadUnit,
   bold,
   onPress,
 }: NavigationListItemProps) => {
-  const navigation = useNavigation<StackNavigationProp<ParamListBase>>();
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const isBold = bold ?? !!unreadCount;
 
@@ -60,15 +57,15 @@ export const NavigationListItem = ({
   };
 
   /**
-   * Invoke `onPress` when provided; otherwise push `navComponent`.
+   * Invoke `onPress` when provided; otherwise open `navPath`.
    */
   const handlePress = () => {
     if (onPress) {
       onPress();
       return;
     }
-    if (navComponent) {
-      (navigation.push as (name: string, params?: object) => void)(navComponent, params);
+    if (navPath) {
+      openPath(navPath);
     }
   };
 

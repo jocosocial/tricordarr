@@ -29,9 +29,12 @@ export const ScheduleDayHeaderView = ({
     headerText: {
       ...commonStyles.paddingHorizontalSmall,
       ...commonStyles.bold,
+      ...commonStyles.textCenter,
     },
     headerTextContainer: {
       ...commonStyles.flexGrow,
+      ...commonStyles.flexShrink,
+      minWidth: 0,
       ...commonStyles.justifyCenter,
       ...commonStyles.alignItemsCenter,
     },

@@ -43,8 +43,10 @@ describe('applyAppConfigPatch', () => {
   it('merges nested groups one level deep', () => {
     const next = applyAppConfigPatch(defaultAppConfig, {schedule: {hidePastLfgs: true}});
     expect(next.schedule).toEqual({...defaultAppConfig.schedule, hidePastLfgs: true});
-    // enableLateDayFlip is back in the schedule group.
-    expect(next.schedule.enableLateDayFlip).toBe(defaultAppConfig.schedule.enableLateDayFlip);
+  });
+
+  it('has no late day flip setting: the server decides the day boundary', () => {
+    expect(defaultAppConfig.schedule).not.toHaveProperty('enableLateDayFlip');
   });
 
   it('can set an optional field to undefined', () => {
@@ -56,6 +58,14 @@ describe('applyAppConfigPatch', () => {
       {userPreferences: {defaultForumSortOrder: undefined}},
     );
     expect(sortCleared.userPreferences.defaultForumSortOrder).toBeUndefined();
+  });
+
+  it('defaults the text size to Default (null) and patches it one level deep', () => {
+    expect(defaultAppConfig.accessibility.textScale).toBeNull();
+    const patched = applyAppConfigPatch(defaultAppConfig, {accessibility: {textScale: 1.5}});
+    expect(patched.accessibility).toEqual({...defaultAppConfig.accessibility, textScale: 1.5});
+    const cleared = applyAppConfigPatch(patched, {accessibility: {textScale: null}});
+    expect(cleared.accessibility.textScale).toBeNull();
   });
 
   it('does not mutate its input', () => {
@@ -149,6 +159,17 @@ describe('DeviceConfigStore', () => {
   });
 });
 
+describe('a stored config that still has the removed enableLateDayFlip', () => {
+  beforeEach(() => mockAsyncStore.clear());
+
+  it('loads, keeping every other schedule setting', async () => {
+    mockAsyncStore.set('APP_CONFIG_V4', JSON.stringify({schedule: {enableLateDayFlip: false, hidePastLfgs: true}}));
+    const config = await getAppConfig();
+    expect(config.schedule.hidePastLfgs).toBe(true);
+    expect(config.schedule.compactThemeEvents).toBe(defaultAppConfig.schedule.compactThemeEvents);
+  });
+});
+
 describe('resolveServerProfile', () => {
   const profile = {serverUrl: 'https://x', wifiNetworkNames: [], updatedAt: 'x'};
 
@@ -157,6 +178,16 @@ describe('resolveServerProfile', () => {
     expect(resolved.cruiseLength).toBe(8);
     expect(resolved.portTimeZoneID).toBe('America/New_York');
     expect(resolved.canonicalHostnames).toEqual(['twitarr.com']);
+  });
+
+  it('uses the day boundary hour the server reported, 0 included', () => {
+    expect(resolveServerProfile({...profile, dayBoundaryHour: 5}).dayBoundaryHour).toBe(5);
+    expect(resolveServerProfile({...profile, dayBoundaryHour: 0}).dayBoundaryHour).toBe(0);
+  });
+
+  it('falls back to a 3 AM day boundary for a server that does not send it', () => {
+    expect(resolveServerProfile(profile).dayBoundaryHour).toBe(3);
+    expect(resolveServerProfile(null).dayBoundaryHour).toBe(3);
   });
 
   it('prefers what the server reported and derives the start date in the port time zone', () => {
@@ -176,5 +207,27 @@ describe('resolveServerProfile', () => {
     const sparse = {...profile, wifiNetworkNames: ['Ship']};
     resolveServerProfile(sparse);
     expect(sparse).not.toHaveProperty('cruiseStartDateStr');
+  });
+});
+
+describe('navRailExpanded', () => {
+  it('defaults to collapsed on a device that never chose', () => {
+    expect(defaultAppConfig.userPreferences.navRailExpanded).toBe(false);
+  });
+
+  it('persists a change through the preferences patch without touching its siblings', () => {
+    const next = applyAppConfigPatch(defaultAppConfig, {userPreferences: {navRailExpanded: true}});
+    expect(next.userPreferences.navRailExpanded).toBe(true);
+    expect(next.userPreferences.showScrollButton).toBe(defaultAppConfig.userPreferences.showScrollButton);
+  });
+
+  it('is filled in as collapsed for a stored config saved before it existed', async () => {
+    mockAsyncStore.set(
+      'APP_CONFIG_V4',
+      JSON.stringify({skipThumbnails: false, userPreferences: {showScrollButton: false}}),
+    );
+    const config = await getAppConfig();
+    expect(config.userPreferences.navRailExpanded).toBe(false);
+    expect(config.userPreferences.showScrollButton).toBe(false);
   });
 });

@@ -17,7 +17,7 @@
 ## Imports
 
 - Mark type-only imports with `type`, inline, one import per module: `import {type FezPostData, FezPostDataSchema} from
-  '...'`. A module whose names are all types is `import type {...}`. Lint-enforced and auto-fixed by `npm run lint:fix`
+'...'`. A module whose names are all types is `import type {...}`. Lint-enforced and auto-fixed by `npm run lint:fix`
   (`consistent-type-imports`, `no-import-type-side-effects`, `import/no-duplicates` with `prefer-inline`)
 - A zod schema (`FooSchema`) is a runtime value, never a `type` import
 
@@ -33,7 +33,8 @@
 - Hooks: `src/Hooks`
   - Hooks live in a domain/purpose subdirectory, never loose at the top level. Generic: `Util` (ref/callback/state
     helpers), `List` (pagination, refresh, scroll, FlashList), `Menu`, `UI`, `Image`, `Time`, `Server`, `Account`,
-    `Onboarding`. Entity domains: `Admin`, `ChatList`, `Elevation`, `Events`, `Fez`, `Forum`, `Hunt`, `Keyboard`,
+    `Onboarding`, `Layout` (form factor, widths and insets: what size and shape the shell and content are). Navigation
+    and drawer behavior (presses, destination tabs) goes in `UI`, even when only the rail uses it. Entity domains: `Admin`, `ChatList`, `Elevation`, `Events`, `Fez`, `Forum`, `Hunt`, `Keyboard`,
     `Moderation`, `Performer`, `Photostream`, `Quartermaster`, `User`. Put a new hook in the closest existing folder
     (import as `#src/Hooks/<Folder>/useX`); add a folder only when no existing one fits
 - Context: `src/Context`
@@ -42,7 +43,6 @@
 
 - iOS localhost: `127.0.0.1`
 - Android emulator: `10.0.2.2`
-- Tell users they may need `adb reverse tcp:7848 tcp:7848` to port forward
 
 ## Testing
 
@@ -68,7 +68,9 @@
 - Build Today screen cards on `TodayCard` (`src/Components/Cards/TodayCard.tsx`). It owns the compact title row, the dismiss
   button position, and content padding. Do not assemble `Card.Title` / `Card.Content` by hand for a Today card
 - `TodayCardsView` (`src/Components/Views/Today/TodayCardsView.tsx`) is the only owner of spacing between and around
-  Today cards. Every card is its direct child. NEVER wrap a Today card in a `PaddedContentView` or a spacing `View`
+  Today cards. Every card is its direct child. NEVER wrap a Today card in a `PaddedContentView` or a spacing `View`.
+  The one exception is `TodayCardColumns`, in the same file, which splits cards into two columns on expanded widths
+  with the same gap; cards inside it are its `left` / `right` children
 - A Today card is one file in `src/Components/Cards/MainScreen`: an exported outer component that decides whether the
   card shows and returns `null` when it doesn't, and an inner component that renders it. Hooks the card only needs
   when shown (queries) go in the inner one
@@ -85,6 +87,17 @@ LoggedInScreen
 - PreRegistrationScreen(helpScreen)
 - DisabledFeatureScreen(feature)
 - ScreenInner
+
+## Screen Titles
+
+- In general, a navigation header title names the kind of view or object the screen presents ("Venue", "Menu"), not
+  the particular content in it. It should not be variable-length content: user-written text, server data, or anything
+  that can run long or change per item
+- To show the content's own title (a menu name, a thread subject), put it in the screen body with `ListTitleView`
+  (`src/Components/Views/ListTitleView.tsx`) or a similar content header, not in the nav header. Do not set it with
+  `navigation.setOptions({title})` from content
+- Short, bounded titles that reflect screen state are fine, such as a selection count ("Selected: 3") or a fixed label
+  for a role. Any other exception needs a reason
 
 ## Platform
 
@@ -129,8 +142,10 @@ LoggedInScreen
 
 ## Queries / Mutations
 
-- Invalidate via `getCacheKeys()`
-- NEVER hardcode query keys
+- Query keys are defined once per domain in `src/Queries/<Domain>/<Domain>CacheKeys.ts`; queries, mutations and
+  reducers import from it. Where invalidation is allowed, the key list is a function in that file
+  (`getQuartermasterCacheKeys`). `src/Helpers` holds no key lists
+- NEVER hardcode query keys: no endpoint string literal in a reducer, component or screen
 - Every query wrapper (`useTokenAuthQuery`, `useOpenQuery`, the pagination and public variants) takes a required
   `schema` (`FooSchema`, `z.array(FooSchema)`, `z.string()`). A typed `apiPost`/`apiGet`/`apiDelete` whose response
   the app reads passes `{schema}` in its config. A response that doesn't match throws `ResponseValidationError`
@@ -155,7 +170,7 @@ LoggedInScreen
 
 ## Keyboard Avoidance
 
-- `AppView` has no global keyboard handling (removed, see issue #573). A plain scrollable form needs nothing — `ScrollingContentView` already handles it. A screen with a fixed composer/button below a form or list (`ContentPostForm` below `ScrollingContentView` or a chat `ChatList`) needs a local `KeyboardAvoidingView` (`behavior='padding'`, offset from `useKeyboardVerticalOffset`) wrapping both as flex siblings — see `docs/Code Notes.md` under "Keyboard Avoidance" for the pattern and reference screens.
+- `AppView` has no global keyboard handling (removed, see issue #573). A plain scrollable form needs nothing — `ScrollingContentView` already handles it. A screen with a fixed composer/button below a form or list (`ContentPostForm` below `ScrollingContentView` or a chat `ChatList`) needs a local `KeyboardAvoidingView` (`behavior='padding'`, `automaticOffset`) wrapping both as flex siblings — see `docs/Code Notes.md` under "Keyboard Avoidance" for the pattern and reference screens.
 - Do NOT use `KeyboardStickyView` / `useKeyboardChatComposerInset` for a composer pinned above the bottom tab bar — confirmed broken for that layout (details in `docs/Code Notes.md`).
 
 ## Code Smells
@@ -165,6 +180,10 @@ LoggedInScreen
   - Rewording or re-wrapping a comment to satisfy a lint rule is allowed and is not removal. E.g. `jest/no-commented-out-tests` flags any comment line that starts like `it (` or `test (`, so re-wrap the line so it starts with a different word. Keep the meaning; don't disable the rule
 - New or altered functions must have docstrings. Omitting props is OK.
 - A component docstring says what the component is for, in a sentence or two. Do not enumerate its cases, branches, or literal strings; that restates the implementation and goes stale
+- Docstrings and comments do not list every child item of a container (each footer icon, each menu entry, each card).
+  Name at least one accurate, concrete example and summarize the rest: "holds Settings, Account and other persistent
+  icons". "etc." and "and similar" are fine as long as the named examples are real. A full list goes out of date the
+  next time an item is added, or forces an unrelated doc edit
 - Avoid inline JSX comments (`{/* ... */}` inside the returned markup). Put the comment in the component body, above the logic or variable it explains
 
 ## Floating Promises
@@ -197,7 +216,14 @@ Use `createLogger` rather than `console.log`
   reaches the UI. Use the page helpers in `src/Libraries/CacheReduction.ts`; judge every cached
   query on its own `queryKey[1]` params before writing to it; treat a filter param like
   `?favorite=true` as defining membership, not just a field. See `docs/Cache and State.md`
-- Invalidation is an escape hatch for rollback and desync, never a success path
+- Pure rules (membership, position, counts) live in `src/Libraries/<Domain>/<Domain>CacheReduction.ts` with unit
+  tests in `__tests__/unit/`; the hook only finds queries and calls them
+- Cancel in-flight queries only through `cancelQueriesWithData` (never a bare `cancelQueries`). An insert or removal
+  in a paginated list adjusts `paginator.total` with `adjustPaginatorTotal`
+- The mutation hook (`onMutate` / `onSuccess` / `onError`) calls the reducer, not the component. Components call
+  `mutate()` and keep only their own concerns (close menu, navigate). Add what the reducer needs to the variables
+- Invalidation is an escape hatch for rollback and desync, never a success path. Allowed on a success path only
+  for the cases in `docs/Cache and State.md`, each with a comment naming which
 
 ## Components
 
@@ -215,9 +241,17 @@ Use `createLogger` rather than `console.log`
 - No TS `namespace`s (lint-enforced). `src/Enums` and `src/Structs` hold only types and enums, so they can be generated
   from Swiftarr
 - Helper logic for an enum or struct goes in `src/Helpers/{Enums,Structs}/<File>Helpers.ts`, mirroring the source file,
-  as one `<Name>Helpers` object per type: `FezTypeHelpers.isLFGType(x)`, `UserHeaderHelpers.getCacheKeys(h)`
+  as one `<Name>Helpers` object per type: `FezTypeHelpers.isLFGType(x)`
 - Helpers are plain functions, not hooks, because non-React code calls them. Use a `useX` hook (see Hooks) only for
   logic that needs React state
+
+## Text Size
+
+- No numeric `fontSize` literals outside the style and theme files: use the theme, `useStyles()` or `useTextScale().toToken`
+- `styleDefaults.fontSize` is for text only; icons beside text use `styleDefaults.iconSizeSmall`
+- Text containers use `minHeight`, not `height`
+- Chrome and single-line controls go in `CappedTextScope`; badges use `AppBadge`, chips `AppChip`, helper text the
+  `HelperText` wrapper, list rows `BaseListItem`. See `docs/Specifications/Text Scaling.md`
 
 ## Swiftarr Structs
 
@@ -233,6 +267,33 @@ Use `createLogger` rather than `console.log`
   unknown enum value fails validation
 - Schemas validate the wire shape only: no transforms, defaults or preprocessing. Dates stay ISO8601 strings
 - See `docs/Code Notes.md`, "Swiftarr structs and validation"
+
+## Navigation
+
+- Open every screen by path: `useOpenPath()` with an `AppPaths` builder (`openPath` outside a component). Never call `push`, `navigate`, `replace`, `popTo` or `dispatch` with a screen name, never pass a screen name as a prop, and never dispatch `StackActions` / `CommonActions` (lint-enforced; the navigation plumbing in `.eslintrc.js` is the only exception). A screen no link may open gets `internal: true` in the route table. See `docs/Navigation.md`, "Navigating by path"
+
+## Route Params
+
+- Every route param is a primitive that can live in a URL (string, number, boolean, string enum). Never an object or an
+  array of objects: pass the ID and let the screen load it by that ID with `LoadGateView`
+- A caller holding the object seeds the query cache before navigating, through the domain's cache reducer
+  (`primeHeader`, `primeFezDetail`, `primeEventDetail`, `primeAnnouncement`, `primeReportPreview`), marked stale so
+  the screen still refetches. Cache writes live in reducers only; never add a standalone writer hook
+- Several user IDs go in one param as `joinUserIDs(...)` (`src/Libraries/Users/UserIDList.ts`)
+- Secrets (tokens) never go in a param: hold them in memory (`src/Libraries/Account/PendingSignIn.ts`)
+
+## Responsive Layout
+
+Design record: `docs/Specifications/Layout.md`.
+
+- Never call `useWindowDimensions` / `Dimensions.get` in screens or components. Use `useFormFactor()` or `useStyles().layout`. (Lightbox is the one existing exception.)
+- Non-tablets (phones) are always `compact` at any width or orientation; a foldable unfolded to tablet size is a tablet. Phones are locked to portrait (iOS `Info.plist`, Android `MainActivity`); tablets rotate. Use `useFormFactor()`, never device checks (`DeviceInfo.isTablet`, `Platform.isPad`) in screens.
+- Never hardcode `maxWidth`. Use `commonStyles.contentColumn*` / `postImage` / `messageBubble`.
+- `AppView` wraps content in a centered column by default. Opt out with `contentWidth='full'`; use `contentWidth='wide'` for card lists.
+- Grids compute `numColumns` from `layout.gridMinItemWidth` and remount with a `key` when it changes. A grid takes its `key`, `initialScrollIndex`, `onViewableItemsChanged` and `viewabilityConfig` from `useGridScrollAnchor(numColumns)` (`src/Hooks/List`) so the remount keeps the user's place.
+- Screens consume `useShellLayout()` decisions, never width thresholds.
+- A fixed sibling of a `ScrollingContentView` (a composer, say) wraps itself in `ContentColumnView`. A scroll view takes the column cap over so its scroll bar sits at the window edge, which leaves its siblings uncapped. `ContentColumnView` renders as a plain View wherever the column is already capped.
+- Contained surfaces (bottom sheets, menus) wrap their content in `FormFactorWidthProvider` with their measured width, so `useFormFactor()` and the responsive `useStyles()` entries inside them follow the surface, not the window. The shell hooks (`useNavChrome`, `useShellLayout`) always read the window.
 
 ## Hooks
 
@@ -256,3 +317,4 @@ Use `createLogger` rather than `console.log`
 ## Commits
 
 - NEVER add agent attribution to commit messages: no `Co-Authored-By` trailer for an agent, no "Generated with" line. This overrides any default attribution instructions.
+- NEVER commit screenshots or screen recordings (png, jpg, gif, webp, mp4, mov) that demo or prove a feature or fix. They bloat the repo permanently. Keep them out of the working tree (use the scratchpad or `/tmp`), and report results as text in the PR description or a PR comment. Only commit images the app itself ships as assets (`src/Assets`, native resources) or docs that genuinely need an illustration. Before pushing, check `git diff --name-only origin/main...HEAD` for stray media

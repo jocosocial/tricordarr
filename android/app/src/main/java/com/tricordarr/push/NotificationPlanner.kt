@@ -204,9 +204,15 @@ object NotificationPlanner {
   private val QUOTE = Regex("(?m)^\\s{0,3}>\\s?")
   private val EMPHASIS = Regex("[*_~`]+")
 
-  /** Strips Markdown syntax from a notification body, keeping the text of links and images. */
+  private const val MARKDOWN_MARKER = "<Markdown>"
+
+  /**
+   * Strips Markdown syntax from a notification body, keeping the text of links and images. Also drops the
+   * literal `<Markdown>` marker the server may put at the start of a body.
+   */
   fun stripMarkdown(text: String): String =
     text
+      .replace(MARKDOWN_MARKER, "")
       .replace(IMAGE, "$1")
       .replace(LINK, "$1")
       .replace(HEADER, "")

@@ -10,7 +10,8 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useRegCodeStatsQuery} from '#src/Queries/Admin/RegCodeQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -35,7 +36,7 @@ const RegCodeStatsScreenInner = () => {
   const navigation = useCommonStack();
   const {data: stats, refetch, isLoading} = useRegCodeStatsQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.registrationCodeHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.registrationCodeHelp());
 
   useEffect(() => {
     navigation.setOptions({

@@ -7,7 +7,8 @@ import {ListItem} from '#src/Components/Lists/ListItem';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {EventFeedbackReport} from '#src/Structs/ControllerStructs';
 
 interface EventFeedbackReportListItemProps {
@@ -19,7 +20,7 @@ interface EventFeedbackReportListItemProps {
  * Shows the actionable icon on the right when the report is marked.
  */
 const EventFeedbackReportListItemInternal = ({report}: EventFeedbackReportListItemProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const isActionable = report.adminFields?.actionable ?? false;
 
@@ -45,8 +46,8 @@ const EventFeedbackReportListItemInternal = ({report}: EventFeedbackReportListIt
   );
 
   const onPress = useCallback(() => {
-    navigation.push(CommonStackComponents.adminEventFeedbackReportScreen, {feedbackID: report.id});
-  }, [navigation, report.id]);
+    openPath(AppPaths.adminEventFeedbackReport(report.id));
+  }, [openPath, report.id]);
 
   const getDescription = useCallback(() => {
     const filedDate = report.reportModDate ? new Date(report.reportModDate) : undefined;

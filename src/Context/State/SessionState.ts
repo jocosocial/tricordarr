@@ -66,6 +66,11 @@ export type SessionAction =
        * inherits the notification settings of the account that session belonged to.
        */
       boardFromSessionID?: string;
+      /**
+       * False adds the account (row, token, session) without switching to it: the current session,
+       * including an anonymous one, is left alone. Defaults to true.
+       */
+      activate?: boolean;
       now: string;
     }
   | {
@@ -331,6 +336,14 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
           lastUsedAt: action.now,
         };
         sessions = [...sessions, session];
+      }
+      if (action.activate === false) {
+        return {
+          ...state,
+          accounts: [account, ...state.accounts.filter(a => a.accountID !== accountID)],
+          sessions,
+          tokens: {...state.tokens, [accountID]: action.token},
+        };
       }
       // Logging in from an anonymous session upgrades it: the anonymous session on that server goes
       // in the same step instead of lingering beside the account.

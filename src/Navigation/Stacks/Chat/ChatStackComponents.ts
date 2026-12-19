@@ -1,31 +1,14 @@
 import {useNavigation} from '@react-navigation/native';
 import type {StackNavigationProp} from '@react-navigation/stack';
 
-import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {NoDrawerParams, WithElevation, WithScrollToTopIntent} from '#src/Types/RouteParams';
+import type {ParamListFor, ScreensOf} from '#src/Navigation/RouteTable/RouteTypes';
+import {screenNamesOf} from '#src/Navigation/RouteTable/ScreenNames';
 
-export type ChatStackParamList = CommonStackParamList & {
-  SeamailListScreen: WithElevation<
-    WithScrollToTopIntent<
-      NoDrawerParams & {
-        onlyNew?: boolean;
-      }
-    >
-  >;
-  SeamailSearchScreen: {
-    forUser?: string;
-  };
-  KrakenTalkReceiveScreen: {
-    callID: string;
-    callerUserID: string;
-    callerUsername: string;
-  };
-};
+/** The params of every screen the stack registers, read off the route table. */
+export type ChatStackParamList = ParamListFor<'common' | 'chat'>;
 
-export enum ChatStackScreenComponents {
-  seamailListScreen = 'SeamailListScreen',
-  seamailSearchScreen = 'SeamailSearchScreen',
-  krakenTalkReceiveScreen = 'KrakenTalkReceiveScreen',
-}
+/** The name of each screen the stack registers by itself, read off the route table: `ChatStackScreenComponents.x` is `'X'`. */
+export const ChatStackScreenComponents = screenNamesOf('chat');
+export type ChatStackScreenComponents = ScreensOf<'chat'>;
 
 export const useChatStack = () => useNavigation<StackNavigationProp<ChatStackParamList>>();

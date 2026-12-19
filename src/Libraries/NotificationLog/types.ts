@@ -23,4 +23,7 @@ export interface NotificationLogEntry {
   raw: string;
   /// The account whose socket delivered the event. Absent on entries from older builds.
   accountID?: string;
+  /// The server's log entry ID for this event (`notificationID` in the socket payload). Absent for events the server
+  /// does not log (phone calls) and for payloads from servers that predate the server log.
+  notificationID?: string;
 }

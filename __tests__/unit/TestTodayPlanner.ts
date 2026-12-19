@@ -4,6 +4,8 @@ import {DAY_PLANNER_CONFIG} from '#src/Context/Contexts/DayPlannerContext';
 import {
   getTodayPlannerNeighborDay,
   getTodayPlannerNow,
+  getTodayPlannerNowLineOffset,
+  getTodayPlannerViewportHeight,
   getTodayPlannerWindow,
   TODAY_PLANNER_NOW_LINE_OFFSET,
   TODAY_PLANNER_VIEWPORT_HEIGHT,
@@ -45,7 +47,7 @@ describe('getTodayPlannerWindow', () => {
     expect(getTodayPlannerWindow(at('2025-03-05 14:59'), NY).scrollOffset).toBe(minutesToPixels(59));
   });
 
-  it('crosses the 3 AM flip without changing the window', () => {
+  it('crosses the 3 AM boundary without changing the window', () => {
     const win = getTodayPlannerWindow(at('2025-03-06 02:30'), NY);
     expect(win.windowStart).toEqual(at('2025-03-06 01:30'));
     expect(win.windowEnd).toEqual(at('2025-03-06 04:30'));
@@ -79,7 +81,7 @@ describe('getTodayPlannerNow', () => {
   // A Saturday-to-Saturday cruise with the port and ship on Eastern time.
   const start = at('2025-03-01 00:00');
   const end = at('2025-03-08 00:00');
-  const options = {lateDayFlip: true, portTimeZoneID: NY};
+  const options = {dayBoundaryHour: 3, portTimeZoneID: NY};
   const tzAtTime = () => NY;
 
   it('is the real current instant during the cruise', () => {
@@ -108,14 +110,14 @@ describe('getTodayPlannerNow', () => {
   });
 
   it('maps the small hours off season to the previous virtual day', () => {
-    // 01:00 Thursday 2025-08-14 is still Wednesday's cruise day with the 3 AM flip, so cruise day 5.
+    // 01:00 Thursday 2025-08-14 is still Wednesday's cruise day with a 3 AM boundary, so cruise day 5.
     const result = getTodayPlannerNow(at('2025-08-14 01:00'), start, end, tzAtTime, options);
     expect(result.cruiseDay).toBe(5);
     expect(result.apparentNow).toEqual(at('2025-03-06 01:00'));
   });
 
-  it('uses midnight as the day start when the late day flip is off', () => {
-    const result = getTodayPlannerNow(at('2025-08-13 14:30'), start, end, tzAtTime, {...options, lateDayFlip: false});
+  it('uses midnight as the day start when the day boundary hour is 0', () => {
+    const result = getTodayPlannerNow(at('2025-08-13 14:30'), start, end, tzAtTime, {...options, dayBoundaryHour: 0});
     expect(result.dayStart).toEqual(at('2025-03-05 00:00'));
     expect(result.apparentNow).toEqual(at('2025-03-05 14:30'));
   });
@@ -131,7 +133,7 @@ describe('getTodayPlannerNow', () => {
 describe('getTodayPlannerNeighborDay', () => {
   const start = at('2025-03-01 00:00');
   const end = at('2025-03-08 00:00');
-  const options = {lateDayFlip: true, portTimeZoneID: NY};
+  const options = {dayBoundaryHour: 3, portTimeZoneID: NY};
   const neighborFor = (wallClock: string) => {
     const result = getTodayPlannerNow(at(wallClock), start, end, () => NY, options);
     const win = getTodayPlannerWindow(result.apparentNow, result.timeZoneID);
@@ -142,7 +144,7 @@ describe('getTodayPlannerNeighborDay', () => {
     expect(neighborFor('2025-03-05 14:30')).toBeNull();
   });
 
-  it('needs the next day when the window runs past the 3 AM flip', () => {
+  it('needs the next day when the window runs past the 3 AM boundary', () => {
     // 01:30 on Mar 6 is cruise day 5; the window runs to 04:30, which is day 6.
     expect(neighborFor('2025-03-06 01:30')).toBe(6);
   });
@@ -160,5 +162,19 @@ describe('getTodayPlannerNeighborDay', () => {
   it('skips a neighbor that is not a day of the cruise', () => {
     const win = getTodayPlannerWindow(at('2025-03-01 03:30'), NY);
     expect(getTodayPlannerNeighborDay(win, at('2025-03-01 03:00'), 1, 8)).toBeNull();
+  });
+});
+
+describe('Today planner geometry at a row height', () => {
+  it('scales the viewport and keeps the now line a third of the way down', () => {
+    expect(getTodayPlannerViewportHeight()).toBe(TODAY_PLANNER_VIEWPORT_HEIGHT);
+    const rowHeight = DAY_PLANNER_CONFIG.ROW_HEIGHT * 1.3;
+    expect(getTodayPlannerViewportHeight(rowHeight)).toBeCloseTo(TODAY_PLANNER_VIEWPORT_HEIGHT * 1.3);
+    expect(getTodayPlannerNowLineOffset(rowHeight)).toBeCloseTo(getTodayPlannerViewportHeight(rowHeight) / 3);
+  });
+
+  it('scales the scroll offset with the row height', () => {
+    const rowHeight = DAY_PLANNER_CONFIG.ROW_HEIGHT * 1.3;
+    expect(getTodayPlannerWindow(at('2025-03-05 14:15'), NY, rowHeight).scrollOffset).toBe(rowHeight);
   });
 });

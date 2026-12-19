@@ -13,12 +13,13 @@ import {
   type DayPlannerMenuTarget,
 } from '#src/Components/Menus/Schedule/DayPlannerCardActionsMenu';
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {usePendingScheduleItems} from '#src/Hooks/Outbox/usePendingScheduleItems';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
@@ -107,7 +108,6 @@ const DayPlannerPageComponent = ({
   onMenuVisibleChange,
 }: DayPlannerPageProps) => {
   const {startDate} = useCruise();
-  const {appConfig} = useConfig();
   const serverProfile = useServerProfile();
   const {commonStyles} = useStyles();
   const scrollViewRef = useRef<ScrollViewInstance>(null);
@@ -123,6 +123,7 @@ const DayPlannerPageComponent = ({
     getScrollOffsetForFirstItem,
     getScrollOffsetForTimeOfDay,
   } = useDayPlanner();
+  const metrics = useDayPlannerMetrics();
   const {visible: menuVisible, openMenu, closeMenu} = useMenu();
   const [menuTarget, setMenuTarget] = useState<DayPlannerMenuTarget | null>(null);
 
@@ -203,26 +204,51 @@ const DayPlannerPageComponent = ({
     isPersonalEventFetchingNextPage,
   ]);
 
+  // Private events queued on this device and not yet on the server take their place in the day too.
+  const pendingScheduleItems = usePendingScheduleItems(cruiseDay, !isShutternaut);
+  const pendingPlannerItems = useMemo(
+    () =>
+      pendingScheduleItems.map((item): DayPlannerItem => ({
+        id: `outbox-${item.outboxID}`,
+        title: item.title,
+        startTime: new Date(item.startTime),
+        endTime: new Date(item.endTime),
+        type: 'personalEvent',
+        color: 'personalEvent',
+        location: item.location,
+        pending: true,
+      })),
+    [pendingScheduleItems],
+  );
+
   const dayPlannerItems = useMemo(() => {
     if (isShutternaut) {
       return buildShutternautCalendarItems(eventData);
     }
-    return buildDayPlannerItems(eventData, lfgJoinedData, personalEventData);
-  }, [isShutternaut, eventData, lfgJoinedData, personalEventData, buildDayPlannerItems, buildShutternautCalendarItems]);
+    return [...buildDayPlannerItems(eventData, lfgJoinedData, personalEventData), ...pendingPlannerItems];
+  }, [
+    isShutternaut,
+    eventData,
+    lfgJoinedData,
+    personalEventData,
+    pendingPlannerItems,
+    buildDayPlannerItems,
+    buildShutternautCalendarItems,
+  ]);
 
   const {tzAtTime} = useTimeZone();
 
   const preliminaryBoundaries = useMemo(() => {
-    return getDayBoundaries(startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, serverProfile.portTimeZoneID);
-  }, [startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, serverProfile.portTimeZoneID, getDayBoundaries]);
+    return getDayBoundaries(startDate, cruiseDay, serverProfile.dayBoundaryHour, serverProfile.portTimeZoneID);
+  }, [startDate, cruiseDay, serverProfile.dayBoundaryHour, serverProfile.portTimeZoneID, getDayBoundaries]);
 
   const boatTimeZoneID = useMemo(() => {
     return tzAtTime(preliminaryBoundaries.dayStart);
   }, [preliminaryBoundaries.dayStart, tzAtTime]);
 
   const {dayStart, dayEnd} = useMemo(() => {
-    return getDayBoundaries(startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, boatTimeZoneID);
-  }, [startDate, cruiseDay, appConfig.schedule.enableLateDayFlip, boatTimeZoneID, getDayBoundaries]);
+    return getDayBoundaries(startDate, cruiseDay, serverProfile.dayBoundaryHour, boatTimeZoneID);
+  }, [startDate, cruiseDay, serverProfile.dayBoundaryHour, boatTimeZoneID, getDayBoundaries]);
 
   // Not-yet-enabled queries report isLoading=false (they're inactive, not loading), so treat
   // "not enabled yet" as loading too - otherwise a not-yet-staged day would flash as a
@@ -240,12 +266,12 @@ const DayPlannerPageComponent = ({
   }, []);
 
   const scrollToNow = useCallback(() => {
-    scrollTo(getScrollOffsetForTimeOfDay(boatTimeZoneID, dayStart), true);
-  }, [boatTimeZoneID, dayStart, getScrollOffsetForTimeOfDay, scrollTo]);
+    scrollTo(getScrollOffsetForTimeOfDay(boatTimeZoneID, dayStart, metrics), true);
+  }, [boatTimeZoneID, dayStart, getScrollOffsetForTimeOfDay, metrics, scrollTo]);
 
   const scrollToFirstItem = useCallback(() => {
-    scrollTo(getScrollOffsetForFirstItem(dayPlannerItems, dayStart), true);
-  }, [dayPlannerItems, dayStart, getScrollOffsetForFirstItem, scrollTo]);
+    scrollTo(getScrollOffsetForFirstItem(dayPlannerItems, dayStart, metrics), true);
+  }, [dayPlannerItems, dayStart, getScrollOffsetForFirstItem, metrics, scrollTo]);
 
   // The Shutternaut Calendar's fez queries are disabled, so only its events are refetched.
   const refresh = useCallback(async () => {

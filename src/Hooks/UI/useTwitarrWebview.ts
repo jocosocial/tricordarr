@@ -13,20 +13,22 @@ const logger = createLogger('useTwitarrWebview.ts');
 
 /**
  * Hook for the webview's cookie session. `siteLogin` calls the site's /login endpoint on an
- * explicit server and sets the swiftarr_session cookie from the response; `clearCookies` removes
- * the cookie for one server (the current one by default) rather than every server's.
+ * explicit server and sets the swiftarr_session cookie from the response; `fetchSiteCookie` only
+ * returns it. `clearCookies` removes the cookie for one server (the current one by default) rather
+ * than every server's.
  */
 export const useTwitarrWebview = () => {
   const {serverUrl: currentServerUrl} = useSwiftarrQueryClient();
   const {appConfig} = useConfig();
 
   /**
-   * Log in to the site on `serverUrl` and set the cookie. Returns the raw cookie value so the
-   * caller can store it against the account, or null if the login failed or sent no cookie. A
-   * failure here is logged, not thrown: the API login already succeeded and only the webview
-   * (Site UI screens) is affected.
+   * Log in to the site on `serverUrl` and return the raw swiftarr_session cookie value, or null if
+   * the login failed or sent no cookie. Does NOT install the cookie in the webview: use it for an
+   * account that is not the active one, so the active user's web session is left alone. A failure
+   * here is logged, not thrown: the API login already succeeded and only the webview (Site UI
+   * screens) is affected.
    */
-  const siteLogin = useCallback(
+  const fetchSiteCookie = useCallback(
     async (loginValues: LoginFormValues, serverUrl: string = currentServerUrl): Promise<string | null> => {
       try {
         const response = await axios.post<string>(joinUrl(serverUrl, '/login'), loginValues, {
@@ -42,7 +44,6 @@ export const useTwitarrWebview = () => {
           logger.warn('No swiftarr_session cookie found in response');
           return null;
         }
-        await setSiteCookie(serverUrl, cookieValue);
         return cookieValue;
       } catch (error) {
         logger.warn('Site login failed:', error);
@@ -50,6 +51,27 @@ export const useTwitarrWebview = () => {
       }
     },
     [currentServerUrl, appConfig.apiClientConfig.mutationTimeout],
+  );
+
+  /**
+   * Log in to the site on `serverUrl` and set the cookie. Returns the raw cookie value so the
+   * caller can store it against the account, or null if the login failed or sent no cookie.
+   */
+  const siteLogin = useCallback(
+    async (loginValues: LoginFormValues, serverUrl: string = currentServerUrl): Promise<string | null> => {
+      const cookieValue = await fetchSiteCookie(loginValues, serverUrl);
+      if (!cookieValue) {
+        return null;
+      }
+      try {
+        await setSiteCookie(serverUrl, cookieValue);
+      } catch (error) {
+        logger.warn('Failed to set site cookie:', error);
+        return null;
+      }
+      return cookieValue;
+    },
+    [currentServerUrl, fetchSiteCookie],
   );
 
   /**
@@ -64,6 +86,7 @@ export const useTwitarrWebview = () => {
 
   return {
     siteLogin,
+    fetchSiteCookie,
     clearCookies,
   };
 };

@@ -1,5 +1,4 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import {useQueryClient} from '@tanstack/react-query';
 import {decode} from 'html-entities';
 import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
@@ -18,17 +17,17 @@ import {useBoardgameData} from '#src/Context/Contexts/BoardgameDataContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {BoardgameDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useBoardgameFavoriteMutation} from '#src/Queries/Boardgames/BoardgameMutations';
 import {useBoardgameQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.boardgameScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.boardgameScreen>;
 
 // This is kinda shady.
 const decodeHtml = (html?: string) => {
@@ -39,7 +38,7 @@ const decodeHtml = (html?: string) => {
 export const BoardgameScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.boardgameHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.gameslist} urlPath={'/boardgames'}>
           <BoardgameScreenInner {...props} />
         </DisabledFeatureScreen>
@@ -49,39 +48,28 @@ export const BoardgameScreen = (props: Props) => {
 };
 
 const BoardgameScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {isLoggedIn} = useSession();
-  const {data, isFetching, isLoading, refetch} = useBoardgameQuery({boardgameID: route.params.boardgame.gameID});
+  const {data, isFetching, isLoading, refetch} = useBoardgameQuery({boardgameID: route.params.boardgameID});
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
   const favoriteMutation = useBoardgameFavoriteMutation();
-  const queryClient = useQueryClient();
   const {getPlayers, getPlayingTime} = useBoardgameData();
 
+  /** Toggle favorite. The mutation hook owns the cache update and its rollback. */
   const onFavorite = useCallback(() => {
-    if (data) {
-      favoriteMutation.mutate(
-        {
-          boardgameID: data.gameID,
-          action: data.isFavorite ? 'unfavorite' : 'favorite',
-        },
-        {
-          onSuccess: async () => {
-            const invalidations = BoardgameDataHelpers.getCacheKeys(data.gameID).map(key => {
-              return queryClient.invalidateQueries({queryKey: key});
-            });
-            await Promise.all(invalidations);
-          },
-        },
-      );
+    if (data && !favoriteMutation.isPending) {
+      favoriteMutation.mutate({
+        boardgame: data,
+        action: data.isFavorite ? 'unfavorite' : 'favorite',
+      });
     }
-  }, [data, favoriteMutation, queryClient]);
+  }, [data, favoriteMutation]);
 
   const onCreate = useCallback(() => {
     if (data) {
-      navigation.push(MainStackComponents.boardgameCreateLfgScreen, {
-        boardgame: data,
-      });
+      openPath(AppPaths.boardgameCreateLfg(data.gameID));
     }
-  }, [data, navigation]);
+  }, [data, openPath]);
 
   const getNavButtons = useCallback(
     () => (
@@ -90,18 +78,18 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
           {data && isLoggedIn && (
             <>
               <Item title={'Create LFG'} iconName={AppIcons.lfgCreate} onPress={onCreate} />
-              <HeaderFavoriteButton isFavorite={data.isFavorite} onPress={onFavorite} />
+              <HeaderFavoriteButton
+                isFavorite={data.isFavorite}
+                onPress={onFavorite}
+                disabled={favoriteMutation.isPending}
+              />
             </>
           )}
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.boardgameHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.boardgameHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [data, isLoggedIn, navigation, onCreate, onFavorite],
+    [data, isLoggedIn, onCreate, onFavorite, favoriteMutation.isPending, openPath],
   );
 
   useEffect(() => {
@@ -150,11 +138,7 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
             <PrimaryActionButton
               testID={'expansions-button'}
               buttonText={'Expansions'}
-              onPress={() =>
-                navigation.push(MainStackComponents.boardgameExpansionsScreen, {
-                  boardgameID: route.params.boardgame.gameID,
-                })
-              }
+              onPress={() => openPath(AppPaths.boardgameExpansions(route.params.boardgameID))}
             />
           </PaddedContentView>
         )}

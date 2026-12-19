@@ -6,7 +6,7 @@ import {FezType} from '#src/Enums/FezType';
 import {FezVisibility} from '#src/Enums/FezVisibility';
 import {FezVisibilityHelpers} from '#src/Helpers/Enums/FezVisibilityHelpers';
 import {getApparentCruiseDate} from '#src/Libraries/DateTime';
-import type {FezData, UserHeader} from '#src/Structs/ControllerStructs';
+import type {FezContentData, FezData, UserHeader} from '#src/Structs/ControllerStructs';
 import type {FezFormValues} from '#src/Types/FormValues';
 
 export interface UseFezFormParams {
@@ -40,6 +40,7 @@ const personalEventRequiresPrivate = (values: FezFormValues): boolean =>
 export interface UseFezFormReturn {
   getInitialValues: (params?: UseFezFormParams) => FezFormValues;
   getInitialValuesFromFez: (fez: FezData) => FezFormValues;
+  getInitialValuesFromContent: (content: FezContentData, users: UserHeader[]) => FezFormValues;
   personalEventRequiresPrivate: (values: FezFormValues) => boolean;
 }
 
@@ -103,5 +104,27 @@ export const useFezForm = (): UseFezFormReturn => {
     };
   }, []);
 
-  return {getInitialValues, getInitialValuesFromFez, personalEventRequiresPrivate};
+  /**
+   * Form values for a create request that was never sent (an outbox item), so it can be reopened. `users`
+   * are the headers of the request's `initialUsers`, which holds IDs only.
+   */
+  const getInitialValuesFromContent = useCallback((content: FezContentData, users: UserHeader[]) => {
+    const contentStartDate = new Date(content.startTime || new Date());
+    const contentEndDate = new Date(content.endTime || new Date());
+    return {
+      title: content.title,
+      location: content.location,
+      fezType: content.fezType,
+      visibility: content.visibility ?? FezVisibilityHelpers.getDefault(content.fezType),
+      startDate: contentStartDate,
+      duration: differenceInMinutes(contentEndDate, contentStartDate).toString(),
+      minCapacity: content.minCapacity.toString(),
+      maxCapacity: content.maxCapacity.toString(),
+      info: content.info,
+      startTime: {hours: contentStartDate.getHours(), minutes: contentStartDate.getMinutes()},
+      initialUsers: users,
+    };
+  }, []);
+
+  return {getInitialValues, getInitialValuesFromFez, getInitialValuesFromContent, personalEventRequiresPrivate};
 };

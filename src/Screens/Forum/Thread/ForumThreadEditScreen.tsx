@@ -1,61 +1,114 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import type {FormikHelpers} from 'formik';
-import React from 'react';
+import React, {useMemo} from 'react';
 
 import {ForumThreadEditForm} from '#src/Components/Forms/Forum/ForumThreadEditForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useForumData} from '#src/Hooks/Forum/useForumData';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {forumDataFromModeration} from '#src/Libraries/Moderation/Content';
+import {ForumThreadEditParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumRenameMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
+import {useForumThreadQuery} from '#src/Queries/Forum/ForumThreadQueries';
+import {useForumModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
+import type {ForumData} from '#src/Structs/ControllerStructs';
 import type {ForumThreadValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumThreadEditScreen>;
 
+/**
+ * Rename screen for a forum thread. Loads the thread by ID, so it can open from a link as well as from another
+ * screen. A moderator edit loads the moderation payload instead, because the public thread masks the title of a
+ * quarantined one.
+ */
 export const ForumThreadEditScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadHelpScreen}>
-      <DisabledFeatureScreen
-        feature={SwiftarrFeature.forums}
-        urlPath={`/forum/${props.route.params.forumData.forumID}/edit`}>
-        <ForumThreadEditScreenInner {...props} />
-      </DisabledFeatureScreen>
+    <PreRegistrationScreen helpPath={AppPaths.forumThreadHelp()}>
+      <RouteParamsScreen schema={ForumThreadEditParamsSchema} urlPath={`/forum/${props.route.params.forumID}/edit`}>
+        <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={`/forum/${props.route.params.forumID}/edit`}>
+          <ForumThreadEditLoaderByIntent {...props} />
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
 
-const ForumThreadEditScreenInner = ({route, navigation}: Props) => {
+/**
+ * Picks the moderator's or the author's loader from the `intent` route param.
+ */
+const ForumThreadEditLoaderByIntent = (props: Props) => {
+  const params = useRouteParamsValue(ForumThreadEditParamsSchema);
+  const Loader = params.intent === 'moderate' ? ForumThreadEditModerationLoader : ForumThreadEditLoader;
+  return <Loader {...props} />;
+};
+
+/**
+ * Loads the public thread, from the query cache when the thread screen has it, and renders the edit form.
+ */
+const ForumThreadEditLoader = (props: Props) => {
+  const params = useRouteParamsValue(ForumThreadEditParamsSchema);
+  const {data, error, refetch} = useForumThreadQuery(params.forumID, undefined, {
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+  });
+  const forumData = useForumData(data);
+  return (
+    <LoadGateView data={forumData} error={error} refetch={refetch} errorMessage={'Unable to load this forum.'}>
+      {loaded => <ForumThreadEditScreenInner {...props} forumData={loaded} />}
+    </LoadGateView>
+  );
+};
+
+/**
+ * Loads the moderation payload for the thread and renders the edit form with its unmasked title.
+ */
+const ForumThreadEditModerationLoader = (props: Props) => {
+  const params = useRouteParamsValue(ForumThreadEditParamsSchema);
+  const {data, error, refetch} = useForumModerationQuery(params.forumID);
+  const forumData = useMemo(() => (data ? forumDataFromModeration(data) : undefined), [data]);
+  return (
+    <LoadGateView data={forumData} error={error} refetch={refetch} errorMessage={'Unable to load this forum.'}>
+      {loaded => <ForumThreadEditScreenInner {...props} forumData={loaded} />}
+    </LoadGateView>
+  );
+};
+
+/**
+ * The form for renaming a forum thread, once the thread has loaded.
+ */
+const ForumThreadEditScreenInner = ({navigation, forumData}: Props & {forumData: ForumData}) => {
+  const params = useRouteParamsValue(ForumThreadEditParamsSchema);
   const editMutation = useForumRenameMutation();
-  const {renameThread, renameThreadModeration} = useForumCacheReducer();
   const {data: profilePublicData} = useUserProfileQuery();
 
   /**
-   * Submit the renamed title, then patch forum caches and (when launched from
-   * the moderate screen) the forum-thread moderation cache before going back.
+   * Submit the renamed title, then go back. The mutation hook patches the forum caches and, for a
+   * moderator rename, the forum-thread moderation cache.
    * The moderation patch uses the submitted title, not public ForumData —
    * quarantined threads return "Forum Title is under moderator review".
    */
   const onSubmit = (values: ForumThreadValues, helpers: FormikHelpers<ForumThreadValues>) => {
     editMutation.mutate(
       {
-        forumID: route.params.forumData.forumID,
+        forumID: forumData.forumID,
         name: values.title,
+        categoryID: forumData.categoryID,
+        moderation:
+          params.intent === 'moderate' && profilePublicData
+            ? {previousTitle: forumData.title, editor: profilePublicData.header}
+            : undefined,
       },
       {
         onSuccess: () => {
-          renameThread(route.params.forumData.forumID, route.params.forumData.categoryID, values.title);
-          if (route.params.intent === 'moderate' && profilePublicData) {
-            renameThreadModeration(
-              route.params.forumData.forumID,
-              route.params.forumData.title,
-              values.title,
-              profilePublicData.header,
-            );
-          }
           navigation.goBack();
         },
         onSettled: () => helpers.setSubmitting(false),
@@ -65,7 +118,7 @@ const ForumThreadEditScreenInner = ({route, navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ForumThreadEditForm forumData={route.params.forumData} onSubmit={onSubmit} />
+        <ForumThreadEditForm forumData={forumData} onSubmit={onSubmit} />
       </ScrollingContentView>
     </AppView>
   );

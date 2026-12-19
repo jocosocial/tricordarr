@@ -2,7 +2,7 @@ import type {PropsWithChildren} from 'react';
 
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
@@ -15,7 +15,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 export const CommunitySupportFeatureScreen = ({children}: PropsWithChildren) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.communitySupportHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.communitySupportHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.communitySupport} urlPath={'/communitysupport'}>
           <CommunitySupportFeatureScreenInner>{children}</CommunitySupportFeatureScreenInner>
         </DisabledFeatureScreen>

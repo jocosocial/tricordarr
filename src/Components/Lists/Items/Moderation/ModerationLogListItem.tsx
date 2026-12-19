@@ -8,8 +8,9 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {ReportType} from '#src/Enums/ReportType';
 import {ModeratorActionTypeHelpers} from '#src/Helpers/Enums/ModeratorActionTypeHelpers';
 import {ReportTypeHelpers} from '#src/Helpers/Enums/ReportTypeHelpers';
-import {pushModerateScreen} from '#src/Libraries/ModerationNavigation';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {getModerateScreenPath} from '#src/Libraries/ModerationNavigation';
 import type {ModeratorActionLogData} from '#src/Structs/ControllerStructs';
 
 interface ModerationLogListItemProps {
@@ -20,7 +21,7 @@ interface ModerationLogListItemProps {
  * One logged moderator action: who acted, what they did, and who it targeted.
  */
 export const ModerationLogListItem = ({action}: ModerationLogListItemProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const styles = useMemo(
     () =>
@@ -61,23 +62,23 @@ export const ModerationLogListItem = ({action}: ModerationLogListItemProps) => {
   );
 
   const onPressModerator = useCallback(() => {
-    navigation.push(CommonStackComponents.userProfileScreen, {userID: action.moderator.userID});
-  }, [action.moderator.userID, navigation]);
+    openPath(AppPaths.userProfile(action.moderator.userID));
+  }, [action.moderator.userID, openPath]);
 
   const onPressTarget = useCallback(() => {
-    navigation.push(CommonStackComponents.userProfileScreen, {userID: action.targetUser.userID});
-  }, [action.targetUser.userID, navigation]);
+    openPath(AppPaths.userProfile(action.targetUser.userID));
+  }, [action.targetUser.userID, openPath]);
 
   const onPress = useCallback(() => {
     if (
       action.contentType === ReportType.userProfile &&
       ModeratorActionTypeHelpers.isAccountAction(action.actionType)
     ) {
-      navigation.push(CommonStackComponents.moderateUserScreen, {id: action.contentID});
+      openPath(AppPaths.moderateUser(action.contentID));
       return;
     }
-    pushModerateScreen(navigation, action.contentType, action.contentID);
-  }, [action.actionType, action.contentID, action.contentType, navigation]);
+    openPath(getModerateScreenPath(action.contentType, action.contentID));
+  }, [action.actionType, action.contentID, action.contentType, openPath]);
 
   return (
     <TouchableRipple onPress={onPress}>

@@ -21,11 +21,13 @@ import {AppIcons} from '#src/Enums/Icons';
 import {CommunitySupportReportIntentHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {useCommunitySupportDiscussion} from '#src/Hooks/CommunitySupport/useCommunitySupportDiscussion';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCommunitySupportReportQuery} from '#src/Queries/CommunitySupport/CommunitySupportQueries';
 import {CommunitySupportFeatureScreen} from '#src/Screens/Checkpoint/CommunitySupportFeatureScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.communitySupportReportScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.communitySupportReportScreen>;
 
 const yesNo = (value: boolean) => (value ? 'Yes' : 'No');
 
@@ -34,6 +36,7 @@ const yesNo = (value: boolean) => (value ? 'Yes' : 'No');
  * button into its private discussion thread, and its timeline. The Status FAB changes its status.
  */
 const CommunitySupportReportScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {reportID} = route.params;
   const {data: report, refetch, isLoading} = useCommunitySupportReportQuery(reportID);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
@@ -84,13 +87,13 @@ const CommunitySupportReportScreenInner = ({navigation, route}: Props) => {
           <Item
             title={'Help'}
             iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.communitySupportHelpScreen)}
+            onPress={() => openPath(AppPaths.communitySupportHelp())}
             testID={'headerHelp-headerButton'}
           />
         </MaterialHeaderButtons>
       </View>
     ),
-    [forumID, onDiscussion, report, isDiscussionPending, navigation],
+    [forumID, onDiscussion, report, isDiscussionPending, openPath],
   );
 
   useEffect(() => {
@@ -131,9 +134,7 @@ const CommunitySupportReportScreenInner = ({navigation, route}: Props) => {
               <List.Subheader>Reporter</List.Subheader>
               <UserListItem
                 userHeader={report.reporter}
-                onPress={() =>
-                  navigation.push(CommonStackComponents.userProfileScreen, {userID: report.reporter!.userID})
-                }
+                onPress={() => openPath(AppPaths.userProfile(report.reporter!.userID))}
               />
             </>
           ) : null}
@@ -147,9 +148,7 @@ const CommunitySupportReportScreenInner = ({navigation, route}: Props) => {
               <List.Subheader>About</List.Subheader>
               <UserListItem
                 userHeader={report.subject}
-                onPress={() =>
-                  navigation.push(CommonStackComponents.userProfileScreen, {userID: report.subject!.userID})
-                }
+                onPress={() => openPath(AppPaths.userProfile(report.subject!.userID))}
               />
             </>
           ) : report.subjectName ? (

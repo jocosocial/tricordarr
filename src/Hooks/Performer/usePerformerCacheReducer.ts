@@ -4,11 +4,20 @@ import {useCallback} from 'react';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {
+  adjustPaginatorTotal,
   filterItemsFromPages,
   findInPages,
   type PageItemAccessor,
   sortedInsertIntoPages,
 } from '#src/Libraries/CacheReduction';
+import {
+  getPerformerEndpoint,
+  isPerformerDetailEndpoint,
+  PERFORMER_LIST_ENDPOINTS,
+  PERFORMER_OFFICIAL_ENDPOINT,
+  PERFORMER_SELF_ENDPOINT,
+  PERFORMER_SHADOW_ENDPOINT,
+} from '#src/Queries/Performer/PerformerCacheKeys';
 import type {
   EventData,
   PerformerData,
@@ -22,6 +31,20 @@ const performerListAccessor: PageItemAccessor<PerformerResponseData, PerformerHe
   set: (page, items) => ({...page, performers: items}),
 };
 
+/**
+ * Remove a performer from every page of a list cache and lower the paginator total by the number of
+ * rows actually removed.
+ */
+const removePerformerFromPages = (
+  data: InfiniteData<PerformerResponseData>,
+  performerID: string,
+): InfiniteData<PerformerResponseData> => {
+  const filtered = filterItemsFromPages(data, performerListAccessor, p => p.id !== performerID);
+  const countRows = (d: InfiniteData<PerformerResponseData>) =>
+    d.pages.reduce((sum, page) => sum + page.performers.length, 0);
+  return adjustPaginatorTotal(filtered, countRows(filtered) - countRows(data));
+};
+
 /** Ascending comparator matching the server's alphabetical-by-name list order. */
 const byNameComparator = (a: PerformerHeaderData, b: PerformerHeaderData) => a.name.localeCompare(b.name);
 
@@ -30,7 +53,7 @@ const byStartTimeComparator = (a: EventData, b: EventData) =>
   new Date(a.startTime).getTime() - new Date(b.startTime).getTime();
 
 const listKeyForHeader = (header: PerformerHeaderData) =>
-  header.isOfficialPerformer ? '/performer/official' : '/performer/shadow';
+  header.isOfficialPerformer ? PERFORMER_OFFICIAL_ENDPOINT : PERFORMER_SHADOW_ENDPOINT;
 
 /**
  * True for the search-scoped copies of a performer list cache. Query keys are
@@ -61,12 +84,12 @@ export const usePerformerCacheReducer = () => {
   const {removePerformerFromEvent, upsertPerformerInEvent} = useEventCacheReducer();
 
   const performerDetailQueryKey = useCallback(
-    (performerID: string) => [`/performer/${performerID}`, undefined, ...queryKeyExtraData],
+    (performerID: string) => [getPerformerEndpoint(performerID), undefined, ...queryKeyExtraData],
     [queryKeyExtraData],
   );
 
   const performerSelfQueryKey = useCallback(
-    () => ['/performer/self', undefined, ...queryKeyExtraData],
+    () => [PERFORMER_SELF_ENDPOINT, undefined, ...queryKeyExtraData],
     [queryKeyExtraData],
   );
 
@@ -116,7 +139,9 @@ export const usePerformerCacheReducer = () => {
           const withoutExisting = existing
             ? filterItemsFromPages(oldData, performerListAccessor, p => p.id !== header.id)
             : oldData;
-          return sortedInsertIntoPages(withoutExisting, performerListAccessor, header, byNameComparator);
+          const inserted = sortedInsertIntoPages(withoutExisting, performerListAccessor, header, byNameComparator);
+          // A re-insert of a performer the list already held leaves the total alone; a new row grows it.
+          return existing ? inserted : adjustPaginatorTotal(inserted, 1);
         });
       }
     },
@@ -129,9 +154,9 @@ export const usePerformerCacheReducer = () => {
       if (!performerID) {
         return;
       }
-      for (const listKey of ['/performer/official', '/performer/shadow']) {
+      for (const listKey of PERFORMER_LIST_ENDPOINTS) {
         queryClient.setQueriesData<InfiniteData<PerformerResponseData>>({queryKey: [listKey]}, oldData =>
-          oldData ? filterItemsFromPages(oldData, performerListAccessor, p => p.id !== performerID) : oldData,
+          oldData ? removePerformerFromPages(oldData, performerID) : oldData,
         );
       }
     },
@@ -170,16 +195,16 @@ export const usePerformerCacheReducer = () => {
 
   /**
    * Apply `updater` to every `/performer/*` detail cache (including `/performer/self`) that holds
-   * the given performer. List caches hold PerformerResponseData, not PerformerData, so they're
-   * skipped by the `header` check.
+   * the given performer. List caches hold PerformerResponseData, not PerformerData, so
+   * `isPerformerDetailEndpoint` skips them.
    */
   const updatePerformerDetails = useCallback(
     (performerID: string, updater: (performer: PerformerData) => PerformerData) => {
       for (const query of queryClient.getQueryCache().findAll({
-        predicate: q => typeof q.queryKey[0] === 'string' && (q.queryKey[0] as string).startsWith('/performer/'),
+        predicate: q => typeof q.queryKey[0] === 'string' && isPerformerDetailEndpoint(q.queryKey[0]),
       })) {
         queryClient.setQueryData<PerformerData>(query.queryKey, oldData => {
-          if (!oldData?.header || oldData.header.id !== performerID) {
+          if (!oldData || oldData.header.id !== performerID) {
             return oldData;
           }
           return updater(oldData);

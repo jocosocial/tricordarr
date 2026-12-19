@@ -7,15 +7,20 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
+import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useIdempotencyKey} from '#src/Hooks/Util/useIdempotencyKey';
 import {getScheduleItemStartEndTime} from '#src/Libraries/DateTime';
-import {type HelpScreenComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {getFezContentFingerprint} from '#src/Libraries/Network/IdempotencyKey';
+import {isHttpConflictError, isUnansweredError} from '#src/Libraries/Network/Retry';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezCreateMutation} from '#src/Queries/Fez/FezMutations';
 import type {FezContentData, FezData} from '#src/Structs/ControllerStructs';
 import type {FezFormValues} from '#src/Types/FormValues';
 
 export interface FezCreateScreenBaseFormProps {
-  onSubmit: (values: FezFormValues, helpers: FormikHelpers<FezFormValues>) => void;
+  onSubmit: (values: FezFormValues, helpers: FormikHelpers<FezFormValues>) => void | Promise<void>;
   initialValues: FezFormValues;
 }
 
@@ -24,8 +29,26 @@ interface FezCreateScreenBaseProps {
   initialValues: FezFormValues;
   buildFezContentData: (values: FezFormValues, startTime: Date, endTime: Date) => FezContentData;
   onSuccess: (response: FezData) => void;
-  helpScreen?: HelpScreenComponents;
+  /** The path of the help screen (`AppPaths`) the Help button opens. */
+  helpPath?: string;
   screenTitle?: string;
+  /**
+   * Makes the form usable while the server cannot be reached: called instead of failing when the server is
+   * known to be unreachable (`attempted` false), and after a create request that got no answer (`attempted`
+   * true). The handler asks the user what to do with the content and keeps it. Screens that do not pass it
+   * fail with the usual error.
+   */
+  onOfflineSubmit?: (args: FezCreateOfflineSubmitArgs) => Promise<void>;
+  /** The outbox item the form was opened from, removed once the server has created it. */
+  outboxID?: string;
+}
+
+export interface FezCreateOfflineSubmitArgs {
+  /** The request as it would have been sent, idempotency key included. */
+  fezContentData: FezContentData;
+  values: FezFormValues;
+  /** True when a request went out and got no answer, so the content may already be on the server. */
+  attempted: boolean;
 }
 
 export const FezCreateScreenBase = ({
@@ -33,50 +56,63 @@ export const FezCreateScreenBase = ({
   initialValues,
   buildFezContentData,
   onSuccess,
-  helpScreen,
+  helpPath,
   screenTitle,
+  onOfflineSubmit,
+  outboxID,
 }: FezCreateScreenBaseProps) => {
   const navigation = useCommonStack();
-  const createMutation = useFezCreateMutation();
+  const openPath = useOpenPath();
+  const {disruptionDetected} = useSwiftarrQueryClient();
+  const createMutation = useFezCreateMutation({offlinePrompt: onOfflineSubmit !== undefined});
+  const {keyFor, clear: clearIdempotencyKey} = useIdempotencyKey();
 
   const getNavButtons = useCallback(() => {
-    if (helpScreen === undefined) return undefined;
+    if (helpPath === undefined) return undefined;
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => (navigation.push as (name: HelpScreenComponents) => void)(helpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(helpPath)} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [helpScreen, navigation]);
+  }, [helpPath, openPath]);
 
   useEffect(() => {
     const options: {title?: string; headerRight?: () => React.ReactNode} = {};
     if (screenTitle !== undefined) options.title = screenTitle;
-    if (helpScreen !== undefined) options.headerRight = getNavButtons;
+    if (helpPath !== undefined) options.headerRight = getNavButtons;
     navigation.setOptions(options);
-  }, [navigation, screenTitle, helpScreen, getNavButtons]);
+  }, [navigation, screenTitle, helpPath, getNavButtons]);
 
-  const onSubmit = (values: FezFormValues, helpers: FormikHelpers<FezFormValues>) => {
-    helpers.setSubmitting(true);
+  /**
+   * Creates the chat. The idempotency key is the same for as long as the same content is submitted, so
+   * submitting again after a request that got no answer (here, or later from the outbox) cannot create a
+   * second copy. Awaited so Formik keeps the button disabled until the request, and any prompt that
+   * follows it, is over.
+   */
+  const onSubmit = async (values: FezFormValues) => {
     const {startTime, endTime} = getScheduleItemStartEndTime(values.startDate, values.startTime, values.duration);
-    const fezContentData = buildFezContentData(values, startTime, endTime);
+    const content = buildFezContentData(values, startTime, endTime);
+    const fezContentData = {...content, idempotencyKey: keyFor(getFezContentFingerprint(content))};
 
-    createMutation.mutate(
-      {fezContentData},
-      {
-        onSuccess: response => {
-          onSuccess(response.data);
-        },
-        onSettled: () => {
-          helpers.setSubmitting(false);
-        },
-      },
-    );
+    if (onOfflineSubmit && disruptionDetected) {
+      await onOfflineSubmit({fezContentData, values, attempted: false});
+      return;
+    }
+    try {
+      const response = await createMutation.mutateAsync({fezContentData, outboxID});
+      clearIdempotencyKey();
+      onSuccess(response.data);
+    } catch (error) {
+      // The mutation hook has already reported the error, unless the offline handler takes it from here.
+      if (error instanceof Error && isHttpConflictError(error)) {
+        clearIdempotencyKey();
+      }
+      if (onOfflineSubmit && isUnansweredError(error)) {
+        await onOfflineSubmit({fezContentData, values, attempted: true});
+      }
+    }
   };
 
   return (

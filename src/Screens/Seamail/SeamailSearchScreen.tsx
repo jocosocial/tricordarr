@@ -9,16 +9,18 @@ import {AppView} from '#src/Components/Views/AppView';
 import {NotImplementedView} from '#src/Components/Views/Static/NotImplementedView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import type {ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
+import type {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<ChatStackParamList, ChatStackScreenComponents.seamailSearchScreen>;
+type Props = StackScreenProps<ChatStackParamList, typeof CommonStackComponents.seamailSearchScreen>;
 
 export const SeamailSearchScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.seamailSearchHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.seamailSearchHelp()}>
       <DisabledFeatureScreen feature={SwiftarrFeature.seamail} urlPath={'/seamail'}>
         <SeamailSearchScreenInner {...props} />
       </DisabledFeatureScreen>
@@ -27,19 +29,16 @@ export const SeamailSearchScreen = (props: Props) => {
 };
 
 const SeamailSearchScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const getNavButtons = useCallback(() => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.seamailSearchHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.seamailSearchHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -47,7 +46,7 @@ const SeamailSearchScreenInner = ({navigation, route}: Props) => {
     });
   }, [getNavButtons, navigation]);
 
-  if (route.params.forUser) {
+  if (route.params?.forUser) {
     const text = `Seamail search is available for user accounts, not for privileged accounts like ${route.params.forUser}.`;
     return <NotImplementedView additionalText={text} />;
   }

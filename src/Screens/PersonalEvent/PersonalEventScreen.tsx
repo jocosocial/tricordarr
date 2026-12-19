@@ -12,18 +12,19 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {useFezData, useMarkFezReadEffect} from '#src/Hooks/Fez/useFezData';
-import {openFezChatScreen} from '#src/Libraries/Navigation';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {isHttpNotFoundError} from '#src/Libraries/Network/Retry';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {ScheduleItemScreenBase} from '#src/Screens/Schedule/ScheduleItemScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.personalEventScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.personalEventScreen>;
 
 export const PersonalEventScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.scheduleHelpScreen} allowed={true}>
+    <PreRegistrationScreen helpPath={AppPaths.scheduleHelp()} allowed={true}>
       <DisabledFeatureScreen feature={SwiftarrFeature.personalevents} urlPath={'/privateevent/list'}>
         <PersonalEventScreenInner {...props} />
       </DisabledFeatureScreen>
@@ -37,6 +38,7 @@ export const PersonalEventScreen = (props: Props) => {
  * won't come.
  */
 const PersonalEventScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {
     fezData: eventData,
     error,
@@ -65,17 +67,17 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
                 <Item
                   title={'Chat'}
                   iconName={AppIcons.chat}
-                  onPress={() => openFezChatScreen(navigation, eventData.fezID, eventData.fezType, initialReadCount)}
+                  onPress={() =>
+                    openPath(AppPaths.fezChat(eventData.fezID, eventData.fezType, {initialReadCount}), {
+                      mode: 'popToOrPush',
+                    })
+                  }
                 />
               )}
               {isOwner && (
                 <HeaderEditButton
                   iconName={AppIcons.edit}
-                  onPress={() =>
-                    navigation.push(CommonStackComponents.personalEventEditScreen, {
-                      personalEvent: eventData,
-                    })
-                  }
+                  onPress={() => openPath(AppPaths.personalEventEdit(eventData.fezID))}
                 />
               )}
               <PersonalEventScreenActionsMenu event={eventData} />
@@ -84,7 +86,7 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [eventData, navigation, showChat, isOwner, initialReadCount]);
+  }, [eventData, openPath, showChat, isOwner, initialReadCount]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -95,7 +97,7 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
   }, [getNavButtons, navigation, eventData, showPreRegistrationView]);
 
   if (showPreRegistrationView) {
-    return <PreRegistrationView helpScreen={CommonStackComponents.scheduleHelpScreen} />;
+    return <PreRegistrationView helpPath={AppPaths.scheduleHelp()} />;
   }
 
   return (

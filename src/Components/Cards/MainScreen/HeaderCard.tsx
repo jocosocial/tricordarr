@@ -7,7 +7,7 @@ import {useTime} from '#src/Context/Contexts/TimeContext';
 
 /**
  * Card for the main screen.
- * Thought about making the date that it displays honor the lateDayFlip setting, but that
+ * Thought about making the date that it displays honor the server's day boundary hour, but that
  * feels kinda weird upon reflection. Flipping the view is convenience, but saying its "Wednesday"
  * when it is in fact not "Wednesday" doesn't feel right.
  */
@@ -25,7 +25,12 @@ export const HeaderCard = () => {
   return (
     <Card>
       <MainImageCardCover />
-      <Card.Title titleVariant={'bodyLarge'} titleStyle={[commonStyles.bold]} title={formattedDate} />
+      <Card.Title
+        titleNumberOfLines={0}
+        titleVariant={'bodyLarge'}
+        titleStyle={[commonStyles.bold]}
+        title={formattedDate}
+      />
     </Card>
   );
 };

@@ -19,48 +19,60 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
-import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
+import {ForumThreadCreateParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumCreateMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {ForumCreateData, ForumData, PostContentData} from '#src/Structs/ControllerStructs';
 import type {ForumThreadValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumThreadCreateScreen>;
 
 const logger = createLogger('ForumThreadCreateScreen.tsx');
 
+/**
+ * The form for starting a thread in a category. Wraps the form in the route-params gate.
+ */
 export const ForumThreadCreateScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumThreadCreateHelpScreen}>
-      <DisabledFeatureScreen
-        feature={SwiftarrFeature.forums}
+    <PreRegistrationScreen helpPath={AppPaths.forumThreadCreateHelp()}>
+      <RouteParamsScreen
+        schema={ForumThreadCreateParamsSchema}
         urlPath={`/forums/${props.route.params.categoryId}/createForum`}>
-        <ElevationProvider>
-          <ForumThreadCreateScreenInner {...props} />
-        </ElevationProvider>
-      </DisabledFeatureScreen>
+        <DisabledFeatureScreen
+          feature={SwiftarrFeature.forums}
+          urlPath={`/forums/${props.route.params.categoryId}/createForum`}>
+          <ElevationProvider>
+            <ForumThreadCreateScreenInner {...props} />
+          </ElevationProvider>
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
 
-const ForumThreadCreateScreenInner = ({route, navigation}: Props) => {
+/**
+ * The new thread form for the category in the route params.
+ */
+const ForumThreadCreateScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
+  const params = useRouteParamsValue(ForumThreadCreateParamsSchema);
   const forumFormRef = useRef<FormikProps<ForumThreadValues>>(null);
   const postFormRef = useRef<FormikProps<PostContentData>>(null);
   const [forumFormValid, setForumFormValid] = useState(false);
   const forumCreateMutation = useForumCreateMutation();
   const {maxForumPostImages} = useClientSettings();
-  const {createThread} = useForumCacheReducer();
   const {asPrivilegedUser} = useElevation();
-  const dispatchScrollToTop = useScrollToTopIntent();
   // Use a ref to store the created forum data immediately (synchronously) to avoid race condition
   const createdForumRef = useRef<ForumData | null>(null);
   const {commonStyles} = useStyles();
-  const keyboardVerticalOffset = useKeyboardVerticalOffset();
 
   const onForumSubmit = (values: ForumThreadValues, formikHelpers: FormikHelpers<ForumThreadValues>) => {
     if (!postFormRef.current) {
@@ -81,7 +93,7 @@ const ForumThreadCreateScreenInner = ({route, navigation}: Props) => {
     forumCreateMutation.mutate(
       {
         forumCreateData: forumData,
-        categoryId: route.params.categoryId,
+        categoryId: params.categoryId,
       },
       {
         onSuccess: response => {
@@ -90,14 +102,9 @@ const ForumThreadCreateScreenInner = ({route, navigation}: Props) => {
           // Use ref instead of response.data to avoid race condition - ref is set synchronously
           const createdForum = createdForumRef.current;
           if (createdForum) {
-            dispatchScrollToTop(CommonStackComponents.forumCategoryScreen);
-            navigation.replace(CommonStackComponents.forumThreadScreen, {
-              forumID: createdForum.forumID,
-              asPrivilegedUser,
-            });
+            requestScrollToTop(CommonStackComponents.forumCategoryScreen);
+            openPath(AppPaths.forumThread(createdForum.forumID, {asPrivilegedUser}), {mode: 'replace'});
           }
-          // Update list caches asynchronously so navigation is not held up.
-          createThread(response.data);
         },
         onSettled: () => formikHelpers.setSubmitting(false),
       },
@@ -117,15 +124,11 @@ const ForumThreadCreateScreenInner = ({route, navigation}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.forumThreadCreateHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.forumThreadCreateHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -138,12 +141,9 @@ const ForumThreadCreateScreenInner = ({route, navigation}: Props) => {
   return (
     <AppView disableSnackbar={true}>
       <PostAsUserWarningView />
-      <KeyboardAvoidingView
-        style={commonStyles.flex}
-        behavior={'padding'}
-        keyboardVerticalOffset={keyboardVerticalOffset}>
+      <KeyboardAvoidingView style={commonStyles.flex} behavior={'padding'} automaticOffset>
         <View style={commonStyles.flex}>
-          <ScrollingContentView isStack={true}>
+          <ScrollingContentView isStack={true} clearBottomInset={false}>
             <ForumCreateForm onSubmit={onForumSubmit} formRef={forumFormRef} onValidationChange={setForumFormValid} />
           </ScrollingContentView>
           <AppSnackbar ignoreBottomInset={true} />

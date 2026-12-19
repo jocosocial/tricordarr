@@ -1,6 +1,7 @@
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {STALE} from '#src/Libraries/Time/Time';
 import {usePublicQuery} from '#src/Queries/OpenQuery';
+import {getPublicShipIndexEndpoint} from '#src/Queries/Public/PublicCacheKeys';
 import {type ShipIndex, ShipIndexSchema} from '#src/Structs/ShipStructs';
 
 /**
@@ -15,7 +16,7 @@ import {type ShipIndex, ShipIndexSchema} from '#src/Structs/ShipStructs';
  */
 export const useShipIndexQuery = (options = {}) => {
   const serverProfile = useServerProfile();
-  return usePublicQuery<ShipIndex>(`/public/ship/${serverProfile.shipCode}/ship.json`, {
+  return usePublicQuery<ShipIndex>(getPublicShipIndexEndpoint(serverProfile.shipCode), {
     schema: ShipIndexSchema,
     staleTime: STALE.HOURS.TWENTY_FOUR,
     ...options,

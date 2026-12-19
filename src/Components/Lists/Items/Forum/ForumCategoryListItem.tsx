@@ -3,8 +3,8 @@ import React from 'react';
 import {Text} from 'react-native-paper';
 
 import {ForumCategoryListItemBase} from '#src/Components/Lists/Items/Forum/ForumCategoryListItemBase';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useForumStackNavigation} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {CategoryData} from '#src/Structs/ControllerStructs';
 
 interface ForumCategoryListItemProps {
@@ -16,15 +16,14 @@ interface ForumCategoryListItemProps {
  * matches `/forums/:categoryID` deep links.
  */
 export const ForumCategoryListItem = ({category}: ForumCategoryListItemProps) => {
-  const forumNavigation = useForumStackNavigation();
+  const openPath = useOpenPath();
 
   const getThreadCount = () => (
     <Text variant={'bodyMedium'}>
       {category.paginator.total} {pluralize('thread', category.paginator.total)}
     </Text>
   );
-  const onPress = () =>
-    forumNavigation.push(CommonStackComponents.forumCategoryScreen, {categoryID: category.categoryID});
+  const onPress = () => openPath(AppPaths.forumCategory(category.categoryID));
 
   return (
     <ForumCategoryListItemBase

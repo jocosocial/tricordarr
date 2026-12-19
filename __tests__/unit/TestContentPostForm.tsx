@@ -31,7 +31,9 @@ jest.mock('react-native', () => ({
   View: 'View',
 }));
 jest.mock('react-native-paper', () => ({IconButton: 'IconButton'}));
+jest.mock('react-native-keyboard-controller', () => ({useKeyboardState: () => false}));
 
+jest.mock('#src/Components/Forms/ContentPostDraftSync', () => ({ContentPostDraftSync: () => null}));
 jest.mock('#src/Components/Forms/Fields/EmojiPickerField', () => ({EmojiPickerField: () => null}));
 // The provider must pass its children through: the submit button this test drives lives inside it.
 jest.mock('#src/Components/Forms/Fields/MentionTextField', () => ({

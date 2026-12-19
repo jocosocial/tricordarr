@@ -1,0 +1,51 @@
+# Typing `:` and two characters in the thread composer suggests emoji; tapping one replaces the
+# typed text with the emoji and leaves the user ready to keep typing.
+#
+# Precondition: the app is signed in. Run ../OOBE/Login.yaml first to get there.
+#
+# FORUM_THREAD must name a thread in FORUM_CATEGORY that the signed-in user can reply to.
+# Nothing is posted: the composer text is erased at the end.
+appId: ${APP_ID}
+env:
+  FORUM_CATEGORY: 'General'
+  FORUM_THREAD: 'Reply caret test thread'
+---
+- launchApp:
+    arguments:
+      '-EXDevMenuIsOnboardingFinished': true
+- extendedWaitUntil:
+    visible: '(?s).*Forums.*'
+    timeout: 120000
+- tapOn: '(?s).*Forums.*'
+- tapOn: '(?s).*${FORUM_CATEGORY}.*'
+- tapOn: '(?s).*${FORUM_THREAD}.*'
+- tapOn:
+    id: 'contentPostText-input'
+- eraseText
+
+# Scenario 1 — a Unicode shortcode. The suggestion is found by its shortcode and the typed
+# `:thu` is replaced by the emoji, with a space after it.
+- inputText: 'hi :thu'
+- extendedWaitUntil:
+    visible:
+      id: 'contentPostEmojiSuggestionThumbsup-button'
+    timeout: 15000
+- tapOn:
+    id: 'contentPostEmojiSuggestionThumbsup-button'
+- assertVisible:
+    id: 'contentPostText-input'
+    text: '(?s)hi 👍.*'
+- assertNotVisible:
+    id: 'contentPostText-input'
+    text: '(?s).*:thu.*'
+
+# Scenario 2 — one character is not enough, and a time is not a shortcode.
+- eraseText
+- inputText: ':t'
+- assertNotVisible:
+    id: 'contentPostEmojiSuggestionThumbsup-button'
+- eraseText
+- inputText: 'at 10:30'
+- assertNotVisible:
+    id: 'contentPostEmojiSuggestionThumbsup-button'
+- eraseText

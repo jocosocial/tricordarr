@@ -15,4 +15,6 @@ export enum AuditEventType {
   accessLevelChanged = 'accessLevelChanged',
   /// A TwitarrTeam member cleared all the auth rate limit lockouts.
   authRateLimitsCleared = 'authRateLimitsCleared',
+  /// A TwitarrTeam member applied a venue list update from Sched.
+  locationsSynced = 'locationsSynced',
 }

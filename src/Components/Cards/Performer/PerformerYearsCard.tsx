@@ -1,7 +1,8 @@
 import React from 'react';
 import {StyleSheet} from 'react-native';
-import {Card, Chip} from 'react-native-paper';
+import {Card} from 'react-native-paper';
 
+import {AppChip} from '#src/Components/Chips/AppChip';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 interface PerformerYearsCardProps {
@@ -37,12 +38,12 @@ export const PerformerYearsCard = ({years = []}: PerformerYearsCardProps) => {
 
   return (
     <Card style={styles.chipCard}>
-      <Card.Title title={'Years Attended'} titleStyle={styles.title} />
+      <Card.Title titleNumberOfLines={0} title={'Years Attended'} titleStyle={styles.title} />
       <Card.Content style={styles.chipContainer}>
         {years.map((year, index) => (
-          <Chip key={index} style={styles.chip}>
+          <AppChip key={index} style={styles.chip}>
             {year}
-          </Chip>
+          </AppChip>
         ))}
       </Card.Content>
     </Card>

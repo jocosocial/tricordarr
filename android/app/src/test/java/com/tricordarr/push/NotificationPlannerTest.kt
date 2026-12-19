@@ -156,6 +156,12 @@ class NotificationPlannerTest {
   }
 
   @Test
+  fun stripMarkdownRemovesMarkdownMarker() {
+    assertEquals("Plain text", NotificationPlanner.stripMarkdown("<Markdown>Plain text"))
+    assertEquals("Reminders here", NotificationPlanner.stripMarkdown("<Markdown> Reminders [here](http://x)"))
+  }
+
+  @Test
   fun stripMarkdownRemovesFormatting() {
     assertEquals("a link and bold", NotificationPlanner.stripMarkdown("a [link](http://x) and **bold**"))
     assertEquals("Title", NotificationPlanner.stripMarkdown("## Title"))

@@ -4,6 +4,7 @@ import React from 'react';
 import {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {withoutForeignDestinationRoots} from '#src/Navigation/Stacks/Destination/DestinationScreens';
 import {
   USER_RELATION_SCREEN_TITLES,
   USER_RELATION_SEARCH_SCREEN_TITLES,
@@ -11,10 +12,21 @@ import {
 import {AdminAccessLevelsScreen} from '#src/Screens/Admin/AdminAccessLevelsScreen';
 import {AdminAnnouncementEditScreen} from '#src/Screens/Admin/AdminAnnouncementEditScreen';
 import {AdminAnnouncementsScreen} from '#src/Screens/Admin/AdminAnnouncementsScreen';
+import {AdminAuditLogHelpScreen} from '#src/Screens/Admin/AdminAuditLogHelpScreen';
+import {AdminAuditLogScreen} from '#src/Screens/Admin/AdminAuditLogScreen';
 import {AdminBoardgamesScreen} from '#src/Screens/Admin/AdminBoardgamesScreen';
 import {AdminBulkUserScreen} from '#src/Screens/Admin/AdminBulkUserScreen';
+import {AdminClientAppEditScreen} from '#src/Screens/Admin/AdminClientAppEditScreen';
+import {AdminClientAppsHelpScreen} from '#src/Screens/Admin/AdminClientAppsHelpScreen';
+import {AdminClientAppsScreen} from '#src/Screens/Admin/AdminClientAppsScreen';
+import {AdminDailyReportCreateScreen} from '#src/Screens/Admin/AdminDailyReportCreateScreen';
+import {AdminDailyReportDetailsEditScreen} from '#src/Screens/Admin/AdminDailyReportDetailsEditScreen';
+import {AdminDailyReportScreen} from '#src/Screens/Admin/AdminDailyReportScreen';
+import {AdminDailyReportSectionEditScreen} from '#src/Screens/Admin/AdminDailyReportSectionEditScreen';
+import {AdminDailyReportsHelpScreen} from '#src/Screens/Admin/AdminDailyReportsHelpScreen';
+import {AdminDailyReportsScreen} from '#src/Screens/Admin/AdminDailyReportsScreen';
 import {AdminDailyThemeEditScreen} from '#src/Screens/Admin/AdminDailyThemeEditScreen';
-import {AdminDailyThemesScreen} from '#src/Screens/Admin/AdminDailyThemesScreen';
+import {AdminDailyThemeScheduleScreen} from '#src/Screens/Admin/AdminDailyThemeScheduleScreen';
 import {AdminDiscordRegCodeScreen} from '#src/Screens/Admin/AdminDiscordRegCodeScreen';
 import {AdminEventFeedbackReportScreen} from '#src/Screens/Admin/AdminEventFeedbackReportScreen';
 import {AdminEventFeedbackReportsScreen} from '#src/Screens/Admin/AdminEventFeedbackReportsScreen';
@@ -23,8 +35,16 @@ import {AdminEventFeedbackStatsScreen} from '#src/Screens/Admin/AdminEventFeedba
 import {AdminFeaturesScreen} from '#src/Screens/Admin/AdminFeaturesScreen';
 import {AdminHelpScreen} from '#src/Screens/Admin/AdminHelpScreen';
 import {AdminKaraokeScreen} from '#src/Screens/Admin/AdminKaraokeScreen';
+import {AdminPerformerBulkScreen} from '#src/Screens/Admin/AdminPerformerBulkScreen';
+import {AdminPerformerBulkVerifyScreen} from '#src/Screens/Admin/AdminPerformerBulkVerifyScreen';
+import {AdminPerformerLinkScreen} from '#src/Screens/Admin/AdminPerformerLinkScreen';
+import {AdminPerformersHelpScreen} from '#src/Screens/Admin/AdminPerformersHelpScreen';
+import {AdminPerformersScreen} from '#src/Screens/Admin/AdminPerformersScreen';
 import {AdminRollupScreen} from '#src/Screens/Admin/AdminRollupScreen';
+import {AdminScheduleHelpScreen} from '#src/Screens/Admin/AdminScheduleHelpScreen';
+import {AdminScheduleLogListScreen} from '#src/Screens/Admin/AdminScheduleLogListScreen';
 import {AdminScheduleLogScreen} from '#src/Screens/Admin/AdminScheduleLogScreen';
+import {AdminScheduleManageScreen} from '#src/Screens/Admin/AdminScheduleManageScreen';
 import {AdminScheduleScreen} from '#src/Screens/Admin/AdminScheduleScreen';
 import {AdminScheduleVerifyScreen} from '#src/Screens/Admin/AdminScheduleVerifyScreen';
 import {AdminScreen} from '#src/Screens/Admin/AdminScreen';
@@ -35,7 +55,13 @@ import {AdminUserRolesScreen} from '#src/Screens/Admin/AdminUserRolesScreen';
 import {AnnouncementHelpScreen} from '#src/Screens/Admin/AnnouncementHelpScreen';
 import {EventFeedbackHelpScreen} from '#src/Screens/Admin/EventFeedbackHelpScreen';
 import {RegistrationCodeHelpScreen} from '#src/Screens/Admin/RegistrationCodeHelpScreen';
+import {BoardgameCreateLfgScreen} from '#src/Screens/Boardgames/BoardgameCreateLfgScreen';
+import {BoardgameExpansionsScreen} from '#src/Screens/Boardgames/BoardgameExpansionsScreen';
 import {BoardgameHelpScreen} from '#src/Screens/Boardgames/BoardgameHelpScreen';
+import {BoardgameListScreen} from '#src/Screens/Boardgames/BoardgameListScreen';
+import {BoardgameRecommendScreen} from '#src/Screens/Boardgames/BoardgameRecommendScreen';
+import {BoardgameScreen} from '#src/Screens/Boardgames/BoardgameScreen';
+import {BoardgameSearchScreen} from '#src/Screens/Boardgames/BoardgameSearchScreen';
 import {CommunitySupportActionLogScreen} from '#src/Screens/CommunitySupport/CommunitySupportActionLogScreen';
 import {CommunitySupportHelpScreen} from '#src/Screens/CommunitySupport/CommunitySupportHelpScreen';
 import {CommunitySupportHomeScreen} from '#src/Screens/CommunitySupport/CommunitySupportHomeScreen';
@@ -86,12 +112,17 @@ import {ModeratorHelpScreen} from '#src/Screens/Help/ModeratorHelpScreen';
 import {ShutternautHelpScreen} from '#src/Screens/Help/ShutternautHelpScreen';
 import {HuntEditScreen} from '#src/Screens/Hunts/HuntEditScreen';
 import {HuntHelpScreen} from '#src/Screens/Hunts/HuntHelpScreen';
+import {HuntListScreen} from '#src/Screens/Hunts/HuntListScreen';
 import {HuntManageHelpScreen} from '#src/Screens/Hunts/HuntManageHelpScreen';
 import {HuntManageScreen} from '#src/Screens/Hunts/HuntManageScreen';
 import {HuntPuzzleEditScreen} from '#src/Screens/Hunts/HuntPuzzleEditScreen';
 import {HuntPuzzleScreen} from '#src/Screens/Hunts/HuntPuzzleScreen';
 import {HuntScreen} from '#src/Screens/Hunts/HuntScreen';
+import {KaraokeFavoritesListScreen} from '#src/Screens/Karaoke/KaraokeFavoritesListScreen';
 import {KaraokeHelpScreen} from '#src/Screens/Karaoke/KaraokeHelpScreen';
+import {KaraokeLogPerformanceScreen} from '#src/Screens/Karaoke/KaraokeLogPerformanceScreen';
+import {KaraokePerformanceListScreen} from '#src/Screens/Karaoke/KaraokePerformanceListScreen';
+import {KaraokeSearchScreen} from '#src/Screens/Karaoke/KaraokeSearchScreen';
 import {KrakenTalkActiveCallScreen} from '#src/Screens/KrakenTalk/KrakenTalkActiveCallScreen';
 import {KrakenTalkCreateScreen} from '#src/Screens/KrakenTalk/KrakenTalkCreateScreen';
 import {KrakenTalkHelpScreen} from '#src/Screens/KrakenTalk/KrakenTalkHelpScreen';
@@ -111,8 +142,14 @@ import {CruiseHelpScreen} from '#src/Screens/Main/CruiseHelpScreen';
 import {DailyThemeHelpScreen} from '#src/Screens/Main/DailyThemeHelpScreen';
 import {DailyThemeScreen} from '#src/Screens/Main/DailyThemeScreen';
 import {DailyThemesScreen} from '#src/Screens/Main/DailyThemesScreen';
+import {DiningHelpScreen} from '#src/Screens/Main/DiningHelpScreen';
+import {DiningMenuScreen} from '#src/Screens/Main/DiningMenuScreen';
+import {DiningMenusScreen} from '#src/Screens/Main/DiningMenusScreen';
+import {DiningVenueScreen} from '#src/Screens/Main/DiningVenueScreen';
 import {EasterEggHelpScreen} from '#src/Screens/Main/EasterEggHelpScreen';
 import {EasterEggScreen} from '#src/Screens/Main/EasterEggScreen';
+import {FaqScreen} from '#src/Screens/Main/FaqScreen';
+import {MainConductScreen} from '#src/Screens/Main/MainConductScreen';
 import {MainHelpScreen} from '#src/Screens/Main/MainHelpScreen';
 import {MainTimeZoneScreen} from '#src/Screens/Main/MainTimeZoneScreen';
 import {MapHelpScreen} from '#src/Screens/Main/MapHelpScreen';
@@ -121,6 +158,8 @@ import {PrivacyScreen} from '#src/Screens/Main/PrivacyScreen';
 import {TimeZoneHelpScreen} from '#src/Screens/Main/TimeZoneHelpScreen';
 import {TodayHelpScreen} from '#src/Screens/Main/TodayHelpScreen';
 import {MicroKaraokeHelpScreen} from '#src/Screens/MicroKaraoke/MicroKaraokeHelpScreen';
+import {MicroKaraokeListScreen} from '#src/Screens/MicroKaraoke/MicroKaraokeListScreen';
+import {MicroKaraokeSongScreen} from '#src/Screens/MicroKaraoke/MicroKaraokeSongScreen';
 import {ModerateChangeUsernameScreen} from '#src/Screens/Moderation/Content/ModerateChangeUsernameScreen';
 import {ModerateFezPostScreen} from '#src/Screens/Moderation/Content/ModerateFezPostScreen';
 import {ModerateForumPostScreen} from '#src/Screens/Moderation/Content/ModerateForumPostScreen';
@@ -142,18 +181,23 @@ import {ReportScreen} from '#src/Screens/Moderation/ReportScreen';
 import {PerformerCreateScreen} from '#src/Screens/Performer/PerformerCreateScreen';
 import {PerformerEditScreen} from '#src/Screens/Performer/PerformerEditScreen';
 import {PerformerHelpScreen} from '#src/Screens/Performer/PerformerHelpScreen';
+import {PerformerListScreen} from '#src/Screens/Performer/PerformerListScreen';
 import {PerformerScreen} from '#src/Screens/Performer/PerformerScreen';
+import {PerformerSearchScreen} from '#src/Screens/Performer/PerformerSearchScreen';
 import {PerformerSelfScreen} from '#src/Screens/Performer/PerformerSelfScreen';
 import {PersonalEventCreateScreen} from '#src/Screens/PersonalEvent/PersonalEventCreateScreen';
 import {PersonalEventEditScreen} from '#src/Screens/PersonalEvent/PersonalEventEditScreen';
 import {PersonalEventScreen} from '#src/Screens/PersonalEvent/PersonalEventScreen';
 import {PhotostreamEventScreen} from '#src/Screens/Photostream/PhotostreamEventScreen';
 import {PhotostreamHelpScreen} from '#src/Screens/Photostream/PhotostreamHelpScreen';
+import {PhotostreamImageCreateScreen} from '#src/Screens/Photostream/PhotostreamImageCreateScreen';
+import {PhotostreamScreen} from '#src/Screens/Photostream/PhotostreamScreen';
 import {PhotostreamUserScreen} from '#src/Screens/Photostream/PhotostreamUserScreen';
 import {QuartermasterCreateScreen} from '#src/Screens/Quartermaster/QuartermasterCreateScreen';
 import {QuartermasterEditScreen} from '#src/Screens/Quartermaster/QuartermasterEditScreen';
 import {QuartermasterHelpScreen} from '#src/Screens/Quartermaster/QuartermasterHelpScreen';
 import {QuartermasterItemScreen} from '#src/Screens/Quartermaster/QuartermasterItemScreen';
+import {QuartermasterListScreen} from '#src/Screens/Quartermaster/QuartermasterListScreen';
 import {RegCodeManageScreen} from '#src/Screens/RegCode/RegCodeManageScreen';
 import {RegCodeStatsScreen} from '#src/Screens/RegCode/RegCodeStatsScreen';
 import {EventHelpScreen} from '#src/Screens/Schedule/EventHelpScreen';
@@ -161,6 +205,7 @@ import {PersonalEventHelpScreen} from '#src/Screens/Schedule/PersonalEventHelpSc
 import {ScheduleDayHelpScreen} from '#src/Screens/Schedule/ScheduleDayHelpScreen';
 import {ScheduleDayPlannerHelpScreen} from '#src/Screens/Schedule/ScheduleDayPlannerHelpScreen';
 import {ScheduleDayPlannerScreen} from '#src/Screens/Schedule/ScheduleDayPlannerScreen';
+import {ScheduleDayPlannerSubscribeScreen} from '#src/Screens/Schedule/ScheduleDayPlannerSubscribeScreen';
 import {ScheduleDayScreen} from '#src/Screens/Schedule/ScheduleDayScreen';
 import {ScheduleHelpScreen} from '#src/Screens/Schedule/ScheduleHelpScreen';
 import {ScheduleImportHelpScreen} from '#src/Screens/Schedule/ScheduleImportHelpScreen';
@@ -185,6 +230,7 @@ import {ChatSettingsScreen} from '#src/Screens/Settings/ChatSettingsScreen';
 import {ConfigServerUrlScreen} from '#src/Screens/Settings/Config/ConfigServerUrlScreen';
 import {TimeSettingsScreen} from '#src/Screens/Settings/Config/TimeSettingsScreen';
 import {AlertKeywordsScreen} from '#src/Screens/Settings/Content/AlertKeywordsSettingsScreen';
+import {DraftsSettingsScreen} from '#src/Screens/Settings/Content/DraftsSettingsScreen';
 import {ForumSettingsScreen} from '#src/Screens/Settings/Content/ForumSettingsScreen';
 import {ImageSettingsScreen} from '#src/Screens/Settings/Content/ImageSettingsScreen';
 import {MuteKeywordsScreen} from '#src/Screens/Settings/Content/MuteKeywordsSettingsScreen';
@@ -195,6 +241,7 @@ import {LoggingHelpScreen} from '#src/Screens/Settings/LoggingHelpScreen';
 import {NetworkHelpScreen} from '#src/Screens/Settings/NetworkHelpScreen';
 import {NotificationLogHelpScreen} from '#src/Screens/Settings/Notifications/NotificationLogHelpScreen';
 import {NotificationLogScreen} from '#src/Screens/Settings/Notifications/NotificationLogScreen';
+import {SettingsScreen} from '#src/Screens/Settings/SettingsScreen';
 import {ShutternautHomeScreen} from '#src/Screens/Shutternaut/ShutternautHomeScreen';
 import {ShutternautManageScreen} from '#src/Screens/Shutternaut/ShutternautManageScreen';
 import {SiteUIHelpScreen} from '#src/Screens/SiteUI/SiteUIHelpScreen';
@@ -202,6 +249,7 @@ import {SiteUILinkScreen} from '#src/Screens/SiteUI/SiteUILinkScreen';
 import {SiteUIScreen} from '#src/Screens/SiteUI/SiteUIScreen';
 import {SearchUsersScreen} from '#src/Screens/User/SearchUsersScreen';
 import {UserDirectoryHelpScreen} from '#src/Screens/User/UserDirectoryHelpScreen';
+import {UserDirectoryScreen} from '#src/Screens/User/UserDirectoryScreen';
 import {UsernameProfileScreen} from '#src/Screens/User/UsernameProfileScreen';
 import {UserPrivateNoteScreen} from '#src/Screens/User/UserPrivateNoteScreen';
 import {UserProfileEditScreen} from '#src/Screens/User/UserProfileEditScreen';
@@ -211,7 +259,7 @@ import {UserProfileSelfHelpScreen} from '#src/Screens/User/UserProfileSelfHelpSc
 import {UserProfilesHelpScreen} from '#src/Screens/User/UserProfilesHelpScreen';
 import {UserRegCodeScreen} from '#src/Screens/User/UserRegCodeScreen';
 import {UserSelfProfileScreen} from '#src/Screens/User/UserSelfProfileScreen';
-import {UsersListScreen} from '#src/Screens/User/UsersListScreen';
+import {UserFavoritesScreen, UsersListScreen} from '#src/Screens/User/UsersListScreen';
 
 /**
  * Route identity for chat screens (seamail, LFG, private event), so each chat gets its own screen
@@ -244,10 +292,15 @@ const getForumThreadPostId = ({params}: {params?: {postID: string}}) => params?.
  * but then back would take you to the Today screen. Back again would get you back to the seamail but this
  * is still sub optimal. By defining a User Profile Screen for the current stack we can ensure that back
  * goes back to where we expect it do since we're not hopping between stacks/tabs.
+ *
+ * Roots of drawer destinations (Help, Moderator, Admin, ...) are the exception: a stack registers only its own
+ * destination's root (`ownRoot`), so each destination has one home (`withoutForeignDestinationRoots`).
+ *
+ * @param Stack The stack navigator whose `Screen` the screens are registered with.
+ * @param ownRoot The root screen of the destination tab the stack belongs to. Undefined for any other stack.
  */
-
-export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
-  return (
+export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot?: string) => {
+  return withoutForeignDestinationRoots(
     <>
       <Stack.Screen
         name={CommonStackComponents.userProfileScreen}
@@ -260,7 +313,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         options={{title: 'User Profile'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.userProfileEditScreen}
+        name={CommonStackComponents.editUserProfileScreen}
         component={UserProfileEditScreen}
         options={{title: 'Edit Profile'}}
       />
@@ -349,7 +402,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
       <Stack.Screen
         name={CommonStackComponents.moderatorReportsScreen}
         component={ModeratorReportsScreen}
-        options={({route}: {route: RouteProp<CommonStackParamList, CommonStackComponents.moderatorReportsScreen>}) => ({
+        options={({
+          route,
+        }: {
+          route: RouteProp<CommonStackParamList, typeof CommonStackComponents.moderatorReportsScreen>;
+        }) => ({
           title: route.params.closed ? 'Closed Reports' : 'Open Reports',
         })}
       />
@@ -431,7 +488,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
       <Stack.Screen
         name={CommonStackComponents.quartermasterItemScreen}
         component={QuartermasterItemScreen}
-        options={{title: 'Quartermastarr Item'}}
+        options={{title: 'Item'}}
       />
       <Stack.Screen
         name={CommonStackComponents.quartermasterCreateScreen}
@@ -513,12 +570,12 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         }}
       />
       <Stack.Screen
-        name={CommonStackComponents.alertKeywords}
+        name={CommonStackComponents.alertKeywordsScreen}
         component={AlertKeywordsScreen}
         options={{title: 'Alert Keywords'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.muteKeywords}
+        name={CommonStackComponents.muteKeywordsScreen}
         component={MuteKeywordsScreen}
         options={{title: 'Mute Keywords'}}
       />
@@ -561,7 +618,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         options={{title: 'Pinned Posts'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.configServerUrl}
+        name={CommonStackComponents.configServerUrlScreen}
         component={ConfigServerUrlScreen}
         options={{title: 'Server URL'}}
       />
@@ -657,6 +714,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         options={{title: 'Image Settings'}}
       />
       <Stack.Screen
+        name={CommonStackComponents.draftsSettingsScreen}
+        component={DraftsSettingsScreen}
+        options={{title: 'Drafts & Pending'}}
+      />
+      <Stack.Screen
         name={CommonStackComponents.shareSettingsScreen}
         component={ShareSettingsScreen}
         options={{title: 'Share Settings'}}
@@ -692,14 +754,19 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         options={{title: 'Your Profile Help'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.usersList}
+        name={CommonStackComponents.usersListScreen}
         component={UsersListScreen}
         options={({route}: {route: RouteProp<CommonStackParamList, 'UsersListScreen'>}) => ({
           title: USER_RELATION_SCREEN_TITLES[route.params?.mode ?? 'favorite'],
         })}
       />
       <Stack.Screen
-        name={CommonStackComponents.searchUsers}
+        name={CommonStackComponents.userFavoritesScreen}
+        component={UserFavoritesScreen}
+        options={{title: USER_RELATION_SCREEN_TITLES.favorite}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.searchUsersScreen}
         component={SearchUsersScreen}
         options={({route}: {route: RouteProp<CommonStackParamList, 'SearchUsersScreen'>}) => ({
           title: USER_RELATION_SEARCH_SCREEN_TITLES[route.params.mode],
@@ -909,6 +976,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         options={{title: FezTypeHelpers.getChatTitle(FezType.privateEvent)}}
       />
       <Stack.Screen
+        name={CommonStackComponents.scheduleDayPlannerSubscribeScreen}
+        component={ScheduleDayPlannerSubscribeScreen}
+        options={{title: 'Subscribe to Day Planner'}}
+      />
+      <Stack.Screen
         name={CommonStackComponents.scheduleImportScreen}
         component={ScheduleImportScreen}
         options={{title: 'Schedule Import'}}
@@ -1034,6 +1106,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         options={{title: 'Microkaraoke Help'}}
       />
       <Stack.Screen
+        name={CommonStackComponents.diningHelpScreen}
+        component={DiningHelpScreen}
+        options={{title: 'Dining Menus Help'}}
+      />
+      <Stack.Screen
         name={CommonStackComponents.mapHelpScreen}
         component={MapHelpScreen}
         options={{title: 'Map Help'}}
@@ -1119,14 +1196,29 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         options={{title: 'Registration Code Help'}}
       />
       <Stack.Screen
-        name={CommonStackComponents.adminDailyThemesScreen}
-        component={AdminDailyThemesScreen}
-        options={{title: 'Daily Themes'}}
+        name={CommonStackComponents.adminDailyThemeScheduleScreen}
+        component={AdminDailyThemeScheduleScreen}
+        options={{title: 'Load From Schedule'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminDailyThemeEditScreen}
         component={AdminDailyThemeEditScreen}
         options={{title: 'Daily Theme'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminClientAppsScreen}
+        component={AdminClientAppsScreen}
+        options={{title: 'Client Apps'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminClientAppEditScreen}
+        component={AdminClientAppEditScreen}
+        options={{title: 'Client App'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminClientAppsHelpScreen}
+        component={AdminClientAppsHelpScreen}
+        options={{title: 'Client Apps Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminServerSettingsScreen}
@@ -1149,6 +1241,16 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         options={{title: 'Server Counts'}}
       />
       <Stack.Screen
+        name={CommonStackComponents.adminAuditLogScreen}
+        component={AdminAuditLogScreen}
+        options={{title: 'Audit Log'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminAuditLogHelpScreen}
+        component={AdminAuditLogHelpScreen}
+        options={{title: 'Audit Log Help'}}
+      />
+      <Stack.Screen
         name={CommonStackComponents.adminTimeZonesScreen}
         component={AdminTimeZonesScreen}
         options={{title: 'Time Zones'}}
@@ -1156,7 +1258,22 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
       <Stack.Screen
         name={CommonStackComponents.adminScheduleScreen}
         component={AdminScheduleScreen}
-        options={{title: 'Schedule Update'}}
+        options={{title: 'Schedule Manager'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminScheduleManageScreen}
+        component={AdminScheduleManageScreen}
+        options={{title: 'Manage Schedule'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminScheduleLogListScreen}
+        component={AdminScheduleLogListScreen}
+        options={{title: 'Update Log'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminScheduleHelpScreen}
+        component={AdminScheduleHelpScreen}
+        options={{title: 'Schedule Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminScheduleVerifyScreen}
@@ -1197,6 +1314,31 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         name={CommonStackComponents.adminBulkUserScreen}
         component={AdminBulkUserScreen}
         options={{title: 'Bulk User Import'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformersScreen}
+        component={AdminPerformersScreen}
+        options={{title: 'Performers'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformerBulkScreen}
+        component={AdminPerformerBulkScreen}
+        options={{title: 'Bulk Performer Import'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformerBulkVerifyScreen}
+        component={AdminPerformerBulkVerifyScreen}
+        options={{title: 'Verify Performer Import'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformerLinkScreen}
+        component={AdminPerformerLinkScreen}
+        options={{title: 'Performer Links'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformersHelpScreen}
+        component={AdminPerformersHelpScreen}
+        options={{title: 'Performer Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminKaraokeScreen}
@@ -1256,6 +1398,36 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         options={{title: 'Feedback Report'}}
       />
       <Stack.Screen
+        name={CommonStackComponents.adminDailyReportsScreen}
+        component={AdminDailyReportsScreen}
+        options={{title: 'Daily Reports'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminDailyReportScreen}
+        component={AdminDailyReportScreen}
+        options={{title: 'Daily Report'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminDailyReportCreateScreen}
+        component={AdminDailyReportCreateScreen}
+        options={{title: 'New Daily Report'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminDailyReportDetailsEditScreen}
+        component={AdminDailyReportDetailsEditScreen}
+        options={{title: 'Report Title and Period'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminDailyReportSectionEditScreen}
+        component={AdminDailyReportSectionEditScreen}
+        options={{title: 'Edit Section'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminDailyReportsHelpScreen}
+        component={AdminDailyReportsHelpScreen}
+        options={{title: 'Daily Reports Help'}}
+      />
+      <Stack.Screen
         name={CommonStackComponents.eventFeedbackSelectScreen}
         component={EventFeedbackSelectScreen}
         options={{title: 'Event Feedback'}}
@@ -1280,6 +1452,129 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}) => {
         component={NotificationLogHelpScreen}
         options={{title: 'Notification Log Help'}}
       />
-    </>
+      <Stack.Screen
+        name={CommonStackComponents.settingsScreen}
+        component={SettingsScreen}
+        options={{title: 'Settings'}}
+      />
+      <Stack.Screen name={CommonStackComponents.faqScreen} component={FaqScreen} options={{title: 'FAQ'}} />
+      <Stack.Screen
+        name={CommonStackComponents.diningMenusScreen}
+        component={DiningMenusScreen}
+        options={{title: 'Dining Menus'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.diningVenueScreen}
+        component={DiningVenueScreen}
+        options={{title: 'Venue'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.diningMenuScreen}
+        component={DiningMenuScreen}
+        options={{title: 'Menu'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.userDirectoryScreen}
+        component={UserDirectoryScreen}
+        options={{title: 'Directory'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.mainConductScreen}
+        component={MainConductScreen}
+        options={{title: 'Code of Conduct'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.photostreamScreen}
+        component={PhotostreamScreen}
+        options={{title: 'Photo Stream'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.quartermasterListScreen}
+        component={QuartermasterListScreen}
+        options={{title: 'Quartermastarr'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.photostreamImageCreateScreen}
+        component={PhotostreamImageCreateScreen}
+        options={{title: 'Upload'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.microKaraokeListScreen}
+        component={MicroKaraokeListScreen}
+        options={{title: 'Song List'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.microKaraokeSongScreen}
+        component={MicroKaraokeSongScreen}
+        options={{title: 'Song'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.performerListScreen}
+        component={PerformerListScreen}
+        options={{title: 'Performers'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.performerSearchScreen}
+        component={PerformerSearchScreen}
+        options={{title: 'Search Performers'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.boardgameListScreen}
+        component={BoardgameListScreen}
+        options={{title: 'Board Games'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.boardgameScreen}
+        component={BoardgameScreen}
+        options={{title: 'Board Game'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.boardgameSearchScreen}
+        component={BoardgameSearchScreen}
+        options={{title: 'Search'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.boardgameRecommendScreen}
+        component={BoardgameRecommendScreen}
+        options={{title: 'Game Guide'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.boardgameExpansionsScreen}
+        component={BoardgameExpansionsScreen}
+        options={{title: 'Expansions'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.boardgameCreateLfgScreen}
+        component={BoardgameCreateLfgScreen}
+        options={{title: 'Create LFG'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.karaokePerformanceListScreen}
+        component={KaraokePerformanceListScreen}
+        options={{title: 'Karaoke'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.karaokeSearchScreen}
+        component={KaraokeSearchScreen}
+        options={{title: 'Search Library'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.karaokeFavoritesListScreen}
+        component={KaraokeFavoritesListScreen}
+        options={{title: 'Favorites'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.karaokeLogPerformanceScreen}
+        component={KaraokeLogPerformanceScreen}
+        options={{title: 'Log Performance'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.huntListScreen}
+        component={HuntListScreen}
+        options={{title: 'Puzzle Hunts'}}
+      />
+    </>,
+    ownRoot,
+    'common',
   );
 };

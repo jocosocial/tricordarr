@@ -1,7 +1,8 @@
 import React, {useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Chip, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 
+import {AppChip} from '#src/Components/Chips/AppChip';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrClientAppHelpers, SwiftarrFeatureHelpers} from '#src/Helpers/Enums/AppFeaturesHelpers';
@@ -84,7 +85,7 @@ export const AdminFeatureMatrix = ({disabledFeatures, onToggle, editable}: Admin
               const isFeatureDisabled = isFeaturePairDisabled(disabledFeatures, app, feature);
               const chipTextStyle = !editable ? styles.chipTextDim : isFeatureDisabled ? styles.chipOffText : undefined;
               return (
-                <Chip
+                <AppChip
                   key={`${app}:${feature}`}
                   style={isFeatureDisabled ? styles.chipOff : styles.chip}
                   textStyle={chipTextStyle}
@@ -94,7 +95,7 @@ export const AdminFeatureMatrix = ({disabledFeatures, onToggle, editable}: Admin
                   onPress={() => onToggle(app, feature)}
                   testID={`feature-chip-${app}-${feature}`}>
                   {SwiftarrClientAppHelpers.getLabel(app)}
-                </Chip>
+                </AppChip>
               );
             })}
           </View>

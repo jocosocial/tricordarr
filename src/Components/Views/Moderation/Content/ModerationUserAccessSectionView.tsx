@@ -18,12 +18,9 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
-import {
-  ModeratorActionLogResponseDataHelpers,
-  UserModerationDataHelpers,
-} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
+import {getModerationLogCacheKeys, getUserModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {
   useUserSetAccessLevelMutation,
   useUserTempQuarantineMutation,
@@ -95,17 +92,15 @@ export const ModerationUserAccessSectionView = ({
    * Refetch the moderator action log, whose new entries are written by the server.
    */
   const invalidateActionLog = async () => {
-    await invalidateQueryKeys(queryClient, ModeratorActionLogResponseDataHelpers.getCacheKeys());
+    await invalidateQueryKeys(queryClient, getModerationLogCacheKeys());
   };
 
   /**
-   * Refetch user moderation data and the moderator action log after an account change.
+   * Refetch user moderation data and the moderator action log after a temporary quarantine change. Rule
+   * 7.1: the end time is computed by the server, and the log is server-written. No public cache shows it.
    */
   const invalidate = async () => {
-    await invalidateQueryKeys(
-      queryClient,
-      UserModerationDataHelpers.getCacheKeys(user.userID).concat(ModeratorActionLogResponseDataHelpers.getCacheKeys()),
-    );
+    await invalidateQueryKeys(queryClient, getUserModerationCacheKeys(user.userID).concat(getModerationLogCacheKeys()));
   };
 
   /**

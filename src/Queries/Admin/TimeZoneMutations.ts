@@ -1,7 +1,7 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {TimeZoneChangeDataHelpers} from '#src/Helpers/Structs/AdminControllerStructsHelpers';
+import {getTimeZoneChangesCacheKeys} from '#src/Queries/Admin/AdminCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 
 export const useReloadTimeZoneDataMutation = () => {
@@ -13,8 +13,9 @@ export const useReloadTimeZoneDataMutation = () => {
   };
 
   return useTokenAuthMutation(mutationFn, {
+    // Admin screens: exempt from the reducer pattern (rule 7.1), so success invalidates.
     onSuccess: () => {
-      TimeZoneChangeDataHelpers.getCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
+      getTimeZoneChangesCacheKeys().forEach(key => queryClient.invalidateQueries({queryKey: key}));
     },
   });
 };

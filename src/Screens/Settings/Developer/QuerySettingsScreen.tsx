@@ -5,6 +5,8 @@ import React, {useCallback, useEffect, useMemo, useState} from 'react';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
+import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {QuerySettingsForm} from '#src/Components/Forms/Settings/QuerySettingsForm';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
@@ -18,9 +20,14 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useOutboxCounts, useOutboxSessionID, usePendingContentEnabled} from '#src/Hooks/Outbox/useOutbox';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {alertDisablePendingContent} from '#src/Libraries/Alerts/OutboxAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {
-  type SettingsStackParamList,
+import {OutboxStore} from '#src/Libraries/Outbox/OutboxStore';
+import type {
+  SettingsStackParamList,
   SettingsStackScreenComponents,
 } from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import {useHealthQuery} from '#src/Queries/Client/ClientQueries';
@@ -28,11 +35,12 @@ import type {QuerySettingsFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('QuerySettingsScreen.tsx');
 
-export type Props = StackScreenProps<SettingsStackParamList, SettingsStackScreenComponents.querySettingsScreen>;
+export type Props = StackScreenProps<SettingsStackParamList, typeof SettingsStackScreenComponents.querySettingsScreen>;
 
 const generateNewCacheBuster = () => new Date().toString();
 
-export const QuerySettingsScreen = ({navigation}: Props) => {
+export const QuerySettingsScreen = () => {
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
   const queryClient = useQueryClient();
@@ -42,6 +50,9 @@ export const QuerySettingsScreen = ({navigation}: Props) => {
   const {refetch: refetchHealth, isFetching: isFetchingHealth} = useHealthQuery({
     enabled: false,
   });
+  const pendingContentEnabled = usePendingContentEnabled();
+  const sessionID = useOutboxSessionID();
+  const {pending: pendingCount} = useOutboxCounts();
   const [oldestCacheItem, setOldestCacheItem] = useState<Date>();
   const [isClearingImageCache, setIsClearingImageCache] = useState(false);
 
@@ -67,6 +78,28 @@ export const QuerySettingsScreen = ({navigation}: Props) => {
       setSnackbarPayload({message: `Could not clear image cache: ${error}`, messageType: 'error'});
     } finally {
       setIsClearingImageCache(false);
+    }
+  };
+
+  /**
+   * Turns pending content on or off. Turning it off discards whatever is waiting to be sent (drafts are
+   * kept), after asking when there is something to lose.
+   */
+  const onPendingContentChange = (value: boolean) => {
+    if (value) {
+      updateAppConfig({userPreferences: {enablePendingContent: true}});
+      return;
+    }
+    const turnOff = () => {
+      updateAppConfig({userPreferences: {enablePendingContent: false}});
+      if (sessionID) {
+        void OutboxStore.removePending(sessionID);
+      }
+    };
+    if (pendingCount > 0) {
+      alertDisablePendingContent(pendingCount, turnOff);
+    } else {
+      turnOff();
     }
   };
 
@@ -167,11 +200,22 @@ export const QuerySettingsScreen = ({navigation}: Props) => {
             <PrimaryActionButton
               testID={'queryKeys-button'}
               buttonText={'Query Keys'}
-              onPress={() => navigation.push(SettingsStackScreenComponents.queryKeysSettingsScreen)}
+              onPress={() => openPath(AppPaths.queryKeysSettings())}
               buttonColor={theme.colors.twitarrNeutralButton}
             />
           )}
         </PaddedContentView>
+        <FormSection title={'Pending Content'}>
+          <SwitchRow
+            testID={'pendingContentEnabled-switch'}
+            label={'Queue When Offline'}
+            value={pendingContentEnabled}
+            onValueChange={onPendingContentChange}
+            helperText={
+              'When Twitarr cannot be reached, offer to queue new content and send it automatically once the server is back, or to save it as a draft. Turn this off if queued content is misbehaving: saving will simply fail while offline. Turning it off discards anything waiting to be sent. Drafts are kept.'
+            }
+          />
+        </FormSection>
         {appConfig.enableDeveloperOptions && (
           <>
             <ListSection>

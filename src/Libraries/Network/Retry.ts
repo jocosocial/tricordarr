@@ -19,6 +19,13 @@ export const isHttpNotFoundError = (error: Error | null): boolean => {
 };
 
 /**
+ * True when the error is an Axios HTTP 409 response. Network failures and other statuses are not.
+ */
+export const isHttpConflictError = (error: Error | null): boolean => {
+  return isAxiosError(error) && error.response?.status === HttpStatusCode.Conflict;
+};
+
+/**
  * True when the server answered but the body didn't match the endpoint's schema.
  */
 export const isResponseValidationError = (error: Error | null): boolean => {
@@ -39,3 +46,15 @@ export const shouldRetryQuery =
     }
     return failureCount < maxRetries;
   };
+
+/**
+ * True when a request got no usable answer: no response at all (network error, timeout) or a 5XX. The
+ * server may or may not have acted on it. A 4XX, or a response that failed schema validation, is an answer.
+ */
+export const isUnansweredError = (error: unknown): boolean => {
+  if (!isAxiosError(error)) {
+    return false;
+  }
+  const status = error.response?.status;
+  return status === undefined || status >= 500;
+};

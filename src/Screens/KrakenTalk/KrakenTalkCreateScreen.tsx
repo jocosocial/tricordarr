@@ -8,33 +8,61 @@ import {UserMatchSearchBar} from '#src/Components/Search/UserSearchBar/UserMatch
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {CallState, useCall} from '#src/Context/Contexts/CallContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useUsersHeaderQuery} from '#src/Queries/Users/UsersQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.krakenTalkCreateScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.krakenTalkCreateScreen>;
 
 const logger = createLogger('KrakenTalkCreateScreen.tsx');
 
+/**
+ * Picks someone to call, or calls `initialUserID` at once. The user's header is resolved from the cache the caller
+ * seeded.
+ */
 export const KrakenTalkCreateScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.krakenTalkHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.krakenTalkHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.phone}>
-          <KrakenTalkCreateScreenInner {...props} />
+          <KrakenTalkCreateLoader {...props} />
         </DisabledFeatureScreen>
       </PreRegistrationScreen>
     </LoggedInScreen>
   );
 };
 
-const KrakenTalkCreateScreenInner = ({route, navigation}: Props) => {
+/**
+ * Resolves `initialUserID` to a header, holding the screen until it loads. Without one, renders at once.
+ */
+const KrakenTalkCreateLoader = (props: Props) => {
+  const initialUserID = props.route.params?.initialUserID;
+  const {data, error, refetch} = useUsersHeaderQuery(initialUserID);
+  if (initialUserID === undefined) {
+    return <KrakenTalkCreateScreenInner {...props} initialUserHeader={undefined} />;
+  }
+  return (
+    <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this user.'}>
+      {header => <KrakenTalkCreateScreenInner {...props} initialUserHeader={header} />}
+    </LoadGateView>
+  );
+};
+
+const KrakenTalkCreateScreenInner = ({
+  navigation,
+  initialUserHeader,
+}: Props & {initialUserHeader: UserHeader | undefined}) => {
+  const openPath = useOpenPath();
   const {initiateCall, currentCall, callState} = useCall();
   const initiatingRef = useRef(false);
   const initialCallMadeRef = useRef(false);
@@ -42,8 +70,8 @@ const KrakenTalkCreateScreenInner = ({route, navigation}: Props) => {
 
   const excludeHeaders = useMemo((): UserHeader[] => {
     const headers: UserHeader[] = [];
-    if (route.params?.initialUserHeader) {
-      headers.push(route.params.initialUserHeader);
+    if (initialUserHeader) {
+      headers.push(initialUserHeader);
     }
     if (currentCall?.remoteUser) {
       const alreadyIncluded = headers.some(h => h.userID === currentCall.remoteUser.userID);
@@ -52,7 +80,7 @@ const KrakenTalkCreateScreenInner = ({route, navigation}: Props) => {
       }
     }
     return headers;
-  }, [route.params?.initialUserHeader, currentCall?.remoteUser]);
+  }, [initialUserHeader, currentCall?.remoteUser]);
 
   const handleInitiateCall = useCallback(
     async (userHeader: UserHeader) => {
@@ -75,11 +103,11 @@ const KrakenTalkCreateScreenInner = ({route, navigation}: Props) => {
   // handleInitiateCall changes reference when call state changes, so the ref
   // guard prevents the effect from re-initiating on every dependency change.
   useEffect(() => {
-    if (route.params?.initialUserHeader && !initialCallMadeRef.current) {
+    if (initialUserHeader && !initialCallMadeRef.current) {
       initialCallMadeRef.current = true;
-      void handleInitiateCall(route.params.initialUserHeader);
+      void handleInitiateCall(initialUserHeader);
     }
-  }, [route.params?.initialUserHeader, handleInitiateCall]);
+  }, [initialUserHeader, handleInitiateCall]);
 
   // Reset pushed ref when call ends so next call can push
   useEffect(() => {
@@ -99,33 +127,25 @@ const KrakenTalkCreateScreenInner = ({route, navigation}: Props) => {
         return;
       }
       pushedCallIDRef.current = currentCall.callID;
-      const params = {callID: currentCall.callID};
+      const path = AppPaths.krakenTalkActiveCall({callID: currentCall.callID});
       /**
        * I like the effect of push when coming from the new call screen more but we
        * need replace for coming from list screens where we silently pass through
        * this screen.
        */
-      if (route.params?.initialUserHeader) {
-        navigation.replace(CommonStackComponents.krakenTalkActiveCallScreen, params);
-      } else {
-        navigation.push(CommonStackComponents.krakenTalkActiveCallScreen, params);
-      }
+      openPath(path, initialUserHeader ? {mode: 'replace'} : undefined);
     }
-  }, [currentCall, callState, navigation, route.params?.initialUserHeader]);
+  }, [currentCall, callState, openPath, initialUserHeader]);
 
   const getNavButtons = useCallback(() => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.krakenTalkHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.krakenTalkHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

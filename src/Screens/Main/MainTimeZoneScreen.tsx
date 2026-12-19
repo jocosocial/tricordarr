@@ -15,8 +15,9 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {appSiteUrl} from '#src/Libraries/UrlParser';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useTimeZoneChangesQuery} from '#src/Queries/Admin/TimeZoneQueries';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -39,7 +40,7 @@ const TimeZoneListItem = ({record}: {record: TimeZoneChangeRecord}) => {
 
 export const MainTimeZoneScreen = () => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.timeZoneHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.timeZoneHelp()}>
       <TimeZoneScreen />
     </PreRegistrationScreen>
   );

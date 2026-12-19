@@ -32,8 +32,12 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {type ChatStackParamList, ChatStackScreenComponents} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
+import type {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
+import type {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {useFezListQuery} from '#src/Queries/Fez/FezQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -41,7 +45,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<ChatStackParamList, ChatStackScreenComponents.seamailListScreen>;
+type Props = StackScreenProps<ChatStackParamList, typeof CommonStackComponents.seamailListScreen>;
 
 export const SeamailListScreen = (props: Props) => {
   const {getLeftMainHeaderButtons, getLeftBackHeaderButtons} = useDrawer();
@@ -58,7 +62,7 @@ export const SeamailListScreen = (props: Props) => {
 
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.seamailHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.seamailHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.seamail} urlPath={'/seamail'}>
           <ElevationProvider
             key={props.route.params?.asPrivilegedUser ?? 'self'}
@@ -74,6 +78,7 @@ export const SeamailListScreen = (props: Props) => {
 };
 
 const SeamailListScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {hasTwitarrTeam, hasModerator} = usePrivilege();
   const canAccessCommunitySupport = useCommunitySupportAccess();
   const {asPrivilegedUser} = useElevation();
@@ -101,6 +106,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
   const {currentUserID} = useSession();
   const [showFabLabel, setShowFabLabel] = useState(true);
   const [fezList, setFezList] = useState<FezData[]>([]);
+  const scrollToTopSignal = useScrollToTopSignal();
   const [userSwitchScrollToTopIntent, setUserSwitchScrollToTopIntent] = useState<number | undefined>(undefined);
   const prevAsPrivilegedUserRef = useRef(asPrivilegedUser);
   const onScrollThreshold = (hasScrolled: boolean) => setShowFabLabel(!hasScrolled);
@@ -120,7 +126,13 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
 
   useEffect(() => {
     if (data && data.pages) {
-      setFezList(data.pages.flatMap(p => p.fezzes));
+      setFezList(
+        flattenPagesUnique(
+          data,
+          p => p.fezzes,
+          fez => fez.fezID,
+        ),
+      );
     }
   }, [data]);
 
@@ -145,18 +157,14 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
           <Item
             title={'Search'}
             iconName={AppIcons.search}
-            onPress={() =>
-              navigation.push(ChatStackScreenComponents.seamailSearchScreen, {
-                forUser: asPrivilegedUser,
-              })
-            }
+            onPress={() => openPath(AppPaths.seamailSearch({forUser: asPrivilegedUser}))}
           />
           <SeamailFilterMenu />
           <SeamailListScreenActionsMenu />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, asPrivilegedUser, navigation, setRefreshing, fezList, selectedItems]);
+  }, [enableSelection, setRefreshing, fezList, selectedItems, openPath, asPrivilegedUser]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -221,7 +229,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
         hasNextPage={hasNextPage}
         handleLoadNext={handleLoadNext}
         scrollButtonRaised
-        scrollToTopIntent={route.params?.scrollToTopIntent ?? userSwitchScrollToTopIntent}
+        scrollToTopIntent={scrollToTopSignal ?? userSwitchScrollToTopIntent}
       />
       <SeamailFAB showLabel={showFabLabel} />
     </AppView>

@@ -3,6 +3,7 @@ import type {PropsWithChildren} from 'react';
 import {CallProvider} from '#src/Context/Providers/CallProvider';
 import {ClientSettingsProvider} from '#src/Context/Providers/ClientSettingsProvider';
 import {CruiseProvider} from '#src/Context/Providers/CruiseProvider';
+import {EmojiCatalogProvider} from '#src/Context/Providers/EmojiCatalogProvider';
 import {FeatureProvider} from '#src/Context/Providers/FeatureProvider';
 import {LinkingProvider} from '#src/Context/Providers/LinkingProvider';
 import {PrivilegeProvider} from '#src/Context/Providers/PrivilegeProvider';
@@ -14,7 +15,7 @@ import {TimeZoneChangesProvider} from '#src/Context/Providers/TimeZoneChangesPro
 
 /**
  * Groups Twitarr/app-feature providers (privileges, roles, socket, linking,
- * features, client settings, cruise, timezone, schedule cruise day) in one place.
+ * features, client settings, cruise, timezone, schedule cruise day, custom emoji) in one place.
  */
 export const TwitarrProvider = ({children}: PropsWithChildren) => {
   return (
@@ -28,7 +29,9 @@ export const TwitarrProvider = ({children}: PropsWithChildren) => {
                   <TimeProvider>
                     <CruiseProvider>
                       <TimeZoneChangesProvider>
-                        <ScheduleCruiseDayProvider>{children}</ScheduleCruiseDayProvider>
+                        <ScheduleCruiseDayProvider>
+                          <EmojiCatalogProvider>{children}</EmojiCatalogProvider>
+                        </ScheduleCruiseDayProvider>
                       </TimeZoneChangesProvider>
                     </CruiseProvider>
                   </TimeProvider>

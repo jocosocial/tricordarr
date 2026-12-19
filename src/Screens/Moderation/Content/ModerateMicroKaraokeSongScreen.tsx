@@ -15,21 +15,23 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {ModerationActionRow} from '#src/Components/Views/Moderation/ModerationActionRow';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {
-  MicroKaraokeCompletedSongHelpers,
-  ModeratorActionLogResponseDataHelpers,
-} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertApproveMicroKaraokeSong, alertDeleteMicroKaraokeSnippet} from '#src/Libraries/Alerts/ModerationAlerts';
-import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {
+  getMicroKaraokeModerationCacheKeys,
+  getModerationLogCacheKeys,
+} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {
   useMicroKaraokeApproveSongMutation,
   useMicroKaraokeSnippetDeleteMutation,
@@ -40,12 +42,13 @@ import {
 } from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderateMicroKaraokeSongScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderateMicroKaraokeSongScreen>;
 
 const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
   const openUrl = useOpenExternalUrl('Unable to open the video.');
   const songID = Number.parseInt(route.params.id, 10);
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const queryClient = useQueryClient();
   const {setSnackbarPayload} = useSnackbar();
   const songQuery = useMicroKaraokeModerationSongQuery(songID);
@@ -79,12 +82,11 @@ const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
     );
   }
 
+  // Rule 7.1: the moderator song list, snippets and action log are server-generated payloads.
   const invalidate = async () => {
     await invalidateQueryKeys(
       queryClient,
-      MicroKaraokeCompletedSongHelpers.getModerationCacheKeys(songID).concat(
-        ModeratorActionLogResponseDataHelpers.getCacheKeys(),
-      ),
+      getMicroKaraokeModerationCacheKeys(songID).concat(getModerationLogCacheKeys()),
     );
   };
 
@@ -159,10 +161,7 @@ const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
           snippets.map(snippet => (
             <PaddedContentView key={snippet.snippetID} padTop={true}>
               <Text>Clip {snippet.snippetIndex + 1}</Text>
-              <UserBylineTag
-                user={snippet.user}
-                onPress={() => navigation.push(CommonStackComponents.userProfileScreen, {userID: snippet.user.userID})}
-              />
+              <UserBylineTag user={snippet.user} onPress={() => openPath(AppPaths.userProfile(snippet.user.userID))} />
               <ModerationActionRow
                 buttons={[
                   {
@@ -181,7 +180,7 @@ const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
                   },
                   {
                     label: 'Mod User',
-                    onPress: () => pushModerateResource(navigation, 'user', snippet.user.userID),
+                    onPress: () => openPath(getModerateResourcePath('user', snippet.user.userID)),
                   },
                 ]}
               />

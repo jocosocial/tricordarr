@@ -3,8 +3,10 @@ import {type QueryKey, useQueryClient} from '@tanstack/react-query';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import type {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
-import {ModeratorActionLogResponseDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {countNewReports} from '#src/Libraries/Moderation/ModerationCacheReduction';
+import type {ModeratedContentData} from '#src/Libraries/Moderation/ModerationStateContext';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
+import {getModerationLogCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {
   type ModerationSetStatePath,
   useCloseReportsMutation,
@@ -15,6 +17,10 @@ import type {ReportModerationData} from '#src/Structs/ControllerStructs';
 
 /**
  * Shared set-state / handle-reports / close-reports helpers for per-content moderate screens.
+ *
+ * `cacheKeys` must be moderation keys only (`/mod/*`, see `ModerationCacheKeys.ts`). The public caches a
+ * set-state touches are patched by `useSetModerationStateMutation`, and the open-report count in the
+ * notification data by the handle and close mutations; this hook only refetches the moderation views.
  */
 export const useModerationContentActions = (cacheKeys: QueryKey[]) => {
   const queryClient = useQueryClient();
@@ -22,27 +28,32 @@ export const useModerationContentActions = (cacheKeys: QueryKey[]) => {
   const setStateMutation = useSetModerationStateMutation();
   const handleMutation = useHandleReportsMutation();
   const closeMutation = useCloseReportsMutation();
-  const keys = cacheKeys.concat(ModeratorActionLogResponseDataHelpers.getCacheKeys());
+  const keys = cacheKeys.concat(getModerationLogCacheKeys());
 
+  /**
+   * Refetch the moderation views of this content, the reports list and the action log. Rule 7.1 of the
+   * cache reducer spec: these are server-generated payloads (edit history, reports, log entries) the
+   * client cannot construct.
+   */
   const invalidate = async () => {
     await invalidateQueryKeys(queryClient, keys);
   };
 
   /**
-   * Set content moderation status, then optionally run `onSuccess` before
-   * invalidating cache keys (so forum list patches apply before refetch).
+   * Set content moderation status. The mutation patches the public caches; on success this refetches the
+   * moderation views.
+   * @param content The moderation payload of the content, which holds its real fields.
    */
   const setState = (
     path: ModerationSetStatePath,
     contentID: string,
     state: ContentModerationStatus,
-    onSuccess?: () => void,
+    content: ModeratedContentData,
   ) => {
     setStateMutation.mutate(
-      {path, contentID, state},
+      {path, contentID, state, content},
       {
         onSuccess: async () => {
-          onSuccess?.();
           await invalidate();
           setSnackbarPayload({
             message: `State set to ${ContentModerationStatusHelpers.getLabel(state)}.`,
@@ -59,7 +70,7 @@ export const useModerationContentActions = (cacheKeys: QueryKey[]) => {
       return;
     }
     handleMutation.mutate(
-      {reportID: firstOpen.id},
+      {reportID: firstOpen.id, newReportCount: countNewReports(reports)},
       {
         onSuccess: async () => {
           await invalidate();
@@ -75,7 +86,7 @@ export const useModerationContentActions = (cacheKeys: QueryKey[]) => {
       return;
     }
     closeMutation.mutate(
-      {reportID: firstOpen.id},
+      {reportID: firstOpen.id, newReportCount: countNewReports(reports)},
       {
         onSuccess: async () => {
           await invalidate();

@@ -16,14 +16,15 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {MainStackComponents, type MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {type PerformerType, usePerformersQuery} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.performerListScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.performerListScreen>;
 
 export const PerformerListScreen = (props: Props) => {
   return (
@@ -36,6 +37,7 @@ export const PerformerListScreen = (props: Props) => {
 };
 
 const PerformerListScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const [performerType, setPerformerType] = useState<PerformerType>(route.params?.performerType || 'official');
   const {data, refetch, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading} = usePerformersQuery({
     performerType: performerType,
@@ -55,10 +57,10 @@ const PerformerListScreenInner = ({navigation, route}: Props) => {
   const onPressPerformer = useCallback(
     (header: PerformerHeaderData) => {
       if (header.id) {
-        navigation.push(CommonStackComponents.performerScreen, {id: header.id});
+        openPath(AppPaths.performer(header.id));
       }
     },
-    [navigation],
+    [openPath],
   );
 
   const renderListHeader = useCallback(() => {
@@ -76,17 +78,13 @@ const PerformerListScreenInner = ({navigation, route}: Props) => {
           <Item
             title={'Search'}
             iconName={AppIcons.search}
-            onPress={() =>
-              navigation.push(MainStackComponents.performerSearchScreen, {
-                performerType: performerType,
-              })
-            }
+            onPress={() => openPath(AppPaths.performerSearch({performerType}))}
           />
           <PerformerListActionsMenu />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation, performerType]);
+  }, [openPath, performerType]);
 
   useEffect(() => {
     navigation.setOptions({

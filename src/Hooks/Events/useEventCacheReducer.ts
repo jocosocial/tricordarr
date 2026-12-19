@@ -4,7 +4,10 @@ import {useCallback} from 'react';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
+import {cancelQueriesWithData} from '#src/Libraries/CacheReduction';
 import {photographerListMembership, withUserPhotographing} from '#src/Libraries/Events/PhotographerCacheReduction';
+import {EVENT_LIST_ENDPOINT, getEventCacheKeys, getEventEndpoint} from '#src/Queries/Events/EventCacheKeys';
+import {isPerformerDetailEndpoint} from '#src/Queries/Performer/PerformerCacheKeys';
 import type {EventData, PerformerData, PerformerHeaderData, UserHeader} from '#src/Structs/ControllerStructs';
 
 /**
@@ -48,7 +51,7 @@ export const useEventCacheReducer = () => {
   const {currentUserID} = useSession();
 
   const eventDetailQueryKey = useCallback(
-    (eventID: string) => [`/events/${eventID}`, undefined, ...queryKeyExtraData],
+    (eventID: string) => [getEventEndpoint(eventID), undefined, ...queryKeyExtraData],
     [queryKeyExtraData],
   );
 
@@ -77,7 +80,7 @@ export const useEventCacheReducer = () => {
     (eventID: string, updater: (event: EventData) => EventData) => {
       const listUpdater = (event: EventData) => (event.eventID === eventID ? updater(event) : event);
 
-      queryClient.setQueriesData<EventData[]>({queryKey: ['/events']}, oldData =>
+      queryClient.setQueriesData<EventData[]>({queryKey: [EVENT_LIST_ENDPOINT]}, oldData =>
         oldData ? oldData.map(listUpdater) : oldData,
       );
 
@@ -86,10 +89,10 @@ export const useEventCacheReducer = () => {
       );
 
       for (const query of queryClient.getQueryCache().findAll({
-        predicate: q => typeof q.queryKey[0] === 'string' && (q.queryKey[0] as string).startsWith('/performer/'),
+        predicate: q => typeof q.queryKey[0] === 'string' && isPerformerDetailEndpoint(q.queryKey[0]),
       })) {
         queryClient.setQueryData<PerformerData>(query.queryKey, oldData => {
-          if (!oldData?.events) {
+          if (!oldData) {
             return oldData;
           }
           return {...oldData, events: oldData.events.map(listUpdater)};
@@ -108,17 +111,17 @@ export const useEventCacheReducer = () => {
    */
   const removeEventInAllCaches = useCallback(
     (eventID: string) => {
-      queryClient.setQueriesData<EventData[]>({queryKey: ['/events']}, oldData =>
+      queryClient.setQueriesData<EventData[]>({queryKey: [EVENT_LIST_ENDPOINT]}, oldData =>
         oldData ? removeByEventID(oldData, eventID) : oldData,
       );
 
       queryClient.removeQueries({queryKey: eventDetailQueryKey(eventID)});
 
       for (const query of queryClient.getQueryCache().findAll({
-        predicate: q => typeof q.queryKey[0] === 'string' && (q.queryKey[0] as string).startsWith('/performer/'),
+        predicate: q => typeof q.queryKey[0] === 'string' && isPerformerDetailEndpoint(q.queryKey[0]),
       })) {
         queryClient.setQueryData<PerformerData>(query.queryKey, oldData => {
-          if (!oldData?.events) {
+          if (!oldData) {
             return oldData;
           }
           const nextEvents = oldData.events.filter(e => e.eventID !== eventID);
@@ -148,7 +151,7 @@ export const useEventCacheReducer = () => {
         );
       };
 
-      for (const query of queryClient.getQueryCache().findAll({queryKey: ['/events']})) {
+      for (const query of queryClient.getQueryCache().findAll({queryKey: [EVENT_LIST_ENDPOINT]})) {
         const params = query.queryKey[1] as Record<string, unknown> | undefined;
         if (!matchesQuery(params)) {
           continue;
@@ -173,7 +176,7 @@ export const useEventCacheReducer = () => {
   const updatePhotographerCaches = useCallback(
     (event: EventData) => {
       const eventCruiseDay = computeCruiseDay(event.startTime);
-      for (const query of queryClient.getQueryCache().findAll({queryKey: ['/events']})) {
+      for (const query of queryClient.getQueryCache().findAll({queryKey: [EVENT_LIST_ENDPOINT]})) {
         const params = query.queryKey[1] as Record<string, unknown> | undefined;
         const belongs = photographerListMembership(params, event, eventCruiseDay);
         if (belongs === undefined) {
@@ -210,8 +213,8 @@ export const useEventCacheReducer = () => {
    */
   const updateFavorite = useCallback(
     (event: EventData, newValue: boolean) => {
-      void queryClient.cancelQueries({queryKey: ['/events']});
-      void queryClient.cancelQueries({queryKey: eventDetailQueryKey(event.eventID)});
+      cancelQueriesWithData(queryClient, [EVENT_LIST_ENDPOINT]);
+      cancelQueriesWithData(queryClient, eventDetailQueryKey(event.eventID));
       const updatedEvent: EventData = {...event, isFavorite: newValue};
       updateEventInAllCaches(event.eventID, e => ({...e, isFavorite: newValue}));
       updateDayPlannerCaches(updatedEvent, newValue);
@@ -229,11 +232,13 @@ export const useEventCacheReducer = () => {
    */
   const updatePhotographer = useCallback(
     (event: EventData, newValue: boolean, selfHeader: UserHeader | undefined) => {
+      cancelQueriesWithData(queryClient, [EVENT_LIST_ENDPOINT]);
+      cancelQueriesWithData(queryClient, eventDetailQueryKey(event.eventID));
       const update = (e: EventData) => withUserPhotographing(e, newValue, selfHeader, currentUserID);
       updateEventInAllCaches(event.eventID, update);
       updatePhotographerCaches(update(event));
     },
-    [updateEventInAllCaches, updatePhotographerCaches, currentUserID],
+    [queryClient, eventDetailQueryKey, updateEventInAllCaches, updatePhotographerCaches, currentUserID],
   );
 
   /**
@@ -242,12 +247,14 @@ export const useEventCacheReducer = () => {
    */
   const updateNeedsPhotographer = useCallback(
     (event: EventData, newValue: boolean) => {
+      cancelQueriesWithData(queryClient, [EVENT_LIST_ENDPOINT]);
+      cancelQueriesWithData(queryClient, eventDetailQueryKey(event.eventID));
       const update = (e: EventData): EventData =>
         e.shutternautData ? {...e, shutternautData: {...e.shutternautData, needsPhotographer: newValue}} : e;
       updateEventInAllCaches(event.eventID, update);
       updatePhotographerCaches(update(event));
     },
-    [updateEventInAllCaches, updatePhotographerCaches],
+    [queryClient, eventDetailQueryKey, updateEventInAllCaches, updatePhotographerCaches],
   );
 
   /** Replace an EventData wholesale (by eventID) in all list, detail, and performer caches. */
@@ -289,7 +296,19 @@ export const useEventCacheReducer = () => {
     [updateEventInAllCaches],
   );
 
+  /**
+   * Invalidate the event list and detail caches. Use after an optimistic reducer call rolls back on
+   * `onError`, so the server, not our captured stale copy, gets the last word. Not a success path.
+   */
+  const invalidateEvent = useCallback(
+    (eventID?: string) => {
+      return Promise.all(getEventCacheKeys({eventID}).map(queryKey => queryClient.invalidateQueries({queryKey})));
+    },
+    [queryClient],
+  );
+
   return {
+    invalidateEvent,
     primeEventDetail,
     removeEvent,
     removePerformerFromEvent,

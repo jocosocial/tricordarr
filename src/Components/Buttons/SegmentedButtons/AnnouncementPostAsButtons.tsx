@@ -1,7 +1,8 @@
 import {useField} from 'formik';
 import React, {useMemo} from 'react';
-import {SegmentedButtons, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 
+import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppSegmentedButtons';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -80,7 +81,7 @@ export const AnnouncementPostAsButtons = ({
   return (
     <>
       {label && <Text style={commonStyles.marginBottomSmall}>{label}</Text>}
-      <SegmentedButtons value={field.value} onValueChange={helpers.setValue} buttons={buttons} />
+      <AppSegmentedButtons value={field.value} onValueChange={helpers.setValue} buttons={buttons} />
     </>
   );
 };

@@ -1,3 +1,42 @@
+// A raw react-native-paper <Menu> renders its children in the Paper Portal, where navigation
+// and screen-scoped contexts are lost (hooks in menu items then crash or read defaults).
+// MenuContextBridge re-provides them and must be the Menu's ONLY direct child: any other
+// element, fragment or {expression} child is flagged. AppMenu does this for you; prefer it.
+// `Menu.Item` is a JSXMemberExpression, so it is not treated as a Menu here.
+const PAPER_MENU_SYNTAX = {
+  selector:
+    "JSXElement[openingElement.name.type='JSXIdentifier'][openingElement.name.name='Menu'] > " +
+    ":matches(JSXElement[openingElement.name.name!='MenuContextBridge'], JSXExpressionContainer, JSXFragment)",
+  message:
+    'A raw Paper <Menu> must render <MenuContextBridge> as its only direct child (or use AppMenu). ' +
+    'See docs/Navigation.md, "MenuContextBridge".',
+};
+
+// Every screen is opened by path (`openPath(AppPaths.x())`, `useOpenPath`), never by name. A call that names a
+// screen on a navigation object is flagged: `navigation.push(...)`, `navigationRef.navigate(...)`, a dispatched
+// `StackActions` or `CommonActions` action. The navigation plumbing (listed in the override below) is exempt.
+// See docs/Navigation.md, "Navigating by path".
+const NAVIGATION_RECEIVER = '/^(nav|.*[nN]avigation|navigationRef|.*Stack|.*Navigator)$/';
+const BY_NAME_MESSAGE =
+  'Open a screen by path: `openPath(AppPaths.x())` from `useOpenPath` (or `openPath` outside a component). ' +
+  'See docs/Navigation.md, "Navigating by path".';
+const BY_NAME_SYNTAX = [
+  {
+    selector:
+      'CallExpression[callee.property.name=/^(push|navigate|navigateDeprecated|replace|popTo|jumpTo|reset|resetRoot|dispatch)$/]' +
+      `:matches([callee.object.name=${NAVIGATION_RECEIVER}], [callee.object.property.name=${NAVIGATION_RECEIVER}])`,
+    message: BY_NAME_MESSAGE,
+  },
+  {
+    selector: 'CallExpression[callee.object.name=/^(StackActions|CommonActions|TabActions)$/]',
+    message: BY_NAME_MESSAGE,
+  },
+  {
+    selector: "CallExpression[callee.property.name='getParent']",
+    message: BY_NAME_MESSAGE,
+  },
+];
+
 module.exports = {
   root: true,
   // https://stackoverflow.com/questions/58065765/eslint-jest-globals-environment-key-unknown
@@ -32,22 +71,7 @@ module.exports = {
         ],
       },
     ],
-    'no-restricted-syntax': [
-      'error',
-      {
-        // A raw react-native-paper <Menu> renders its children in the Paper Portal, where navigation
-        // and screen-scoped contexts are lost (hooks in menu items then crash or read defaults).
-        // MenuContextBridge re-provides them and must be the Menu's ONLY direct child: any other
-        // element, fragment or {expression} child is flagged. AppMenu does this for you; prefer it.
-        // `Menu.Item` is a JSXMemberExpression, so it is not treated as a Menu here.
-        selector:
-          "JSXElement[openingElement.name.type='JSXIdentifier'][openingElement.name.name='Menu'] > " +
-          ":matches(JSXElement[openingElement.name.name!='MenuContextBridge'], JSXExpressionContainer, JSXFragment)",
-        message:
-          'A raw Paper <Menu> must render <MenuContextBridge> as its only direct child (or use AppMenu). ' +
-          'See docs/Navigation.md, "MenuContextBridge".',
-      },
-    ],
+    'no-restricted-syntax': ['error', PAPER_MENU_SYNTAX],
     // A raw Linking.openURL rejects when the OS can't open the URL, and in an onPress that is an
     // unhandled rejection. Use useOpenExternalUrl instead.
     'no-restricted-properties': [
@@ -184,6 +208,28 @@ module.exports = {
       rules: {'no-restricted-properties': 'off'},
     },
     {
+      // Screens open by path in the app (tests dispatch and inspect navigation actions freely).
+      files: ['src/**/*.ts', 'src/**/*.tsx', 'App.tsx'],
+      rules: {'no-restricted-syntax': ['error', PAPER_MENU_SYNTAX, ...BY_NAME_SYNTAX]},
+    },
+    {
+      // The navigation plumbing, which is the only code that names a screen or dispatches a navigation action: the
+      // path opener and its hook, the drawer and tab presses, the tab bars, and the root navigator.
+      files: [
+        'src/Libraries/OpenPath.ts',
+        'src/Hooks/UI/useOpenPath.ts',
+        'src/Libraries/Navigation.ts',
+        'src/Libraries/NavigationRef.ts',
+        'src/Hooks/UI/useRailTabPress.ts',
+        'src/Hooks/UI/useOpenDestination.ts',
+        'src/Hooks/UI/useDestinationBack.ts',
+        'src/Components/Navigation/AppBottomTabBar.tsx',
+        'src/Navigation/Tabs/Bottom/BottomTabNavigator.tsx',
+        'src/Navigation/Stacks/Root/RootStackNavigator.tsx',
+      ],
+      rules: {'no-restricted-syntax': ['error', PAPER_MENU_SYNTAX]},
+    },
+    {
       // Enum and struct files hold only types so they can be generated. Their helper logic lives in
       // src/Helpers/{Enums,Structs}/<File>Helpers.ts as one `<Name>Helpers` object per type.
       files: ['src/**/*.ts', 'src/**/*.tsx'],
@@ -201,7 +247,10 @@ module.exports = {
       files: [
         'src/Structs/ControllerStructs.tsx',
         'src/Structs/AdminControllerStructs.tsx',
+        'src/Structs/DailyReportStructs.tsx',
         'src/Structs/SocketStructs.ts',
+        'src/Structs/QueryStructs.ts',
+        'src/Structs/SiteQueryStructs.ts',
         'src/Structs/*.generated.ts',
       ],
       rules: {

@@ -5,22 +5,25 @@ import {LinkingContext} from '#src/Context/Contexts/LinkingContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {resolveInAppLink, stripAppOnlyParams} from '#src/Libraries/InAppLink';
 import {createLogger} from '#src/Libraries/Logger';
-import {isNavigationReady, push} from '#src/Libraries/NavigationRef';
+import {isNavigationReady} from '#src/Libraries/NavigationRef';
+import {openPath} from '#src/Libraries/OpenPath';
 import {isEmulator, isIOS} from '#src/Libraries/Platform/Detection';
-import {findRouteByScreen, parseDeepLinkUrl, pushableRoutes} from '#src/Libraries/RouteDefinitions';
 import {appUrl, extractPathFromTricordarrUrl, extractPathFromWebUrl, isTwitarrUrl} from '#src/Libraries/UrlParser';
 
 const logger = createLogger('LinkingProvider.tsx');
 
+/**
+ * Provides `openAppUrl` and `openWebUrl`, the ways to open a link from inside the app.
+ */
 export const LinkingProvider = ({children}: PropsWithChildren) => {
   const serverProfile = useServerProfile();
   const {serverUrl} = useSwiftarrQueryClient();
   const {setSnackbarPayload} = useSnackbar();
 
   /**
-   * Transform a URL path for the app's deep linking scheme.
-   * Handles /fez -> /lfg translation.
+   * Open a URL in the app's deep linking scheme.
    *
    * Attempts to use push navigation for a better back button experience.
    * Falls back to Linking.openURL() if the URL can't be parsed or navigation isn't ready.
@@ -28,7 +31,8 @@ export const LinkingProvider = ({children}: PropsWithChildren) => {
   const openAppUrl = useCallback(
     (targetUrl: string, queryParams?: Record<string, string | number | boolean>) => {
       // Build URL with query parameters if provided
-      let finalUrl = targetUrl;
+      // A link in content or a notification log is not the app's own path, so it cannot carry elevation.
+      let finalUrl = stripAppOnlyParams(targetUrl);
       if (queryParams && Object.keys(queryParams).length > 0) {
         const queryString = Object.entries(queryParams)
           .map(([key, value]) => {
@@ -40,23 +44,23 @@ export const LinkingProvider = ({children}: PropsWithChildren) => {
         finalUrl = `${targetUrl}?${queryString}`;
       }
 
-      // Handle /fez -> /lfg translation
-      if (finalUrl.includes('/fez')) {
-        finalUrl = finalUrl.replace('/fez', '/lfg');
-      }
-
       // Try to use push navigation for better back button behavior
       const path = extractPathFromTricordarrUrl(finalUrl);
       if (path && isNavigationReady()) {
-        const parsed = parseDeepLinkUrl(path);
+        // Resolved by React Navigation's own matcher so it agrees with links from outside the app.
+        const parsed = resolveInAppLink(path);
+        if (parsed?.internal) {
+          // A screen only the app's own paths open (the setup flow, a call): a link in content or a notification log
+          // never does.
+          logger.warn('Refusing a link to a screen that is internal to the app', parsed.screen);
+          setSnackbarPayload({message: 'That link cannot be opened.', messageType: 'error'});
+          return;
+        }
         if (parsed) {
-          // Check if the route is pushable (CommonStackComponent available in all stacks)
-          const route = findRouteByScreen(parsed.screen);
-          const isPushable = route && pushableRoutes.some(r => r.screen === route.screen);
-
-          if (isPushable) {
+          // Pushable: a CommonStackComponent available in all stacks
+          if (parsed.pushable) {
             logger.debug('Push navigating to', parsed.screen, parsed.params);
-            push(parsed.screen, parsed.params);
+            openPath(path);
             return;
           } else {
             // For stack-specific screens, fall back to Linking.openURL()

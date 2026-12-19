@@ -15,15 +15,16 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useHuntsQuery} from '#src/Queries/Hunts/HuntQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.huntListScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.huntListScreen>;
 
 /**
  * Catalog of puzzle hunts. Readable without login; call-in is gated on the puzzle screen.
@@ -31,7 +32,7 @@ type Props = StackScreenProps<MainStackParamList, MainStackComponents.huntListSc
 export const HuntListScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.huntHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.huntHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.hunts} urlPath={'/hunts'}>
           <HuntListScreenInner {...props} />
         </DisabledFeatureScreen>
@@ -44,13 +45,14 @@ export const HuntListScreen = (props: Props) => {
  * Hunt catalog list with pull-to-refresh.
  */
 const HuntListScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data, isLoading, error, refetch} = useHuntsQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const {commonStyles} = useStyles();
 
   const getNavButtons = useCallback(
-    () => <HuntHeaderButtons onHelp={() => navigation.push(CommonStackComponents.huntHelpScreen)} />,
-    [navigation],
+    () => <HuntHeaderButtons onHelp={() => openPath(AppPaths.huntHelp())} />,
+    [openPath],
   );
 
   useEffect(() => {

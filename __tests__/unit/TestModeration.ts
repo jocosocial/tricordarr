@@ -24,7 +24,6 @@ import {ReportType} from '#src/Enums/ReportType';
 import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
 import {ModeratorActionTypeHelpers} from '#src/Helpers/Enums/ModeratorActionTypeHelpers';
 import {ReportTypeHelpers} from '#src/Helpers/Enums/ReportTypeHelpers';
-import {FezModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {
   FORUM_QUARANTINED_TITLE,
   forumDataFromModeration,
@@ -32,8 +31,19 @@ import {
   publicForumTitle,
 } from '#src/Libraries/Moderation/Content';
 import {isClosedReportsParam} from '#src/Libraries/Moderation/ModerationStateContext';
-import {parseDeepLinkUrl} from '#src/Libraries/RouteDefinitions';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {
+  getFezModerationCacheKeys,
+  getFezPostModerationCacheKeys,
+  getForumModerationCacheKeys,
+  getForumPostModerationCacheKeys,
+  getMicroKaraokeModerationCacheKeys,
+  getModerationLogCacheKeys,
+  getPhotostreamModerationCacheKeys,
+  getPrivateEventModerationCacheKeys,
+  getProfileModerationCacheKeys,
+  getQuartermasterModerationCacheKeys,
+  getUserModerationCacheKeys,
+} from '#src/Queries/Moderation/ModerationCacheKeys';
 import type {ForumModerationData, ReportModerationData, UserHeader} from '#src/Structs/ControllerStructs';
 
 const author: UserHeader = {
@@ -186,18 +196,42 @@ describe('publicForumTitle', () => {
   });
 });
 
-describe('FezModerationDataHelpers.getCacheKeys', () => {
-  it('includes list prefixes plus mod and public fez detail keys', () => {
-    expect(FezModerationDataHelpers.getCacheKeys('fez-1')).toEqual(
-      expect.arrayContaining([
-        ['/fez/joined'],
-        ['/fez/owner'],
-        ['/fez/open'],
-        ['/fez/former'],
-        ['/mod/fez/fez-1'],
-        ['/fez/fez-1'],
-      ]),
-    );
+describe('moderation cache keys', () => {
+  it('lists only /mod keys for a fez, never a public fez list or detail', () => {
+    const keys = getFezModerationCacheKeys('fez-1');
+    expect(keys).toEqual([['/mod/reports'], ['/mod/fez/fez-1']]);
+  });
+
+  it('lists only the reports when no content ID is known', () => {
+    expect(getForumPostModerationCacheKeys()).toEqual([['/mod/reports']]);
+  });
+
+  it('keeps every moderation key list inside /mod', () => {
+    const lists = [
+      getForumPostModerationCacheKeys('1'),
+      getForumModerationCacheKeys('f'),
+      getFezModerationCacheKeys('f'),
+      getFezPostModerationCacheKeys('1'),
+      getProfileModerationCacheKeys('u'),
+      getUserModerationCacheKeys('u'),
+      getPhotostreamModerationCacheKeys('p'),
+      getPrivateEventModerationCacheKeys('e'),
+      getQuartermasterModerationCacheKeys('q'),
+      getMicroKaraokeModerationCacheKeys(3),
+      getModerationLogCacheKeys(),
+    ];
+    for (const key of lists.flat()) {
+      expect(String(key[0]).startsWith('/mod/')).toBe(true);
+    }
+  });
+
+  it('adds the song and snippet views for a Micro Karaoke song', () => {
+    expect(getMicroKaraokeModerationCacheKeys(3)).toEqual([
+      ['/mod/microkaraoke/songlist'],
+      ['/mod/microkaraoke/song/3'],
+      ['/mod/microkaraoke/snippets/3'],
+      ['/mod/reports'],
+    ]);
   });
 });
 
@@ -234,31 +268,5 @@ describe('ModeratorActionTypeHelpers.isAccountAction', () => {
     expect(ModeratorActionTypeHelpers.isAccountAction(ModeratorActionType.lock)).toBe(false);
     expect(ModeratorActionTypeHelpers.isAccountAction(ModeratorActionType.edit)).toBe(false);
     expect(ModeratorActionTypeHelpers.isAccountAction(undefined)).toBe(false);
-  });
-});
-
-describe('moderator deep links', () => {
-  it('parses hub, reports, and per-content moderate paths', () => {
-    expect(parseDeepLinkUrl('moderator')).toEqual({
-      screen: CommonStackComponents.moderatorHomeScreen,
-    });
-    expect(parseDeepLinkUrl('reports')).toEqual({
-      screen: CommonStackComponents.moderatorReportsScreen,
-    });
-    expect(parseDeepLinkUrl('reports/closed')).toEqual({
-      screen: CommonStackComponents.moderatorReportsScreen,
-      params: {closed: 'closed'},
-    });
-    expect(parseDeepLinkUrl('moderate/forumpost/abc')).toEqual({
-      screen: CommonStackComponents.moderateForumPostScreen,
-      params: {id: 'abc'},
-    });
-    expect(parseDeepLinkUrl('moderate/lfg/fez-1')).toEqual({
-      screen: CommonStackComponents.moderateLfgScreen,
-      params: {id: 'fez-1'},
-    });
-    expect(parseDeepLinkUrl('moderator/guide')).toEqual({
-      screen: CommonStackComponents.moderatorGuideScreen,
-    });
   });
 });

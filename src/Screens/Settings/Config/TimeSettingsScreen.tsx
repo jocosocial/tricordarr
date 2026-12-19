@@ -18,16 +18,19 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {TimeSettingsFormValues} from '#src/Types/FormValues';
 
 /**
- * Registered both under SettingsStackNavigator (Account > Settings > Time) and directly
+ * Registered both under the Settings destination's stack (Account > Settings > Time) and directly
  * under CommonScreens (pushed in-place from wherever a time zone warning is shown), so this
  * intentionally avoids a navigation prop typed to either specific stack's param list.
  */
 export const TimeSettingsScreen = () => {
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {appConfig, updateAppConfig} = useConfig();
   const [forceShowTimezoneWarning, setForceShowTimezoneWarning] = useState(appConfig.forceShowTimezoneWarning);
   const [silenceTimezoneWarnings, setSilenceTimezoneWarnings] = useState(appConfig.silenceTimezoneWarnings);
@@ -90,13 +93,13 @@ export const TimeSettingsScreen = () => {
             title={'Help'}
             iconName={AppIcons.help}
             onPress={() => {
-              navigation.push(CommonStackComponents.timeZoneHelpScreen);
+              openPath(AppPaths.timeZoneHelp());
             }}
           />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({

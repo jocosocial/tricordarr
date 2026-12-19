@@ -12,19 +12,34 @@ import {
   NotificationLogFilterMenu,
   type NotificationLogTimeFilter,
 } from '#src/Components/Menus/Settings/NotificationLogFilterMenu';
+import {HelperText} from '#src/Components/Text/HelperText';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
+import {useFeature} from '#src/Context/Contexts/FeatureContext';
+import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertClearNotificationLog} from '#src/Libraries/Alerts/SettingsAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   clearNotificationLog,
+  getNotificationLogClearedAt,
   getNotificationLogEntries,
   subscribeToNotificationLog,
 } from '#src/Libraries/NotificationLog';
+import {
+  getCoverageStart,
+  mergeNotificationLog,
+  type NotificationLogItem,
+  type NotificationLogStatusFilter,
+} from '#src/Libraries/NotificationLog/merging';
 import type {NotificationLogEntry} from '#src/Libraries/NotificationLog/types';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useNotificationLogQuery} from '#src/Queries/Alert/NotificationQueries';
 import {NotificationTypeData} from '#src/Structs/SocketStructs';
 
 const TIME_FILTER_MS: Record<Exclude<NotificationLogTimeFilter, 'all'>, number> = {
@@ -69,66 +84,138 @@ const NotificationLogSearchHeader = ({onSearch}: NotificationLogSearchHeaderProp
 };
 
 /**
- * Displays the persistent notification log: every event received on the notification socket,
- * regardless of whether it produced a push notification. See src/Libraries/NotificationLog
- * for how entries are recorded on each platform.
+ * Displays the notification log: every event received on this device's notification socket,
+ * regardless of whether it produced a push notification, merged with the server's own log of
+ * what it sent the signed-in user. Rows the server logged but this device never received are
+ * marked missed, and rows the device received that the server has no record of are marked too.
+ * See src/Libraries/NotificationLog for how local entries are recorded on each platform. If the
+ * server log is unavailable (feature off, pre-registration, request failed) only the local log
+ * shows, unmarked.
  */
 export const NotificationLogScreen = () => {
   const navigation = useCommonStack();
-  const flashListRef = useRef<FlashListRef<NotificationLogEntry>>(null);
+  const openPath = useOpenPath();
+  const flashListRef = useRef<FlashListRef<NotificationLogItem>>(null);
+  const {currentAccount} = useSession();
+  const {getIsDisabled} = useFeature();
   const {openDownloadSheet} = useDownloadSheet();
   const {setSnackbarPayload} = useSnackbar();
   const [entries, setEntries] = useState<NotificationLogEntry[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<string | undefined>(undefined);
   const [timeFilter, setTimeFilter] = useState<NotificationLogTimeFilter>('all');
+  const [statusFilter, setStatusFilter] = useState<NotificationLogStatusFilter | undefined>(undefined);
+  const [clearedAt, setClearedAt] = useState<number | undefined>(undefined);
   const [isClearing, setIsClearing] = useState(false);
 
-  const refresh = useCallback(async () => {
-    setEntries(await getNotificationLogEntries());
+  const serverLogEnabled = !getIsDisabled(SwiftarrFeature.notificationLog);
+  const {
+    data: serverData,
+    refetch: refetchServer,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isError: isServerError,
+    isFetching: isServerFetching,
+    dataUpdatedAt: serverLoadedAt,
+  } = useNotificationLogQuery(serverLogEnabled);
+
+  const loadLocal = useCallback(async () => {
+    const [localEntries, cleared] = await Promise.all([getNotificationLogEntries(), getNotificationLogClearedAt()]);
+    setEntries(localEntries);
+    setClearedAt(cleared);
   }, []);
 
-  const {refreshing, onRefresh} = useRefresh({refresh});
+  const refresh = useCallback(async () => {
+    await Promise.all([loadLocal(), serverLogEnabled ? refetchServer() : Promise.resolve()]);
+  }, [loadLocal, refetchServer, serverLogEnabled]);
+
+  const {refreshing, setRefreshing, onRefresh} = useRefresh({refresh});
+  const {handleLoadNext} = usePagination({fetchNextPage, hasNextPage, isFetchingNextPage, setRefreshing});
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void loadLocal();
+  }, [loadLocal]);
 
+  // A live event also changes the server log, so refetch it: otherwise the new local row would look unknown to the
+  // server until the next refresh.
   useEffect(() => {
     return subscribeToNotificationLog(() => {
-      void refresh();
+      void loadLocal();
+      if (serverLogEnabled) {
+        void refetchServer();
+      }
     });
-  }, [refresh]);
+  }, [loadLocal, refetchServer, serverLogEnabled]);
+
+  const serverItems = useMemo(() => serverData?.pages.flatMap(page => page.items) ?? [], [serverData]);
+  const currentAccountID = currentAccount?.accountID;
+
+  // Keep loading server pages until they reach back to where this device started recording, so every missed event in
+  // that span is found without the user scrolling.
+  const oldestServerLoaded = serverItems.length > 0 ? serverItems[serverItems.length - 1]?.createdAt : undefined;
+  useEffect(() => {
+    if (!hasNextPage || isFetchingNextPage || isServerFetching || isServerError || oldestServerLoaded === undefined) {
+      return;
+    }
+    const coverageStart = getCoverageStart(entries, currentAccountID, clearedAt, Date.now());
+    if (coverageStart !== undefined && new Date(oldestServerLoaded).getTime() > coverageStart) {
+      void fetchNextPage();
+    }
+  }, [
+    hasNextPage,
+    isFetchingNextPage,
+    isServerFetching,
+    isServerError,
+    oldestServerLoaded,
+    entries,
+    currentAccountID,
+    clearedAt,
+    fetchNextPage,
+  ]);
+
+  const mergedItems = useMemo(
+    () =>
+      mergeNotificationLog(entries, serverItems, {
+        currentAccountID,
+        clearedAt,
+        serverLoadedAt: serverLoadedAt || undefined,
+      }),
+    [entries, serverItems, currentAccountID, clearedAt, serverLoadedAt],
+  );
 
   const typeOptions = useMemo(() => {
-    const types = new Set(entries.map(entry => entry.type));
+    const types = new Set(mergedItems.map(item => item.type));
     return Array.from(types)
       .map(type => ({value: type, label: NotificationTypeData.getTitle(type)}))
       .sort((a, b) => a.label.localeCompare(b.label));
-  }, [entries]);
+  }, [mergedItems]);
 
   const filteredEntries = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     const cutoff = timeFilter === 'all' ? undefined : Date.now() - TIME_FILTER_MS[timeFilter];
 
-    return entries.filter(entry => {
-      if (typeFilter !== undefined && entry.type !== typeFilter) {
+    return mergedItems.filter(item => {
+      if (typeFilter !== undefined && item.type !== typeFilter) {
         return false;
       }
-      if (cutoff !== undefined && entry.timestamp.getTime() < cutoff) {
+      if (statusFilter !== undefined && item.status !== statusFilter) {
+        return false;
+      }
+      if (cutoff !== undefined && item.timestamp.getTime() < cutoff) {
         return false;
       }
       if (
         query &&
-        !entry.info.toLowerCase().includes(query) &&
-        !entry.type.toLowerCase().includes(query) &&
-        !entry.contentID.toLowerCase().includes(query)
+        !item.info.toLowerCase().includes(query) &&
+        !item.type.toLowerCase().includes(query) &&
+        !item.contentID.toLowerCase().includes(query)
       ) {
         return false;
       }
       return true;
     });
-  }, [entries, searchQuery, typeFilter, timeFilter]);
+  }, [mergedItems, searchQuery, typeFilter, timeFilter, statusFilter]);
 
   const handleSaveFiltered = useCallback(() => {
     if (filteredEntries.length === 0) {
@@ -139,7 +226,7 @@ export const NotificationLogScreen = () => {
       title: 'Save Visible Notification Events',
       baseName: getExportBaseName(),
       mimeType: 'text/plain',
-      contents: filteredEntries.map(entry => entry.raw).join('\n'),
+      contents: filteredEntries.map(item => item.local?.raw ?? JSON.stringify(item.server)).join('\n'),
     });
   }, [filteredEntries, openDownloadSheet, setSnackbarPayload]);
 
@@ -148,7 +235,7 @@ export const NotificationLogScreen = () => {
       try {
         setIsClearing(true);
         await clearNotificationLog();
-        await refresh();
+        await loadLocal();
         setSnackbarPayload({message: 'Notification log cleared.', messageType: 'success'});
       } catch {
         setSnackbarPayload({message: 'Could not clear the notification log. Please try again.', messageType: 'error'});
@@ -156,7 +243,7 @@ export const NotificationLogScreen = () => {
         setIsClearing(false);
       }
     });
-  }, [refresh, setSnackbarPayload]);
+  }, [loadLocal, setSnackbarPayload]);
 
   const getNavButtons = useCallback(() => {
     return (
@@ -167,18 +254,20 @@ export const NotificationLogScreen = () => {
             setTypeFilter={setTypeFilter}
             timeFilter={timeFilter}
             setTimeFilter={setTimeFilter}
+            statusFilter={statusFilter}
+            setStatusFilter={setStatusFilter}
             typeOptions={typeOptions}
           />
           <NotificationLogActionsMenu
             onSave={handleSaveFiltered}
             onClear={handleClear}
             isClearing={isClearing}
-            onHelp={() => navigation.push(CommonStackComponents.notificationLogHelpScreen)}
+            onHelp={() => openPath(AppPaths.notificationLogHelp())}
           />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [handleSaveFiltered, handleClear, isClearing, typeFilter, timeFilter, typeOptions, navigation]);
+  }, [typeFilter, timeFilter, statusFilter, typeOptions, handleSaveFiltered, handleClear, isClearing, openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -192,14 +281,24 @@ export const NotificationLogScreen = () => {
 
   const listHeader = useCallback(() => <NotificationLogSearchHeader onSearch={handleSearch} />, [handleSearch]);
 
-  const renderItem = ({item}: {item: NotificationLogEntry}) => <NotificationLogListItem entry={item} />;
+  const renderItem = ({item}: {item: NotificationLogItem}) => <NotificationLogListItem item={item} />;
+  const keyExtractor = (item: NotificationLogItem) => item.key;
   const itemSeparator = () => <Divider bold={true} />;
 
   return (
     <AppView>
-      <AppFlashList<NotificationLogEntry>
+      {serverLogEnabled && isServerError && (
+        <PaddedContentView padTop={true}>
+          <HelperText type={'info'} visible={true}>
+            The server's notification log could not be loaded. Showing this device's log only.
+          </HelperText>
+        </PaddedContentView>
+      )}
+      <AppFlashList<NotificationLogItem>
         ref={flashListRef}
         renderItem={renderItem}
+        keyExtractor={keyExtractor}
+        handleLoadNext={handleLoadNext}
         data={filteredEntries}
         renderListHeader={listHeader}
         renderItemSeparator={itemSeparator}

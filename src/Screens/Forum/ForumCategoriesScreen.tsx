@@ -18,8 +18,9 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ForumStackComponents, type ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {ForumStackComponents, ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {useForumCategoriesQuery} from '#src/Queries/Forum/ForumCategoryQueries';
 import {useUserKeywordQuery} from '#src/Queries/User/UserQueries';
@@ -27,12 +28,12 @@ import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScre
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<ForumStackParamList, ForumStackComponents.forumCategoriesScreen>;
+type Props = StackScreenProps<ForumStackParamList, typeof ForumStackComponents.forumCategoriesScreen>;
 
 export const ForumCategoriesScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.forumHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.forumHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={'/forums'}>
           <ForumCategoriesScreenInner {...props} />
         </DisabledFeatureScreen>
@@ -41,7 +42,11 @@ export const ForumCategoriesScreen = (props: Props) => {
   );
 };
 
+/**
+ * The list of forum categories.
+ */
 const ForumCategoriesScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data, refetch, isLoading, isFetching} = useForumCategoriesQuery();
   const {refetch: refetchUserNotificationData} = useUserNotificationDataQuery();
   const {data: keywordData, refetch: refetchKeywordData} = useUserKeywordQuery({
@@ -105,25 +110,25 @@ const ForumCategoriesScreenInner = ({navigation}: Props) => {
             <Divider bold={true} />
             <ForumCategoryListItemBase
               title={'Favorite Forums'}
-              onPress={() => navigation.push(ForumStackComponents.forumFavoritesScreen)}
+              onPress={() => openPath(AppPaths.forumFavorites())}
               description={'Forums that you have favorited for easy access.'}
             />
             <Divider bold={true} />
             <ForumCategoryListItemBase
               title={'Recent Forums'}
-              onPress={() => navigation.push(ForumStackComponents.forumRecentScreen)}
+              onPress={() => openPath(AppPaths.forumRecent())}
               description={'Forums that you have viewed recently.'}
             />
             <Divider bold={true} />
             <ForumCategoryListItemBase
               title={'Your Forums'}
-              onPress={() => navigation.push(ForumStackComponents.forumOwnedScreen)}
+              onPress={() => openPath(AppPaths.forumOwned())}
               description={'Forums that you created.'}
             />
             <Divider bold={true} />
             <ForumCategoryListItemBase
               title={'Muted Forums'}
-              onPress={() => navigation.push(ForumStackComponents.forumMutesScreen)}
+              onPress={() => openPath(AppPaths.forumMutes())}
               description={'Forums that you have muted.'}
             />
             <Divider bold={true} />
@@ -131,13 +136,13 @@ const ForumCategoriesScreenInner = ({navigation}: Props) => {
             <Divider bold={true} />
             <ForumCategoryListItemBase
               title={'Favorite Posts'}
-              onPress={() => navigation.push(ForumStackComponents.forumPostFavoriteScreen)}
+              onPress={() => openPath(AppPaths.forumPostFavorites())}
               description={'Posts that you have saved from forums.'}
             />
             <Divider bold={true} />
             <ForumCategoryListItemBase
               title={'Your Posts'}
-              onPress={() => navigation.push(ForumStackComponents.forumPostSelfScreen, {})}
+              onPress={() => openPath(AppPaths.forumPostSelf())}
               description={'Posts that you have made in forums.'}
             />
             <Divider bold={true} />

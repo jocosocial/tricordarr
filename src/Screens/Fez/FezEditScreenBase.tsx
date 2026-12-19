@@ -7,14 +7,17 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {FezCanceledView} from '#src/Components/Views/Static/FezCanceledView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
+import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
-import {useScrollToTopIntent} from '#src/Hooks/List/useScrollToTopIntent';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {getScheduleItemStartEndTime} from '#src/Libraries/DateTime';
-import {type HelpScreenComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezUpdateMutation} from '#src/Queries/Fez/FezMutations';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
@@ -23,52 +26,72 @@ import type {FezData} from '#src/Structs/ControllerStructs';
 import type {FezFormValues} from '#src/Types/FormValues';
 
 export interface FezEditScreenBaseFormProps {
+  /** The loaded fez, for forms that vary with its owner or type. */
+  fez: FezData;
   onSubmit: (values: FezFormValues, helpers: FormikHelpers<FezFormValues>) => void | Promise<void>;
   initialValues: FezFormValues;
 }
 
 interface FezEditScreenBaseProps {
-  fez: FezData;
+  fezID: string;
   renderForm: (props: FezEditScreenBaseFormProps) => React.ReactNode;
-  helpScreen?: HelpScreenComponents;
+  /** The path of the help screen (`AppPaths`) the Help button opens. */
+  helpPath?: string;
   screenTitle?: string;
   intent?: 'moderate';
 }
 
-export const FezEditScreenBase = ({fez, renderForm, helpScreen, screenTitle, intent}: FezEditScreenBaseProps) => {
+/**
+ * Shared edit screen for a fez (LFG or private event). Loads the fez by ID, from the query cache when it is
+ * there, so the screen can be opened from a link as well as from another screen.
+ */
+export const FezEditScreenBase = ({fezID, ...props}: FezEditScreenBaseProps) => {
+  const {fezData, error, refetch} = useFezData({fezID});
+
+  return (
+    <LoadGateView data={fezData} error={error} refetch={refetch} errorMessage={'Unable to load this item.'}>
+      {fez => <FezEditScreenBaseInner fez={fez} {...props} />}
+    </LoadGateView>
+  );
+};
+
+interface FezEditScreenBaseInnerProps extends Omit<FezEditScreenBaseProps, 'fezID'> {
+  fez: FezData;
+}
+
+/**
+ * The edit form and submit handling for a loaded fez.
+ */
+const FezEditScreenBaseInner = ({fez, renderForm, helpPath, screenTitle, intent}: FezEditScreenBaseInnerProps) => {
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const updateMutation = useFezUpdateMutation();
   const participantMutation = useFezParticipantMutation();
-  const {updateFez, updateFezModeration, updateMembership, invalidateFez} = useFezCacheReducer();
-  const dispatchScrollToTop = useScrollToTopIntent();
+  const {invalidateFez} = useFezCacheReducer();
   const {getInitialValuesFromFez, personalEventRequiresPrivate} = useFezForm();
   const {data: profilePublicData} = useUserProfileQuery();
 
   const getNavButtons = useCallback(() => {
-    if (helpScreen === undefined) return undefined;
+    if (helpPath === undefined) return undefined;
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => (navigation.push as (name: HelpScreenComponents) => void)(helpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(helpPath)} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [helpScreen, navigation]);
+  }, [helpPath, openPath]);
 
   useEffect(() => {
     const options: {title?: string; headerRight?: () => React.ReactNode} = {};
     if (screenTitle !== undefined) options.title = screenTitle;
-    if (helpScreen !== undefined) options.headerRight = getNavButtons;
+    if (helpPath !== undefined) options.headerRight = getNavButtons;
     navigation.setOptions(options);
-  }, [navigation, screenTitle, helpScreen, getNavButtons]);
+  }, [navigation, screenTitle, helpPath, getNavButtons]);
 
   /**
-   * Submit the edited fez, then patch fez caches and (when launched from
-   * the moderate screen) the fez moderation cache before going back.
+   * Submit the edited fez, then go back. The mutation hooks patch the fez caches and, for a moderator
+   * edit, the fez moderation cache.
    *
    * A personalEvent that gains participants or is made unlisted is converted into a privateEvent.
    * The conversion is one-way and uses the same personalEventRequiresPrivate rule as creating one.
@@ -79,9 +102,8 @@ export const FezEditScreenBase = ({fez, renderForm, helpScreen, screenTitle, int
     const {startTime, endTime} = getScheduleItemStartEndTime(values.startDate, values.startTime, values.duration);
     const convertToPrivate = fez.fezType === FezType.personalEvent && personalEventRequiresPrivate(values);
 
-    let updatedFez;
     try {
-      const response = await updateMutation.mutateAsync({
+      await updateMutation.mutateAsync({
         fezID: fez.fezID,
         fezContentData: {
           title: values.title,
@@ -97,28 +119,23 @@ export const FezEditScreenBase = ({fez, renderForm, helpScreen, screenTitle, int
           maxCapacity: Number(values.maxCapacity),
           initialUsers: [],
         },
+        moderation:
+          intent === 'moderate' && profilePublicData ? {previousFez: fez, editor: profilePublicData.header} : undefined,
       });
-      updatedFez = response.data;
     } catch {
       // useTokenAuthMutation surfaces the error in a snackbar.
       return;
-    }
-    updateFez(fez.fezID, updatedFez);
-    if (intent === 'moderate' && profilePublicData) {
-      updateFezModeration(fez.fezID, fez, updatedFez, profilePublicData.header);
     }
 
     if (convertToPrivate && values.initialUsers.length > 0) {
       try {
         for (const user of values.initialUsers) {
-          const response = await participantMutation.mutateAsync({
+          await participantMutation.mutateAsync({
             fezID: fez.fezID,
             userID: user.userID,
             action: 'add',
           });
-          updatedFez = response.data;
         }
-        updateMembership(fez.fezID, updatedFez);
       } catch {
         // The conversion landed but not every invitee did. Resync rather than guess at what the
         // server has; the error itself is surfaced in a snackbar.
@@ -126,7 +143,7 @@ export const FezEditScreenBase = ({fez, renderForm, helpScreen, screenTitle, int
       }
     }
 
-    dispatchScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
+    requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
     navigation.goBack();
   };
 
@@ -137,7 +154,7 @@ export const FezEditScreenBase = ({fez, renderForm, helpScreen, screenTitle, int
       <TimezoneWarningView />
       <ScrollingContentView isStack={true}>
         {fez.cancelled && <FezCanceledView update={true} fezType={fez.fezType} />}
-        {renderForm({onSubmit, initialValues})}
+        {renderForm({fez, onSubmit, initialValues})}
       </ScrollingContentView>
     </AppView>
   );

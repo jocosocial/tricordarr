@@ -53,14 +53,14 @@ export const OobeStackNavigator = () => {
         component={OobeAccountScreen}
         options={{title: 'Account'}}
       />
-      <Stack.Screen name={OobeStackComponents.oobeLoginScreen} component={LoginScreen} options={{title: 'Login'}} />
+      <Stack.Screen name={OobeStackComponents.loginScreen} component={LoginScreen} options={{title: 'Login'}} />
       <Stack.Screen
-        name={OobeStackComponents.oobeRegisterConductScreen}
+        name={OobeStackComponents.registerConductScreen}
         component={RegisterConductScreen}
         options={{title: 'Code of Conduct'}}
       />
       <Stack.Screen
-        name={OobeStackComponents.oobeRegisterScreen}
+        name={OobeStackComponents.registerScreen}
         component={RegisterScreen}
         options={{title: 'Register'}}
       />

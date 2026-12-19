@@ -11,7 +11,8 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {CommunitySupportReportListData} from '#src/Structs/ControllerStructs';
 
 interface CommunitySupportReportListItemProps {
@@ -25,7 +26,7 @@ interface CommunitySupportReportListItemProps {
 const CommunitySupportReportListItemInternal = ({report}: CommunitySupportReportListItemProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const isNew = report.status === CommunitySupportReportStatus.new;
 
   const styles = useMemo(
@@ -55,10 +56,7 @@ const CommunitySupportReportListItemInternal = ({report}: CommunitySupportReport
     [commonStyles, isNew, theme.colors.background],
   );
 
-  const onPress = useCallback(
-    () => navigation.push(CommonStackComponents.communitySupportReportScreen, {reportID: report.id}),
-    [navigation, report.id],
-  );
+  const onPress = useCallback(() => openPath(AppPaths.communitySupportReport(report.id)), [openPath, report.id]);
 
   const getRight = useCallback(
     () => (

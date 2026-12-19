@@ -24,10 +24,14 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToNow} from '#src/Hooks/List/useScrollToNow';
+import {usePendingScheduleItems} from '#src/Hooks/Outbox/usePendingScheduleItems';
 import {useCruiseDayPicker} from '#src/Hooks/Time/useCruiseDayPicker';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
+import {mergePendingScheduleItems, type ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
 import {buildScheduleList, resolveScheduleSources} from '#src/Libraries/Schedule';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -43,7 +47,7 @@ interface ScheduleDayScreenActualProps {
   navigation: any;
 }
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.scheduleDayScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.scheduleDayScreen>;
 
 /**
  * Inner component containing the actual schedule day logic.
@@ -56,8 +60,9 @@ const ScheduleDayScreenActual = ({
   cruiseDayInitial,
   setPersonalFilterInitial,
 }: ScheduleDayScreenActualProps) => {
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
-  const listRef = useRef<FlashListRef<EventData | FezData>>(null);
+  const listRef = useRef<FlashListRef<ScheduleListItem>>(null);
   const [scheduleList, setScheduleList] = useState<(EventData | FezData)[]>([]);
 
   const {selectedCruiseDay: contextCruiseDay, setSelectedCruiseDay: setContextCruiseDay} = useScheduleCruiseDay();
@@ -190,8 +195,19 @@ const ScheduleDayScreenActual = ({
     isRefreshing: isFetching,
   });
 
+  // Private events queued on this device and not yet on the server, shown in their place in the day. Left
+  // out when the list is narrowed to unread private events, which an unsent event cannot be.
+  const pendingItems = usePendingScheduleItems(
+    selectedCruiseDay === 0 ? undefined : selectedCruiseDay,
+    scheduleSources.has('privateEvents') && isLoggedIn && !scheduleFilterSettings.eventPersonalUnreadFilter,
+  );
+  const displayList = useMemo(
+    () => mergePendingScheduleItems(scheduleList, pendingItems),
+    [scheduleList, pendingItems],
+  );
+
   const {scrollToNow, scrollNowIndex} = useScrollToNow({
-    items: scheduleList,
+    items: displayList,
     listRef,
     selectedCruiseDay,
   });
@@ -200,17 +216,13 @@ const ScheduleDayScreenActual = ({
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Search'}
-            iconName={AppIcons.search}
-            onPress={() => navigation.push(CommonStackComponents.eventSearchScreen)}
-          />
+          <Item title={'Search'} iconName={AppIcons.search} onPress={() => openPath(AppPaths.eventSearch())} />
           <ScheduleEventFilterMenu />
           <ScheduleDayScreenActionsMenu onRefresh={onRefresh} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [onRefresh, navigation]);
+  }, [onRefresh, openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -292,7 +304,7 @@ const ScheduleDayScreenActual = ({
   ]);
 
   return (
-    <AppView>
+    <AppView contentWidth={'wide'}>
       <TimezoneWarningView />
       <ScheduleHeaderView
         selectedCruiseDay={selectedCruiseDay}
@@ -308,7 +320,7 @@ const ScheduleDayScreenActual = ({
         ) : (
           <ScheduleFlatList
             listRef={listRef}
-            items={scheduleList}
+            items={displayList}
             showDayInDividers={selectedCruiseDay === 0}
             refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} enabled={false} />}
             setRefreshing={setRefreshing}

@@ -3,14 +3,15 @@ import React from 'react';
 
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUsersProfileQuery} from '#src/Queries/Users/UsersQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {UserProfileScreenBase} from '#src/Screens/User/UserProfileScreenBase';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.userProfileScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.userProfileScreen>;
 
 export const UserProfileScreen = (props: Props) => {
   const {currentUserID} = useSession();
@@ -18,7 +19,7 @@ export const UserProfileScreen = (props: Props) => {
   const isSelf = !!currentUserID && props.route.params.userID === currentUserID;
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.userProfilesHelpScreen} allowed={isSelf}>
+      <PreRegistrationScreen helpPath={AppPaths.userProfilesHelp()} allowed={isSelf}>
         <DisabledFeatureScreen feature={SwiftarrFeature.users} urlPath={'/profile'}>
           <UserProfileScreenInner {...props} />
         </DisabledFeatureScreen>

@@ -1,16 +1,17 @@
 import React, {useCallback, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Badge} from 'react-native-paper';
 
+import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {ListItem} from '#src/Components/Lists/ListItem';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {useModeration} from '#src/Context/Contexts/ModerationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {ReportType} from '#src/Enums/ReportType';
 import {ReportTypeHelpers} from '#src/Helpers/Enums/ReportTypeHelpers';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {ReportContentGroup} from '#src/Libraries/Moderation/ReportContentGroup';
-import {pushModerateScreen} from '#src/Libraries/ModerationNavigation';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {getModerateScreenPath} from '#src/Libraries/ModerationNavigation';
 
 interface ModerationReportGroupListItemProps {
   group: ReportContentGroup;
@@ -23,7 +24,7 @@ interface ModerationReportGroupListItemProps {
  * Unhandled open reports are bold.
  */
 export const ModerationReportGroupListItem = ({group, showUnread = false}: ModerationReportGroupListItemProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
   const {getStatusLabel} = useModeration();
   const isNew = showUnread && !group.handledBy;
@@ -56,17 +57,17 @@ export const ModerationReportGroupListItem = ({group, showUnread = false}: Moder
 
   const onPress = useCallback(() => {
     if (group.reportType === ReportType.userProfile) {
-      navigation.push(CommonStackComponents.moderateProfileScreen, {id: group.reportedID});
+      openPath(AppPaths.moderateProfile(group.reportedID));
       return;
     }
-    pushModerateScreen(navigation, group.reportType, group.reportedID);
-  }, [group.reportType, group.reportedID, navigation]);
+    openPath(getModerateScreenPath(group.reportType, group.reportedID));
+  }, [group.reportType, group.reportedID, openPath]);
 
   const getRight = useCallback(
     () => (
       <View style={styles.rightContainer}>
         <RelativeTimeTag date={new Date(group.firstReport.creationTime)} style={styles.time} />
-        {showUnread && unhandledCount > 0 && <Badge style={styles.badge}>{`${unhandledCount} unassigned`}</Badge>}
+        {showUnread && unhandledCount > 0 && <AppBadge style={styles.badge}>{`${unhandledCount} unassigned`}</AppBadge>}
       </View>
     ),
     [group.firstReport.creationTime, showUnread, styles.badge, styles.rightContainer, styles.time, unhandledCount],

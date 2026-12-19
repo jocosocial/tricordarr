@@ -7,7 +7,6 @@ import {SwipeableButton} from '#src/Components/Buttons/SwipeableButton';
 import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {usePerformerCacheReducer} from '#src/Hooks/Performer/usePerformerCacheReducer';
 import {usePerformerEventUnlinkMutation} from '#src/Queries/Performer/PerformerMutations';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
@@ -27,7 +26,6 @@ export const EventPerformerListItemSwipeable = ({
   enabled = true,
 }: EventPerformerListItemSwipeableProps) => {
   const {theme} = useAppTheme();
-  const {unlinkPerformerFromEvent} = usePerformerCacheReducer();
   const {mutate: unlinkMutate, isPending: unlinkIsPending} = usePerformerEventUnlinkMutation();
 
   const styles = useMemo(
@@ -41,8 +39,8 @@ export const EventPerformerListItemSwipeable = ({
 
   /**
    * Close the swipeable and unlink the performer from the event. Closes before mutating:
-   * onSuccess drops the row from the event cache, which unmounts this swipeable, so an
-   * onSettled close would act on a torn-down view.
+   * the mutation hook's onSuccess drops the row from the event cache, which unmounts this swipeable,
+   * so an onSettled close would act on a torn-down view.
    */
   const handleUnlink = useCallback(
     (swipeable: SwipeableMethods) => {
@@ -51,14 +49,9 @@ export const EventPerformerListItemSwipeable = ({
         return;
       }
       swipeable.close();
-      unlinkMutate(
-        {performerID, eventID},
-        {
-          onSuccess: () => unlinkPerformerFromEvent(performerID, eventID),
-        },
-      );
+      unlinkMutate({performerID, eventID});
     },
-    [performer.id, eventID, unlinkMutate, unlinkPerformerFromEvent],
+    [performer.id, eventID, unlinkMutate],
   );
 
   const renderRightPanel = useCallback(

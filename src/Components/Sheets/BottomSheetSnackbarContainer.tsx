@@ -1,31 +1,8 @@
-import {BottomSheetView} from '@gorhom/bottom-sheet';
-import React, {createContext, type PropsWithChildren, useCallback, useContext, useState} from 'react';
-import type {LayoutChangeEvent} from 'react-native';
+import React, {type PropsWithChildren, useState} from 'react';
 
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
+import {BottomSheetSnackbarOffsetContext} from '#src/Context/Contexts/BottomSheetSnackbarOffsetContext';
 import {styleDefaults} from '#src/Context/Providers/StyleProvider';
-
-/** Gorhom default handle: 10px padding + 4px indicator. Not included in BottomSheetView layout. */
-const HANDLE_HEIGHT = 24;
-
-const BottomSheetSnackbarOffsetContext = createContext<(height: number) => void>(() => {});
-
-/**
- * BottomSheetView that reports its on-screen height (plus handle) so the sheet's
- * snackbar can sit above it, matching ImageViewerSnackbar's footer offset.
- */
-export const MeasuredBottomSheetView = ({children}: PropsWithChildren) => {
-  const setSheetHeight = useContext(BottomSheetSnackbarOffsetContext);
-
-  const handleLayout = useCallback(
-    (event: LayoutChangeEvent) => {
-      setSheetHeight(event.nativeEvent.layout.height + HANDLE_HEIGHT);
-    },
-    [setSheetHeight],
-  );
-
-  return <BottomSheetView onLayout={handleLayout}>{children}</BottomSheetView>;
-};
 
 /**
  * Gorhom `containerComponent` so AppSnackbar renders in the same overlay as the

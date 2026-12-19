@@ -1,3 +1,8 @@
+import {
+  EVENT_FEEDBACK_EVENTLIST_ENDPOINT,
+  getEventFeedbackByIdEndpoint,
+  getEventFeedbackByUidEndpoint,
+} from '#src/Queries/EventFeedback/EventFeedbackCacheKeys';
 import {type TokenAuthQueryOptionsType, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
   type EventFeedbackReport,
@@ -5,10 +10,7 @@ import {
   type EventFeedbackSelectionData,
   EventFeedbackSelectionDataSchema,
 } from '#src/Structs/ControllerStructs';
-
-interface EventListQueryParams {
-  room?: string;
-}
+import type {EventListFeedbackQuery} from '#src/Structs/QueryStructs';
 
 /**
  * Eligible shadow/workshop events the current user can report on.
@@ -18,9 +20,9 @@ export const useEventFeedbackEventListQuery = (
   room?: string,
   options: TokenAuthQueryOptionsType<EventFeedbackSelectionData> = {},
 ) => {
-  const queryParams: EventListQueryParams | undefined = room ? {room} : undefined;
+  const queryParams: EventListFeedbackQuery | undefined = room ? {room} : undefined;
   return useTokenAuthQuery<EventFeedbackSelectionData>(
-    '/feedback/eventlist',
+    EVENT_FEEDBACK_EVENTLIST_ENDPOINT,
     {...options, schema: EventFeedbackSelectionDataSchema},
     queryParams,
   );
@@ -33,7 +35,7 @@ export const useEventFeedbackByUidQuery = (
   {eventUID}: {eventUID: string},
   options: TokenAuthQueryOptionsType<EventFeedbackReport> = {},
 ) => {
-  return useTokenAuthQuery<EventFeedbackReport>(`/feedback/uid/${encodeURIComponent(eventUID)}`, {
+  return useTokenAuthQuery<EventFeedbackReport>(getEventFeedbackByUidEndpoint(eventUID), {
     ...options,
     schema: EventFeedbackReportSchema,
   });
@@ -46,7 +48,7 @@ export const useEventFeedbackByIdQuery = (
   {eventID}: {eventID: string},
   options: TokenAuthQueryOptionsType<EventFeedbackReport> = {},
 ) => {
-  return useTokenAuthQuery<EventFeedbackReport>(`/feedback/id/${eventID}`, {
+  return useTokenAuthQuery<EventFeedbackReport>(getEventFeedbackByIdEndpoint(eventID), {
     ...options,
     schema: EventFeedbackReportSchema,
   });

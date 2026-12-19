@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Badge} from 'react-native-paper';
 
+import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
@@ -48,7 +48,7 @@ export const CommunitySupportStatusBadge = ({status}: CommunitySupportStatusBadg
 
   return (
     <View style={styles.badgeContainer}>
-      <Badge style={styles.badge}>{CommunitySupportReportStatusHelpers.getLabel(status)}</Badge>
+      <AppBadge style={styles.badge}>{CommunitySupportReportStatusHelpers.getLabel(status)}</AppBadge>
     </View>
   );
 };

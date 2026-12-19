@@ -6,10 +6,11 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 export const SeamailHelpScreen = () => {
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   return (
     <AppView>
@@ -25,31 +26,31 @@ export const SeamailHelpScreen = () => {
             title={'List (Default)'}
             description={'Browse and manage your joined chats, including Seamail, private events, and LFGs.'}
             icon={AppIcons.seamail}
-            onPress={() => commonNavigation.push(CommonStackComponents.seamailListHelpScreen)}
+            onPress={() => openPath(AppPaths.seamailListHelp())}
           />
           <DataFieldListItem
             title={'Create'}
             description={'Create a new seamail conversation.'}
             icon={AppIcons.new}
-            onPress={() => commonNavigation.push(CommonStackComponents.seamailCreateHelpScreen)}
+            onPress={() => openPath(AppPaths.seamailCreateHelp())}
           />
           <DataFieldListItem
             title={'Search'}
             description={'Search your joined chats by keyword.'}
             icon={AppIcons.search}
-            onPress={() => commonNavigation.push(CommonStackComponents.seamailSearchHelpScreen)}
+            onPress={() => openPath(AppPaths.seamailSearchHelp())}
           />
           <DataFieldListItem
             title={'Chat'}
             description={'Send messages and interact in conversations.'}
             icon={AppIcons.chat}
-            onPress={() => commonNavigation.push(CommonStackComponents.fezChatHelpScreen)}
+            onPress={() => openPath(AppPaths.fezChatHelp())}
           />
           <DataFieldListItem
             title={'Chat Details'}
             description={'View participants and conversation information.'}
             icon={AppIcons.details}
-            onPress={() => commonNavigation.push(CommonStackComponents.fezChatDetailsHelpScreen)}
+            onPress={() => openPath(AppPaths.fezChatDetailsHelp())}
           />
         </HelpChapterTitleView>
       </ScrollingContentView>

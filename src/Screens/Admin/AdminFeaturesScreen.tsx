@@ -18,7 +18,8 @@ import {
   settingsUpdateFromFeatureDeltas,
   toggleFeaturePair,
 } from '#src/Libraries/Admin/FeatureDisable';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useAdminSettingsUpdateMutation} from '#src/Queries/Admin/SettingsMutations';
 import {useAdminSettingsQuery} from '#src/Queries/Admin/SettingsQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -44,7 +45,7 @@ const AdminFeaturesScreenInner = () => {
   const {canEditSettings} = useAdminAccess();
   const {setSnackbarPayload} = useSnackbar();
   const [current, setCurrent] = useState<SettingsAppFeaturePair[]>([]);
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.disabledHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.disabledHelp());
 
   useEffect(() => {
     navigation.setOptions({

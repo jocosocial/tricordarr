@@ -1,12 +1,21 @@
 import {useQueryClient} from '@tanstack/react-query';
 import {HttpStatusCode, isAxiosError} from 'axios';
+import {z} from 'zod';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {STALE} from '#src/Libraries/Time/Time';
+import {
+  CLIENT_CONFIG_ENDPOINT,
+  CLIENT_EMOJI_ENDPOINT,
+  CLIENT_HEALTH_ENDPOINT,
+  CLIENT_SETTINGS_ENDPOINT,
+} from '#src/Queries/Client/ClientCacheKeys';
 import {useExplicitOpenQuery, useOpenQuery, usePublicQuery} from '#src/Queries/OpenQuery';
 import {
   type ClientSettingsData,
   ClientSettingsDataSchema,
+  type CustomEmojiData,
+  CustomEmojiDataSchema,
   type HealthResponse,
   HealthResponseSchema,
   type SwiftarrClientConfig,
@@ -36,9 +45,9 @@ export const isHealthyResponse = (data: HealthResponse | null | undefined) =>
 export const useHealthQuery = (options = {}) => {
   const client = useQueryClient();
   const {apiGet, queryKeyExtraData} = useSwiftarrQueryClient();
-  const queryKey = ['/client/health', undefined, ...queryKeyExtraData];
+  const queryKey = [CLIENT_HEALTH_ENDPOINT, undefined, ...queryKeyExtraData];
 
-  return useOpenQuery<HealthResponse>('/client/health', {
+  return useOpenQuery<HealthResponse>(CLIENT_HEALTH_ENDPOINT, {
     schema: HealthResponseSchema,
     retry: false,
     gcTime: 0,
@@ -51,7 +60,7 @@ export const useHealthQuery = (options = {}) => {
     refetchOnReconnect: query => (query.state.status === 'error' ? false : 'always'),
     queryFn: async (): Promise<HealthResponse> => {
       try {
-        const response = await apiGet<HealthResponse, undefined>('/client/health');
+        const response = await apiGet<HealthResponse, undefined>(CLIENT_HEALTH_ENDPOINT);
         return response.data;
       } catch (error) {
         // Axios gets "helpful" and throws an exception with a 500 error response. But the healthcheck
@@ -77,7 +86,7 @@ export const useHealthQuery = (options = {}) => {
 export const useExplicitServerHealthQuery = (serverUrl: string | undefined) => {
   return useExplicitOpenQuery<HealthResponse>(
     serverUrl,
-    '/client/health',
+    CLIENT_HEALTH_ENDPOINT,
     {schema: HealthResponseSchema, retry: false, staleTime: 0},
     recoverHealthResponse,
   );
@@ -87,7 +96,7 @@ export const useExplicitServerHealthQuery = (serverUrl: string | undefined) => {
  * This has been reduced to just Tricordarr-specific data. aka latest version.
  */
 export const useClientConfigQuery = (options = {}) => {
-  return usePublicQuery<SwiftarrClientConfig>('/public/clients/tricordarr.json', {
+  return usePublicQuery<SwiftarrClientConfig>(CLIENT_CONFIG_ENDPOINT, {
     schema: SwiftarrClientConfigSchema,
     ...options,
   });
@@ -97,8 +106,20 @@ export const useClientConfigQuery = (options = {}) => {
  * Cruise settings data. Replaces the .env files.
  */
 export const useClientSettingsQuery = (options = {}) => {
-  return useOpenQuery<ClientSettingsData>('/client/settings', {
+  return useOpenQuery<ClientSettingsData>(CLIENT_SETTINGS_ENDPOINT, {
     schema: ClientSettingsDataSchema,
+    staleTime: STALE.HOURS.TWENTY_FOUR,
+    ...options,
+  });
+};
+
+/**
+ * Swiftarr's custom emoji (`:arr:` and friends): token, name and image path. It rarely changes, so it
+ * is kept for a day and persisted with the rest of the query cache.
+ */
+export const useClientEmojiQuery = (options = {}) => {
+  return useOpenQuery<CustomEmojiData[]>(CLIENT_EMOJI_ENDPOINT, {
+    schema: z.array(CustomEmojiDataSchema),
     staleTime: STALE.HOURS.TWENTY_FOUR,
     ...options,
   });

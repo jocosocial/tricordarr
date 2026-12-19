@@ -21,8 +21,10 @@ import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getShareLink, ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumRelationMutation} from '#src/Queries/Forum/ForumThreadRelationMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import type {ForumData} from '#src/Structs/ControllerStructs';
@@ -32,6 +34,9 @@ interface ForumThreadActionsMenuProps {
   onRefresh: () => void;
 }
 
+/**
+ * The three-dots menu of a forum thread screen, with the actions for that thread.
+ */
 export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThreadActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const {hasModerator, hasTwitarrTeam} = usePrivilege();
@@ -39,7 +44,8 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
   const {data: profilePublicData} = useUserProfileQuery();
   const {currentUserID} = useSession();
   const {serverUrl} = useSwiftarrQueryClient();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
+  const {primeReportPreview} = useModerationCacheReducer();
   const relationMutation = useForumRelationMutation();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -50,16 +56,18 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
       contentType: ShareContentType.forum,
       contentID: forumData.forumID,
     });
-    commonNavigation.push(CommonStackComponents.lfgCreateScreen, {
-      title: forumData.title,
-      fezType: FezType.meetup,
-      maxCapacity: 0,
-      info: `Created from Forum thread (${threadLink})`,
-      // I'm deciding against passing initialUserHeaders because adding a bunch of random people
-      // to an LFG is a bit surprising and could be annoying. The expected flow is for someone to create
-      // the LFG then share the link back to the thread.
-    });
-  }, [closeMenu, commonNavigation, forumData.title, forumData.forumID, serverUrl]);
+    openPath(
+      AppPaths.lfgCreate({
+        title: forumData.title,
+        fezType: FezType.meetup,
+        maxCapacity: 0,
+        info: `Created from Forum thread (${threadLink})`,
+        // I'm deciding against passing initialUserHeaders because adding a bunch of random people
+        // to an LFG is a bit surprising and could be annoying. The expected flow is for someone to create
+        // the LFG then share the link back to the thread.
+      }),
+    );
+  }, [closeMenu, openPath, forumData.title, forumData.forumID, serverUrl]);
 
   const handleFavorite = useCallback(() => {
     if (forumData) {
@@ -106,7 +114,7 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
 
   const handleHelp = () => {
     closeMenu();
-    commonNavigation.push(CommonStackComponents.forumThreadHelpScreen);
+    openPath(AppPaths.forumThreadHelp());
   };
 
   return (
@@ -139,9 +147,7 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
             leadingIcon={AppIcons.edit}
             onPress={() => {
               closeMenu();
-              commonNavigation.push(CommonStackComponents.forumThreadEditScreen, {
-                forumData: forumData,
-              });
+              openPath(AppPaths.forumThreadEdit(forumData.forumID));
             }}
           />
         </>
@@ -154,11 +160,8 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
             title={'Report'}
             onPress={() => {
               closeMenu();
-              commonNavigation.push(CommonStackComponents.reportScreen, {
-                contentType: ReportContentType.forum,
-                contentID: forumData.forumID,
-                content: {kind: 'forum', data: forumData},
-              });
+              primeReportPreview(ReportContentType.forum, forumData.forumID, {kind: 'forum', data: forumData});
+              openPath(AppPaths.report(ReportContentType.forum, forumData.forumID));
             }}
           />
         </>
@@ -186,7 +189,7 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
         leadingIcon={AppIcons.settings}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.forumSettingsScreen);
+          openPath(AppPaths.forumSettings());
         }}
       />
       <Menu.Item onPress={handleHelp} title={'Help'} leadingIcon={AppIcons.help} />

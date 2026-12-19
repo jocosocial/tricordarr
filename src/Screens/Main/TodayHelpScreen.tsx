@@ -27,9 +27,8 @@ export const TodayHelpScreen = () => {
         </HelpTopicView>
         <HelpTopicView title={'Hiding Cards'} icon={AppIcons.dismissCard}>
           Most cards on the Today screen have an X in the upper right. Tap it to hide the card. The daily theme can be
-          hidden for just today. Announcements are hidden one at a time and do not come back. The date and picture at
-          the top have no X; hide them from Settings, under Today Settings, where you can also turn any hidden card back
-          on.
+          hidden for just today. The date and picture at the top have no X; hide them from Settings, under Today
+          Settings, where you can also turn any hidden card back on.
         </HelpTopicView>
         <DailyThemeHelpTopicView />
         <HelpTopicView title={'Planner'}>

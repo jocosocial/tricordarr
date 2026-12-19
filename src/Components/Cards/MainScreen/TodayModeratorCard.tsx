@@ -3,12 +3,9 @@ import React from 'react';
 import {Text} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
-import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
-import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
+import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useTodayCard} from '#src/Hooks/Account/useTodayCard';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
+import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import type {UserNotificationData} from '#src/Structs/ControllerStructs';
 
 interface TodayModeratorCardInnerProps {
@@ -21,14 +18,14 @@ interface TodayModeratorCardInnerProps {
  * Body of the moderator summary: the counts that are non-zero, or a note that there is nothing new.
  */
 const TodayModeratorCardInner = ({moderatorData, onDismiss}: TodayModeratorCardInnerProps) => {
-  const commonNavigation = useCommonStack();
+  const openDestination = useOpenDestination();
   const {openReportCount, newModeratorSeamailMessageCount, newModeratorForumMentionCount} = moderatorData;
 
   return (
     <TodayCard
       icon={AppIcons.moderator}
       title={'Moderator Summary'}
-      onPress={() => commonNavigation.push(CommonStackComponents.moderatorHomeScreen)}
+      onPress={() => openDestination('moderator')}
       onDismiss={onDismiss}
       dismissTestID={'todayModeratorCardDismiss'}>
       {openReportCount || newModeratorSeamailMessageCount || newModeratorForumMentionCount ? (
@@ -61,14 +58,16 @@ const TodayModeratorCardInner = ({moderatorData, onDismiss}: TodayModeratorCardI
  * notification data the screen already loads, so it adds no queries.
  */
 export const TodayModeratorCard = () => {
-  const {hasModerator} = usePrivilege();
-  const {preRegistrationMode} = usePreRegistration();
-  const {visible, canDismiss, dismiss} = useTodayCard('moderator');
-  const {data} = useUserNotificationDataQuery();
+  const shown = useTodayCardsShownContext()?.moderator;
 
-  if (preRegistrationMode || !hasModerator || !visible || !data?.moderatorData) {
+  if (!shown) {
     return null;
   }
 
-  return <TodayModeratorCardInner moderatorData={data.moderatorData} onDismiss={canDismiss ? dismiss : undefined} />;
+  return (
+    <TodayModeratorCardInner
+      moderatorData={shown.moderatorData}
+      onDismiss={shown.canDismiss ? shown.dismiss : undefined}
+    />
+  );
 };

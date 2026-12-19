@@ -13,7 +13,12 @@ export const OobeNoteCard = () => {
   const {fromAsset} = useAppImage();
   return (
     <Card>
-      <Card.Title title={'From the Twitarr Dev Team:'} titleVariant={'bodyLarge'} titleStyle={[commonStyles.bold]} />
+      <Card.Title
+        titleNumberOfLines={0}
+        title={'From the Twitarr Dev Team:'}
+        titleVariant={'bodyLarge'}
+        titleStyle={[commonStyles.bold]}
+      />
       <Card.Content style={commonStyles.marginBottom}>
         <Text>
           Thanks for using our app! We hope it enhances your vacation the way it does for us. Be excellent to each other

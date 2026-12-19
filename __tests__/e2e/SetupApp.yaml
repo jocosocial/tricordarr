@@ -1,14 +1,40 @@
+# Launches the dev client and connects it to Metro.
+#
+# Env (pass with `-e NAME=value`):
+#   APP_ID     Required. com.grantcohoe.tricordarr on iOS, com.tricordarr on Android.
+#   METRO_URL  Optional. Metro as the DEVICE sees it, e.g. http://localhost:8081 (needs
+#              `adb reverse tcp:8081 tcp:8081` on Android hardware). When unset or empty: iOS uses
+#              http://localhost:8081 and Android uses http://10.0.2.2:8081 (emulator only).
 appId: ${APP_ID}
 ---
-- launchApp:
-    clearState: true
-    arguments:
-      "-EXDevMenuIsOnboardingFinished": true
+# clearState revokes runtime permissions, so Android 17's local network permission has to be
+# granted as part of the launch. Otherwise its system prompt appears over the app at startup.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+    - launchApp:
+        clearState: true
+        arguments:
+          "-EXDevMenuIsOnboardingFinished": true
+        permissions:
+          android.permission.ACCESS_LOCAL_NETWORK: allow
+    # Fallback if the permission prompt still shows (e.g. an older flow run or a changed
+    # permission name).
+    - tapOn:
+        text: "Allow"
+        optional: true
 - runFlow:
     when:
       platform: iOS
     commands:
-    - openLink: "tricordarr://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"
+    - launchApp:
+        clearState: true
+        arguments:
+          "-EXDevMenuIsOnboardingFinished": true
+    # The reserved __expo_* parameters apply to this launch only: they skip the dev menu onboarding sheet,
+    # keep the dev menu from opening over the app, and hide the floating Tools button.
+    - openLink: "tricordarr://expo-development-client/?url=${encodeURIComponent((typeof METRO_URL !== 'undefined' && METRO_URL) || 'http://localhost:8081')}&__expo_disable_onboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1"
     # iOS asks "Open in Tricordarr?" for the dev-client link, sometimes a second time once the
     # bundle has loaded behind it.
     - repeat:
@@ -18,11 +44,6 @@ appId: ${APP_ID}
         commands:
           - tapOn: "Open"
           - waitForAnimationToEnd
-    # The dev menu opens over the app once the bundle is loaded.
-    - extendedWaitUntil:
-        visible: "Close"
-        timeout: 120000
-    - tapOn: "Close"
 - runFlow:
     when:
       platform: Android
@@ -30,19 +51,11 @@ appId: ${APP_ID}
     - extendedWaitUntil:
         visible: "npx expo start"
         timeout: 30000
-    - openLink: "tricordarr://expo-development-client/?url=http%3A%2F%2F10.0.2.2%3A8081%2Findex.bundle%3Fplatform%3Dandroid%26dev%3Dtrue%26minify%3Dfalse%26disableOnboarding%3D1"
-    - tapOn: "Close"
-
-
-    #   - extendedWaitUntil:
-    #       visible: "http://10.0.2.2:8081"
-    #       timeout: 60000
-    #   - tapOn: "http://10.0.2.2:8081"
-    #   - extendedWaitUntil:
-    #       visible: "Continue"
-    #       timeout: 180000
-    #   - tapOn: "Continue"
-    #   - back
+    # The reserved __expo_* parameters apply to this launch only: they skip the dev menu onboarding sheet,
+    # keep the dev menu from opening over the app, and hide the floating Tools button, which otherwise
+    # sits on top of the avatar in the header and swallows taps there. The first bundle load can take a
+    # while; the wait for the welcome screen below covers it.
+    - openLink: "tricordarr://expo-development-client/?url=${encodeURIComponent(((typeof METRO_URL !== 'undefined' && METRO_URL) || 'http://10.0.2.2:8081') + '/index.bundle?platform=android&dev=true&minify=false')}&__expo_disable_onboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1"
 - extendedWaitUntil:
     visible: "Welcome to Twitarr!"
     timeout: 60000

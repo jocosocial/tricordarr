@@ -1,6 +1,6 @@
 import FastImage, {type ImageStyle as FastImageStyle} from '@d11/react-native-fast-image';
 import type {StackScreenProps} from '@react-navigation/stack';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {type LayoutChangeEvent, type ScrollViewInstance, StyleSheet, View, type ViewInstance} from 'react-native';
 import {ActivityIndicator} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
@@ -18,10 +18,12 @@ import {MapIndicatorView} from '#src/Components/Views/MapIndicatorView';
 import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useCachedImageSource} from '#src/Hooks/Image/useCachedImageSource';
+import {useColumnWidth} from '#src/Hooks/Layout/useColumnWidth';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {type MapTarget, resolveTarget, type ShipSearchResult} from '#src/Libraries/ShipIndex';
 import {joinUrl} from '#src/Libraries/UrlParser';
@@ -29,13 +31,21 @@ import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/
 import {useShipIndexQuery} from '#src/Queries/Ship/ShipQueries';
 import type {ShipDeck} from '#src/Structs/ShipStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.mapScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.mapScreen>;
 
 // Vertical offset above a scrolled-to target so it isn't flush against the header.
 const SCROLL_TOP_PADDING = 24;
+// Space the title and Forward/Aft indicators take from the viewport when fitting the deck to height.
+const MAP_CHROME_ALLOWANCE = 160;
 
+/**
+ * The ship deck map, with deck switching and search. On tablet layouts the deck image is held to the reading column and
+ * centered instead of filling the window.
+ */
 export const MapScreen = ({navigation, route}: Props) => {
-  const {commonStyles} = useStyles();
+  const {commonStyles, styleDefaults} = useStyles();
+  const {isCompact} = useFormFactor();
+  const columnWidth = useColumnWidth('reading');
   const {appConfig} = useConfig();
   const serverProfile = useServerProfile();
   const {serverUrl} = useSwiftarrQueryClient();
@@ -62,6 +72,7 @@ export const MapScreen = ({navigation, route}: Props) => {
   // real target (route params, search) should take over deck + scroll again.
   const [manualDeckNumber, setManualDeckNumber] = useState<number | undefined>(undefined);
   const [imageLayout, setImageLayout] = useState({width: 0, height: 0});
+  const [viewportHeight, setViewportHeight] = useState(0);
   const [searchVisible, setSearchVisible] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
 
@@ -165,6 +176,10 @@ export const MapScreen = ({navigation, route}: Props) => {
     setImageLayout({width, height});
   }, []);
 
+  const handleViewportLayout = useCallback((event: LayoutChangeEvent) => {
+    setViewportHeight(event.nativeEvent.layout.height);
+  }, []);
+
   // Scroll to the resolved target once its layout is known. Re-runs only when the
   // target itself changes (deck/region/labels), not on every layout pass.
   useEffect(() => {
@@ -214,39 +229,55 @@ export const MapScreen = ({navigation, route}: Props) => {
     return () => clearTimeout(timer);
   }, [index, imageSource?.uri, imageLoading, shipDeck?.number, buildShipAssetUrl, appConfig.imagePreloadDelaySeconds]);
 
-  const styles = StyleSheet.create({
-    // Padding lives here, on the outer wrapper, so it does not throw off the
-    // overlay/scroll math below — that math measures imageWrap, which must
-    // be exactly the image's own box with nothing padding it out.
-    imagePadding: {
-      ...commonStyles.paddingHorizontal,
-      ...commonStyles.paddingVertical,
-      ...commonStyles.flex,
-    },
-    imageWrap: {
-      position: 'relative',
-    },
-    image: {
-      flex: 1,
-      height: undefined,
-      width: undefined,
-      aspectRatio,
-    },
-    // Absolutely positioned sibling of ScrollingContentView (like MapSearchBar
-    // below), not a child of imageWrap: imageWrap is as tall as the whole deck
-    // image, so centering within *it* can land the spinner far below the
-    // currently-scrolled viewport on a long deck. Covering the screen instead
-    // keeps it visible regardless of scroll position or image height.
-    imageLoadingOverlay: {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      ...commonStyles.justifyCenter,
-      ...commonStyles.alignItemsCenter,
-    },
-  });
+  // On medium/expanded widths the deck is held to the reading column instead of stretching across the
+  // whole window, and centered. A landscape deck image is also fit to the viewport height when that is
+  // narrower. The cap applies from the first render: an uncapped first frame would decode the deck at
+  // window width, which for this tall image is a bitmap Android refuses to draw. Phones fill the width.
+  const maxColumnImageWidth = columnWidth - styleDefaults.marginSize * 2;
+  const maxImageWidth = isCompact
+    ? undefined
+    : aspectRatio && aspectRatio >= 1 && viewportHeight > 0
+      ? Math.min(maxColumnImageWidth, (viewportHeight - MAP_CHROME_ALLOWANCE) * aspectRatio)
+      : maxColumnImageWidth;
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        // Padding lives here, on the outer wrapper, so it does not throw off the
+        // overlay/scroll math below — that math measures imageWrap, which must
+        // be exactly the image's own box with nothing padding it out.
+        imagePadding: {
+          ...commonStyles.paddingHorizontal,
+          ...commonStyles.paddingVertical,
+          ...commonStyles.flex,
+        },
+        imageWrap: {
+          position: 'relative',
+          ...(maxImageWidth !== undefined ? {width: maxImageWidth, alignSelf: 'center'} : undefined),
+        },
+        image: {
+          flex: 1,
+          height: undefined,
+          width: undefined,
+          aspectRatio,
+        },
+        // Absolutely positioned sibling of ScrollingContentView (like MapSearchBar
+        // below), not a child of imageWrap: imageWrap is as tall as the whole deck
+        // image, so centering within *it* can land the spinner far below the
+        // currently-scrolled viewport on a long deck. Covering the screen instead
+        // keeps it visible regardless of scroll position or image height.
+        imageLoadingOverlay: {
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          ...commonStyles.justifyCenter,
+          ...commonStyles.alignItemsCenter,
+        },
+      }),
+    [aspectRatio, commonStyles, maxImageWidth],
+  );
 
   if (isLoading) {
     return (
@@ -265,41 +296,43 @@ export const MapScreen = ({navigation, route}: Props) => {
   }
 
   return (
-    <AppView>
-      <ScrollingContentView
-        isStack={true}
-        ref={scrollViewRef}
-        refreshControl={<AppRefreshControl refreshing={refreshing || isRefetching} onRefresh={handleRefresh} />}>
-        <View
-          ref={ref => {
-            scrollContentRef.current = ref;
-          }}>
-          <ListTitleView
-            title={`Deck ${shipDeck.number}${shipDeck.name ? ` - ${shipDeck.name}` : ''}`}
-            subtitle={shipDeck.roomStart ? `Staterooms ${shipDeck.roomStart} - ${shipDeck.roomEnd}` : undefined}
-          />
-          <MapIndicatorView direction={'Forward'} />
-          <View style={styles.imagePadding}>
-            <View
-              style={styles.imageWrap}
-              ref={ref => {
-                imageContainerRef.current = ref;
-              }}
-              onLayout={handleImageLayout}>
-              {imageSource && (
-                <FastImage
-                  key={shipDeck.number}
-                  style={styles.image as FastImageStyle}
-                  source={imageSource}
-                  onLoadEnd={() => setImageLoading(false)}
-                />
-              )}
-              <MapHighlightOverlay width={imageLayout.width} height={imageLayout.height} labels={highlightLabels} />
+    <AppView contentWidth={'full'}>
+      <View style={commonStyles.flex} onLayout={handleViewportLayout}>
+        <ScrollingContentView
+          isStack={true}
+          ref={scrollViewRef}
+          refreshControl={<AppRefreshControl refreshing={refreshing || isRefetching} onRefresh={handleRefresh} />}>
+          <View
+            ref={ref => {
+              scrollContentRef.current = ref;
+            }}>
+            <ListTitleView
+              title={`Deck ${shipDeck.number}${shipDeck.name ? ` - ${shipDeck.name}` : ''}`}
+              subtitle={shipDeck.roomStart ? `Staterooms ${shipDeck.roomStart} - ${shipDeck.roomEnd}` : undefined}
+            />
+            <MapIndicatorView direction={'Forward'} />
+            <View style={styles.imagePadding}>
+              <View
+                style={styles.imageWrap}
+                ref={ref => {
+                  imageContainerRef.current = ref;
+                }}
+                onLayout={handleImageLayout}>
+                {imageSource && (
+                  <FastImage
+                    key={shipDeck.number}
+                    style={styles.image as FastImageStyle}
+                    source={imageSource}
+                    onLoadEnd={() => setImageLoading(false)}
+                  />
+                )}
+                <MapHighlightOverlay width={imageLayout.width} height={imageLayout.height} labels={highlightLabels} />
+              </View>
             </View>
+            <MapIndicatorView direction={'Aft'} />
           </View>
-          <MapIndicatorView direction={'Aft'} />
-        </View>
-      </ScrollingContentView>
+        </ScrollingContentView>
+      </View>
       {imageLoading && (
         <View style={styles.imageLoadingOverlay} pointerEvents={'none'}>
           <ActivityIndicator />

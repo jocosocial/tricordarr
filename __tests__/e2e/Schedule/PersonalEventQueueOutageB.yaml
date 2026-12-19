@@ -1,0 +1,23 @@
+# Second half of the outage pair: the event queued by PersonalEventQueueOutageA.yaml is sent on
+# its own once the server answers again.
+#
+# Precondition: flow A has just run, the app is still open on Drafts & Pending, and the server has
+# been brought back (started, or resumed with `kill -CONT <pid>`).
+#
+# Env (pass with `-e NAME=value`):
+#   APP_ID                Required. com.grantcohoe.tricordarr on iOS, com.tricordarr on Android.
+#   PERSONAL_EVENT_TITLE  Optional. Must match the title flow A used.
+appId: ${APP_ID}
+env:
+  PERSONAL_EVENT_TITLE: 'Outage queue test'
+---
+# Nothing is tapped: the app probes the server every 15 seconds while something is queued, clears
+# the disruption when it answers, and sends. That can finish before this flow starts, so the flow does
+# not assert that the event is still waiting first.
+- extendedWaitUntil:
+    notVisible: 'Waiting to Send'
+    timeout: 120000
+- assertNotVisible: '(?s).*${PERSONAL_EVENT_TITLE}.*'
+- assertNotVisible: '(?s).*Connection Disrupted.*'
+# The Schedule tab's label no longer carries a count (see flow A).
+- assertNotVisible: '(?s).*, 1, .*Schedule.*'

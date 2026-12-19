@@ -17,27 +17,47 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {ForumUserParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumSearchQuery} from '#src/Queries/Forum/ForumThreadSearchQueries';
+import {useUsersHeaderQuery} from '#src/Queries/Users/UsersQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {ForumListData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.forumThreadUserScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.forumThreadUserScreen>;
 
+/**
+ * The threads started by one user. Wraps the list in the route-params gate.
+ */
 export const ForumThreadUserScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.forumHelpScreen}>
-      <DisabledFeatureScreen
-        feature={SwiftarrFeature.forums}
-        urlPath={`/forumpost/search?creatorid=${props.route.params.user.userID}`}>
-        <ForumThreadUserScreenInner {...props} />
-      </DisabledFeatureScreen>
+    <PreRegistrationScreen helpPath={AppPaths.forumHelp()}>
+      <RouteParamsScreen
+        schema={ForumUserParamsSchema}
+        urlPath={`/forumpost/search?creatorid=${props.route.params.userID}`}>
+        <DisabledFeatureScreen
+          feature={SwiftarrFeature.forums}
+          urlPath={`/forumpost/search?creatorid=${props.route.params.userID}`}>
+          <ForumThreadUserScreenInner {...props} />
+        </DisabledFeatureScreen>
+      </RouteParamsScreen>
     </PreRegistrationScreen>
   );
 };
 
-const ForumThreadUserScreenInner = ({route, navigation}: Props) => {
+/**
+ * The list of a user's forums. The list loads from the `userID` alone; the user's header, from the cache the caller
+ * seeded, only supplies the title, which appears once it is available.
+ */
+const ForumThreadUserScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
+  const params = useRouteParamsValue(ForumUserParamsSchema);
+  const {data: user} = useUsersHeaderQuery(params.userID);
   const {
     data,
     refetch,
@@ -49,7 +69,7 @@ const ForumThreadUserScreenInner = ({route, navigation}: Props) => {
     fetchNextPage,
     isFetching,
   } = useForumSearchQuery({
-    creatorid: route.params.user.userID,
+    creatorid: [params.userID],
   });
   const [forumListData, setForumListData] = useState<ForumListData[]>([]);
   const {refreshing, setRefreshing, onRefresh} = useRefresh({
@@ -61,15 +81,11 @@ const ForumThreadUserScreenInner = ({route, navigation}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.forumHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.forumHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -117,7 +133,7 @@ const ForumThreadUserScreenInner = ({route, navigation}: Props) => {
 
   return (
     <AppView>
-      <ListTitleView title={getUserBylineString(route.params.user, false, true, 'Forums by')} />
+      {user && <ListTitleView title={getUserBylineString(user, false, true, 'Forums by')} />}
       <ForumThreadList
         forumListData={forumListData}
         handleLoadNext={handleLoadNext}

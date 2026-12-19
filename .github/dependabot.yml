@@ -1,0 +1,104 @@
+version: 2
+# Dependabot auto-update config.
+#
+# Version updates wait 7 days after a release before a PR opens, so a
+# compromised package version is likely yanked before it reaches our lockfile.
+# Security updates bypass the cooldown. Auto-merge is deliberately NOT enabled:
+# every Dependabot PR gets human review.
+
+updates:
+  # JS dependencies. React Native, Expo, and React must move together with the
+  # native projects, so those bumps are left to manual upgrades.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      production:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
+      development:
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "react-native"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Expo SDK pins an exact react version (`npx expo install --check`), and
+      # react-dom / react-test-renderer must match it, so patch bumps are ignored too.
+      - dependency-name: "react"
+      - dependency-name: "@react-native/*"
+      - dependency-name: "expo"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+      # Must match the exact `react` version (peer dependency), so it moves with React.
+      - dependency-name: "react-test-renderer"
+      # React Native pins its CLI major (0.88 expects 20.x).
+      - dependency-name: "@react-native-community/cli"
+        update-types: ["version-update:semver-major"]
+      # @babel/eslint-parser and babel-preset-expo peer on @babel/core ^7.
+      - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
+      # Native modules that Expo SDK pins to an exact tested version
+      # (`npx expo install --check` reports the expected one). Move them with
+      # an SDK upgrade, not individually.
+      # babel-jest must stay on the same major as jest (excluded from Expo's pins, kept at 29).
+      - dependency-name: "babel-jest"
+        update-types: ["version-update:semver-major"]
+      # jest, @types/jest and babel-jest move together, and @react-native/jest-preset
+      # must support the jest major. Upgrade them by hand as one change.
+      - dependency-name: "jest"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/jest"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native-pager-view"
+      - dependency-name: "react-native-keyboard-controller"
+      - dependency-name: "react-native-reanimated"
+      - dependency-name: "react-native-worklets"
+      - dependency-name: "react-native-view-shot"
+      - dependency-name: "react-native-screens"
+      - dependency-name: "react-native-svg"
+      - dependency-name: "@react-native-community/slider"
+      # cookie-manager 7 drops the legacy bridge and rejects cookie values containing `;`.
+      # Verify cookie set/clear on a real iOS and Android device before taking it.
+      - dependency-name: "@preeternal/react-native-cookie-manager"
+        update-types: ["version-update:semver-major"]
+      # vector-icons 14 leaves a nested v13 `common` under the markdown-display package
+      # (two copies of a native-linked package). Fix that and check icons on a device first.
+      - dependency-name: "@react-native-vector-icons/material-design-icons"
+        update-types: ["version-update:semver-major"]
+      # babel-preset-expo declares an optional peer of @babel/runtime ^7.20.0,
+      # so 8.x fails npm resolution. Revisit when Expo widens that range.
+      - dependency-name: "@babel/runtime"
+        update-types: ["version-update:semver-major"]
+
+  # Ruby tooling (CocoaPods, Fastlane) from the Gemfile.
+  - package-ecosystem: "bundler"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    ignore:
+      # json 3.x removed the `quirks_mode` keyword that activesupport 7.2 passes to
+      # JSON.generate, which breaks `pod install`. CI does not run pod install, so the
+      # PR looks green. Revisit when activesupport drops it.
+      - dependency-name: "json"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

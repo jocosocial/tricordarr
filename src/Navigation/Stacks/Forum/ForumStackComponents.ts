@@ -1,34 +1,15 @@
 import {type RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import type {StackNavigationProp} from '@react-navigation/stack';
 
-import type {CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {Optional, WithElevation, WithScrollToTopIntent} from '#src/Types/RouteParams';
+import type {ParamListFor, ScreensOf} from '#src/Navigation/RouteTable/RouteTypes';
+import {screenNamesOf} from '#src/Navigation/RouteTable/ScreenNames';
 
-export type ForumStackParamList = CommonStackParamList & {
-  ForumCategoriesScreen: undefined;
-  ForumPostMentionScreen: Optional<WithElevation>;
-  ForumPostSelfScreen: Optional<WithScrollToTopIntent>;
-  ForumPostFavoriteScreen: undefined;
-  ForumFavoritesScreen: Optional<WithScrollToTopIntent>;
-  ForumMutesScreen: Optional<WithScrollToTopIntent>;
-  ForumOwnedScreen: Optional<WithScrollToTopIntent>;
-  ForumRecentScreen: Optional<WithScrollToTopIntent>;
-  ForumPostAlertwordScreen: {
-    alertWord: string;
-  };
-};
+/** The params of every screen the stack registers, read off the route table. */
+export type ForumStackParamList = ParamListFor<'common' | 'forum'>;
 
-export enum ForumStackComponents {
-  forumCategoriesScreen = 'ForumCategoriesScreen',
-  forumPostMentionScreen = 'ForumPostMentionScreen',
-  forumPostSelfScreen = 'ForumPostSelfScreen',
-  forumPostFavoriteScreen = 'ForumPostFavoriteScreen',
-  forumFavoritesScreen = 'ForumFavoritesScreen',
-  forumMutesScreen = 'ForumMutesScreen',
-  forumOwnedScreen = 'ForumOwnedScreen',
-  forumRecentScreen = 'ForumRecentScreen',
-  forumPostAlertwordScreen = 'ForumPostAlertwordScreen',
-}
+/** The name of each screen the stack registers by itself, read off the route table: `ForumStackComponents.x` is `'X'`. */
+export const ForumStackComponents = screenNamesOf('forum');
+export type ForumStackComponents = ScreensOf<'forum'>;
 
 export const useForumStackNavigation = () => useNavigation<StackNavigationProp<ForumStackParamList>>();
 

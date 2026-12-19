@@ -7,8 +7,9 @@ import {SecureTextField} from '#src/Components/Forms/Fields/SecureTextField';
 import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {PasswordValidation, UsernameValidation} from '#src/Libraries/ValidationSchema';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {LoginFormValues} from '#src/Types/FormValues';
 import type {OnboardingMode} from '#src/Types/RouteParams';
 
@@ -40,7 +41,7 @@ const initialValues: LoginFormValues = {
 // https://formik.org/docs/guides/react-native
 export const LoginForm = ({onSubmit, initialUsername = '', recoveryParams}: LoginFormProps) => {
   const {theme} = useAppTheme();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   return (
     <Formik
@@ -68,13 +69,13 @@ export const LoginForm = ({onSubmit, initialUsername = '', recoveryParams}: Logi
           <PrimaryActionButton
             testID={'loginForgotPassword-button'}
             buttonText={'Forgot Password'}
-            onPress={() => commonNavigation.push(CommonStackComponents.accountRecoveryScreen, recoveryParams)}
+            onPress={() => openPath(AppPaths.accountRecovery(recoveryParams))}
             buttonColor={theme.colors.twitarrNeutralButton}
           />
           <PrimaryActionButton
             testID={'loginForgotUsername-button'}
             buttonText={'Forgot Username'}
-            onPress={() => commonNavigation.push(CommonStackComponents.usernameLookupScreen, recoveryParams)}
+            onPress={() => openPath(AppPaths.usernameLookup(recoveryParams))}
             buttonColor={theme.colors.twitarrNeutralButton}
           />
         </FormView>

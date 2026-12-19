@@ -1,13 +1,14 @@
 import React from 'react';
-import {Card, List} from 'react-native-paper';
+import {Card} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserContentCardProps {
@@ -21,7 +22,7 @@ interface UserContentCardProps {
  */
 export const UserContentCard = ({user}: UserContentCardProps) => {
   const {commonStyles} = useStyles();
-  const commonNavigation = useCommonStack();
+  const openUserContent = useOpenUserContent();
   const {hasModerator} = usePrivilege();
   const {preRegistrationMode} = usePreRegistration();
   const linkStyle = preRegistrationMode ? commonStyles.disabled : undefined;
@@ -30,30 +31,30 @@ export const UserContentCard = ({user}: UserContentCardProps) => {
 
   return (
     <Card>
-      <Card.Title title={`Content by @${user.header.username}`} />
+      <Card.Title titleNumberOfLines={0} title={`Content by @${user.header.username}`} />
       <Card.Content style={[commonStyles.paddingHorizontalZero]}>
         <ListSection>
-          <List.Item
+          <BaseListItem
             title={'Forums'}
             left={() => getIcon(AppIcons.forum)}
             disabled={preRegistrationMode}
             style={linkStyle}
-            onPress={() => commonNavigation.push(CommonStackComponents.forumThreadUserScreen, {user: user.header})}
+            onPress={() => openUserContent('forumThreads', user.header)}
           />
-          <List.Item
+          <BaseListItem
             title={'Photostream'}
             left={() => getIcon(AppIcons.photostream)}
             disabled={preRegistrationMode}
             style={linkStyle}
-            onPress={() => commonNavigation.push(CommonStackComponents.photostreamUserScreen, {user: user.header})}
+            onPress={() => openUserContent('photostream', user.header)}
           />
           {hasModerator && (
-            <List.Item
+            <BaseListItem
               title={'Forum Posts'}
               left={() => getIcon(AppIcons.moderator)}
               disabled={preRegistrationMode}
               style={linkStyle}
-              onPress={() => commonNavigation.push(CommonStackComponents.forumPostUserScreen, {user: user.header})}
+              onPress={() => openUserContent('forumPosts', user.header)}
             />
           )}
         </ListSection>

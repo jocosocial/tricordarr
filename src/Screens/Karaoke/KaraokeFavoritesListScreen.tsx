@@ -10,15 +10,16 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useKaraokeSongsQuery} from '#src/Queries/Karaoke/KaraokeQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.karaokeFavoritesListScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.karaokeFavoritesListScreen>;
 
 /**
  * Favorites are inherently per-user, so this stays behind LoggedInScreen even though the rest
@@ -28,7 +29,7 @@ export const KaraokeFavoritesListScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
       <LoggedInScreen>
-        <PreRegistrationScreen helpScreen={CommonStackComponents.karaokeHelpScreen}>
+        <PreRegistrationScreen helpPath={AppPaths.karaokeHelp()}>
           <DisabledFeatureScreen feature={SwiftarrFeature.karaoke} urlPath={'/karaoke/favorites'}>
             <KaraokeFavoritesListScreenInner {...props} />
           </DisabledFeatureScreen>
@@ -51,7 +52,17 @@ const KaraokeFavoritesListScreenInner = (_props: Props) => {
     isFetchingNextPage,
   });
 
-  const items = useMemo(() => data?.pages.flatMap(p => p.songs) ?? [], [data?.pages]);
+  const items = useMemo(
+    () =>
+      data
+        ? flattenPagesUnique(
+            data,
+            p => p.songs,
+            s => s.songID,
+          )
+        : [],
+    [data],
+  );
 
   if (isLoading) {
     return (

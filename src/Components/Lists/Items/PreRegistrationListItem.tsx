@@ -1,8 +1,8 @@
 import {useCallback} from 'react';
 import {StyleSheet} from 'react-native';
-import {List} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 interface PreRegistrationListItemProps {
@@ -33,7 +33,7 @@ export const PreRegistrationListItem = (props: PreRegistrationListItemProps) => 
   }, [props.iconName, commonStyles.onTwitarrButton.color]);
 
   return (
-    <List.Item
+    <BaseListItem
       style={styles.item}
       title={props.title}
       titleStyle={styles.title}

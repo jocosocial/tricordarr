@@ -3,7 +3,8 @@ import {Menu} from 'react-native-paper';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 
 interface SetOrganizerMenuItemProps {
   closeMenu: () => void;
@@ -16,12 +17,12 @@ interface SetOrganizerMenuItemProps {
  */
 export const SetOrganizerMenuItem = ({closeMenu, eventID, disabled}: SetOrganizerMenuItemProps) => {
   const {snackbarTry} = useSnackbar();
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const handlePress = useCallback(() => {
     closeMenu();
-    navigation.push(CommonStackComponents.eventAddPerformerScreen, {eventID: String(eventID)});
-  }, [closeMenu, eventID, navigation]);
+    openPath(AppPaths.eventAddPerformer(String(eventID)));
+  }, [closeMenu, eventID, openPath]);
 
   return (
     <Menu.Item

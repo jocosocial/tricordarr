@@ -1,8 +1,10 @@
 import {FezType} from '#src/Enums/FezType';
 import type {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {getFezEndpoint, getFezListEndpoint} from '#src/Queries/Fez/FezCacheKeys';
 import {type TokenAuthPaginationQueryOptionsTypeV2, useTokenAuthPaginationQuery} from '#src/Queries/TokenAuthQuery';
 import {type FezData, FezDataSchema, type FezListData, FezListDataSchema} from '#src/Structs/ControllerStructs';
+import type {FezJoinedQuery, FezOpenQuery} from '#src/Structs/QueryStructs';
 import type {FezListEndpoints} from '#src/Types';
 
 // https://medium.com/@deshan.m/reusable-react-query-hooks-with-typescript-simplifying-api-calls-f2583b24c82a
@@ -19,7 +21,7 @@ interface FezQueryProps {
 export const defaultFezQueryOptions = {refetchOnWindowFocus: 'always', refetchOnMount: 'always'} as const;
 
 export const useFezQuery = ({fezID, options = defaultFezQueryOptions}: FezQueryProps) => {
-  return useTokenAuthPaginationQuery<FezData>(`/fez/${fezID}`, {...options, schema: FezDataSchema});
+  return useTokenAuthPaginationQuery<FezData>(getFezEndpoint(fezID), {...options, schema: FezDataSchema});
 };
 
 // Mostly mirrors https://github.com/jocosocial/swiftarr/blob/master/Sources/swiftarr/Controllers/FezController.swift
@@ -44,7 +46,7 @@ export const useFezListQuery = ({
   cruiseDay,
   fezType,
   hidePast,
-  endpoint,
+  endpoint = 'joined',
   excludeFezType,
   options = {refetchOnWindowFocus: 'always', refetchOnMount: 'always'},
   onlyNew,
@@ -54,23 +56,30 @@ export const useFezListQuery = ({
   forUser,
   lfgTypesOnly,
 }: FezListQueryOptions) => {
-  const queryParams = {
-    // Heads up, Swiftarr is case-sensitive with query params. forUser != foruser.
-    // The !== undefined is necessary because 0 is false-y.
+  const types = fezType === undefined ? undefined : [fezType].flat();
+  const excludeTypes = excludeFezType ? [excludeFezType].flat() : undefined;
+  // Heads up, Swiftarr is case-sensitive with query params. forUser != foruser.
+  // The !== undefined is necessary because 0 is false-y.
+  const openQueryParams: FezOpenQuery = {
     ...(cruiseDay !== undefined && {cruiseday: cruiseDay}),
-    ...(fezType !== undefined && {type: fezType}),
+    ...(types && {type: types}),
     ...(hidePast !== undefined && {hidePast: hidePast}),
-    ...(excludeFezType && {excludetype: excludeFezType}),
     // lfgtypes is mutually exclusive with type.
     ...(lfgTypesOnly && {lfgtypes: lfgTypesOnly}),
+    ...(search && {search: search}),
+  };
+  // Swiftarr's open list has no exclusion, participant, ID or mailbox filters, so only the other lists send them.
+  const joinedQueryParams: FezJoinedQuery = {
+    ...openQueryParams,
+    ...(excludeTypes && {excludetype: excludeTypes}),
     ...(onlyNew !== undefined && {onlynew: onlyNew}),
     ...(favorite !== undefined && {favorite: favorite}),
-    ...(search && {search: search}),
     ...(matchID && {matchID: matchID}),
     ...(forUser !== undefined && {foruser: forUser.toLowerCase()}),
   };
+  const queryParams = endpoint === 'open' ? openQueryParams : joinedQueryParams;
   return useTokenAuthPaginationQuery<FezListData>(
-    `/fez/${endpoint}`,
+    getFezListEndpoint(endpoint),
     {...options, schema: FezListDataSchema},
     queryParams,
   );

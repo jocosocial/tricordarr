@@ -34,6 +34,11 @@ interface MessageViewProps {
   showFavoriteAuthor?: boolean;
   isBookmarked?: boolean;
   isPinned?: boolean;
+  /**
+   * Reactions under the message. They sit inside the long-press area, so a long press anywhere on the
+   * bubble opens the actions menu; the badges handle their own taps.
+   */
+  reactionBadges?: ReactNode;
   renderActionsMenu: (props: MessageViewActionsMenuProps) => ReactNode;
   /**
    * Applied to the pressable that opens the actions menu, so E2E flows can long-press a
@@ -62,6 +67,7 @@ export const MessageView = ({
   showFavoriteAuthor,
   isBookmarked,
   isPinned,
+  reactionBadges,
   renderActionsMenu,
   testID,
 }: MessageViewProps) => {
@@ -78,7 +84,7 @@ export const MessageView = ({
           ...commonStyles.roundedBorderLarge,
           ...(messageOnRight ? commonStyles.primaryContainer : commonStyles.secondaryContainer),
           ...(messageOnRight ? commonStyles.flexEnd : commonStyles.flexStart),
-          ...(fullWidth ? commonStyles.fullWidth : undefined),
+          ...(fullWidth ? commonStyles.fullWidth : commonStyles.messageBubble),
         },
         messageText: {
           ...(messageOnRight ? commonStyles.primaryContainer : commonStyles.secondaryContainer),
@@ -171,6 +177,7 @@ export const MessageView = ({
             {isPinned && <AppIcon icon={AppIcons.pin} style={commonStyles.flexEnd} />}
           </View>
         </View>
+        {reactionBadges}
       </TouchableOpacity>
     </View>
   );

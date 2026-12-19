@@ -4,14 +4,15 @@ import React from 'react';
 import {ShadowPerformerForm} from '#src/Components/Forms/Performer/ShadowPerformerForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {usePerformerCacheReducer} from '#src/Hooks/Performer/usePerformerCacheReducer';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerUpsertMutation} from '#src/Queries/Performer/PerformerMutations';
+import {usePerformerQuery} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import type {PerformerUploadData} from '#src/Structs/ControllerStructs';
+import type {PerformerData, PerformerUploadData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.performerEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.performerEditScreen>;
 
 export const PerformerEditScreen = (props: Props) => {
   return (
@@ -22,14 +23,25 @@ export const PerformerEditScreen = (props: Props) => {
           ? `/performer/shadow/addtoevent/${props.route.params.eventID}`
           : '/performer/shadow/self'
       }>
-      <PerformerEditScreenInner {...props} />
+      <PerformerEditLoader {...props} />
     </DisabledFeatureScreen>
   );
 };
 
-const PerformerEditScreenInner = ({navigation, route}: Props) => {
+/**
+ * Loads the performer being edited by ID, from the cache the performer screen filled.
+ */
+const PerformerEditLoader = (props: Props) => {
+  const {data, error, refetch} = usePerformerQuery(props.route.params.performerID);
+  return (
+    <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this performer.'}>
+      {performerData => <PerformerEditScreenInner {...props} performerData={performerData} />}
+    </LoadGateView>
+  );
+};
+
+const PerformerEditScreenInner = ({navigation, route, performerData}: Props & {performerData: PerformerData}) => {
   const performerMutation = usePerformerUpsertMutation();
-  const {upsertPerformer} = usePerformerCacheReducer();
 
   /**
    * Awaits the mutation so Formik keeps the submit button disabled until the request settles.
@@ -37,11 +49,10 @@ const PerformerEditScreenInner = ({navigation, route}: Props) => {
    */
   const onSubmit = async (values: PerformerUploadData) => {
     try {
-      const response = await performerMutation.mutateAsync({
+      await performerMutation.mutateAsync({
         performerData: values,
         eventID: route.params.eventID,
       });
-      upsertPerformer(response.data);
       navigation.goBack();
     } catch {
       // useTokenAuthMutation surfaces the error in a snackbar.
@@ -49,13 +60,13 @@ const PerformerEditScreenInner = ({navigation, route}: Props) => {
   };
 
   const initialValues: PerformerUploadData = {
-    ...route.params.performerData,
-    name: route.params.performerData.header.name,
+    ...performerData,
+    name: performerData.header.name,
     photo: {
-      filename: route.params.performerData.header.photo,
+      filename: performerData.header.photo,
     },
-    isOfficialPerformer: route.params.performerData.header.isOfficialPerformer,
-    eventUIDs: route.params.performerData.events.map(e => e.eventID),
+    isOfficialPerformer: performerData.header.isOfficialPerformer,
+    eventUIDs: performerData.events.map(e => e.eventID),
   };
 
   return (

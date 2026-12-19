@@ -1,7 +1,9 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 
+import {DiningDisclaimerView} from '#src/Components/Views/Static/DiningDisclaimerView';
 import {DisabledView} from '#src/Components/Views/Static/DisabledView';
+import {ExperimentsView} from '#src/Components/Views/Static/ExperimentsView';
 import {KrakenView} from '#src/Components/Views/Static/KrakenView';
 import {MaintenanceModeView} from '#src/Components/Views/Static/MaintenanceModeView';
 import {NoAccessView} from '#src/Components/Views/Static/NoAccessView';
@@ -15,7 +17,7 @@ import type {
 
 export type Props = StackScreenProps<
   SettingsStackParamList,
-  SettingsStackScreenComponents.checkpointPreviewSettingScreen
+  typeof SettingsStackScreenComponents.checkpointPreviewSettingScreen
 >;
 
 /**
@@ -37,5 +39,9 @@ export const CheckpointPreviewSettingScreen = ({route}: Props) => {
       return <MaintenanceModeView />;
     case CheckpointPreview.noAccess:
       return <NoAccessView />;
+    case CheckpointPreview.experiments:
+      return <ExperimentsView />;
+    case CheckpointPreview.diningDisclaimer:
+      return <DiningDisclaimerView onAcknowledge={() => undefined} />;
   }
 };

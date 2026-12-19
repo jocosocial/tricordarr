@@ -10,16 +10,38 @@ import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useDailyThemeQuery} from '#src/Queries/Alert/DailyThemeQueries';
+import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
+import {useDailyThemeData} from '#src/Hooks/UI/useDailyTheme';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {DailyThemeData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.dailyThemeScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.dailyThemeScreen>;
 
-export const DailyThemeScreen = ({route, navigation}: Props) => {
-  const {refetch} = useDailyThemeQuery();
+/**
+ * The details of the theme for one cruise day. Resolves the theme from the daily theme list cache by day.
+ */
+export const DailyThemeScreen = (props: Props) => {
+  const {data, error, refetch} = useDailyThemeData(props.route.params.cruiseDay);
+  return (
+    <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this theme.'}>
+      {dailyTheme => <DailyThemeScreenInner {...props} dailyTheme={dailyTheme} refetch={refetch} />}
+    </LoadGateView>
+  );
+};
+
+const DailyThemeScreenInner = ({
+  navigation,
+  dailyTheme,
+  refetch,
+}: Props & {dailyTheme: DailyThemeData; refetch: () => Promise<unknown>}) => {
+  const openPath = useOpenPath();
   const {commonStyles} = useStyles();
+  const access = useAdminAccess();
   const [refreshing, setRefreshing] = useState(false);
   const styles = StyleSheet.create({
     imageView: {
@@ -28,19 +50,25 @@ export const DailyThemeScreen = ({route, navigation}: Props) => {
     },
   });
 
+  // The default themes shown for days without one are not saved, so there is nothing to edit.
+  const canEdit = access.canManageThemes && !dailyTheme.themeID.startsWith('default_theme');
+
   const getNavButtons = useCallback(() => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.dailyThemeHelpScreen)}
-          />
+          {canEdit && (
+            <Item
+              title={'Edit'}
+              iconName={AppIcons.edit}
+              onPress={() => openPath(AppPaths.adminDailyThemeEdit(dailyTheme.themeID))}
+            />
+          )}
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.dailyThemeHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [canEdit, dailyTheme.themeID, openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -59,11 +87,11 @@ export const DailyThemeScreen = ({route, navigation}: Props) => {
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <ListSection>
-          <DataFieldListItem description={route.params.dailyTheme.title} title={'Title'} />
-          <DataFieldListItem description={route.params.dailyTheme.info} title={'Info'} />
-          {route.params.dailyTheme.image && (
+          <DataFieldListItem description={dailyTheme.title} title={'Title'} />
+          <DataFieldListItem description={dailyTheme.info} title={'Info'} />
+          {dailyTheme.image && (
             <View style={styles.imageView}>
-              <APIImage path={route.params.dailyTheme.image} />
+              <APIImage path={dailyTheme.image} />
             </View>
           )}
         </ListSection>

@@ -1,10 +1,11 @@
 import React, {useState} from 'react';
-import {ScrollView, View} from 'react-native';
+import {View} from 'react-native';
 
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
+import {AppScrollView} from '#src/Components/Views/Content/AppScrollView';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
@@ -34,7 +35,7 @@ export const AccountInfoSettingsScreen = () => {
 
   return (
     <AppView>
-      <ScrollView refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+      <AppScrollView refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <View>
           <ListSubheader>Profile Public Data</ListSubheader>
           <DataFieldListItem title={'UserID'} description={currentUserID ?? 'N/A'} />
@@ -54,7 +55,7 @@ export const AccountInfoSettingsScreen = () => {
           <ListSubheader>User Roles</ListSubheader>
           <DataFieldListItem title={'Roles'} description={rolesDescription} />
         </View>
-      </ScrollView>
+      </AppScrollView>
     </AppView>
   );
 };

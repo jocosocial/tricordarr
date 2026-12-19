@@ -2,10 +2,16 @@ import React, {type PropsWithChildren, useMemo} from 'react';
 import {Platform, StyleSheet} from 'react-native';
 
 import {DefaultHeaderBackButton} from '#src/Components/Buttons/HeaderButtons/DefaultHeaderBackButton';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {StyleContext} from '#src/Context/Contexts/StyleContext';
+import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {AppConstants} from '#src/Libraries/AppConstants';
+import type {WidthClass} from '#src/Libraries/Layout/FormFactor';
+import {getTabletPushOptions} from '#src/Libraries/Layout/Transitions';
 import {isAndroid, isIOS} from '#src/Libraries/Platform/Detection';
+import {capTextScale, createTextScale, type TextScale} from '#src/Libraries/TextScale';
 import type {AppTheme} from '#src/Styles/Theme';
 
 /**
@@ -42,12 +48,69 @@ export const styleDefaults = {
   swipeableButtonMinWidth: 68,
   // Border marking the current thing, such as a ship map location or the event being compared in Overlapping Events.
   highlightBorderWidth: 2,
+  // Responsive layout. See docs/Specifications/Layout.md. These are caps applied on medium/expanded
+  // width classes only; compact (phones) is never constrained.
+  contentMaxWidth: 640, // reading column: chat, forum, Today (single column), profile (stacked)
+  contentMaxWidthWide: 840, // card lists (schedule, LFG) and two-column layouts (Today split, profile)
+  gridMinItemWidth: 180, // performers / photostream cells
+  imageMaxWidth: 480, // post images, photostream in single column
+  messageBubbleMaxWidthRatio: 0.8, // of the reading column
+  cardCoverHeight: 195, // Paper's Card.Cover height. Kept on compact so phones are unchanged.
+  cardCoverAspectRatio: 16 / 6, // replaces the fixed height on medium/expanded
 };
 
 export type StyleDefaults = typeof styleDefaults;
 
-export const createCommonStyles = (theme: AppTheme) =>
-  StyleSheet.create({
+/** The text scale at Default with no device multiplier: every token equals its base size. */
+const baseTextScale = createTextScale({appScale: null, deviceScale: 1});
+
+/**
+ * The style defaults for a text size. `fontSize` is a text token (compensated so it renders at the chosen size) and
+ * `iconSizeSmall`, which sits inline with text, grows with the true scale. Everything else is unchanged by text size.
+ */
+export const createStyleDefaults = (textScale: TextScale = baseTextScale): StyleDefaults => ({
+  ...styleDefaults,
+  fontSize: textScale.toToken(styleDefaults.fontSize),
+  iconSizeSmall: styleDefaults.iconSizeSmall * textScale.scale,
+});
+
+/** The header title font size before text scaling. */
+const NAVIGATION_HEADER_TITLE_SIZE = Platform.select({ios: 17, android: 20, default: 20});
+
+/**
+ * Resolved responsive layout numbers for components that must compute (grid column counts,
+ * map sizing) rather than just apply a style. Max widths are undefined on compact (no cap).
+ */
+export const createLayout = (widthClass: WidthClass) => {
+  const constrained = widthClass !== 'compact';
+  return {
+    contentMaxWidth: constrained ? styleDefaults.contentMaxWidth : undefined,
+    contentMaxWidthWide: constrained ? styleDefaults.contentMaxWidthWide : undefined,
+    gridMinItemWidth: styleDefaults.gridMinItemWidth,
+    imageMaxWidth: constrained ? styleDefaults.imageMaxWidth : undefined,
+    messageBubbleMaxWidth: constrained
+      ? styleDefaults.contentMaxWidth * styleDefaults.messageBubbleMaxWidthRatio
+      : undefined,
+  };
+};
+
+export type Layout = ReturnType<typeof createLayout>;
+
+/**
+ * The shared style objects for a theme, with the responsive entries (content column, bubble and image caps, card
+ * cover) resolved for a width class.
+ *
+ * @param widthClass Responsive styles (content column, bubble and image caps) resolve against this.
+ * @param textScale Font size tokens and inline emoji size resolve against this.
+ */
+export const createCommonStyles = (
+  theme: AppTheme,
+  widthClass: WidthClass = 'compact',
+  textScale: TextScale = baseTextScale,
+) => {
+  const layout = createLayout(widthClass);
+  const chromeTextScale = capTextScale(textScale);
+  return StyleSheet.create({
     margin: {
       margin: styleDefaults.marginSize,
     },
@@ -78,6 +141,9 @@ export const createCommonStyles = (theme: AppTheme) =>
     },
     gapSmall: {
       gap: styleDefaults.marginSize / 2,
+    },
+    flexShrink: {
+      flexShrink: 1,
     },
     flexRow: {
       flexDirection: 'row',
@@ -142,6 +208,9 @@ export const createCommonStyles = (theme: AppTheme) =>
     },
     alignItemsCenter: {
       alignItems: 'center',
+    },
+    alignItemsStart: {
+      alignItems: 'flex-start',
     },
     alignItemsEnd: {
       alignItems: 'flex-end',
@@ -263,15 +332,16 @@ export const createCommonStyles = (theme: AppTheme) =>
     backgroundTransparent: {
       backgroundColor: 'transparent',
     },
+    // Stack header title: transparent so it takes the header's color, at the chrome text size.
+    headerTitle: {
+      backgroundColor: 'transparent',
+      fontSize: chromeTextScale.toToken(NAVIGATION_HEADER_TITLE_SIZE),
+    },
     positionAbsolute: {
       position: 'absolute',
     },
     navigationHeaderTitle: {
-      fontSize: Platform.select({
-        ios: 17,
-        android: 20,
-        default: 20,
-      }),
+      fontSize: chromeTextScale.toToken(NAVIGATION_HEADER_TITLE_SIZE),
       lineHeight: undefined,
       fontFamily: 'sans-serif-medium',
     },
@@ -282,8 +352,8 @@ export const createCommonStyles = (theme: AppTheme) =>
       borderBottomWidth: 0,
     },
     emoji: {
-      width: 20, //styleDefaults.fontSize * 1.5,
-      height: 20, //styleDefaults.fontSize * 1.5,
+      width: 20 * textScale.scale,
+      height: 20 * textScale.scale,
     },
     textCenter: {
       textAlign: 'center',
@@ -299,10 +369,18 @@ export const createCommonStyles = (theme: AppTheme) =>
       width: styleDefaults.marginSize * 2,
     },
     fontSizeDefault: {
-      fontSize: styleDefaults.fontSize,
+      fontSize: textScale.toToken(styleDefaults.fontSize),
     },
     fontSizeLabel: {
-      fontSize: styleDefaults.fontSize * 0.75,
+      fontSize: textScale.toToken(styleDefaults.fontSize * 0.75),
+    },
+    // React Native's own Text (no Paper variant) draws at 14 unless given a size.
+    fontSizeNative: {
+      fontSize: textScale.toToken(14),
+    },
+    // Paper's HelperText is hardcoded to 12 and ignores the theme's fonts.
+    fontSizeHelper: {
+      fontSize: textScale.toToken(12),
     },
     fontFamilyNormal: {
       fontFamily: 'sans-serif',
@@ -386,6 +464,9 @@ export const createCommonStyles = (theme: AppTheme) =>
     twitarrNegative: {
       backgroundColor: theme.colors.twitarrNegativeButton,
     },
+    twitarrGrey: {
+      backgroundColor: theme.colors.twitarrGrey,
+    },
     twitarrBanner: {
       backgroundColor: theme.colors.twitarrYellow,
     },
@@ -412,6 +493,10 @@ export const createCommonStyles = (theme: AppTheme) =>
       color: theme.colors.onTwitarrYellow,
     },
     onTwitarrBanner: {
+      color: theme.colors.onTwitarrYellow,
+    },
+    badgeWarning: {
+      backgroundColor: theme.colors.twitarrYellow,
       color: theme.colors.onTwitarrYellow,
     },
     errorContainer: {
@@ -494,7 +579,48 @@ export const createCommonStyles = (theme: AppTheme) =>
     textAlignRight: {
       textAlign: 'right',
     },
+    // Responsive layout. maxWidth is undefined on compact so phones are unchanged.
+    contentColumn: {
+      flex: 1,
+      width: '100%',
+      maxWidth: layout.contentMaxWidth,
+      alignSelf: 'center',
+    },
+    contentColumnWide: {
+      flex: 1,
+      width: '100%',
+      maxWidth: layout.contentMaxWidthWide,
+      alignSelf: 'center',
+    },
+    // The cap for a scroll view's contentContainerStyle and for ContentColumnView: no flex, which would shrink a
+    // scroll view's content to the viewport and make a pinned sibling take half the screen.
+    scrollContentColumn: {
+      width: '100%',
+      maxWidth: layout.contentMaxWidth,
+      alignSelf: 'center',
+    },
+    scrollContentColumnWide: {
+      width: '100%',
+      maxWidth: layout.contentMaxWidthWide,
+      alignSelf: 'center',
+    },
+    contentColumnFull: {
+      flex: 1,
+      width: '100%',
+    },
+    messageBubble: {
+      maxWidth: layout.messageBubbleMaxWidth,
+    },
+    postImage: {
+      maxWidth: layout.imageMaxWidth,
+    },
+    // height is explicitly undefined off-compact so it overrides Paper's fixed Card.Cover height.
+    cardCover:
+      widthClass === 'compact'
+        ? {width: '100%', height: styleDefaults.cardCoverHeight}
+        : {width: '100%', height: undefined, aspectRatio: styleDefaults.cardCoverAspectRatio},
   });
+};
 
 export type CommonStyles = ReturnType<typeof createCommonStyles>;
 
@@ -504,17 +630,45 @@ export type CommonStyles = ReturnType<typeof createCommonStyles>;
 const renderAndroidBackButton = ({canGoBack}: {canGoBack?: boolean}) =>
   canGoBack ? <DefaultHeaderBackButton /> : null;
 
+/**
+ * Publishes the app's styles: commonStyles and layout resolved for the theme and window width class, and the stack
+ * screenOptions, which follow the navigation chrome.
+ */
 export const StyleProvider = ({children}: PropsWithChildren) => {
   const {theme} = useAppTheme();
+  const {widthClass} = useFormFactor();
+  const navChrome = useNavChrome();
 
-  const commonStyles = useMemo(() => createCommonStyles(theme), [theme]);
+  const textScale = useTextScale();
+
+  const commonStyles = useMemo(() => createCommonStyles(theme, widthClass, textScale), [theme, widthClass, textScale]);
+  const textStyleDefaults = useMemo(() => createStyleDefaults(textScale), [textScale]);
+  const layout = useMemo(() => createLayout(widthClass), [widthClass]);
+
+  // On the rail chrome the stack headers and the rail share one surface color (an L-shaped chrome around the content),
+  // with a single hairline under the header that lines up with the one under the rail's own header. The default header
+  // shadow or elevation is dropped so the hairline is the only separator.
+  const railHeaderStyle = useMemo(
+    () =>
+      StyleSheet.create({
+        header: {
+          backgroundColor: theme.colors.elevation.level2,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: theme.colors.outlineVariant,
+        },
+      }).header,
+    [theme.colors.elevation.level2, theme.colors.outlineVariant],
+  );
 
   const screenOptions = useMemo(
     () => ({
       // headerStyle seems to only accept backgroundColor.
       // https://reactnavigation.org/docs/elements/#headerstyle
-      headerStyle: commonStyles.background,
-      headerTitleStyle: commonStyles.background,
+      headerStyle: navChrome === 'rail' ? railHeaderStyle : commonStyles.background,
+      ...(navChrome === 'rail' ? {headerShadowVisible: false} : {}),
+      ...getTabletPushOptions(navChrome),
+      // Transparent so the title takes whatever color the header is (the rail chrome tints it).
+      headerTitleStyle: commonStyles.headerTitle,
       headerTintColor: theme.colors.onBackground,
       // Inset the header button containers from the screen edges. This is the only edge spacing in the header: header
       // buttons are padded out to the minimum touch target with the icon centered, so the icon sits this plus
@@ -534,12 +688,12 @@ export const StyleProvider = ({children}: PropsWithChildren) => {
       // drawer screens. Screens that set headerLeft still override this.
       ...(isAndroid ? {headerLeft: renderAndroidBackButton} : {}),
     }),
-    [commonStyles, theme.colors.onBackground],
+    [commonStyles, theme.colors.onBackground, navChrome, railHeaderStyle],
   );
 
   const contextValue = useMemo(
-    () => ({commonStyles, styleDefaults, rgbToTransparent, screenOptions}),
-    [commonStyles, screenOptions],
+    () => ({commonStyles, styleDefaults: textStyleDefaults, rgbToTransparent, screenOptions, layout}),
+    [commonStyles, textStyleDefaults, screenOptions, layout],
   );
 
   return <StyleContext.Provider value={contextValue}>{children}</StyleContext.Provider>;

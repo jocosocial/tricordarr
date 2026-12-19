@@ -24,7 +24,8 @@ import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useScheduleCruiseDay} from '#src/Context/Contexts/ScheduleCruiseDayContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {usePagerSelectedDay} from '#src/Hooks/Time/usePagerSelectedDay';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {DayPlannerVariant} from '#src/Types/DayPlanner';
 
 const AnimatedPagerView = Animated.createAnimatedComponent(PagerView);
@@ -262,7 +263,8 @@ export const DayPlannerPagerView = ({variant}: DayPlannerPagerViewProps) => {
           {variant === 'personal' ? (
             <ScheduleDayScreenActionsMenu
               onRefresh={onRefresh}
-              helpScreen={CommonStackComponents.scheduleDayPlannerHelpScreen}
+              helpPath={AppPaths.scheduleDayPlannerHelp()}
+              showSubscribe={true}
             />
           ) : (
             <ShutternautCalendarScreenActionsMenu onRefresh={onRefresh} />
@@ -280,7 +282,7 @@ export const DayPlannerPagerView = ({variant}: DayPlannerPagerViewProps) => {
   }, [getNavButtons, navigation]);
 
   return (
-    <AppView>
+    <AppView contentWidth={'full'}>
       <TimezoneWarningView />
       <ScheduleHeaderView
         selectedCruiseDay={selectedCruiseDay}

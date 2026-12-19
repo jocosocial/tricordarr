@@ -12,21 +12,24 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {CommunitySupportFeatureScreen} from '#src/Screens/Checkpoint/CommunitySupportFeatureScreen';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.communitySupportHomeScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.communitySupportHomeScreen>;
 
 /**
  * Hub for the Community Support team: filing and reviewing reports, the team log, and the shared
  * @CommunitySupport mailbox.
  */
 const CommunitySupportHomeScreenInner = () => {
+  const openPath = useOpenPath();
   const navigation = useCommonStack();
   const {data, refetch} = useUserNotificationDataQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
@@ -52,26 +55,29 @@ const CommunitySupportHomeScreenInner = () => {
             <NavigationListItem
               title={'Reports'}
               description={'Review reports, change their status, and discuss them.'}
-              navComponent={CommonStackComponents.communitySupportReportsScreen}
+              navPath={AppPaths.communitySupportReports()}
               unreadCount={communitySupportData?.openReportCount}
             />
             <NavigationListItem
               title={'Log'}
               description={'Everything the team has done with reports.'}
-              navComponent={CommonStackComponents.communitySupportActionLogScreen}
+              navPath={AppPaths.communitySupportActionLog()}
             />
             <NavigationListItem
               title={'Seamail to @CommunitySupport'}
               description={'Seamails where @CommunitySupport is a participant.'}
-              navComponent={CommonStackComponents.seamailListScreen}
-              params={{asPrivilegedUser: PrivilegedUserAccounts.CommunitySupport, noDrawer: true}}
+              navPath={AppPaths.seamailList({
+                asPrivilegedUser: PrivilegedUserAccounts.CommunitySupport,
+                noDrawer: true,
+              })}
               unreadCount={communitySupportData?.newSeamailMessageCount}
             />
             <NavigationListItem
               title={'Forum Mentions of @CommunitySupport'}
               description={'Forum posts that mention @CommunitySupport.'}
-              navComponent={CommonStackComponents.forumPostMentionScreen}
-              params={{asPrivilegedUser: PrivilegedUserAccounts.CommunitySupport}}
+              onPress={() =>
+                openPath(AppPaths.forumPostMentions({asPrivilegedUser: PrivilegedUserAccounts.CommunitySupport}))
+              }
               unreadCount={communitySupportData?.newForumMentionCount}
             />
           </ListSection>

@@ -5,6 +5,9 @@ Many of these have been moved to [cursorrules](../.cursorrules)
 Query cache, cache reducers, optimistic updates, mutation in-flight state and invalidation now
 live in [Cache and State](<Cache and State.md>).
 
+Responsive and tablet layout (width classes, content column, responsive styles) is specified in
+[Layout](Specifications/Layout.md).
+
 ## iPad `scrollsToTop`
 
 On iPad, tapping the navigation header is treated as a status-bar tap. That fires `scrollToTop` on every `UIScrollView` still in the native hierarchy with the default `scrollsToTop={true}` — including off-screen overlays and inactive tabs. Set `scrollsToTop={false}` on:
@@ -45,6 +48,8 @@ Outermost to innermost, checkpoints compose as:
 
 A screen that's viewable while logged out must still hide (not just query-gate) any control that only makes sense for a logged-in user — e.g. `BoardgameListScreen`'s Favorites toggle is hidden via `isLoggedIn` rather than relying on the query to reject an anonymous `favorite` filter. And a screen that's inherently per-user even though its feature area is otherwise open (e.g. `KaraokeFavoritesListScreen`) keeps `LoggedInScreen` rather than dropping it just because sibling screens in the same feature do.
 
+`ExperimentsScreen` gates a feature on `enableExperiments`. A checkpoint that asks for a one-time acknowledgement, like `DiningDisclaimerScreen`, stores it in `appConfig`. A feature's own wrapper (`DiningFeatureScreen`, `ModeratorFeatureScreen`) composes the checkpoints it needs.
+
 ## Keyboard Avoidance
 
 `AppView` no longer owns a global `KeyboardAvoidingView` (see issue #573) — it caused double compensation on form screens and fought the chat list's `maintainVisibleContentPosition` on chat screens. Keyboard handling is per-screen now. Pick based on what the screen actually contains:
@@ -55,14 +60,12 @@ A screen that's viewable while logged out must still hide (not just query-gate) 
 
 ```tsx
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
-import {useKeyboardVerticalOffset} from '#src/Hooks/Keyboard/useKeyboardVerticalOffset';
 
-const keyboardVerticalOffset = useKeyboardVerticalOffset();
 const {commonStyles} = useStyles();
 
 return (
   <AppView>
-    <KeyboardAvoidingView style={commonStyles.flex} behavior={'padding'} keyboardVerticalOffset={keyboardVerticalOffset}>
+    <KeyboardAvoidingView style={commonStyles.flex} behavior={'padding'} automaticOffset>
       <ScrollingContentView>...</ScrollingContentView>  {/* or the list, in its own flex:1 View + overlay */}
       <ContentPostForm ... />
     </KeyboardAvoidingView>
@@ -74,7 +77,7 @@ Reference implementations: `FezChatScreen.tsx`, `ForumThreadScreenBase.tsx` (lis
 
 **Do NOT use `react-native-keyboard-controller`'s `KeyboardStickyView` / `useKeyboardChatComposerInset` for this.** They were tried for the chat composer and are broken for our layout: `KeyboardStickyView`'s `translateY` assumes the view's resting position is flush with the true screen bottom, but our composers sit above the bottom tab bar, so the computed shift falls short by roughly the tab bar's height and the composer ends up rendered behind the keyboard. Confirmed on-device (Android emulator, `uiautomator` bounds dump) before reverting to the plain `KeyboardAvoidingView` above. If you're tempted to reach for these components again, verify on a real device/emulator with the keyboard actually open — the bug does not show up in static review.
 
-`KeyboardAvoidingView`'s `keyboardVerticalOffset` is a heuristic (`insets.top + insets.bottom`, `+40` on home-button iPhones), not a true measurement — it approximates the distance from the top of the KAV to the top of the screen. It only works correctly when the KAV is mounted near the top of the screen's own render tree (directly inside `AppView`, not buried under several wrapper views) — see `useKeyboardVerticalOffset` (`src/Hooks/Keyboard/useKeyboardVerticalOffset.ts`) for the exact formula and rationale.
+Always pass `automaticOffset`. The KAV measures its own window position natively, so the header, banners, iPad insets and Split View are accounted for. The old `useKeyboardVerticalOffset` heuristic (`insets.top + insets.bottom`) under-compensated on iPad by about a composer's height (#741) and was removed.
 
 The bottom tab bar stays in the layout while the keyboard is open (`keyboardHidesNavigationBar={false}` in `AppBottomTabBar`). Paper's Android default hides the bar only after `keyboardDidShow` and restores it only after `keyboardDidHide`, so every composer screen resized a second time after each keyboard transition: a visible flicker on open, and on close the chat list drew at full height with the bar sliding over the composer. The keyboard covers the bar anyway, and the KAV padding is measured from its own frame, so the offset heuristic above is unaffected.
 
@@ -116,6 +119,33 @@ helper text are not tappable. `ContentPostForm` is a composer, not a form column
 `MentionTextField` is an input primitive that keeps a `style` prop for the composer and `PersonField` that wrap it.
 Settings > Developers > Form Gallery renders each field in a `FormView` and a `FormSection` for checking spacing.
 
+## Composer drafts
+
+`ContentPostForm` takes an optional `draftTarget` (a forum thread or a fez) and then mounts `ContentPostDraftSync`, which
+restores the draft into an untouched composer and saves changes back. One draft per thread or chat, keyed by
+`ComposerDraftIDs`; the thread and chat reply composers are the only users.
+
+- **Storage** (`src/Libraries/Storage/ComposerDraftStorage.ts`): one AsyncStorage key per draft per session
+  (`ComposerDraftStorageKeys`) holding the text, the target (title and type, so the Drafts screen can list and open it)
+  and `createdAt`/`updatedAt`. Operations on one draft run in order, so a slow save cannot land after a delete.
+- **Photos are files**, not part of that value: base64 is too big for AsyncStorage (Android caps a row near 2MB). They live
+  in `Paths.document/composer-drafts/<sessionID>/<draftID>/`, written through a temp file and a move
+  (`ComposerDraftImageStorage`). Text is debounced; photos are written when the `images` array changes.
+- **Scope is the session.** `persistSessionState` deletes a session's drafts with its query cache, so signing out or
+  removing an account takes its drafts too.
+- **Posting deletes the draft in the mutation hook's `onSuccess`** (`useFezPostMutation`, `useForumPostCreateMutation`),
+  not in the screen, so it still happens when the user left the screen while the request was in flight.
+- **Drafts screen:** Settings > Content > Drafts & Pending (`DraftsSettingsScreen`) lists them via
+  `useComposerDrafts`, beside the outbox items. Swiping a draft gives Discard (`removeDraft`).
+
+## Outbox
+
+Content made while the server could not be reached (creating a Seamail, an LFG or a private event) is kept in a per-session outbox
+and sent when the server is back. A form opts in by handling an unreachable server in its submit handler;
+`OutboxRunner` does the sending. The store is the source of truth for anything unsent: an outbox item is never
+written into the query cache, and lists that show one merge it in at render time (`usePendingScheduleItems`). See
+`docs/Specifications/Outbox.md`.
+
 ## Floating promises
 
 `@typescript-eslint/no-floating-promises` is an error in `src/**` and `App.tsx`. A promise nobody awaits, returns or catches turns its rejection into an unhandled-rejection LogBox error whose stack shows only the rejection tracker, not the call site (the expo-file-system 58 `File.write` startup error was one). Every promise-returning call has to say which of these it is:
@@ -140,7 +170,7 @@ Do not call `Linking.openURL` directly (lint-enforced by `no-restricted-properti
 
 ## Swiftarr structs and validation
 
-The Swiftarr API structs are not written by hand. `scripts/generate-swiftarr-structs.js` reads Swiftarr's Swift DTO files (the struct files under `Sources/swiftarr/Controllers/Structs`, plus `ClientAppLink`) and writes `src/Structs/<File>.generated.ts`. Each Swift struct becomes a TS interface, with the Swift `///` docs as JSDoc, and a zod schema typed against it: `export const UserHeaderSchema: z.ZodType<UserHeader> = z.looseObject({...})`. Both come from the same parse, and the type annotation makes the compiler check that they agree.
+The Swiftarr API structs are not written by hand. `scripts/generate-swiftarr-structs.js` reads Swiftarr's Swift DTO files (the struct files under `Sources/swiftarr/Controllers/Structs`, plus `ClientAppLink`, and the query structs in `QueryStructs.swift` and `SiteQueryStructs.swift`) and writes `src/Structs/<File>.generated.ts`. Each Swift struct becomes a TS interface, with the Swift `///` docs as JSDoc, and a zod schema typed against it: `export const UserHeaderSchema: z.ZodType<UserHeader> = z.looseObject({...})`. Both come from the same parse, and the type annotation makes the compiler check that they agree.
 
 - Source: `specs/SwiftarrStructs.json` names the repo and ref (a SHA, branch or tag). Override them per run with `--repo=cohoe/swiftarr --ref=my-branch`, or read a local checkout with `--swiftarr-dir=../swiftarr`. The generated header records the resolved commit SHA. `--check` regenerates from that recorded SHA and fails if the committed files differ.
 - The ref must match the server the app talks to. A field Swiftarr adds on master is required in the schema, so a server running an older Swiftarr fails validation on that struct.
@@ -155,6 +185,16 @@ How lenient the schemas are, and why:
 - Strings are not format-checked (no `z.uuid()`, no `z.iso.datetime()`). The goal is catching a wrong shape, not re-validating the server.
 - Enums are strict. An unknown enum value means the client is out of date, and logging it is the point. Keep the TS enums complete.
 - No transforms or defaults. A transform makes a schema's input and output types differ, and cache reducers write parsed data back into the query cache, so the two must stay the same.
+
+### Query DTOs
+
+Swiftarr declares the URL query parameters each route accepts as small `Content` structs, and decodes them strictly (a malformed value is a 400). `QueryStructs.swift` holds the API routes' and `SiteQueryStructs.swift` the web UI pages'. They are generated like the other structs, into `QueryStructs.generated.ts` and `SiteQueryStructs.generated.ts` (outputs marked `"query": true` in `specs/SwiftarrStructs.json`), and re-exported by `src/Structs/QueryStructs.ts` and `SiteQueryStructs.ts`. Import `ForumSearchQuery` / `ForumSearchQuerySchema` from there.
+
+- A query schema describes the typed value, not the string a URL carries: `start` is a `number`, `favorite` a `boolean`, `type` a `FezType[]`. A `Date` is an ISO8601 string, as in every other struct.
+- Every field is optional. A Swift property with a default (`var type: [FezType] = []`) is optional too, since its key can be left out.
+- A URL gives every value as a string, and repeats the key for an array (`?type=a&type=b`). The schemas therefore cannot parse a query string directly, and must not (no transforms). The string-to-typed step is a separate hand-written layer, `src/Libraries/Network/QueryDecoding.ts`, that walks the schema's shape and mirrors Swiftarr's `QueryDecoding.swift` (booleans `true`/`1`/`on`/`false`/`0`, whole numbers, exact enum values, a repeated key for an array). `decodeQuery(schema, query)` throws `QueryDecodingError` like a 400; `queryFieldParser(schema, key)` is a React Navigation `parse` function. A route opts in by giving its linking config in `Linking.ts` a `parse` entry per field built with `queryFieldParser` (the Quartermaster list does). React Navigation applies `parse` to query params, so links from outside the app and in-app links (`resolveInAppLink`, which uses the same config) both get typed values; a malformed value parses to `undefined`.
+- Query builders type their params object with the DTO (`const queryParams: FezOpenQuery = {...}`), so a misspelled key, a wrong value type or an unaccepted filter is a compile error. Query keys are those objects, so keep them canonical (only set what is used).
+- The enums these structs use are mapped in `specs/SwiftarrStructs.json` `enums` like any other. Swiftarr's `SortDirection` is TS `ForumSortDirection`.
 
 zod runs with its eval-based JIT off (`configureValidation()`, called from `index.js`), because Hermes doesn't support it the way V8 does.
 
@@ -240,3 +280,17 @@ Open the `ios` directory in Xcode or `open` the `Tricordarr.xcworkspace` file.
 ### Expo Prebuild / app.json Plugins
 
 Do not include plugins in `app.json` since we have a custom native code structure. I'm open to changing this some day.
+
+## Text scaling
+
+See `docs/Specifications/Text Scaling.md` for the design.
+
+- Read sizes from `useStyles()` / `useTheme`, never a numeric `fontSize` literal in a component. A size the theme does
+  not cover comes from `useTextScale().toToken(px)`.
+- `styleDefaults.fontSize` is a text token. An icon next to text uses `styleDefaults.iconSizeSmall`.
+- Text containers use `minHeight`, never a fixed `height`, so they can grow.
+- Chrome and single-line controls (chips, segmented buttons, FABs, bars) go in `CappedTextScope` (`AppChip` already
+  does). Badges use `AppBadge`, helper text uses `HelperText` from `#src/Components/Text/HelperText`, and list rows use
+  `BaseListItem` or `ListItem`, never Paper's own.
+- Verify on Settings > Developers > Text Gallery, which has a stop picker and the Paper variants with their expected
+  and measured sizes.

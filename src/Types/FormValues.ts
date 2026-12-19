@@ -1,3 +1,5 @@
+import type {SwiftarrClientApp} from '#src/Enums/AppFeatures';
+import type {ClientAppPlatform} from '#src/Enums/ClientAppPlatform';
 import type {CommunitySupportReportIntent, CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import type {FezType} from '#src/Enums/FezType';
 import type {FezVisibility} from '#src/Enums/FezVisibility';
@@ -25,6 +27,12 @@ export interface UserRegistrationFormValues {
   password: string;
   passwordVerify: string;
   verification: string;
+}
+
+export interface AltAccountCreateFormValues {
+  username: string;
+  password: string;
+  passwordVerify: string;
 }
 
 export interface UserCreateFormValues extends UserRegistrationFormValues {
@@ -107,6 +115,8 @@ export interface CruiseSettingsFormValues {
   cruiseLength: string;
   portTimeZoneID: string;
   schedBaseUrl: string;
+  /** The admin's sched.com API key. Kept in secure storage on this device, never in the server profile. */
+  schedApiKey: string;
   shipCode: ShipCode;
 }
 
@@ -175,6 +185,27 @@ export interface AdminDailyThemeFormValues {
   image: ImageUploadData;
 }
 
+export interface AdminClientAppFormValues {
+  name: string;
+  developer: string;
+  sortName: string;
+  description: string;
+  image: ImageUploadData;
+  /** One URL per platform. An empty string means the app is not available there. */
+  links: Record<ClientAppPlatform, string>;
+  swiftarrClient?: SwiftarrClientApp;
+}
+
+export interface AdminDailyThemeScheduleOffsetFormValues {
+  cruiseDayOffset: string;
+}
+
+export interface AdminDailyThemeScheduleApplyFormValues {
+  skipNew: boolean;
+  skipDiff: boolean;
+  skipDelete: boolean;
+}
+
 export interface AdminHuntFormValues {
   title: string;
   description: string;
@@ -193,6 +224,12 @@ export interface AdminHuntPuzzleFormValues {
 
 export interface AdminScheduleApplyFormValues {
   addForumPosts: boolean;
+  processDeletes: boolean;
+}
+
+export interface AdminPerformerBulkApplyFormValues {
+  linkEvents: boolean;
+  processUpdates: boolean;
   processDeletes: boolean;
 }
 
@@ -235,4 +272,26 @@ export interface CommunitySupportReportFormValues {
 export interface CommunitySupportStatusFormValues {
   status: CommunitySupportReportStatus;
   note: string;
+}
+
+export interface AdminDailyReportCreateFormValues {
+  title: string;
+  /** False takes the server's default period (the 24 hours ending at the daily cutoff). */
+  customPeriod: boolean;
+  startDate: Date;
+  startTime: {hours: number; minutes: number};
+  endDate: Date;
+  endTime: {hours: number; minutes: number};
+}
+
+export interface AdminDailyReportDetailsFormValues {
+  title: string;
+  startDate: Date;
+  startTime: {hours: number; minutes: number};
+  endDate: Date;
+  endTime: {hours: number; minutes: number};
+}
+
+export interface AdminDailyReportSectionFormValues {
+  text: string;
 }

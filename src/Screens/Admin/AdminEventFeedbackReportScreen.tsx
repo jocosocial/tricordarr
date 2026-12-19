@@ -21,14 +21,16 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getEventTimeString} from '#src/Libraries/DateTime';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackMarkMutation} from '#src/Queries/Admin/EventFeedbackMutations';
 import {useEventFeedbackReportQuery} from '#src/Queries/Admin/EventFeedbackQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.adminEventFeedbackReportScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.adminEventFeedbackReportScreen>;
 
 /**
  * Full details of a single shadow event feedback report.
@@ -44,7 +46,11 @@ export const AdminEventFeedbackReportScreen = (props: Props) => {
   );
 };
 
+/**
+ * A single event feedback report for administrators.
+ */
 const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {feedbackID} = route.params;
   const {data: report, refetch, isLoading} = useEventFeedbackReportQuery({feedbackID});
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
@@ -77,12 +83,12 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
           <Item
             title={'Help'}
             iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.eventFeedbackHelpScreen, {mode: 'admin'})}
+            onPress={() => openPath(AppPaths.eventFeedbackHelp({mode: 'admin'}))}
           />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [handleActionableToggle, isActionable, navigation, report, theme.colors.twitarrNeutralButton]);
+  }, [handleActionableToggle, isActionable, openPath, report, theme.colors.twitarrNeutralButton]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -125,18 +131,14 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
    * Opens the deck map for this report's location.
    */
   const handleMap = () => {
-    navigation.push(CommonStackComponents.mapScreen, {
-      location: report.eventLocation,
-    });
+    openPath(AppPaths.map({location: report.eventLocation}));
   };
 
   /**
    * Opens the reports list limited to this reporting user.
    */
   const handleReportingUser = () => {
-    navigation.push(CommonStackComponents.adminEventFeedbackReportsScreen, {
-      userID: report.reportingUser.userID,
-    });
+    openPath(AppPaths.adminEventFeedbackReports({userID: report.reportingUser.userID}));
   };
 
   return (
@@ -150,7 +152,7 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
             icon={AppIcons.events}
             title={'Event'}
             description={report.eventTitle}
-            onPress={eventID ? () => navigation.push(CommonStackComponents.eventScreen, {eventID}) : undefined}
+            onPress={eventID ? () => openPath(AppPaths.event(eventID)) : undefined}
           />
           <EventLocationActionsMenu
             location={report.eventLocation}
@@ -182,7 +184,7 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
             icon={AppIcons.forum}
             title={'Forum Posts'}
             description={`${forumPostCount} ${forumPostCount === 1 ? 'post' : 'posts'}`}
-            onPress={forumID ? () => navigation.push(CommonStackComponents.forumThreadScreen, {forumID}) : undefined}
+            onPress={forumID ? () => openPath(AppPaths.forumThread(forumID)) : undefined}
           />
           {filedAtLabel && <DataFieldListItem icon={AppIcons.time} title={'Filed At'} description={filedAtLabel} />}
         </ListSection>

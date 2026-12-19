@@ -1,4 +1,4 @@
-import type {StackScreenProps} from '@react-navigation/stack';
+import type {StackNavigationProp, StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
@@ -20,7 +20,9 @@ import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlocksQuery} from '#src/Queries/Users/UserBlockQueries';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
 import {useUserMutesQuery} from '#src/Queries/Users/UserMuteQueries';
@@ -34,14 +36,32 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.usersList>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.usersListScreen>;
 
-export const UsersListScreen = (props: Props) => {
-  const mode = props.route.params?.mode ?? 'favorite';
+/** The user's mutes or blocks (`mode`). Favorites have their own route, `UserFavoritesScreen`. */
+export const UsersListScreen = (props: Props) => (
+  <UsersListScreenBase navigation={props.navigation} mode={props.route.params?.mode ?? 'favorite'} />
+);
+
+/**
+ * The user's favorite users. A route of its own, not a mode of `UsersListScreen`, because it is a drawer destination and
+ * destinations are told apart by route name.
+ */
+export const UserFavoritesScreen = (
+  props: StackScreenProps<CommonStackParamList, typeof CommonStackComponents.userFavoritesScreen>,
+) => <UsersListScreenBase navigation={props.navigation} mode={'favorite'} />;
+
+interface BaseProps {
+  navigation: StackNavigationProp<CommonStackParamList>;
+  mode: UserRelationMode;
+}
+
+/** The shared list behind both user-relation routes, with its checkpoints. */
+const UsersListScreenBase = ({navigation, mode}: BaseProps) => {
   const screen = (
     <DisabledFeatureScreen feature={SwiftarrFeature.users} urlPath={USER_RELATION_URL_PATHS[mode]}>
       <SelectionProvider>
-        <UsersListScreenInner {...props} mode={mode} />
+        <UsersListScreenInner navigation={navigation} mode={mode} />
       </SelectionProvider>
     </DisabledFeatureScreen>
   );
@@ -52,12 +72,13 @@ export const UsersListScreen = (props: Props) => {
 
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.userProfileHelpScreen}>{screen}</PreRegistrationScreen>
+      <PreRegistrationScreen helpPath={AppPaths.userProfileHelp()}>{screen}</PreRegistrationScreen>
     </LoggedInScreen>
   );
 };
 
-const UsersListScreenInner = ({navigation, mode}: Props & {mode: UserRelationMode}) => {
+const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
+  const openPath = useOpenPath();
   const {preRegistrationMode} = usePreRegistration();
   const {hasModerator} = usePrivilege();
   const {selectedItems, enableSelection} = useSelection();
@@ -86,15 +107,11 @@ const UsersListScreenInner = ({navigation, mode}: Props & {mode: UserRelationMod
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.userDirectoryHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.userDirectoryHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, mode, activeQuery.data, selectedItems, setRefreshing, navigation]);
+  }, [enableSelection, mode, activeQuery.data, selectedItems, setRefreshing, openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -108,11 +125,9 @@ const UsersListScreenInner = ({navigation, mode}: Props & {mode: UserRelationMod
       if (preRegistrationMode && mode === 'favorite') {
         return;
       }
-      navigation.push(CommonStackComponents.userProfileScreen, {
-        userID: relatedUserHeader.userID,
-      });
+      openPath(AppPaths.userProfile(relatedUserHeader.userID));
     },
-    [preRegistrationMode, mode, navigation],
+    [preRegistrationMode, mode, openPath],
   );
 
   const renderListHeader = useCallback(() => {
@@ -140,16 +155,7 @@ const UsersListScreenInner = ({navigation, mode}: Props & {mode: UserRelationMod
         swipeableMode={mode}
         scrollButtonRaised={!enableSelection}
       />
-      {!enableSelection && (
-        <UserListFAB
-          mode={mode}
-          onPress={() =>
-            navigation.push(CommonStackComponents.searchUsers, {
-              mode: mode,
-            })
-          }
-        />
-      )}
+      {!enableSelection && <UserListFAB mode={mode} onPress={() => openPath(AppPaths.searchUsers(mode))} />}
     </AppView>
   );
 };

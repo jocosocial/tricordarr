@@ -10,18 +10,19 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<MainStackParamList, MainStackComponents.userDirectoryScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.userDirectoryScreen>;
 
 export const UserDirectoryScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.userProfileHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.userProfileHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.users} urlPath={'/directory'}>
           <UserDirectoryScreenInner {...props} />
         </DisabledFeatureScreen>
@@ -31,6 +32,7 @@ export const UserDirectoryScreen = (props: Props) => {
 };
 
 const UserDirectoryScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const getNavButtons = useCallback(() => {
     return (
       <View>
@@ -58,11 +60,7 @@ const UserDirectoryScreenInner = ({navigation}: Props) => {
             testID={'userDirectorySearch-input'}
             excludeHeaders={[]}
             excludeSelf={false}
-            onPress={user =>
-              navigation.push(CommonStackComponents.userProfileScreen, {
-                userID: user.userID,
-              })
-            }
+            onPress={user => openPath(AppPaths.userProfile(user.userID))}
             clearOnPress={false}
           />
         </PaddedContentView>

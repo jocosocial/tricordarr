@@ -18,30 +18,33 @@ import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/Moder
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
-import {PersonalEventModerationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertRemovePrivateEventMember} from '#src/Libraries/Alerts/ModerationAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
-  CommonStackComponents,
+  type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {getPrivateEventModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {usePrivateEventMemberRemoveMutation} from '#src/Queries/Moderation/ModerationMutations';
 import {usePrivateEventModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 import type {FezData, UserHeader} from '#src/Structs/ControllerStructs';
 
-type Props = NativeStackScreenProps<CommonStackParamList, CommonStackComponents.moderatePrivateEventScreen>;
+type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderatePrivateEventScreen>;
 
 const ModeratePrivateEventScreenInner = ({route}: Props) => {
   const {id} = route.params;
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {setSnackbarPayload} = useSnackbar();
   const {data, refetch, isLoading} = usePrivateEventModerationQuery(id);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const actions = useModerationContentActions(PersonalEventModerationDataHelpers.getCacheKeys(id));
+  const actions = useModerationContentActions(getPrivateEventModerationCacheKeys(id));
   const removeMutation = usePrivateEventMemberRemoveMutation();
   const getNavButtons = useModerationHeaderButtons({
     contentType: ShareContentType.privateEvent,
@@ -111,7 +114,7 @@ const ModeratePrivateEventScreenInner = ({route}: Props) => {
    * Opens the public private-event screen for this item.
    */
   const onViewInContext = () => {
-    navigation.push(CommonStackComponents.personalEventScreen, {eventID: id});
+    openPath(AppPaths.personalEvent(id));
   };
 
   return (

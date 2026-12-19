@@ -48,11 +48,25 @@ const getThemeForDay = (
 };
 
 /**
- * The cruise's "Theme of the Day" for the currently viewed cruise day. Unrelated to the app's
- * UI color theme (see ThemeProvider/ThemeContext) -- this is cruise content, not app styling.
+ * The theme for a given cruise day, from the daily theme list cache, falling back to the generated "No Theme Day"
+ * style theme a day without one gets. Undefined until the list loads. For screens that take only a `cruiseDay`
+ * route param, since Swiftarr has no fetch-by-ID endpoint for a theme and the generated ones have no ID of their own.
  */
-export const useDailyTheme = (): DailyThemeData | undefined => {
-  const {data: dailyThemeData} = useDailyThemeQuery();
+export const useDailyThemeData = (
+  cruiseDay: number,
+): {data: DailyThemeData | undefined; error: unknown; refetch: () => Promise<unknown>} => {
+  const {data, error, refetch} = useDailyThemeQuery();
+  const {cruiseLength} = useCruise();
+  return {data: getThemeForDay(cruiseDay, cruiseLength, data), error, refetch};
+};
+
+/**
+ * The cruise's "Theme of the Day" for the currently viewed cruise day. Unrelated to the app's
+ * UI color theme (see ThemeProvider/ThemeContext) -- this is cruise content, not app styling. Pass `enabled` false to
+ * skip loading the themes (pre-registration).
+ */
+export const useDailyTheme = (enabled: boolean = true): DailyThemeData | undefined => {
+  const {data: dailyThemeData} = useDailyThemeQuery({enabled});
   const {cruiseLength, adjustedCruiseDayIndex} = useCruise();
   const [dailyTheme, setDailyTheme] = useState<DailyThemeData>();
 

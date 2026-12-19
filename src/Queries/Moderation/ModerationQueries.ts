@@ -1,5 +1,20 @@
 import {z} from 'zod';
 
+import {
+  getFezModerationEndpoint,
+  getFezPostModerationEndpoint,
+  getForumModerationEndpoint,
+  getForumPostModerationEndpoint,
+  getMicroKaraokeSnippetsModerationEndpoint,
+  getMicroKaraokeSongModerationEndpoint,
+  getPhotostreamModerationEndpoint,
+  getPrivateEventModerationEndpoint,
+  getUserModerationEndpoint,
+  getUserProfileModerationEndpoint,
+  MODERATION_LOG_ENDPOINT,
+  MODERATION_MICRO_KARAOKE_SONG_LIST_ENDPOINT,
+  MODERATION_REPORTS_ENDPOINT,
+} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {getQuartermasterModerationEndpoint} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
 import {useTokenAuthPaginationQuery, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
 import {
@@ -35,14 +50,16 @@ import {
  * All user reports. The client groups them by reported content.
  */
 export const useModerationReportsQuery = () => {
-  return useTokenAuthQuery<ReportModerationData[]>('/mod/reports', {schema: z.array(ReportModerationDataSchema)});
+  return useTokenAuthQuery<ReportModerationData[]>(MODERATION_REPORTS_ENDPOINT, {
+    schema: z.array(ReportModerationDataSchema),
+  });
 };
 
 /**
  * Paginated log of moderator actions.
  */
 export const useModerationLogQuery = () => {
-  return useTokenAuthPaginationQuery<ModeratorActionLogResponseData>('/mod/moderationlog', {
+  return useTokenAuthPaginationQuery<ModeratorActionLogResponseData>(MODERATION_LOG_ENDPOINT, {
     schema: ModeratorActionLogResponseDataSchema,
   });
 };
@@ -51,7 +68,7 @@ export const useModerationLogQuery = () => {
  * Moderation payload for a forum post, including edits and reports. Works if deleted.
  */
 export const useForumPostModerationQuery = (postID: string) => {
-  return useTokenAuthQuery<ForumPostModerationData>(`/mod/forumpost/${postID}`, {
+  return useTokenAuthQuery<ForumPostModerationData>(getForumPostModerationEndpoint(postID), {
     schema: ForumPostModerationDataSchema,
   });
 };
@@ -60,42 +77,48 @@ export const useForumPostModerationQuery = (postID: string) => {
  * Moderation payload for a forum thread, including title edits and reports. Works if deleted.
  */
 export const useForumModerationQuery = (forumID: string) => {
-  return useTokenAuthQuery<ForumModerationData>(`/mod/forum/${forumID}`, {schema: ForumModerationDataSchema});
+  return useTokenAuthQuery<ForumModerationData>(getForumModerationEndpoint(forumID), {
+    schema: ForumModerationDataSchema,
+  });
 };
 
 /**
  * Moderation payload for a fez (LFG or seamail). Works if deleted.
  */
 export const useFezModerationQuery = (fezID: string) => {
-  return useTokenAuthQuery<FezModerationData>(`/mod/fez/${fezID}`, {schema: FezModerationDataSchema});
+  return useTokenAuthQuery<FezModerationData>(getFezModerationEndpoint(fezID), {schema: FezModerationDataSchema});
 };
 
 /**
  * Moderation payload for a fez post. Fez posts have no edit log. Works if deleted.
  */
 export const useFezPostModerationQuery = (postID: string) => {
-  return useTokenAuthQuery<FezPostModerationData>(`/mod/fezpost/${postID}`, {schema: FezPostModerationDataSchema});
+  return useTokenAuthQuery<FezPostModerationData>(getFezPostModerationEndpoint(postID), {
+    schema: FezPostModerationDataSchema,
+  });
 };
 
 /**
  * Moderation payload for a user profile, including past edits and reports.
  */
 export const useProfileModerationQuery = (userID: string) => {
-  return useTokenAuthQuery<ProfileModerationData>(`/mod/profile/${userID}`, {schema: ProfileModerationDataSchema});
+  return useTokenAuthQuery<ProfileModerationData>(getUserProfileModerationEndpoint(userID), {
+    schema: ProfileModerationDataSchema,
+  });
 };
 
 /**
  * Moderation payload for a user account: access level, temp quarantine, and all reports against their content.
  */
 export const useUserModerationQuery = (userID: string) => {
-  return useTokenAuthQuery<UserModerationData>(`/mod/user/${userID}`, {schema: UserModerationDataSchema});
+  return useTokenAuthQuery<UserModerationData>(getUserModerationEndpoint(userID), {schema: UserModerationDataSchema});
 };
 
 /**
  * Moderation payload for a photostream photo. Works if deleted.
  */
 export const usePhotostreamModerationQuery = (photoID: string) => {
-  return useTokenAuthQuery<PhotostreamModerationData>(`/mod/photostream/${photoID}`, {
+  return useTokenAuthQuery<PhotostreamModerationData>(getPhotostreamModerationEndpoint(photoID), {
     schema: PhotostreamModerationDataSchema,
   });
 };
@@ -113,7 +136,7 @@ export const useQuartermasterModerationQuery = (itemID: string) => {
  * Moderation payload for a private event. Works if deleted.
  */
 export const usePrivateEventModerationQuery = (eventID: string) => {
-  return useTokenAuthQuery<PersonalEventModerationData>(`/mod/privateevent/${eventID}`, {
+  return useTokenAuthQuery<PersonalEventModerationData>(getPrivateEventModerationEndpoint(eventID), {
     schema: PersonalEventModerationDataSchema,
   });
 };
@@ -122,7 +145,7 @@ export const usePrivateEventModerationQuery = (eventID: string) => {
  * All Micro Karaoke songs, including incomplete and unapproved, for moderator review.
  */
 export const useMicroKaraokeModerationSongListQuery = () => {
-  return useTokenAuthQuery<MicroKaraokeCompletedSong[]>('/mod/microkaraoke/songlist', {
+  return useTokenAuthQuery<MicroKaraokeCompletedSong[]>(MODERATION_MICRO_KARAOKE_SONG_LIST_ENDPOINT, {
     schema: z.array(MicroKaraokeCompletedSongSchema),
   });
 };
@@ -131,7 +154,7 @@ export const useMicroKaraokeModerationSongListQuery = () => {
  * A single Micro Karaoke song as seen by moderators.
  */
 export const useMicroKaraokeModerationSongQuery = (songID: number) => {
-  return useTokenAuthQuery<MicroKaraokeCompletedSong>(`/mod/microkaraoke/song/${songID}`, {
+  return useTokenAuthQuery<MicroKaraokeCompletedSong>(getMicroKaraokeSongModerationEndpoint(songID), {
     schema: MicroKaraokeCompletedSongSchema,
   });
 };
@@ -140,7 +163,7 @@ export const useMicroKaraokeModerationSongQuery = (songID: number) => {
  * Clips that make up a Micro Karaoke song, including open offers and filler.
  */
 export const useMicroKaraokeModerationSnippetsQuery = (songID: number) => {
-  return useTokenAuthQuery<MicroKaraokeSnippetModeration[]>(`/mod/microkaraoke/snippets/${songID}`, {
+  return useTokenAuthQuery<MicroKaraokeSnippetModeration[]>(getMicroKaraokeSnippetsModerationEndpoint(songID), {
     schema: z.array(MicroKaraokeSnippetModerationSchema),
   });
 };

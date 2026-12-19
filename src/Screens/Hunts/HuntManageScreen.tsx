@@ -15,12 +15,14 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useHuntsQuery} from '#src/Queries/Admin/HuntQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.huntManageScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.huntManageScreen>;
 
 /**
  * Lists every hunt for editing. Reached from the drawer's Special Roles section, not Server Admin:
@@ -41,9 +43,10 @@ export const HuntManageScreen = (props: Props) => {
 };
 
 const HuntManageScreenInner = ({navigation}: Props) => {
+  const openPath = useOpenPath();
   const {data, refetch, isLoading} = useHuntsQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const getNavButtons = useAdminHeaderButtons(CommonStackComponents.huntManageHelpScreen);
+  const getNavButtons = useAdminHeaderButtons(AppPaths.huntManageHelp());
 
   useEffect(() => {
     navigation.setOptions({
@@ -78,15 +81,11 @@ const HuntManageScreenInner = ({navigation}: Props) => {
             key={hunt.huntID}
             title={hunt.title}
             description={hunt.description}
-            onPress={() => navigation.push(CommonStackComponents.huntEditScreen, {huntID: hunt.huntID})}
+            onPress={() => openPath(AppPaths.huntEdit(hunt.huntID))}
           />
         ))}
       </ScrollingContentView>
-      <BaseFAB
-        testID={'huntCreate-fab'}
-        label={'New Hunt'}
-        onPress={() => navigation.push(CommonStackComponents.huntEditScreen, {})}
-      />
+      <BaseFAB testID={'huntCreate-fab'} label={'New Hunt'} onPress={() => openPath(AppPaths.huntCreate())} />
     </AppView>
   );
 };

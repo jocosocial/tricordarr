@@ -1,5 +1,4 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import {useQueryClient} from '@tanstack/react-query';
 import type {FormikHelpers} from 'formik';
 import React from 'react';
 import {Text} from 'react-native-paper';
@@ -9,50 +8,58 @@ import {UserNoteForm} from '#src/Components/Forms/User/UserNoteForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {UserHeaderHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNoteCreateMutation, useUserNoteDeleteMutation} from '#src/Queries/Users/UserNoteMutations';
+import {useUsersProfileQuery} from '#src/Queries/Users/UsersQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 import type {UserNoteFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.userPrivateNoteScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.userPrivateNoteScreen>;
 
 export const UserPrivateNoteScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.userProfilesHelpScreen}>
-      <DisabledFeatureScreen feature={SwiftarrFeature.users} urlPath={`/user/${props.route.params.user.header.userID}`}>
-        <UserPrivateNoteScreenInner {...props} />
+    <PreRegistrationScreen helpPath={AppPaths.userProfilesHelp()}>
+      <DisabledFeatureScreen feature={SwiftarrFeature.users} urlPath={`/user/${props.route.params.userID}`}>
+        <UserPrivateNoteLoader {...props} />
       </DisabledFeatureScreen>
     </PreRegistrationScreen>
   );
 };
 
-const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
+/**
+ * Loads the user's profile by ID, from the cache the profile screen filled, for their current note.
+ */
+const UserPrivateNoteLoader = (props: Props) => {
+  const {data, error, refetch} = useUsersProfileQuery(props.route.params.userID);
+  return (
+    <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this profile.'}>
+      {user => <UserPrivateNoteScreenInner {...props} user={user} />}
+    </LoadGateView>
+  );
+};
+
+const UserPrivateNoteScreenInner = ({navigation, user}: Props & {user: ProfilePublicData}) => {
   const createMutation = useUserNoteCreateMutation();
   const deleteMutation = useUserNoteDeleteMutation();
   const initialValues: UserNoteFormValues = {
-    note: route.params.user.note || '',
+    note: user.note || '',
   };
-  const queryClient = useQueryClient();
   const {theme} = useAppTheme();
   const onSubmit = (values: UserNoteFormValues, helpers: FormikHelpers<UserNoteFormValues>) => {
     helpers.setSubmitting(true);
     createMutation.mutate(
       {
-        userID: route.params.user.header.userID,
+        userID: user.header.userID,
         noteData: values,
       },
       {
-        onSuccess: () => {
-          const invalidations = UserHeaderHelpers.getCacheKeys(route.params.user.header).map(key => {
-            return queryClient.invalidateQueries({queryKey: key});
-          });
-          void Promise.all(invalidations);
-          navigation.goBack();
-        },
+        onSuccess: () => navigation.goBack(),
         onSettled: () => helpers.setSubmitting(false),
       },
     );
@@ -60,16 +67,10 @@ const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
   const handleDelete = () => {
     deleteMutation.mutate(
       {
-        userID: route.params.user.header.userID,
+        userID: user.header.userID,
       },
       {
-        onSuccess: async () => {
-          const invalidations = UserHeaderHelpers.getCacheKeys(route.params.user.header).map(key => {
-            return queryClient.invalidateQueries({queryKey: key});
-          });
-          await Promise.all(invalidations);
-          navigation.goBack();
-        },
+        onSuccess: () => navigation.goBack(),
       },
     );
   };
@@ -80,7 +81,7 @@ const UserPrivateNoteScreenInner = ({route, navigation}: Props) => {
           <Text>Add a note about this user, visible only to you.</Text>
         </PaddedContentView>
         <UserNoteForm initialValues={initialValues} onSubmit={onSubmit} />
-        {route.params.user.note && (
+        {user.note && (
           <PaddedContentView>
             <PrimaryActionButton
               testID={'delete-button'}

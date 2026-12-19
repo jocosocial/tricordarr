@@ -1,19 +1,12 @@
-import {CommonActions, createNavigationContainerRef, StackActions} from '@react-navigation/native';
+import {createNavigationContainerRef} from '@react-navigation/native';
 
-import {createLogger} from '#src/Libraries/Logger';
 import type {RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
-
-const logger = createLogger('NavigationRef.ts');
 
 /**
  * Global navigation ref attached to NavigationContainer.
  *
- * Use this (and the helpers below) from code that is not inside a nested
- * stack: LinkingProvider, CallProvider, NotificationDataListener, and
- * cross-tab param updates (useScrollToTopIntent).
- * useNavigation / useCommonStack in Paper portals talk to the root stack.
- * Screens, headers, and Alert.alert callbacks in those parents should use
- * stack hooks instead. See docs/Navigation.md.
+ * Navigation plumbing only (`OpenPath.ts`, `Navigation.ts`, the root navigator): nothing opens a screen by name through
+ * it. Code outside a stack opens a screen with `openPath` (`OpenPath.ts`). See docs/Navigation.md.
  *
  * https://reactnavigation.org/docs/navigating-without-navigation-prop/
  */
@@ -29,7 +22,15 @@ interface WalkableRoute {
 interface WalkableState {
   key?: string;
   index?: number;
+  routeNames?: string[];
   routes?: WalkableRoute[];
+}
+
+/** A navigator state that has rendered, so it knows its screens: what `navigation.getState()` returns. */
+export interface WalkableStackState {
+  index: number;
+  routeNames: readonly string[];
+  routes: readonly {name: string; params?: object}[];
 }
 
 type RootState = ReturnType<typeof navigationRef.getRootState>;
@@ -62,81 +63,21 @@ export const isNavigationReady = (): boolean => {
 };
 
 /**
- * Navigate to a screen. Uses navigate() which won't add duplicate screens.
+ * The state of the navigator the user is looking at, the deepest one that has rendered: the stack of the focused tab
+ * (or of the root, over the tabs). It is what `navigation.getState()` returns from a screen in that stack, for code
+ * that has no screen's `navigation`. Undefined while navigation is not ready.
  */
-export const navigate = (name: string, params?: object): void => {
-  if (navigationRef.isReady()) {
-    // @ts-ignore - we're using dynamic screen names
-    navigationRef.navigate(name, params);
-  } else {
-    logger.warn('Navigation not ready, cannot navigate to', name);
-  }
-};
-
-/**
- * Push a screen onto the stack. This always adds a new screen.
- */
-export const push = (name: string, params?: object): void => {
-  if (navigationRef.isReady()) {
-    navigationRef.dispatch(StackActions.push(name, params));
-  } else {
-    logger.warn('Navigation not ready, cannot push', name);
-  }
-};
-
-/**
- * Walk the nested navigation tree (root state) and return the first route
- * whose predicate returns true. Used to locate screens that are not in the
- * current navigator's direct `routes` array (other tabs, nested stacks).
- * Returns undefined if navigation is not ready or no route matches.
- *
- * @param predicate Called with each route in depth-first order.
- */
-export const findRoute = (predicate: (route: WalkableRoute) => boolean): WalkableRoute | undefined => {
+export const getFocusedNavigatorState = (): WalkableStackState | undefined => {
   if (!navigationRef.isReady()) {
     return undefined;
   }
-  return findRouteInState(navigationRef.getRootState(), predicate);
-};
-
-/**
- * Dispatch setParams to a route identified by its React Navigation `key`,
- * anywhere in the nested tree. Used by useScrollToTopIntent so a caller can
- * update a list screen in another tab. No-op (with a warning) if navigation
- * is not ready; the caller is responsible for resolving `routeKey` first.
- *
- * @param routeKey `route.key` from {@link findRoute} or getState().
- * @param params Params to merge onto that route (e.g. `{scrollToTopIntent}`).
- */
-export const setParamsOnRoute = (routeKey: string, params: object): void => {
-  if (!navigationRef.isReady()) {
-    logger.warn('Navigation not ready, cannot setParamsOnRoute');
-    return;
-  }
-  navigationRef.dispatch({
-    ...CommonActions.setParams(params),
-    source: routeKey,
-  });
-};
-
-/**
- * Depth-first search of a walkable navigation state for the first matching route.
- */
-const findRouteInState = (
-  state: WalkableState | undefined,
-  predicate: (route: WalkableRoute) => boolean,
-): WalkableRoute | undefined => {
-  if (!state?.routes) {
-    return undefined;
-  }
-  for (const route of state.routes) {
-    if (predicate(route)) {
-      return route;
+  let state: WalkableStackState | undefined;
+  let current: WalkableState | undefined = navigationRef.getRootState();
+  while (current) {
+    if (current.routeNames) {
+      state = current as WalkableStackState;
     }
-    const nested = findRouteInState(route.state, predicate);
-    if (nested) {
-      return nested;
-    }
+    current = current.routes?.[current.index ?? current.routes.length - 1]?.state;
   }
-  return undefined;
+  return state;
 };

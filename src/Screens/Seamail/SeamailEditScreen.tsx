@@ -8,23 +8,24 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {SeamailEditForm} from '#src/Components/Forms/SeamailEditForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {LoadingView} from '#src/Components/Views/Static/LoadingView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezUpdateMutation} from '#src/Queries/Fez/FezMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {ForumThreadValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.seamailEditScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.seamailEditScreen>;
 
 export const SeamailEditScreen = (props: Props) => {
   return (
-    <PreRegistrationScreen helpScreen={CommonStackComponents.seamailHelpScreen}>
+    <PreRegistrationScreen helpPath={AppPaths.seamailHelp()}>
       <DisabledFeatureScreen feature={SwiftarrFeature.seamail} urlPath={`/seamail/${props.route.params.fezID}/edit`}>
         <SeamailEditScreenInner {...props} />
       </DisabledFeatureScreen>
@@ -33,24 +34,20 @@ export const SeamailEditScreen = (props: Props) => {
 };
 
 const SeamailEditScreenInner = ({route, navigation}: Props) => {
-  const {fezData, isLoading} = useFezData({fezID: route.params.fezID});
+  const openPath = useOpenPath();
+  const {fezData, error, refetch} = useFezData({fezID: route.params.fezID});
   const updateMutation = useFezUpdateMutation();
-  const {updateFez, updateFezModeration} = useFezCacheReducer();
   const {data: profilePublicData} = useUserProfileQuery();
 
   const getNavButtons = useCallback(() => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.seamailHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.seamailHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -59,8 +56,8 @@ const SeamailEditScreenInner = ({route, navigation}: Props) => {
   }, [getNavButtons, navigation]);
 
   /**
-   * Submit the edited seamail title, then patch fez caches and (when launched
-   * from the moderate screen) the fez moderation cache before going back.
+   * Submit the edited seamail title, then go back. The mutation hook patches the fez caches and, for
+   * a moderator edit, the fez moderation cache.
    */
   const onSubmit = (values: ForumThreadValues, helpers: FormikHelpers<ForumThreadValues>) => {
     if (!fezData) {
@@ -78,13 +75,13 @@ const SeamailEditScreenInner = ({route, navigation}: Props) => {
           maxCapacity: 0,
           initialUsers: [],
         },
+        moderation:
+          route.params.intent === 'moderate' && profilePublicData
+            ? {previousFez: fezData, editor: profilePublicData.header}
+            : undefined,
       },
       {
-        onSuccess: response => {
-          updateFez(route.params.fezID, response.data);
-          if (route.params.intent === 'moderate' && profilePublicData) {
-            updateFezModeration(route.params.fezID, fezData, response.data, profilePublicData.header);
-          }
+        onSuccess: () => {
           navigation.goBack();
         },
         onSettled: () => helpers.setSubmitting(false),
@@ -92,19 +89,16 @@ const SeamailEditScreenInner = ({route, navigation}: Props) => {
     );
   };
 
-  if (isLoading || !fezData) {
-    return (
-      <AppView>
-        <LoadingView />
-      </AppView>
-    );
-  }
-
+  // A seamail the user isn't in fails to load, which a link to this screen can reach.
   return (
-    <AppView>
-      <ScrollingContentView isStack={true}>
-        <SeamailEditForm fez={fezData} onSubmit={onSubmit} />
-      </ScrollingContentView>
-    </AppView>
+    <LoadGateView data={fezData} error={error} refetch={refetch} errorMessage={'Unable to load this seamail.'}>
+      {fez => (
+        <AppView>
+          <ScrollingContentView isStack={true}>
+            <SeamailEditForm fez={fez} onSubmit={onSubmit} />
+          </ScrollingContentView>
+        </AppView>
+      )}
+    </LoadGateView>
   );
 };

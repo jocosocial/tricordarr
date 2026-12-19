@@ -9,12 +9,13 @@ import {CallState, useCall} from '#src/Context/Contexts/CallContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.krakenTalkActiveCallScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.krakenTalkActiveCallScreen>;
 
 const formatCallDuration = (seconds: number): string => {
   const hours = Math.floor(seconds / 3600);
@@ -30,7 +31,7 @@ const formatCallDuration = (seconds: number): string => {
 export const KrakenTalkActiveCallScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.krakenTalkHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.krakenTalkHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.phone}>
           <KrakenTalkActiveCallScreenInner {...props} />
         </DisabledFeatureScreen>

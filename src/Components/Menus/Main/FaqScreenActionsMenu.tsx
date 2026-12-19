@@ -7,14 +7,15 @@ import {ShareMenuItem} from '#src/Components/Menus/Items/ShareMenuItem';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {joinUrl} from '#src/Libraries/UrlParser';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 export const FaqScreenActionsMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();
   const {serverUrl} = useSwiftarrQueryClient();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   const menuAnchor = <Item title={'FAQ Menu'} iconName={AppIcons.menu} onPress={openMenu} />;
   const faqUrl = joinUrl(serverUrl, 'public/faq.md');
@@ -27,7 +28,7 @@ export const FaqScreenActionsMenu = () => {
         leadingIcon={AppIcons.help}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.cruiseHelpScreen);
+          openPath(AppPaths.cruiseHelp());
         }}
       />
     </AppMenu>

@@ -1,5 +1,10 @@
-# Shared OOBE steps from the welcome screen to the account choice: pick "On Land", then point
-# the app at the Emulator server preset (port 3050).
+# Shared OOBE steps from the welcome screen to the account choice: pick "On Ship", then point
+# the app at a server.
+#
+# Env (pass with `-e NAME=value`):
+#   SERVER_URL  Optional. Full URL entered under "Other" (e.g. an ngrok https URL, or
+#               http://127.0.0.1:3050 with `adb reverse tcp:3050 tcp:3050`). When unset or empty, the
+#               Emulator preset is used, which only works on simulators and Android emulators.
 #
 # A Next tap that lands while the screen is still settling (e.g. right after picking a location,
 # before Next enables) is dropped, so each Next repeats until the following screen shows.
@@ -14,7 +19,7 @@ appId: ${APP_ID}
           id: "oobeNext-button"
       - waitForAnimationToEnd
 - tapOn:
-    id: "oobeLocationLand-card"
+    id: "oobeLocationShip-card"
 - repeat:
     times: 5
     while:
@@ -27,7 +32,22 @@ appId: ${APP_ID}
 - tapOn:
     id: "serverChoice-button"
     retryTapIfNoChange: true
-- tapOn: "Emulator"
+- runFlow:
+    when:
+      true: ${typeof SERVER_URL === 'undefined' || SERVER_URL == ''}
+    commands:
+      - tapOn: "Emulator"
+- runFlow:
+    when:
+      true: ${typeof SERVER_URL !== 'undefined' && SERVER_URL != ''}
+    commands:
+      - tapOn: "Other"
+      - tapOn:
+          id: "serverUrl-input"
+      - inputText: ${SERVER_URL}
+      # The keyboard otherwise covers the Save button.
+      - hideKeyboard:
+          optional: true
 - tapOn:
     id: "serverUrlSave-button"
 - repeat:

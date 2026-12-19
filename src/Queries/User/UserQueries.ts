@@ -1,5 +1,6 @@
 import {STALE} from '#src/Libraries/Time/Time';
 import {type TokenAuthQueryOptionsType, useTokenAuthQuery} from '#src/Queries/TokenAuthQuery';
+import {getUserKeywordEndpoint, USER_PROFILE_ENDPOINT, USER_WHOAMI_ENDPOINT} from '#src/Queries/User/UserCacheKeys';
 import {
   type CurrentUserData,
   CurrentUserDataSchema,
@@ -18,19 +19,16 @@ interface KeywordQueryProps {
 }
 
 export const useUserKeywordQuery = ({keywordType, options}: KeywordQueryProps) => {
-  return useTokenAuthQuery<KeywordData>(`/user/${keywordType}`, {...options, schema: KeywordDataSchema});
+  return useTokenAuthQuery<KeywordData>(getUserKeywordEndpoint(keywordType), {...options, schema: KeywordDataSchema});
 };
 
 export const useUserProfileQuery = (options: TokenAuthQueryOptionsType<ProfilePublicData> = {}) => {
-  return useTokenAuthQuery<ProfilePublicData>('/user/profile', {
+  return useTokenAuthQuery<ProfilePublicData>(USER_PROFILE_ENDPOINT, {
     schema: ProfilePublicDataSchema,
     staleTime: STALE.MINUTES.THIRTY,
     ...options,
   });
 };
-
-/** Endpoint, and so cache key prefix, of the current user's `CurrentUserData`. */
-export const USER_WHOAMI_ENDPOINT = '/user/whoami';
 
 export const useUserWhoamiQuery = (
   options: TokenAuthQueryOptionsType<CurrentUserData> = {staleTime: STALE.MINUTES.THIRTY},

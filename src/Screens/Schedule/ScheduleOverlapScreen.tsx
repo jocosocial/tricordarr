@@ -6,13 +6,14 @@ import {ActivityIndicator, Menu, Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {ExpandHeaderButton} from '#src/Components/Buttons/HeaderButtons/ExpandHeaderButton';
+import {UserFilterHeaderButton} from '#src/Components/Buttons/HeaderButtons/UserFilterHeaderButton';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {ScheduleFlatList} from '#src/Components/Lists/Schedule/ScheduleFlatList';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
-import {MenuAnchor} from '#src/Components/Menus/MenuAnchor';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScheduleOverlapTimelineView} from '#src/Components/Views/Schedule/ScheduleOverlapTimelineView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useFeature} from '#src/Context/Contexts/FeatureContext';
@@ -25,23 +26,62 @@ import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {ScheduleOverlapViewMode} from '#src/Enums/ScheduleOverlapViewMode';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {eventsOverlap} from '#src/Libraries/DateTime';
-import {
-  CommonStackComponents,
-  type CommonStackParamList,
-  useCommonStack,
-} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useEventsQuery} from '#src/Queries/Events/EventQueries';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useEventQuery, useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.scheduleOverlapScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.scheduleOverlapScreen>;
 
-export const ScheduleOverlapScreen = ({navigation, route}: Props) => {
-  const {eventData} = route.params;
+/**
+ * Shows what overlaps one event, LFG or private event. Loads the item by ID, from the cache the caller seeded, then
+ * hands it to the timeline.
+ */
+export const ScheduleOverlapScreen = (props: Props) => {
+  return props.route.params.fezID !== undefined ? (
+    <ScheduleOverlapFezLoader {...props} fezID={props.route.params.fezID} />
+  ) : (
+    <ScheduleOverlapEventLoader {...props} eventID={props.route.params.eventID ?? ''} />
+  );
+};
+
+/**
+ * Loads the LFG or private event the overlap view is for.
+ */
+const ScheduleOverlapFezLoader = ({fezID, ...props}: Props & {fezID: string}) => {
+  const {fezData, error, refetch} = useFezData({fezID});
+  return (
+    <LoadGateView data={fezData} error={error} refetch={refetch} errorMessage={'Unable to load this item.'}>
+      {eventData => <ScheduleOverlapScreenInner {...props} eventData={eventData} />}
+    </LoadGateView>
+  );
+};
+
+/**
+ * Loads the official or shadow event the overlap view is for.
+ */
+const ScheduleOverlapEventLoader = ({eventID, ...props}: Props & {eventID: string}) => {
+  const {data, error, refetch} = useEventQuery({eventID});
+  return (
+    <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this event.'}>
+      {eventData => <ScheduleOverlapScreenInner {...props} eventData={eventData} />}
+    </LoadGateView>
+  );
+};
+
+const ScheduleOverlapScreenInner = ({
+  navigation,
+  eventData,
+}: Props & {
+  eventData: EventData | FezData;
+}) => {
   const {commonStyles} = useStyles();
   const {appConfig} = useConfig();
   const {theme} = useAppTheme();
@@ -59,7 +99,7 @@ export const ScheduleOverlapScreen = ({navigation, route}: Props) => {
   // Fixed-width lanes that scroll sideways on the timeline view. Starts from the user's setting.
   const [expanded, setExpanded] = useState(appConfig.schedule.expandTimelinesByDefault);
   const {visible, openMenu, closeMenu} = useMenu();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
 
   // Extract startTime, endTime, and cruiseDay from eventData
   const inputStartTime = eventData.startTime;
@@ -326,11 +366,10 @@ export const ScheduleOverlapScreen = ({navigation, route}: Props) => {
       <View>
         <MaterialHeaderButtons>
           {isTimelineMode && <ExpandHeaderButton expanded={expanded} onPress={() => setExpanded(!expanded)} />}
-          <MenuAnchor
+          <UserFilterHeaderButton
             title={'Only Your Events'}
             active={onlyYourEvents}
             onPress={() => setOnlyYourEvents(!onlyYourEvents)}
-            iconName={AppIcons.user}
           />
           <AppMenu
             visible={visible}
@@ -341,7 +380,7 @@ export const ScheduleOverlapScreen = ({navigation, route}: Props) => {
               leadingIcon={AppIcons.settings}
               onPress={() => {
                 closeMenu();
-                commonNavigation.push(CommonStackComponents.eventSettingsScreen);
+                openPath(AppPaths.eventSettings());
               }}
             />
             <Menu.Item
@@ -349,14 +388,14 @@ export const ScheduleOverlapScreen = ({navigation, route}: Props) => {
               leadingIcon={AppIcons.help}
               onPress={() => {
                 closeMenu();
-                commonNavigation.push(CommonStackComponents.scheduleOverlapHelpScreen);
+                openPath(AppPaths.scheduleOverlapHelp());
               }}
             />
           </AppMenu>
         </MaterialHeaderButtons>
       </View>
     );
-  }, [isTimelineMode, expanded, onlyYourEvents, visible, openMenu, closeMenu, commonNavigation]);
+  }, [isTimelineMode, expanded, onlyYourEvents, visible, closeMenu, openMenu, openPath]);
 
   useEffect(() => {
     navigation.setOptions({

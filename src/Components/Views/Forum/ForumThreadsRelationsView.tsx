@@ -3,9 +3,10 @@ import React, {useEffect, useState} from 'react';
 
 import {ForumEmptyListView} from '#src/Components/Views/Forum/ForumEmptyListView';
 import {ForumThreadListView} from '#src/Components/Views/Forum/ForumThreadListView';
+import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useForumFilter} from '#src/Context/Contexts/ForumFilterContext';
-import {ForumSort} from '#src/Enums/ForumSortFilter';
+import {ForumSortHelpers} from '#src/Helpers/Enums/ForumSortFilterHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {type ForumRelationQueryType, useForumRelationQuery} from '#src/Queries/Forum/ForumThreadRelationQueries';
 import type {CategoryData, ForumListData} from '#src/Structs/ControllerStructs';
@@ -36,6 +37,7 @@ export const ForumThreadsRelationsView = ({
   scrollButtonRaised,
 }: Props) => {
   const {forumSortOrder, forumSortDirection} = useForumFilter();
+  const listSort = ForumSortHelpers.toListSort(forumSortOrder);
   const {
     data,
     refetch,
@@ -49,7 +51,7 @@ export const ForumThreadsRelationsView = ({
     fetchNextPage,
   } = useForumRelationQuery(relationType, {
     ...(category ? {cat: category.categoryID} : undefined),
-    ...(forumSortOrder && forumSortOrder !== ForumSort.event ? {sort: forumSortOrder} : undefined),
+    ...(listSort ? {sort: listSort} : undefined),
     ...(forumSortDirection ? {order: forumSortDirection} : undefined),
   });
   const {refreshing, setRefreshing, onRefresh} = useRefresh({
@@ -72,7 +74,13 @@ export const ForumThreadsRelationsView = ({
 
   // Don't use the state list because it renders too quickly.
   if (data && data.pages[0].forumThreads.length === 0) {
-    return <ForumEmptyListView refreshing={refreshing} onRefresh={onRefresh} />;
+    // Keep the category's title, as the populated list does, so an empty list still says what it is limited to.
+    return (
+      <>
+        {title && <ListTitleView title={title} subtitle={'0 forums'} />}
+        <ForumEmptyListView refreshing={refreshing} onRefresh={onRefresh} />
+      </>
+    );
   }
 
   return (

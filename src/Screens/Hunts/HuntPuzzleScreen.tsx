@@ -23,6 +23,8 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useHuntPuzzleData} from '#src/Hooks/Hunt/useHuntPuzzleData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {appUrl} from '#src/Libraries/UrlParser';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -33,7 +35,7 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 import type {HuntPuzzleCallInFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.huntPuzzleScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.huntPuzzleScreen>;
 
 /**
  * Puzzle detail: markdown body, answer form if unsolved, and call-in history.
@@ -41,7 +43,7 @@ type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.huntPu
 export const HuntPuzzleScreen = (props: Props) => {
   return (
     <MaintenanceModeScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.huntHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.huntHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.hunts} urlPath={`/puzzle/${props.route.params.puzzleID}`}>
           <HuntPuzzleScreenInner {...props} />
         </DisabledFeatureScreen>
@@ -54,6 +56,7 @@ export const HuntPuzzleScreen = (props: Props) => {
  * Puzzle body, call-in form, and prior submissions for one puzzle.
  */
 const HuntPuzzleScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const openUrl = useOpenExternalUrl();
   const {puzzle, isLoading, error, isSolved, callInsNewestFirst, refetch} = useHuntPuzzleData({
     puzzleID: route.params.puzzleID,
@@ -71,17 +74,13 @@ const HuntPuzzleScreenInner = ({navigation, route}: Props) => {
 
     return (
       <HuntHeaderButtons
-        onHelp={() => navigation.push(CommonStackComponents.huntHelpScreen)}
-        onHuntPress={
-          puzzle && !cameFromHuntScreen
-            ? () => navigation.push(CommonStackComponents.huntScreen, {huntID: puzzle.huntID})
-            : undefined
-        }
+        onHelp={() => openPath(AppPaths.huntHelp())}
+        onHuntPress={puzzle && !cameFromHuntScreen ? () => openPath(AppPaths.hunt(puzzle.huntID)) : undefined}
         shareContentType={ShareContentType.puzzle}
         shareContentID={route.params.puzzleID}
       />
     );
-  }, [navigation, puzzle, route.params.puzzleID]);
+  }, [navigation, openPath, puzzle, route.params.puzzleID]);
 
   useEffect(() => {
     navigation.setOptions({

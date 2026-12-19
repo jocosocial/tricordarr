@@ -270,24 +270,27 @@ function stripDefaultValue(typeSrc) {
 }
 
 /**
- * Parse a stored property declaration line into `{name, swiftType}`, or null for anything else
- * (static/lazy/computed properties, methods).
+ * Parse a stored property declaration line into `{name, swiftType, hasDefault}`, or null for anything else
+ * (static/lazy/computed properties, methods). A property wrapper (`@ShipTime var startTime: Date`) is
+ * skipped over: the declared type is the wire type.
  */
 function parsePropertyLine(trimmed) {
   if (/\bstatic\b/.test(trimmed) || /\blazy\b/.test(trimmed)) {
     return null;
   }
   const m = trimmed.match(
-    /^(?:(?:public|private|internal|fileprivate|open|weak|unowned|override)\s+)*(?:var|let)\s+(\w+)\s*:\s*(.+)$/,
+    /^(?:@\w+(?:\([^)]*\))?\s+)?(?:(?:public|private|internal|fileprivate|open|weak|unowned|override)\s+)*(?:var|let)\s+(\w+)\s*:\s*(.+)$/,
   );
   if (!m) {
     return null;
   }
-  let typeSrc = stripDefaultValue(m[2]);
+  const typeSrc = stripDefaultValue(m[2]);
   if (typeSrc.includes('{')) {
     return null;
   }
-  return {name: m[1], swiftType: typeSrc};
+  // `hasDefault`: the declaration gives the property an initial value (`= nil`, `= []`), so a
+  // synthesized decoder treats its key as optional even when the type is not.
+  return {name: m[1], swiftType: typeSrc, hasDefault: splitAtDepth(m[2], '=') !== null};
 }
 
 /**

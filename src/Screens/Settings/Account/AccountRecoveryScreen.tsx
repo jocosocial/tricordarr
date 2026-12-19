@@ -7,6 +7,7 @@ import {UserRecoveryForm} from '#src/Components/Forms/User/UserRecoveryForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {RateLimitWarningView} from '#src/Components/Views/Warnings/RateLimitWarningView';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -14,7 +15,7 @@ import {useUserRecoveryMutation} from '#src/Queries/Auth/RecoveryMutations';
 import type {TokenStringData} from '#src/Structs/ControllerStructs';
 import type {UserRegistrationFormValues} from '#src/Types/FormValues';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.accountRecoveryScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.accountRecoveryScreen>;
 
 /**
  * Reset a forgotten password. Reached from the login form, so it acts on the server that form was
@@ -57,6 +58,7 @@ export const AccountRecoveryScreen = ({route}: Props) => {
 
   return (
     <AppView disablePreRegistrationWarning={inSetupFlow}>
+      <RateLimitWarningView error={recoveryMutation.error} submittedAt={recoveryMutation.submittedAt} />
       <ScrollingContentView>
         <PaddedContentView padTop={true} padBottom={false}>
           <Text>Recovering your account on {serverUrl}.</Text>

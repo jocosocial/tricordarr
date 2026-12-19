@@ -7,10 +7,11 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {accountLabel} from '#src/Libraries/Account';
 import {alertRemoveAccount, alertSignOutAccount} from '#src/Libraries/Alerts/AuthAlerts';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import {SettingsStackScreenComponents, useSettingsStack} from '#src/Navigation/Stacks/Settings/SettingsStackComponents';
 import type {Account} from '#src/Structs/SessionStructs';
 
 const logger = createLogger('AccountActionsMenu.tsx');
@@ -32,7 +33,7 @@ export const AccountActionsMenu = ({account}: AccountActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const {signOut, removeAccount, sessions} = useSession();
   const {appConfig} = useConfig();
-  const settingsNavigation = useSettingsStack();
+  const openPath = useOpenPath();
   const [busy, setBusy] = useState(false);
 
   const label = accountLabel(account);
@@ -70,7 +71,7 @@ export const AccountActionsMenu = ({account}: AccountActionsMenuProps) => {
 
   const onDetails = () => {
     if (accountSession) {
-      settingsNavigation.push(SettingsStackScreenComponents.sessionDetails, {sessionID: accountSession.sessionID});
+      openPath(AppPaths.sessionDetails(accountSession.sessionID));
     }
   };
 

@@ -3,9 +3,9 @@ import React from 'react';
 import {BaseWarningView} from '#src/Components/Views/Warnings/BaseWarningView';
 import {useTime} from '#src/Context/Contexts/TimeContext';
 import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
+import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {appSiteUrl} from '#src/Libraries/UrlParser';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 /**
  * Banner shown when the device time zone does not match the server. Tapping opens the time zone screen.
@@ -15,8 +15,8 @@ import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Comm
 export const TimezoneWarningView = () => {
   const openUrl = useOpenExternalUrl();
   const {showTimeZoneWarning} = useTime();
-  const commonStack = useCommonStack();
-  const onPress = () => commonStack.push(CommonStackComponents.mainTimeZoneScreen);
+  const openDestination = useOpenDestination();
+  const onPress = () => openDestination('time');
 
   // The WebView seems to be reporting the wrong time. It sticks with a device default
   // and not what its currently set to.

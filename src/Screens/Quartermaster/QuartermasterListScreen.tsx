@@ -1,35 +1,34 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import type {FlashListRef} from '@shopify/flash-list';
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {useCallback, useEffect, useMemo, useRef} from 'react';
+import {View} from 'react-native';
+import {Item} from 'react-navigation-header-buttons';
 
 import {QuartermasterFAB} from '#src/Components/Buttons/FloatingActionButtons/QuartermasterFAB';
+import {UserFilterHeaderButton} from '#src/Components/Buttons/HeaderButtons/UserFilterHeaderButton';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
-import {QuartermasterCategoryButtons} from '#src/Components/Buttons/SegmentedButtons/QuartermasterCategoryButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
+import {QuartermasterListHeader} from '#src/Components/Lists/Headers/QuartermasterListHeader';
 import {QuartermasterFlashList} from '#src/Components/Lists/Quartermaster/QuartermasterFlashList';
-import {QuartermasterListActionsMenu} from '#src/Components/Menus/Quartermaster/QuartermasterListActionsMenu';
-import {QuartermasterListFilterMenu} from '#src/Components/Menus/Quartermaster/QuartermasterListFilterMenu';
-import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
 import {AppView} from '#src/Components/Views/AppView';
-import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useQuartermasterFilter} from '#src/Context/Contexts/QuartermasterFilterContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
+import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {getQuartermasterLinkParams} from '#src/Libraries/Quartermaster/QuartermasterLinks';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useQuartermasterListQuery} from '#src/Queries/Quartermaster/QuartermasterQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
-export type Props = StackScreenProps<MainStackParamList, MainStackComponents.quartermasterListScreen>;
+export type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.quartermasterListScreen>;
 
 /**
  * Quartermastarr have/need board. Checkpoints wrap the inner screen in the standard order.
@@ -37,7 +36,7 @@ export type Props = StackScreenProps<MainStackParamList, MainStackComponents.qua
 export const QuartermasterListScreen = (props: Props) => {
   return (
     <LoggedInScreen>
-      <PreRegistrationScreen helpScreen={CommonStackComponents.quartermasterHelpScreen}>
+      <PreRegistrationScreen helpPath={AppPaths.quartermasterHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.quartermaster} urlPath={'/quartermaster'}>
           <QuartermasterListScreenInner {...props} />
         </DisabledFeatureScreen>
@@ -47,38 +46,22 @@ export const QuartermasterListScreen = (props: Props) => {
 };
 
 /**
- * Have/Need chips, inline search, and the item list. Category, Mine, and the submitted search
- * live in `QuartermasterFilterContext`; the search text itself is local until submitted.
+ * The Quartermastarr item list, with the Have/Need buttons and search bar as its header. Category, Mine, and the
+ * submitted search live in `QuartermasterFilterContext`.
  */
 const QuartermasterListScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {hasVerified} = usePrivilege();
-  const {commonStyles} = useStyles();
-  // Not PaddedContentView: it sets flex: 1, which outside a scroll view would split the screen
-  // with the list instead of hugging the toggle.
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        toggle: {
-          ...commonStyles.paddingTopSmall,
-          ...commonStyles.paddingHorizontalSmall,
-          ...commonStyles.paddingBottomSmall,
-        },
-      }),
-    [commonStyles],
-  );
   const {
     quartermasterCategory,
     setQuartermasterCategory,
     quartermasterMine,
     setQuartermasterMine,
     quartermasterSearch,
-    setQuartermasterSearch,
   } = useQuartermasterFilter();
-  // The text field is local so that typing doesn't fire a request per keystroke; it is only
-  // committed to the filter (and so to the query) when the user submits a valid search.
-  const [searchInput, setSearchInput] = useState(quartermasterSearch);
   const listRef = useRef<FlashListRef<QuartermasterData>>(null);
-  const {category: routeCategory, mine: routeMine, scrollToTopIntent} = route.params ?? {};
+  const {category: routeCategory, mine: routeMine} = route.params ?? {};
+  const scrollToTopIntent = useScrollToTopSignal();
 
   const {data, refetch, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage} = useQuartermasterListQuery({
     category: quartermasterCategory,
@@ -90,20 +73,20 @@ const QuartermasterListScreenInner = ({navigation, route}: Props) => {
 
   const items = useMemo(() => data?.pages.flatMap(p => p.items) ?? [], [data]);
 
-  const onReload = useCallback(() => {
-    void refetch();
-  }, [refetch]);
-
   const getNavButtons = useCallback(
     () => (
       <View>
         <MaterialHeaderButtons>
-          <QuartermasterListFilterMenu />
-          <QuartermasterListActionsMenu onReload={onReload} />
+          <UserFilterHeaderButton
+            title={'My Items'}
+            active={quartermasterMine}
+            onPress={() => setQuartermasterMine(!quartermasterMine)}
+          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.quartermasterHelp())} />
         </MaterialHeaderButtons>
       </View>
     ),
-    [onReload],
+    [openPath, quartermasterMine, setQuartermasterMine],
   );
 
   useEffect(() => {
@@ -136,46 +119,21 @@ const QuartermasterListScreenInner = ({navigation, route}: Props) => {
     listRef.current?.scrollToOffset({offset: 0, animated: false});
   }, [quartermasterCategory, quartermasterMine, quartermasterSearch]);
 
-  const onSearch = useCallback(() => {
-    setQuartermasterSearch(searchInput.trim());
-  }, [searchInput, setQuartermasterSearch]);
-
-  const onClearSearch = useCallback(() => {
-    setSearchInput('');
-    setQuartermasterSearch('');
-  }, [setQuartermasterSearch]);
-
-  // The chips and search bar live above the list, not in its header: a header component that
-  // changes with every keystroke would remount and steal focus from the text input. They also
-  // stay mounted while a new category or search is loading.
+  // The Have/Need buttons and search bar are the list's header. They stay mounted while a new category or search
+  // loads, because the list stays mounted and shows its own loading footer instead of swapping to a spinner view.
   return (
     <AppView>
-      <View style={styles.toggle}>
-        <QuartermasterCategoryButtons category={quartermasterCategory} setCategory={setQuartermasterCategory} />
-      </View>
-      <SearchBarBase
-        testID={'quartermasterSearch-input'}
-        placeholder={`Search ${QuartermasterCategoryHelpers.getLabel(quartermasterCategory)} items`}
-        searchQuery={searchInput}
-        onChangeSearch={setSearchInput}
-        onSearch={onSearch}
-        onClear={onClearSearch}
+      <QuartermasterFlashList
+        ref={listRef}
+        items={items}
+        isLoading={isLoading}
+        handleLoadNext={handleLoadNext}
+        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        renderListHeader={QuartermasterListHeader}
+        scrollButtonRaised={hasVerified}
       />
-      <View style={commonStyles.flex}>
-        {isLoading ? (
-          <LoadingView />
-        ) : (
-          <QuartermasterFlashList
-            ref={listRef}
-            items={items}
-            handleLoadNext={handleLoadNext}
-            hasNextPage={hasNextPage}
-            isFetchingNextPage={isFetchingNextPage}
-            refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-            scrollButtonRaised={hasVerified}
-          />
-        )}
-      </View>
       {hasVerified && <QuartermasterFAB category={quartermasterCategory} />}
     </AppView>
   );

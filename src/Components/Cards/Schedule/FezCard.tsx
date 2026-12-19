@@ -1,8 +1,8 @@
 import pluralize from 'pluralize';
 import React, {memo, useCallback} from 'react';
 import {StyleSheet} from 'react-native';
-import {Badge} from 'react-native-paper';
 
+import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {ScheduleItemStatusBadge} from '#src/Components/Badges/ScheduleItemStatusBadge';
 import {ScheduleItemCardBase} from '#src/Components/Cards/Schedule/ScheduleItemCardBase';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
@@ -17,9 +17,11 @@ import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {isUserInFez} from '#src/Libraries/FezMembership';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {FezData} from '#src/Structs/ControllerStructs';
 import type {ScheduleCardMarkerType} from '#src/Types';
 
@@ -55,7 +57,8 @@ const FezCardInternal = ({
   const {commonStyles} = useStyles();
   const {currentUserID} = useSession();
   const isMember = isUserInFez(fez, currentUserID);
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
+  const {primeReportPreview} = useModerationCacheReducer();
   const {visible: menuVisible, openMenu, closeMenu} = useMenu();
   const {primeFezDetail} = useFezCacheReducer();
   const participantLabel = getParticipantLabel(fez);
@@ -81,13 +84,10 @@ const FezCardInternal = ({
         <AppIcon
           color={theme.colors.constantWhite}
           icon={AppIcons.report}
-          onPress={() =>
-            commonNavigation.push(CommonStackComponents.reportScreen, {
-              contentType: ReportContentType.fez,
-              contentID: fez.fezID,
-              content: {kind: 'fez', data: fez},
-            })
-          }
+          onPress={() => {
+            primeReportPreview(ReportContentType.fez, fez.fezID, {kind: 'fez', data: fez});
+            openPath(AppPaths.report(ReportContentType.fez, fez.fezID));
+          }}
         />
       );
     }
@@ -131,7 +131,7 @@ const FezCardInternal = ({
         <>
           {joinedIcon}
           {favoriteIcon}
-          <Badge style={styles.badge}>Added To</Badge>
+          <AppBadge style={styles.badge}>Added To</AppBadge>
         </>
       );
     }
@@ -140,7 +140,7 @@ const FezCardInternal = ({
         <>
           {joinedIcon}
           {favoriteIcon}
-          <Badge style={styles.badge}>{`${unreadCount} new ${pluralize('post', unreadCount)}`}</Badge>
+          <AppBadge style={styles.badge}>{`${unreadCount} new ${pluralize('post', unreadCount)}`}</AppBadge>
         </>
       );
     }

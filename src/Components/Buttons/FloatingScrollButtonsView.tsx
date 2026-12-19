@@ -19,6 +19,8 @@ interface FloatingScrollButtonsViewProps {
   small?: boolean;
   /** Anchor the stack above a bottom-right FAB instead of inside its footprint. Screens that render one pass true; the raised anchor sits at bottom = marginSize * 4 (80px), clearing the FAB's top edge at 72px. */
   raised?: boolean;
+  /** Lift the stack by this much, to clear the bottom safe-area inset when the list runs under it. */
+  bottomInset?: number;
 }
 
 /**
@@ -34,7 +36,12 @@ interface FloatingScrollButtonsViewProps {
  * clears it instead of collapsing into the FAB's footprint at the list ends.
  * Ignored in left-handed mode, where the stack is on the opposite side from the FAB.
  */
-export const FloatingScrollButtonsView = ({actions, small = false, raised = false}: FloatingScrollButtonsViewProps) => {
+export const FloatingScrollButtonsView = ({
+  actions,
+  small = false,
+  raised = false,
+  bottomInset = 0,
+}: FloatingScrollButtonsViewProps) => {
   const {commonStyles, styleDefaults} = useStyles();
   const {appConfig} = useConfig();
 
@@ -45,7 +52,7 @@ export const FloatingScrollButtonsView = ({actions, small = false, raised = fals
       ...commonStyles.flexColumn,
       ...commonStyles.backgroundTransparent,
       ...commonStyles.positionAbsolute,
-      bottom: raised && !leftHanded ? styleDefaults.marginSize * 4 : styleDefaults.marginSize,
+      bottom: (raised && !leftHanded ? styleDefaults.marginSize * 4 : styleDefaults.marginSize) + bottomInset,
       ...(leftHanded ? {left: styleDefaults.marginSize / 2} : {right: styleDefaults.marginSize / 2}),
     },
   });

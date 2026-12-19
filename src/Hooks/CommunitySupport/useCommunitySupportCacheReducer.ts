@@ -2,7 +2,7 @@ import {type InfiniteData, useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
 
 import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
-import {UserNotificationDataHelpers} from '#src/Helpers/Structs/ControllerStructsHelpers';
+import {cancelQueriesWithData} from '#src/Libraries/CacheReduction';
 import {
   applyCreatedActions,
   applyCreatedReport,
@@ -10,6 +10,7 @@ import {
   applyUpdatedReport,
   type CommunitySupportReportListParams,
 } from '#src/Libraries/CommunitySupport/CommunitySupportCacheReduction';
+import {getNotificationCacheKeys} from '#src/Queries/Alert/NotificationCacheKeys';
 import {
   COMMUNITY_SUPPORT_ACTION_LOG_KEY,
   COMMUNITY_SUPPORT_REPORTS_KEY,
@@ -42,18 +43,16 @@ export const useCommunitySupportCacheReducer = () => {
       if (delta === 0) {
         return;
       }
-      queryClient.setQueriesData<UserNotificationData>(
-        {queryKey: UserNotificationDataHelpers.getCacheKeys()[0]},
-        oldData =>
-          oldData?.communitySupportData
-            ? {
-                ...oldData,
-                communitySupportData: {
-                  ...oldData.communitySupportData,
-                  openReportCount: Math.max(0, oldData.communitySupportData.openReportCount + delta),
-                },
-              }
-            : oldData,
+      queryClient.setQueriesData<UserNotificationData>({queryKey: getNotificationCacheKeys()[0]}, oldData =>
+        oldData?.communitySupportData
+          ? {
+              ...oldData,
+              communitySupportData: {
+                ...oldData.communitySupportData,
+                openReportCount: Math.max(0, oldData.communitySupportData.openReportCount + delta),
+              },
+            }
+          : oldData,
       );
     },
     [queryClient],
@@ -83,7 +82,7 @@ export const useCommunitySupportCacheReducer = () => {
    */
   const createReport = useCallback(
     (report: CommunitySupportReportData) => {
-      void queryClient.cancelQueries({queryKey: [COMMUNITY_SUPPORT_REPORTS_KEY]});
+      cancelQueriesWithData(queryClient, [COMMUNITY_SUPPORT_REPORTS_KEY]);
       for (const query of queryClient.getQueryCache().findAll({queryKey: [COMMUNITY_SUPPORT_REPORTS_KEY]})) {
         const params = query.queryKey[1] as CommunitySupportReportListParams | undefined;
         queryClient.setQueryData<InfiniteData<CommunitySupportReportListPageData>>(query.queryKey, oldData =>
@@ -109,7 +108,7 @@ export const useCommunitySupportCacheReducer = () => {
    */
   const updateReport = useCallback(
     (report: CommunitySupportReportData, previous?: CommunitySupportReportData) => {
-      void queryClient.cancelQueries({queryKey: [COMMUNITY_SUPPORT_REPORTS_KEY]});
+      cancelQueriesWithData(queryClient, [COMMUNITY_SUPPORT_REPORTS_KEY]);
       queryClient.setQueriesData<CommunitySupportReportData>(
         {queryKey: [getCommunitySupportReportEndpoint(report.id)]},
         () => report,
@@ -140,7 +139,7 @@ export const useCommunitySupportCacheReducer = () => {
    */
   const startDiscussion = useCallback(
     (reportID: string, forumID: string) => {
-      void queryClient.cancelQueries({queryKey: [COMMUNITY_SUPPORT_REPORTS_KEY]});
+      cancelQueriesWithData(queryClient, [COMMUNITY_SUPPORT_REPORTS_KEY]);
       queryClient.setQueriesData<CommunitySupportReportData>(
         {queryKey: [getCommunitySupportReportEndpoint(reportID)]},
         oldData => (oldData ? {...oldData, forumID} : oldData),

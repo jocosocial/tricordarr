@@ -8,10 +8,12 @@ import {
   DAY_PLANNER_CONFIG,
   DayPlannerContext,
   type DayPlannerContextType,
+  type DayPlannerMetrics,
+  getDayPlannerMetrics,
 } from '#src/Context/Contexts/DayPlannerContext';
 import {EventType} from '#src/Enums/EventType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {getTimePartsInTz, LATE_DAY_FLIP_HOURS} from '#src/Libraries/DateTime';
+import {getTimePartsInTz} from '#src/Libraries/DateTime';
 import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
 import type {
   DayPlannerColor,
@@ -291,6 +293,7 @@ export const calculateItemLayout = (
   dayEnd: Date,
   compactThemeEvents?: boolean,
   pinnedItemId?: string,
+  metrics: DayPlannerMetrics = getDayPlannerMetrics(),
 ): DayPlannerItemWithLayout[] => {
   // Adjust items for display and filter out non-intersecting ones
   const adjustedItems = items
@@ -352,10 +355,10 @@ export const calculateItemLayout = (
     const minutesFromDayStart = (item.startTime.getTime() - dayStart.getTime()) / (1000 * 60);
     const durationMinutes = (item.endTime.getTime() - item.startTime.getTime()) / (1000 * 60);
 
-    const topOffset = (minutesFromDayStart / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * DAY_PLANNER_CONFIG.ROW_HEIGHT;
+    const topOffset = (minutesFromDayStart / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * metrics.rowHeight;
     const height = Math.max(
-      (durationMinutes / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * DAY_PLANNER_CONFIG.ROW_HEIGHT,
-      DAY_PLANNER_CONFIG.MIN_EVENT_HEIGHT,
+      (durationMinutes / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * metrics.rowHeight,
+      metrics.minEventHeight,
     );
 
     result.push({
@@ -415,34 +418,27 @@ const generateTimeSlotLabels: DayPlannerContextType['generateTimeSlotLabels'] = 
 
 /**
  * Calculate the day start and end times for a given cruise day in the boat timezone.
- * Day always runs for 24 hours:
- * - If enableLateDayFlip is false: 00:00 to 24:00 (midnight to midnight)
- * - If enableLateDayFlip is true: 03:00 to 03:00 next day (3AM to 3AM)
+ * The day runs for 24 hours from the server's day boundary hour: 03:00 to 03:00 next day for a boundary of 3, or
+ * midnight to midnight for 0. The start is the boundary hour on the ship's wall clock that day, as Swiftarr reads it.
  *
  * @param cruiseStartDate - The start date of the cruise
  * @param cruiseDay - The cruise day (1-indexed)
- * @param enableLateDayFlip - If true, day runs from 3AM to 3AM. If false, midnight to midnight.
+ * @param dayBoundaryHour - Hour (0-23, ship time) the day starts, from the server.
  * @param timeZoneID - IANA timezone for the boat (e.g. America/New_York).
  */
 const getDayBoundaries = (
   cruiseStartDate: Date,
   cruiseDay: number,
-  enableLateDayFlip: boolean,
+  dayBoundaryHour: number,
   timeZoneID: string,
 ): {dayStart: Date; dayEnd: Date} => {
-  const startHour = enableLateDayFlip ? LATE_DAY_FLIP_HOURS : 0;
   const dayStart = moment(cruiseStartDate)
     .tz(timeZoneID)
     .add(cruiseDay - 1, 'days')
     .startOf('day')
-    .add(startHour, 'hours')
+    .hour(dayBoundaryHour)
     .toDate();
-  const dayEnd = moment(cruiseStartDate)
-    .tz(timeZoneID)
-    .add(cruiseDay - 1, 'days')
-    .startOf('day')
-    .add(startHour + DAY_PLANNER_CONFIG.TOTAL_HOURS, 'hours')
-    .toDate();
+  const dayEnd = new Date(dayStart.getTime() + DAY_PLANNER_CONFIG.TOTAL_HOURS * 60 * 60 * 1000);
 
   return {dayStart, dayEnd};
 };
@@ -450,11 +446,13 @@ const getDayBoundaries = (
 /**
  * Get the total height of the timeline in pixels.
  * @param totalSlots - Number of rows in the timeline. Defaults to the full-day timeline.
+ * @param metrics - Planner geometry for the current text size.
  */
 const getTimelineHeight = (
   totalSlots: number = DAY_PLANNER_CONFIG.TOTAL_HOURS * DAY_PLANNER_CONFIG.SLOTS_PER_HOUR,
+  metrics: DayPlannerMetrics = getDayPlannerMetrics(),
 ): number => {
-  return totalSlots * DAY_PLANNER_CONFIG.ROW_HEIGHT;
+  return totalSlots * metrics.rowHeight;
 };
 
 /**
@@ -471,6 +469,7 @@ export const getItemsTimelineWindow = (
   items: DayPlannerItem[],
   timeZoneID: string,
   compactThemeEvents?: boolean,
+  metrics: DayPlannerMetrics = getDayPlannerMetrics(),
 ): {dayStart: Date; dayEnd: Date} | null => {
   const unboundedStart = new Date(-8.64e15);
   const unboundedEnd = new Date(8.64e15);
@@ -486,11 +485,7 @@ export const getItemsTimelineWindow = (
   // dayStart, so this guarantees the top row has an hour label.
   const dayStart = moment(earliestStartMs).tz(timeZoneID).startOf('hour').toDate();
 
-  const minCardMs =
-    (DAY_PLANNER_CONFIG.MIN_EVENT_HEIGHT / DAY_PLANNER_CONFIG.ROW_HEIGHT) *
-    DAY_PLANNER_CONFIG.MINUTES_PER_ROW *
-    60 *
-    1000;
+  const minCardMs = (metrics.minEventHeight / metrics.rowHeight) * DAY_PLANNER_CONFIG.MINUTES_PER_ROW * 60 * 1000;
   const latestEndMs = Math.max(
     ...displayed.map(item => Math.max(item.endTime.getTime(), item.startTime.getTime() + minCardMs)),
   );
@@ -508,13 +503,17 @@ export const getItemsTimelineWindow = (
  * @param dayStart The start of the viewed day's timeline
  * @returns The scroll offset in pixels (0 if no items)
  */
-const getScrollOffsetForFirstItem = (items: {startTime: Date}[], dayStart: Date): number => {
+const getScrollOffsetForFirstItem = (
+  items: {startTime: Date}[],
+  dayStart: Date,
+  metrics: DayPlannerMetrics = getDayPlannerMetrics(),
+): number => {
   if (items.length === 0) return 0;
   // Use first item that starts on or after dayStart (items before day boundary yield negative offset and clamp to 0).
   const firstOnOrAfterDayStart = items.find(item => item.startTime >= dayStart) ?? items[0];
   const minutesFromDayStart = (firstOnOrAfterDayStart.startTime.getTime() - dayStart.getTime()) / (1000 * 60);
-  const offset = (minutesFromDayStart / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * DAY_PLANNER_CONFIG.ROW_HEIGHT;
-  const viewOffset = DAY_PLANNER_CONFIG.ROW_HEIGHT * 2;
+  const offset = (minutesFromDayStart / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * metrics.rowHeight;
+  const viewOffset = metrics.rowHeight * 2;
   return Math.max(0, offset - viewOffset);
 };
 
@@ -553,12 +552,16 @@ export const getMinutesFromDayStartForNow = (timeZoneID: string, dayStart: Date,
  * @param dayStart The start of the viewed day's timeline (hour in TZ defines start, e.g. 3AM)
  * @returns The scroll offset in pixels
  */
-const getScrollOffsetForTimeOfDay = (timeZoneID: string, dayStart: Date): number => {
+const getScrollOffsetForTimeOfDay = (
+  timeZoneID: string,
+  dayStart: Date,
+  metrics: DayPlannerMetrics = getDayPlannerMetrics(),
+): number => {
   const minutesFromDayStart = getMinutesFromDayStartForNow(timeZoneID, dayStart, new Date());
   const clamped = minutesFromDayStart === null ? 0 : Math.min(minutesFromDayStart, dayMinutesMax);
 
-  const offset = (clamped / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * DAY_PLANNER_CONFIG.ROW_HEIGHT;
-  const viewOffset = DAY_PLANNER_CONFIG.ROW_HEIGHT * 2;
+  const offset = (clamped / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * metrics.rowHeight;
+  const viewOffset = metrics.rowHeight * 2;
   return Math.max(0, offset - viewOffset);
 };
 

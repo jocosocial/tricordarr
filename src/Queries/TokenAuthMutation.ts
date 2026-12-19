@@ -4,7 +4,8 @@ import type {AxiosError} from 'axios';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {createLogger} from '#src/Libraries/Logger';
-import {isResponseValidationError} from '#src/Libraries/Network/Retry';
+import {isRateLimitError} from '#src/Libraries/Network/RateLimit';
+import {isResponseValidationError, isUnansweredError} from '#src/Libraries/Network/Retry';
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('TokenAuthMutation.ts');
@@ -55,7 +56,10 @@ function getErrorMessage(error: AxiosError<ErrorResponse>): string {
 /**
  * Common mutation wrapper. Somewhat of a misnomer being called "Token Auth Mutation" because
  * there is no check to see if you're logged in or not. A hook-level `options.onError` runs in
- * addition to the default snackbar/log handler rather than replacing it.
+ * addition to the default snackbar/log handler rather than replacing it. A mutation with
+ * `meta.inlineRateLimitNotice` skips the snackbar for a 429, because its screen shows
+ * `RateLimitWarningView` instead, and one with `meta.offlinePrompt` skips it for an unanswered request,
+ * because its screen asks the user what to do with the content.
  * @param mutationFn
  * @param options
  */
@@ -74,7 +78,12 @@ export function useTokenAuthMutation<
     mutationFn: mutationFn,
     ...restOptions,
     onError: (error, variables, context, mutationContext) => {
-      setSnackbarPayload({message: getErrorMessage(error), messageType: 'error'});
+      const handledInline =
+        (restOptions.meta?.inlineRateLimitNotice && isRateLimitError(error)) ||
+        (restOptions.meta?.offlinePrompt && isUnansweredError(error));
+      if (!handledInline) {
+        setSnackbarPayload({message: getErrorMessage(error), messageType: 'error'});
+      }
       logger.error('Token auth mutation failed.', error);
       return optionsOnError?.(error, variables, context, mutationContext);
     },

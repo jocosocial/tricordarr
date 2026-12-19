@@ -102,6 +102,9 @@ function paramSchemaName(param) {
 
 /**
  * Builds the TS and zod text for every struct in every configured output.
+ *
+ * An output with `"query": true` holds URL query DTOs. Their values are typed (number, boolean,
+ * enum), not the strings a URL carries. A `Date` is an ISO8601 string, as everywhere else.
  */
 class Generator {
   constructor(config, parsedByPath, enumSwift) {
@@ -235,7 +238,9 @@ class Generator {
     let ts;
     let zod;
     let lazy = false;
-    let isOptional = optional;
+    // A query DTO key can always be left out of the URL, and a defaulted property (`= []`) is
+    // absent-able too, so both are optional on the wire.
+    let isOptional = optional || (!!ctx.query && !!field.hasDefault);
     let doc = field.doc;
     if (override) {
       ts = override.ts;
@@ -310,7 +315,7 @@ class Generator {
 
   /** Render a whole output file (unformatted). */
   renderOutput(output, header) {
-    const ctx = {file: output.ts, imports: new Set(), generics: []};
+    const ctx = {file: output.ts, imports: new Set(), generics: [], query: !!output.query};
     const body = output.structs.map(s => this.renderStruct(s, ctx)).join('');
     const byModule = {};
     for (const entry of ctx.imports) {

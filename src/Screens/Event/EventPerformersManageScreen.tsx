@@ -21,9 +21,10 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {EventType} from '#src/Enums/EventType';
 import {AppIcons} from '#src/Enums/Icons';
-import {usePerformerCacheReducer} from '#src/Hooks/Performer/usePerformerCacheReducer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertLinkPerformer} from '#src/Libraries/Alerts/PerformerAlerts';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventQuery} from '#src/Queries/Events/EventQueries';
 import {usePerformerEventLinkMutation} from '#src/Queries/Performer/PerformerMutations';
 import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
@@ -32,7 +33,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, CommonStackComponents.eventPerformersManageScreen>;
+type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventPerformersManageScreen>;
 
 /**
  * TwitarrTeam: manually link performers (official or shadow) to an event and unlink them.
@@ -55,13 +56,13 @@ export const EventPerformersManageScreen = (props: Props) => {
 };
 
 const EventPerformersManageScreenInner = ({navigation, route}: Props) => {
+  const openPath = useOpenPath();
   const {data: eventData, isLoading} = useEventQuery({eventID: route.params.eventID});
   // Undefined until the user picks a type; until then search the type matching the event.
   const [selectedPerformerType, setSelectedPerformerType] = useState<PerformerType>();
   const performerType: PerformerType =
     selectedPerformerType ?? (eventData?.eventType === EventType.shadow ? 'shadow' : 'official');
   const {mutate: linkMutate, isPending: linkIsPending} = usePerformerEventLinkMutation();
-  const {linkPerformerToEvent} = usePerformerCacheReducer();
   const {setSnackbarPayload} = useSnackbar();
   const {commonStyles} = useStyles();
 
@@ -81,15 +82,11 @@ const EventPerformersManageScreenInner = ({navigation, route}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item
-            title={'Help'}
-            iconName={AppIcons.help}
-            onPress={() => navigation.push(CommonStackComponents.performerHelpScreen)}
-          />
+          <Item title={'Help'} iconName={AppIcons.help} onPress={() => openPath(AppPaths.performerHelp())} />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [navigation]);
+  }, [openPath]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -112,15 +109,10 @@ const EventPerformersManageScreenInner = ({navigation, route}: Props) => {
         return;
       }
       alertLinkPerformer(header.name, eventData.title, () => {
-        linkMutate(
-          {performerID, eventID: eventData.eventID},
-          {
-            onSuccess: () => linkPerformerToEvent(header, eventData),
-          },
-        );
+        linkMutate({performerID, eventID: eventData.eventID, header, event: eventData});
       });
     },
-    [eventData, linkIsPending, setSnackbarPayload, linkMutate, linkPerformerToEvent],
+    [eventData, linkIsPending, setSnackbarPayload, linkMutate],
   );
 
   if (isLoading || !eventData) {

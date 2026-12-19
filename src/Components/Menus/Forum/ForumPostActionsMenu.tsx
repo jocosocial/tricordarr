@@ -5,10 +5,10 @@ import {ForumPostActionsDeleteItem} from '#src/Components/Menus/Forum/Items/Foru
 import {ForumPostActionsFavoriteItem} from '#src/Components/Menus/Forum/Items/ForumPostActionsFavoriteItem';
 import {ForumPostActionsModerateItem} from '#src/Components/Menus/Forum/Items/ForumPostActionsModerateItem';
 import {ForumPostActionsPinItem} from '#src/Components/Menus/Forum/Items/ForumPostActionsPinItem';
-import {ForumPostActionsReactionItem} from '#src/Components/Menus/Forum/Items/ForumPostActionsReactionItem';
 import {ForumPostActionsReplyItem} from '#src/Components/Menus/Forum/Items/ForumPostActionsReplyItem';
 import {ForumPostActionsReportItem} from '#src/Components/Menus/Forum/Items/ForumPostActionsReportItem';
 import {ForumPostActionsShowThreadItem} from '#src/Components/Menus/Forum/Items/ForumPostActionsShowThreadItem';
+import {ReactionMenuItem} from '#src/Components/Menus/Items/ReactionMenuItem';
 import {ShareMenuItem} from '#src/Components/Menus/Items/ShareMenuItem';
 import {MenuContextBridge, useMenuContextBridge} from '#src/Components/Menus/MenuContextBridge';
 import {PrivilegedMenuGroup} from '#src/Components/Menus/PrivilegedMenuGroup';
@@ -18,9 +18,11 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
+import type {ReactionTarget} from '#src/Types/Reactions';
 
 interface ForumPostActionsMenuProps {
   visible: boolean;
@@ -30,6 +32,8 @@ interface ForumPostActionsMenuProps {
   enableShowInThread?: boolean;
   enablePinnedPosts?: boolean;
   forumData?: ForumData;
+  /** The post as a reaction target, built once by the list row. */
+  reactionTarget: ReactionTarget;
 }
 
 /**
@@ -43,13 +47,14 @@ export const ForumPostActionsMenu = ({
   enableShowInThread,
   enablePinnedPosts,
   forumData,
+  reactionTarget,
 }: ForumPostActionsMenuProps) => {
   const {currentUserID} = useSession();
   const {hasModerator} = usePrivilege();
   const bridged = useMenuContextBridge();
   const bottomInset = useMenuBottomInset();
   const bySelf = currentUserID === forumPost.author.userID;
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
   const {setString} = useClipboard();
   // Undefined outside a thread composer. Replying to yourself would tag yourself, and Swiftarr
   // drops self-mentions (`userDidntMentionSelf` in ForumController), so there is nothing to gain.
@@ -79,6 +84,7 @@ export const ForumPostActionsMenu = ({
             closeMenu();
           }}
         />
+        <ReactionMenuItem target={reactionTarget} closeMenu={closeMenu} />
         <Divider bold={true} />
         {bySelf && (
           <>
@@ -88,10 +94,7 @@ export const ForumPostActionsMenu = ({
               title={'Edit'}
               onPress={() => {
                 closeMenu();
-                commonNavigation.push(CommonStackComponents.forumPostEditScreen, {
-                  postData: forumPost,
-                  forumID: forumData?.forumID,
-                });
+                openPath(AppPaths.forumPostEdit(forumPost.postID));
               }}
             />
             <ForumPostActionsDeleteItem forumPost={forumPost} forumData={forumData} closeMenu={closeMenu} />
@@ -113,8 +116,6 @@ export const ForumPostActionsMenu = ({
           contentText={forumPost.text}
           closeMenu={closeMenu}
         />
-        <Divider bold={true} />
-        <ForumPostActionsReactionItem forumPost={forumPost} />
       </MenuContextBridge>
     </Menu>
   );

@@ -44,14 +44,17 @@ Mechanics
 
 * Use `HelpTopicView` / `HelpChapterTitleView`.
 * Link new screens in `HelpManualScreen.tsx`.
-* Add new screens to `HelpScreenComponents`.
+* A screen named `...HelpScreen` is part of `HelpScreenComponents` already (it is derived from the route table); a help-like screen with another name goes in the list in `CommonStackComponents.ts`.
 * "Actions" lists the screen's icon buttons and menu items (exclude Back).
 * Privileged actions go under "Privileged Actions".
 * FABs:
-  * List them before Actions.
-  * `BaseFAB` gets HelpTopicView(s).
-  * `BaseFABGroup` gets one HelpTopicView per action.
-  * Implement a matching `HelpFABView`.
+  * List them before Actions, in a "Floating Action Button" chapter.
+  * `BaseFAB` gets a matching `HelpFABView` and HelpTopicView(s).
+  * `BaseFABGroup` gets one `HelpFABView` for the group button. Its individual actions are NOT drawn as FABs in Help.
+    List each one like an Actions entry: a `HelpTopicView` with the action's `title` and `icon`. Every action has an
+    icon, like the other actions do.
+  * A privileged FAB or FAB group is not part of the "Floating Action Button" chapter. Its actions are listed under
+    "Privileged Actions" as `HelpTopicView`s with their icons, with no `HelpFABView`.
 * Swipe / selection behavior: document only when it is the sole path to an important action (see Judgment Calls).
 * `ScrollingContentView`: `isStack={true}`, `overScroll={true}`.
 * Screen wrapping passes the help screen to `PreRegistrationScreen(helpScreen)`; see "Screen Wrapping" in `AGENTS.md`.

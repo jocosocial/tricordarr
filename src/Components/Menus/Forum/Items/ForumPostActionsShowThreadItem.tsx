@@ -3,7 +3,8 @@ import {Menu} from 'react-native-paper';
 
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import type {PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostActionsShowThreadItemProps {
@@ -11,16 +12,16 @@ interface ForumPostActionsShowThreadItemProps {
   closeMenu: () => void;
 }
 
+/**
+ * A forum post menu item that opens the thread the post belongs to.
+ */
 export const ForumPostActionsShowThreadItem = ({forumPost, closeMenu}: ForumPostActionsShowThreadItemProps) => {
-  const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {asPrivilegedUser} = useElevation();
 
   const onPress = () => {
     closeMenu();
-    navigation.push(CommonStackComponents.forumThreadPostScreen, {
-      postID: forumPost.postID.toString(),
-      asPrivilegedUser,
-    });
+    openPath(AppPaths.forumThreadPost(forumPost.postID, {asPrivilegedUser}));
   };
   return <Menu.Item dense={false} leadingIcon={AppIcons.forum} title={'View In Thread'} onPress={onPress} />;
 };

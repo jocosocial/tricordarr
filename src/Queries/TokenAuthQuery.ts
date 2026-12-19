@@ -82,7 +82,7 @@ export function useTokenAuthQuery<TData, TQueryParams = Object, TError extends E
 //   TQueryFnData extends WithPaginator | FezData,
 //   TData = TQueryFnData,
 //   TError extends Error = AxiosError<ErrorResponse>,
-//   TQueryParams extends PaginationQueryParams = PaginationQueryParams,
+//   TQueryParams extends object = PaginationQueryParams,
 // >(
 //   endpoint: string,
 //   options?: TokenAuthPaginationQueryOptionsType<TData, PaginationQueryParams, TError>,
@@ -118,7 +118,7 @@ export function useTokenAuthQuery<TData, TQueryParams = Object, TError extends E
 // export function useTokenAuthPaginationQueryV2<
 //   TData extends WithPaginator | FezData,
 //   TError extends Error = AxiosError<ErrorResponse>,
-//   TQueryParams extends PaginationQueryParams = PaginationQueryParams,
+//   TQueryParams extends object = PaginationQueryParams,
 // >(
 //   endpoint: string,
 //   options?: TokenAuthPaginationQueryOptionsType<TData, PaginationQueryParams, TError>,
@@ -183,7 +183,7 @@ export function useTokenAuthPaginationQuery<
   // The raw API data.
   TQueryFnData extends WithPaginator | FezData,
   // Query and pagination parameters.
-  TQueryParams = PaginationQueryParams & Record<string, unknown>,
+  TQueryParams extends object = PaginationQueryParams,
   // Data that this function returns, optionally transformed data.
   TData = InfiniteData<TQueryFnData, PaginationQueryParams>,
   // Error

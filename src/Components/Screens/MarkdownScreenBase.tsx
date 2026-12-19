@@ -7,7 +7,7 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
 import {ContentText} from '#src/Components/Text/ContentText';
-import {SearchableMarkdownText} from '#src/Components/Text/SearchableMarkdownText';
+import {MarkdownText} from '#src/Components/Text/MarkdownText';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -259,11 +259,7 @@ export const MarkdownScreenBase = ({
         style={styles.scrollView}>
         <PaddedContentView>
           {enableSearch ? (
-            <SearchableMarkdownText
-              text={data}
-              searchQuery={effectiveSearchQuery}
-              highlightedMatchIndex={highlightedMatchIndex}
-            />
+            <MarkdownText text={data} searchQuery={effectiveSearchQuery} />
           ) : (
             <ContentText text={data} forceMarkdown={true} />
           )}

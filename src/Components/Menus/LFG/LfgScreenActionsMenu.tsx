@@ -13,17 +13,21 @@ import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {pushModerateResource} from '#src/Libraries/ModerationNavigation';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {AppPaths} from '#src/Libraries/AppPaths';
+import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
 import {ShareContentType} from '#src/Libraries/Sharing';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useLFGStackNavigation} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezFavoriteMutation} from '#src/Queries/Fez/FezFavoriteMutations';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
+/**
+ * The three-dots menu of an LFG screen, with the actions for that LFG.
+ */
 export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
   const {visible, openMenu, closeMenu} = useMenu();
-  const navigation = useLFGStackNavigation();
-  const commonNavigation = useCommonStack();
+  const openPath = useOpenPath();
+  const {primeReportPreview} = useModerationCacheReducer();
   const {hasModerator} = usePrivilege();
   const {currentUserID} = useSession();
   const {confirmCancel} = useFezAlert(fezData);
@@ -65,7 +69,7 @@ export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
         leadingIcon={AppIcons.calendarMultiple}
         onPress={() => {
           closeMenu();
-          commonNavigation.push(CommonStackComponents.scheduleOverlapScreen, {eventData: fezData});
+          openPath(AppPaths.scheduleOverlap({fezID: fezData.fezID}));
         }}
       />
       <Divider bold={true} />
@@ -95,11 +99,8 @@ export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
           title={'Report'}
           onPress={() => {
             closeMenu();
-            commonNavigation.push(CommonStackComponents.reportScreen, {
-              contentType: ReportContentType.fez,
-              contentID: fezData.fezID,
-              content: {kind: 'fez', data: fezData},
-            });
+            primeReportPreview(ReportContentType.fez, fezData.fezID, {kind: 'fez', data: fezData});
+            openPath(AppPaths.report(ReportContentType.fez, fezData.fezID));
           }}
         />
       )}
@@ -109,7 +110,7 @@ export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
             leadingIcon={AppIcons.moderator}
             title={'Moderate'}
             onPress={() => {
-              pushModerateResource(commonNavigation, 'lfg', fezData.fezID);
+              openPath(getModerateResourcePath('lfg', fezData.fezID));
               closeMenu();
             }}
           />
@@ -120,7 +121,7 @@ export const LfgScreenActionsMenu = ({fezData}: {fezData: FezData}) => {
         leadingIcon={AppIcons.help}
         title={'Help'}
         onPress={() => {
-          navigation.push(CommonStackComponents.lfgHelpScreen);
+          openPath(AppPaths.lfgHelp());
           closeMenu();
         }}
       />
