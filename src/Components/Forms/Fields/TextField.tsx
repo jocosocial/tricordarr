@@ -160,6 +160,11 @@ export const TextField = ({
   //   - Used in login/registration forms to prevent iOS autofill race conditions.
   //   - Autofill can trigger blur before value syncs, causing false "field is empty" errors.
   //   - By requiring 'touched', we avoid showing stale errors during autofill.
+  // Paper always gives its input an explicit text alignment. With one set, an unfocused secure field on iOS wraps a
+  // value wider than itself onto a second, clipped line instead of truncating it. Tail truncation keeps it on one
+  // line. 'clip' does not.
+  const lineBreakModeIOS = secureTextEntry ? 'tail' : undefined;
+
   const shouldShowError = showErrorWithoutTouch ? !!meta.error : !!meta.error && meta.touched;
   const isFieldDisabled = disabled || isSubmitting;
 
@@ -240,6 +245,7 @@ export const TextField = ({
         left={left}
         right={right}
         secureTextEntry={secureTextEntry}
+        lineBreakModeIOS={lineBreakModeIOS}
         inputMode={inputMode}
         autoCapitalize={autoCapitalize}
         autoCorrect={autoCorrect}

@@ -34,10 +34,8 @@ export const CruiseSettingsScreen = () => {
   const [refreshing, setRefreshing] = useState(false);
   const {updateClientSettings} = useClientSettings();
   const {dismissMinAccessWarning, setDismissMinAccessWarning} = useDismissMinAccessWarning();
-  const {schedApiKey, isLoading: isSchedApiKeyLoading, hasAccount, setSchedApiKey} = useSchedApiKey();
+  const {schedApiKey, hasAccount, setSchedApiKey} = useSchedApiKey();
 
-  // The key comes from secure storage after the first render, so the form waits for it. Pushing a value into a secure
-  // field that is already on screen draws its dots too wide, and on iOS they wrap onto a second line.
   const initialValues: CruiseSettingsFormValues = {
     portTimeZoneID: serverProfile.portTimeZoneID,
     cruiseLength: serverProfile.cruiseLength.toString(),
@@ -122,9 +120,7 @@ export const CruiseSettingsScreen = () => {
             buttonColor={theme.colors.twitarrNeutralButton}
           />
         </PaddedContentView>
-        {!isSchedApiKeyLoading && (
-          <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} schedApiKeyDisabled={!hasAccount} />
-        )}
+        <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} schedApiKeyDisabled={!hasAccount} />
         <ListSubheader>Pre-Registration</ListSubheader>
         <PaddedContentView padTop={true}>
           <PrimaryActionButton
