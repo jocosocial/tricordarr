@@ -10,12 +10,14 @@
 
 import {Platform} from 'react-native';
 import RNCallKeep from 'react-native-callkeep';
+import {z} from 'zod';
 
 import {createLogger} from '#src/Libraries/Logger';
 
 const logger = createLogger('CallKitService');
 
-// CallKeep configuration options
+// CallKeep configuration options. The iOS options must match IncomingCallReporter.swift, which sets
+// CallKit up natively at launch; RNCallKeep then ignores the setup() call made here.
 const CALLKEEP_OPTIONS = {
   ios: {
     appName: 'Tricordarr',
@@ -44,17 +46,34 @@ export enum CallEndReason {
   Missed = 6,
 }
 
+/**
+ * An incoming call that native code reported to CallKit (`IncomingCallReporter.swift`), as carried in
+ * the `payload` of RNCallKeep's `didDisplayIncomingCall` event. The fields are written by
+ * `WebsocketNotifier.incomingCallNotification`.
+ */
+export const NativeIncomingCallSchema = z.object({
+  callID: z.string(),
+  callerID: z.string(),
+  username: z.string(),
+  displayName: z.string().optional(),
+  userImage: z.string().optional(),
+  accountID: z.string().optional(),
+});
+export type NativeIncomingCall = z.infer<typeof NativeIncomingCallSchema>;
+
 // Event handler types
 type AnswerCallHandler = (callUUID: string) => void;
 type EndCallHandler = (callUUID: string) => void;
 type MuteCallHandler = (muted: boolean, callUUID: string) => void;
 type AudioSessionActivatedHandler = () => void;
+type IncomingCallDisplayedHandler = (call: NativeIncomingCall) => void;
 
 // Event handlers to be set by CallProvider
 let onAnswerCallHandler: AnswerCallHandler | null = null;
 let onEndCallHandler: EndCallHandler | null = null;
 let onMuteCallHandler: MuteCallHandler | null = null;
 let onAudioSessionActivatedHandler: AudioSessionActivatedHandler | null = null;
+let onIncomingCallDisplayedHandler: IncomingCallDisplayedHandler | null = null;
 
 class CallKitServiceClass {
   private initialized = false;
@@ -138,9 +157,11 @@ class CallKitServiceClass {
       logger.debug('Audio session deactivated by CallKit');
     });
 
-    // Call state changed - for debugging
-    RNCallKeep.addEventListener('didDisplayIncomingCall', ({callUUID, handle, localizedCallerName}) => {
-      logger.debug('didDisplayIncomingCall', callUUID, handle, localizedCallerName);
+    // CallKit is showing an incoming call. One reported by native code carries its details in
+    // the payload; one this service displayed has none and is already known to CallProvider.
+    RNCallKeep.addEventListener('didDisplayIncomingCall', event => {
+      logger.debug('didDisplayIncomingCall', event.callUUID, event.handle, event.localizedCallerName);
+      this.handleIncomingCallDisplayed(event);
     });
 
     // Provider reset - can happen if system terminates the provider
@@ -153,10 +174,45 @@ class CallKitServiceClass {
       logger.debug('didReceiveStartCallAction', callUUID, handle, name);
     });
 
-    // Call load with calls - for debugging restart scenarios
+    // Events that fired before these listeners existed: a call that native code reported while
+    // JavaScript was still starting, and possibly its answer. Replay them in order.
     RNCallKeep.addEventListener('didLoadWithEvents', events => {
       logger.debug('didLoadWithEvents', events);
+      for (const event of events ?? []) {
+        // The typings narrow `data` by event name, but the bodies arrive untyped from native.
+        const data: unknown = event.data;
+        switch (event.name) {
+          case 'RNCallKeepDidDisplayIncomingCall':
+            this.handleIncomingCallDisplayed(data as {error?: string; payload?: unknown});
+            break;
+          case 'RNCallKeepPerformAnswerCallAction':
+            onAnswerCallHandler?.((data as {callUUID: string}).callUUID);
+            break;
+          case 'RNCallKeepPerformEndCallAction':
+            onEndCallHandler?.((data as {callUUID: string}).callUUID);
+            break;
+          case 'RNCallKeepDidActivateAudioSession':
+            onAudioSessionActivatedHandler?.();
+            break;
+        }
+      }
     });
+  }
+
+  /**
+   * Hands a call that native code reported to CallKit over to CallProvider. Ignores a display that
+   * failed (CallKit refuses a call ID it already has) and one with no native payload.
+   */
+  private handleIncomingCallDisplayed(event: {error?: string; payload?: unknown}): void {
+    if (event.error || !event.payload || typeof event.payload !== 'object') {
+      return;
+    }
+    const result = NativeIncomingCallSchema.safeParse(event.payload);
+    if (!result.success) {
+      logger.error('Incoming call payload failed validation', result.error.message);
+      return;
+    }
+    onIncomingCallDisplayedHandler?.(result.data);
   }
 
   /**
@@ -168,11 +224,13 @@ class CallKitServiceClass {
     onEndCall?: EndCallHandler;
     onMuteCall?: MuteCallHandler;
     onAudioSessionActivated?: AudioSessionActivatedHandler;
+    onIncomingCallDisplayed?: IncomingCallDisplayedHandler;
   }): void {
     onAnswerCallHandler = handlers.onAnswerCall ?? null;
     onEndCallHandler = handlers.onEndCall ?? null;
     onMuteCallHandler = handlers.onMuteCall ?? null;
     onAudioSessionActivatedHandler = handlers.onAudioSessionActivated ?? null;
+    onIncomingCallDisplayedHandler = handlers.onIncomingCallDisplayed ?? null;
   }
 
   /**
@@ -183,6 +241,7 @@ class CallKitServiceClass {
     onEndCallHandler = null;
     onMuteCallHandler = null;
     onAudioSessionActivatedHandler = null;
+    onIncomingCallDisplayedHandler = null;
   }
 
   /**
@@ -327,6 +386,17 @@ class CallKitServiceClass {
 
     logger.debug('Updating display', callUUID, localizedCallerName);
     RNCallKeep.updateDisplay(callUUID, localizedCallerName, handle);
+  }
+
+  /**
+   * Whether CallKit still has this call. False once it has ended, including when native code ended
+   * it (ring timeout, answered elsewhere) without JavaScript hearing about it.
+   */
+  async hasCall(callUUID: string): Promise<boolean> {
+    if (!this.isAvailable()) return false;
+
+    const calls = (await RNCallKeep.getCalls()) ?? [];
+    return calls.some(call => call.callUUID.toLowerCase() === callUUID.toLowerCase() && !call.hasEnded);
   }
 
   /**

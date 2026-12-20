@@ -21,6 +21,15 @@ export interface CallData {
   phoneSocket: ReconnectingWebSocket | null;
 }
 
+export interface ReceiveCallOptions {
+  /** False to ring in the app's own screen instead of CallKit (the iOS simulator). */
+  useCallKit?: boolean;
+  /** True when native code has already shown the call through CallKit. */
+  alreadyDisplayed?: boolean;
+  /** The account the call is for, when the report says. */
+  accountID?: string;
+}
+
 export interface CallContextType {
   // State
   currentCall: CallData | null;
@@ -35,7 +44,7 @@ export interface CallContextType {
 
   // Actions
   initiateCall: (userHeader: UserHeader) => Promise<void>;
-  receiveCall: (callID: string, callerUserHeader: UserHeader, options?: {useCallKit?: boolean}) => void;
+  receiveCall: (callID: string, callerUserHeader: UserHeader, options?: ReceiveCallOptions) => void;
   answerCall: (callID: string) => Promise<void>;
   declineCall: (callID: string) => Promise<void>;
   callAnsweredElsewhere: (callID: string) => void;

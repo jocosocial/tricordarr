@@ -1,9 +1,10 @@
+import {useAppState} from '@react-native-community/hooks';
 import React, {type PropsWithChildren, useCallback, useEffect, useReducer, useRef, useState} from 'react';
 import {Platform} from 'react-native';
 import type ReconnectingWebSocket from 'reconnecting-websocket';
 import {v4 as uuidv4} from 'uuid';
 
-import {CallContext, CallState} from '#src/Context/Contexts/CallContext';
+import {CallContext, CallState, type ReceiveCallOptions} from '#src/Context/Contexts/CallContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -18,6 +19,7 @@ import {CallEndReason, CallKitService} from '#src/Libraries/Call/CallKitService'
 import {createLogger} from '#src/Libraries/Logger';
 import {buildPhoneCallWebSocket} from '#src/Libraries/Network/Websockets';
 import {openPath} from '#src/Libraries/OpenPath';
+import {isIOS} from '#src/Libraries/Platform/Detection';
 import {usePhoneCallAnswerMutation, usePhoneCallDeclineMutation} from '#src/Queries/PhoneCall/PhoneCallMutations';
 import {CallActions, callReducer, initialCallState} from '#src/Reducers/Call/CallReducer';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
@@ -42,6 +44,15 @@ export const CallProvider = ({children}: PropsWithChildren) => {
   // Track CallKit audio-session state to avoid starting call audio before iOS is ready.
   const callKitAudioSessionActiveRef = useRef<boolean>(false);
   const pendingAudioStartSocketRef = useRef<ReconnectingWebSocket | null>(null);
+  // The last incoming call taken on. On iOS the same call can arrive twice, from this app's socket
+  // and from native code that reported it to CallKit; the second arrival is dropped.
+  const lastReceivedCallRef = useRef<{callID: string; at: number} | undefined>(undefined);
+  // The account a natively reported call is for, when the report says. Undefined for a call from
+  // this app's own socket, which only ever carries the current account's calls.
+  const callAccountIDRef = useRef<string | undefined>(undefined);
+  // A CallKit answer that arrived before this provider had the call in the ringing state: the app
+  // was launched in the background for the call, and the user answered while JavaScript started.
+  const pendingCallKitAnswerRef = useRef<string | undefined>(undefined);
   // Track mute state for CallKit handler (avoids stale closure issues)
   const isMutedRef = useRef<boolean>(false);
   // Track if mute change originated from CallKit to prevent feedback loop
@@ -61,6 +72,7 @@ export const CallProvider = ({children}: PropsWithChildren) => {
   const {setSnackbarPayload} = useSnackbar();
   const {currentAccount} = useSession();
   const currentAccountID = currentAccount?.accountID;
+  const appState = useAppState();
 
   // Keep refs in sync with state
   useEffect(() => {
@@ -606,8 +618,17 @@ export const CallProvider = ({children}: PropsWithChildren) => {
     [startAudioWhenReady, stopAudioStreaming, setSnackbarPayload, state.currentCall],
   );
 
-  const receiveCall = useCallback((callID: string, callerUserHeader: UserHeader, options?: {useCallKit?: boolean}) => {
+  /**
+   * Takes on an incoming call and starts it ringing. A second report of the same call is ignored.
+   */
+  const receiveCall = useCallback((callID: string, callerUserHeader: UserHeader, options?: ReceiveCallOptions) => {
+    if (lastReceivedCallRef.current?.callID.toLowerCase() === callID.toLowerCase()) {
+      logger.debug('[CallProvider] Ignoring a second report of incoming call', callID);
+      return;
+    }
     logger.debug('[CallProvider] Receiving incoming call from', callerUserHeader.username);
+    lastReceivedCallRef.current = {callID, at: Date.now()};
+    callAccountIDRef.current = options?.accountID;
 
     const useCallKit = options?.useCallKit !== false;
     callUsesCallKitRef.current = Platform.OS === 'ios' && useCallKit;
@@ -622,7 +643,8 @@ export const CallProvider = ({children}: PropsWithChildren) => {
       },
     });
 
-    if (Platform.OS === 'ios' && useCallKit) {
+    // A call native code reported is already on screen.
+    if (Platform.OS === 'ios' && useCallKit && !options?.alreadyDisplayed) {
       CallKitService.displayIncomingCall(callID, callerUserHeader.username, callerUserHeader.userID).catch(error => {
         logger.error('[CallProvider] CallKit displayIncomingCall failed:', error);
       });
@@ -1207,6 +1229,23 @@ export const CallProvider = ({children}: PropsWithChildren) => {
     }
   }, [state.state, state.currentCall]);
 
+  /**
+   * Answers the ringing call after the user accepted it in the CallKit UI, and opens the call screen.
+   */
+  const answerFromCallKit = useCallback(
+    (callID: string) => {
+      answeredViaCallKitRef.current = true;
+      void answerCall(callID);
+
+      // Navigate to ActiveCallScreen after answering
+      // When device is unlocked, iOS hands control to the app after CallKit answer
+      // Must navigate to the tab first since ActiveCallScreen is in a nested navigator
+      logger.debug('[CallProvider] Navigating to ActiveCallScreen after CallKit answer');
+      openPath(AppPaths.krakenTalkActiveCall({callID}), {inTab: true});
+    },
+    [answerCall],
+  );
+
   // Set CallKit event handlers once on mount
   // Use refs to access current state (avoids stale closure issues)
   useEffect(() => {
@@ -1233,17 +1272,13 @@ export const CallProvider = ({children}: PropsWithChildren) => {
         const uuidsMatch = currentCallID?.toLowerCase() === callUUID.toLowerCase();
 
         if (uuidsMatch && currentState === CallState.RINGING) {
-          answeredViaCallKitRef.current = true;
           // Use the original currentCallID (uppercase) for consistency with server
-          void answerCall(currentCallID!);
-
-          // Navigate to ActiveCallScreen after answering
-          // When device is unlocked, iOS hands control to the app after CallKit answer
-          // Must navigate to the tab first since ActiveCallScreen is in a nested navigator
-          logger.debug('[CallProvider] Navigating to ActiveCallScreen after CallKit answer');
-          openPath(AppPaths.krakenTalkActiveCall({callID: currentCallID!}), {inTab: true});
+          answerFromCallKit(currentCallID!);
         } else {
-          logger.debug('[CallProvider] CallKit answerCall did NOT match current call - ignoring');
+          // The call may not have reached the ringing state here yet. The effect below answers it
+          // once it does, and drops the answer if a different call turns up.
+          logger.debug('[CallProvider] CallKit answerCall is not for a ringing call yet - holding it');
+          pendingCallKitAnswerRef.current = callUUID;
         }
       },
       onEndCall: (callUUID: string) => {
@@ -1315,8 +1350,82 @@ export const CallProvider = ({children}: PropsWithChildren) => {
           void startAudioStreaming(pendingSocket);
         }
       },
+      onIncomingCallDisplayed: call => {
+        receiveCall(
+          call.callID,
+          {
+            userID: call.callerID,
+            username: call.username,
+            displayName: call.displayName,
+            userImage: call.userImage,
+          },
+          {alreadyDisplayed: true, accountID: call.accountID},
+        );
+      },
     });
-  }, [answerCall, endCall, toggleMute, startAudioStreaming]);
+  }, [answerFromCallKit, endCall, toggleMute, startAudioStreaming, receiveCall]);
+
+  // A natively reported call needs the session before it can be answered, and may be for an account
+  // other than the current one. This runs once the call is ringing here and the account is known.
+  useEffect(() => {
+    const call = state.currentCall;
+    if (!isIOS || !call || state.state !== CallState.RINGING || !currentAccountID) {
+      return;
+    }
+    const callAccountID = callAccountIDRef.current;
+    if (callAccountID && callAccountID !== currentAccountID) {
+      // The phone socket and the answer request both go to the current account's server as the
+      // current user, so this call cannot be answered from here.
+      logger.warn('[CallProvider] Incoming call is for another account, ending it');
+      pendingCallKitAnswerRef.current = undefined;
+      CallKitService.reportEndCallWithReason(call.callID, CallEndReason.Failed);
+      callUsesCallKitRef.current = false;
+      dispatch({type: CallActions.END});
+      setSnackbarPayload({
+        message: 'Missed a KrakenTalk call for another account. Switch accounts to take its calls.',
+        messageType: 'info',
+      });
+      return;
+    }
+    const pendingAnswer = pendingCallKitAnswerRef.current;
+    if (!pendingAnswer) {
+      return;
+    }
+    pendingCallKitAnswerRef.current = undefined;
+    if (pendingAnswer.toLowerCase() === call.callID.toLowerCase()) {
+      answerFromCallKit(call.callID);
+    }
+  }, [state.currentCall, state.state, currentAccountID, answerFromCallKit, setSnackbarPayload]);
+
+  // Native code can end a ringing CallKit call while this app's socket handler is off in the
+  // background: the ring timed out, the caller hung up, or it was answered on another device. On
+  // return to the foreground, stop ringing here too if CallKit no longer has the call.
+  useEffect(() => {
+    if (!isIOS || appState !== 'active') {
+      return;
+    }
+    const received = lastReceivedCallRef.current;
+    // A call received a moment ago may not have reached CallKit yet.
+    const settled = received && Date.now() - received.at > 3000;
+    if (!received || !settled || !callUsesCallKitRef.current || callStateRef.current !== CallState.RINGING) {
+      return;
+    }
+    let cancelled = false;
+    CallKitService.hasCall(received.callID)
+      .then(exists => {
+        const stillRinging =
+          callStateRef.current === CallState.RINGING && lastReceivedCallRef.current?.callID === received.callID;
+        if (!exists && !cancelled && stillRinging) {
+          logger.debug('[CallProvider] CallKit no longer has the ringing call, ending it');
+          callUsesCallKitRef.current = false;
+          dispatch({type: CallActions.END});
+        }
+      })
+      .catch(error => logger.error('[CallProvider] Failed to check CallKit calls', error));
+    return () => {
+      cancelled = true;
+    };
+  }, [appState]);
 
   const value = {
     currentCall: state.currentCall,

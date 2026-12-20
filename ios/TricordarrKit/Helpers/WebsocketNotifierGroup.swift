@@ -17,6 +17,10 @@ public class WebsocketNotifierGroup: NSObject {
 	let isInApp: Bool
 	/// TRUE between calls to Start and Stop. Tracks the provider's state, NOT the sockets themselves.
 	private(set) var startState: Bool = false
+	/// In-app only: an incoming call's `userInfo`, from whichever account's socket heard it.
+	var incomingPhonecallHandler: (([AnyHashable: Any]) -> Void)?
+	/// In-app only: a call stopped ringing (answered elsewhere, or ended).
+	var callStoppedHandler: ((String, CallStopReason) -> Void)?
 	private var notifiers: [String: WebsocketNotifier] = [:]
 	private let logger = Logging.getLogger("WebsocketNotifierGroup")
 
@@ -54,9 +58,12 @@ public class WebsocketNotifierGroup: NSObject {
 		}
 	}
 
+	/// Creates the socket for one account, wired to this group's provider and call handlers.
 	private func makeNotifier(accountID: String) -> WebsocketNotifier {
 		let notifier = WebsocketNotifier(isInApp: isInApp)
 		notifier.pushProvider = pushProvider
+		notifier.incomingPhonecallHandler = { [weak self] userInfo in self?.incomingPhonecallHandler?(userInfo) }
+		notifier.callStoppedHandler = { [weak self] callID, reason in self?.callStoppedHandler?(callID, reason) }
 		notifiers[accountID] = notifier
 		return notifier
 	}

@@ -25,6 +25,14 @@ import UserNotifications
 	@objc dynamic var backgroundPushManager: NEAppPushManager?
 	/// InApp runs when app is foregrounded and the extension isn't running.
 	@objc dynamic var foregroundPushProvider = WebsocketNotifierGroup(isInApp: true)
+	/// Called on the main queue with an incoming call's `userInfo` (see
+	/// `WebsocketNotifier.incomingCallNotification`), whether the extension or the in-app provider
+	/// heard it. Set by the app, because TricordarrKit is also linked into the extension and cannot
+	/// reach CallKit's React Native wrapper itself.
+	public var incomingCallHandler: (([AnyHashable: Any]) -> Void)?
+	/// Called on the main queue when the in-app provider hears that a call stopped ringing. The
+	/// extension's version of this arrives through `CallSignalRelay`.
+	public var callStoppedHandler: ((String, CallStopReason) -> Void)?
 	/// This timer is used in various places to determine if the foregroundPushProvider should be started.
 	private var providerDownTimer: Timer?
 	/// Logger for this class
@@ -45,6 +53,50 @@ import UserNotifications
 		) { [weak self] notification in
 			self?.handleAppConfigChange(notification)
 		}
+		foregroundPushProvider.incomingPhonecallHandler = { [weak self] userInfo in
+			DispatchQueue.main.async { self?.incomingCallHandler?(userInfo) }
+		}
+		foregroundPushProvider.callStoppedHandler = { [weak self] callID, reason in
+			DispatchQueue.main.async { self?.callStoppedHandler?(callID, reason) }
+		}
+	}
+
+	// MARK: - Incoming Calls
+
+	/**
+	 Makes this object the delegate of the saved push manager, if there is one. Call from
+	 `didFinishLaunching`: when iOS launches the app in the background for a call the extension
+	 reported, the delegate has to be in place before JavaScript has run, and `appStarted()` only
+	 runs once JavaScript has synced the accounts.
+	 */
+	public static func appLaunched() {
+		guard !isSimulator else { return }
+		NEAppPushManager.loadAllFromPreferences { managers, error in
+			let instance = Notifications.shared
+			if let error = error {
+				instance.logger.error(
+					"[Notifications.swift] appLaunched couldn't load push manager prefs: \(error.localizedDescription, privacy: .public)"
+				)
+				return
+			}
+			// appStarted() may have got there first; it sets the delegate itself.
+			guard instance.backgroundPushManager == nil, let manager = managers?.first else { return }
+			manager.delegate = instance.pushCallDelegate
+			instance.backgroundPushManager = manager
+		}
+	}
+
+	/// The push manager's delegate. A separate object because `Notifications` is exported to
+	/// Objective-C, and its generated header cannot name `NEAppPushDelegate` where it is imported.
+	private let pushCallDelegate = PushCallDelegate()
+
+	/// The simulator has no `NEAppPush`.
+	private static var isSimulator: Bool {
+		#if targetEnvironment(simulator)
+			return true
+		#else
+			return false
+		#endif
 	}
 
 	/**
@@ -589,6 +641,13 @@ import UserNotifications
 				// Use existing manager or create new one
 				let manager = managers?.first ?? NEAppPushManager()
 
+				// Incoming calls from the extension are delivered to the manager's delegate. Only one
+				// manager object holds it: the one appLaunched() loaded is replaced here.
+				if instance.backgroundPushManager !== manager {
+					instance.backgroundPushManager?.delegate = nil
+				}
+				manager.delegate = instance.pushCallDelegate
+
 				// Configure and save settings
 				instance.backgroundPushManager = manager
 				instance.saveSettings(for: manager)
@@ -767,6 +826,22 @@ import UserNotifications
 			logger.error(
 				"[Notifications.swift] Cannot open deep link URL: \(url.absoluteString, privacy: .public)"
 			)
+		}
+	}
+}
+
+/// Receives the incoming calls the push extension reports (`NEAppPushProvider.reportIncomingCall`).
+/// iOS launches or wakes the app to deliver them here.
+final class PushCallDelegate: NSObject, NEAppPushDelegate {
+	private let logger = Logging.getLogger("PushCallDelegate")
+
+	func appPushManager(
+		_ manager: NEAppPushManager,
+		didReceiveIncomingCallWithUserInfo userInfo: [AnyHashable: Any] = [:]
+	) {
+		logger.log("[Notifications.swift] didReceiveIncomingCallWithUserInfo")
+		DispatchQueue.main.async {
+			Notifications.shared.incomingCallHandler?(userInfo)
 		}
 	}
 }

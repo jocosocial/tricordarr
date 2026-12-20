@@ -42,6 +42,11 @@ class AppDelegate: ExpoAppDelegate, ExpoReactNativeFactoryProvider {
 		// We do not trigger the push notification system to start here. We need configuration that
 		// comes from the JavaScript side.
 
+		// Incoming calls are the exception. iOS can launch the app in the background to deliver a
+		// call the push extension reported, so CallKit and the push manager's delegate have to be
+		// ready before JavaScript runs.
+		IncomingCallReporter.install()
+
 		return super.application(application, didFinishLaunchingWithOptions: launchOptions)
 	}
 
