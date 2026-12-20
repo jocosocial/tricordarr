@@ -4,9 +4,16 @@
 
 ### Notes
 
-The app will start with a setup wizard. Press the green "Next" button and not the blue "Pre-Registration" button. Pick the "Beta" server and press Save. Proceed through the wizard and log in using the sign-in credentials provided above.
+The app will start with a setup wizard:
 
-If you want to proceed through the blue "Pre-Registration", you can also do that by changing the server URL to the same "Beta" server. It will have less features available but will allow you to complete.
+1. On the Welcome screen press "Next".
+2. On "Select your location" choose "On Ship", then press "Next".
+3. On the server screen pick the "Beta" server and press "Save". Wait for the server check to pass, then press "Next".
+4. Log in using the sign-in credentials provided above, then continue through the remaining screens and press "Finish".
+
+The app may ask for Local Network access. The real server runs on the ship's own Wi-Fi network, which is why the app asks. The "Beta" server is on the public internet, so the app works for this review whether you allow or deny it.
+
+If you choose "On Land" instead, the app enters Pre-Registration mode. You can complete that flow too by picking the same "Beta" server. It has fewer features available.
 
 There are three dummy accounts that you can interact with: "sam", "heidi", "james".
 
