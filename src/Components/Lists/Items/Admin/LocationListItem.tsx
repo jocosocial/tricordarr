@@ -45,7 +45,10 @@ const LocationListItemInternal = ({location}: LocationListItemProps) => {
   );
 
   const onPress = useCallback(() => openPath(AppPaths.adminLocationEdit(location.locationID)), [openPath, location]);
-  const description = [location.address, location.isHidden ? 'Hidden' : undefined].filter(Boolean).join(' · ');
+  // A row with nothing to show still renders this line, as a non-breaking space, so every row is the same height at
+  // any text size.
+  const description =
+    [location.address, location.isHidden ? 'Hidden' : undefined].filter(Boolean).join(' · ') || '\u00A0';
   const getRight = useCallback(
     () => <Text style={styles.source}>{location.schedID ? 'Sched' : 'Custom'}</Text>,
     [location.schedID, styles.source],
