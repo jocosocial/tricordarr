@@ -50,6 +50,8 @@
 	<string>We need access to your camera to take photos.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Tricordarr needs to access devices on your local network to connect to the Twitarr server aboard the ship.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Tricordarr does not use your location. A bundled library references location services, which requires this text.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>We need access to your microphone for voice calls with other users.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
