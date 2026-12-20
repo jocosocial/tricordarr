@@ -9,12 +9,19 @@
       "swift": [
         {"path": "Sources/swiftarr/Controllers/Structs/ControllerStructs.swift"},
         {"path": "Sources/swiftarr/Models/ClientApp.swift", "include": ["ClientAppLink"]},
-        {"path": "Sources/swiftarr/Site/Utilities/ReactionEmojiCatalog.swift", "include": ["CustomEmojiData"]}
+        {"path": "Sources/swiftarr/Site/Utilities/ReactionEmojiCatalog.swift", "include": ["CustomEmojiData"]},
+        {"path": "Sources/swiftarr/Controllers/Structs/LocationStructs.swift", "include": ["LocationData"]}
       ]
     },
     {
       "ts": "src/Structs/AdminControllerStructs.generated.ts",
-      "swift": [{"path": "Sources/swiftarr/Controllers/Structs/AdminControllerStructs.swift"}]
+      "swift": [
+        {"path": "Sources/swiftarr/Controllers/Structs/AdminControllerStructs.swift"},
+        {
+          "path": "Sources/swiftarr/Controllers/Structs/LocationStructs.swift",
+          "include": ["LocationUploadData", "LocationModifiedData", "LocationSchedProposedData", "LocationUpdateDifferenceData"]
+        }
+      ]
     },
     {
       "ts": "src/Structs/ModeratorControllerStructs.generated.ts",
