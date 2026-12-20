@@ -23,6 +23,7 @@ import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
  */
 export interface AppMenuProps extends MenuProps {
   onScroll?: ScrollViewProps['onScroll'];
+  /** Rendered at the top of the scrolling content, so it scrolls away with the items. */
   header?: React.ReactElement | (() => React.ReactElement);
   /**
    * Whether the scroll view may overscroll past its ends (iOS bounce, Android overscroll effect).
@@ -68,8 +69,6 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
   const bottomInset = useMenuBottomInset();
   const screenHeight = Dimensions.get('window').height;
   const [contentHeight, setContentHeight] = useState(0);
-  // The header sits above the ScrollView inside the same capped container, so it comes off the ScrollView's cap.
-  const [headerHeight, setHeaderHeight] = useState(0);
   // Provided through FormFactorWidthProvider so menu content classifies and styles against the menu, not the window.
   const [menuWidth, setMenuWidth] = useState<number | undefined>(undefined);
   const [scrollY, setScrollY] = useState(0);
@@ -86,8 +85,7 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
 
   const maxMenuHeight = calculateMaxHeight();
 
-  const scrollViewMaxHeight = maxMenuHeight - headerHeight;
-  const isScrollable = contentHeight > scrollViewMaxHeight;
+  const isScrollable = contentHeight > maxMenuHeight;
   // Bottom indicator: show while resting near the top and not already at the bottom.
   // Top indicator: the mirror image, shown while resting near the bottom and not already at
   // the top. Since menus can now open pre-scrolled (to reveal a selected item), the top
@@ -133,7 +131,7 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
       return;
     }
     pendingAutoScrollRef.current = false;
-    if (height <= scrollViewMaxHeight) {
+    if (height <= maxMenuHeight) {
       return;
     }
     let target: AppMenuItemLayout | undefined;
@@ -145,8 +143,8 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
     if (!target) {
       return;
     }
-    const maxScrollY = height - scrollViewMaxHeight;
-    const idealY = target.y + target.height / 2 - scrollViewMaxHeight / 2;
+    const maxScrollY = height - maxMenuHeight;
+    const idealY = target.y + target.height / 2 - maxMenuHeight / 2;
     const scrollTarget = Math.max(0, Math.min(idealY, maxScrollY));
     scrollViewRef.current?.scrollTo({y: scrollTarget, animated: false});
     setScrollY(scrollTarget);
@@ -171,7 +169,7 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
     scrollView: {
       // Calculate max height: screen height minus top safe area, bottom safe area, and some padding
       // This ensures the menu doesn't extend beyond the screen bounds
-      maxHeight: scrollViewMaxHeight,
+      maxHeight: maxMenuHeight,
       // ScrollView defaults to flexGrow: 1. Paper measures the menu once, as it opens, to decide
       // whether it fits below the anchor; a ScrollView that grows to its maxHeight there reads as an
       // oversized menu, so Paper wraps it in a fixed-height scroller that stretches to the screen
@@ -226,9 +224,6 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
               ref={containerRef}
               style={styles.scrollViewContainer}
               onLayout={event => setMenuWidth(event.nativeEvent.layout.width)}>
-              {header ? (
-                <View onLayout={event => setHeaderHeight(event.nativeEvent.layout.height)}>{renderHeader()}</View>
-              ) : null}
               <ScrollView
                 ref={scrollViewRef}
                 style={styles.scrollView}
@@ -250,6 +245,7 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
                 onScroll={handleScroll}
                 scrollEventThrottle={16}
                 scrollsToTop={false}>
+                {renderHeader()}
                 {children}
               </ScrollView>
               <MenuScrollIndicator visible={showTopIndicator} onPress={scrollToTop} direction={'up'} />
