@@ -1,11 +1,13 @@
 import type {FlashListRef} from '@shopify/flash-list';
 import {useCallback, useEffect, useState} from 'react';
 
-import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
+import {useCruise} from '#src/Context/Contexts/CruiseContext';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import useDateTime from '#src/Libraries/DateTime';
 import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
 import {getScheduleScrollIndex} from '#src/Libraries/Schedule';
+import {getApparentNow} from '#src/Libraries/Time/ApparentNow';
 
 interface UseScrollToNowOptions<T> {
   /**
@@ -73,8 +75,9 @@ export function useScrollToNow<T extends ScheduleListItem>({
   listRef,
   selectedCruiseDay,
 }: UseScrollToNowOptions<T>): UseScrollToNowReturn {
-  const calcDayTime = useCalcCruiseDayTime();
-  const {tzAtTime} = useTimeZone();
+  const {startDate, endDate} = useCruise();
+  const {dayBoundaryHour} = useServerProfile();
+  const {zones} = useTimeZone();
   const [scrollNowIndex, setScrollNowIndex] = useState(0);
   const minutelyUpdatingDate = useDateTime('minute');
 
@@ -82,18 +85,18 @@ export function useScrollToNow<T extends ScheduleListItem>({
   // use current time of day on that day so we scroll to the same time position as on today.
   useEffect(() => {
     if (items.length > 0) {
-      // Use timezone-aware cruise day calculation
-      const realNowDayTime = calcDayTime(minutelyUpdatingDate);
-      const nowDayTime =
-        selectedCruiseDay != null && selectedCruiseDay > 0
-          ? {cruiseDay: selectedCruiseDay, dayMinutes: realNowDayTime.dayMinutes}
-          : realNowDayTime;
-      // Use boat timezone at current moment for "now" reference
-      const referenceTimeZoneID = tzAtTime(minutelyUpdatingDate);
-      const index = getScheduleScrollIndex(nowDayTime, items, calcDayTime, referenceTimeZoneID);
-      setScrollNowIndex(index);
+      // The same time of day as now on the viewed day, or now itself for a list of every day.
+      const {instant} = getApparentNow({
+        now: minutelyUpdatingDate,
+        startDate,
+        endDate,
+        zones,
+        dayBoundaryHour,
+        cruiseDay: selectedCruiseDay != null && selectedCruiseDay > 0 ? selectedCruiseDay : undefined,
+      });
+      setScrollNowIndex(getScheduleScrollIndex(instant, items));
     }
-  }, [calcDayTime, minutelyUpdatingDate, items, selectedCruiseDay, tzAtTime]);
+  }, [minutelyUpdatingDate, items, selectedCruiseDay, startDate, endDate, zones, dayBoundaryHour]);
 
   /**
    * Scrolls to the "now" item. Only the very top of the list uses an offset scroll. Every other

@@ -15,7 +15,9 @@ type TimeZoneChangesQueryOptions = Omit<
 export const useTimeZoneChangesQuery = (options?: TimeZoneChangesQueryOptions) => {
   return useOpenQuery<TimeZoneChangeData>(ADMIN_TIME_ZONE_CHANGES_ENDPOINT, {
     schema: TimeZoneChangeDataSchema,
-    staleTime: STALE.HOURS.TWENTY_FOUR,
+    // An hour, not a day: after an admin edits the table the copy should follow soon. TimeZoneChangesProvider also
+    // refetches at once when the server's zone disagrees with it.
+    staleTime: STALE.HOURS.ONE,
     enabled: false, // default: only TimeZoneChangesProvider enables when oobeCompleted
     ...options,
   });

@@ -89,11 +89,6 @@ export interface FabGroupActionType {
   rippleColor?: ColorValue;
 }
 
-export interface StartEndTime {
-  startTime: Date;
-  endTime: Date;
-}
-
 export interface FlatListSeparatorProps<TItem> {
   highlighted: boolean;
   leadingItem: TItem;

@@ -1,5 +1,5 @@
 import type {FlashListRef} from '@shopify/flash-list';
-import React, {type ReactElement, useCallback} from 'react';
+import React, {type ReactElement, useCallback, useMemo} from 'react';
 import {type RefreshControlProps, View} from 'react-native';
 
 import {FezCard} from '#src/Components/Cards/Schedule/FezCard';
@@ -11,13 +11,14 @@ import {ScheduleItemHighlightView} from '#src/Components/Views/Schedule/Schedule
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import useDateTime, {getTimeZoneOffset} from '#src/Libraries/DateTime';
+import useDateTime from '#src/Libraries/DateTime';
 import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
 import {getScheduleItemMarker} from '#src/Libraries/Schedule';
+import {getApparentNow} from '#src/Libraries/Time/ApparentNow';
 import type {ScheduleFlatListSeparator} from '#src/Types';
 
 interface ScheduleFlatListProps<TItem> {
@@ -66,28 +67,28 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
   const openPath = useOpenPath();
   const {appConfig} = useConfig();
   const {startDate, endDate} = useCruise();
-  const {tzAtTime} = useTimeZone();
-  const calcDayTime = useCalcCruiseDayTime();
+  const {zones} = useTimeZone();
+  const {dayBoundaryHour} = useServerProfile();
   const minutelyUpdatingDate = useDateTime('minute');
+  // The instant items are compared with: now during the sailing, and the same ship time of day on the matching day of
+  // the sailing week otherwise. One value for the whole list, so every card agrees.
+  const apparentNow = useMemo(
+    () => getApparentNow({now: minutelyUpdatingDate, startDate, endDate, zones, dayBoundaryHour}).instant,
+    [minutelyUpdatingDate, startDate, endDate, zones, dayBoundaryHour],
+  );
 
   /**
    * Render the card for a schedule item.
    */
   const renderCard = useCallback(
     (item: TItem) => {
-      // Compute timezone offset from boat-at-now to item timezone for marker calculation
-      const tzOffset =
-        item.startTime && item.timeZoneID
-          ? getTimeZoneOffset(tzAtTime(minutelyUpdatingDate), item.timeZoneID, item.startTime)
-          : 0;
       const marker = getScheduleItemMarker(
         item,
-        tzOffset,
+        apparentNow,
         minutelyUpdatingDate,
         startDate,
         endDate,
         appConfig.enableDeveloperOptions || appConfig.schedule.showMarkersOutsideCruiseWeek,
-        calcDayTime,
       );
       if ('outboxID' in item) {
         // Not on the server yet. The Drafts & Pending screen is where it can be sent, changed or discarded.
@@ -120,8 +121,7 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
       return <></>;
     },
     [
-      calcDayTime,
-      tzAtTime,
+      apparentNow,
       minutelyUpdatingDate,
       startDate,
       endDate,
@@ -161,7 +161,7 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
       onScrollThreshold={onScrollThreshold}
       handleLoadNext={handleLoadNext}
       hasNextPage={hasNextPage}
-      extraData={[minutelyUpdatingDate, appConfig.manualTimeOffset, appConfig.schedule.timeZoneLabelMode]}
+      extraData={[minutelyUpdatingDate, appConfig.schedule.timeZoneLabelMode]}
     />
   );
 };

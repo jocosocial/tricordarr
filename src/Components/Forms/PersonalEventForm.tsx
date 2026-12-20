@@ -7,9 +7,9 @@ import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {DatePickerField} from '#src/Components/Forms/Fields/DatePickerField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {DurationPickerField} from '#src/Components/Forms/Fields/DurationPickerField';
+import {ShipTimePickerField} from '#src/Components/Forms/Fields/ShipTimePickerField';
 import {SuggestedTextField} from '#src/Components/Forms/Fields/SuggestedTextField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {TimePickerField} from '#src/Components/Forms/Fields/TimePickerField';
 import {UserChipsField} from '#src/Components/Forms/Fields/UserChipsField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
@@ -42,6 +42,8 @@ interface PersonalEventFormProps {
    * it opens with have never reached the server.
    */
   allowPristineSubmit?: boolean;
+  /** For an edit, the zone the event reports: keeps the ship time label on the pass of a repeated hour it is on. */
+  startTimeZoneID?: string;
 }
 
 const validationSchema = Yup.object().shape({
@@ -59,6 +61,7 @@ export const PersonalEventForm = ({
   showVisibility = create,
   showParticipants = create,
   allowPristineSubmit = false,
+  startTimeZoneID,
 }: PersonalEventFormProps) => {
   const {data: profilePublicData} = useUserProfileQuery();
   const {preRegistrationMode} = usePreRegistration();
@@ -84,7 +87,12 @@ export const PersonalEventForm = ({
             suggestions={getUserSuggestedLocations(profilePublicData)}
           />
           <DatePickerField name={'startDate'} testID={'personalEventStartDate-button'} limitRange={true} />
-          <TimePickerField name={'startTime'} testID={'personalEventStartTime-button'} />
+          <ShipTimePickerField
+            name={'startTime'}
+            dateName={'startDate'}
+            testID={'personalEventStartTime-button'}
+            originalTimeZoneID={startTimeZoneID}
+          />
           <DurationPickerField
             name={'duration'}
             testID={'personalEventDuration-button'}

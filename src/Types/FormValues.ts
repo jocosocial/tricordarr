@@ -120,10 +120,6 @@ export interface CruiseSettingsFormValues {
   shipCode: ShipCode;
 }
 
-export interface TimeSettingsFormValues {
-  manualTimeOffset: string;
-}
-
 export interface PreRegistrationSettingsFormValues {
   preRegistrationServerUrl: string;
 }

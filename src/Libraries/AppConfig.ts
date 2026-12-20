@@ -144,7 +144,6 @@ export interface AppConfig {
   imagePreloadDelaySeconds: number;
   userPreferences: UserPreferences;
   markReadCancelPush: boolean;
-  manualTimeOffset: number;
   forceShowTimezoneWarning: boolean;
   silenceTimezoneWarnings: boolean;
   /**
@@ -209,7 +208,6 @@ export const defaultAppConfig: AppConfig = {
   enableFezSocket: true,
   fgsWorkerHealthTimer: 20000, // 20000 == 20 seconds
   enableDeveloperOptions: false,
-  manualTimeOffset: 0,
   schedule: {
     hidePastLfgs: false,
     eventsShowJoinedLfgs: true,

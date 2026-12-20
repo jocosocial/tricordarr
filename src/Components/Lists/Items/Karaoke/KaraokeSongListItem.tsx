@@ -1,4 +1,4 @@
-import {format} from 'date-fns';
+import moment from 'moment-timezone';
 import React, {memo, useMemo} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 
@@ -6,17 +6,25 @@ import {BaseListItem} from '#src/Components/Lists/BaseListItem';
 import {KaraokeListItemSwipeable} from '#src/Components/Swipeables/KaraokeListItemSwipeable';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {getTimeZoneLabel} from '#src/Libraries/DateTime';
 import type {KaraokePerformedSongsData, KaraokeSongData} from '#src/Structs/ControllerStructs';
 
 /** Display item: performance row (latest list) or full song (search/favorites). */
 export type KaraokeSongListItemData = KaraokePerformedSongsData | KaraokeSongData;
 
-function formatPerformanceTime(isoTime: string): string {
-  try {
-    return format(new Date(isoTime), 'EEE MMM dd h:mm a');
-  } catch {
+/**
+ * When a performance was logged, on the ship's clocks and labelled with their offset: the zone the ship was in at that
+ * instant, not the device's.
+ * @param isoTime ISO8601 instant the performance was logged.
+ * @param timeZoneID The ship's zone at that instant.
+ */
+function formatPerformanceTime(isoTime: string, timeZoneID: string): string {
+  const logged = moment(isoTime);
+  if (!logged.isValid()) {
     return isoTime;
   }
+  return `${logged.tz(timeZoneID).format('ddd MMM DD h:mm A')} ${getTimeZoneLabel(timeZoneID, isoTime)}`;
 }
 
 interface KaraokeSongListItemProps {
@@ -35,15 +43,17 @@ interface KaraokeSongListItemProps {
 const KaraokeSongListItemInner = ({item, onPress, swipeableEnabled = false}: KaraokeSongListItemProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
+  const {tzAtTime} = useTimeZone();
+  const formatTime = (isoTime: string) => formatPerformanceTime(isoTime, tzAtTime(new Date(isoTime)));
 
   const title = item.songName;
   const performerLine =
     'performers' in item && item.performers != null && 'time' in item && item.time != null
-      ? `Performed by ${item.performers} on ${formatPerformanceTime(item.time)}`
+      ? `Performed by ${item.performers} on ${formatTime(item.time)}`
       : 'performances' in item && item.performances?.length
         ? (() => {
             const p = item.performances[0];
-            return `Performed by ${p.performers} on ${formatPerformanceTime(p.time)}`;
+            return `Performed by ${p.performers} on ${formatTime(p.time)}`;
           })()
         : null;
 

@@ -128,10 +128,11 @@ export const ScheduleFlatListBase = <TItem extends ScheduleListItem>({
     if (!leadingItem.startTime || !trailingItem.startTime || !trailingItem.timeZoneID) {
       return <SpaceDivider />;
     }
-    const leadingDate = new Date(leadingItem.startTime);
-    const trailingDate = new Date(trailingItem.startTime);
-    const leadingTimeMarker = getScheduleListTimeSeparatorID(leadingDate);
-    const trailingTimeMarker = getScheduleListTimeSeparatorID(trailingDate);
+    const leadingTimeMarker = getScheduleListTimeSeparatorID(
+      leadingItem.startTime,
+      leadingItem.timeZoneID ?? trailingItem.timeZoneID,
+    );
+    const trailingTimeMarker = getScheduleListTimeSeparatorID(trailingItem.startTime, trailingItem.timeZoneID);
     if (leadingTimeMarker === trailingTimeMarker) {
       return <SpaceDivider />;
     }

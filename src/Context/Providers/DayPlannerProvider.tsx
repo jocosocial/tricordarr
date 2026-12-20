@@ -13,7 +13,7 @@ import {
 } from '#src/Context/Contexts/DayPlannerContext';
 import {EventType} from '#src/Enums/EventType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {getTimePartsInTz} from '#src/Libraries/DateTime';
+import {getCruiseDayWindow, getMinutesIntoDay, getTimeSlots} from '#src/Libraries/Time/DayPlannerTime';
 import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
 import type {
   DayPlannerColor,
@@ -21,8 +21,6 @@ import type {
   DayPlannerItemWithLayout,
   DayPlannerThemeColors,
 } from '#src/Types/DayPlanner';
-
-const dayMinutesMax = DAY_PLANNER_CONFIG.TOTAL_HOURS * 60;
 
 /**
  * Color for a red/gold team event, matched by title (special case kept from web app), or undefined for any other.
@@ -374,74 +372,31 @@ export const calculateItemLayout = (
 };
 
 /**
- * Generate time slot labels for the Day Planner timeline.
- * Returns an array of time slots with labels only on the hour marks.
- * By default the timeline is the full-day one (TOTAL_HOURS starting from dayStart); pass totalSlots for a shorter window.
- * When timeZoneID is provided, labels show the hour in that timezone (boat time); otherwise device local.
+ * Generate time slot rows for the Day Planner timeline: labels only on the hour marks, read on the ship's clocks at
+ * each row (see `getTimeSlots`). By default the timeline is the nominal full-day one (TOTAL_HOURS rows starting from
+ * dayStart); callers pass totalSlots for the real length of the day or a shorter window.
  */
 const generateTimeSlotLabels: DayPlannerContextType['generateTimeSlotLabels'] = (
   dayStart,
-  timeZoneID,
+  zones,
   totalSlots = DAY_PLANNER_CONFIG.TOTAL_HOURS * DAY_PLANNER_CONFIG.SLOTS_PER_HOUR,
-) => {
-  const slots: ReturnType<DayPlannerContextType['generateTimeSlotLabels']> = [];
-
-  for (let i = 0; i < totalSlots; i++) {
-    const slotTime = new Date(dayStart.getTime() + i * DAY_PLANNER_CONFIG.MINUTES_PER_ROW * 60 * 1000);
-    const hours = timeZoneID ? moment(slotTime).tz(timeZoneID).hours() : slotTime.getHours();
-    const slotInHour = i % DAY_PLANNER_CONFIG.SLOTS_PER_HOUR;
-
-    // Determine slot type based on position within the hour
-    let slotType: (typeof slots)[number]['slotType'];
-    if (slotInHour === 0) {
-      slotType = 'hour';
-    } else if (slotInHour === 2) {
-      slotType = 'halfHour';
-    } else {
-      slotType = 'quarter';
-    }
-
-    // Format: "12 PM", "1 AM", etc. - only show label on hour marks
-    const hour12 = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
-    const ampm = hours < 12 ? 'AM' : 'PM';
-    const label = slotType === 'hour' ? `${hour12} ${ampm}` : '';
-
-    slots.push({
-      time: slotTime,
-      label,
-      slotType,
-    });
-  }
-
-  return slots;
-};
+) => getTimeSlots(dayStart, zones, totalSlots, DAY_PLANNER_CONFIG.MINUTES_PER_ROW);
 
 /**
- * Calculate the day start and end times for a given cruise day in the boat timezone.
- * The day runs for 24 hours from the server's day boundary hour: 03:00 to 03:00 next day for a boundary of 3, or
- * midnight to midnight for 0. The start is the boundary hour on the ship's wall clock that day, as Swiftarr reads it.
+ * Calculate the day start and end times for a given cruise day (see `getCruiseDayWindow`): the day boundary hour on the
+ * ship's clocks that day to the same on the next, so the day is as long as it really is.
  *
  * @param cruiseStartDate - The start date of the cruise
  * @param cruiseDay - The cruise day (1-indexed)
  * @param dayBoundaryHour - Hour (0-23, ship time) the day starts, from the server.
- * @param timeZoneID - IANA timezone for the boat (e.g. America/New_York).
+ * @param zones - The zone table and port zone.
  */
-const getDayBoundaries = (
-  cruiseStartDate: Date,
-  cruiseDay: number,
-  dayBoundaryHour: number,
-  timeZoneID: string,
-): {dayStart: Date; dayEnd: Date} => {
-  const dayStart = moment(cruiseStartDate)
-    .tz(timeZoneID)
-    .add(cruiseDay - 1, 'days')
-    .startOf('day')
-    .hour(dayBoundaryHour)
-    .toDate();
-  const dayEnd = new Date(dayStart.getTime() + DAY_PLANNER_CONFIG.TOTAL_HOURS * 60 * 60 * 1000);
-
-  return {dayStart, dayEnd};
-};
+const getDayBoundaries: DayPlannerContextType['getDayBoundaries'] = (
+  cruiseStartDate,
+  cruiseDay,
+  dayBoundaryHour,
+  zones,
+) => getCruiseDayWindow(cruiseStartDate, cruiseDay, dayBoundaryHour, zones);
 
 /**
  * Get the total height of the timeline in pixels.
@@ -518,47 +473,34 @@ const getScrollOffsetForFirstItem = (
 };
 
 /**
- * Minutes from day start for "now" for the now-line and scroll-to-now.
- * Uses boat timezone for both "now" and "day start" so the line matches
- * Schedule day Soon/Now markers (event/boat TZ), not device local time.
- * Wall-clock mapping (not elapsed time) so scroll-to-now on other cruise days
- * still jumps to "this time of day".
+ * Minutes of real time from the start of the viewed day to `now`, for the now-line and scroll-to-now. Elapsed time, so
+ * the line is right after a clock change inside the day. Pass the apparent now of the viewed day (`getApparentNow`) to get
+ * "this time of day" on a day that is not today.
  *
- * @param timeZoneID IANA timezone of the boat for the viewed day
- * @param dayStart Start of the viewed day's timeline (e.g. 3AM in boat TZ)
- * @param now Current instant
- * @returns Minutes from day start, or null if outside the 24-hour window
+ * @param dayStart Start of the viewed day's timeline
+ * @param dayEnd End of the viewed day's timeline
+ * @param now The instant to place
+ * @returns Minutes from day start, or null if outside the day
  */
-export const getMinutesFromDayStartForNow = (timeZoneID: string, dayStart: Date, now: Date): number | null => {
-  const {hours: nowH, minutes: nowM} = getTimePartsInTz(now, timeZoneID);
-  const {hours: startH, minutes: startM} = getTimePartsInTz(dayStart, timeZoneID);
-  let minutesFromDayStart = (nowH - startH) * 60 + (nowM - startM);
-
-  if (minutesFromDayStart < 0) {
-    minutesFromDayStart += dayMinutesMax;
-  }
-  if (minutesFromDayStart >= dayMinutesMax) {
-    return null;
-  }
-  return minutesFromDayStart;
-};
+export const getMinutesFromDayStartForNow = (dayStart: Date, dayEnd: Date, now: Date): number | null =>
+  getMinutesIntoDay(dayStart, dayEnd, now);
 
 /**
- * Calculate the scroll offset in pixels for "current time of day" in a timezone.
- * Use this when viewing "today" so the position is correct even when the cruise
- * calendar date is in the past (e.g. demo data).
+ * Get the scroll offset in pixels that puts a moment of the viewed day near the top, for "scroll to now".
  *
- * @param timeZoneID IANA timezone (e.g. boat timezone)
- * @param dayStart The start of the viewed day's timeline (hour in TZ defines start, e.g. 3AM)
- * @returns The scroll offset in pixels
+ * @param dayStart Start of the viewed day's timeline
+ * @param dayEnd End of the viewed day's timeline
+ * @param now The instant to scroll to: the apparent now on the viewed day
  */
 const getScrollOffsetForTimeOfDay = (
-  timeZoneID: string,
   dayStart: Date,
+  dayEnd: Date,
+  now: Date,
   metrics: DayPlannerMetrics = getDayPlannerMetrics(),
 ): number => {
-  const minutesFromDayStart = getMinutesFromDayStartForNow(timeZoneID, dayStart, new Date());
-  const clamped = minutesFromDayStart === null ? 0 : Math.min(minutesFromDayStart, dayMinutesMax);
+  const minutesFromDayStart = getMinutesFromDayStartForNow(dayStart, dayEnd, now);
+  const dayMinutes = (dayEnd.getTime() - dayStart.getTime()) / (60 * 1000);
+  const clamped = minutesFromDayStart === null ? 0 : Math.min(minutesFromDayStart, dayMinutes);
 
   const offset = (clamped / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * metrics.rowHeight;
   const viewOffset = metrics.rowHeight * 2;

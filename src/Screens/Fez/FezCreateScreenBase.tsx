@@ -9,11 +9,12 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useIdempotencyKey} from '#src/Hooks/Util/useIdempotencyKey';
-import {getScheduleItemStartEndTime} from '#src/Libraries/DateTime';
 import {getFezContentFingerprint} from '#src/Libraries/Network/IdempotencyKey';
 import {isHttpConflictError, isUnansweredError} from '#src/Libraries/Network/Retry';
+import {getContentTimesFromForm, type ScheduleContentTimes} from '#src/Libraries/Time/ScheduleFormTime';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezCreateMutation} from '#src/Queries/Fez/FezMutations';
 import type {FezContentData, FezData} from '#src/Structs/ControllerStructs';
@@ -27,7 +28,8 @@ export interface FezCreateScreenBaseFormProps {
 interface FezCreateScreenBaseProps {
   renderForm: (props: FezCreateScreenBaseFormProps) => React.ReactNode;
   initialValues: FezFormValues;
-  buildFezContentData: (values: FezFormValues, startTime: Date, endTime: Date) => FezContentData;
+  /** Builds the request. `times` are the form's start and end as ship wall clocks, ready to send. */
+  buildFezContentData: (values: FezFormValues, times: ScheduleContentTimes) => FezContentData;
   onSuccess: (response: FezData) => void;
   /** The path of the help screen (`AppPaths`) the Help button opens. */
   helpPath?: string;
@@ -66,6 +68,7 @@ export const FezCreateScreenBase = ({
   const {disruptionDetected} = useSwiftarrQueryClient();
   const createMutation = useFezCreateMutation({offlinePrompt: onOfflineSubmit !== undefined});
   const {keyFor, clear: clearIdempotencyKey} = useIdempotencyKey();
+  const {zones} = useTimeZone();
 
   const getNavButtons = useCallback(() => {
     if (helpPath === undefined) return undefined;
@@ -92,8 +95,7 @@ export const FezCreateScreenBase = ({
    * follows it, is over.
    */
   const onSubmit = async (values: FezFormValues) => {
-    const {startTime, endTime} = getScheduleItemStartEndTime(values.startDate, values.startTime, values.duration);
-    const content = buildFezContentData(values, startTime, endTime);
+    const content = buildFezContentData(values, getContentTimesFromForm(values, zones));
     const fezContentData = {...content, idempotencyKey: keyFor(getFezContentFingerprint(content))};
 
     if (onOfflineSubmit && disruptionDetected) {

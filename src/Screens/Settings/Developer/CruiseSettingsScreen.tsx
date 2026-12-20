@@ -19,6 +19,7 @@ import {useSchedApiKey} from '#src/Hooks/Account/useSchedApiKey';
 import {useDisablePreRegistration} from '#src/Hooks/Onboarding/useDisablePreRegistration';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {createLogger} from '#src/Libraries/Logger';
+import {pickerDateToWallClock, wallClockOfInstant, wallClockToPickerDate} from '#src/Libraries/Time/ShipTime';
 import type {CruiseSettingsFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('CruiseSettingsScreen.tsx');
@@ -38,7 +39,9 @@ export const CruiseSettingsScreen = () => {
   const initialValues: CruiseSettingsFormValues = {
     portTimeZoneID: serverProfile.portTimeZoneID,
     cruiseLength: serverProfile.cruiseLength.toString(),
-    startDate: serverProfile.cruiseStartDate,
+    // The calendar date of embarkation in the port zone, as a picker date: the instant itself, read in the device
+    // zone, is the evening before on a phone west of the port.
+    startDate: wallClockToPickerDate(wallClockOfInstant(serverProfile.cruiseStartDate, serverProfile.portTimeZoneID)),
     schedBaseUrl: serverProfile.schedBaseUrl,
     schedApiKey: schedApiKey ?? '',
     shipCode: serverProfile.shipCode,
@@ -49,14 +52,11 @@ export const CruiseSettingsScreen = () => {
    * server profile, so reloading from the server cannot overwrite it.
    */
   const onSubmit = (values: CruiseSettingsFormValues, helpers: FormikHelpers<CruiseSettingsFormValues>) => {
-    let startDate = values.startDate;
-    startDate.setHours(0);
-    startDate.setMinutes(0);
-    startDate.setSeconds(0);
-    startDate.setMilliseconds(0);
-    const y = startDate.getFullYear();
-    const m = String(startDate.getMonth() + 1).padStart(2, '0');
-    const d = String(startDate.getDate()).padStart(2, '0');
+    // The picker date carries a calendar date (see wallClockToPickerDate); the time of day on it means nothing.
+    const {year, month, day} = pickerDateToWallClock(values.startDate, {hours: 0, minutes: 0});
+    const y = String(year).padStart(4, '0');
+    const m = String(month).padStart(2, '0');
+    const d = String(day).padStart(2, '0');
     updateServerProfile({
       portTimeZoneID: values.portTimeZoneID,
       cruiseLength: Number(values.cruiseLength),

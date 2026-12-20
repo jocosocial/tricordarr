@@ -1,13 +1,14 @@
 import type {InfiniteData} from '@tanstack/react-query';
 import {createContext, useContext} from 'react';
 
+import type {TimeSlot} from '#src/Libraries/Time/DayPlannerTime';
+import type {ShipZones} from '#src/Libraries/Time/ShipTime';
 import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
 import type {
   DayPlannerColor,
   DayPlannerItem,
   DayPlannerItemWithLayout,
   DayPlannerThemeColors,
-  TimeSlotType,
 } from '#src/Types/DayPlanner';
 
 /**
@@ -18,7 +19,8 @@ export const DAY_PLANNER_CONFIG = {
   MINUTES_PER_ROW: 15,
   // Height of each 15-minute row in pixels
   ROW_HEIGHT: 25,
-  // Total hours of the full-day timeline (24 hours; the overlap view fits a shorter window to its items)
+  // Hours of a nominal full-day timeline. A real day is 23, 24 or 25 hours (getDayBoundaries); the overlap view fits a
+  // shorter window to its items
   TOTAL_HOURS: 24,
   // Minimum event height to ensure visibility of short events
   MIN_EVENT_HEIGHT: 40,
@@ -41,7 +43,7 @@ export interface DayPlannerMetrics {
   rowHeight: number;
   /** Minimum height of an event card. */
   minEventHeight: number;
-  /** Width of the time label column. */
+  /** Least width of the time label column. The column grows to fit its widest label, so none is truncated. */
   timeColumnWidth: number;
   /** Heights from which a card shows more than a title. */
   cardHeightThresholds: {titleOnly: number; titleAndLocation: number};
@@ -89,16 +91,12 @@ export interface DayPlannerContextType {
     pinnedItemId?: string,
     metrics?: DayPlannerMetrics,
   ) => DayPlannerItemWithLayout[];
-  generateTimeSlotLabels: (
-    dayStart: Date,
-    timeZoneID?: string,
-    totalSlots?: number,
-  ) => {time: Date; label: string; slotType: TimeSlotType}[];
+  generateTimeSlotLabels: (dayStart: Date, zones: ShipZones, totalSlots?: number) => TimeSlot[];
   getDayBoundaries: (
     cruiseStartDate: Date,
     cruiseDay: number,
     dayBoundaryHour: number,
-    timeZoneID: string,
+    zones: ShipZones,
   ) => {dayStart: Date; dayEnd: Date};
   getTimelineHeight: (totalSlots?: number, metrics?: DayPlannerMetrics) => number;
   getItemsTimelineWindow: (
@@ -108,8 +106,8 @@ export interface DayPlannerContextType {
     metrics?: DayPlannerMetrics,
   ) => {dayStart: Date; dayEnd: Date} | null;
   getScrollOffsetForFirstItem: (items: {startTime: Date}[], dayStart: Date, metrics?: DayPlannerMetrics) => number;
-  getMinutesFromDayStartForNow: (timeZoneID: string, dayStart: Date, now: Date) => number | null;
-  getScrollOffsetForTimeOfDay: (timeZoneID: string, dayStart: Date, metrics?: DayPlannerMetrics) => number;
+  getMinutesFromDayStartForNow: (dayStart: Date, dayEnd: Date, now: Date) => number | null;
+  getScrollOffsetForTimeOfDay: (dayStart: Date, dayEnd: Date, now: Date, metrics?: DayPlannerMetrics) => number;
 }
 
 export const DayPlannerContext = createContext(<DayPlannerContextType>{});

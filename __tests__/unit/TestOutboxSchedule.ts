@@ -4,11 +4,16 @@ import {getOutboxKind} from '#src/Libraries/Outbox/OutboxKinds';
 import {getPendingScheduleItems, mergePendingScheduleItems} from '#src/Libraries/Outbox/OutboxSchedule';
 import type {OutboxItem} from '#src/Libraries/Outbox/OutboxSchema';
 import type {ComposerDraft} from '#src/Libraries/Storage/ComposerDraftStorage';
+import {addMinutesToWallClock, formatWallClock, parseWallClock, type WallClock} from '#src/Libraries/Time/ShipTime';
 import type {FezData} from '#src/Structs/ControllerStructs';
 import type {CruiseDayTime} from '#src/Types';
 
-const makeItem = (overrides: Partial<OutboxItem> & {startTime?: string; title?: string} = {}): OutboxItem => {
-  const {startTime = '2027-03-08T15:00:00.000Z', title = 'Trivia', ...rest} = overrides;
+import {SHIP_ZONES_2027} from '#tests/fixtures/ShipTimeTables';
+
+const makeItem = (
+  overrides: Partial<OutboxItem> & {startTime?: string; endTime?: string; title?: string} = {},
+): OutboxItem => {
+  const {startTime = '2027-02-24T10:00:00', endTime, title = 'Trivia', ...rest} = overrides;
   return {
     id: 'item-1',
     kind: 'fezCreate',
@@ -18,16 +23,14 @@ const makeItem = (overrides: Partial<OutboxItem> & {startTime?: string; title?: 
     transientFailures: 0,
     serverErrors: 0,
     outcomeUnknown: false,
-    createdAt: '2027-03-01T10:00:00.000Z',
-    updatedAt: '2027-03-01T10:00:00.000Z',
+    createdAt: '2027-02-01T10:00:00.000Z',
+    updatedAt: '2027-02-01T10:00:00.000Z',
     body: {
       fezType: FezType.personalEvent,
       title,
       info: 'Bring a pencil',
       startTime,
-      endTime: Number.isNaN(Date.parse(startTime))
-        ? startTime
-        : new Date(Date.parse(startTime) + 30 * 60_000).toISOString(),
+      endTime: endTime ?? formatWallClock(addMinutesToWallClock(parseWallClock(startTime) as WallClock, 30)),
       location: 'Lido',
       minCapacity: 0,
       maxCapacity: 0,
@@ -38,11 +41,10 @@ const makeItem = (overrides: Partial<OutboxItem> & {startTime?: string; title?: 
   } as OutboxItem;
 };
 
-// One cruise day per UTC day, with day 1 on 2027-03-07.
+// One cruise day per UTC day, with day 1 on 2027-02-20.
 const calcDayTime = (date: Date): CruiseDayTime =>
-  ({cruiseDay: date.getUTCDate() - 6, dayMinutes: date.getUTCHours() * 60 + date.getUTCMinutes()}) as CruiseDayTime;
-const tzAtTime = () => 'America/New_York';
-const options = {calcDayTime, tzAtTime};
+  ({cruiseDay: date.getUTCDate() - 19, dayMinutes: date.getUTCHours() * 60 + date.getUTCMinutes()}) as CruiseDayTime;
+const options = {calcDayTime, zones: SHIP_ZONES_2027, now: new Date('2027-02-01T12:00:00Z')};
 
 describe('getPendingScheduleItems', () => {
   it('projects queued, sending and reviewed items but not drafts', () => {
@@ -57,34 +59,61 @@ describe('getPendingScheduleItems', () => {
 
   it('keeps only the asked-for cruise day, and every day when none is asked for', () => {
     const items = [
-      makeItem({id: 'day2', startTime: '2027-03-08T15:00:00.000Z'}),
-      makeItem({id: 'day3', startTime: '2027-03-09T15:00:00.000Z'}),
+      makeItem({id: 'day5', startTime: '2027-02-24T10:00:00'}),
+      makeItem({id: 'day6', startTime: '2027-02-25T10:00:00'}),
     ];
-    expect(getPendingScheduleItems(items, {...options, cruiseDay: 2}).map(item => item.outboxID)).toEqual(['day2']);
-    expect(getPendingScheduleItems(items, {...options, cruiseDay: 5})).toEqual([]);
+    expect(getPendingScheduleItems(items, {...options, cruiseDay: 5}).map(item => item.outboxID)).toEqual(['day5']);
+    expect(getPendingScheduleItems(items, {...options, cruiseDay: 2})).toEqual([]);
     expect(getPendingScheduleItems(items, options)).toHaveLength(2);
   });
 
-  it('carries the fields a schedule list needs and sorts by start', () => {
+  it('places a wall clock on the ship zone of its day, with the end a length later', () => {
     const items = [
-      makeItem({id: 'late', startTime: '2027-03-08T20:00:00.000Z', title: 'Late'}),
-      makeItem({id: 'early', startTime: '2027-03-08T09:00:00.000Z', title: 'Early'}),
+      makeItem({id: 'late', startTime: '2027-02-24T16:00:00', title: 'Late'}),
+      makeItem({id: 'early', startTime: '2027-02-24T09:00:00', title: 'Early'}),
     ];
     const pending = getPendingScheduleItems(items, options);
     expect(pending.map(item => item.title)).toEqual(['Early', 'Late']);
     expect(pending[0]).toMatchObject({
       outboxID: 'early',
       state: 'queued',
-      startTime: '2027-03-08T09:00:00.000Z',
-      endTime: '2027-03-08T09:30:00.000Z',
-      timeZoneID: 'America/New_York',
+      // 9:00 AM on an AST day (GMT-4).
+      startTime: '2027-02-24T13:00:00.000Z',
+      endTime: '2027-02-24T13:30:00.000Z',
+      timeZoneID: 'America/Puerto_Rico',
       location: 'Lido',
     });
     expect(pending[0].statusText).toContain('Not sent');
   });
 
+  it('is not moved by the device zone, and an EST day reads one hour later in UTC than an AST day', () => {
+    const est = getPendingScheduleItems([makeItem({startTime: '2027-02-22T09:00:00'})], options)[0];
+    expect(est.startTime).toBe('2027-02-22T14:00:00.000Z');
+    expect(est.timeZoneID).toBe('America/New_York');
+  });
+
+  it('keeps the length of an item that crosses the clocks going forward', () => {
+    // 11:30 PM Mon Feb 22 EST, three hours long: ends 3:30 AM AST on Tuesday (the 23 hour day).
+    const item = makeItem({startTime: '2027-02-22T23:30:00', endTime: '2027-02-23T02:30:00'});
+    const [pending] = getPendingScheduleItems([item], options);
+    expect(pending.startTime).toBe('2027-02-23T04:30:00.000Z');
+    expect(Date.parse(pending.endTime) - Date.parse(pending.startTime)).toBe(3 * 3600000);
+  });
+
+  it('reads an item queued before wall clocks were sent (instants) as before', () => {
+    const [pending] = getPendingScheduleItems(
+      [makeItem({startTime: '2027-02-24T18:00:00.000Z', endTime: '2027-02-24T18:45:00.000Z'})],
+      options,
+    );
+    expect(pending.startTime).toBe('2027-02-24T18:00:00.000Z');
+    expect(pending.endTime).toBe('2027-02-24T18:45:00.000Z');
+    expect(pending.timeZoneID).toBe('America/Puerto_Rico');
+  });
+
   it('skips an item with an unreadable start time', () => {
-    expect(getPendingScheduleItems([makeItem({startTime: 'not a date'})], options)).toEqual([]);
+    expect(
+      getPendingScheduleItems([makeItem({startTime: 'not a date', endTime: 'not a date'}) as OutboxItem], options),
+    ).toEqual([]);
   });
 });
 
@@ -100,10 +129,10 @@ describe('mergePendingScheduleItems', () => {
     const list = [fez('a', '2027-03-08T10:00:00.000Z'), fez('b', '2027-03-08T15:00:00.000Z')];
     const pending = getPendingScheduleItems(
       [
-        makeItem({id: 'tie', startTime: '2027-03-08T15:00:00.000Z'}),
-        makeItem({id: 'noon', startTime: '2027-03-08T12:00:00.000Z'}),
+        makeItem({id: 'tie', startTime: '2027-03-08T10:00:00'}),
+        makeItem({id: 'noon', startTime: '2027-03-08T07:00:00'}),
       ],
-      options,
+      {...options, zones: {...SHIP_ZONES_2027, records: []}},
     );
     const ids = mergePendingScheduleItems(list, pending).map(item => ('outboxID' in item ? item.outboxID : item.fezID));
     expect(ids).toEqual(['a', 'noon', 'tie', 'b']);

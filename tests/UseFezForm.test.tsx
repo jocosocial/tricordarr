@@ -10,9 +10,13 @@ import type {FezFormValues} from '#src/Types/FormValues';
 // project's Jest config doesn't transform.
 jest.mock('#src/Navigation/Stacks/Common/CommonStackComponents', () => ({CommonStackComponents: {}}));
 jest.mock('#src/Context/Contexts/CruiseContext', () => ({
-  useCruise: () => ({startDate: new Date(), adjustedCruiseDayToday: 1}),
+  useCruise: () => ({startDate: new Date('2027-02-20T05:00:00Z'), cruiseLength: 8, cruiseDayToday: 1}),
 }));
-jest.mock('#src/Libraries/DateTime', () => ({getApparentCruiseDate: () => new Date()}));
+// One zones object for every render, as the real hook returns, so the callbacks keep their identity.
+jest.mock('#src/Hooks/Time/useTimeZone', () => {
+  const zones = {portTimeZoneID: 'America/New_York'};
+  return {useTimeZone: () => ({zones})};
+});
 
 const user = {userID: 'user-1', username: 'testuser'} as UserHeader;
 

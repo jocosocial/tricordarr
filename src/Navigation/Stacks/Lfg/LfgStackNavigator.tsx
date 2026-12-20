@@ -22,7 +22,7 @@ export const LfgStackNavigator = () => {
         initialParams={{endpoint: 'all'}}
         options={({route}: {route: RouteProp<LfgStackParamList, 'LfgListScreen'>}) => ({
           // The title doesn't follow the Joined/Owned filter; only the separate Former list is named.
-          title: route.params.endpoint === 'former' ? 'Former Groups' : 'Groups',
+          title: route.params?.endpoint === 'former' ? 'Former Groups' : 'Groups',
         })}
       />
       <Stack.Screen

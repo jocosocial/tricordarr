@@ -590,6 +590,36 @@ Above a few minutes the client can correct its own "now" by the skew, warn that 
 the zone) is wrong, or both. `serverTime` has whole-second precision and the response has network
 delay, so the threshold should be minutes, not seconds.
 
+## Client status
+
+Where Tricordarr stands against each finding, after the ship time client work that followed Swiftarr's
+ship time overhaul (wall clocks on the wire). Swiftarr findings (S1 to S11) are not the client's to fix.
+
+| Finding | Status | How |
+|---|---|---|
+| C1 Saving moves the item (#418) | Fixed | Forms read `wall(startTime, timeZoneID)` and send wall clocks, with `timeZoneID` on an edit |
+| C2 Device off ship time | Fixed | The form's date, hour and label are ship time whatever the device says |
+| C3 Web UI | Open | Swiftarr's web forms, not the app |
+| C4 Announcement `displayUntil` | Fixed | Pre-filled and sent as a ship wall clock |
+| T1 Today, day buttons, day headers | Fixed | Worked out from the zone table and the port calendar (`CruiseCalendar.ts`) |
+| T2 Day Planner assumes 24 hours | Fixed | A day runs from its boundary hour to the next one's, so it is 23 or 25 hours when the clocks change; rows are labelled in the zone at each row, with the offset after a change and on the repeated hour |
+| T3 Today planner in the repeated hour | Fixed | "Now" is the real instant during the sailing |
+| T4 Markers | Fixed | `start <= now < end` on instants |
+| T5 Debarkation day | By design | Unchanged |
+| T6 Zone table freshness | Fixed | One hour stale time, an immediate refetch when the server's zone disagrees with the table, and the Time Zone screen says when it was fetched or that port time is in use. The persister's `maxAge` is unchanged |
+| T7 Form defaults and pickers | Fixed | Ship hour plus one, never 24, on the ship calendar day; the picker range is the port calendar; the developer cruise screen reads the start as a date |
+| T8 Dead leftovers | Fixed | `manualTimeOffset`, `abbrevAtTime`, `portTimeToDisplayTime`, `getStartOfDayInTz` removed. The default start date before settings load is still 2023-04-05 |
+| T9 Device-zone display | Fixed | Karaoke times, the schedule update diffs and the list separator IDs use the ship zone |
+| T10 Test coverage | Improved | Unit tests under device zones set through `DeviceZoneEnvironment`, the 2022 and 2027 tables and the transition corpus; the form round trip is a property test |
+| T11 Nothing checks the device clock | Fixed | The skew is measured from `serverTime` against the response's receive time, the schedule's "now" is corrected, and a Device Clock Warning says the clock (not the zone) is wrong. Not measured in pre-registration, where there is no `serverTime` |
+
+The Time Zone Warning reads the device's zone from native (`react-native-localize`), not from the JS engine, which on
+Android keeps its start-up zone after the user changes the system zone (observed on a running build, and the reason a
+zone change used to show only after a restart). A runtime zone change could not be observed on the iOS simulator.
+
+Known limits: a hand-set device clock is only corrected once a fresh `serverTime` has arrived; the
+repeated hour on create follows the server's rule only as well as the corrected now is right.
+
 ## Checked and found correct
 
 - Sched's `Z` times parse and store correctly on macOS and Linux. ICS export emits real instants.

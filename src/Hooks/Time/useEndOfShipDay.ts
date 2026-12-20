@@ -3,6 +3,7 @@ import {useCallback} from 'react';
 
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {getCorrectedNow} from '#src/Libraries/Time/ClockSkew';
 
 /**
  * Returns a function giving the epoch milliseconds of the end of the current ship day: where a "dismiss for today"
@@ -14,7 +15,7 @@ export const useEndOfShipDay = () => {
   const {dayBoundaryHour} = useServerProfile();
 
   return useCallback((): number => {
-    const now = new Date();
+    const now = getCorrectedNow();
     const m = moment(now).tz(tzAtTime(now));
     m.subtract(dayBoundaryHour, 'hours');
     m.endOf('day');

@@ -10,12 +10,14 @@ import {HelperText} from '#src/Components/Text/HelperText';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {wallClockOfInstant, wallClockToPickerDate} from '#src/Libraries/Time/ShipTime';
 
 interface DatePickerFieldProps {
   name: string;
   testID: string;
   /**
-   * When true, selectable dates are limited to the current cruise week.
+   * When true, selectable dates are limited to the cruise week: the port calendar's first and last day of the sailing.
    * Off by default; pass true for event forms that should stay on-ship.
    */
   limitRange?: boolean;
@@ -41,11 +43,19 @@ export const DatePickerField = ({
   disabled = false,
 }: DatePickerFieldProps) => {
   const {startDate, endDate} = useCruise();
+  const {portTimeZoneID} = useServerProfile();
   const [field, meta] = useField<Date>(name);
   const {setFieldValue} = useFormikContext();
   const [visible, setVisible] = React.useState(false);
   const {commonStyles, styleDefaults} = useStyles();
   const {theme} = useAppTheme();
+
+  // The sailing's first and last calendar days in the port zone, as picker dates. The device zone only carries them.
+  const cruiseRange = React.useMemo(() => {
+    const first = wallClockToPickerDate(wallClockOfInstant(startDate, portTimeZoneID));
+    const last = wallClockToPickerDate(wallClockOfInstant(endDate, portTimeZoneID));
+    return {startDate: first, endDate: last};
+  }, [startDate, endDate, portTimeZoneID]);
 
   const onDismiss = React.useCallback(() => {
     setVisible(false);
@@ -85,6 +95,8 @@ export const DatePickerField = ({
     },
   });
 
+  // The value is a picker date: a device-local carrier for a ship calendar date (see `wallClockToPickerDate`), so it is
+  // formatted in the device zone it was built in. That reads the same calendar date in every zone.
   const getDateFormat = () => {
     return format(field.value, 'MM/dd/yyyy');
   };
@@ -115,9 +127,9 @@ export const DatePickerField = ({
         date={field.value}
         locale={'en'}
         mode={'single'}
-        startYear={limitRange ? startDate.getFullYear() : startYear}
-        endYear={limitRange ? startDate.getFullYear() : endYear}
-        validRange={limitRange ? {startDate: startDate, endDate: endDate} : validRange}
+        startYear={limitRange ? cruiseRange.startDate.getFullYear() : startYear}
+        endYear={limitRange ? cruiseRange.endDate.getFullYear() : endYear}
+        validRange={limitRange ? cruiseRange : validRange}
       />
     </View>
   );

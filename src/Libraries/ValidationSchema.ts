@@ -42,10 +42,6 @@ export const IntegerValidation = Yup.string()
   .matches(/^[0-9]+$/, 'Must be an integer.')
   .required('Integer required');
 
-export const SignedIntegerValidation = Yup.string()
-  .matches(/^-?[0-9]+$/, 'Must be a whole number (negative values allowed).')
-  .required('Integer required');
-
 // Only LFG types are valid here, so this uses the LFG subset rather than Object.values(FezType).
 export const LFGTypeValidation = Yup.mixed<FezType>().oneOf(FezTypeHelpers.lfgTypes, 'Invalid LFG type selected');
 

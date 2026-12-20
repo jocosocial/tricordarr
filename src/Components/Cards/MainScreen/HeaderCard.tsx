@@ -1,9 +1,11 @@
+import moment from 'moment-timezone';
 import React from 'react';
 import {Card} from 'react-native-paper';
 
 import {MainImageCardCover} from '#src/Components/Cards/MainScreen/MainImageCardCover';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useTime} from '#src/Context/Contexts/TimeContext';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import useDateTime from '#src/Libraries/DateTime';
 
 /**
  * Card for the main screen.
@@ -13,14 +15,12 @@ import {useTime} from '#src/Context/Contexts/TimeContext';
  */
 export const HeaderCard = () => {
   const {commonStyles} = useStyles();
-  const {hourlyUpdatingDate} = useTime();
+  // Every minute, not every hour, so the date turns over at ship midnight in a half-hour zone too.
+  const now = useDateTime('minute');
+  const {tzAtTime} = useTimeZone();
 
-  const options: Intl.DateTimeFormatOptions = {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-  };
-  const formattedDate = hourlyUpdatingDate.toLocaleString('en-US', options);
+  // The ship's calendar date, not the device's: a phone left on its home zone would name the wrong day.
+  const formattedDate = moment(now).tz(tzAtTime(now)).format('dddd, MMMM D');
 
   return (
     <Card>

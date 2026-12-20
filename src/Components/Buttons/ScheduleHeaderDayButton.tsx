@@ -1,9 +1,9 @@
-import {format} from 'date-fns';
 import React from 'react';
 import type {SharedValue} from 'react-native-reanimated';
 
 import {ScheduleHeaderButton} from '#src/Components/Buttons/ScheduleHeaderButton';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
+import {formatCruiseDay} from '#src/Libraries/Time/CruiseCalendar';
 import type {CruiseDayData} from '#src/Types';
 
 interface ScheduleHeaderDayViewProps {
@@ -15,7 +15,7 @@ interface ScheduleHeaderDayViewProps {
 }
 
 const ScheduleHeaderDayButtonComponent = (props: ScheduleHeaderDayViewProps) => {
-  const {adjustedCruiseDayToday} = useCruise();
+  const {adjustedCruiseDayToday, portTimeZoneID} = useCruise();
   const isToday = props.cruiseDay.cruiseDay === adjustedCruiseDayToday;
 
   return (
@@ -24,8 +24,9 @@ const ScheduleHeaderDayButtonComponent = (props: ScheduleHeaderDayViewProps) => 
       cruiseDay={props.cruiseDay.cruiseDay}
       onSelect={props.onSelect}
       disabled={props.disabled}
-      primaryText={format(props.cruiseDay.date, 'EEE')}
-      secondaryText={format(props.cruiseDay.date, 'MMM dd')}
+      // The day's date is midnight in the port zone, so it is read there. Never in the device zone, which can be a day off.
+      primaryText={formatCruiseDay(props.cruiseDay, portTimeZoneID, 'ddd')}
+      secondaryText={formatCruiseDay(props.cruiseDay, portTimeZoneID, 'MMM DD')}
       underlinePrimary={isToday}
       testID={`scheduleHeaderDay${props.cruiseDay.cruiseDay}-button`}
     />

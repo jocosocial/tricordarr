@@ -28,6 +28,9 @@
       "#scripts/*": [
         "./scripts/*"
       ],
+      "#tests/*": [
+        "./tests/*"
+      ],
       // RN 0.88 gives Libraries/* no types (exports map `types: null`), so the codegen
       // EventEmitter import in specs/ resolves to `any`. Point it at the generated declaration.
       "react-native/Libraries/Types/CodegenTypes": [

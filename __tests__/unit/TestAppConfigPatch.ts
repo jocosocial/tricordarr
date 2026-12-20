@@ -170,6 +170,17 @@ describe('a stored config that still has the removed enableLateDayFlip', () => {
   });
 });
 
+describe('a stored config that still has the removed manualTimeOffset', () => {
+  beforeEach(() => mockAsyncStore.clear());
+
+  it('loads and keeps every other setting', async () => {
+    mockAsyncStore.set('APP_CONFIG_V4', JSON.stringify({manualTimeOffset: 60, skipThumbnails: true}));
+    const config = await getAppConfig();
+    expect(config.skipThumbnails).toBe(true);
+    expect(config.enableDeveloperOptions).toBe(defaultAppConfig.enableDeveloperOptions);
+  });
+});
+
 describe('resolveServerProfile', () => {
   const profile = {serverUrl: 'https://x', wifiNetworkNames: [], updatedAt: 'x'};
 

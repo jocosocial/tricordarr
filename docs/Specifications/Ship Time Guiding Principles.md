@@ -129,11 +129,24 @@ An event listed at Wednesday Feb 24, 2:00 PM:
   minutes-into-day come from `calcCruiseDayTime`, which reads the instant's wall clock in the ship
   zone at that instant and does integer math on it.
 - **Warning.** `useTimeZoneWarning` compares the device's UTC offset now with the server's
-  `serverTimeOffset` now. Offsets, not zone IDs, so `America/Detroit` does not warn against
-  `America/New_York`.
+  `serverTimeOffset` now. The device's zone comes from the native side (`react-native-localize`), read on
+  the minute tick and on resume, because on Android the JS engine's `getTimezoneOffset()` keeps the zone
+  the process started with and does not see the user change it until the app restarts. Offsets, not zone IDs, so `America/Detroit` does not warn against
+  `America/New_York`. A separate Device Clock Warning fires when the measured clock skew is over
+  five minutes (principle 7). It says the clock is wrong, by about how much and which way, that the
+  app is showing ship time anyway, and to fix Date & Time. Both share the silence and snooze
+  settings.
 - **Cruise configuration.** Start date, length and port zone come from `/client/settings`. The
   start date is rebuilt as midnight in the port zone (`ServerProfile.ts:49`).
-- **Forms.** Date and time pickers read and write the device zone. See principle 5.
+- **Forms.** The date and time pickers hold a ship wall clock (the device zone is only a carrier for
+  the calendar date). A form is filled from `wall(startTime, timeZoneID)`, sends the wall clock as an
+  ISO 8601 string with no zone designator (and `timeZoneID` on an edit), and says which zone it is in
+  under the time field (`Ship time (GMT-4)`), following the pass of a repeated hour the server will
+  use. See principle 5.
+- **Now.** Anything compared with the schedule uses the corrected now: the device clock plus the
+  measured skew once it is over the threshold (`Libraries/Time/ClockSkew.ts`). Cruise day, today,
+  the day buttons, markers, the Day Planner and the Today planner are worked out in the ship zone and
+  the port calendar, so the device zone and a hand-set clock do not move them.
 
 ## Principles
 

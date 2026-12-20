@@ -1,6 +1,7 @@
 import moment from 'moment-timezone';
 
 import {DAY_PLANNER_CONFIG} from '#src/Context/Contexts/DayPlannerContext';
+import type {ShipZones} from '#src/Libraries/Time/ShipTime';
 import {
   getTodayPlannerNeighborDay,
   getTodayPlannerNow,
@@ -10,6 +11,8 @@ import {
   TODAY_PLANNER_NOW_LINE_OFFSET,
   TODAY_PLANNER_VIEWPORT_HEIGHT,
 } from '#src/Libraries/TodayPlanner';
+
+import {SHIP_ZONES_2027} from '#tests/fixtures/ShipTimeTables';
 
 const NY = 'America/New_York';
 const at = (wallClock: string, tz = NY) => moment.tz(wallClock, tz).toDate();
@@ -81,12 +84,12 @@ describe('getTodayPlannerNow', () => {
   // A Saturday-to-Saturday cruise with the port and ship on Eastern time.
   const start = at('2025-03-01 00:00');
   const end = at('2025-03-08 00:00');
-  const options = {dayBoundaryHour: 3, portTimeZoneID: NY};
-  const tzAtTime = () => NY;
+  const options = {dayBoundaryHour: 3};
+  const zones: ShipZones = {portTimeZoneID: NY};
 
   it('is the real current instant during the cruise', () => {
     const now = at('2025-03-05 14:30');
-    const result = getTodayPlannerNow(now, start, end, tzAtTime, options);
+    const result = getTodayPlannerNow(now, start, end, zones, options);
     expect(result.cruiseDay).toBe(5);
     expect(result.apparentNow).toEqual(now);
     expect(result.dayStart).toEqual(at('2025-03-05 03:00'));
@@ -95,7 +98,7 @@ describe('getTodayPlannerNow', () => {
 
   it('keeps the previous day before the flip', () => {
     const now = at('2025-03-06 02:30');
-    const result = getTodayPlannerNow(now, start, end, tzAtTime, options);
+    const result = getTodayPlannerNow(now, start, end, zones, options);
     expect(result.cruiseDay).toBe(5);
     expect(result.apparentNow).toEqual(now);
   });
@@ -103,7 +106,7 @@ describe('getTodayPlannerNow', () => {
   it('maps an off-season date onto the same weekday and time of day of the cruise week', () => {
     // Wednesday 2025-08-13 is a Wednesday like cruise day 5 (2025-03-05).
     const now = at('2025-08-13 14:30');
-    const result = getTodayPlannerNow(now, start, end, tzAtTime, options);
+    const result = getTodayPlannerNow(now, start, end, zones, options);
     expect(result.cruiseDay).toBe(5);
     expect(result.apparentNow).toEqual(at('2025-03-05 14:30'));
     expect(result.dayStart).toEqual(at('2025-03-05 03:00'));
@@ -111,33 +114,63 @@ describe('getTodayPlannerNow', () => {
 
   it('maps the small hours off season to the previous virtual day', () => {
     // 01:00 Thursday 2025-08-14 is still Wednesday's cruise day with a 3 AM boundary, so cruise day 5.
-    const result = getTodayPlannerNow(at('2025-08-14 01:00'), start, end, tzAtTime, options);
+    const result = getTodayPlannerNow(at('2025-08-14 01:00'), start, end, zones, options);
     expect(result.cruiseDay).toBe(5);
     expect(result.apparentNow).toEqual(at('2025-03-06 01:00'));
   });
 
   it('uses midnight as the day start when the day boundary hour is 0', () => {
-    const result = getTodayPlannerNow(at('2025-08-13 14:30'), start, end, tzAtTime, {...options, dayBoundaryHour: 0});
+    const result = getTodayPlannerNow(at('2025-08-13 14:30'), start, end, zones, {...options, dayBoundaryHour: 0});
     expect(result.dayStart).toEqual(at('2025-03-05 00:00'));
     expect(result.apparentNow).toEqual(at('2025-03-05 14:30'));
   });
 
   it('uses the ship zone on that day', () => {
     const ship = 'America/Puerto_Rico';
-    const result = getTodayPlannerNow(at('2025-08-13 14:30', ship), start, end, () => ship, options);
+    const shipZones: ShipZones = {
+      portTimeZoneID: NY,
+      records: [{activeDate: '2000-01-01T00:00:00Z', timeZoneID: ship}],
+    };
+    const result = getTodayPlannerNow(at('2025-08-13 14:30', ship), start, end, shipZones, options);
     expect(result.timeZoneID).toBe(ship);
     expect(result.apparentNow).toEqual(at('2025-03-05 14:30', ship));
+  });
+});
+
+describe('getTodayPlannerNow across the 2027 zone changes (T3)', () => {
+  const start = new Date('2027-02-20T05:00:00Z');
+  const end = new Date('2027-02-27T05:00:00Z');
+  const options = {dayBoundaryHour: 0};
+
+  it('is the real instant in the second pass of the repeated hour, not an hour behind', () => {
+    // 06:30Z on Feb 25 is 01:30 EST, the second time the clocks read 01:30.
+    const now = new Date('2027-02-25T06:30:00Z');
+    const result = getTodayPlannerNow(now, start, end, SHIP_ZONES_2027, options);
+    expect(result.apparentNow).toEqual(now);
+    expect(result.cruiseDay).toBe(6);
+  });
+
+  it('is the real instant after the change on a boundary-3 day too', () => {
+    const now = new Date('2027-02-25T06:30:00Z');
+    expect(getTodayPlannerNow(now, start, end, SHIP_ZONES_2027, {dayBoundaryHour: 3}).apparentNow).toEqual(now);
+  });
+
+  it('maps an off-season Thursday small hour onto the AST/EST wall clock of the mapped day', () => {
+    // 01:30 on a December Thursday is cruise day 6 (Thu Feb 25) with no boundary. Mapped: 01:30 on Feb 25, the first pass.
+    const result = getTodayPlannerNow(new Date('2026-12-24T06:30:00Z'), start, end, SHIP_ZONES_2027, options);
+    expect(result.cruiseDay).toBe(6);
+    expect(result.apparentNow).toEqual(new Date('2027-02-25T05:30:00Z'));
   });
 });
 
 describe('getTodayPlannerNeighborDay', () => {
   const start = at('2025-03-01 00:00');
   const end = at('2025-03-08 00:00');
-  const options = {dayBoundaryHour: 3, portTimeZoneID: NY};
+  const options = {dayBoundaryHour: 3};
   const neighborFor = (wallClock: string) => {
-    const result = getTodayPlannerNow(at(wallClock), start, end, () => NY, options);
+    const result = getTodayPlannerNow(at(wallClock), start, end, {portTimeZoneID: NY}, options);
     const win = getTodayPlannerWindow(result.apparentNow, result.timeZoneID);
-    return getTodayPlannerNeighborDay(win, result.dayStart, result.cruiseDay, 8);
+    return getTodayPlannerNeighborDay(win, result.dayStart, result.dayEnd, result.cruiseDay, 8);
   };
 
   it('needs no neighbor in the middle of a day', () => {
@@ -161,7 +194,7 @@ describe('getTodayPlannerNeighborDay', () => {
 
   it('skips a neighbor that is not a day of the cruise', () => {
     const win = getTodayPlannerWindow(at('2025-03-01 03:30'), NY);
-    expect(getTodayPlannerNeighborDay(win, at('2025-03-01 03:00'), 1, 8)).toBeNull();
+    expect(getTodayPlannerNeighborDay(win, at('2025-03-01 03:00'), at('2025-03-02 03:00'), 1, 8)).toBeNull();
   });
 });
 

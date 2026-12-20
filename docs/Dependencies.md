@@ -32,6 +32,17 @@ None!
 - **@d11/react-native-fast-image** (8.13.0, `patches/@d11+react-native-fast-image+8.13.0.patch`): besides its other changes, its typings made `ImageStyle` extend `FlexStyle` and `ShadowStyleIOS`, which React Native 0.88 no longer exports. The patch extends React Native's own `ImageStyle` instead. Without it every `FastImage` `style` prop fails to typecheck.
 - **react-native-image-crop-picker** (0.52.0, `patches/react-native-image-crop-picker+0.52.0.patch`): turns the iOS camera flash off by default instead of leaving it on Auto.
 
+## Device time zone
+
+`react-native-localize` (`getTimeZone()`) supplies the device's current time zone for the Time Zone Warning
+(`src/Libraries/Time/DeviceTime.ts`). The JS engine's own `Date` is not a safe source: on Android
+`getTimezoneOffset()` stays at the value the process started with after the user changes the system zone, until the app
+is restarted. `getTimeZone()` is a synchronous native call each time (Android `TimeZone.getDefault()`, iOS
+`NSTimeZone localTimeZone`), so nothing is cached; the library has no change listener, so the app reads it on the
+minute tick and on resume. It is a native module, so adding or upgrading it needs a native rebuild (autolinking, no
+config plugin). Jest maps it to the library's own mock (`jest.config.js`), whose zone is `Europe/Paris` unless a test
+sets one. The date and time pickers deliberately stay on the JS engine's local fields (see `wallClockToPickerDate`).
+
 ## Markdown rendering
 
 Post Markdown is drawn by `react-native-enriched-markdown` (native text views, no WebView), through `MarkdownText`

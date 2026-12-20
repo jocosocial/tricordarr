@@ -39,8 +39,13 @@ const LfgEditScreenInner = () => {
       fezID={params.fezID}
       intent={params.intent}
       helpPath={AppPaths.lfgHelp()}
-      renderForm={({onSubmit, initialValues}) => (
-        <LfgForm onSubmit={onSubmit} initialValues={initialValues} buttonText={'Save'} />
+      renderForm={({fez, onSubmit, initialValues}) => (
+        <LfgForm
+          onSubmit={onSubmit}
+          initialValues={initialValues}
+          buttonText={'Save'}
+          startTimeZoneID={fez.timeZoneID}
+        />
       )}
     />
   );

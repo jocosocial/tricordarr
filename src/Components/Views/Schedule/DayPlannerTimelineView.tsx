@@ -32,7 +32,7 @@ import {CappedTextScope} from '#src/Context/Providers/CappedTextScope';
 import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
-import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {DayPlannerItem, DayPlannerItemWithLayout, TimeSlotType} from '#src/Types/DayPlanner';
@@ -41,8 +41,6 @@ interface DayPlannerTimelineViewProps {
   items: DayPlannerItem[];
   dayStart: Date;
   dayEnd: Date;
-  /** Boat timezone for slot labels (e.g. America/Lower_Princes). When set, labels show boat time. */
-  timeZoneID?: string;
   /** The cruise day being viewed (1-indexed). Used by DayPlannerNowDivider to show "now" when viewing today. */
   selectedCruiseDay?: number;
   /**
@@ -96,7 +94,6 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
       items,
       dayStart,
       dayEnd,
-      timeZoneID,
       selectedCruiseDay,
       onScrollSettled,
       refreshControl,
@@ -116,7 +113,6 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
     const {commonStyles} = useStyles();
     const openPath = useOpenPath();
     const {appConfig} = useConfig();
-    const serverProfile = useServerProfile();
     const {adjustedCruiseDayToday} = useCruise();
     const {preRegistrationMode} = usePreRegistration();
     const {calculateItemLayout, generateTimeSlotLabels, getTimelineHeight} = useDayPlanner();
@@ -218,9 +214,10 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
     const displaySlots = showEndLabel ? totalSlots + 1 : totalSlots;
 
     // Generate time slot labels (in boat time when timeZoneID provided)
+    const {zones} = useTimeZone();
     const timeSlots = useMemo(() => {
-      return generateTimeSlotLabels(dayStart, timeZoneID, displaySlots);
-    }, [dayStart, timeZoneID, displaySlots, generateTimeSlotLabels]);
+      return generateTimeSlotLabels(dayStart, zones, displaySlots);
+    }, [dayStart, zones, displaySlots, generateTimeSlotLabels]);
 
     const handleItemPress = useCallback(
       (item: DayPlannerItemWithLayout) => {
@@ -280,7 +277,9 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
             position: 'relative',
           },
           timeColumn: {
-            width: metrics.timeColumnWidth,
+            // No fixed width: the column is as wide as its widest label, but never narrower than the base width, so a
+            // label (even "GMT+5:30" at the largest text size) is never truncated.
+            minWidth: metrics.timeColumnWidth,
             paddingRight: 8,
             zIndex: 1,
           },
@@ -288,6 +287,15 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
             height: metrics.rowHeight,
             justifyContent: 'flex-start',
             alignItems: 'flex-end',
+          },
+          // A row with a label draws above the rows after it, so a second line (the offset) that runs past its 15-minute
+          // row covers their grid lines instead of being struck through by them. The next label is four rows away.
+          timeSlotLabelled: {
+            zIndex: 1,
+          },
+          timeOffsetLabel: {
+            color: theme.colors.onSurfaceVariant,
+            backgroundColor: backgroundColor ?? theme.colors.background,
           },
           timeLabel: {
             color: theme.colors.onBackground,
@@ -425,19 +433,30 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
                 {selectedCruiseDay === adjustedCruiseDayToday && (
                   <DayPlannerNowDivider
                     dayStart={dayStart}
+                    dayEnd={dayEnd}
                     timelineHeight={getTimelineHeight(totalSlots, metrics)}
                     selectedCruiseDay={selectedCruiseDay}
-                    boatTimeZoneID={timeZoneID ?? serverProfile.portTimeZoneID}
                   />
                 )}
 
                 {/* Time labels column — zIndex so it renders above the now divider */}
                 <View style={[styles.timeColumn, {height: timelineHeight}]}>
                   {timeSlots.map((slot, index) => (
-                    <View key={index} style={[styles.timeSlot, getGridLineStyle(slot.slotType)]}>
+                    <View
+                      key={index}
+                      style={[
+                        styles.timeSlot,
+                        getGridLineStyle(slot.slotType),
+                        slot.label ? styles.timeSlotLabelled : null,
+                      ]}>
                       {slot.label ? (
-                        <Text style={styles.timeLabel} variant={'bodyMedium'}>
-                          {slot.label}
+                        <Text style={styles.timeLabel} variant={'bodyMedium'} numberOfLines={1}>
+                          {slot.hourLabel}
+                        </Text>
+                      ) : null}
+                      {slot.offsetLabel ? (
+                        <Text style={styles.timeOffsetLabel} variant={'labelSmall'} numberOfLines={1}>
+                          {slot.offsetLabel}
                         </Text>
                       ) : null}
                     </View>

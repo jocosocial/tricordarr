@@ -156,4 +156,15 @@ describe('route table', () => {
     ];
     expect(internal.filter(screen => (ROUTES[screen as ScreenName] as RouteSpec).internal !== true)).toEqual([]);
   });
+
+  it('types a screen that can open with no params as having none', () => {
+    // A path that carries none of a screen's params (a create form opened by an edit screen's `create` alias, a list
+    // opened bare) reaches the screen with `route.params` undefined, not {}. A schema whose keys are all optional must
+    // therefore be `.optional()` itself, so the ParamList type forces the screen to read it with `?.`.
+    const mistyped = entries
+      .filter(([, spec]) => spec.params !== undefined && spec.nested === undefined)
+      .filter(([, spec]) => spec.params?.safeParse({}).success && !spec.params.safeParse(undefined).success)
+      .map(([name]) => name);
+    expect(mistyped).toEqual([]);
+  });
 });
