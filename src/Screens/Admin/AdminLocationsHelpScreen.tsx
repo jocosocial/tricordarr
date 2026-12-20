@@ -1,0 +1,45 @@
+import React from 'react';
+
+import {HelpFABView} from '#src/Components/Buttons/FloatingActionButtons/HelpFABView';
+import {AppView} from '#src/Components/Views/AppView';
+import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
+import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
+import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
+import {AppIcons} from '#src/Enums/Icons';
+
+/**
+ * Help for the Locations admin screens.
+ */
+export const AdminLocationsHelpScreen = () => {
+  return (
+    <AppView>
+      <ScrollingContentView isStack={true} overScroll={true}>
+        <HelpChapterTitleView title={'General'}>
+          <HelpTopicView>
+            Locations are the venues that events and LFGs happen at. They are suggested when creating an LFG, private
+            event or Quartermastarr item, and they filter the schedule by venue.
+          </HelpTopicView>
+          <HelpTopicView title={'Sched and Custom'}>
+            Locations marked Sched came from Sched's venue list. Their name and address can't be changed, but they can
+            be hidden. Custom locations were added here and can be edited freely.
+          </HelpTopicView>
+          <HelpTopicView title={'Hidden'}>
+            A hidden location is left out of suggestions and the schedule venue filter. Hide a Sched location rather
+            than deleting it, because a deleted one comes back the next time Sched is loaded.
+          </HelpTopicView>
+          <HelpTopicView title={'Sync with Sched'}>
+            Shows what loading Sched's venue list would add, change and remove, then applies it. Custom locations and
+            hidden locations are kept. This needs the server to have a Sched API key.
+          </HelpTopicView>
+        </HelpChapterTitleView>
+        <HelpChapterTitleView title={'Floating Action Button'} />
+        <HelpFABView icon={AppIcons.new} label={'New Location'} />
+        <HelpTopicView>Adds a custom location.</HelpTopicView>
+        <HelpChapterTitleView title={'Actions'}>
+          <HelpButtonHelpTopicView />
+        </HelpChapterTitleView>
+      </ScrollingContentView>
+    </AppView>
+  );
+};

@@ -10,6 +10,8 @@ export const AdminAnnouncementEditParamsSchema = z.object({announcementID: z.num
 export const AdminDailyThemeEditParamsSchema = z.object({themeID: z.string().optional()}).optional();
 /** The client app to edit. Omitted to create one. */
 export const AdminClientAppEditParamsSchema = z.object({clientAppID: z.string().optional()}).optional();
+/** The location to edit. Omitted to add a custom one. */
+export const AdminLocationEditParamsSchema = z.object({locationID: z.string().optional()}).optional();
 export const AdminScheduleLogParamsSchema = z.object({logID: z.number()});
 export const AdminUserRolesParamsSchema = z.object({role: z.enum(UserRoleType).optional()});
 export const AdminAccessLevelsParamsSchema = z.object({level: z.enum(['moderator', 'twitarrteam', 'tho']).optional()});
