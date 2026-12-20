@@ -32,7 +32,6 @@ Help describes the device in the user's hand. Never name the other platform, its
 * Write gated text without the platform name: "An incoming call rings with Answer and Decline buttons", not "On Android an incoming call rings...". Title a gated chapter by its subject ("Device Settings"), not by the platform.
 * Do not explain what the other platform lacks ("This is not available on Android"). Leave the sentence out there.
 * When asking the user to change a system setting, say what to change and why Twitarr needs it on the ship's network. Do not editorialize about the platform feature or its vendor (guideline 2.4.4).
-* Naming the two Twitarr apps (Tricordarr, The Kraken) is fine where the user needs to know both exist.
 
 Judgment Calls
 --------------

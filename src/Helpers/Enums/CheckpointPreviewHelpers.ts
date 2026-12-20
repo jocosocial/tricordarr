@@ -8,7 +8,6 @@ const getAll = (): CheckpointPreview[] => [
   CheckpointPreview.loggedIn,
   CheckpointPreview.preRegistration,
   CheckpointPreview.disabledFeature,
-  CheckpointPreview.kraken,
   CheckpointPreview.maintenanceMode,
   CheckpointPreview.noAccess,
   CheckpointPreview.experiments,
@@ -26,8 +25,6 @@ const getTitle = (preview: CheckpointPreview): string => {
       return 'PreRegistrationScreen';
     case CheckpointPreview.disabledFeature:
       return 'DisabledFeatureScreen';
-    case CheckpointPreview.kraken:
-      return 'DisabledFeatureScreen (Kraken)';
     case CheckpointPreview.maintenanceMode:
       return 'MaintenanceModeScreen';
     case CheckpointPreview.noAccess:
@@ -50,8 +47,6 @@ const getDescription = (preview: CheckpointPreview): string => {
       return 'Shown while the server is in pre-registration mode. Renders PreRegistrationView.';
     case CheckpointPreview.disabledFeature:
       return 'Shown when a feature is disabled for this app. Renders DisabledView.';
-    case CheckpointPreview.kraken:
-      return 'Shown on iOS when a feature is only available in The Kraken. Renders KrakenView.';
     case CheckpointPreview.maintenanceMode:
       return 'Shown when the server restricts access below your access level. Renders MaintenanceModeView.';
     case CheckpointPreview.noAccess:

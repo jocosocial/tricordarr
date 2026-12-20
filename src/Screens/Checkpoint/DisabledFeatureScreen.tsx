@@ -1,11 +1,9 @@
 import type {PropsWithChildren, ReactElement} from 'react';
 
 import {DisabledView} from '#src/Components/Views/Static/DisabledView';
-import {KrakenView} from '#src/Components/Views/Static/KrakenView';
 import {useFeature} from '#src/Context/Contexts/FeatureContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {SwiftarrClientApp, type SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {isIOS} from '#src/Libraries/Platform/Detection';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import {SiteUIScreenBase} from '#src/Screens/SiteUI/SiteUIScreenBase';
 
@@ -31,7 +29,6 @@ export const DisabledFeatureScreen = (props: Props) => {
   const getDisabledComponent = (): ReactElement | null => {
     const isDisabledForTricordarr = getIsDisabled(props.feature, SwiftarrClientApp.tricordarr);
     const isDisabledForSwiftarr = getIsDisabled(props.feature, SwiftarrClientApp.swiftarr);
-    const isDisabledForKraken = getIsDisabled(props.feature, SwiftarrClientApp.kraken);
     const isDisabledForAll = getIsDisabled(props.feature, SwiftarrClientApp.all);
 
     // If not disabled for tricordarr, return null (will render children)
@@ -47,11 +44,6 @@ export const DisabledFeatureScreen = (props: Props) => {
     // .tricordarr and not .swiftarr: return SiteUIScreenBase
     if (props.urlPath && isDisabledForTricordarr && !isDisabledForSwiftarr) {
       return <SiteUIScreenBase initialUrl={joinUrl(serverUrl, props.urlPath)} />;
-    }
-
-    // .tricordarr and .swiftarr and not .kraken: return KrakenView
-    if (isIOS && isDisabledForTricordarr && isDisabledForSwiftarr && !isDisabledForKraken) {
-      return <KrakenView />;
     }
 
     // Any other combination involving .tricordarr: return DisabledView

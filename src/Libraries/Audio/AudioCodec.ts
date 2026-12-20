@@ -11,7 +11,7 @@ const logger = createLogger('AudioCodec');
 /**
  * Encode audio samples into a binary packet for transmission
  * @param audioSamples Int16 array of audio samples
- * @param amplify Amplification factor (default 4x, per TheKraken reference)
+ * @param amplify Amplification factor (default 4x)
  * @returns ArrayBuffer ready for WebSocket transmission
  */
 export function encodeAudioPacket(audioSamples: Int16Array, amplify: number = 4): ArrayBuffer {

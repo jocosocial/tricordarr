@@ -28,7 +28,7 @@ export const CruiseHelpScreen = () => {
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Twitarr Assistance'}>
           <HelpTopicView>
-            There are a few ways to get assistance with Twitarr or its client apps (Tricordarr, Kraken).
+            There are a few ways to get assistance with Twitarr or its client app, Tricordarr.
           </HelpTopicView>
           <HelpTopicView title={'Forum'} icon={AppIcons.forum}>
             Post in the Help Desk forum category.

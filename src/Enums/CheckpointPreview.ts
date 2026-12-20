@@ -6,7 +6,6 @@ export enum CheckpointPreview {
   loggedIn = 'loggedIn',
   preRegistration = 'preRegistration',
   disabledFeature = 'disabledFeature',
-  kraken = 'kraken',
   maintenanceMode = 'maintenanceMode',
   noAccess = 'noAccess',
   experiments = 'experiments',

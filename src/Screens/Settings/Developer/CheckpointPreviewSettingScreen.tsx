@@ -4,7 +4,6 @@ import React from 'react';
 import {DiningDisclaimerView} from '#src/Components/Views/Static/DiningDisclaimerView';
 import {DisabledView} from '#src/Components/Views/Static/DisabledView';
 import {ExperimentsView} from '#src/Components/Views/Static/ExperimentsView';
-import {KrakenView} from '#src/Components/Views/Static/KrakenView';
 import {MaintenanceModeView} from '#src/Components/Views/Static/MaintenanceModeView';
 import {NoAccessView} from '#src/Components/Views/Static/NoAccessView';
 import {NotLoggedInView} from '#src/Components/Views/Static/NotLoggedInView';
@@ -33,8 +32,6 @@ export const CheckpointPreviewSettingScreen = ({route}: Props) => {
       return <PreRegistrationView />;
     case CheckpointPreview.disabledFeature:
       return <DisabledView />;
-    case CheckpointPreview.kraken:
-      return <KrakenView />;
     case CheckpointPreview.maintenanceMode:
       return <MaintenanceModeView />;
     case CheckpointPreview.noAccess:

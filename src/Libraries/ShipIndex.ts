@@ -48,7 +48,7 @@ export const parseRoomNumber = (raw: string): {number: number; suffix?: string} 
 
 /**
  * Every cabin label matching a stateroom number (label.number is the full
- * 4-5 digit number Kraken's deck-prefix rule already validated at index-build
+ * 4-5 digit number the deck-prefix rule already validated at index-build
  * time, so simple equality is enough here). A handful of rooms are independent
  * staterooms that happen to share a leading number with a different trailing
  * letter each (deck 7's 7000A/D/H/L/N) - a query with no letter is ambiguous
@@ -190,7 +190,7 @@ export interface ShipSearchResult {
 /**
  * Typeahead over the index: venue/facility names and aliases first, then stateroom
  * numbers by prefix. Results are grouped by (deck, slug) so a twice-captioned venue
- * is one row, not two. Capped at 12, as Kraken's own search does — past that the
+ * is one row, not two. Capped at 12 — past that the
  * query is too ambiguous to be useful as a list.
  */
 export const searchLabels = (index: ShipIndex | undefined, query: string, limit = 12): ShipSearchResult[] => {
@@ -241,7 +241,7 @@ export const searchLabels = (index: ShipIndex | undefined, query: string, limit 
 
   const results = [...grouped.values()].sort((a, b) => a.name.localeCompare(b.name));
   // Ambiguous queries (a bare digit against every stateroom range) produce more
-  // hits than are useful as a list; Kraken returns nothing rather than a wall of
+  // hits than are useful as a list; this returns nothing rather than a wall of
   // results in this case.
   return results.length > limit ? [] : results;
 };
