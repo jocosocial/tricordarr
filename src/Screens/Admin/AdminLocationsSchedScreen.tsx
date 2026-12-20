@@ -1,6 +1,7 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useEffect} from 'react';
 import {Text} from 'react-native-paper';
+import {Item} from 'react-navigation-header-buttons';
 
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -11,6 +12,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {SchedApiKeyWarningView} from '#src/Components/Views/Warnings/SchedApiKeyWarningView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {AppIcons} from '#src/Enums/Icons';
 import {useSchedApiKey} from '#src/Hooks/Account/useSchedApiKey';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -35,7 +37,8 @@ export const AdminLocationsSchedScreen = (props: Props) => {
 
 /**
  * Where to get the venue list from before reviewing it: Sched through this device, for when the server cannot reach
- * sched.com, or Sched through the server. Either one stages the list on the server and opens the review.
+ * sched.com, or Sched through the server. Either one stages the list on the server and opens the review. A header
+ * button opens Cruise Settings, where the Sched base URL and API key the device relay needs are entered.
  */
 const AdminLocationsSchedScreenInner = ({navigation}: Props) => {
   const openPath = useOpenPath();
@@ -44,7 +47,14 @@ const AdminLocationsSchedScreenInner = ({navigation}: Props) => {
   const {schedBaseUrl} = useServerProfile();
   const {schedApiKey} = useSchedApiKey();
   const {theme} = useAppTheme();
-  const getNavButtons = useAdminHeaderButtons(AppPaths.adminLocationsHelp());
+  const getNavButtons = useAdminHeaderButtons(AppPaths.adminLocationsHelp(), () => (
+    <Item
+      title={'Cruise Settings'}
+      iconName={AppIcons.settings}
+      testID={'cruiseSettings-headerButton'}
+      onPress={() => openPath(AppPaths.cruiseSettings())}
+    />
+  ));
   // Each action replaces the list staged on the server, so only one may run at a time.
   const staging = fetchMutation.isPending || relayMutation.isPending;
   const canRelayFromDevice = !!schedBaseUrl && !!schedApiKey;

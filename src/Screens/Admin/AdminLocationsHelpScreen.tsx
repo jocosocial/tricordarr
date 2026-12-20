@@ -41,6 +41,10 @@ export const AdminLocationsHelpScreen = () => {
           to have a Sched API key.
         </HelpTopicView>
         <HelpChapterTitleView title={'Actions'}>
+          <HelpTopicView title={'Cruise Settings'} icon={AppIcons.settings}>
+            On the Sync with Sched screen, opens the settings where this device's Sched base URL and API key are entered
+            for fetching through this device.
+          </HelpTopicView>
           <HelpButtonHelpTopicView />
         </HelpChapterTitleView>
       </ScrollingContentView>
