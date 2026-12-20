@@ -7,7 +7,11 @@ import {ShareButtonHelpTopicView} from '#src/Components/Views/Help/Common/ShareB
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {AppIcons} from '#src/Enums/Icons';
+import {isIOS} from '#src/Libraries/Platform/Detection';
 
+/**
+ * Help for the integrated Twitarr website browser and its header actions.
+ */
 export const SiteUIHelpScreen = () => {
   return (
     <AppView>
@@ -21,8 +25,8 @@ export const SiteUIHelpScreen = () => {
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
           <HelpTopicView title={'Reload'} icon={AppIcons.reload}>
-            Refresh the webview at the current URL, whatever it may be. On iOS, you can also pull down on the page to
-            refresh it. This is not available on Android.
+            Refresh the webview at the current URL, whatever it may be.
+            {isIOS && ' You can also pull down on the page to refresh it.'}
           </HelpTopicView>
           <HelpTopicView title={'Back'} icon={AppIcons.back}>
             The standard back button in the header will take you back in the webview, then to the previous screen in the

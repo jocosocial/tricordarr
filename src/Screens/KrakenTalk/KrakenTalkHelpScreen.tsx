@@ -8,7 +8,12 @@ import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpBut
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {isAndroid, isIOS} from '#src/Libraries/Platform/Detection';
 
+/**
+ * Help for KrakenTalk voice calls. How a call rings differs by platform, so that part only describes the platform the
+ * app is running on.
+ */
 export const KrakenTalkHelpScreen = () => {
   const {commonStyles} = useStyles();
 
@@ -27,8 +32,9 @@ export const KrakenTalkHelpScreen = () => {
               />
               <Card.Content>
                 <Text style={[commonStyles.onTwitarrButton]}>
-                  KrakenTalk in Tricordarr is EXTREMELY experimental. iOS users will likely have better luck with The
-                  Kraken app. Do NOT even think about using it during an emergency.
+                  KrakenTalk in Tricordarr is EXTREMELY experimental.
+                  {isIOS && ' You will likely have better luck with The Kraken app.'} Do NOT even think about using it
+                  during an emergency.
                 </Text>
               </Card.Content>
             </Card>
@@ -48,14 +54,25 @@ export const KrakenTalkHelpScreen = () => {
             actively connected to WiFi.
           </HelpTopicView>
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Notifications'}>
+        <HelpChapterTitleView title={'Incoming Calls'}>
+          {isAndroid ? (
+            <>
+              <HelpTopicView>
+                An incoming call rings with Answer and Decline buttons on its notification. Decline works even when
+                Tricordarr is not open. Answer opens the app and connects the call.
+              </HelpTopicView>
+              <HelpTopicView>
+                While a call is connected, a notification shows who you are talking to and for how long. Its Hang Up
+                button ends the call.
+              </HelpTopicView>
+            </>
+          ) : (
+            <HelpTopicView>
+              An incoming call rings on your device's call screen, where you can answer or decline it.
+            </HelpTopicView>
+          )}
           <HelpTopicView>
-            On Android an incoming call rings with Answer and Decline buttons on its notification. Decline works even
-            when Tricordarr is not open. Answer opens the app and connects the call.
-          </HelpTopicView>
-          <HelpTopicView>
-            While a call is connected, a notification shows who you are talking to and for how long. Its Hang Up button
-            ends the call. If the call is answered or declined on another of your devices, this one stops ringing.
+            If the call is answered or declined on another of your devices, this one stops ringing.
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
