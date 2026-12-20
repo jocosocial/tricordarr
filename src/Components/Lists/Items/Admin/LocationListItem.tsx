@@ -29,6 +29,10 @@ const LocationListItemInternal = ({location}: LocationListItemProps) => {
           backgroundColor: theme.colors.background,
           ...commonStyles.paddingHorizontalSmall,
         },
+        // ListItem pads its content on the left for a leading icon, which this row doesn't have.
+        content: {
+          paddingLeft: 0,
+        },
         title: {
           ...commonStyles.bold,
           ...commonStyles.onBackground,
@@ -51,6 +55,7 @@ const LocationListItemInternal = ({location}: LocationListItemProps) => {
     <ListItem
       testID={`location-${location.locationID}`}
       style={styles.item}
+      contentStyle={styles.content}
       title={location.name}
       titleStyle={styles.title}
       titleNumberOfLines={2}
