@@ -461,6 +461,7 @@ export const AppPaths = {
   adminFeatures: () => buildPath('AdminFeaturesScreen'),
   adminKaraoke: () => buildPath('AdminKaraokeScreen'),
   adminLocations: () => buildPath('AdminLocationsScreen'),
+  adminLocationsSched: () => buildPath('AdminLocationsSchedScreen'),
   adminLocationsSchedVerify: () => buildPath('AdminLocationsSchedVerifyScreen'),
   adminPerformerBulk: () => buildPath('AdminPerformerBulkScreen'),
   adminPerformerLink: () => buildPath('AdminPerformerLinkScreen'),

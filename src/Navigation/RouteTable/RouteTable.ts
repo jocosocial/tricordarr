@@ -776,6 +776,7 @@ export const ROUTES = {
     aliases: ['admin/locations/create'],
     params: AdminLocationEditParamsSchema,
   }),
+  AdminLocationsSchedScreen: child('admin', {path: 'admin/locations/sched'}),
   AdminLocationsSchedVerifyScreen: child('admin', {path: 'admin/locations/sched/verify'}),
   AdminLocationsHelpScreen: shared('HomeTab', {path: 'admin/locations/help'}),
   AdminDailyThemeScheduleScreen: child('dailyThemes', {path: 'admin/dailythemes/schedule'}),

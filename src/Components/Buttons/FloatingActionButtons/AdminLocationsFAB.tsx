@@ -22,7 +22,7 @@ export const AdminLocationsFAB = () => {
     FabGroupAction({
       icon: AppIcons.schedImport,
       label: 'Sync with Sched',
-      onPress: () => openPath(AppPaths.adminLocationsSchedVerify()),
+      onPress: () => openPath(AppPaths.adminLocationsSched()),
       testID: 'locationSchedSync-fab',
     }),
   ];

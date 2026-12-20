@@ -18,6 +18,7 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertApplyLocationSched} from '#src/Libraries/Alerts/AdminAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -54,6 +55,7 @@ const getFailureReason = (error: unknown): string => {
  */
 const AdminLocationsSchedVerifyScreenInner = () => {
   const navigation = useCommonStack();
+  const openPath = useOpenPath();
   const {data, error, refetch, isLoading} = useAdminLocationsSchedVerifyQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const applyMutation = useLocationSchedApplyMutation();
@@ -71,7 +73,8 @@ const AdminLocationsSchedVerifyScreenInner = () => {
       applyMutation.mutate(values, {
         onSuccess: () => {
           setSnackbarPayload({message: 'Locations updated from Sched.', messageType: 'success'});
-          navigation.goBack();
+          // The diff just applied no longer means anything, so back out to the locations list.
+          openPath(AppPaths.adminLocations(), {mode: 'popToOrPush'});
         },
       });
     });

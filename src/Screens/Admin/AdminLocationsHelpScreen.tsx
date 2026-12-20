@@ -35,8 +35,10 @@ export const AdminLocationsHelpScreen = () => {
           Adds a custom location.
         </HelpTopicView>
         <HelpTopicView title={'Sync with Sched'} icon={AppIcons.schedImport}>
-          Shows what loading Sched's venue list would add, change and remove, then applies it. Custom locations and
-          hidden locations are kept. This needs the server to have a Sched API key.
+          Gets Sched's venue list, shows what loading it would add, change and remove, then applies it. Custom locations
+          and hidden locations are kept. Fetch it through this device when the server cannot reach sched.com, which
+          needs the Sched API key and base URL in Cruise Settings, or have the server fetch it, which needs the server
+          to have a Sched API key.
         </HelpTopicView>
         <HelpChapterTitleView title={'Actions'}>
           <HelpButtonHelpTopicView />
