@@ -723,7 +723,6 @@ export const ROUTES = {
   KaraokeHelpScreen: shared('HomeTab', {path: 'karaoke/help'}),
   MicroKaraokeHelpScreen: shared('HomeTab', {path: 'microkaraoke/help'}),
   MapHelpScreen: shared('HomeTab', {path: 'map/help'}),
-  DiningHelpScreen: shared('HomeTab', {path: 'dining/help'}),
   CruiseHelpScreen: shared('HomeTab', {path: 'cruise/help'}),
   DailyThemeHelpScreen: shared('HomeTab', {path: 'dailyThemes/help'}),
   DailyThemeScreen: child('dailyThemes', {

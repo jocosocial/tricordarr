@@ -11,7 +11,7 @@ import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {useHalNetworkHeader} from '#src/Hooks/Server/useHalNetworkHeader';
+import {useDiningHeader} from '#src/Hooks/UI/useDiningHeader';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getMenuPdfPath, groupMenusByVenue} from '#src/Libraries/Dining/HalMenus';
@@ -39,7 +39,7 @@ const DiningVenueScreenInner = ({route}: Props) => {
   const {venueKey} = route.params;
   const openPath = useOpenPath();
   const {data, isLoading, isError, refresh} = useHalMenusQuery();
-  useHalNetworkHeader(actionsMenu);
+  useDiningHeader(actionsMenu);
   const {refreshing, onRefresh} = useRefresh({refresh});
   const venue = useMemo(
     () => groupMenusByVenue(data?.results ?? []).find(candidate => candidate.key === venueKey),

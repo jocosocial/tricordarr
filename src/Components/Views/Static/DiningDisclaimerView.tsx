@@ -14,8 +14,8 @@ interface DiningDisclaimerViewProps {
 }
 
 /**
- * The checkpoint shown the first time someone opens the dining menus: what the information is and where it comes from,
- * and a button that accepts it.
+ * The checkpoint shown the first time someone opens the dining menus: the disclaimers about the content, and a button
+ * that accepts them.
  */
 export const DiningDisclaimerView = ({onAcknowledge}: DiningDisclaimerViewProps) => {
   const {commonStyles} = useStyles();

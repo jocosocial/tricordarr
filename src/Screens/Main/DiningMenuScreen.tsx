@@ -18,7 +18,7 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {useHalNetworkHeader} from '#src/Hooks/Server/useHalNetworkHeader';
+import {useDiningHeader} from '#src/Hooks/UI/useDiningHeader';
 import {getMenuFileKind, getMenuFileMimeType} from '#src/Libraries/Dining/HalMenus';
 import {getDownloadFileExtension} from '#src/Libraries/Download';
 import {createLogger} from '#src/Libraries/Logger';
@@ -113,7 +113,7 @@ const DiningMenuScreenInner = ({route}: Props) => {
     () => (pdfUri ? <DiningMenuActionsMenu onSave={handleSave} onShare={handleShare} busy={busy} /> : undefined),
     [busy, handleSave, handleShare, pdfUri],
   );
-  useHalNetworkHeader(headerActions);
+  useDiningHeader(headerActions);
   const {refetch: refetchPdf} = pdf;
   const {refreshing, onRefresh} = useRefresh({
     refresh: async () => {

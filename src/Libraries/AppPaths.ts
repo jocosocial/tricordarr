@@ -303,7 +303,6 @@ export const AppPaths = {
   lfgParticipationHelp: () => buildPath('LfgParticipationHelpScreen'),
   mainHelp: () => buildPath('MainHelpScreen'),
   mapHelp: () => buildPath('MapHelpScreen'),
-  diningHelp: () => buildPath('DiningHelpScreen'),
   microKaraokeHelp: () => buildPath('MicroKaraokeHelpScreen'),
   moderatorHelp: () => buildPath('ModeratorHelpScreen'),
   networkHelp: () => buildPath('NetworkHelpScreen'),

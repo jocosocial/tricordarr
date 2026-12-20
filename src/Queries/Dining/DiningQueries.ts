@@ -5,26 +5,14 @@ import {useCallback} from 'react';
 import DeviceInfo from 'react-native-device-info';
 
 import {ShipCodeHelpers} from '#src/Helpers/Enums/ShipCodeHelpers';
+import {useMenuContentBaseUrl} from '#src/Hooks/Server/useMenuContentBaseUrl';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {AppConstants} from '#src/Libraries/AppConstants';
-import {
-  getHalMenuSearchUrl,
-  getHalNavigatorBase,
-  getMenuPdfFileName,
-  getMenuPdfUrl,
-  HalNavigator,
-  type HalNetworkLocation,
-  isShipProbeBody,
-} from '#src/Libraries/Dining/HalMenus';
+import {getHalMenuSearchUrl, getMenuPdfFileName, getMenuPdfUrl} from '#src/Libraries/Dining/HalMenus';
 import {createLogger} from '#src/Libraries/Logger';
 import {validateResponse} from '#src/Libraries/Network/Validation';
 import {STALE} from '#src/Libraries/Time/Time';
-import {
-  getHalMenuImageQueryKey,
-  getHalMenuPdfQueryKey,
-  getHalMenusQueryKey,
-  getHalNetworkLocationQueryKey,
-} from '#src/Queries/Dining/DiningCacheKeys';
+import {getHalMenuImageQueryKey, getHalMenuPdfQueryKey, getHalMenusQueryKey} from '#src/Queries/Dining/DiningCacheKeys';
 import {type HalMenu, type HalMenuSearchResponse, HalMenuSearchResponseSchema} from '#src/Structs/HalNavigatorStructs';
 
 const logger = createLogger('DiningQueries.ts');
@@ -48,49 +36,19 @@ const getNavigatorHeaders = () => ({
 });
 
 /**
- * Whether the device is on the ship's network, found the way the Holland America Navigator app does: the ship
- * intercepts a request to a cloud host and answers `ship`. Never errors: a failed or foreign answer is `cloud`. Never
- * persisted, since where the device was last is no use after a restart.
- */
-export const useHalNetworkLocationQuery = (enabled = true) =>
-  useQuery<HalNetworkLocation>({
-    queryKey: getHalNetworkLocationQueryKey(),
-    queryFn: async () => {
-      try {
-        const response = await axios.get<string>(HalNavigator.probeUrl, {
-          headers: getNavigatorHeaders(),
-          timeout: HalNavigator.probeTimeout,
-          responseType: 'text',
-          withCredentials: false,
-        });
-        return isShipProbeBody(response.data) ? 'ship' : 'cloud';
-      } catch {
-        return 'cloud';
-      }
-    },
-    enabled,
-    staleTime: STALE.MINUTES.ONE,
-    gcTime: 0,
-    retry: false,
-    meta: {...THIRD_PARTY_META, noDehydrate: true},
-  });
-
-/**
- * The Holland America menus for the server profile's ship, from the Navigator API: the ship's own network copy when
- * the probe says the device is aboard, the cloud otherwise. Waits for the probe so the first request goes to the right
- * place. Disabled when `enabled` is false or the ship has no Navigator code. No Swiftarr token or headers are sent.
- * `refresh` re-probes the network, then refetches the menus.
+ * The Holland America menus for the server profile's ship, from the Navigator API at the base URL the server's client
+ * config provides. Disabled when `enabled` is false, the server provides no base URL, or the ship has no Navigator
+ * code. No Swiftarr token or headers are sent.
  */
 export const useHalMenusQuery = (enabled = true) => {
   const serverProfile = useServerProfile();
   const navigatorShipCode = ShipCodeHelpers.getHalNavigatorCode(serverProfile.shipCode);
-  const {data: location, isSuccess: locationKnown, refetch: refetchLocation} = useHalNetworkLocationQuery(enabled);
-  const base = getHalNavigatorBase(location ?? 'cloud');
+  const {baseUrl: base, isLoading: baseLoading} = useMenuContentBaseUrl();
 
   const query = useQuery<HalMenuSearchResponse>({
-    queryKey: getHalMenusQueryKey(navigatorShipCode),
+    queryKey: getHalMenusQueryKey(navigatorShipCode, base),
     queryFn: async () => {
-      const url = getHalMenuSearchUrl(base, navigatorShipCode as string);
+      const url = getHalMenuSearchUrl(base as string, navigatorShipCode as string);
       const response = await axios.get<unknown>(url, {
         headers: {Accept: 'application/json', ...getNavigatorHeaders()},
         timeout: AppConstants.requestTimeout,
@@ -98,22 +56,17 @@ export const useHalMenusQuery = (enabled = true) => {
       });
       return validateResponse(url, response.data, HalMenuSearchResponseSchema);
     },
-    enabled: enabled && !!navigatorShipCode && locationKnown,
+    enabled: enabled && !!navigatorShipCode && !!base,
     staleTime: STALE.HOURS.ONE,
     meta: THIRD_PARTY_META,
   });
 
   const {refetch: refetchMenus} = query;
   const refresh = useCallback(async () => {
-    await refetchLocation();
     await refetchMenus();
-  }, [refetchLocation, refetchMenus]);
+  }, [refetchMenus]);
 
-  // While waiting on the probe the query is disabled and pending, which react-query reports as not loading. Report
-  // loading so screens show the loading state instead of falling through to the error view.
-  const isLoading = query.isLoading || (enabled && !!navigatorShipCode && query.isPending && !query.isError);
-
-  return {...query, isLoading, base, location, navigatorShipCode, refresh};
+  return {...query, isLoading: query.isLoading || baseLoading, base, navigatorShipCode, refresh};
 };
 
 /**
@@ -121,9 +74,9 @@ export const useHalMenusQuery = (enabled = true) => {
  * reads files. The file is kept under its hashed name, so an unchanged menu is never downloaded twice and a changed
  * one is a new file. Downloads go to a temporary name first so an interrupted one is never mistaken for a PDF.
  */
-export const useHalMenuPdfQuery = (menu: HalMenu | undefined, base: string) => {
+export const useHalMenuPdfQuery = (menu: HalMenu | undefined, base: string | undefined) => {
   const fileName = menu ? getMenuPdfFileName(menu) : undefined;
-  const url = menu ? getMenuPdfUrl(base, menu) : undefined;
+  const url = menu && base ? getMenuPdfUrl(base, menu) : undefined;
 
   return useQuery<string>({
     queryKey: getHalMenuPdfQueryKey(fileName),

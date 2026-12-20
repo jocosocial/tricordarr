@@ -21,7 +21,7 @@ const noRoles: DrawerSectionInputs = {
   hasHuntManager: false,
   hasPerformerSelfEditor: false,
   canAccessCommunitySupport: false,
-  enableExperiments: false,
+  enableDiningMenus: false,
   communitySupportBadge: 0,
   moderatorBadge: 0,
   serverAdminBadge: 0,
@@ -36,7 +36,7 @@ const find = (label: string, inputs: Partial<DrawerSectionInputs> = {}) =>
 describe('drawer sections', () => {
   it('shows Dining Menus under Documentation only with experiments on', () => {
     expect(find('Dining Menus')).toBeUndefined();
-    expect(find('Dining Menus', {enableExperiments: true})?.url).toBe(appUrl('dining'));
+    expect(find('Dining Menus', {enableDiningMenus: true})?.url).toBe(appUrl('dining'));
   });
 
   it('lists the sections in order, with no Main section on compact', () => {

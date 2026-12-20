@@ -80,8 +80,8 @@ export interface DrawerSectionInputs {
   hasHuntManager: boolean;
   hasPerformerSelfEditor: boolean;
   canAccessCommunitySupport: boolean;
-  /** Experiments are on, which shows features that are not ready for everyone yet. */
-  enableExperiments: boolean;
+  /** Dining menus are available: experiments are on and the server provides a menu content base URL. */
+  enableDiningMenus: boolean;
   /** The signed-in user's username, shown on the profile row. */
   username?: string;
   communitySupportBadge: number;
@@ -137,7 +137,7 @@ export const buildDrawerSections = (inputs: DrawerSectionInputs): DrawerSection[
     hasHuntManager,
     hasPerformerSelfEditor,
     canAccessCommunitySupport,
-    enableExperiments,
+    enableDiningMenus,
   } = inputs;
   const gated = (show: boolean, item: DrawerItem): DrawerItem[] => (show ? [item] : []);
   const destination = makeDestination(inputs.activeDestination);
@@ -186,7 +186,7 @@ export const buildDrawerSections = (inputs: DrawerSectionInputs): DrawerSection[
         destination('map', 'Deck Map', AppIcons.map, ['map']),
         destination('time', 'Time Zones', AppIcons.time, ['time']),
         destination('faq', 'JoCo Cruise FAQ', AppIcons.faq, ['faq']),
-        ...gated(enableExperiments, destination('diningMenus', 'Dining Menus', AppIcons.dining, ['dining'])),
+        ...gated(enableDiningMenus, destination('diningMenus', 'Dining Menus', AppIcons.dining, ['dining'])),
         destination('codeOfConduct', 'Code of Conduct', AppIcons.codeofconduct, ['codeOfConduct']),
         destination('help', 'Help Manual', AppIcons.help, ['help']),
       ],

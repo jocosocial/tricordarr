@@ -4,7 +4,6 @@ import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
-import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -14,7 +13,6 @@ import {AppPaths} from '#src/Libraries/AppPaths';
  */
 export const HelpManualScreen = () => {
   const openPath = useOpenPath();
-  const {appConfig} = useConfig();
 
   return (
     <AppView>
@@ -168,14 +166,6 @@ export const HelpManualScreen = () => {
             icon={AppIcons.map}
             onPress={() => openPath(AppPaths.mapHelp())}
           />
-          {appConfig.enableExperiments && (
-            <DataFieldListItem
-              title={'Dining Menus'}
-              description={'Holland America menus for the ship\u2019s restaurants and venues.'}
-              icon={AppIcons.dining}
-              onPress={() => openPath(AppPaths.diningHelp())}
-            />
-          )}
           <DataFieldListItem
             title={'Time Zones'}
             description={'Time zone settings and how to manage time changes.'}

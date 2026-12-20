@@ -142,7 +142,6 @@ import {CruiseHelpScreen} from '#src/Screens/Main/CruiseHelpScreen';
 import {DailyThemeHelpScreen} from '#src/Screens/Main/DailyThemeHelpScreen';
 import {DailyThemeScreen} from '#src/Screens/Main/DailyThemeScreen';
 import {DailyThemesScreen} from '#src/Screens/Main/DailyThemesScreen';
-import {DiningHelpScreen} from '#src/Screens/Main/DiningHelpScreen';
 import {DiningMenuScreen} from '#src/Screens/Main/DiningMenuScreen';
 import {DiningMenusScreen} from '#src/Screens/Main/DiningMenusScreen';
 import {DiningVenueScreen} from '#src/Screens/Main/DiningVenueScreen';
@@ -1104,11 +1103,6 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.microKaraokeHelpScreen}
         component={MicroKaraokeHelpScreen}
         options={{title: 'Microkaraoke Help'}}
-      />
-      <Stack.Screen
-        name={CommonStackComponents.diningHelpScreen}
-        component={DiningHelpScreen}
-        options={{title: 'Dining Menus Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.mapHelpScreen}

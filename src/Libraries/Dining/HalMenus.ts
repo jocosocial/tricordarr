@@ -4,34 +4,7 @@ import {joinUrl} from '#src/Libraries/UrlParser';
 import type {HalMenu} from '#src/Structs/HalNavigatorStructs';
 
 /**
- * Where the Holland America Navigator API lives. The cloud base is reachable from anywhere; the ship base is the
- * ship's LAN copy, reachable only on ship Wi-Fi and the only one that works without an internet package. Both serve
- * the same paths.
- */
-export const HalNavigator = {
-  cloudBase: 'https://moapp-navigator.hollandamerica.com/ds-public/api/anchor/api',
-  shipBase: 'https://navigator.hollandamerica.com/anchor/api',
-  /** The ship's network intercepts this host and answers with the literal body `ship`. */
-  probeUrl: 'https://moapp-navigator.hollandamerica.com/myip',
-  probeTimeout: 5000,
-} as const;
-
-/** Where the device is, as far as the Navigator API can tell. */
-export type HalNetworkLocation = 'ship' | 'cloud';
-
-/**
- * Whether a `/myip` response body is the ship's marker. Anything else, including an empty or error body, is not.
- */
-export const isShipProbeBody = (body: unknown): boolean => typeof body === 'string' && /^ship\r?\n?$/.test(body);
-
-/**
- * The API base to use for a network location.
- */
-export const getHalNavigatorBase = (location: HalNetworkLocation): string =>
-  location === 'ship' ? HalNavigator.shipBase : HalNavigator.cloudBase;
-
-/**
- * URL of the menu search for a Navigator ship code, with PDFs and venues hydrated inline.
+ * URL of the menu search on a Navigator API base for a ship code, with PDFs and venues hydrated inline.
  */
 export const getHalMenuSearchUrl = (base: string, navigatorShipCode: string): string =>
   `${joinUrl(base, 'search')}?r=${encodeURIComponent(navigatorShipCode)}&t=menu&hydrate=true`;

@@ -69,6 +69,8 @@ export const SwiftarrClientConfigSchema = z.object({
   }),
   spec: z.object({
     latestVersion: z.string(),
+    /** Base URL of the Holland America Navigator API serving dining menus. Absent when the server has none. */
+    menuContentBaseUrl: z.string().optional(),
   }),
 });
 
