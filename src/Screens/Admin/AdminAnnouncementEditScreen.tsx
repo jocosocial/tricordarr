@@ -13,10 +13,14 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import {getDisplayUntilContent, getDisplayUntilFormValues} from '#src/Libraries/Admin/AdminDateTime';
 import {alertDeleteAnnouncement} from '#src/Libraries/Alerts/AdminAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getCorrectedNow} from '#src/Libraries/Time/ClockSkew';
+import {
+  getShipTodayPickerDate,
+  instantToPickerValues,
+  pickerValuesToWallClockString,
+} from '#src/Libraries/Time/ShipTime';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useCreateAnnouncementMutation,
@@ -76,9 +80,12 @@ const AdminAnnouncementEditScreenInner = ({
   const {theme} = useAppTheme();
 
   const {zones} = useTimeZone();
+  // Shown on the ship's clocks. A new announcement defaults to the end of the ship's day.
+  const displayUntil = instantToPickerValues(announcement?.displayUntil, zones);
   const initialValues: AdminAnnouncementFormValues = {
     text: announcement?.text ?? '',
-    ...getDisplayUntilFormValues(announcement?.displayUntil, zones, getCorrectedNow()),
+    displayUntilDate: displayUntil?.date ?? getShipTodayPickerDate(zones, getCorrectedNow()),
+    displayUntilTime: displayUntil?.time ?? {hours: 23, minutes: 59},
     postAsUser: 'self',
   };
   // Editing never applies postAsUser server-side (it only preserves the existing author),
@@ -89,7 +96,7 @@ const AdminAnnouncementEditScreenInner = ({
     const data = {
       text: values.text,
       // A ship wall clock, so the server places it on the ship's clocks that day whatever zone this phone is in.
-      displayUntil: getDisplayUntilContent(values),
+      displayUntil: pickerValuesToWallClockString({date: values.displayUntilDate, time: values.displayUntilTime}),
       postAsUser: values.postAsUser !== 'self' ? values.postAsUser : undefined,
     };
     if (announcement) {

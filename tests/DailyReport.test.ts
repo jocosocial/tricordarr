@@ -3,7 +3,6 @@ import {
   buildDailyReportCreateData,
   buildDailyReportDetailsUpdate,
   buildDailyReportSectionUpdate,
-  combineDailyReportDateTime,
   DAILY_REPORT_DEFAULT_CUTOFF,
   DAILY_REPORT_SECTIONS,
   formatDailyReportLogTime,
@@ -13,7 +12,6 @@ import {
   getDailyReportSectionText,
   getDefaultDailyReportWindow,
   isDailyReportID,
-  splitDailyReportDateTime,
 } from '#src/Libraries/DailyReport';
 import {
   ADMIN_DAILY_REPORTS_ENDPOINT,
@@ -67,56 +65,6 @@ describe('formatDailyReportPeriod', () => {
     expect(formatDailyReportPeriod('2026-03-21T21:00:00.000Z', '2026-03-22T21:00:00.000Z', tzAtTime)).toBe(
       'Sat 3/21, 2:00 PM PDT - Sun 3/22, 5:00 PM AST',
     );
-  });
-});
-
-describe('combineDailyReportDateTime', () => {
-  it('reads the picked day and time as ship time, not device time', () => {
-    const picked = new Date(2026, 2, 21);
-    expect(combineDailyReportDateTime(picked, {hours: 17, minutes: 0}, ast).toISOString()).toBe(
-      '2026-03-21T21:00:00.000Z',
-    );
-  });
-
-  it('uses the zone the ship is in at the resulting moment', () => {
-    const changeAt = Date.parse('2026-03-21T12:00:00.000Z');
-    const tzAtTime = (time?: Date) =>
-      (time?.getTime() ?? 0) < changeAt ? 'America/Los_Angeles' : 'America/Puerto_Rico';
-    const time = {hours: 17, minutes: 0};
-    // Before the change the ship keeps Pacific time, after it Atlantic.
-    expect(combineDailyReportDateTime(new Date(2026, 2, 20), time, tzAtTime).toISOString()).toBe(
-      '2026-03-21T00:00:00.000Z',
-    );
-    expect(combineDailyReportDateTime(new Date(2026, 2, 21), time, tzAtTime).toISOString()).toBe(
-      '2026-03-21T21:00:00.000Z',
-    );
-  });
-
-  it('moves a reading skipped by a clock change to the next valid minute', () => {
-    const newYork = () => 'America/New_York';
-    // 2:30 AM does not exist on 2026-03-08 in New York.
-    const result = combineDailyReportDateTime(new Date(2026, 2, 8), {hours: 2, minutes: 30}, newYork);
-    expect(result.toISOString()).toBe('2026-03-08T07:30:00.000Z');
-  });
-});
-
-describe('splitDailyReportDateTime', () => {
-  it('splits a moment into its ship-time day and time of day', () => {
-    const {date, time} = splitDailyReportDateTime('2026-03-21T21:00:00.000Z', ast);
-    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2026, 2, 21]);
-    expect(time).toEqual({hours: 17, minutes: 0});
-  });
-
-  it('uses the ship-time day when it differs from the UTC day', () => {
-    const {date, time} = splitDailyReportDateTime('2026-03-22T02:30:00.000Z', ast);
-    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2026, 2, 21]);
-    expect(time).toEqual({hours: 22, minutes: 30});
-  });
-
-  it('round-trips through combine', () => {
-    const iso = '2026-03-21T21:15:00.000Z';
-    const {date, time} = splitDailyReportDateTime(iso, ast);
-    expect(combineDailyReportDateTime(date, time, ast).toISOString()).toBe(iso);
   });
 });
 

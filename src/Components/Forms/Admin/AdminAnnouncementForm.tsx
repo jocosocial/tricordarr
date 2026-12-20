@@ -10,9 +10,8 @@ import {ShipTimePickerField} from '#src/Components/Forms/Fields/ShipTimePickerFi
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import {isDisplayUntilInTheFuture} from '#src/Libraries/Admin/AdminDateTime';
 import {getCorrectedNow} from '#src/Libraries/Time/ClockSkew';
-import type {ShipZones} from '#src/Libraries/Time/ShipTime';
+import {pickerValuesToInstant, type ShipZones} from '#src/Libraries/Time/ShipTime';
 import {DateValidation} from '#src/Libraries/ValidationSchema';
 import type {AdminAnnouncementFormValues} from '#src/Types/FormValues';
 
@@ -27,33 +26,26 @@ interface AdminAnnouncementFormProps {
  * The form's validation. The display-until wall clock is checked against now on the ship's clocks, so it needs the zone
  * table.
  */
-const buildValidationSchema = (zones: ShipZones) =>
-  Yup.object().shape({
+const buildValidationSchema = (zones: ShipZones) => {
+  const isInTheFuture = (date?: Date, time?: {hours: number; minutes: number}) =>
+    !date || !time || pickerValuesToInstant({date, time}, zones).getTime() > getCorrectedNow().getTime();
+  return Yup.object().shape({
     text: Yup.string().required('Text cannot be empty').max(2000, 'Announcement text has a 2000 char limit'),
     displayUntilDate: DateValidation.test(
       'future-displayUntil',
       'Display until must be in the future.',
       function (date) {
-        return isDisplayUntilInTheFuture(
-          date,
-          (this.parent as AdminAnnouncementFormValues).displayUntilTime,
-          zones,
-          getCorrectedNow(),
-        );
+        return isInTheFuture(date, (this.parent as AdminAnnouncementFormValues).displayUntilTime);
       },
     ),
     displayUntilTime: Yup.object({
       hours: Yup.number().required(),
       minutes: Yup.number().required(),
     }).test('future-displayUntil', 'Display until must be in the future.', function (time) {
-      return isDisplayUntilInTheFuture(
-        (this.parent as AdminAnnouncementFormValues).displayUntilDate,
-        time,
-        zones,
-        getCorrectedNow(),
-      );
+      return isInTheFuture((this.parent as AdminAnnouncementFormValues).displayUntilDate, time);
     }),
   });
+};
 
 export const AdminAnnouncementForm = ({
   initialValues,

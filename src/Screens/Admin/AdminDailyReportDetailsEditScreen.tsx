@@ -13,11 +13,8 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {
-  buildDailyReportDetailsUpdate,
-  combineDailyReportDateTime,
-  splitDailyReportDateTime,
-} from '#src/Libraries/DailyReport';
+import {buildDailyReportDetailsUpdate} from '#src/Libraries/DailyReport';
+import {instantToPickerValues, pickerValuesToInstant} from '#src/Libraries/Time/ShipTime';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useDailyReportUpdateMutation} from '#src/Queries/Admin/DailyReportMutations';
 import {useDailyReportQuery} from '#src/Queries/Admin/DailyReportQueries';
@@ -45,7 +42,7 @@ const AdminDailyReportDetailsEditScreenInner = ({navigation, route}: Props) => {
   const {reportID} = route.params;
   const {data: report, refetch, isLoading} = useDailyReportQuery(reportID);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const {tzAtTime} = useTimeZone();
+  const {zones} = useTimeZone();
   const updateMutation = useDailyReportUpdateMutation();
   const {setSnackbarPayload} = useSnackbar();
   const getNavButtons = useAdminHeaderButtons(AppPaths.adminDailyReportsHelp());
@@ -55,8 +52,8 @@ const AdminDailyReportDetailsEditScreenInner = ({navigation, route}: Props) => {
   }, [getNavButtons, navigation]);
 
   // The form takes its starting values once, and only renders after the report has loaded.
-  const start = report ? splitDailyReportDateTime(report.windowStart, tzAtTime) : undefined;
-  const end = report ? splitDailyReportDateTime(report.windowEnd, tzAtTime) : undefined;
+  const start = instantToPickerValues(report?.windowStart, zones);
+  const end = instantToPickerValues(report?.windowEnd, zones);
   const initialValues: AdminDailyReportDetailsFormValues | undefined =
     report && start && end
       ? {
@@ -80,8 +77,8 @@ const AdminDailyReportDetailsEditScreenInner = ({navigation, route}: Props) => {
       helpers.setSubmitting(false);
       return;
     }
-    const newStart = combineDailyReportDateTime(values.startDate, values.startTime, tzAtTime);
-    const newEnd = combineDailyReportDateTime(values.endDate, values.endTime, tzAtTime);
+    const newStart = pickerValuesToInstant({date: values.startDate, time: values.startTime}, zones);
+    const newEnd = pickerValuesToInstant({date: values.endDate, time: values.endTime}, zones);
     if (Number.isNaN(newStart.getTime()) || Number.isNaN(newEnd.getTime())) {
       setSnackbarPayload({message: 'Pick a valid start and end for the period.', messageType: 'error'});
       helpers.setSubmitting(false);

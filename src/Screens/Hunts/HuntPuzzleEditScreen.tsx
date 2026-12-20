@@ -13,10 +13,10 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import {getShipDateTimeFormValues, getShipInstantISO, getShipTodayPickerDate} from '#src/Libraries/Admin/AdminDateTime';
 import {hintsToJson, parseHintsJson} from '#src/Libraries/Admin/HuntPuzzles';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getCorrectedNow} from '#src/Libraries/Time/ClockSkew';
+import {getShipTodayPickerDate, instantToPickerValues, pickerValuesToInstant} from '#src/Libraries/Time/ShipTime';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePatchHuntPuzzleMutation} from '#src/Queries/Admin/HuntMutations';
 import {useHuntAdminQuery} from '#src/Queries/Admin/HuntQueries';
@@ -59,7 +59,7 @@ const HuntPuzzleEditScreenInner = ({route, navigation}: Props) => {
   const puzzle = data?.puzzles.find(item => item.puzzleID === puzzleID);
   const {zones} = useTimeZone();
   // The unlock time is a real instant on the server; the form shows and takes it on the ship's clocks.
-  const existing = getShipDateTimeFormValues(puzzle?.unlockTime, zones);
+  const existing = instantToPickerValues(puzzle?.unlockTime, zones);
 
   const initialValues: AdminHuntPuzzleFormValues = {
     title: puzzle?.title ?? '',
@@ -80,13 +80,13 @@ const HuntPuzzleEditScreenInner = ({route, navigation}: Props) => {
         hints: parseHintsJson(values.hintsJson),
         unlockTime: values.clearUnlockTime
           ? null
-          : getShipInstantISO(
+          : pickerValuesToInstant(
               {
                 date: values.unlockTimeDate ?? getShipTodayPickerDate(zones, getCorrectedNow()),
                 time: values.unlockTimeTime,
               },
               zones,
-            ),
+            ).toISOString(),
       };
       mutation.mutate(
         {puzzleID, huntID, data: payload},

@@ -230,7 +230,7 @@ filters with `displayTimeToPortTime(now)` (`:183`, `:343`), and returns
 the port zone, so the web path agrees with itself. An API client that sends a real instant does
 not: an announcement set from Tricordarr to expire at 23:59 AST on Feb 24 expires an hour early,
 shows 22:59 in the edit form, and loses an hour per save
-(`AdminAnnouncementEditScreen.tsx`, `AdminDateTime.ts:6,24`).
+(`AdminAnnouncementEditScreen.tsx`, `AdminDateTime.ts:6,24`, since replaced by the picker helpers in `ShipTime.ts`).
 
 ## Swiftarr findings
 

@@ -308,3 +308,55 @@ export const pickerDateToWallClock = (date: Date, time: {hours: number; minutes:
   hours: time.hours,
   minutes: time.minutes,
 });
+
+/**
+ * What a date picker and a time picker hold for one moment: a picker date and a time of day, both on the ship's clocks.
+ */
+export interface ShipPickerValues {
+  date: Date;
+  time: {hours: number; minutes: number};
+}
+
+/**
+ * Split a real instant into the date and time the ship's clocks read then, for a date picker and a time picker.
+ * Returns undefined when there is no instant or it does not parse.
+ *
+ * @param instant ISO8601 string or Date of the instant.
+ * @param zones The zone table and port zone.
+ */
+export const instantToPickerValues = (
+  instant: Date | string | undefined,
+  zones: ShipZones,
+): ShipPickerValues | undefined => {
+  if (!instant) {
+    return undefined;
+  }
+  const date = new Date(instant);
+  if (Number.isNaN(date.getTime())) {
+    return undefined;
+  }
+  const wall = wallClockOfInstant(date, tzAtTime(zones.records, zones.portTimeZoneID, date));
+  return {date: wallClockToPickerDate(wall), time: {hours: wall.hours, minutes: wall.minutes}};
+};
+
+/**
+ * The real instant of a picker date and time of day on the ship's clocks, whatever zone the device is in. For Swiftarr
+ * fields that take a real instant and do no ship-time placement of their own, such as a hunt puzzle's `unlockTime`. A
+ * time the clocks skip moves forward; a repeated one is its first pass.
+ */
+export const pickerValuesToInstant = (values: ShipPickerValues, zones: ShipZones): Date =>
+  resolveShipWallClock(pickerDateToWallClock(values.date, values.time), zones).instant;
+
+/**
+ * A picker date and time of day as the ship wall clock string Swiftarr takes with no zone designator
+ * (`2027-02-24T23:59:00`). For fields the server places on the ship's clocks itself, such as an announcement's
+ * `displayUntil`.
+ */
+export const pickerValuesToWallClockString = (values: ShipPickerValues): string =>
+  formatWallClock(pickerDateToWallClock(values.date, values.time));
+
+/**
+ * The ship's calendar day at `now`, as a picker date, for a form's default.
+ */
+export const getShipTodayPickerDate = (zones: ShipZones, now: Date): Date =>
+  wallClockToPickerDate(wallClockOfInstant(now, tzAtTime(zones.records, zones.portTimeZoneID, now)));
