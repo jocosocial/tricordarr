@@ -86,7 +86,7 @@ export const useLocationSchedApplyMutation = () => {
       ...(skipDiff && {skipDiff: true}),
       ...(skipDelete && {skipDelete: true}),
     };
-    return await apiPost('/admin/locations/sched/apply', undefined, {params});
+    return await apiPost('/admin/locations/apply', undefined, {params});
   };
 
   return useTokenAuthMutation(mutationFn, {
@@ -97,7 +97,7 @@ export const useLocationSchedApplyMutation = () => {
 };
 
 /**
- * Has the server pull the venue list from the Sched API and stage it (`POST /admin/locations/sched/fetch`). Nothing
+ * Has the server pull the venue list from the Sched API and stage it (`POST /admin/locations/fetch`). Nothing
  * is applied until the admin verifies and applies it.
  */
 export const useLocationSchedFetchMutation = () => {
@@ -105,7 +105,7 @@ export const useLocationSchedFetchMutation = () => {
   const invalidateLocations = useInvalidateLocations();
 
   const mutationFn = async () => {
-    return await apiPost('/admin/locations/sched/fetch');
+    return await apiPost('/admin/locations/fetch');
   };
 
   return useTokenAuthMutation(mutationFn, {
@@ -117,7 +117,7 @@ export const useLocationSchedFetchMutation = () => {
 
 /**
  * Relays the venue list through this device: fetches it from the Sched API with the admin's stored key, then stages it
- * on the server (`POST /admin/locations/sched/upload`). For a ship network where the server cannot reach sched.com but
+ * on the server (`POST /admin/locations/upload`). For a ship network where the server cannot reach sched.com but
  * this device can. A Sched failure surfaces through the usual mutation error snackbar with a message that never
  * contains the key or the request URL.
  */
@@ -127,7 +127,7 @@ export const useLocationSchedRelayMutation = () => {
 
   const mutationFn = async ({baseUrl, apiKey}: {baseUrl: string; apiKey: string}) => {
     const venues = await fetchSchedVenues({baseUrl, apiKey});
-    return await apiPost<void, unknown[]>('/admin/locations/sched/upload', venues);
+    return await apiPost<void, unknown[]>('/admin/locations/upload', venues);
   };
 
   return useTokenAuthMutation(mutationFn, {

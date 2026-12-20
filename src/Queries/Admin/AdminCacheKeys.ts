@@ -60,10 +60,10 @@ export const getAdminClientAppEndpoint = (clientAppID: string): string =>
 export const ADMIN_LOCATIONS_ENDPOINT = '/admin/locations';
 
 /** Endpoint of the diff between the locations and Sched's venue list. */
-export const ADMIN_LOCATIONS_SCHED_VERIFY_ENDPOINT = '/admin/locations/sched/verify';
+export const ADMIN_LOCATIONS_VERIFY_ENDPOINT = '/admin/locations/verify';
 
 /** Endpoint of the admin sync of locations from Sched. */
-export const ADMIN_LOCATIONS_SCHED_APPLY_ENDPOINT = '/admin/locations/sched/apply';
+export const ADMIN_LOCATIONS_APPLY_ENDPOINT = '/admin/locations/apply';
 
 /** Endpoint, and so cache key prefix, of the list of event feedback reports. */
 export const ADMIN_FEEDBACK_REPORTS_ENDPOINT = '/admin/feedback/reports';
@@ -182,7 +182,7 @@ export const getAdminClientAppCacheKeys = (clientAppID?: string): QueryKey[] => 
  */
 export const getAdminLocationCacheKeys = (): QueryKey[] => [
   [ADMIN_LOCATIONS_ENDPOINT],
-  [ADMIN_LOCATIONS_SCHED_VERIFY_ENDPOINT],
+  [ADMIN_LOCATIONS_VERIFY_ENDPOINT],
   ...getLocationCacheKeys(),
 ];
 
