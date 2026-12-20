@@ -9,32 +9,48 @@ import {
 } from '#src/Libraries/Time/ShipTime';
 
 /**
- * Combine a calendar date with hours/minutes into a device-local Date. Not for schedule times: those are ship wall
- * clocks (see `getDisplayUntilContent`).
+ * A picker date and a time of day, both on the ship's clocks.
  */
-export const toLocalDateTime = (date: Date, time: {hours: number; minutes: number}): Date => {
-  const combined = new Date(date);
-  combined.setHours(time.hours, time.minutes, 0, 0);
-  return combined;
+export interface ShipDateTimeFormValues {
+  date: Date;
+  time: {hours: number; minutes: number};
+}
+
+/**
+ * Split a real instant into the date and time the ship's clocks read then, for a date picker and a time picker.
+ * Returns undefined when there is no instant or it does not parse.
+ *
+ * @param iso ISO8601 instant from the server.
+ * @param zones The zone table and port zone.
+ */
+export const getShipDateTimeFormValues = (
+  iso: string | undefined,
+  zones: ShipZones,
+): ShipDateTimeFormValues | undefined => {
+  if (!iso) {
+    return undefined;
+  }
+  const instant = new Date(iso);
+  if (Number.isNaN(instant.getTime())) {
+    return undefined;
+  }
+  const wall = wallClockOfInstant(instant, tzAtTime(zones.records, zones.portTimeZoneID, instant));
+  return {date: wallClockToPickerDate(wall), time: {hours: wall.hours, minutes: wall.minutes}};
 };
 
 /**
- * Combine a calendar date with hours/minutes into an ISO8601 string for Swiftarr Date fields.
+ * The ship's calendar day at `now`, as a picker date, for a form's default.
  */
-export const combineDateAndTime = (date: Date, time: {hours: number; minutes: number}): string => {
-  return toLocalDateTime(date, time).toISOString();
-};
+export const getShipTodayPickerDate = (zones: ShipZones, now: Date): Date =>
+  wallClockToPickerDate(wallClockOfInstant(now, tzAtTime(zones.records, zones.portTimeZoneID, now)));
 
 /**
- * Split an ISO8601 timestamp into a Date (calendar day) and hours/minutes for form fields.
+ * The real instant of a date and time on the ship's clocks, as an ISO8601 string. For Swiftarr fields that take a real
+ * instant and do no ship-time placement of their own, such as a hunt puzzle's `unlockTime`. A time the clocks skip
+ * moves forward; a repeated one is its first pass.
  */
-export const splitIsoDateTime = (iso: string): {date: Date; time: {hours: number; minutes: number}} => {
-  const parsed = new Date(iso);
-  return {
-    date: parsed,
-    time: {hours: parsed.getHours(), minutes: parsed.getMinutes()},
-  };
-};
+export const getShipInstantISO = (values: ShipDateTimeFormValues, zones: ShipZones): string =>
+  resolveShipWallClock(pickerDateToWallClock(values.date, values.time), zones).instant.toISOString();
 
 /**
  * What the announcement form holds for "display until": a picker date, a time of day, both ship wall clock.
@@ -58,18 +74,11 @@ export const getDisplayUntilFormValues = (
   zones: ShipZones,
   now: Date,
 ): DisplayUntilFormValues => {
-  if (displayUntil) {
-    const instant = new Date(displayUntil);
-    if (!Number.isNaN(instant.getTime())) {
-      const wall = wallClockOfInstant(instant, tzAtTime(zones.records, zones.portTimeZoneID, instant));
-      return {
-        displayUntilDate: wallClockToPickerDate(wall),
-        displayUntilTime: {hours: wall.hours, minutes: wall.minutes},
-      };
-    }
+  const existing = getShipDateTimeFormValues(displayUntil, zones);
+  if (existing) {
+    return {displayUntilDate: existing.date, displayUntilTime: existing.time};
   }
-  const today = wallClockOfInstant(now, tzAtTime(zones.records, zones.portTimeZoneID, now));
-  return {displayUntilDate: wallClockToPickerDate(today), displayUntilTime: {hours: 23, minutes: 59}};
+  return {displayUntilDate: getShipTodayPickerDate(zones, now), displayUntilTime: {hours: 23, minutes: 59}};
 };
 
 /**

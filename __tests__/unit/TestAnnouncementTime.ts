@@ -4,6 +4,8 @@
 import {
   getDisplayUntilContent,
   getDisplayUntilFormValues,
+  getShipDateTimeFormValues,
+  getShipInstantISO,
   isDisplayUntilInTheFuture,
 } from '#src/Libraries/Admin/AdminDateTime';
 import {pickerDateToWallClock, wallClockToPickerDate} from '#src/Libraries/Time/ShipTime';
@@ -44,5 +46,23 @@ describe('announcement display until', () => {
     expect(
       isDisplayUntilInTheFuture(date, {hours: 22, minutes: 0}, SHIP_ZONES_2027, new Date('2027-02-25T02:01:00Z')),
     ).toBe(false);
+  });
+});
+
+describe('ship date and time fields for a real instant', () => {
+  it.each(DEVICE_ZONES)('round-trips a hunt unlock time on the ship clocks, under %s', zone => {
+    withDeviceZone(zone, () => {
+      // 8:00 AM Wed Feb 24 AST.
+      const returned = '2027-02-24T12:00:00.000Z';
+      const form = getShipDateTimeFormValues(returned, SHIP_ZONES_2027);
+      expect(form?.time).toEqual({hours: 8, minutes: 0});
+      expect(pickerDateToWallClock(form!.date, form!.time)).toMatchObject({year: 2027, month: 2, day: 24});
+      expect(getShipInstantISO(form!, SHIP_ZONES_2027)).toBe(returned);
+    });
+  });
+
+  it('is undefined without a usable instant', () => {
+    expect(getShipDateTimeFormValues(undefined, SHIP_ZONES_2027)).toBeUndefined();
+    expect(getShipDateTimeFormValues('nope', SHIP_ZONES_2027)).toBeUndefined();
   });
 });

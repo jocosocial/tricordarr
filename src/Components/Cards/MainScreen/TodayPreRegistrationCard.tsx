@@ -21,7 +21,7 @@ interface TodayPreRegistrationCardInnerProps {
 /**
  * Body of the pre-registration card: suggested things to do before the cruise.
  */
-const TodayPreRegistrationCardInner = ({onDismiss}: TodayPreRegistrationCardInnerProps) => {
+export const TodayPreRegistrationCardInner = ({onDismiss}: TodayPreRegistrationCardInnerProps) => {
   const {commonStyles} = useStyles();
   const openDestination = useOpenDestination();
   const openPath = useOpenPath();

@@ -1,5 +1,4 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import moment from 'moment-timezone';
 import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
 import {Text} from 'react-native-paper';
@@ -21,6 +20,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getEventTimeString} from '#src/Libraries/DateTime';
@@ -56,6 +56,7 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const markMutation = useEventFeedbackMarkMutation();
   const {appConfig} = useConfig();
+  const {tzAtTime} = useTimeZone();
   const {theme} = useAppTheme();
   const calcDayTime = useCalcCruiseDayTime();
   const isActionable = report?.adminFields?.actionable ?? false;
@@ -114,14 +115,14 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
     );
   }
 
-  const eventTimeLabel = report.event?.timeZoneID
-    ? getEventTimeString(report.eventTime, report.event.timeZoneID, appConfig.schedule.timeZoneLabelMode)
-    : moment(report.eventTime).format('ddd MMM D hh:mm A z');
-  const filedAtLabel = report.reportModDate
-    ? report.event?.timeZoneID
-      ? getEventTimeString(report.reportModDate, report.event.timeZoneID, appConfig.schedule.timeZoneLabelMode)
-      : moment(report.reportModDate).format('ddd MMM D hh:mm A z')
-    : undefined;
+  const formatReportTime = (isoTime: string) =>
+    getEventTimeString(
+      isoTime,
+      report.event?.timeZoneID ?? tzAtTime(new Date(isoTime)),
+      appConfig.schedule.timeZoneLabelMode,
+    );
+  const eventTimeLabel = formatReportTime(report.eventTime);
+  const filedAtLabel = report.reportModDate ? formatReportTime(report.reportModDate) : undefined;
   const followCount = report.adminFields?.followCount ?? 0;
   const forumPostCount = report.adminFields?.forumPostCount ?? 0;
   const forumID = report.adminFields?.forumID;

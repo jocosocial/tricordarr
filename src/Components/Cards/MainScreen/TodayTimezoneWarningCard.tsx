@@ -2,17 +2,20 @@ import React from 'react';
 import {Text} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
-import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTime} from '#src/Context/Contexts/TimeContext';
-import {AppIcons} from '#src/Enums/Icons';
 import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
 import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
+
+interface TodayTimezoneWarningCardInnerProps {
+  /** Replaces the real dismiss flow, for the Today card gallery. */
+  onDismiss?: () => void;
+}
 
 /**
  * Body of the time zone warning card. Tapping it opens the time zone details.
  */
-const TodayTimezoneWarningCardInner = () => {
+export const TodayTimezoneWarningCardInner = ({onDismiss}: TodayTimezoneWarningCardInnerProps) => {
   const {commonStyles} = useStyles();
   const openDestination = useOpenDestination();
   const handleDismiss = useDismissTimezoneWarning();
@@ -25,13 +28,11 @@ const TodayTimezoneWarningCardInner = () => {
       style={commonStyles.twitarrNegative}
       color={commonStyles.onTwitarrButton.color}
       onPress={onPress}
-      onDismiss={handleDismiss}
+      onDismiss={onDismiss ?? handleDismiss}
       dismissTestID={'timezoneWarningCardDismiss'}>
       <Text style={commonStyles.onTwitarrButton}>
         Your device and the server appear to be in different time zones. Tap this card to view more information.
-        Remember that the ship clocks are right and Twitarr can be wrong. Tap the{' '}
-        <AppIcon icon={AppIcons.dismissCard} small={true} color={commonStyles.onTwitarrButton.color} /> in the upper
-        right to dismiss this card.
+        Remember that the ship clocks are right and Twitarr can be wrong.
       </Text>
     </TodayCard>
   );

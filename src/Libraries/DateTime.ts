@@ -271,6 +271,12 @@ export const getDayMarker = (dateTimeStr?: string, timeZoneID?: string, includeD
 };
 
 /**
+ * Label for a day divider in a message or post list, such as "Tuesday Feb 23rd".
+ * @param adjustedMoment A moment already shifted by the day boundary hour (see TimeProvider.getAdjustedMoment).
+ */
+export const getDayDividerLabel = (adjustedMoment: moment.Moment) => adjustedMoment.format('dddd MMM Do');
+
+/**
  * Returns a formatted string of the start and end times of an event, factoring in the apparent time zone.
  * In the event we cannot form a formatted string then we return empty string so that clients can
  * do a False-y check on whether to render something or not.
@@ -313,7 +319,7 @@ export const getEventTimeString = (
   if (!startTimeStr || !timeZoneID) {
     return '';
   }
-  const startFormat = 'ddd MMM D hh:mm A';
+  const startFormat = 'ddd MMM DD hh:mm A';
   const startDate = moment(startTimeStr);
   const text = startDate.tz(timeZoneID).format(startFormat);
   return withTimeZoneLabel(text, timeZoneID, startTimeStr, labelMode);

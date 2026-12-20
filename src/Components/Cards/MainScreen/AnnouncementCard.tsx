@@ -1,4 +1,3 @@
-import moment from 'moment-timezone';
 import React, {useMemo} from 'react';
 import {StyleSheet} from 'react-native';
 import {Card, Text} from 'react-native-paper';
@@ -8,7 +7,7 @@ import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import {getTimeZoneLabel} from '#src/Libraries/DateTime';
+import {getEventTimeString} from '#src/Libraries/DateTime';
 import type {AnnouncementData} from '#src/Structs/ControllerStructs';
 
 interface AnnouncementCardProps {
@@ -43,11 +42,11 @@ export const AnnouncementCard = ({announcement, onPress}: AnnouncementCardProps)
     });
   }, [announcement.isDeleted, commonStyles]);
 
-  const untilDate = new Date(announcement.displayUntil);
-  const shipTz = tzAtTime(untilDate);
-  const tzLabel = getTimeZoneLabel(shipTz, untilDate, appConfig.schedule.timeZoneLabelMode);
-  const displayUntilLabel =
-    moment(announcement.displayUntil).tz(shipTz).format('ddd MMM D hh:mm A') + (tzLabel ? ` ${tzLabel}` : '');
+  const displayUntilLabel = getEventTimeString(
+    announcement.displayUntil,
+    tzAtTime(new Date(announcement.displayUntil)),
+    appConfig.schedule.timeZoneLabelMode,
+  );
   const headingPrefix = announcement.isDeleted ? 'Deleted announcement from' : 'Announcement from';
 
   /**

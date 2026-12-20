@@ -2,18 +2,22 @@ import React from 'react';
 import {Text} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
-import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTime} from '#src/Context/Contexts/TimeContext';
-import {AppIcons} from '#src/Enums/Icons';
 import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
 import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {getClockWarningMessage} from '#src/Libraries/Time/ClockSkew';
 
+interface TodayClockWarningCardInnerProps {
+  clockSkewMs: number;
+  /** Replaces the real dismiss flow, for the Today card gallery. */
+  onDismiss?: () => void;
+}
+
 /**
  * Body of the device clock warning card. Tapping it opens the time zone details, which show the measured difference.
  */
-const TodayClockWarningCardInner = ({clockSkewMs}: {clockSkewMs: number}) => {
+export const TodayClockWarningCardInner = ({clockSkewMs, onDismiss}: TodayClockWarningCardInnerProps) => {
   const {commonStyles} = useStyles();
   const openDestination = useOpenDestination();
   const handleDismiss = useDismissTimezoneWarning();
@@ -24,13 +28,9 @@ const TodayClockWarningCardInner = ({clockSkewMs}: {clockSkewMs: number}) => {
       style={commonStyles.twitarrNegative}
       color={commonStyles.onTwitarrButton.color}
       onPress={() => openDestination('time')}
-      onDismiss={handleDismiss}
+      onDismiss={onDismiss ?? handleDismiss}
       dismissTestID={'clockWarningCardDismiss'}>
-      <Text style={commonStyles.onTwitarrButton}>
-        {getClockWarningMessage(clockSkewMs)} Tap the{' '}
-        <AppIcon icon={AppIcons.dismissCard} small={true} color={commonStyles.onTwitarrButton.color} /> in the upper
-        right to dismiss this card.
-      </Text>
+      <Text style={commonStyles.onTwitarrButton}>{getClockWarningMessage(clockSkewMs)}</Text>
     </TodayCard>
   );
 };
