@@ -3,18 +3,22 @@ import React, {type ReactNode} from 'react';
 import {
   type FocusEvent,
   type KeyboardTypeOptions,
+  TextInput as NativeTextInput,
   type StyleProp,
   StyleSheet,
+  type TextInputProps,
   type TextInputSelectionChangeEvent,
   type TextStyle,
   View,
 } from 'react-native';
 import {TextInput} from 'react-native-paper';
+import type {RenderProps} from 'react-native-paper/lib/typescript/components/TextInput/types';
 
 import {HelperText} from '#src/Components/Text/HelperText';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {isIOS} from '#src/Libraries/Platform/Detection';
 import type {RNInputModeOptions} from '#src/Types';
 
 export interface TextFieldProps {
@@ -113,6 +117,25 @@ export interface TextFieldProps {
     | 'off';
 }
 
+/**
+ * Paper's native input for a secure field on iOS. Paper always gives its input an explicit text alignment, and with
+ * one set an unfocused secure field wraps a value wider than itself onto a second, clipped line. Without the
+ * alignment, clipping keeps the dots on one line, but they spill past the input, so its bounds are clipped too.
+ * The default (natural) alignment still follows the layout direction.
+ */
+const renderSecureInputIOS = ({ref, style, ...props}: RenderProps) => {
+  const {textAlign: _textAlign, ...inputStyle} = StyleSheet.flatten(style) ?? {};
+  const styles = StyleSheet.create({input: {...inputStyle, overflow: 'hidden'}});
+  return (
+    <NativeTextInput
+      {...(props as TextInputProps)}
+      ref={ref as React.ComponentProps<typeof NativeTextInput>['ref']}
+      lineBreakModeIOS={'clip'}
+      style={styles.input}
+    />
+  );
+};
+
 // @TODO make this type-generic
 export const TextField = ({
   name,
@@ -160,11 +183,6 @@ export const TextField = ({
   //   - Used in login/registration forms to prevent iOS autofill race conditions.
   //   - Autofill can trigger blur before value syncs, causing false "field is empty" errors.
   //   - By requiring 'touched', we avoid showing stale errors during autofill.
-  // Paper always gives its input an explicit text alignment. With one set, an unfocused secure field on iOS wraps a
-  // value wider than itself onto a second, clipped line instead of truncating it. Tail truncation keeps it on one
-  // line. 'clip' does not.
-  const lineBreakModeIOS = secureTextEntry ? 'tail' : undefined;
-
   const shouldShowError = showErrorWithoutTouch ? !!meta.error : !!meta.error && meta.touched;
   const isFieldDisabled = disabled || isSubmitting;
 
@@ -245,7 +263,7 @@ export const TextField = ({
         left={left}
         right={right}
         secureTextEntry={secureTextEntry}
-        lineBreakModeIOS={lineBreakModeIOS}
+        render={secureTextEntry && isIOS ? renderSecureInputIOS : undefined}
         inputMode={inputMode}
         autoCapitalize={autoCapitalize}
         autoCorrect={autoCorrect}
