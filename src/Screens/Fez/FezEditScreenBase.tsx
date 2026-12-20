@@ -17,7 +17,7 @@ import {useFezForm} from '#src/Hooks/Fez/useFezForm';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
-import {getContentTimesFromForm} from '#src/Libraries/Time/ScheduleFormTime';
+import {getContentTimesFromForm, getEditTimeZoneID} from '#src/Libraries/Time/ScheduleFormTime';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezUpdateMutation} from '#src/Queries/Fez/FezMutations';
@@ -91,6 +91,8 @@ const FezEditScreenBaseInner = ({fez, renderForm, helpPath, screenTitle, intent}
     navigation.setOptions(options);
   }, [navigation, screenTitle, helpPath, getNavButtons]);
 
+  const initialValues = getInitialValuesFromFez(fez);
+
   /**
    * Submit the edited fez, then go back. The mutation hooks patch the fez caches and, for a moderator
    * edit, the fez moderation cache.
@@ -110,11 +112,10 @@ const FezEditScreenBaseInner = ({fez, renderForm, helpPath, screenTitle, intent}
         fezContentData: {
           title: values.title,
           info: values.info,
-          // Ship wall clocks. `timeZoneID` is the zone the form's start was read in, which only matters in the hour
-          // the ship's clocks repeat: it keeps an item on the pass it was on.
+          // Ship wall clocks. `timeZoneID` goes with them only while the start is untouched (see `getEditTimeZoneID`).
           startTime,
           endTime,
-          timeZoneID: fez.timeZoneID,
+          timeZoneID: getEditTimeZoneID(values, {...initialValues, timeZoneID: fez.timeZoneID}),
           location: values.location,
           fezType: convertToPrivate ? FezType.privateEvent : values.fezType,
           // Seeded from the fez, so an unchanged value is a no-op server-side. Only the personal
@@ -151,8 +152,6 @@ const FezEditScreenBaseInner = ({fez, renderForm, helpPath, screenTitle, intent}
     requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
     navigation.goBack();
   };
-
-  const initialValues = getInitialValuesFromFez(fez);
 
   return (
     <AppView>

@@ -2,13 +2,14 @@ import React, {useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
-import {DAY_PLANNER_CONFIG, useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
+import {DAY_PLANNER_CONFIG} from '#src/Context/Contexts/DayPlannerContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import useDateTime from '#src/Libraries/DateTime';
 import {getApparentNow} from '#src/Libraries/Time/ApparentNow';
+import {getMinutesIntoDay} from '#src/Libraries/Time/DayPlannerTime';
 
 interface DayPlannerNowDividerProps {
   /** Start of the displayed day (for pixel offset calculation) */
@@ -36,7 +37,6 @@ export const DayPlannerNowDivider = ({
   const {startDate, endDate, adjustedCruiseDayToday} = useCruise();
   const {zones} = useTimeZone();
   const {dayBoundaryHour} = useServerProfile();
-  const {getMinutesFromDayStartForNow} = useDayPlanner();
   const metrics = useDayPlannerMetrics();
 
   const minutelyUpdatingDate = useDateTime('minute');
@@ -56,7 +56,7 @@ export const DayPlannerNowDivider = ({
 
     // Elapsed real time since the day started, from the instant "now" is on the sailing (the mapped day off season).
     const {instant} = getApparentNow({now: minutelyUpdatingDate, startDate, endDate, zones, dayBoundaryHour});
-    const minutesFromDayStart = getMinutesFromDayStartForNow(dayStart, dayEnd, instant);
+    const minutesFromDayStart = getMinutesIntoDay(dayStart, dayEnd, instant);
     if (minutesFromDayStart === null) {
       return null;
     }
@@ -75,7 +75,6 @@ export const DayPlannerNowDivider = ({
     dayEnd,
     zones,
     dayBoundaryHour,
-    getMinutesFromDayStartForNow,
     metrics,
   ]);
 

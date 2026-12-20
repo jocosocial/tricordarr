@@ -17,6 +17,9 @@ interface ScheduleHeaderDayViewProps {
 const ScheduleHeaderDayButtonComponent = (props: ScheduleHeaderDayViewProps) => {
   const {adjustedCruiseDayToday, portTimeZoneID} = useCruise();
   const isToday = props.cruiseDay.cruiseDay === adjustedCruiseDayToday;
+  // The day's date is midnight in the port zone, so it is read there. Never in the device zone, which can be a day off.
+  const primaryText = formatCruiseDay(props.cruiseDay, portTimeZoneID, 'ddd');
+  const secondaryText = formatCruiseDay(props.cruiseDay, portTimeZoneID, 'MMM DD');
 
   return (
     <ScheduleHeaderButton
@@ -24,9 +27,8 @@ const ScheduleHeaderDayButtonComponent = (props: ScheduleHeaderDayViewProps) => 
       cruiseDay={props.cruiseDay.cruiseDay}
       onSelect={props.onSelect}
       disabled={props.disabled}
-      // The day's date is midnight in the port zone, so it is read there. Never in the device zone, which can be a day off.
-      primaryText={formatCruiseDay(props.cruiseDay, portTimeZoneID, 'ddd')}
-      secondaryText={formatCruiseDay(props.cruiseDay, portTimeZoneID, 'MMM DD')}
+      primaryText={primaryText}
+      secondaryText={secondaryText}
       underlinePrimary={isToday}
       testID={`scheduleHeaderDay${props.cruiseDay.cruiseDay}-button`}
     />

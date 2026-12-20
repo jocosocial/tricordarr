@@ -9,8 +9,8 @@ import type {OutboxItem, OutboxItemKind} from '#src/Libraries/Outbox/OutboxSchem
 export interface OutboxScheduleProjection {
   title: string;
   /**
-   * As the request holds it: a ship wall clock (`2027-02-24T14:00:00`), or an instant for a request queued before wall
-   * clocks were sent. Resolve it with `resolveScheduleTimes`; never `new Date(...)` it.
+   * As the request holds it: a ship wall clock (`2027-02-24T14:00:00`). Resolve it with `resolveScheduleTimes`; never
+   * `new Date(...)` it.
    */
   startTime: string;
   /** The same form as `startTime`. */

@@ -15,8 +15,8 @@ const hourLabels = (cruiseDay: number, boundary: number = 3) => {
   const {dayStart, dayEnd} = window(cruiseDay, boundary);
   const rows = (dayEnd.getTime() - dayStart.getTime()) / (15 * 60000);
   return getTimeSlots(dayStart, SHIP_ZONES_2027, rows, 15)
-    .filter(slot => slot.label)
-    .map(slot => slot.label);
+    .filter(slot => slot.hourLabel)
+    .map(slot => (slot.offsetLabel ? `${slot.hourLabel} ${slot.offsetLabel}` : slot.hourLabel));
 };
 
 describe('getCruiseDayWindow on the 2027 table with a 3 AM boundary', () => {
@@ -134,18 +134,15 @@ describe('getTimeSlots on the 2027 table', () => {
     const rows = (dayEnd.getTime() - dayStart.getTime()) / (15 * 60000);
     const slots = getTimeSlots(dayStart, SHIP_ZONES_2027, rows, 15);
     expect(rows).toBe(100);
-    expect(slots.filter(slot => slot.label)).toHaveLength(25);
+    expect(slots.filter(slot => slot.hourLabel)).toHaveLength(25);
     expect(slots.filter(slot => slot.slotType === 'halfHour')).toHaveLength(25);
     // 06:00Z is the first row of the second pass.
     const second = slots.find(slot => slot.time.toISOString() === '2027-02-25T06:00:00.000Z');
-    expect(second?.label).toBe('1 AM GMT-5');
     // The hour and the offset come apart, so the offset can be drawn small on a line of its own.
     expect(second?.hourLabel).toBe('1 AM');
     expect(second?.offsetLabel).toBe('GMT-5');
-    expect(second?.hasOffset).toBe(true);
     expect(slots[0].offsetLabel).toBeUndefined();
     expect(slots[1].hourLabel).toBe('');
-    expect(slots[0].hasOffset).toBe(false);
   });
 
   it('adds an end label row in the zone it falls in', () => {
@@ -153,8 +150,8 @@ describe('getTimeSlots on the 2027 table', () => {
     const rows = (dayEnd.getTime() - dayStart.getTime()) / (15 * 60000) + 1;
     const slots = getTimeSlots(dayStart, SHIP_ZONES_2027, rows, 15);
     // 08:00Z on Feb 25 is 3 AM EST: the same label as the first row at a different offset, so both carry it.
-    expect(slots[rows - 1].label).toBe('3 AM GMT-5');
-    expect(slots[0].label).toBe('3 AM GMT-4');
+    expect(slots[rows - 1]).toMatchObject({hourLabel: '3 AM', offsetLabel: 'GMT-5'});
+    expect(slots[0]).toMatchObject({hourLabel: '3 AM', offsetLabel: 'GMT-4'});
   });
 });
 

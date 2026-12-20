@@ -140,7 +140,7 @@ An event listed at Wednesday Feb 24, 2:00 PM:
   start date is rebuilt as midnight in the port zone (`ServerProfile.ts:49`).
 - **Forms.** The date and time pickers hold a ship wall clock (the device zone is only a carrier for
   the calendar date). A form is filled from `wall(startTime, timeZoneID)`, sends the wall clock as an
-  ISO 8601 string with no zone designator (and `timeZoneID` on an edit), and says which zone it is in
+  ISO 8601 string with no zone designator (and, on an edit whose start is untouched, the item's `timeZoneID`), and says which zone it is in
   under the time field (`Ship time (GMT-4)`), following the pass of a repeated hour the server will
   use. See principle 5.
 - **Now.** Anything compared with the schedule uses the corrected now: the device clock plus the

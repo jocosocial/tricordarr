@@ -35,8 +35,8 @@ export const TimeZoneHelpScreen = () => {
           nearby.
         </HelpTopicView>
         <HelpTopicView>
-          If you recently changed your devices time zone you will need to kill or force-stop the app to see the time or
-          timezone change.
+          After you change your device's time zone the Time Zone Warning clears within a minute. You do not need to
+          restart the app.
         </HelpTopicView>
         <HelpTopicView>
           If the Boat Time and Device Time are different, a Time Zone Warning banner appears on Event, LFG, and Personal

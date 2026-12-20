@@ -8,6 +8,7 @@ import {
   tzAtTime,
   wallClockOfInstant,
 } from '#src/Libraries/Time/ShipTime';
+import type {TimeSlotType} from '#src/Types/DayPlanner';
 
 /**
  * Time arithmetic of the Day Planner, apart from its layout: where a cruise day starts and ends, the labels of its rows,
@@ -55,22 +56,16 @@ export const getMinutesIntoDay = (dayStart: Date, dayEnd: Date, instant: Date): 
   return (instant.getTime() - dayStart.getTime()) / MS_PER_MINUTE;
 };
 
-export type TimeSlotKind = 'hour' | 'halfHour' | 'quarter';
-
 /**
  * One row of the Day Planner's time column.
  */
 export interface TimeSlot {
   time: Date;
-  /** The text on the hour marks ("1 AM", or "1 AM GMT-5" when the offset is needed) and empty on the other rows. */
-  label: string;
-  slotType: TimeSlotKind;
+  slotType: TimeSlotType;
   /** The hour alone ("1 AM"), empty on rows that are not hour marks. */
   hourLabel: string;
-  /** The ship's offset ("GMT-5") when the label carries it, so it can be drawn on its own line. */
+  /** The ship's offset ("GMT-5") on an hour mark that needs it, drawn on its own line under the hour. */
   offsetLabel?: string;
-  /** Whether the label carries the offset. */
-  hasOffset: boolean;
 }
 
 /**
@@ -113,13 +108,12 @@ export const getTimeSlots = (
     }
   }
   return rows.map(row => {
-    const slotType: TimeSlotKind = row.wall.minutes === 0 ? 'hour' : row.wall.minutes === 30 ? 'halfHour' : 'quarter';
+    const slotType: TimeSlotType = row.wall.minutes === 0 ? 'hour' : row.wall.minutes === 30 ? 'halfHour' : 'quarter';
     if (slotType !== 'hour') {
-      return {time: row.time, label: '', hourLabel: '', slotType, hasOffset: false};
+      return {time: row.time, hourLabel: '', slotType};
     }
     const hasOffset = row.offsetMinutes !== startOffset || (offsetsByLabel.get(row.base)?.size ?? 0) > 1;
     const offsetLabel = hasOffset ? getTimeZoneLabel(row.timeZoneID, row.time) : undefined;
-    const label = offsetLabel ? `${row.base} ${offsetLabel}` : row.base;
-    return {time: row.time, label, hourLabel: row.base, offsetLabel, slotType, hasOffset};
+    return {time: row.time, hourLabel: row.base, offsetLabel, slotType};
   });
 };

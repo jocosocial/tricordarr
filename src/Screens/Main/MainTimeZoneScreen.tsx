@@ -14,10 +14,12 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {useClockSkewMs} from '#src/Hooks/Time/useClockSkewMs';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {describeClockSkewStatus, useClockSkewMs} from '#src/Libraries/Time/ClockSkew';
+import useDateTime from '#src/Libraries/DateTime';
+import {describeClockSkewStatus, getClockCorrectionMs} from '#src/Libraries/Time/ClockSkew';
 import {formatUtcOffset, getDeviceTimeZoneID, getDeviceUtcOffsetSeconds} from '#src/Libraries/Time/DeviceTime';
 import {describeZoneTableAge} from '#src/Libraries/Time/ZoneTable';
 import {appSiteUrl} from '#src/Libraries/UrlParser';
@@ -55,9 +57,12 @@ const TimeZoneScreen = () => {
   const {data, refetch, dataUpdatedAt} = useTimeZoneChangesQuery();
   const {portTimeZoneID} = useServerProfile();
   const clockSkewMs = useClockSkewMs();
-  // Read each render (the screen re-renders as the app does): a zone change shows without restarting.
+  // Ticks every minute and on resume, so a device zone change shows without restarting the app.
+  const now = useDateTime('minute');
+  // The device clock, for the table's fetch time, which was read from it: the corrected now with the correction taken off.
+  const deviceNowMs = now.getTime() - getClockCorrectionMs(clockSkewMs);
   const deviceZoneID = getDeviceTimeZoneID();
-  const deviceZoneDescription = `${deviceZoneID || 'Unknown'} (${formatUtcOffset(getDeviceUtcOffsetSeconds(new Date()))})`;
+  const deviceZoneDescription = `${deviceZoneID || 'Unknown'} (${formatUtcOffset(getDeviceUtcOffsetSeconds(now))})`;
   const navigation = useCommonStack();
   const {data: notificationData, refetch: refetchNotificationData} = useUserNotificationDataQuery();
   const [refreshing, setRefreshing] = useState(false);
@@ -112,7 +117,7 @@ const TimeZoneScreen = () => {
         {data ? (
           <DataFieldListItem
             title={'Last Updated'}
-            description={dataUpdatedAt ? describeZoneTableAge(dataUpdatedAt, Date.now()) : 'Unknown'}
+            description={dataUpdatedAt ? describeZoneTableAge(dataUpdatedAt, deviceNowMs) : 'Unknown'}
           />
         ) : (
           <DataFieldListItem

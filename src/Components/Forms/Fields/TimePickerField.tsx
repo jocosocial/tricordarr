@@ -7,12 +7,15 @@ import {TimePickerModal} from 'react-native-paper-dates';
 import {HelperText} from '#src/Components/Text/HelperText';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {formatTimeOfDay} from '#src/Libraries/Time/ShipTime';
 
 interface TimePickerFieldProps {
   name: string;
   testID: string;
   /** Shown under the button, such as the zone the time is in. */
   helperText?: string;
+  /** Shown under the helper text when the time needs explaining, such as one the ship's clocks skip. */
+  noticeText?: string;
 }
 
 interface TimePick {
@@ -23,7 +26,7 @@ interface TimePick {
 /**
  * Formik time of day field ({hours, minutes}) backed by react-native-paper-dates.
  */
-export const TimePickerField = ({name, testID, helperText}: TimePickerFieldProps) => {
+export const TimePickerField = ({name, testID, helperText, noticeText}: TimePickerFieldProps) => {
   const [field, meta] = useField<TimePick>(name);
   const {setFieldValue} = useFormikContext();
   const [visible, setVisible] = React.useState(false);
@@ -65,13 +68,6 @@ export const TimePickerField = ({name, testID, helperText}: TimePickerFieldProps
     },
   });
 
-  // Formatted by hand from the hours and minutes, so the device zone has no part in what the button reads.
-  const getTimeLabel = () => {
-    const {hours, minutes} = field.value;
-    const hour12 = hours % 12 === 0 ? 12 : hours % 12;
-    return `${String(hour12).padStart(2, '0')}:${String(minutes).padStart(2, '0')} ${hours < 12 ? 'AM' : 'PM'}`;
-  };
-
   return (
     <View>
       <Button
@@ -83,9 +79,14 @@ export const TimePickerField = ({name, testID, helperText}: TimePickerFieldProps
         style={styles.button}
         onPress={() => setVisible(true)}
         mode={'outlined'}>
-        Time ({getTimeLabel()})
+        Time ({formatTimeOfDay(field.value)})
       </Button>
       {helperText && <HelperText type={'info'}>{helperText}</HelperText>}
+      {noticeText && (
+        <HelperText type={'info'} testID={`${testID}-notice`}>
+          {noticeText}
+        </HelperText>
+      )}
       <TimePickerModal
         visible={visible}
         onDismiss={onDismiss}

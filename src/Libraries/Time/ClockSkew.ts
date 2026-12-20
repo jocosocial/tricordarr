@@ -1,5 +1,3 @@
-import {useSyncExternalStore} from 'react';
-
 /**
  * How far the device clock may be from the server's before the app corrects its own "now" and warns. A hand-set clock
  * that is merely a little off is usually within a minute or two (and the measurement has whole-second precision and
@@ -31,6 +29,12 @@ export const measureClockSkewMs = (serverTimeISO: string, receivedAtMs: number):
  */
 export const isClockSkewed = (skewMs: number | undefined): skewMs is number =>
   skewMs !== undefined && Math.abs(skewMs) > CLOCK_SKEW_THRESHOLD_MS;
+
+/**
+ * What is added to the device clock to get the app's "now": the skew when it is large enough to act on, otherwise
+ * nothing.
+ */
+export const getClockCorrectionMs = (skewMs: number | undefined): number => (isClockSkewed(skewMs) ? skewMs : 0);
 
 /**
  * Whether a response arrived recently enough, by the device clock now, to measure against. A response restored from
@@ -86,7 +90,7 @@ export interface ClockSkewStore {
 export const createClockSkewStore = (deviceNow: () => number = Date.now): ClockSkewStore => {
   let skewMs: number | undefined;
   const listeners = new Set<() => void>();
-  const getCorrectionMs = () => (isClockSkewed(skewMs) ? skewMs : 0);
+  const getCorrectionMs = () => getClockCorrectionMs(skewMs);
   return {
     getSkewMs: () => skewMs,
     getCorrectionMs,
@@ -119,12 +123,6 @@ export const clockSkewStore = createClockSkewStore();
  * Pass the result down as a parameter; do not call it deep inside pure code.
  */
 export const getCorrectedNow = (): Date => clockSkewStore.getCorrectedNow();
-
-/**
- * The last measured clock skew in milliseconds (server minus device), live. Undefined before the first measurement.
- */
-export const useClockSkewMs = (): number | undefined =>
-  useSyncExternalStore(clockSkewStore.subscribe, clockSkewStore.getSkewMs);
 
 /**
  * How the device clock compares with the server's, for the Time Zone screen: the measured difference, which way, and

@@ -52,15 +52,12 @@ export const DEVICE_ZONES = [
  * `process.env` is a copy. Asserts the zone really changed, so a test cannot pass by silently running in the wrong zone.
  */
 export const withDeviceZone = <T>(zone: string, fn: () => T): T => {
-  const setDeviceZone = (globalThis as unknown as {__setDeviceZone?: (zone: string) => void}).__setDeviceZone;
+  const setDeviceZone = (globalThis as unknown as {__setDeviceZone?: (zone: string) => string | undefined})
+    .__setDeviceZone;
   if (!setDeviceZone) {
     throw new Error('withDeviceZone needs @jest-environment tests/environments/DeviceZoneEnvironment.js');
   }
-  const previous = -new Date(2027, 1, 20, 12).getTimezoneOffset();
-  const previousZone = DEVICE_ZONES.find(
-    candidate => moment.tz.zone(candidate)?.utcOffset(Date.UTC(2027, 1, 20)) === -previous,
-  );
-  setDeviceZone(zone);
+  const previousZone = setDeviceZone(zone);
   try {
     const probe = new Date(2027, 1, 20, 12);
     expect(probe.getTimezoneOffset()).toBe(moment.tz.zone(zone)?.utcOffset(probe.getTime()));

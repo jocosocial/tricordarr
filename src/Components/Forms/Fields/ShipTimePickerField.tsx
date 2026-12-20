@@ -3,8 +3,8 @@ import React from 'react';
 
 import {TimePickerField} from '#src/Components/Forms/Fields/TimePickerField';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import {getCorrectedNow} from '#src/Libraries/Time/ClockSkew';
-import {getShipTimeLabel} from '#src/Libraries/Time/ScheduleFormTime';
+import useDateTime from '#src/Libraries/DateTime';
+import {getShipTimeLabel, getShipTimeNotice} from '#src/Libraries/Time/ScheduleFormTime';
 
 interface ShipTimePickerFieldProps {
   /** Name of the time of day field ({hours, minutes}). */
@@ -21,11 +21,14 @@ interface ShipTimePickerFieldProps {
 
 /**
  * A time of day field for a ship wall clock. Under the button it says which zone the time is in, as the ship's UTC
- * offset at the date and time the form holds, so it changes as the date moves across a zone change.
+ * offset at the date and time the form holds, so it changes as the date moves across a zone change. A time the ship's
+ * clocks skip or repeat gets a notice saying what will be saved.
  */
 export const ShipTimePickerField = ({name, dateName, testID, originalTimeZoneID}: ShipTimePickerFieldProps) => {
   const {values, initialValues} = useFormikContext<Record<string, unknown>>();
   const {zones} = useTimeZone();
+  // The repeated hour's pass depends on now, so the label follows the clock.
+  const now = useDateTime('minute');
   const date = values[dateName] as Date | undefined;
   const time = values[name] as {hours: number; minutes: number} | undefined;
   const originalDate = initialValues[dateName] as Date | undefined;
@@ -34,8 +37,9 @@ export const ShipTimePickerField = ({name, dateName, testID, originalTimeZoneID}
     originalTimeZoneID && originalDate && originalTime
       ? {startDate: originalDate, startTime: originalTime, timeZoneID: originalTimeZoneID}
       : undefined;
-  const label =
-    date && time ? getShipTimeLabel({startDate: date, startTime: time}, zones, getCorrectedNow(), original) : undefined;
+  const start = date && time ? {startDate: date, startTime: time} : undefined;
+  const label = start && getShipTimeLabel(start, zones, now, original);
+  const notice = start && getShipTimeNotice(start, zones, now, original);
 
-  return <TimePickerField name={name} testID={testID} helperText={label} />;
+  return <TimePickerField name={name} testID={testID} helperText={label} noticeText={notice} />;
 };

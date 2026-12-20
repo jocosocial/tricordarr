@@ -3,6 +3,7 @@ import moment from 'moment-timezone';
 import {getTimeZoneLabel} from '#src/Libraries/DateTime';
 import {
   addMinutesToWallClock,
+  formatTimeOfDay,
   formatWallClock,
   parseWallClock,
   pickerDateToWallClock,
@@ -67,8 +68,7 @@ const DEFAULT_DURATION_MINUTES = 30;
  * in `timeZoneID`: not the device zone, so an edit does not move the item whatever zone the phone is in (#418). The
  * length is real elapsed time between the two instants.
  *
- * Also reads a request that was never sent, whose times are wall clock strings, and an older one that was queued
- * before wall clocks were sent, whose times are instants.
+ * Also reads a request that was never sent, whose times are wall clock strings.
  *
  * @param source The item or the content of an unsent request.
  * @param zones The zone table and port zone.
@@ -128,6 +128,35 @@ export const getContentTimesFromForm = (values: ScheduleFormTimes, zones: ShipZo
 };
 
 /**
+ * The start of a schedule item as an edit form opened with it, and the zone the item reports.
+ */
+export interface OriginalFormStart {
+  startDate: Date;
+  startTime: {hours: number; minutes: number};
+  timeZoneID?: string;
+}
+
+/**
+ * The zone to send with an edit's times: the item's own zone while the date and time are as the form opened with them,
+ * and none once the user has changed either. The zone only matters in the hour the ship's clocks repeat, where it keeps
+ * an untouched item on the pass it is on. A changed time is a new time, which the server places like any other; sending
+ * the old zone with it would put it on whichever pass that zone happens to read.
+ *
+ * @param values The form's date and time.
+ * @param original The date and time the form opened with, and the item's `timeZoneID`.
+ */
+export const getEditTimeZoneID = (
+  values: Pick<ScheduleFormTimes, 'startDate' | 'startTime'>,
+  original: OriginalFormStart,
+): string | undefined =>
+  wallClocksEqual(
+    pickerDateToWallClock(values.startDate, values.startTime),
+    pickerDateToWallClock(original.startDate, original.startTime),
+  )
+    ? original.timeZoneID
+    : undefined;
+
+/**
  * The label shown under the time picker: the ship's UTC offset at the wall clock the form holds, such as
  * `Ship time (GMT-4)`. It follows the date and time, since the ship's zone changes during the sailing.
  *
@@ -144,15 +173,51 @@ export const getShipTimeLabel = (
   values: Pick<ScheduleFormTimes, 'startDate' | 'startTime'>,
   zones: ShipZones,
   now: Date,
-  original?: {startDate: Date; startTime: {hours: number; minutes: number}; timeZoneID?: string},
+  original?: OriginalFormStart,
 ): string => {
   const wall = pickerDateToWallClock(values.startDate, values.startTime);
-  const unchanged = original && wallClocksEqual(wall, pickerDateToWallClock(original.startDate, original.startTime));
   const resolved = resolveShipWallClock(wall, zones, {
     now,
-    preferredTimeZoneID: unchanged ? original.timeZoneID : undefined,
+    preferredTimeZoneID: original && getEditTimeZoneID(values, original),
   });
   return `Ship time (${getTimeZoneLabel(resolved.timeZoneID, resolved.instant)})`;
+};
+
+/**
+ * What to tell the user when the form's date and time fall in an hour the ship's clocks skip or repeat, and undefined at
+ * every other time. The app does not offer a choice (see issue #713): it says what the server will do with the time.
+ * A skipped time is moved forward, and a repeated one is the pass `getShipTimeLabel` names.
+ *
+ * @param values The form's date and time.
+ * @param zones The zone table and port zone.
+ * @param now The current instant (the corrected clock).
+ * @param original For an edit, the wall clock the form opened with and the zone the item reports (`timeZoneID`).
+ */
+export const getShipTimeNotice = (
+  values: Pick<ScheduleFormTimes, 'startDate' | 'startTime'>,
+  zones: ShipZones,
+  now: Date,
+  original?: OriginalFormStart,
+): string | undefined => {
+  const wall = pickerDateToWallClock(values.startDate, values.startTime);
+  const resolved = resolveShipWallClock(wall, zones, {
+    now,
+    preferredTimeZoneID: original && getEditTimeZoneID(values, original),
+  });
+  const offset = getTimeZoneLabel(resolved.timeZoneID, resolved.instant);
+  if (resolved.skipped) {
+    return (
+      `The ship's clocks go forward that night, so ${formatTimeOfDay(wall)} doesn't happen. ` +
+      `This will be saved as ${formatTimeOfDay(resolved.wallClock)} (${offset}).`
+    );
+  }
+  if (resolved.pass !== undefined) {
+    return (
+      `The ship's clocks go back that night, so ${formatTimeOfDay(wall)} happens twice. ` +
+      `This will be the ${resolved.pass === 1 ? 'first' : 'second'} one (${offset}).`
+    );
+  }
+  return undefined;
 };
 
 /**
@@ -175,7 +240,8 @@ export interface DefaultScheduleFormTimeOptions {
  * Default date and time for a new schedule item: the ship's hour now plus one, on the cruise day asked for or the
  * ship's calendar day today. The hour never reads 24 (the old default showed "12:00 AM" while the date still said
  * today): with no day asked for it rolls to 00:00 of the next day when that is still in the sailing, and otherwise it
- * stops at 23:00.
+ * stops at 23:00. An hour the ship's clocks skip is never offered: at 1:15 AM on the night they go forward the next
+ * hour is 3:00, not 2:00.
  */
 export const getDefaultFormTimes = ({
   now,
@@ -197,7 +263,11 @@ export const getDefaultFormTimes = ({
     }
   }
   const date = addMinutesToWallClock({...embarkation, hours: 0, minutes: 0}, (day - 1) * 24 * 60);
-  return {startDate: wallClockToPickerDate(date), startTime: {hours, minutes: 0}};
+  const {wallClock} = resolveShipWallClock({...date, hours, minutes: 0}, zones);
+  return {
+    startDate: wallClockToPickerDate(wallClock),
+    startTime: {hours: wallClock.hours, minutes: wallClock.minutes},
+  };
 };
 
 /**
@@ -211,8 +281,7 @@ export interface ResolvedScheduleTimes {
 }
 
 /**
- * The real times of content that has not reached the server, whose start and end are ship wall clocks (or, from before
- * wall clocks were sent, instants). A wall clock is placed the way the server will place it, by `resolveShipWallClock`,
+ * The real times of content that has not reached the server, whose start and end are ship wall clocks. A wall clock is placed the way the server will place it, by `resolveShipWallClock`,
  * and the end is the start plus the length. Undefined when the times cannot be read.
  *
  * @param source The unsent content.
@@ -227,21 +296,11 @@ export const resolveScheduleTimes = (
 ): ResolvedScheduleTimes | undefined => {
   const startWall = parseWallClock(source.startTime);
   const endWall = parseWallClock(source.endTime);
-  let wall: WallClock;
-  let lengthMs: number;
-  if (startWall && endWall) {
-    wall = startWall;
-    lengthMs = wallClockLengthMs(startWall, endWall, resolveShipWallClock(startWall, zones).timeZoneID);
-  } else {
-    const start = new Date(source.startTime);
-    const end = new Date(source.endTime);
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-      return undefined;
-    }
-    wall = wallClockOfInstant(start, tzAtTime(zones.records, zones.portTimeZoneID, start));
-    lengthMs = end.getTime() - start.getTime();
+  if (!startWall || !endWall) {
+    return undefined;
   }
-  const resolved = resolveShipWallClock(wall, zones, {now});
+  const lengthMs = wallClockLengthMs(startWall, endWall, resolveShipWallClock(startWall, zones).timeZoneID);
+  const resolved = resolveShipWallClock(startWall, zones, {now});
   return {
     startTime: resolved.instant,
     endTime: new Date(resolved.instant.getTime() + lengthMs),

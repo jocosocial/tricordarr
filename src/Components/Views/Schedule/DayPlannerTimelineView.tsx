@@ -35,6 +35,7 @@ import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {getTimeSlots} from '#src/Libraries/Time/DayPlannerTime';
 import type {DayPlannerItem, DayPlannerItemWithLayout, TimeSlotType} from '#src/Types/DayPlanner';
 
 interface DayPlannerTimelineViewProps {
@@ -115,7 +116,7 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
     const {appConfig} = useConfig();
     const {adjustedCruiseDayToday} = useCruise();
     const {preRegistrationMode} = usePreRegistration();
-    const {calculateItemLayout, generateTimeSlotLabels, getTimelineHeight} = useDayPlanner();
+    const {calculateItemLayout, getTimelineHeight} = useDayPlanner();
     const metrics = useDayPlannerMetrics();
     const {primeEventDetail} = useEventCacheReducer();
     const {primeFezDetail} = useFezCacheReducer();
@@ -204,8 +205,8 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
       [canPan, verticalScrollGesture, translateX, panStartX, minTranslateX],
     );
 
-    // Rows in the window. The real Day Planner's window is exactly 24h (getDayBoundaries adds absolute
-    // hours from the same base), so this stays 96 there; the overlap view passes a shorter window.
+    // Rows in the window. The real Day Planner's window is a whole cruise day (getCruiseDayWindow), 96 rows unless
+    // the clocks change in it; the overlap view passes a shorter window.
     const totalSlots = useMemo(
       () => Math.round((dayEnd.getTime() - dayStart.getTime()) / (DAY_PLANNER_CONFIG.MINUTES_PER_ROW * 60 * 1000)),
       [dayStart, dayEnd],
@@ -216,8 +217,8 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
     // Generate time slot labels (in boat time when timeZoneID provided)
     const {zones} = useTimeZone();
     const timeSlots = useMemo(() => {
-      return generateTimeSlotLabels(dayStart, zones, displaySlots);
-    }, [dayStart, zones, displaySlots, generateTimeSlotLabels]);
+      return getTimeSlots(dayStart, zones, displaySlots, DAY_PLANNER_CONFIG.MINUTES_PER_ROW);
+    }, [dayStart, zones, displaySlots]);
 
     const handleItemPress = useCallback(
       (item: DayPlannerItemWithLayout) => {
@@ -283,16 +284,6 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
             paddingRight: 8,
             zIndex: 1,
           },
-          timeSlot: {
-            height: metrics.rowHeight,
-            justifyContent: 'flex-start',
-            alignItems: 'flex-end',
-          },
-          // A row with a label draws above the rows after it, so a second line (the offset) that runs past its 15-minute
-          // row covers their grid lines instead of being struck through by them. The next label is four rows away.
-          timeSlotLabelled: {
-            zIndex: 1,
-          },
           timeOffsetLabel: {
             color: theme.colors.onSurfaceVariant,
             backgroundColor: backgroundColor ?? theme.colors.background,
@@ -335,6 +326,18 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
         }),
       [theme, commonStyles, backgroundColor, metrics],
     );
+
+    // One style per kind of time column row, merged with its grid line. An hour row has a label and draws above the rows
+    // after it, so a second line (the offset) that runs past its 15-minute row covers their grid lines instead of being
+    // struck through by them. The next label is four rows away.
+    const timeSlotStyles = useMemo(() => {
+      const timeSlot = {height: metrics.rowHeight, justifyContent: 'flex-start', alignItems: 'flex-end'} as const;
+      return StyleSheet.create({
+        hour: {...timeSlot, ...getGridLineStyle('hour'), zIndex: 1},
+        halfHour: {...timeSlot, ...getGridLineStyle('halfHour')},
+        quarter: {...timeSlot, ...getGridLineStyle('quarter')},
+      });
+    }, [metrics.rowHeight, getGridLineStyle]);
     const timelineHeight = getTimelineHeight(displaySlots, metrics);
 
     // Sized separately from `styles` so measuring the viewport doesn't rebuild every other style.
@@ -442,14 +445,8 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
                 {/* Time labels column — zIndex so it renders above the now divider */}
                 <View style={[styles.timeColumn, {height: timelineHeight}]}>
                   {timeSlots.map((slot, index) => (
-                    <View
-                      key={index}
-                      style={[
-                        styles.timeSlot,
-                        getGridLineStyle(slot.slotType),
-                        slot.label ? styles.timeSlotLabelled : null,
-                      ]}>
-                      {slot.label ? (
+                    <View key={index} style={timeSlotStyles[slot.slotType]}>
+                      {slot.hourLabel ? (
                         <Text style={styles.timeLabel} variant={'bodyMedium'} numberOfLines={1}>
                           {slot.hourLabel}
                         </Text>

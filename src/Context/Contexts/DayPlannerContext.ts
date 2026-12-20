@@ -1,8 +1,6 @@
 import type {InfiniteData} from '@tanstack/react-query';
 import {createContext, useContext} from 'react';
 
-import type {TimeSlot} from '#src/Libraries/Time/DayPlannerTime';
-import type {ShipZones} from '#src/Libraries/Time/ShipTime';
 import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
 import type {
   DayPlannerColor,
@@ -19,7 +17,7 @@ export const DAY_PLANNER_CONFIG = {
   MINUTES_PER_ROW: 15,
   // Height of each 15-minute row in pixels
   ROW_HEIGHT: 25,
-  // Hours of a nominal full-day timeline. A real day is 23, 24 or 25 hours (getDayBoundaries); the overlap view fits a
+  // Hours of a nominal full-day timeline. A real day is 23, 24 or 25 hours (getCruiseDayWindow); the overlap view fits a
   // shorter window to its items
   TOTAL_HOURS: 24,
   // Minimum event height to ensure visibility of short events
@@ -91,13 +89,6 @@ export interface DayPlannerContextType {
     pinnedItemId?: string,
     metrics?: DayPlannerMetrics,
   ) => DayPlannerItemWithLayout[];
-  generateTimeSlotLabels: (dayStart: Date, zones: ShipZones, totalSlots?: number) => TimeSlot[];
-  getDayBoundaries: (
-    cruiseStartDate: Date,
-    cruiseDay: number,
-    dayBoundaryHour: number,
-    zones: ShipZones,
-  ) => {dayStart: Date; dayEnd: Date};
   getTimelineHeight: (totalSlots?: number, metrics?: DayPlannerMetrics) => number;
   getItemsTimelineWindow: (
     items: DayPlannerItem[],
@@ -106,7 +97,6 @@ export interface DayPlannerContextType {
     metrics?: DayPlannerMetrics,
   ) => {dayStart: Date; dayEnd: Date} | null;
   getScrollOffsetForFirstItem: (items: {startTime: Date}[], dayStart: Date, metrics?: DayPlannerMetrics) => number;
-  getMinutesFromDayStartForNow: (dayStart: Date, dayEnd: Date, now: Date) => number | null;
   getScrollOffsetForTimeOfDay: (dayStart: Date, dayEnd: Date, now: Date, metrics?: DayPlannerMetrics) => number;
 }
 

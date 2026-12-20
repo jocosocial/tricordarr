@@ -100,16 +100,6 @@ describe('getPendingScheduleItems', () => {
     expect(Date.parse(pending.endTime) - Date.parse(pending.startTime)).toBe(3 * 3600000);
   });
 
-  it('reads an item queued before wall clocks were sent (instants) as before', () => {
-    const [pending] = getPendingScheduleItems(
-      [makeItem({startTime: '2027-02-24T18:00:00.000Z', endTime: '2027-02-24T18:45:00.000Z'})],
-      options,
-    );
-    expect(pending.startTime).toBe('2027-02-24T18:00:00.000Z');
-    expect(pending.endTime).toBe('2027-02-24T18:45:00.000Z');
-    expect(pending.timeZoneID).toBe('America/Puerto_Rico');
-  });
-
   it('skips an item with an unreadable start time', () => {
     expect(
       getPendingScheduleItems([makeItem({startTime: 'not a date', endTime: 'not a date'}) as OutboxItem], options),

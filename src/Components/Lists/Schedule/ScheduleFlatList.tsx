@@ -17,7 +17,7 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import useDateTime from '#src/Libraries/DateTime';
 import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
-import {getScheduleItemMarker} from '#src/Libraries/Schedule';
+import {areScheduleMarkersShown, getScheduleItemMarker} from '#src/Libraries/Schedule';
 import {getApparentNow} from '#src/Libraries/Time/ApparentNow';
 import type {ScheduleFlatListSeparator} from '#src/Types';
 
@@ -77,19 +77,19 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
     [minutelyUpdatingDate, startDate, endDate, zones, dayBoundaryHour],
   );
 
+  const markersShown = areScheduleMarkersShown(
+    minutelyUpdatingDate,
+    startDate,
+    endDate,
+    appConfig.enableDeveloperOptions || appConfig.schedule.showMarkersOutsideCruiseWeek,
+  );
+
   /**
    * Render the card for a schedule item.
    */
   const renderCard = useCallback(
     (item: TItem) => {
-      const marker = getScheduleItemMarker(
-        item,
-        apparentNow,
-        minutelyUpdatingDate,
-        startDate,
-        endDate,
-        appConfig.enableDeveloperOptions || appConfig.schedule.showMarkersOutsideCruiseWeek,
-      );
+      const marker = markersShown ? getScheduleItemMarker(item, apparentNow) : undefined;
       if ('outboxID' in item) {
         // Not on the server yet. The Drafts & Pending screen is where it can be sent, changed or discarded.
         return (
@@ -120,16 +120,7 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
       }
       return <></>;
     },
-    [
-      apparentNow,
-      minutelyUpdatingDate,
-      startDate,
-      endDate,
-      appConfig.enableDeveloperOptions,
-      appConfig.schedule.showMarkersOutsideCruiseWeek,
-      openPath,
-      setRefreshing,
-    ],
+    [apparentNow, markersShown, openPath, setRefreshing],
   );
 
   // https://reactnative.dev/docs/optimizing-flatlist-configuration

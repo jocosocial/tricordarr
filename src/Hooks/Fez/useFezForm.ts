@@ -116,8 +116,7 @@ export const useFezForm = (): UseFezFormReturn => {
 
   /**
    * Form values for a create request that was never sent (an outbox item), so it can be reopened. `users`
-   * are the headers of the request's `initialUsers`, which holds IDs only. Its times are ship wall clocks; one queued
-   * before wall clocks were sent holds instants, which are read in the ship's zone at that instant.
+   * are the headers of the request's `initialUsers`, which holds IDs only. Its times are ship wall clocks.
    */
   const getInitialValuesFromContent = useCallback(
     (content: FezContentData, users: UserHeader[]) => {

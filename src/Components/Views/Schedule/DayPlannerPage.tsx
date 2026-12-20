@@ -24,6 +24,7 @@ import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {getApparentNow} from '#src/Libraries/Time/ApparentNow';
 import {getCorrectedNow} from '#src/Libraries/Time/ClockSkew';
+import {getCruiseDayWindow} from '#src/Libraries/Time/DayPlannerTime';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
 import type {DayPlannerItem, DayPlannerVariant} from '#src/Types/DayPlanner';
@@ -121,7 +122,6 @@ const DayPlannerPageComponent = ({
   const {
     buildDayPlannerItems,
     buildShutternautCalendarItems,
-    getDayBoundaries,
     getScrollOffsetForFirstItem,
     getScrollOffsetForTimeOfDay,
   } = useDayPlanner();
@@ -242,8 +242,8 @@ const DayPlannerPageComponent = ({
 
   // The day's real start and end: 23 hours when the clocks go forward in it and 25 when they go back.
   const {dayStart, dayEnd} = useMemo(() => {
-    return getDayBoundaries(startDate, cruiseDay, serverProfile.dayBoundaryHour, zones);
-  }, [startDate, cruiseDay, serverProfile.dayBoundaryHour, zones, getDayBoundaries]);
+    return getCruiseDayWindow(startDate, cruiseDay, serverProfile.dayBoundaryHour, zones);
+  }, [startDate, cruiseDay, serverProfile.dayBoundaryHour, zones]);
 
   // Not-yet-enabled queries report isLoading=false (they're inactive, not loading), so treat
   // "not enabled yet" as loading too - otherwise a not-yet-staged day would flash as a

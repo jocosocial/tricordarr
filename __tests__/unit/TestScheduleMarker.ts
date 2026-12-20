@@ -1,7 +1,12 @@
 /**
  * @jest-environment <rootDir>/tests/environments/DeviceZoneEnvironment.js
  */
-import {getScheduleItemMarker, getScheduleListTimeSeparatorID, getScheduleScrollIndex} from '#src/Libraries/Schedule';
+import {
+  areScheduleMarkersShown,
+  getScheduleItemMarker,
+  getScheduleListTimeSeparatorID,
+  getScheduleScrollIndex,
+} from '#src/Libraries/Schedule';
 import {getApparentNow} from '#src/Libraries/Time/ApparentNow';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
@@ -14,8 +19,7 @@ const NY = 'America/New_York';
 
 const item = (startTime: string, endTime: string, timeZoneID: string = PR) =>
   ({startTime, endTime, timeZoneID, eventID: startTime}) as unknown as EventData;
-const marker = (it: EventData, now: string, showOutside: boolean = false) =>
-  getScheduleItemMarker(it, new Date(now), new Date(now), startDate, endDate, showOutside);
+const marker = (it: EventData, now: string) => getScheduleItemMarker(it, new Date(now));
 
 describe('getScheduleItemMarker', () => {
   // 2:00 PM to 3:00 PM on Wed Feb 24, an AST day (GMT-4): 18:00Z to 19:00Z.
@@ -58,9 +62,13 @@ describe('getScheduleItemMarker', () => {
     expect(marker(secondPass, '2027-02-25T06:20:00Z')).toBe('now');
   });
 
-  it('is suppressed outside the cruise week unless asked for', () => {
-    expect(marker(event, '2027-04-14T18:30:00Z')).toBeUndefined();
-    expect(marker(event, '2027-02-24T18:30:00Z', false)).toBe('now');
+  it('is shown outside the cruise week only when asked for', () => {
+    const shown = (now: string, showOutside: boolean) =>
+      areScheduleMarkersShown(new Date(now), startDate, endDate, showOutside);
+    expect(shown('2027-04-14T18:30:00Z', false)).toBe(false);
+    expect(shown('2027-04-14T18:30:00Z', true)).toBe(true);
+    expect(shown('2027-02-24T18:30:00Z', false)).toBe(true);
+    expect(shown(endDate.toISOString(), false)).toBe(false);
   });
 
   it('ignores an item with no times', () => {
@@ -76,12 +84,8 @@ describe('getScheduleItemMarker with the apparent now off season', () => {
     withDeviceZone(zone, () => {
       // Wed Dec 23 2026 2:30 PM EST is 19:30Z. Mapped: 2:30 PM on Wed Feb 24, which is AST: 18:30Z.
       const event = item('2027-02-24T18:00:00.000Z', '2027-02-24T19:00:00.000Z');
-      const now = new Date('2026-12-23T19:30:00Z');
       expect(apparent('2026-12-23T19:30:00Z').toISOString()).toBe('2027-02-24T18:30:00.000Z');
-      expect(getScheduleItemMarker(event, apparent('2026-12-23T19:30:00Z'), now, startDate, endDate, true)).toBe('now');
-      expect(
-        getScheduleItemMarker(event, apparent('2026-12-23T19:30:00Z'), now, startDate, endDate, false),
-      ).toBeUndefined();
+      expect(getScheduleItemMarker(event, apparent('2026-12-23T19:30:00Z'))).toBe('now');
     });
   });
 });

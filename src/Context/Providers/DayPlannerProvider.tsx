@@ -13,7 +13,7 @@ import {
 } from '#src/Context/Contexts/DayPlannerContext';
 import {EventType} from '#src/Enums/EventType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {getCruiseDayWindow, getMinutesIntoDay, getTimeSlots} from '#src/Libraries/Time/DayPlannerTime';
+import {getMinutesIntoDay} from '#src/Libraries/Time/DayPlannerTime';
 import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
 import type {
   DayPlannerColor,
@@ -372,33 +372,6 @@ export const calculateItemLayout = (
 };
 
 /**
- * Generate time slot rows for the Day Planner timeline: labels only on the hour marks, read on the ship's clocks at
- * each row (see `getTimeSlots`). By default the timeline is the nominal full-day one (TOTAL_HOURS rows starting from
- * dayStart); callers pass totalSlots for the real length of the day or a shorter window.
- */
-const generateTimeSlotLabels: DayPlannerContextType['generateTimeSlotLabels'] = (
-  dayStart,
-  zones,
-  totalSlots = DAY_PLANNER_CONFIG.TOTAL_HOURS * DAY_PLANNER_CONFIG.SLOTS_PER_HOUR,
-) => getTimeSlots(dayStart, zones, totalSlots, DAY_PLANNER_CONFIG.MINUTES_PER_ROW);
-
-/**
- * Calculate the day start and end times for a given cruise day (see `getCruiseDayWindow`): the day boundary hour on the
- * ship's clocks that day to the same on the next, so the day is as long as it really is.
- *
- * @param cruiseStartDate - The start date of the cruise
- * @param cruiseDay - The cruise day (1-indexed)
- * @param dayBoundaryHour - Hour (0-23, ship time) the day starts, from the server.
- * @param zones - The zone table and port zone.
- */
-const getDayBoundaries: DayPlannerContextType['getDayBoundaries'] = (
-  cruiseStartDate,
-  cruiseDay,
-  dayBoundaryHour,
-  zones,
-) => getCruiseDayWindow(cruiseStartDate, cruiseDay, dayBoundaryHour, zones);
-
-/**
  * Get the total height of the timeline in pixels.
  * @param totalSlots - Number of rows in the timeline. Defaults to the full-day timeline.
  * @param metrics - Planner geometry for the current text size.
@@ -436,7 +409,7 @@ export const getItemsTimelineWindow = (
   }
 
   const earliestStartMs = Math.min(...displayed.map(item => item.startTime.getTime()));
-  // Must be on the hour: generateTimeSlotLabels derives hour labels from the slot index relative to
+  // Must be on the hour: getTimeSlots derives hour labels from the slot index relative to
   // dayStart, so this guarantees the top row has an hour label.
   const dayStart = moment(earliestStartMs).tz(timeZoneID).startOf('hour').toDate();
 
@@ -473,19 +446,6 @@ const getScrollOffsetForFirstItem = (
 };
 
 /**
- * Minutes of real time from the start of the viewed day to `now`, for the now-line and scroll-to-now. Elapsed time, so
- * the line is right after a clock change inside the day. Pass the apparent now of the viewed day (`getApparentNow`) to get
- * "this time of day" on a day that is not today.
- *
- * @param dayStart Start of the viewed day's timeline
- * @param dayEnd End of the viewed day's timeline
- * @param now The instant to place
- * @returns Minutes from day start, or null if outside the day
- */
-export const getMinutesFromDayStartForNow = (dayStart: Date, dayEnd: Date, now: Date): number | null =>
-  getMinutesIntoDay(dayStart, dayEnd, now);
-
-/**
  * Get the scroll offset in pixels that puts a moment of the viewed day near the top, for "scroll to now".
  *
  * @param dayStart Start of the viewed day's timeline
@@ -498,7 +458,7 @@ const getScrollOffsetForTimeOfDay = (
   now: Date,
   metrics: DayPlannerMetrics = getDayPlannerMetrics(),
 ): number => {
-  const minutesFromDayStart = getMinutesFromDayStartForNow(dayStart, dayEnd, now);
+  const minutesFromDayStart = getMinutesIntoDay(dayStart, dayEnd, now);
   const dayMinutes = (dayEnd.getTime() - dayStart.getTime()) / (60 * 1000);
   const clamped = minutesFromDayStart === null ? 0 : Math.min(minutesFromDayStart, dayMinutes);
 
@@ -516,12 +476,9 @@ const dayPlannerContextValue: DayPlannerContextType = {
   buildDayPlannerItems,
   buildShutternautCalendarItems,
   calculateItemLayout,
-  generateTimeSlotLabels,
-  getDayBoundaries,
   getTimelineHeight,
   getItemsTimelineWindow,
   getScrollOffsetForFirstItem,
-  getMinutesFromDayStartForNow,
   getScrollOffsetForTimeOfDay,
 };
 

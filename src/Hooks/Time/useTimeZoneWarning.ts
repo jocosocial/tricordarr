@@ -1,8 +1,9 @@
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
+import {useClockSkewMs} from '#src/Hooks/Time/useClockSkewMs';
 import useDateTime from '#src/Libraries/DateTime';
-import {shouldShowClockWarning, useClockSkewMs} from '#src/Libraries/Time/ClockSkew';
+import {shouldShowClockWarning} from '#src/Libraries/Time/ClockSkew';
 import {deviceOffsetDiffersFromServer} from '#src/Libraries/Time/DeviceTime';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 

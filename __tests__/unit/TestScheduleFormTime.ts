@@ -6,8 +6,10 @@ import moment from 'moment-timezone';
 import {
   getContentTimesFromForm,
   getDefaultFormTimes,
+  getEditTimeZoneID,
   getFormTimesFromSchedule,
   getShipTimeLabel,
+  getShipTimeNotice,
   resolveScheduleTimes,
 } from '#src/Libraries/Time/ScheduleFormTime';
 import {
@@ -104,7 +106,7 @@ describe('fez -> form values -> content', () => {
     expect(forwardForm.duration).toBe('180');
   });
 
-  it('reads a wall clock from an unsent request and an instant from one queued before wall clocks', () => {
+  it('reads a wall clock from an unsent request and an instant from the server', () => {
     const wall = getFormTimesFromSchedule(
       {startTime: '2027-02-24T14:00:00', endTime: '2027-02-24T15:30:00'},
       SHIP_ZONES_2027,
@@ -136,6 +138,42 @@ describe('an item that spans the port zone own daylight saving change', () => {
   });
 });
 
+describe('getShipTimeNotice', () => {
+  const at = (day: number, hours: number, minutes: number) => ({
+    startDate: wallClockToPickerDate({year: 2027, month: 2, day}),
+    startTime: {hours, minutes},
+  });
+  const before = new Date('2027-02-21T12:00:00Z');
+
+  it('says nothing for an ordinary time, on either side of a change', () => {
+    expect(getShipTimeNotice(at(23, 1, 59), SHIP_ZONES_2027, before)).toBeUndefined();
+    expect(getShipTimeNotice(at(23, 3, 0), SHIP_ZONES_2027, before)).toBeUndefined();
+    expect(getShipTimeNotice(at(25, 0, 59), SHIP_ZONES_2027, before)).toBeUndefined();
+    expect(getShipTimeNotice(at(25, 2, 0), SHIP_ZONES_2027, before)).toBeUndefined();
+  });
+
+  it('says where a skipped time will land', () => {
+    expect(getShipTimeNotice(at(23, 2, 30), SHIP_ZONES_2027, before)).toBe(
+      "The ship's clocks go forward that night, so 02:30 AM doesn't happen. This will be saved as 03:30 AM (GMT-4).",
+    );
+  });
+
+  it('says which pass a repeated time will be: the first, or the second once the first has begun', () => {
+    expect(getShipTimeNotice(at(25, 1, 30), SHIP_ZONES_2027, before)).toBe(
+      "The ship's clocks go back that night, so 01:30 AM happens twice. This will be the first one (GMT-4).",
+    );
+    // 05:40Z is 1:40 AM AST, after the first 1:30 has begun.
+    expect(getShipTimeNotice(at(25, 1, 30), SHIP_ZONES_2027, new Date('2027-02-25T05:40:00Z'))).toBe(
+      "The ship's clocks go back that night, so 01:30 AM happens twice. This will be the second one (GMT-5).",
+    );
+  });
+
+  it('names the pass an untouched item is already on', () => {
+    const original = {...at(25, 1, 30), timeZoneID: NY};
+    expect(getShipTimeNotice(at(25, 1, 30), SHIP_ZONES_2027, before, original)).toContain('the second one (GMT-5)');
+  });
+});
+
 describe('getDefaultFormTimes', () => {
   const cruiseStartDate = new Date('2027-02-20T05:00:00Z');
   const base = {zones: SHIP_ZONES_2027, cruiseStartDate, cruiseLength: 8};
@@ -152,6 +190,12 @@ describe('getDefaultFormTimes', () => {
         minutes: 0,
       });
     });
+  });
+
+  it('never offers an hour the clocks skip', () => {
+    // 1:15 AM EST on Tue Feb 23, the night the clocks go forward at 2:00: the next hour is 3:00 AM AST.
+    const result = getDefaultFormTimes({...base, now: new Date('2027-02-23T06:15:00Z'), cruiseDayToday: 4});
+    expect(pickerDateToWallClock(result.startDate, result.startTime)).toMatchObject({day: 23, hours: 3, minutes: 0});
   });
 
   it('uses the ship hour on an AST day', () => {
@@ -260,6 +304,25 @@ describe('the pass of the repeated hour (Feb 25 01:00-01:59, first pass 05:xxZ, 
     expect(moved).toBe('Ship time (GMT-5)');
   });
 
+  it('drops the item zone once the start is changed, so the label and the server agree', () => {
+    // 1:30 AM Fri Feb 26 (EST) moved to 1:30 AM Thu Feb 25, the repeated hour. Sending the old EST zone would put it on
+    // the second pass (06:30Z) while the form says first; with no zone the server uses the first, as the label does.
+    const fez = {
+      startTime: '2027-02-26T06:30:00.000Z',
+      endTime: '2027-02-26T07:00:00.000Z',
+      timeZoneID: NY,
+    };
+    const now = new Date('2026-12-20T15:00:00Z');
+    const original = {...getFormTimesFromSchedule(fez, SHIP_ZONES_2027, now), timeZoneID: fez.timeZoneID};
+    expect(getEditTimeZoneID(original, original)).toBe(NY);
+    const moved = {
+      startDate: wallClockToPickerDate({year: 2027, month: 2, day: 25}),
+      startTime: {hours: 1, minutes: 30},
+    };
+    expect(getEditTimeZoneID(moved, original)).toBeUndefined();
+    expect(getShipTimeLabel(moved, SHIP_ZONES_2027, now, original)).toBe('Ship time (GMT-4)');
+  });
+
   it('places an unsent item the same way (the outbox projection)', () => {
     const source = {startTime: '2027-02-25T01:30:00', endTime: '2027-02-25T02:00:00'};
     expect(
@@ -283,7 +346,14 @@ describe('resolveScheduleTimes', () => {
     expect(times?.timeZoneID).toBe(NY);
   });
 
-  it('is undefined for text that is neither', () => {
+  it('is undefined for anything that is not a pair of wall clocks', () => {
     expect(resolveScheduleTimes({startTime: 'soon', endTime: 'later'}, SHIP_ZONES_2027, new Date(0))).toBeUndefined();
+    expect(
+      resolveScheduleTimes(
+        {startTime: '2027-02-24T18:00:00.000Z', endTime: '2027-02-24T18:45:00.000Z'},
+        SHIP_ZONES_2027,
+        new Date(0),
+      ),
+    ).toBeUndefined();
   });
 });

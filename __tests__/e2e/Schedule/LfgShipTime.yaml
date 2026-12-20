@@ -31,6 +31,20 @@ env:
     commands:
       - tapOn: 'Open'
       - waitForAnimationToEnd
+# Event Info is multiline, so Return in it only adds a line and its keyboard would stay up over Create. Fill it first,
+# then the single-line fields: Return in those closes the keyboard.
+- scrollUntilVisible:
+    element:
+      id: 'lfgInfo-input'
+    centerElement: true
+- tapOn:
+    id: 'lfgInfo-input'
+- inputText: 'Ship time test'
+- scrollUntilVisible:
+    element:
+      id: 'lfgTitle-input'
+    direction: UP
+    centerElement: true
 - tapOn:
     id: 'lfgTitle-input'
 - inputText: ${LFG_TITLE}
@@ -38,15 +52,6 @@ env:
     id: 'lfgLocation-input'
 - inputText: 'Lido'
 - pressKey: Enter
-- waitForAnimationToEnd
-- tapOn:
-    id: 'lfgInfo-input'
-- inputText: 'Ship time test'
-# Info is multiline, so Return in it only adds a line and the keyboard stays up over Create. Dragging the form down
-# closes it.
-- swipe:
-    start: '50%,50%'
-    end: '50%,85%'
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element:

@@ -50,6 +50,10 @@ export interface ResolvedWallClock {
   timeZoneID: string;
   /** The wall clock the ship's clocks read at `instant`. It differs from the input only when the input was skipped. */
   wallClock: WallClock;
+  /** Whether the input falls in an hour the ship's clocks skip, so it was moved forward to `wallClock`. */
+  skipped: boolean;
+  /** In an hour the ship's clocks repeat, which of the two passes `instant` is on. Undefined everywhere else. */
+  pass?: 1 | 2;
 }
 
 /**
@@ -88,6 +92,15 @@ export const wallClockOfInstant = (instant: Date | string | number, timeZoneID: 
 };
 
 const pad = (value: number, width: number = 2) => String(value).padStart(width, '0');
+
+/**
+ * A time of day as a 12-hour clock reads it, such as `01:30 AM`. Built from the hours and minutes alone, so no zone has
+ * a part in it.
+ */
+export const formatTimeOfDay = ({hours, minutes}: Pick<WallClock, 'hours' | 'minutes'>): string => {
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+  return `${pad(hour12)}:${pad(minutes)} ${hours < 12 ? 'AM' : 'PM'}`;
+};
 
 /**
  * A wall clock as the ISO 8601 local date-time Swiftarr accepts with no zone designator, such as
@@ -253,7 +266,13 @@ export const resolveShipWallClock = (
     }
     if (readings.length > 0) {
       readings.sort((a, b) => a.instant.getTime() - b.instant.getTime());
-      return {...pickReading(readings, options), wallClock: current};
+      const reading = pickReading(readings, options);
+      return {
+        ...reading,
+        wallClock: current,
+        skipped: attempt > 0,
+        pass: readings.length > 1 ? (reading === readings[0] ? 1 : 2) : undefined,
+      };
     }
     current = addMinutesToWallClock(current, SKIPPED_HOUR_SHIFT_MINUTES);
   }
@@ -262,7 +281,7 @@ export const resolveShipWallClock = (
     {year: w.year, month: w.month - 1, date: w.day, hour: w.hours, minute: w.minutes},
     zones.portTimeZoneID,
   );
-  return {instant: fallback.toDate(), timeZoneID: zones.portTimeZoneID, wallClock: w};
+  return {instant: fallback.toDate(), timeZoneID: zones.portTimeZoneID, wallClock: w, skipped: false};
 };
 
 /**

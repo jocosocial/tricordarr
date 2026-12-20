@@ -192,6 +192,21 @@ export const getScheduleScrollIndex = (apparentNow: Date, itemList: ScheduleList
   return 0;
 };
 
+/**
+ * Whether schedule items show "now" and "soon" markers at all: always during the sailing, and outside it only when asked
+ * for (the markers then follow the apparent now on the mapped cruise week).
+ * @param now The real current date/time.
+ * @param startDate Start Date() of the cruise, typically midnight in the port TZ.
+ * @param endDate End Date() of the cruise, typically midnight in the port TZ. Exclusive.
+ * @param showMarkersOutsideCruiseWeek Show them outside [startDate, endDate) as well.
+ */
+export const areScheduleMarkersShown = (
+  now: Date,
+  startDate: Date,
+  endDate: Date,
+  showMarkersOutsideCruiseWeek: boolean,
+): boolean => showMarkersOutsideCruiseWeek || (now >= startDate && now < endDate);
+
 /** How long before an item starts it counts as "soon", in milliseconds. */
 const SOON_WINDOW_MS = 30 * 60 * 1000;
 
@@ -199,26 +214,12 @@ const SOON_WINDOW_MS = 30 * 60 * 1000;
  * Determines if a schedule item should display a "now" or "soon" marker. Both are instant comparisons against
  * `apparentNow`: "now" is `start <= apparentNow < end` and "soon" is the half hour before the start. They need no zone
  * and no cruise day, so an item that crosses midnight or the day boundary, or a zone change, is handled the same as any
- * other.
+ * other. Whether markers show at all outside the cruise week is the caller's decision (`areScheduleMarkersShown`).
  * @param item The schedule item (event or LFG)
  * @param apparentNow The instant to compare with (see `getApparentNow`): the real now during the sailing.
- * @param nowDate The real current date/time, for the cruise week check only.
- * @param startDate Start Date() of the cruise, typically midnight in the port TZ.
- * @param endDate End Date() of the cruise, typically midnight in the port TZ.
- * @param showMarkersOutsideCruiseWeek When false, markers are suppressed unless nowDate falls within [startDate, endDate).
  */
-export const getScheduleItemMarker = (
-  item: ScheduleListItem,
-  apparentNow: Date,
-  nowDate: Date,
-  startDate: Date,
-  endDate: Date,
-  showMarkersOutsideCruiseWeek: boolean,
-): ScheduleCardMarkerType => {
+export const getScheduleItemMarker = (item: ScheduleListItem, apparentNow: Date): ScheduleCardMarkerType => {
   if (!item.startTime || !item.endTime || !item.timeZoneID) {
-    return;
-  }
-  if (!showMarkersOutsideCruiseWeek && (nowDate < startDate || nowDate >= endDate)) {
     return;
   }
   const start = parseISO(item.startTime).getTime();
