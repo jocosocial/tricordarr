@@ -19,6 +19,7 @@ import {ScheduleSource, type ScheduleSourceKey} from '#src/Enums/ScheduleSource'
 import {ShutternautFilter, type ShutternautFilterKey} from '#src/Enums/ShutternautFilter';
 import {AgeRatingHelpers} from '#src/Helpers/Enums/AgeRatingHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {useLocationsQuery} from '#src/Queries/Locations/LocationQueries';
 
 // Paper's Menu pads the top and bottom of its surface by this much (Menu.tsx shadowMenuContainer).
 const MENU_VERTICAL_PADDING = 8;
@@ -26,7 +27,7 @@ const MENU_VERTICAL_PADDING = 8;
 /**
  * Filter menu for the schedule day screen. Split into two tiers (see #458):
  *  - Sources: which lists contribute items to the schedule. Multi-select, additive (OR).
- *  - Refinements: narrow a single source (event type/favorite/photographer/age rating narrow Official
+ *  - Refinements: narrow a single source (event type/favorite/photographer/age rating/venue narrow Official
  *    Events; unread narrows Private Events). Combined with AND, and selecting one implies its
  *    source so a refinement is never silently inert.
  */
@@ -43,6 +44,8 @@ export const ScheduleEventFilterMenu = () => {
     setEventShutternautFilter,
     eventAgeRatingFilter,
     setEventAgeRatingFilter,
+    eventLocationFilter,
+    setEventLocationFilter,
     eventPersonalUnreadFilter,
     setEventPersonalUnreadFilter,
     anyScheduleFilterActive,
@@ -54,6 +57,7 @@ export const ScheduleEventFilterMenu = () => {
   const {isLoggedIn} = useSession();
   const {preRegistrationMode} = usePreRegistration();
   const {hasShutternaut, hasShutternautManager} = useRoles();
+  const {data: locations} = useLocationsQuery();
   // LFGs and Private Events require an account. During pre-registration only the ones the user owns
   // are available, and there's nothing joined or unread - see the matching query gates in
   // ScheduleDayScreen.tsx.
@@ -111,6 +115,11 @@ export const ScheduleEventFilterMenu = () => {
 
   const handleAgeRatingSelection = (rating: AgeRatingFilterKey) => {
     setEventAgeRatingFilter(prev => (prev === rating ? undefined : rating));
+    closeMenu();
+  };
+
+  const handleLocationSelection = (displayName: string) => {
+    setEventLocationFilter(prev => (prev === displayName ? '' : displayName));
     closeMenu();
   };
 
@@ -195,6 +204,20 @@ export const ScheduleEventFilterMenu = () => {
           selected={eventAgeRatingFilter === rating}
         />
       ))}
+      {!!locations?.length && (
+        <>
+          <Divider bold={true} />
+          <ListSubheader>Venue</ListSubheader>
+          {locations.map(location => (
+            <SelectableMenuItem
+              key={location.locationID}
+              title={location.displayName}
+              onPress={() => handleLocationSelection(location.displayName)}
+              selected={eventLocationFilter === location.displayName}
+            />
+          ))}
+        </>
+      )}
       <Divider bold={true} />
       <ListSubheader>Private Events</ListSubheader>
       <SelectableMenuItem

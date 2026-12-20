@@ -38,6 +38,8 @@ export type ScheduleFilterSettings = {
   eventFavoriteFilter: boolean;
   eventShutternautFilter?: ShutternautFilterKey;
   eventAgeRatingFilter?: AgeRatingFilterKey;
+  /** `LocationData.displayName` of the venue to narrow Official Events to. Sent to the server as `location`. */
+  eventLocationFilter?: string;
   eventPersonalUnreadFilter: boolean;
   showJoinedLfgs: boolean;
   showOpenLfgs: boolean;
