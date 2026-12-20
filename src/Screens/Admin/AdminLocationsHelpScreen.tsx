@@ -28,14 +28,16 @@ export const AdminLocationsHelpScreen = () => {
             A hidden location is left out of suggestions and the schedule venue filter. Hide a Sched location rather
             than deleting it, because a deleted one comes back the next time Sched is loaded.
           </HelpTopicView>
-          <HelpTopicView title={'Sync with Sched'}>
-            Shows what loading Sched's venue list would add, change and remove, then applies it. Custom locations and
-            hidden locations are kept. This needs the server to have a Sched API key.
-          </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Floating Action Button'} />
-        <HelpFABView icon={AppIcons.new} label={'New Location'} />
-        <HelpTopicView>Adds a custom location.</HelpTopicView>
+        <HelpFABView icon={AppIcons.map} label={'Locations'} />
+        <HelpTopicView title={'New Location'} icon={AppIcons.new}>
+          Adds a custom location.
+        </HelpTopicView>
+        <HelpTopicView title={'Sync with Sched'} icon={AppIcons.schedImport}>
+          Shows what loading Sched's venue list would add, change and remove, then applies it. Custom locations and
+          hidden locations are kept. This needs the server to have a Sched API key.
+        </HelpTopicView>
         <HelpChapterTitleView title={'Actions'}>
           <HelpButtonHelpTopicView />
         </HelpChapterTitleView>
