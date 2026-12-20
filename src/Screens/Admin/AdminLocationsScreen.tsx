@@ -1,6 +1,6 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useEffect} from 'react';
-import {Text} from 'react-native-paper';
+import {Divider, Text} from 'react-native-paper';
 
 import {AdminLocationsFAB} from '#src/Components/Buttons/FloatingActionButtons/AdminLocationsFAB';
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
@@ -70,8 +70,11 @@ const AdminLocationsScreenInner = ({navigation}: Props) => {
             <Text>No locations.</Text>
           </PaddedContentView>
         )}
-        {data?.map(location => (
-          <LocationListItem key={location.locationID} location={location} />
+        {data?.map((location, index) => (
+          <React.Fragment key={location.locationID}>
+            {index > 0 && <Divider />}
+            <LocationListItem location={location} />
+          </React.Fragment>
         ))}
       </ScrollingContentView>
       <AdminLocationsFAB />

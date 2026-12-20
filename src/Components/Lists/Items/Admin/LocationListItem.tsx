@@ -1,7 +1,10 @@
-import React, {memo, useCallback} from 'react';
+import React, {memo, useCallback, useMemo} from 'react';
+import {StyleSheet} from 'react-native';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
-import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
+import {ListItem} from '#src/Components/Lists/ListItem';
+import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -12,11 +15,29 @@ interface LocationListItemProps {
 }
 
 /**
- * Row for a location: its name, then its address with "Hidden" and "Sched" markers where they apply. Tapping
- * opens it for editing.
+ * Row for a location: its name in bold, then its address with "Hidden" and "Sched" or "Custom" markers beneath.
+ * Tapping opens it for editing.
  */
 const LocationListItemInternal = ({location}: LocationListItemProps) => {
+  const {commonStyles} = useStyles();
+  const {theme} = useAppTheme();
   const openPath = useOpenPath();
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        item: {
+          backgroundColor: theme.colors.background,
+          ...commonStyles.paddingHorizontalSmall,
+        },
+        title: {
+          ...commonStyles.bold,
+          ...commonStyles.onBackground,
+        },
+      }),
+    [commonStyles, theme.colors.background],
+  );
+
   const onPress = useCallback(() => openPath(AppPaths.adminLocationEdit(location.locationID)), [openPath, location]);
   const description = [
     location.address,
@@ -30,7 +51,19 @@ const LocationListItemInternal = ({location}: LocationListItemProps) => {
     [location.isHidden],
   );
 
-  return <DataFieldListItem title={location.name} description={description} left={getLeft} onPress={onPress} />;
+  return (
+    <ListItem
+      testID={`location-${location.locationID}`}
+      style={styles.item}
+      title={location.name}
+      titleStyle={styles.title}
+      titleNumberOfLines={2}
+      description={description}
+      descriptionNumberOfLines={2}
+      left={getLeft}
+      onPress={onPress}
+    />
+  );
 };
 
 /**
