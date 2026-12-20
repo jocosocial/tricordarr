@@ -16,8 +16,7 @@ interface DiningMenuActionsMenuProps {
 }
 
 /**
- * Actions menu of the dining menu screen: save the menu's file to a folder, open Cruise Settings, share the file, or
- * open Help.
+ * Actions menu of the dining menu screen: save the menu's file to a folder, open Cruise Settings, or share the file.
  */
 export const DiningMenuActionsMenu = ({onSave, onShare, busy}: DiningMenuActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
@@ -50,7 +49,6 @@ export const DiningMenuActionsMenu = ({onSave, onShare, busy}: DiningMenuActions
           onShare();
         }}
       />
-      <Menu.Item title={'Help'} leadingIcon={AppIcons.help} onPress={() => openPath(AppPaths.diningHelp())} />
     </AppMenu>
   );
 };

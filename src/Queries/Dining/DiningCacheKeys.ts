@@ -1,6 +1,3 @@
-/** Query key of the probe that says whether the device is on the ship's network. */
-export const HAL_NETWORK_LOCATION_KEY = 'hal-network-location';
-
 /** Query key of a ship's Holland America menus. */
 export const HAL_MENUS_KEY = 'hal-menus';
 
@@ -8,15 +5,12 @@ export const HAL_MENUS_KEY = 'hal-menus';
 export const HAL_MENU_PDF_KEY = 'hal-menu-pdf';
 
 /**
- * Key of the network location probe.
+ * Key of one ship's menus on one API base, so a server that changes its menu content URL is not served the old cache.
  */
-export const getHalNetworkLocationQueryKey = () => [HAL_NETWORK_LOCATION_KEY];
-
-/**
- * Key of one ship's menus. The API base is left out: the menus are the same from the ship and from the cloud, so
- * switching networks should not throw away what is cached.
- */
-export const getHalMenusQueryKey = (navigatorShipCode: string | undefined) => [HAL_MENUS_KEY, {navigatorShipCode}];
+export const getHalMenusQueryKey = (navigatorShipCode: string | undefined, base: string | undefined) => [
+  HAL_MENUS_KEY,
+  {navigatorShipCode, base},
+];
 
 /**
  * Key of one menu's downloaded PDF, by the hashed file name so a changed menu is a different entry.

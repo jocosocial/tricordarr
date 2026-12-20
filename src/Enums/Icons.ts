@@ -73,8 +73,6 @@ export enum AppIcons {
   tricordarr = 'android',
   map = 'map-marker',
   dining = 'silverware',
-  networkShip = 'ferry',
-  networkInternet = 'earth',
   alertword = 'alert-box-outline',
   time = 'clock-check',
   logout = 'logout',

@@ -11,8 +11,8 @@ import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {ShipCodeHelpers} from '#src/Helpers/Enums/ShipCodeHelpers';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
-import {useHalNetworkHeader} from '#src/Hooks/Server/useHalNetworkHeader';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {useDiningHeader} from '#src/Hooks/UI/useDiningHeader';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {groupMenusByVenue} from '#src/Libraries/Dining/HalMenus';
 import {useHalMenusQuery} from '#src/Queries/Dining/DiningQueries';
@@ -35,7 +35,7 @@ export const DiningMenusScreen = () => (
 const DiningMenusScreenInner = () => {
   const serverProfile = useServerProfile();
   const {data, isLoading, isError, navigatorShipCode, refresh} = useHalMenusQuery();
-  useHalNetworkHeader(actionsMenu);
+  useDiningHeader(actionsMenu);
   const {refreshing, onRefresh} = useRefresh({refresh});
   const venues = useMemo(() => groupMenusByVenue(data?.results ?? []), [data]);
 

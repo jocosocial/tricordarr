@@ -9,7 +9,7 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 
 /**
- * Actions menu of the dining venue list and venue screens: Cruise Settings, where the ship is chosen, and Help.
+ * Actions menu of the dining venue list and venue screens: Cruise Settings, where the ship is chosen.
  */
 export const DiningScreenActionsMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();
@@ -24,7 +24,6 @@ export const DiningScreenActionsMenu = () => {
         leadingIcon={AppIcons.settings}
         onPress={() => openPath(AppPaths.cruiseSettings())}
       />
-      <Menu.Item title={'Help'} leadingIcon={AppIcons.help} onPress={() => openPath(AppPaths.diningHelp())} />
     </AppMenu>
   );
 };

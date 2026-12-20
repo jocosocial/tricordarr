@@ -342,7 +342,6 @@
     {"url": "tricordarr://karaoke/help", "tab": "HomeTab", "stack": ["MainScreen", "KaraokeHelpScreen"], "screen": "KaraokeHelpScreen", "tap": "push"},
     {"url": "tricordarr://microkaraoke/help", "tab": "HomeTab", "stack": ["MainScreen", "MicroKaraokeHelpScreen"], "screen": "MicroKaraokeHelpScreen", "tap": "push"},
     {"url": "tricordarr://map/help", "tab": "HomeTab", "stack": ["MainScreen", "MapHelpScreen"], "screen": "MapHelpScreen", "tap": "push"},
-    {"url": "tricordarr://dining/help", "tab": "HomeTab", "stack": ["MainScreen", "DiningHelpScreen"], "screen": "DiningHelpScreen", "tap": "push"},
     {"url": "tricordarr://cruise/help", "tab": "HomeTab", "stack": ["MainScreen", "CruiseHelpScreen"], "screen": "CruiseHelpScreen", "tap": "push"},
     {"url": "tricordarr://dailyThemes/help", "tab": "HomeTab", "stack": ["MainScreen", "DailyThemeHelpScreen"], "screen": "DailyThemeHelpScreen", "tap": "push"},
     {"url": "tricordarr://dailyThemes/1", "tab": "DailyThemesDestination", "stack": ["DailyThemesScreen", "DailyThemeScreen"], "screen": "DailyThemeScreen", "params": {"cruiseDay": 1}, "tap": "push"},

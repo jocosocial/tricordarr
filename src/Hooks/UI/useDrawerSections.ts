@@ -6,6 +6,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
+import {useMenuContentBaseUrl} from '#src/Hooks/Server/useMenuContentBaseUrl';
 import {useDrawerTabs} from '#src/Hooks/UI/useDrawerTabs';
 import {usePrivilegedBadgeCounts} from '#src/Hooks/UI/usePrivilegedBadgeCounts';
 import {buildDrawerSections, type DrawerSection} from '#src/Libraries/Drawer/DrawerSections';
@@ -18,7 +19,8 @@ import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 export const useDrawerSections = (): DrawerSection[] => {
   const {oobeCompleted} = useOobe();
   const {appConfig} = useConfig();
-  const enableExperiments = appConfig.enableExperiments;
+  const {baseUrl: menuContentBaseUrl} = useMenuContentBaseUrl();
+  const enableDiningMenus = appConfig.enableExperiments && !!menuContentBaseUrl;
   const {hasTwitarrTeam, hasModerator, hasVerified} = usePrivilege();
   const {hasShutternaut, hasShutternautManager, hasAccountManager, hasHuntManager, hasPerformerSelfEditor} = useRoles();
   const canAccessCommunitySupport = useCommunitySupportAccess();
@@ -43,7 +45,7 @@ export const useDrawerSections = (): DrawerSection[] => {
         hasHuntManager,
         hasPerformerSelfEditor,
         canAccessCommunitySupport,
-        enableExperiments,
+        enableDiningMenus,
         username,
         communitySupportBadge: badges.communitySupport,
         moderatorBadge: badges.moderator,
@@ -62,7 +64,7 @@ export const useDrawerSections = (): DrawerSection[] => {
       hasHuntManager,
       hasPerformerSelfEditor,
       canAccessCommunitySupport,
-      enableExperiments,
+      enableDiningMenus,
       username,
       badges,
     ],
