@@ -123,5 +123,7 @@
         </intent-filter>
       </receiver>
       <receiver android:name=".push.MarkAsReadReceiver" android:exported="false" />
+      <!-- Decline / Hang Up on the KrakenTalk call notifications, handled without starting JS. -->
+      <receiver android:name=".push.CallActionReceiver" android:exported="false" />
     </application>
 </manifest>

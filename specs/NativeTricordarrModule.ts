@@ -53,9 +53,17 @@ export interface Spec extends TurboModule {
   /**
    * Android: show the ongoing in-call notification and keep the process alive in a foreground
    * service. Calling it again updates the notification (e.g. mute). `startedAtMs` is epoch
-   * milliseconds; the system counts the chronometer from it. iOS: no-op, CallKit presents the call.
+   * milliseconds; the system counts the chronometer from it. `callID` and `accountID` let the
+   * notification's Hang Up action end the call natively, with that account's stored token, when JS
+   * is not running. iOS: no-op, CallKit presents the call.
    */
-  showCallNotification(remoteUsername: string, startedAtMs: number, isMuted: boolean): void;
+  showCallNotification(
+    callID: string,
+    accountID: string,
+    remoteUsername: string,
+    startedAtMs: number,
+    isMuted: boolean,
+  ): void;
   /** Android: remove the in-call notification and stop its foreground service. iOS: no-op. */
   dismissCallNotification(): void;
   /** Dismisses the displayed notification for one piece of content of an account. */

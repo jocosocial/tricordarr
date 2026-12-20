@@ -32,7 +32,7 @@ const HEADER = [
 const KNOWN_KEYS = {
   root: ['version', 'channelGroups', 'channels', 'events', 'unposted'],
   group: ['name', 'description'],
-  channel: ['name', 'group', 'description', 'badge', 'vibrationPattern'],
+  channel: ['name', 'group', 'description', 'badge', 'vibrationPattern', 'importance'],
   event: ['channel', 'title', 'doc', 'note', 'url', 'markAsReadUrl', 'autoCancel', 'ongoing', 'messaging', 'signal'],
   unposted: ['title', 'doc', 'note', 'deprecated', 'signal'],
 };
@@ -75,6 +75,9 @@ function validate(spec) {
     checkKeys(`channel ${id}`, channel, 'channel');
     if (!spec.channelGroups[channel.group]) {
       errors.push(`channel ${id} references missing group "${channel.group}"`);
+    }
+    if (channel.importance !== undefined && !['default', 'high'].includes(channel.importance)) {
+      errors.push(`channel ${id} has unknown importance "${channel.importance}"`);
     }
   });
   Object.entries(spec.events).forEach(([type, event]) => {
@@ -342,6 +345,7 @@ function renderKotlin(spec) {
       `        description = ${kotlinString(channel.description)},`,
       `        badge = ${channel.badge ?? true},`,
       `        vibrationPattern = ${pattern},`,
+      `        highImportance = ${channel.importance === 'high'},`,
       '      ),',
     );
   });

@@ -94,11 +94,11 @@ step, not to inform the user. Mute does not stop a signal ending a ring either, 
 On Android, `phoneCallEnded` still posts "Call Ended" over the ringing notification (same call ID),
 and `phoneCallAnswered` dismisses the ringing notification (`PlanResult.Dismiss`). While the account
 is muted, `phoneCallEnded` dismisses the ringing notification too, in place of posting. On iOS
-neither signal posts anything: CallKit is driven by `CallProvider` from the app's own socket:
-`phoneCallAnswered` ends a call that is still ringing on this device with the `AnsweredElsewhere`
-reason, while the device that answered is already past ringing and is left alone. Nothing on the
-app side receives the push extension's `reportIncomingCall`, so on iOS a call only rings while the
-app's own socket is connected.
+neither signal posts anything. In the foreground CallKit is driven by `CallProvider` from the app's
+own socket: `phoneCallAnswered` ends a call that is still ringing on this device with the
+`AnsweredElsewhere` reason, while the device that answered is already past ringing and is left alone.
+
+How a call rings when the app is not in the foreground is under "Incoming calls" in the iOS section.
 
 `__tests__/unit/TestNotificationEvents.ts` checks the JSON against the declared channels,
 `RouteDefinitions`, and the generated files; `TestNotificationSettings.ts` checks the settings
@@ -109,6 +109,11 @@ customizations. The normal content channels (`seamail`, `lfg`, `announcements`, 
 vibration pattern, short-short-long (`[0, 120, 80, 120, 80, 400]` ms), so they do not feel like the
 system default double buzz. Android freezes a channel's vibration once it exists, so the pattern only
 applies to fresh installs; there is no migration for existing channels.
+
+Importance is frozen the same way. A channel is `IMPORTANCE_DEFAULT` unless the JSON sets
+`"importance": "high"`, which only `krakentalkringing` does: a ringing call has to pop up over other apps.
+That is why the ringing call has its own channel instead of `krakentalkcalls`, which was created at default
+importance on every existing install and now only carries the silent in-call notification.
 
 Add a new event by adding it to the JSON (`events` or `unposted`), then run
 `npm run codegen:notifications`. No platform needs a hand edit for the enum, the setting or its
@@ -128,6 +133,7 @@ after the app is swiped away or the device reboots.
 | `PushAccountStore`                            | Accounts and tokens, encrypted with an app-owned AndroidKeyStore AES-GCM key. JS replaces the list with `syncPushAccounts`; native never reads expo-secure-store.                                                                          |
 | `NotificationPlanner` / `NotificationBuilder` | Port of the old `generatePushNotificationFromEvent` / `generateContentNotification`. The planner is Android-free and unit tested.                                                                                                          |
 | `MarkAsReadReceiver`                          | The "Mark as Read" action: cancels the notification, calls the endpoint with the account's token, emits `onMarkAsRead` so JS refreshes caches.                                                                                             |
+| `CallActionReceiver`                          | Decline (ringing) and Hang Up (in call) on the KrakenTalk notifications: clears the call locally, then posts `/phone/decline/{callID}` with the account's token. Works with no JS running.                                                 |
 | `PushBootReceiver`                            | Restarts the service on `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED` (not `LOCKED_BOOT_COMPLETED`: Keystore needs first unlock).                                                                                                             |
 | `PushStatusStore`                             | Per-account health (`state`, last healthcheck, `failedCount`, `startedAt`). Native is the source of truth; JS pulls `getWebsocketStatus()`.                                                                                                |
 
@@ -249,6 +255,24 @@ changes) and `dismissCallForegroundNotification` when it ends; both go through
 The system counts the call duration from the start time, so nothing updates it each second. A tap opens
 the app (the call UI is an overlay). The module methods are no-ops on iOS, where CallKit presents the call.
 
+Both call notifications can end the call without JS. The ringing notification has Decline and Answer;
+the in-call one has Hang Up. Decline and Hang Up go to `CallActionReceiver`, which stops ringing (and, for
+Hang Up, stops `CallAudioEngine` and the service) before posting `/phone/decline/{callID}` for the
+account the call belongs to. The server answers by sending `phoneCallEnded` to every socket of both
+parties, which is how a running `CallProvider` on this device finds out (`callEndedRemotely`). Answer
+cannot be native, because answering needs the JS phone socket: it opens the incoming call screen with
+`?autoAnswer=true`, which answers once the call is ringing.
+
+The ringing notification is a plain high-priority notification with actions, not `CallStyle`. Android
+refuses a `CallStyle` notification unless it belongs to a foreground service or has a full-screen intent,
+and a full-screen intent needs `USE_FULL_SCREEN_INTENT`, which the manifest removes. Play only grants it
+to apps whose core function is calling or alarms.
+
+`CallAudioEngine` (Android) owns the call's `AudioRecord` / `AudioTrack`, transient audio focus and
+`MODE_IN_COMMUNICATION`, set before the streams exist and handed back when the call ends, so media that
+the call paused resumes. It is a process singleton so `CallActionReceiver` can release the microphone;
+`AudioEngineModule` is only the bridge to JS.
+
 ## iOS
 
 One provider, a socket per account, same contract as Android (see "Accounts" above).
@@ -270,6 +294,41 @@ One provider, a socket per account, same contract as Android (see "Accounts" abo
 - There is no Mark as Read action and no `Revoked` state on iOS. A rejected token keeps retrying on
   the healthcheck timer until JS stops syncing the account.
 - `setupLocalPushManager` / `clearLocalPushManager` are gone; `syncPushAccounts` replaced them.
+
+### Incoming calls
+
+A call has to ring when the app is suspended, or not running at all, so on a device native code
+reports it to CallKit; JavaScript is not needed for the ring.
+
+- The push extension calls `reportIncomingCall(userInfo:)`. iOS launches or wakes the app and delivers
+  the `userInfo` to the push manager's `NEAppPushDelegate` (`PushCallDelegate` in `Notifications.swift`). `AppDelegate` sets
+  that delegate in `didFinishLaunching` (`IncomingCallReporter.install()` → `Notifications.appLaunched()`),
+  because a background launch for a call gets there before JavaScript has synced anything. The in-app
+  provider delivers the same `userInfo` through `Notifications.incomingCallHandler`.
+- `IncomingCallReporter` (app target; TricordarrKit is linked into the extension and cannot reach
+  RNCallKeep) sets RNCallKeep up natively and calls `+[RNCallKeep reportNewIncomingCall:...]` with the
+  `userInfo` as `payload`. Its options must match `CALLKEEP_OPTIONS.ios` in `CallKitService.ts`.
+- JavaScript takes the call over from RNCallKeep's `didDisplayIncomingCall` event (`CallKitService` →
+  `CallProvider.receiveCall` with `alreadyDisplayed`). Events that fired before JavaScript was
+  listening, a CallKit answer included, are replayed from `didLoadWithEvents`; an answer for a call
+  that is not ringing in `CallProvider` yet is held until it is.
+- The app's own socket still reports the call too when it is connected. `receiveCall` ignores the
+  second report of a call ID, and CallKit refuses a UUID it already has, so whichever arrives first
+  wins. The simulator has no `NEAppPush` and keeps the JavaScript-only path with the in-app screen.
+- The `userInfo` carries the `accountID`. A call for an account other than the current one cannot be
+  answered (the phone socket goes to the current account's server), so `CallProvider` ends it and
+  says so.
+- `NEAppPushProvider` cannot end a call. While the app is in the background its own socket handler is
+  off, so the extension relays `phoneCallAnswered` and `phoneCallEnded` through `CallSignalRelay` (an
+  App Group value plus a Darwin notification) and `IncomingCallReporter` ends the CallKit call if it
+  is still ringing. A ring also times out after 60 seconds. `CallProvider` checks CallKit when the app
+  returns to the foreground and stops ringing if the call is gone.
+
+None of this runs on the simulator, so it can only be tested on a physical iPhone on a network whose
+SSID matches the provider configuration. One thing in particular is unverified: React Native starts
+when a scene connects (`ExpoAppSceneDelegate`). If iOS launches a killed app in the background for a
+call without connecting a scene, the call rings and can be answered in CallKit, but no audio flows
+until the app is opened and JavaScript starts.
 
 ### Chat sender avatars (communication notifications)
 

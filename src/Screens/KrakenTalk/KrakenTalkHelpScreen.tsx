@@ -48,7 +48,27 @@ export const KrakenTalkHelpScreen = () => {
             actively connected to WiFi.
           </HelpTopicView>
         </HelpChapterTitleView>
+        <HelpChapterTitleView title={'Notifications'}>
+          <HelpTopicView>
+            On Android an incoming call rings with Answer and Decline buttons on its notification. Decline works even
+            when Tricordarr is not open. Answer opens the app and connects the call.
+          </HelpTopicView>
+          <HelpTopicView>
+            While a call is connected, a notification shows who you are talking to and for how long. Its Hang Up button
+            ends the call. If the call is answered or declined on another of your devices, this one stops ringing.
+          </HelpTopicView>
+        </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
+          <HelpTopicView title={'Mute'} icon={'microphone'}>
+            Stop sending your microphone audio. You can still hear the other person.
+          </HelpTopicView>
+          <HelpTopicView title={'Speaker'} icon={'volume-high'}>
+            Switch between the earpiece and the speakerphone. The button is unavailable for a moment while the switch is
+            applied.
+          </HelpTopicView>
+          <HelpTopicView title={'Hang Up'} icon={'phone-hangup'}>
+            End the call.
+          </HelpTopicView>
           <HelpButtonHelpTopicView />
         </HelpChapterTitleView>
       </ScrollingContentView>

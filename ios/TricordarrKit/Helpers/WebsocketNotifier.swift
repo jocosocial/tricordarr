@@ -28,7 +28,11 @@ public class WebsocketNotifier: NSObject {
 	let logger = Logging.getLogger("WebsocketNotifier")
 	var startState: Bool = false  // TRUE between calls to Start and Stop. Tracks NEAppPushProvider's state, NOT the socket itself.
 	var isInApp: Bool = false
+	/// In-app only: delivers an incoming call's `userInfo` to the app, the way the extension's
+	/// `reportIncomingCall` does through `NEAppPushDelegate`.
 	var incomingPhonecallHandler: (([AnyHashable: Any]) -> Void)?
+	/// In-app only: a call stopped ringing (answered elsewhere, or ended).
+	var callStoppedHandler: ((String, CallStopReason) -> Void)?
 	var socketPingTimer: Timer?
 	var debugAddr: String = ""
 
@@ -278,9 +282,17 @@ public class WebsocketNotifier: NSObject {
 			}
 			return
 
-		// CallKit is driven by the app's CallProvider from its own socket, which handles these. There
-		// is nothing to post.
+		// Nothing to post. The app's CallProvider handles these from its own socket while it is in
+		// the foreground. In the background that socket's handler is off, so the app is told
+		// natively as well, which stops a CallKit call that is still ringing.
 		case .phoneCallAnswered, .phoneCallEnded:
+			let reason: CallStopReason = socketNotification.type == .phoneCallAnswered ? .answeredElsewhere : .ended
+			if pushProvider != nil {
+				CallSignalRelay.post(callID: socketNotification.contentID, reason: reason)
+			}
+			else {
+				callStoppedHandler?(socketNotification.contentID, reason)
+			}
 			return
 
 		default:
@@ -404,6 +416,10 @@ public class WebsocketNotifier: NSObject {
 		}
 		if let userImage = userHeader.userImage {
 			dict["userImage"] = userImage
+		}
+		// Says which account (server and user) the call is for, so the app answers on the right one.
+		if let accountID = account?.accountID {
+			dict["accountID"] = accountID
 		}
 		if let provider = pushProvider {
 			provider.reportIncomingCall(userInfo: dict)
