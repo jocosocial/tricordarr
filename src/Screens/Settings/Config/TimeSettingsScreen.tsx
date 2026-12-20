@@ -1,4 +1,3 @@
-import type {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
 import {Text} from 'react-native-paper';
@@ -7,9 +6,7 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
-import {TimeSettingsForm} from '#src/Components/Forms/Settings/TimeSettingsForm';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {AppView} from '#src/Components/Views/AppView';
@@ -21,7 +18,6 @@ import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarni
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import type {TimeSettingsFormValues} from '#src/Types/FormValues';
 
 /**
  * Registered both under the Settings destination's stack (Account > Settings > Time) and directly
@@ -40,13 +36,6 @@ export const TimeSettingsScreen = () => {
       ? new Date(appConfig.timezoneWarningSnoozeUntil)
       : undefined;
   const {cruiseDayToday, adjustedCruiseDayToday, cruiseDayIndex, adjustedCruiseDayIndex} = useCruise();
-
-  const onSubmit = (values: TimeSettingsFormValues, helpers: FormikHelpers<TimeSettingsFormValues>) => {
-    updateAppConfig({
-      manualTimeOffset: Number(values.manualTimeOffset),
-    });
-    helpers.setSubmitting(false);
-  };
 
   const promptDismissTimezoneWarning = useDismissTimezoneWarning({
     onToday: () => setForceShowTimezoneWarning(false),
@@ -107,21 +96,16 @@ export const TimeSettingsScreen = () => {
     });
   }, [getNavButtons, navigation]);
 
-  const initialValues: TimeSettingsFormValues = {manualTimeOffset: appConfig.manualTimeOffset.toString()};
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ListSection>
-          <ListSubheader>Offset</ListSubheader>
-        </ListSection>
-        <TimeSettingsForm onSubmit={onSubmit} initialValues={initialValues} />
         <FormSection title={'Warnings'}>
           <SwitchRow
             testID={'silenceTimezoneWarnings-switch'}
             label={'Silence Timezone Warnings'}
             onValueChange={toggleSilenceTimezoneWarnings}
             value={silenceTimezoneWarnings}
-            helperText={'Hide timezone warnings throughout the app.'}
+            helperText={'Hide the time zone and device clock warnings throughout the app.'}
           />
           {snoozeUntil && (
             <Text>

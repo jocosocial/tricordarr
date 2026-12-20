@@ -1,4 +1,3 @@
-import {format} from 'date-fns';
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {IconButton, Text} from 'react-native-paper';
@@ -6,6 +5,7 @@ import {IconButton, Text} from 'react-native-paper';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {formatCruiseDay} from '#src/Libraries/Time/CruiseCalendar';
 
 interface ScheduleDayHeaderViewProps {
   navigatePreviousDay?: () => void;
@@ -23,7 +23,7 @@ export const ScheduleDayHeaderView = ({
   hideDayButtons = false,
 }: ScheduleDayHeaderViewProps) => {
   const {commonStyles} = useStyles();
-  const {cruiseDays, adjustedCruiseDayToday, cruiseLength} = useCruise();
+  const {cruiseDays, adjustedCruiseDayToday, cruiseLength, portTimeZoneID} = useCruise();
 
   const styles = StyleSheet.create({
     headerText: {
@@ -55,7 +55,7 @@ export const ScheduleDayHeaderView = ({
       )}
       <View style={styles.headerTextContainer}>
         <Text style={styles.headerText}>
-          {format(cruiseDays[selectedCruiseDay - 1].date, 'eeee LLLL do')}
+          {formatCruiseDay(cruiseDays[selectedCruiseDay - 1], portTimeZoneID, 'dddd MMMM Do')}
           {adjustedCruiseDayToday === selectedCruiseDay ? ' (Today)' : ''}
         </Text>
       </View>

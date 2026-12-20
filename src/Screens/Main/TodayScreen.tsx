@@ -5,6 +5,7 @@ import {View} from 'react-native';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {TodayAnnouncementCards} from '#src/Components/Cards/MainScreen/TodayAnnouncementCards';
 import {TodayAppUpdateCard} from '#src/Components/Cards/MainScreen/TodayAppUpdateCard';
+import {TodayClockWarningCard} from '#src/Components/Cards/MainScreen/TodayClockWarningCard';
 import {TodayCommunitySupportCard} from '#src/Components/Cards/MainScreen/TodayCommunitySupportCard';
 import {TodayDailyThemeCard} from '#src/Components/Cards/MainScreen/TodayDailyThemeCard';
 import {TodayHeaderCard} from '#src/Components/Cards/MainScreen/TodayHeaderCard';
@@ -150,6 +151,7 @@ export const TodayScreen = ({navigation}: Props) => {
           <TodayCardsView>
             <TodayHeaderCard />
             <TodayTimezoneWarningCard />
+            <TodayClockWarningCard />
             <TodayAnnouncementCards />
             <TodayPreRegistrationCard />
             <TodayWelcomeAboardCard />

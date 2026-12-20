@@ -13,25 +13,25 @@ export const SiteUIScreen = ({route}: Props) => {
   const getInitialUrl = () => {
     let newUrl = serverUrl;
 
-    if (route.params.moderate) {
+    if (route.params?.moderate) {
       newUrl += '/moderate';
-    } else if (route.params.admin) {
+    } else if (route.params?.admin) {
       newUrl += '/admin';
     }
 
-    if (route?.params?.resource) {
-      newUrl += `/${route.params.resource}`;
+    if (route.params?.resource) {
+      newUrl += `/${route.params?.resource}`;
 
-      if (route.params.id) {
-        newUrl += `/${route.params.id}`;
+      if (route.params?.id) {
+        newUrl += `/${route.params?.id}`;
 
-        if (route.params.action) {
-          newUrl += `/${route.params.action}`;
+        if (route.params?.action) {
+          newUrl += `/${route.params?.action}`;
         }
       }
     }
     return newUrl;
   };
 
-  return <SiteUIScreenBase initialUrl={getInitialUrl()} initialKey={route.params.timestamp} />;
+  return <SiteUIScreenBase initialUrl={getInitialUrl()} initialKey={route.params?.timestamp} />;
 };

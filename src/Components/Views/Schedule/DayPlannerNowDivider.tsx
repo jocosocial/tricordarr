@@ -2,20 +2,24 @@ import React, {useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
-import {DAY_PLANNER_CONFIG, useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
+import {DAY_PLANNER_CONFIG} from '#src/Context/Contexts/DayPlannerContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import useDateTime from '#src/Libraries/DateTime';
+import {getApparentNow} from '#src/Libraries/Time/ApparentNow';
+import {getMinutesIntoDay} from '#src/Libraries/Time/DayPlannerTime';
 
 interface DayPlannerNowDividerProps {
   /** Start of the displayed day (for pixel offset calculation) */
   dayStart: Date;
+  /** End of the displayed day. The day is not always 24 hours. */
+  dayEnd: Date;
   /** Total height of the timeline in pixels; the line is hidden when now falls past it. */
   timelineHeight: number;
   /** The cruise day being viewed (1-indexed) */
   selectedCruiseDay: number | undefined;
-  /** Boat timezone for the selected day (must match timeline labels and scroll-to-now). */
-  boatTimeZoneID: string;
 }
 
 /**
@@ -25,13 +29,14 @@ interface DayPlannerNowDividerProps {
  */
 export const DayPlannerNowDivider = ({
   dayStart,
+  dayEnd,
   timelineHeight,
   selectedCruiseDay,
-  boatTimeZoneID,
 }: DayPlannerNowDividerProps) => {
   const {theme} = useAppTheme();
   const {startDate, endDate, adjustedCruiseDayToday} = useCruise();
-  const {getMinutesFromDayStartForNow} = useDayPlanner();
+  const {zones} = useTimeZone();
+  const {dayBoundaryHour} = useServerProfile();
   const metrics = useDayPlannerMetrics();
 
   const minutelyUpdatingDate = useDateTime('minute');
@@ -49,7 +54,9 @@ export const DayPlannerNowDivider = ({
       return null;
     }
 
-    const minutesFromDayStart = getMinutesFromDayStartForNow(boatTimeZoneID, dayStart, minutelyUpdatingDate);
+    // Elapsed real time since the day started, from the instant "now" is on the sailing (the mapped day off season).
+    const {instant} = getApparentNow({now: minutelyUpdatingDate, startDate, endDate, zones, dayBoundaryHour});
+    const minutesFromDayStart = getMinutesIntoDay(dayStart, dayEnd, instant);
     if (minutesFromDayStart === null) {
       return null;
     }
@@ -65,8 +72,9 @@ export const DayPlannerNowDivider = ({
     startDate,
     endDate,
     dayStart,
-    boatTimeZoneID,
-    getMinutesFromDayStartForNow,
+    dayEnd,
+    zones,
+    dayBoundaryHour,
     metrics,
   ]);
 

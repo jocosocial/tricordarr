@@ -16,5 +16,9 @@ module.exports = {
     // identity headers, so anything that reaches the query code would fail to load without this.
     '^react-native-device-info$':
       '<rootDir>/node_modules/react-native-device-info/jest/react-native-device-info-mock.js',
+    // The library's own Jest mock (jest.fn()s; getTimeZone returns Europe/Paris, so a test sets the zone it needs). It
+    // is mapped by file because the package's `exports` entry (`react-native-localize/mock/jest`) is stripped by the
+    // React Native Jest resolver.
+    '^react-native-localize$': '<rootDir>/node_modules/react-native-localize/dist/commonjs/extras/mock/jest.js',
   },
 };

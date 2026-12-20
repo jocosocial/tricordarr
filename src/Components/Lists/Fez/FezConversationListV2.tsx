@@ -13,6 +13,7 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTime} from '#src/Context/Contexts/TimeContext';
 import {useStickyTrue} from '#src/Hooks/Util/useStickyTrue';
+import {getDayDividerLabel} from '#src/Libraries/DateTime';
 import type {FezData, FezPostData} from '#src/Structs/ControllerStructs';
 
 interface FezConversationListV2Props {
@@ -129,7 +130,7 @@ export const FezConversationListV2 = ({
       return (
         <View>
           {showDayDividers && index === 0 && !hasPreviousPage && (
-            <TimeDivider label={getAdjustedMoment(item.timestamp).format('dddd MMM Do')} />
+            <TimeDivider label={getDayDividerLabel(getAdjustedMoment(item.timestamp))} />
           )}
           {showNewDivider(index) && <LabelDivider label={'New'} />}
           <FezPostListItem fezPost={item} index={index} fez={fez} />
@@ -149,7 +150,7 @@ export const FezConversationListV2 = ({
       <View>
         <SpaceDivider />
         {showDayDividers && isDayBoundary(leadingItem, trailingItem) && (
-          <TimeDivider label={getAdjustedMoment(trailingItem.timestamp).format('dddd MMM Do')} />
+          <TimeDivider label={getDayDividerLabel(getAdjustedMoment(trailingItem.timestamp))} />
         )}
       </View>
     ),

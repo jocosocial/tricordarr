@@ -45,10 +45,10 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  * hands it to the timeline.
  */
 export const ScheduleOverlapScreen = (props: Props) => {
-  return props.route.params.fezID !== undefined ? (
-    <ScheduleOverlapFezLoader {...props} fezID={props.route.params.fezID} />
+  return props.route.params?.fezID !== undefined ? (
+    <ScheduleOverlapFezLoader {...props} fezID={props.route.params?.fezID} />
   ) : (
-    <ScheduleOverlapEventLoader {...props} eventID={props.route.params.eventID ?? ''} />
+    <ScheduleOverlapEventLoader {...props} eventID={props.route.params?.eventID ?? ''} />
   );
 };
 

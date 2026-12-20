@@ -83,12 +83,6 @@ export const getDailyReportSectionText = (report: DailyReportData, key: DailyRep
  */
 export type ShipTimeZoneAtTime = (time?: Date) => string;
 
-/** A time of day as the form's time picker holds it. */
-export interface DailyReportTimeOfDay {
-  hours: number;
-  minutes: number;
-}
-
 /** The time of day the server's default reporting period ends, in ship time. */
 export interface DailyReportCutoff {
   hour: number;
@@ -117,53 +111,6 @@ export const formatDailyReportPeriod = (start: string, end: string, tzAtTime: Sh
   return from.zone === to.zone
     ? `${from.text} - ${to.text} ${to.zone}`
     : `${from.text} ${from.zone} - ${to.text} ${to.zone}`;
-};
-
-/**
- * Combines the calendar day of a date picker and the time of day of a time picker into the moment that wall-clock
- * reading is in ship time, whatever zone the device is in. A reading that doesn't exist (a clock change skips it)
- * lands on the next valid minute.
- *
- * @param date Only its calendar day is used.
- * @param time The ship's local time of day.
- * @param tzAtTime The ship's time zone at a moment.
- */
-export const combineDailyReportDateTime = (
-  date: Date,
-  time: DailyReportTimeOfDay,
-  tzAtTime: ShipTimeZoneAtTime,
-): Date => {
-  const wallClock = {
-    year: date.getFullYear(),
-    month: date.getMonth(),
-    date: date.getDate(),
-    hour: time.hours,
-    minute: time.minutes,
-  };
-  const inZone = (timeZoneID: string) => moment.tz(wallClock, timeZoneID).toDate();
-  // The ship's zone depends on the moment and the moment depends on the zone. Settle it by taking the zone at a first
-  // guess, then the zone at the guess's result.
-  const guess = inZone(tzAtTime(new Date(wallClock.year, wallClock.month, wallClock.date, time.hours, time.minutes)));
-  return inZone(tzAtTime(guess));
-};
-
-/**
- * Splits an ISO8601 moment into the calendar day and time of day, in ship time, that the form's pickers hold. The
- * returned date is a device-local date on that calendar day, so the date picker shows the right day.
- *
- * @param iso ISO8601 moment.
- * @param tzAtTime The ship's time zone at a moment.
- */
-export const splitDailyReportDateTime = (
-  iso: string,
-  tzAtTime: ShipTimeZoneAtTime,
-): {date: Date; time: DailyReportTimeOfDay} => {
-  const instant = new Date(iso);
-  const shipMoment = moment(instant).tz(tzAtTime(instant));
-  return {
-    date: new Date(shipMoment.year(), shipMoment.month(), shipMoment.date()),
-    time: {hours: shipMoment.hours(), minutes: shipMoment.minutes()},
-  };
 };
 
 /**

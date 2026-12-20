@@ -14,9 +14,10 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
-import {getScheduleItemStartEndTime} from '#src/Libraries/DateTime';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
+import {getContentTimesFromForm, getEditTimeZoneID} from '#src/Libraries/Time/ScheduleFormTime';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezUpdateMutation} from '#src/Queries/Fez/FezMutations';
@@ -70,6 +71,7 @@ const FezEditScreenBaseInner = ({fez, renderForm, helpPath, screenTitle, intent}
   const {invalidateFez} = useFezCacheReducer();
   const {getInitialValuesFromFez, personalEventRequiresPrivate} = useFezForm();
   const {data: profilePublicData} = useUserProfileQuery();
+  const {zones} = useTimeZone();
 
   const getNavButtons = useCallback(() => {
     if (helpPath === undefined) return undefined;
@@ -89,6 +91,8 @@ const FezEditScreenBaseInner = ({fez, renderForm, helpPath, screenTitle, intent}
     navigation.setOptions(options);
   }, [navigation, screenTitle, helpPath, getNavButtons]);
 
+  const initialValues = getInitialValuesFromFez(fez);
+
   /**
    * Submit the edited fez, then go back. The mutation hooks patch the fez caches and, for a moderator
    * edit, the fez moderation cache.
@@ -99,7 +103,7 @@ const FezEditScreenBaseInner = ({fez, renderForm, helpPath, screenTitle, intent}
    * conversion succeeds.
    */
   const onSubmit = async (values: FezFormValues) => {
-    const {startTime, endTime} = getScheduleItemStartEndTime(values.startDate, values.startTime, values.duration);
+    const {startTime, endTime} = getContentTimesFromForm(values, zones);
     const convertToPrivate = fez.fezType === FezType.personalEvent && personalEventRequiresPrivate(values);
 
     try {
@@ -108,8 +112,10 @@ const FezEditScreenBaseInner = ({fez, renderForm, helpPath, screenTitle, intent}
         fezContentData: {
           title: values.title,
           info: values.info,
-          startTime: startTime.toISOString(),
-          endTime: endTime.toISOString(),
+          // Ship wall clocks. `timeZoneID` goes with them only while the start is untouched (see `getEditTimeZoneID`).
+          startTime,
+          endTime,
+          timeZoneID: getEditTimeZoneID(values, {...initialValues, timeZoneID: fez.timeZoneID}),
           location: values.location,
           fezType: convertToPrivate ? FezType.privateEvent : values.fezType,
           // Seeded from the fez, so an unchanged value is a no-op server-side. Only the personal
@@ -146,8 +152,6 @@ const FezEditScreenBaseInner = ({fez, renderForm, helpPath, screenTitle, intent}
     requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
     navigation.goBack();
   };
-
-  const initialValues = getInitialValuesFromFez(fez);
 
   return (
     <AppView>

@@ -17,7 +17,7 @@ interface TodayTwitarrTeamCardInnerProps {
 /**
  * Body of the Twitarr Team summary: the counts that are non-zero, or a note that there is nothing new.
  */
-const TodayTwitarrTeamCardInner = ({moderatorData, onDismiss}: TodayTwitarrTeamCardInnerProps) => {
+export const TodayTwitarrTeamCardInner = ({moderatorData, onDismiss}: TodayTwitarrTeamCardInnerProps) => {
   const openDestination = useOpenDestination();
   const seamailCount = moderatorData.newTTSeamailMessageCount ?? 0;
   const mentionCount = moderatorData.newTTForumMentionCount;

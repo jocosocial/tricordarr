@@ -32,5 +32,5 @@ export const HalMenuParamsSchema = z.object({menuID: z.string()});
 
 export const HuntParamsSchema = z.object({huntID: uuidParam});
 export const HuntPuzzleParamsSchema = z.object({puzzleID: uuidParam});
-export const HuntEditParamsSchema = z.object({huntID: z.string().optional()});
+export const HuntEditParamsSchema = z.object({huntID: z.string().optional()}).optional();
 export const HuntPuzzleEditParamsSchema = z.object({huntID: z.string(), puzzleID: z.string()});

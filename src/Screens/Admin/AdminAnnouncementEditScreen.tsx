@@ -12,9 +12,15 @@ import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {combineDateAndTime, splitIsoDateTime} from '#src/Libraries/Admin/AdminDateTime';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {alertDeleteAnnouncement} from '#src/Libraries/Alerts/AdminAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {getCorrectedNow} from '#src/Libraries/Time/ClockSkew';
+import {
+  getShipTodayPickerDate,
+  instantToPickerValues,
+  pickerValuesToWallClockString,
+} from '#src/Libraries/Time/ShipTime';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useCreateAnnouncementMutation,
@@ -44,7 +50,7 @@ export const AdminAnnouncementEditScreen = (props: Props) => {
  * Loads the announcement being edited by ID, from the cache the list seeded. Creating one has nothing to load.
  */
 const AdminAnnouncementEditLoader = (props: Props) => {
-  const announcementID = props.route.params.announcementID;
+  const announcementID = props.route.params?.announcementID;
   const {data, error, refetch} = useAnnouncementQuery(announcementID);
   if (announcementID === undefined) {
     return <AdminAnnouncementEditScreenInner {...props} announcement={undefined} />;
@@ -73,11 +79,13 @@ const AdminAnnouncementEditScreenInner = ({
   }, [getNavButtons, navigation]);
   const {theme} = useAppTheme();
 
-  const existing = announcement ? splitIsoDateTime(announcement.displayUntil) : undefined;
+  const {zones} = useTimeZone();
+  // Shown on the ship's clocks. A new announcement defaults to the end of the ship's day.
+  const displayUntil = instantToPickerValues(announcement?.displayUntil, zones);
   const initialValues: AdminAnnouncementFormValues = {
     text: announcement?.text ?? '',
-    displayUntilDate: existing?.date ?? new Date(),
-    displayUntilTime: existing?.time ?? {hours: 23, minutes: 59},
+    displayUntilDate: displayUntil?.date ?? getShipTodayPickerDate(zones, getCorrectedNow()),
+    displayUntilTime: displayUntil?.time ?? {hours: 23, minutes: 59},
     postAsUser: 'self',
   };
   // Editing never applies postAsUser server-side (it only preserves the existing author),
@@ -87,7 +95,8 @@ const AdminAnnouncementEditScreenInner = ({
   const onSubmit = (values: AdminAnnouncementFormValues, helpers: FormikHelpers<AdminAnnouncementFormValues>) => {
     const data = {
       text: values.text,
-      displayUntil: combineDateAndTime(values.displayUntilDate, values.displayUntilTime),
+      // A ship wall clock, so the server places it on the ship's clocks that day whatever zone this phone is in.
+      displayUntil: pickerValuesToWallClockString({date: values.displayUntilDate, time: values.displayUntilTime}),
       postAsUser: values.postAsUser !== 'self' ? values.postAsUser : undefined,
     };
     if (announcement) {

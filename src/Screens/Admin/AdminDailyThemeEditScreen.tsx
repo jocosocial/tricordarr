@@ -45,7 +45,7 @@ export const AdminDailyThemeEditScreen = (props: Props) => {
  * Creating one has nothing to find.
  */
 const AdminDailyThemeEditLoader = (props: Props) => {
-  const themeID = props.route.params.themeID;
+  const themeID = props.route.params?.themeID;
   const {data, error, refetch} = useDailyThemeQuery();
   const theme = data?.find(candidate => candidate.themeID === themeID);
   if (themeID === undefined) {

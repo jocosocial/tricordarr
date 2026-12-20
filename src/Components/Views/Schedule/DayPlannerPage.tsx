@@ -22,6 +22,9 @@ import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {usePendingScheduleItems} from '#src/Hooks/Outbox/usePendingScheduleItems';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import {getApparentNow} from '#src/Libraries/Time/ApparentNow';
+import {getCorrectedNow} from '#src/Libraries/Time/ClockSkew';
+import {getCruiseDayWindow} from '#src/Libraries/Time/DayPlannerTime';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
 import type {DayPlannerItem, DayPlannerVariant} from '#src/Types/DayPlanner';
@@ -107,7 +110,7 @@ const DayPlannerPageComponent = ({
   getSharedOffset,
   onMenuVisibleChange,
 }: DayPlannerPageProps) => {
-  const {startDate} = useCruise();
+  const {startDate, endDate} = useCruise();
   const serverProfile = useServerProfile();
   const {commonStyles} = useStyles();
   const scrollViewRef = useRef<ScrollViewInstance>(null);
@@ -119,7 +122,6 @@ const DayPlannerPageComponent = ({
   const {
     buildDayPlannerItems,
     buildShutternautCalendarItems,
-    getDayBoundaries,
     getScrollOffsetForFirstItem,
     getScrollOffsetForTimeOfDay,
   } = useDayPlanner();
@@ -236,19 +238,12 @@ const DayPlannerPageComponent = ({
     buildShutternautCalendarItems,
   ]);
 
-  const {tzAtTime} = useTimeZone();
+  const {zones} = useTimeZone();
 
-  const preliminaryBoundaries = useMemo(() => {
-    return getDayBoundaries(startDate, cruiseDay, serverProfile.dayBoundaryHour, serverProfile.portTimeZoneID);
-  }, [startDate, cruiseDay, serverProfile.dayBoundaryHour, serverProfile.portTimeZoneID, getDayBoundaries]);
-
-  const boatTimeZoneID = useMemo(() => {
-    return tzAtTime(preliminaryBoundaries.dayStart);
-  }, [preliminaryBoundaries.dayStart, tzAtTime]);
-
+  // The day's real start and end: 23 hours when the clocks go forward in it and 25 when they go back.
   const {dayStart, dayEnd} = useMemo(() => {
-    return getDayBoundaries(startDate, cruiseDay, serverProfile.dayBoundaryHour, boatTimeZoneID);
-  }, [startDate, cruiseDay, serverProfile.dayBoundaryHour, boatTimeZoneID, getDayBoundaries]);
+    return getCruiseDayWindow(startDate, cruiseDay, serverProfile.dayBoundaryHour, zones);
+  }, [startDate, cruiseDay, serverProfile.dayBoundaryHour, zones]);
 
   // Not-yet-enabled queries report isLoading=false (they're inactive, not loading), so treat
   // "not enabled yet" as loading too - otherwise a not-yet-staged day would flash as a
@@ -266,8 +261,28 @@ const DayPlannerPageComponent = ({
   }, []);
 
   const scrollToNow = useCallback(() => {
-    scrollTo(getScrollOffsetForTimeOfDay(boatTimeZoneID, dayStart, metrics), true);
-  }, [boatTimeZoneID, dayStart, getScrollOffsetForTimeOfDay, metrics, scrollTo]);
+    // This time of day on the viewed day: now itself when it is today, the same ship time of day otherwise.
+    const {instant} = getApparentNow({
+      now: getCorrectedNow(),
+      startDate,
+      endDate,
+      zones,
+      dayBoundaryHour: serverProfile.dayBoundaryHour,
+      cruiseDay,
+    });
+    scrollTo(getScrollOffsetForTimeOfDay(dayStart, dayEnd, instant, metrics), true);
+  }, [
+    cruiseDay,
+    dayStart,
+    dayEnd,
+    endDate,
+    getScrollOffsetForTimeOfDay,
+    metrics,
+    scrollTo,
+    serverProfile.dayBoundaryHour,
+    startDate,
+    zones,
+  ]);
 
   const scrollToFirstItem = useCallback(() => {
     scrollTo(getScrollOffsetForFirstItem(dayPlannerItems, dayStart, metrics), true);
@@ -373,7 +388,6 @@ const DayPlannerPageComponent = ({
         items={dayPlannerItems}
         dayStart={dayStart}
         dayEnd={dayEnd}
-        timeZoneID={boatTimeZoneID}
         selectedCruiseDay={cruiseDay}
         onScrollSettled={handleScrollSettled}
         onItemLongPress={handleItemLongPress}

@@ -21,6 +21,13 @@ export const TimeZoneHelpScreen = () => {
         <HelpTopicView title={'Device Time'}>
           Device time is the current time on the device you're holding in your hand.
         </HelpTopicView>
+        <HelpTopicView title={'Device Clock Warning'}>
+          If the clock on your device is off by more than a few minutes, a Device Clock Warning appears and says by how
+          much. This is a different problem from the time zone: setting the wrong time by hand instead of the time zone
+          is the usual cause. Twitarr shows ship time anyway, so schedules, "now" markers and new events are right, but
+          you should still fix Date & Time in your device settings. The Device Clock line under Server Time Information
+          shows the measured difference.
+        </HelpTopicView>
         <HelpChapterTitleView title={'Troubleshooting'} />
         <HelpTopicView>
           If the Boat Time and Device Time are different, you should change the time zone on your device until they
@@ -28,14 +35,13 @@ export const TimeZoneHelpScreen = () => {
           nearby.
         </HelpTopicView>
         <HelpTopicView>
-          If you recently changed your devices time zone you will need to kill or force-stop the app to see the time or
-          timezone change.
+          After you change your device's time zone the Time Zone Warning clears within a minute. You do not need to
+          restart the app.
         </HelpTopicView>
-        <HelpTopicView>In a pinch you can manually specify a time offset in the app settings.</HelpTopicView>
         <HelpTopicView>
           If the Boat Time and Device Time are different, a Time Zone Warning banner appears on Event, LFG, and Personal
-          Event view, create, and edit screens. Tap it for more details. It does not appear on Help, Settings, search,
-          or participation screens.
+          Event view, create, and edit screens. A Device Clock Warning appears in the same places. Tap either for more
+          details. They do not appear on Help, Settings, search, or participation screens.
         </HelpTopicView>
         <HelpTopicView>You can also disable all timezone warnings in the Time settings.</HelpTopicView>
       </ScrollingContentView>

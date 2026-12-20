@@ -4,38 +4,38 @@ import {DAY_PLANNER_CONFIG, getDayPlannerMetrics} from '#src/Context/Contexts/Da
 import {
   calculateItemLayout,
   getItemsTimelineWindow,
-  getMinutesFromDayStartForNow,
   getShutternautCalendarColor,
 } from '#src/Context/Providers/DayPlannerProvider';
+import {getMinutesIntoDay} from '#src/Libraries/Time/DayPlannerTime';
 import type {EventData} from '#src/Structs/ControllerStructs';
 import type {DayPlannerItem} from '#src/Types/DayPlanner';
 
-describe('getMinutesFromDayStartForNow', () => {
+describe('getMinutesIntoDay', () => {
   const boatTz = 'America/Lower_Princes';
   const dayStart = moment.tz('2025-03-06 03:00', boatTz).toDate();
+  const dayEnd = moment.tz('2025-03-07 03:00', boatTz).toDate();
   const dayMinutesMax = DAY_PLANNER_CONFIG.TOTAL_HOURS * 60;
 
-  it('uses boat timezone wall-clock, not device local', () => {
-    // 10:36 AST with a 03:00 AST day start → 7h 36m = 456 minutes.
-    // 10:36 AST is 14:36 UTC; device-local getHours() in UTC would yield 696.
+  it('is elapsed time since the day started, not device local wall clock', () => {
+    // 10:36 AST with a 03:00 AST day start is 7h 36m = 456 minutes, whatever the device zone.
     const now = moment.tz('2025-03-06 10:36', boatTz).toDate();
-    expect(getMinutesFromDayStartForNow(boatTz, dayStart, now)).toBe(456);
+    expect(getMinutesIntoDay(dayStart, dayEnd, now)).toBe(456);
   });
 
-  it('wraps times before day start into the late-day-flip window', () => {
-    // 02:00 AST is 23 hours after 03:00 (3AM–3AM displayed day).
+  it('reaches the late-day-flip window after midnight', () => {
+    // 02:00 AST the next morning is 23 hours after 03:00 (3AM-3AM displayed day).
     const now = moment.tz('2025-03-07 02:00', boatTz).toDate();
-    expect(getMinutesFromDayStartForNow(boatTz, dayStart, now)).toBe(23 * 60);
+    expect(getMinutesIntoDay(dayStart, dayEnd, now)).toBe(23 * 60);
   });
 
-  it('keeps the last minute of the 24-hour window in range', () => {
-    const now = moment.tz('2025-03-07 02:59', boatTz).toDate();
-    expect(getMinutesFromDayStartForNow(boatTz, dayStart, now)).toBe(dayMinutesMax - 1);
+  it('keeps the last minute of the day in range and leaves the next day out', () => {
+    expect(getMinutesIntoDay(dayStart, dayEnd, moment.tz('2025-03-07 02:59', boatTz).toDate())).toBe(dayMinutesMax - 1);
+    expect(getMinutesIntoDay(dayStart, dayEnd, dayEnd)).toBeNull();
+    expect(getMinutesIntoDay(dayStart, dayEnd, new Date(dayStart.getTime() - 1))).toBeNull();
   });
 
   it('returns 0 at day start', () => {
-    const now = moment.tz('2025-03-06 03:00', boatTz).toDate();
-    expect(getMinutesFromDayStartForNow(boatTz, dayStart, now)).toBe(0);
+    expect(getMinutesIntoDay(dayStart, dayEnd, dayStart)).toBe(0);
   });
 });
 

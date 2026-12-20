@@ -32,6 +32,7 @@ export const PersonalEventEditScreen = (props: Props) => {
                 onSubmit={onSubmit}
                 initialValues={initialValues}
                 create={false}
+                startTimeZoneID={fez.timeZoneID}
                 // Only the owner may change visibility. Moderators reach this screen too, but the server
                 // refuses a visibility change from anyone but the owner. On a personalEvent, making it
                 // unlisted is a one-way conversion into a privateEvent.

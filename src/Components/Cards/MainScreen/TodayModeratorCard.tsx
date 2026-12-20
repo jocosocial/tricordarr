@@ -17,7 +17,7 @@ interface TodayModeratorCardInnerProps {
 /**
  * Body of the moderator summary: the counts that are non-zero, or a note that there is nothing new.
  */
-const TodayModeratorCardInner = ({moderatorData, onDismiss}: TodayModeratorCardInnerProps) => {
+export const TodayModeratorCardInner = ({moderatorData, onDismiss}: TodayModeratorCardInnerProps) => {
   const openDestination = useOpenDestination();
   const {openReportCount, newModeratorSeamailMessageCount, newModeratorForumMentionCount} = moderatorData;
 

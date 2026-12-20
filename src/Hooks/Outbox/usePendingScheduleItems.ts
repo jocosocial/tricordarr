@@ -3,6 +3,7 @@ import {useMemo} from 'react';
 import {useOutbox, usePendingContentEnabled} from '#src/Hooks/Outbox/useOutbox';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import useDateTime from '#src/Libraries/DateTime';
 import {getPendingScheduleItems, type PendingScheduleItem} from '#src/Libraries/Outbox/OutboxSchedule';
 
 const NO_ITEMS: PendingScheduleItem[] = [];
@@ -15,7 +16,8 @@ const NO_ITEMS: PendingScheduleItem[] = [];
 export const usePendingScheduleItems = (cruiseDay: number | undefined, enabled: boolean = true) => {
   const {items} = useOutbox();
   const calcDayTime = useCalcCruiseDayTime();
-  const {tzAtTime} = useTimeZone();
+  const {zones} = useTimeZone();
+  const now = useDateTime('minute');
   const automatic = usePendingContentEnabled();
 
   // The time helpers are new functions on every render, so the result is recomputed each time (the outbox
@@ -23,7 +25,7 @@ export const usePendingScheduleItems = (cruiseDay: number | undefined, enabled: 
   // take it as a prop or a dependency would otherwise re-render on every render of their screen.
   const signature =
     enabled && items.length > 0
-      ? JSON.stringify(getPendingScheduleItems(items, {cruiseDay, calcDayTime, tzAtTime, automatic}))
+      ? JSON.stringify(getPendingScheduleItems(items, {cruiseDay, calcDayTime, zones, now, automatic}))
       : '';
   return useMemo(() => (signature ? (JSON.parse(signature) as PendingScheduleItem[]) : NO_ITEMS), [signature]);
 };

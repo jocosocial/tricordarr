@@ -214,7 +214,7 @@ export const ROUTES = {
   SiteUIScreen: shared('HomeTab', {
     path: 'twitarrtab/:timestamp?/:resource?/:id?/:action?',
     query: {schema: SiteUIQuerySchema, keys: ['moderate', 'admin']},
-    params: SiteUIParamsSchema,
+    params: SiteUIParamsSchema.optional(),
   }),
   UserDirectoryScreen: destination('directory', {
     path: 'users',
@@ -239,7 +239,7 @@ export const ROUTES = {
   }),
   PerformerListScreen: destination('performers', {
     path: 'performers',
-    params: PerformerListParamsSchema,
+    params: PerformerListParamsSchema.optional(),
   }),
   PerformerSelfScreen: destination('performerSelf', {path: 'performer/shadow/self'}),
   PerformerScreen: child('performers', {
@@ -308,7 +308,7 @@ export const ROUTES = {
   PushNotificationSettingsScreen: child('settings', {
     stack: 'settings',
     path: 'settings/pushnotifications',
-    params: PushNotificationSettingsParamsSchema,
+    params: PushNotificationSettingsParamsSchema.optional(),
   }),
   BackgroundConnectionSettingsScreen: child('settings', {stack: 'settings', path: 'settings/backgroundconnection'}),
   LoginScreen: child('settings', {
@@ -348,7 +348,7 @@ export const ROUTES = {
     pushed: true,
     path: 'map/:deckNumber?',
     query: {schema: MapQuerySchema, keys: ['region', 'venue', 'room', 'location']},
-    params: MapParamsSchema,
+    params: MapParamsSchema.optional(),
   }),
   SeamailListScreen: tabRoot('SeamailTab', {
     // The seamail stack's first screen comes from the common list, not from its navigator.
@@ -358,7 +358,7 @@ export const ROUTES = {
     aliases: [':asPrivilegedUser(moderator|communitysupport)/seamail'],
     query: {schema: SeamailListParamsSchema, keys: ['onlyNew', 'asPrivilegedUser', 'noDrawer']},
     parse: {asPrivilegedUser: (value: string) => (value === 'communitysupport' ? 'CommunitySupport' : value)},
-    params: SeamailListParamsSchema,
+    params: SeamailListParamsSchema.optional(),
   }),
   SeamailCreateScreen: shared('SeamailTab', {
     path: 'seamail/create',
@@ -398,7 +398,7 @@ export const ROUTES = {
     query: {schema: LfgListQuerySchema, keys: ['onlyNew', 'cruiseDay']},
     parse: {endpoint: parseLfgEndpoint},
     stringify: {endpoint: stringifyLfgEndpoint},
-    params: LfgListParamsSchema,
+    params: LfgListParamsSchema.optional(),
   }),
   LfgCreateScreen: shared('LfgTab', {
     path: 'lfg/create',
@@ -425,14 +425,14 @@ export const ROUTES = {
     stack: 'common',
     path: 'events',
     query: {schema: ScheduleDayQuerySchema, keys: ['cruiseDay', 'setPersonalFilter', 'onlyNew', 'noDrawer']},
-    params: ScheduleDayParamsSchema,
+    params: ScheduleDayParamsSchema.optional(),
   }),
   ShutternautReportScreen: shared('ScheduleTab', {path: 'events/photographerreport'}),
   EventScreen: shared('ScheduleTab', {path: 'events/:eventID', uuid: true, params: EventParamsSchema}),
   ScheduleDayPlannerScreen: shared('ScheduleTab', {
     path: 'dayplanner',
     query: {schema: ScheduleDayPlannerQuerySchema, keys: ['cruiseDay']},
-    params: ScheduleDayPlannerParamsSchema,
+    params: ScheduleDayPlannerParamsSchema.optional(),
   }),
   ShutternautCalendarScreen: shared('ScheduleTab', {path: 'dayplanner/shutternauts'}),
   ScheduleDayPlannerSubscribeScreen: shared('ScheduleTab', {path: 'dayplanner/subscribe'}),
@@ -455,7 +455,7 @@ export const ROUTES = {
   }),
   EventFeedbackSelectScreen: destination('eventFeedback', {
     path: 'eventfeedback',
-    params: EventFeedbackSelectParamsSchema,
+    params: EventFeedbackSelectParamsSchema.optional(),
   }),
   PersonalEventCreateScreen: shared('ScheduleTab', {
     path: 'privateevent/create',
@@ -551,7 +551,7 @@ export const ROUTES = {
     path: 'reports/:closed?',
     parse: {closed: (value?: string) => value === 'closed' || value === 'true'},
     stringify: {closed: (value?: boolean) => (value ? 'closed' : undefined)},
-    params: ModeratorReportsParamsSchema,
+    params: ModeratorReportsParamsSchema.optional(),
   }),
   ModeratorHomeScreen: destination('moderator', {path: 'moderator'}),
   UserPrivateNoteScreen: shared('HomeTab', {
@@ -632,7 +632,7 @@ export const ROUTES = {
     linkPath: ':mode(blocks|mutes)',
     parse: {mode: (value: string) => (value === 'blocks' ? 'block' : value === 'mutes' ? 'mute' : value)},
     stringify: {mode: (value: string) => (value === 'block' ? 'blocks' : value === 'mute' ? 'mutes' : value)},
-    params: UsersListParamsSchema,
+    params: UsersListParamsSchema.optional(),
   }),
   SearchUsersScreen: child('directory', {path: 'directory/search/:mode', params: SearchUsersParamsSchema}),
   UserDirectoryHelpScreen: shared('HomeTab', {path: 'directory/help'}),
@@ -708,7 +708,7 @@ export const ROUTES = {
   ScheduleOverlapScreen: shared('ScheduleTab', {
     path: 'schedule/overlap',
     query: {schema: ScheduleOverlapQuerySchema, keys: ['eventID', 'fezID']},
-    params: ScheduleOverlapParamsSchema,
+    params: ScheduleOverlapParamsSchema.optional(),
   }),
   PreRegistrationHelpScreen: shared('HomeTab', {path: 'preregistration/help'}),
   MainHelpScreen: shared('HomeTab', {path: 'main/help'}),
@@ -787,8 +787,11 @@ export const ROUTES = {
   }),
   RegCodeStatsScreen: child('regCodes', {path: 'admin/regcodes/stats'}),
   AdminDiscordRegCodeScreen: child('regCodes', {path: 'admin/regcodes/discord/assign'}),
-  AdminUserRolesScreen: child('admin', {path: 'admin/userroles/:role?', params: AdminUserRolesParamsSchema}),
-  AdminAccessLevelsScreen: child('admin', {path: 'admin/accesslevels/:level?', params: AdminAccessLevelsParamsSchema}),
+  AdminUserRolesScreen: child('admin', {path: 'admin/userroles/:role?', params: AdminUserRolesParamsSchema.optional()}),
+  AdminAccessLevelsScreen: child('admin', {
+    path: 'admin/accesslevels/:level?',
+    params: AdminAccessLevelsParamsSchema.optional(),
+  }),
   AdminBulkUserScreen: child('admin', {path: 'admin/bulkuser'}),
   AdminPerformersScreen: child('admin', {path: 'admin/performer/root'}),
   AdminPerformerBulkScreen: child('admin', {path: 'admin/performer/bulk'}),
@@ -812,7 +815,7 @@ export const ROUTES = {
   AdminEventFeedbackReportsScreen: child('admin', {
     path: 'admin/eventfeedback/reports',
     query: {schema: AdminEventFeedbackReportsQuerySchema, keys: ['location', 'userID']},
-    params: AdminEventFeedbackReportsParamsSchema,
+    params: AdminEventFeedbackReportsParamsSchema.optional(),
   }),
   AdminEventFeedbackStatsScreen: child('admin', {path: 'admin/eventfeedback/stats'}),
   AdminEventFeedbackReportScreen: child('admin', {
@@ -858,7 +861,7 @@ export const ROUTES = {
   PerformerSearchScreen: child('performers', {
     path: 'performers/search',
     query: {schema: PerformerSearchQuerySchema, keys: ['performerType']},
-    params: PerformerListParamsSchema,
+    params: PerformerListParamsSchema.optional(),
   }),
   BoardgameScreen: child('boardgames', {
     path: 'boardgames/:boardgameID',

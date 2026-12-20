@@ -1,7 +1,9 @@
 import moment from 'moment-timezone';
 
 import {DAY_PLANNER_CONFIG} from '#src/Context/Contexts/DayPlannerContext';
-import {calcCruiseDayTime} from '#src/Libraries/DateTime';
+import {getApparentNow} from '#src/Libraries/Time/ApparentNow';
+import {getCruiseDayWindow} from '#src/Libraries/Time/DayPlannerTime';
+import {type ShipZones, tzAtTime} from '#src/Libraries/Time/ShipTime';
 
 const MS_PER_MINUTE = 60 * 1000;
 const MS_PER_HOUR = 60 * MS_PER_MINUTE;
@@ -89,13 +91,15 @@ export interface TodayPlannerNow {
   /**
    * The instant on the cruise's real calendar that corresponds to the current time of day on the apparent cruise day.
    * During the cruise this is the current instant. Off season it is the same wall-clock time on the matching
-   * day of the real cruise week, which is where the Day Planner's data lives.
+   * day of the real cruise week (see `getApparentNow`), which is where the Day Planner's data lives.
    */
   apparentNow: Date;
   /** The apparent cruise day (1-indexed). */
   cruiseDay: number;
-  /** Start of that cruise day's 24-hour Day Planner window, in the ship's zone. */
+  /** Start of that cruise day's Day Planner window: the day boundary hour on the ship's clocks that day. */
   dayStart: Date;
+  /** End of that window: the next day's start. The day is 23 or 25 hours long when the clocks change in it. */
+  dayEnd: Date;
   /** The ship's zone on that day. */
   timeZoneID: string;
 }
@@ -103,45 +107,44 @@ export interface TodayPlannerNow {
 export interface TodayPlannerNowOptions {
   /** The hour (0-23, ship time) the day flips, from the server. 0 is midnight. */
   dayBoundaryHour: number;
-  /** Port zone, used for the cruise start calendar day and as the zone before any zone change applies. */
-  portTimeZoneID: string;
 }
 
 /**
  * Map the real current instant onto the cruise week so the Today planner works any week of the year. The cruise day
- * and minutes since the day boundary come from calcCruiseDayTime (which maps off-season dates onto the cruise week by
- * weekday). The day's start is built the way the Day Planner page builds it (port zone first, then the ship's zone
- * that day), and the minutes are added to it.
+ * and the apparent instant come from `getApparentNow`, which is the real instant during the sailing (so the repeated
+ * hour reads right) and the same ship wall clock on the mapped day otherwise. The day's start and end are the Day
+ * Planner page's (`getCruiseDayWindow`).
  *
  * @param now The real current instant.
  * @param cruiseStartDate Start of the cruise.
  * @param cruiseEndDate End of the cruise.
- * @param getBoatTzAt The ship's zone at an instant (tzAtTime from useTimeZone).
- * @param options Day boundary hour and port zone.
+ * @param zones The zone table and port zone.
+ * @param options Day boundary hour.
  */
 export const getTodayPlannerNow = (
   now: Date,
   cruiseStartDate: Date,
   cruiseEndDate: Date,
-  getBoatTzAt: (date: Date) => string,
+  zones: ShipZones,
   options: TodayPlannerNowOptions,
 ): TodayPlannerNow => {
-  const {dayBoundaryHour, portTimeZoneID} = options;
-  const {cruiseDay, dayMinutes} = calcCruiseDayTime(now, cruiseStartDate, cruiseEndDate, getBoatTzAt, options);
-  const getDayStart = (timeZoneID: string) =>
-    moment(cruiseStartDate)
-      .tz(timeZoneID)
-      .add(cruiseDay - 1, 'days')
-      .startOf('day')
-      .hour(dayBoundaryHour)
-      .toDate();
-  const timeZoneID = getBoatTzAt(getDayStart(portTimeZoneID));
-  const dayStart = getDayStart(timeZoneID);
+  const {dayBoundaryHour} = options;
+  const {portTimeZoneID} = zones;
+  const getBoatTzAt = (date: Date) => tzAtTime(zones.records, portTimeZoneID, date);
+  const {instant, cruiseDay} = getApparentNow({
+    now,
+    startDate: cruiseStartDate,
+    endDate: cruiseEndDate,
+    zones,
+    dayBoundaryHour,
+  });
+  const {dayStart, dayEnd} = getCruiseDayWindow(cruiseStartDate, cruiseDay, dayBoundaryHour, zones);
   return {
-    apparentNow: new Date(dayStart.getTime() + dayMinutes * MS_PER_MINUTE),
+    apparentNow: instant,
     cruiseDay,
     dayStart,
-    timeZoneID,
+    dayEnd,
+    timeZoneID: getBoatTzAt(dayStart),
   };
 };
 
@@ -152,16 +155,18 @@ export const getTodayPlannerNow = (
  *
  * @param window The visible window.
  * @param dayStart Start of the current cruise day.
+ * @param dayEnd End of the current cruise day.
  * @param cruiseDay The current cruise day (1-indexed).
  * @param cruiseLength Number of days of the cruise.
  */
 export const getTodayPlannerNeighborDay = (
   window: Pick<TodayPlannerWindow, 'windowStart' | 'windowEnd'>,
   dayStart: Date,
+  dayEnd: Date,
   cruiseDay: number,
   cruiseLength: number,
 ): number | null => {
-  const dayEndMs = dayStart.getTime() + DAY_PLANNER_CONFIG.TOTAL_HOURS * MS_PER_HOUR;
+  const dayEndMs = dayEnd.getTime();
   let neighbor: number | null = null;
   if (window.windowStart < dayStart) {
     neighbor = cruiseDay - 1;

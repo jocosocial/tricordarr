@@ -14,6 +14,17 @@ npm run lint
 Jest pins the process time zone to UTC (`jest.global-setup.js`), so results do not depend on your
 machine's zone. A test that needs a specific zone passes it explicitly (e.g. `America/New_York`).
 
+A test that needs the device (process) zone to be something else, to prove code ignores it, cannot set
+`process.env.TZ` itself: a test's `process.env` is a copy. Put this docblock at the top of the test file and wrap the
+body in `withDeviceZone` (`tests/fixtures/ShipTimeTables.ts`), which sets the zone through the environment, asserts it
+took effect, and restores it. The 2022 and 2027 zone tables are in the same file.
+
+```ts
+/**
+ * @jest-environment <rootDir>/tests/environments/DeviceZoneEnvironment.js
+ */
+```
+
 For agents
 ----------
 
@@ -83,7 +94,8 @@ also lists the variables it reads in its header comment; keep the two in sync.
 | `TWITARR_USER2`, `TWITARR_PASSWORD2` | `Accounts/AddSwitchRemove.yaml` | A second existing account to add, switch to and remove. It must already exist on the server, so the flow can repeat without using registration codes. |
 | `TWITARR_USER`, `TWITARR_PASSWORD` | `Accounts/CreateAltAccount.yaml` | The parent account the alt is created under. Swiftarr allows 6 alts per parent by default, and each run uses one. |
 | `TWITARR_ALT_USER`, `TWITARR_ALT_PASSWORD` | `Accounts/CreateAltAccount.yaml` | The alt to create. The username must be unused on the server, so pass a fresh one each run. |
-| `PERSONAL_EVENT_TITLE` | `Schedule/PersonalEventQueueOutageA.yaml`, `Schedule/PersonalEventQueueOutageB.yaml` | Optional. Title of the private event the pair queues and then watches being sent. Both flows must get the same value. |
+| `PERSONAL_EVENT_TITLE` | `Schedule/PersonalEventQueueOutageA.yaml`, `Schedule/PersonalEventQueueOutageB.yaml`, `Schedule/PersonalEventShipTime.yaml` | Optional. Title of the private event the pair queues and then watches being sent (both flows must get the same value), or that the ship time flow creates and edits. |
+| `LFG_TITLE`, `DAY`, `LABEL`, `TIME_TEXT`, `SHOWN` | `Schedule/LfgShipTime.yaml` | Optional. Title of the LFG; the day of February 2027 (20-27, default 21); the expected ship time label (`GMT-4` or `GMT-5`); a regex for the time button text; the start the detail screen shows. See the flow's header. Needs a server on the 2027 zone table. |
 
 `OOBE/Anonymous.yaml` and `Navigation/DrawerDestinations.yaml` need only `APP_ID` (plus the optional ones above; the latter expects a signed-in app and runs on the phone bottom bar and the tablet rail). Note that `SetupApp.yaml` launches
 with `clearState: true`, so every run wipes the app's data. The `Schedule/PersonalEventQueueOutage` pair needs a

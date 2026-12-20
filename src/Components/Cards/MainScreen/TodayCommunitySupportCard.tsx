@@ -17,7 +17,7 @@ interface TodayCommunitySupportCardInnerProps {
 /**
  * Body of the Community Support summary: the counts that are non-zero, or a note that there is nothing new.
  */
-const TodayCommunitySupportCardInner = ({summary, onDismiss}: TodayCommunitySupportCardInnerProps) => {
+export const TodayCommunitySupportCardInner = ({summary, onDismiss}: TodayCommunitySupportCardInnerProps) => {
   const openDestination = useOpenDestination();
   const {openReportCount, newSeamailMessageCount, newForumMentionCount} = summary;
 

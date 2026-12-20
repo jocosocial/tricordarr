@@ -7,9 +7,9 @@ import {DatePickerField} from '#src/Components/Forms/Fields/DatePickerField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {DurationPickerField} from '#src/Components/Forms/Fields/DurationPickerField';
 import {FezTypePickerField} from '#src/Components/Forms/Fields/FezTypePickerField';
+import {ShipTimePickerField} from '#src/Components/Forms/Fields/ShipTimePickerField';
 import {SuggestedTextField} from '#src/Components/Forms/Fields/SuggestedTextField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {TimePickerField} from '#src/Components/Forms/Fields/TimePickerField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {publicLocationSuggestions} from '#src/Libraries/Ship';
 import {
@@ -29,6 +29,8 @@ interface LfgFormProps {
    * it opens with have never reached the server.
    */
   allowPristineSubmit?: boolean;
+  /** For an edit, the zone the LFG reports: keeps the ship time label on the pass of a repeated hour it is on. */
+  startTimeZoneID?: string;
 }
 
 const validationSchema = Yup.object().shape({
@@ -46,6 +48,7 @@ export const LfgForm = ({
   initialValues,
   buttonText = 'Create',
   allowPristineSubmit = false,
+  startTimeZoneID,
 }: LfgFormProps) => {
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
@@ -62,7 +65,12 @@ export const LfgForm = ({
           />
           <FezTypePickerField name={'fezType'} testID={'lfgType-button'} label={'Type'} value={values.fezType} />
           <DatePickerField name={'startDate'} testID={'lfgStartDate-button'} limitRange={true} />
-          <TimePickerField name={'startTime'} testID={'lfgStartTime-button'} />
+          <ShipTimePickerField
+            name={'startTime'}
+            dateName={'startDate'}
+            testID={'lfgStartTime-button'}
+            originalTimeZoneID={startTimeZoneID}
+          />
           <DurationPickerField
             name={'duration'}
             testID={'lfgDuration-button'}

@@ -6,6 +6,7 @@ import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {getEventTimeString} from '#src/Libraries/DateTime';
 import type {EventMinorChangeData, EventUpdateDifferenceData} from '#src/Structs/AdminControllerStructs';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
@@ -57,7 +58,7 @@ const EventChangeList = ({title, events, showEmpty}: {title: string; events: Eve
         <DataFieldListItem
           key={event.eventID}
           title={event.title}
-          description={`${event.location} · ${new Date(event.startTime).toLocaleString()}`}
+          description={`${event.location} · ${getEventTimeString(event.startTime, event.timeZoneID)}`}
         />
       ))}
     </>
@@ -100,7 +101,7 @@ const EventMinorChangeItem = ({change}: {change: EventMinorChangeData}) => {
     <View style={styles.item}>
       <Text style={styles.title}>{change.event.title}</Text>
       <Text style={styles.subtitle}>
-        {`${change.event.location} · ${new Date(change.event.startTime).toLocaleString()}`}
+        {`${change.event.location} · ${getEventTimeString(change.event.startTime, change.event.timeZoneID)}`}
       </Text>
       {change.changedFields.map(field => (
         <React.Fragment key={field.fieldName}>

@@ -1,16 +1,21 @@
-import {format} from 'date-fns';
 import {useField, useFormikContext} from 'formik';
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Button} from 'react-native-paper';
 import {TimePickerModal} from 'react-native-paper-dates';
 
+import {HelperText} from '#src/Components/Text/HelperText';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {formatTimeOfDay} from '#src/Libraries/Time/ShipTime';
 
 interface TimePickerFieldProps {
   name: string;
   testID: string;
+  /** Shown under the button, such as the zone the time is in. */
+  helperText?: string;
+  /** Shown under the helper text when the time needs explaining, such as one the ship's clocks skip. */
+  noticeText?: string;
 }
 
 interface TimePick {
@@ -18,7 +23,10 @@ interface TimePick {
   minutes: number;
 }
 
-export const TimePickerField = ({name, testID}: TimePickerFieldProps) => {
+/**
+ * Formik time of day field ({hours, minutes}) backed by react-native-paper-dates.
+ */
+export const TimePickerField = ({name, testID, helperText, noticeText}: TimePickerFieldProps) => {
   const [field, meta] = useField<TimePick>(name);
   const {setFieldValue} = useFormikContext();
   const [visible, setVisible] = React.useState(false);
@@ -60,13 +68,6 @@ export const TimePickerField = ({name, testID}: TimePickerFieldProps) => {
     },
   });
 
-  const getTimeLabel = () => {
-    let eventStartDate = new Date(0);
-    eventStartDate.setHours(field.value.hours);
-    eventStartDate.setMinutes(field.value.minutes);
-    return format(eventStartDate, 'hh:mm a');
-  };
-
   return (
     <View>
       <Button
@@ -78,8 +79,14 @@ export const TimePickerField = ({name, testID}: TimePickerFieldProps) => {
         style={styles.button}
         onPress={() => setVisible(true)}
         mode={'outlined'}>
-        Time ({getTimeLabel()})
+        Time ({formatTimeOfDay(field.value)})
       </Button>
+      {helperText && <HelperText type={'info'}>{helperText}</HelperText>}
+      {noticeText && (
+        <HelperText type={'info'} testID={`${testID}-notice`}>
+          {noticeText}
+        </HelperText>
+      )}
       <TimePickerModal
         visible={visible}
         onDismiss={onDismiss}

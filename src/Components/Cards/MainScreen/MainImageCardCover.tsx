@@ -2,7 +2,9 @@ import React from 'react';
 
 import {AppImage} from '#src/Components/Images/AppImage';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
-import {useTime} from '#src/Context/Contexts/TimeContext';
+import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import useDateTime from '#src/Libraries/DateTime';
+import {wallClockOfInstant} from '#src/Libraries/Time/ShipTime';
 
 // @ts-ignore
 import DayImage from '#assets/mainview_day.jpg';
@@ -22,20 +24,13 @@ import SunsetImage from '#assets/mainview_sunset.jpg';
  */
 export const MainImageCardCover = () => {
   // const {userNotificationData} = useUserNotificationData();
-  const {hourlyUpdatingDate} = useTime();
   const {fromAsset} = useAppImage();
 
-  // Default to local, but override with the server offset.
-  let currentHour = hourlyUpdatingDate.getHours();
-  // Disabling this to see how it goes by using the users calendar instead of the server time.
-  // if (userNotificationData) {
-  //   // Take the timestamp that the server gives us (UTC string), then apply the offset in milliseconds.
-  //   // This becomes a new relative date that should match what the user is really experiencing.
-  //   const serverTimestamp = Date.parse(userNotificationData.serverTime);
-  //   const relativeTimestamp = serverTimestamp + userNotificationData.serverTimeOffset * 1000;
-  //   const relativeDate = new Date(relativeTimestamp);
-  //   currentHour = relativeDate.getUTCHours();
-  // }
+  const {tzAtTime} = useTimeZone();
+  const now = useDateTime('minute');
+
+  // The hour on the ship's clocks, not the device's: a phone left on its home zone would show the wrong time of day.
+  const currentHour = wallClockOfInstant(now, tzAtTime(now)).hours;
 
   // 9PM-5AM (21:00-05:00) Night
   // 6AM-3PM (06:00-15:00) Day

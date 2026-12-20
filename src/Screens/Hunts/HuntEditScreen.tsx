@@ -48,7 +48,7 @@ export const HuntEditScreen = (props: Props) => {
 
 const HuntEditScreenInner = ({route, navigation}: Props) => {
   const openPath = useOpenPath();
-  const huntID = route.params.huntID;
+  const huntID = route.params?.huntID;
   const {data, isLoading} = useHuntAdminQuery({huntID: huntID ?? ''}, {enabled: !!huntID});
   const createMutation = useCreateHuntMutation();
   const patchMutation = usePatchHuntMutation();

@@ -24,7 +24,7 @@ const ModeratorReportsScreenInner = ({route}: Props) => {
   const {data, refetch, isLoading} = useModerationReportsQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const getNavButtons = useModerationHeaderButtons();
-  const showClosed = isClosedReportsParam(route.params.closed);
+  const showClosed = isClosedReportsParam(route.params?.closed);
   const {groupsFromReports, filterByClosed} = useModeration();
 
   useEffect(() => {

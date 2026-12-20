@@ -49,12 +49,12 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
   const {styleDefaults, rgbToTransparent} = useStyles();
   const openPath = useOpenPath();
   const {buildDayPlannerItems} = useDayPlanner();
-  const {tzAtTime} = useTimeZone();
+  const {zones} = useTimeZone();
   const metrics = useDayPlannerMetrics();
   const viewportHeight = getTodayPlannerViewportHeight(metrics.rowHeight);
   const nowLineOffset = getTodayPlannerNowLineOffset(metrics.rowHeight);
   const {startDate, endDate, cruiseLength} = useCruise();
-  const {portTimeZoneID, dayBoundaryHour} = useServerProfile();
+  const {dayBoundaryHour} = useServerProfile();
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const hasPositioned = useRef(false);
 
@@ -65,8 +65,9 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
     apparentNow,
     cruiseDay,
     dayStart: cruiseDayStart,
+    dayEnd: cruiseDayEnd,
     timeZoneID,
-  } = getTodayPlannerNow(realNow, startDate, endDate, tzAtTime, {dayBoundaryHour, portTimeZoneID});
+  } = getTodayPlannerNow(realNow, startDate, endDate, zones, {dayBoundaryHour});
   const {windowStart, windowEnd, timelineStart, timelineEnd, scrollOffset} = getTodayPlannerWindow(
     apparentNow,
     timeZoneID,
@@ -77,7 +78,13 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
 
   // The window can cross the day flip. Load the neighboring day too and merge. The API's per-day windows overlap,
   // so an item near the flip can come back from either; items are deduped by id.
-  const neighborDay = getTodayPlannerNeighborDay({windowStart, windowEnd}, cruiseDayStart, cruiseDay, cruiseLength);
+  const neighborDay = getTodayPlannerNeighborDay(
+    {windowStart, windowEnd},
+    cruiseDayStart,
+    cruiseDayEnd,
+    cruiseDay,
+    cruiseLength,
+  );
   const hasSecondDay = neighborDay !== null;
   const secondDay = neighborDay ?? cruiseDay;
 
@@ -306,7 +313,6 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
             items={items}
             dayStart={timelineStart}
             dayEnd={timelineEnd}
-            timeZoneID={timeZoneID}
             scrollEnabled={false}
             showTimelineWhenEmpty={true}
             backgroundColor={theme.colors.elevation.level1}

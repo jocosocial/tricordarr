@@ -45,7 +45,7 @@ export const AdminClientAppEditScreen = (props: Props) => {
  * Loads the client app being edited by ID. Creating one has nothing to load.
  */
 const AdminClientAppEditLoader = (props: Props) => {
-  const clientAppID = props.route.params.clientAppID;
+  const clientAppID = props.route.params?.clientAppID;
   const {data, error, refetch} = useClientAppQuery(clientAppID);
   if (clientAppID === undefined) {
     return <AdminClientAppEditScreenInner {...props} app={undefined} />;

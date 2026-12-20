@@ -3,13 +3,13 @@ import React, {type PropsWithChildren, useCallback} from 'react';
 
 import {TimeContext} from '#src/Context/Contexts/TimeContext';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {useClockSkewMeasurement} from '#src/Hooks/Time/useClockSkewMeasurement';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useTimeZoneWarning} from '#src/Hooks/Time/useTimeZoneWarning';
-import useDateTime from '#src/Libraries/DateTime';
 
 export const TimeProvider = ({children}: PropsWithChildren) => {
-  const {showTimeZoneWarning} = useTimeZoneWarning();
-  const hourlyUpdatingDate = useDateTime('hour');
+  const {showTimeZoneWarning, showClockWarning, clockSkewMs} = useTimeZoneWarning();
+  useClockSkewMeasurement();
   const {dayBoundaryHour} = useServerProfile();
   const {tzAtTime} = useTimeZone();
 
@@ -23,7 +23,7 @@ export const TimeProvider = ({children}: PropsWithChildren) => {
   );
 
   return (
-    <TimeContext.Provider value={{hourlyUpdatingDate, showTimeZoneWarning, getAdjustedMoment}}>
+    <TimeContext.Provider value={{showTimeZoneWarning, showClockWarning, clockSkewMs, getAdjustedMoment}}>
       {children}
     </TimeContext.Provider>
   );

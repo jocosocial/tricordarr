@@ -67,12 +67,12 @@ export const LfgCreateScreenBase = ({
   return (
     <FezCreateScreenBase
       initialValues={initialValues}
-      buildFezContentData={(values, startTime, endTime) => ({
+      buildFezContentData={(values, {startTime, endTime}) => ({
         fezType: values.fezType,
         title: values.title,
         info: values.info,
-        startTime: startTime.toISOString(),
-        endTime: endTime.toISOString(),
+        startTime,
+        endTime,
         location: values.location,
         minCapacity: Number(values.minCapacity),
         maxCapacity: Number(values.maxCapacity),

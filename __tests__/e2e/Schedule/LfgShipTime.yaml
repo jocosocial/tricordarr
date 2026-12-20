@@ -1,0 +1,76 @@
+# Creates an LFG for a ship wall clock time and edits it twice without changing the time, checking the form's ship
+# time label and the detail screen each time. Covers #418 (opening an item for editing must not move it) and the
+# label that follows the chosen date (GMT-4 on Atlantic days, GMT-5 on Eastern days). Check what the SERVER holds
+# afterwards (GET /api/v3/fez/<id>): the returned startTime must be the wall clock in timeZoneID, unchanged by the edits.
+#
+# Precondition: signed in (run ../OOBE/Login.yaml first) against a Swiftarr running the 2027 sailing: port zone
+# America/New_York, start date 2027-02-20, zone table EST, then America/Puerto_Rico from 2027-02-23T07:00Z, then
+# America/New_York from 2027-02-25T06:00Z. LFGs cannot be deleted; cancel them afterwards.
+#
+# Env (pass with `-e NAME=value`):
+#   APP_ID    Required. com.grantcohoe.tricordarr on iOS, com.tricordarr on Android.
+#   LFG_TITLE Optional. Title of the LFG.
+#   DAY       Optional. Day of February 2027 (20-27). Default 21 (Sunday, Eastern time).
+#   LABEL     Optional. Expected ship time label, GMT-4 or GMT-5. Default GMT-5.
+#   TIME_TEXT Optional. Expected text of the time button, as a regex. The flow does not set the time: the form
+#             offers the next full hour of ship time, so the default is any time.
+#   SHOWN     Optional. Expected start as the detail screen shows it, without the zone. Default any time on Sun Feb 21.
+appId: ${APP_ID}
+env:
+  LFG_TITLE: 'Ship time LFG'
+  DAY: '21'
+  LABEL: 'GMT-5'
+  TIME_TEXT: '.*'
+  SHOWN: 'Sun Feb 21 .*'
+---
+- openLink: 'tricordarr://lfg/create'
+- repeat:
+    times: 2
+    while:
+      visible: 'Open'
+    commands:
+      - tapOn: 'Open'
+      - waitForAnimationToEnd
+# Event Info is multiline, so Return in it only adds a line and its keyboard would stay up over Create. Fill it first,
+# then the single-line fields: Return in those closes the keyboard.
+- scrollUntilVisible:
+    element:
+      id: 'lfgInfo-input'
+    centerElement: true
+- tapOn:
+    id: 'lfgInfo-input'
+- inputText: 'Ship time test'
+- scrollUntilVisible:
+    element:
+      id: 'lfgTitle-input'
+    direction: UP
+    centerElement: true
+- tapOn:
+    id: 'lfgTitle-input'
+- inputText: ${LFG_TITLE}
+- tapOn:
+    id: 'lfgLocation-input'
+- inputText: 'Lido'
+- pressKey: Enter
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: 'lfgStartDate-button'
+    centerElement: true
+- tapOn:
+    id: 'lfgStartDate-button'
+- tapOn: '${DAY}'
+- tapOn: 'Save'
+- waitForAnimationToEnd
+# The time is left as the form offers it: the next full hour of ship time.
+- assertVisible: 'Time \(${TIME_TEXT}\)'
+- assertVisible: 'Ship time \(${LABEL}\)'
+- scrollUntilVisible:
+    element:
+      id: 'lfgSubmit-button'
+    centerElement: true
+- tapOn:
+    id: 'lfgSubmit-button'
+- extendedWaitUntil:
+    visible: '.*${SHOWN}.*${LABEL}.*'
+    timeout: 20000

@@ -11,6 +11,7 @@ import {LoadingPreviousHeader} from '#src/Components/Lists/Headers/LoadingPrevio
 import {ForumPostListItem} from '#src/Components/Lists/Items/Forum/ForumPostListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTime} from '#src/Context/Contexts/TimeContext';
+import {getDayDividerLabel} from '#src/Libraries/DateTime';
 import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
 
 interface ForumPostListProps {
@@ -79,7 +80,7 @@ export const ForumPostList = ({
       if (leadingDay === trailingDay) {
         return <SpaceDivider />;
       }
-      return <TimeDivider label={getAdjustedMoment(trailingItem.createdAt).format('dddd MMM Do')} />;
+      return <TimeDivider label={getDayDividerLabel(getAdjustedMoment(trailingItem.createdAt))} />;
     },
     [itemSeparator, postList, getAdjustedMoment],
   );
@@ -105,7 +106,7 @@ export const ForumPostList = ({
       return <SpaceDivider />;
     }
 
-    let label = getAdjustedMoment(firstDisplayItem.createdAt).format('dddd MMM Do');
+    let label = getDayDividerLabel(getAdjustedMoment(firstDisplayItem.createdAt));
     return <TimeDivider label={label} />;
   }, [forumData, hasPreviousPage, itemSeparator, postList, getListHeader, getAdjustedMoment]);
 

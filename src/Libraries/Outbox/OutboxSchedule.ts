@@ -1,6 +1,8 @@
 import {getOutboxStatusText} from '#src/Libraries/Outbox/DraftsList';
 import {getOutboxKind} from '#src/Libraries/Outbox/OutboxKinds';
 import type {OutboxItem, OutboxItemState} from '#src/Libraries/Outbox/OutboxSchema';
+import {resolveScheduleTimes} from '#src/Libraries/Time/ScheduleFormTime';
+import type {ShipZones} from '#src/Libraries/Time/ShipTime';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 import type {CruiseDayTime} from '#src/Types';
 
@@ -32,21 +34,24 @@ interface PendingScheduleOptions {
   cruiseDay?: number;
   /** Computes the CruiseDayTime of an instant (see useCalcCruiseDayTime). */
   calcDayTime: (date: Date) => CruiseDayTime;
-  /** The ship's time zone at an instant (see useTimeZone). */
-  tzAtTime: (time?: Date) => string;
+  /** The zone table and port zone (see useTimeZone), which place an unsent wall clock on the real timeline. */
+  zones: ShipZones;
+  /** The current instant (the corrected clock), which decides the pass of a repeated hour. */
+  now: Date;
   /** False when pending content is switched off and queued items wait for the user. Defaults to true. */
   automatic?: boolean;
 }
 
 /**
  * The outbox items that belong on the schedule, in start order. Drafts are left out: the user parked
- * those, and a draft on the schedule would read as a plan that is under way. The cruise day of an item is
- * worked out the same way the fez cache reducer places a created event, so an item does not change days
- * when it is sent.
+ * those, and a draft on the schedule would read as a plan that is under way. The times of an item are ship
+ * wall clocks, placed on the timeline the way the server will place them (an unsent item has no instant yet). The
+ * cruise day of an item is worked out the same way the fez cache reducer places a created event, so an item does not
+ * change days when it is sent.
  */
 export const getPendingScheduleItems = (
   items: OutboxItem[],
-  {cruiseDay, calcDayTime, tzAtTime, automatic = true}: PendingScheduleOptions,
+  {cruiseDay, calcDayTime, zones, now, automatic = true}: PendingScheduleOptions,
 ): PendingScheduleItem[] => {
   const pending: PendingScheduleItem[] = [];
   for (const item of items) {
@@ -57,10 +62,11 @@ export const getPendingScheduleItems = (
     if (!projection) {
       continue;
     }
-    const start = new Date(projection.startTime);
-    if (Number.isNaN(start.getTime())) {
+    const times = resolveScheduleTimes(projection, zones, now);
+    if (!times) {
       continue;
     }
+    const start = times.startTime;
     if (cruiseDay !== undefined && calcDayTime(start).cruiseDay !== cruiseDay) {
       continue;
     }
@@ -68,9 +74,9 @@ export const getPendingScheduleItems = (
       outboxID: item.id,
       state: item.state,
       title: projection.title,
-      startTime: projection.startTime,
-      endTime: projection.endTime,
-      timeZoneID: tzAtTime(start),
+      startTime: start.toISOString(),
+      endTime: times.endTime.toISOString(),
+      timeZoneID: times.timeZoneID,
       location: projection.location,
       statusText: getOutboxStatusText(item, automatic),
     });

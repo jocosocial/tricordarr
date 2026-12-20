@@ -2,10 +2,12 @@ import type {Moment} from 'moment-timezone';
 import {createContext, useContext} from 'react';
 
 export interface TimeContextType {
-  /** Updates every hour on the hour; use for time-based UI that should refresh hourly. */
-  hourlyUpdatingDate: Date;
   /** Whether the timezone warnings should be shown. */
   showTimeZoneWarning: boolean;
+  /** Whether the device clock warning should be shown. */
+  showClockWarning: boolean;
+  /** Server time minus device time in milliseconds, once measured. */
+  clockSkewMs?: number;
   /**
    * Return a moment in the boat's timezone, adjusted for the server's day boundary hour.
    * Subtracts that many hours so that timestamps between midnight and the boundary

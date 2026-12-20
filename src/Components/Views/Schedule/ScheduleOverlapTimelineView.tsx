@@ -83,7 +83,6 @@ export const ScheduleOverlapTimelineView = ({
         items={plannerItems}
         dayStart={dayStart}
         dayEnd={dayEnd}
-        timeZoneID={boatTimeZoneID}
         selectedCruiseDay={cruiseDay}
         refreshControl={refreshControl}
         showEndLabel={true}

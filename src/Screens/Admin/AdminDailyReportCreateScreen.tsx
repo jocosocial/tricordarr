@@ -14,11 +14,10 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   buildDailyReportCreateData,
-  combineDailyReportDateTime,
   DAILY_REPORT_DEFAULT_CUTOFF,
   getDefaultDailyReportWindow,
-  splitDailyReportDateTime,
 } from '#src/Libraries/DailyReport';
+import {instantToPickerValues, pickerValuesToInstant} from '#src/Libraries/Time/ShipTime';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useDailyReportCreateMutation} from '#src/Queries/Admin/DailyReportMutations';
 import {useAdminSettingsQuery} from '#src/Queries/Admin/SettingsQueries';
@@ -46,7 +45,7 @@ const AdminDailyReportCreateScreenInner = ({navigation}: Props) => {
   const openPath = useOpenPath();
   const createMutation = useDailyReportCreateMutation();
   const {data: settings, isLoading: settingsLoading} = useAdminSettingsQuery();
-  const {tzAtTime} = useTimeZone();
+  const {tzAtTime, zones} = useTimeZone();
   const {setSnackbarPayload} = useSnackbar();
   const getNavButtons = useAdminHeaderButtons(AppPaths.adminDailyReportsHelp());
   // Fixed for the life of the screen, so the form's starting period doesn't move under the user.
@@ -66,8 +65,8 @@ const AdminDailyReportCreateScreenInner = ({navigation}: Props) => {
   ) => {
     const window = values.customPeriod
       ? {
-          start: combineDailyReportDateTime(values.startDate, values.startTime, tzAtTime),
-          end: combineDailyReportDateTime(values.endDate, values.endTime, tzAtTime),
+          start: pickerValuesToInstant({date: values.startDate, time: values.startTime}, zones),
+          end: pickerValuesToInstant({date: values.endDate, time: values.endTime}, zones),
         }
       : undefined;
     try {
@@ -96,15 +95,17 @@ const AdminDailyReportCreateScreenInner = ({navigation}: Props) => {
     ? {hour: settings.dailyReportEndHour, minute: settings.dailyReportEndMinute}
     : DAILY_REPORT_DEFAULT_CUTOFF;
   const defaultWindow = getDefaultDailyReportWindow(now, cutoff, tzAtTime);
-  const start = splitDailyReportDateTime(defaultWindow.start.toISOString(), tzAtTime);
-  const end = splitDailyReportDateTime(defaultWindow.end.toISOString(), tzAtTime);
+  // Only used if the default period somehow isn't a valid moment.
+  const cutoffTime = {hours: cutoff.hour, minutes: cutoff.minute};
+  const start = instantToPickerValues(defaultWindow.start, zones);
+  const end = instantToPickerValues(defaultWindow.end, zones);
   const initialValues: AdminDailyReportCreateFormValues = {
     title: '',
     customPeriod: false,
-    startDate: start.date,
-    startTime: start.time,
-    endDate: end.date,
-    endTime: end.time,
+    startDate: start?.date ?? now,
+    startTime: start?.time ?? cutoffTime,
+    endDate: end?.date ?? now,
+    endTime: end?.time ?? cutoffTime,
   };
 
   return (

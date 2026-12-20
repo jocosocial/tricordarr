@@ -1,14 +1,14 @@
 import type {InfiniteData} from '@tanstack/react-query';
 import {parseISO} from 'date-fns';
+import moment from 'moment-timezone';
 import ical, {type VEvent} from 'node-ical';
 
 import {EventType} from '#src/Enums/EventType';
 import type {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
 import {AgeRatingHelpers} from '#src/Helpers/Enums/AgeRatingHelpers';
-import {getTimeZoneOffset} from '#src/Libraries/DateTime';
 import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
 import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
-import type {CruiseDayTime, ScheduleCardMarkerType, ScheduleFilterSettings} from '#src/Types';
+import type {ScheduleCardMarkerType, ScheduleFilterSettings} from '#src/Types';
 
 /**
  * Resolves which schedule sources should be included, falling back to the config-driven
@@ -143,33 +143,20 @@ export const buildScheduleList = (
 /**
  * Determine the index of the item in a list of schedule objects should be considered
  * the one where "now" is. This enables the user to jump (roughly) to that point in
- * the list.
- * @param nowDayTime CruiseDayTime of the current day and minutes into the day that we are.
- * @param itemList List of items
- * @param calcDayTime Computes the CruiseDayTime of an instant (see useCalcCruiseDayTime).
- * @param referenceTimeZoneID Time Zone ID to use for "now" (typically the boat timezone at current time).
+ * the list. Items are compared with `apparentNow` as instants, so a zone change between now and an item is exact.
+ * @param apparentNow The instant to compare with (see `getApparentNow`). For a list showing one day, pass that day's
+ * apparent now so the list scrolls to the same time of day as now.
+ * @param itemList List of items, in start order.
  */
-export const getScheduleScrollIndex = (
-  nowDayTime: CruiseDayTime,
-  itemList: ScheduleListItem[],
-  calcDayTime: (date: Date) => CruiseDayTime,
-  referenceTimeZoneID: string,
-) => {
+export const getScheduleScrollIndex = (apparentNow: Date, itemList: ScheduleListItem[]) => {
+  const nowMs = apparentNow.getTime();
   for (let i = 0; i < itemList.length; i++) {
     // Creating a dedicated variable makes the parser happier.
     const scheduleItem = itemList[i];
     if (!scheduleItem.startTime || !scheduleItem.timeZoneID) {
       break;
     }
-    const itemStartDayTime = calcDayTime(parseISO(scheduleItem.startTime));
-    const tzOffset = getTimeZoneOffset(referenceTimeZoneID, scheduleItem.timeZoneID, scheduleItem.startTime);
-    // ScheduleItems that are present in the early hours of the day (00:00-03:00)
-    // mess with the detection since their dayMinutes are large (coming from the previous day).
-    // Skip these for consideration of the now index.
-    if (nowDayTime.cruiseDay !== itemStartDayTime.cruiseDay) {
-      continue;
-    }
-    if (nowDayTime.dayMinutes - tzOffset <= itemStartDayTime.dayMinutes) {
+    if (nowMs <= parseISO(scheduleItem.startTime).getTime()) {
       // The current i index is the next event in the schedule. Put another way,
       // it's the first upcoming event.
 
@@ -182,7 +169,7 @@ export const getScheduleScrollIndex = (
         if (!previousItem || !previousItem.startTime || !previousItem.timeZoneID) {
           break;
         }
-        let separatorID = getScheduleListTimeSeparatorID(new Date(previousItem.startTime));
+        let separatorID = getScheduleListTimeSeparatorID(previousItem.startTime, previousItem.timeZoneID);
         if (!previousMarkerID) {
           previousMarkerID = separatorID;
         } else {
@@ -199,21 +186,6 @@ export const getScheduleScrollIndex = (
   }
   // If we have ScheduleItems but Now is beyond the last one of the day, simply set the index to the last possible item.
   if (itemList.length > 0) {
-    // I have no idea why all of this was here if it was so "simple".
-    // Commenting out until I can test it more.
-    // // Creating a dedicated variable makes the parser happier.
-    // const scheduleItem = itemList[itemList.length - 1];
-    // if (!scheduleItem.startTime || !scheduleItem.timeZoneID) {
-    //   return itemList.length - 1;
-    // }
-    // const lastItemStartDayTime = calcDayTime(parseISO(scheduleItem.startTime));
-    // const lastItemTzOffset = getTimeZoneOffset(referenceTimeZoneID, scheduleItem.timeZoneID, scheduleItem.startTime);
-    // if (
-    //   nowDayTime.cruiseDay === lastItemStartDayTime.cruiseDay &&
-    //   nowDayTime.dayMinutes - lastItemTzOffset >= lastItemStartDayTime.dayMinutes
-    // ) {
-    //   return itemList.length - 1;
-    // }
     return itemList.length - 1;
   }
   // List of zero or any other situation, just return 0 (start of list);
@@ -221,58 +193,55 @@ export const getScheduleScrollIndex = (
 };
 
 /**
- * Determines if a schedule item should display a "now" or "soon" marker.
- * @param item The schedule item (event or LFG)
- * @param tzOffset Offset from the boat timezone at "now" to the item's timezone (in minutes)
- * @param nowDate Current date/time
+ * Whether schedule items show "now" and "soon" markers at all: always during the sailing, and outside it only when asked
+ * for (the markers then follow the apparent now on the mapped cruise week).
+ * @param now The real current date/time.
  * @param startDate Start Date() of the cruise, typically midnight in the port TZ.
- * @param endDate End Date() of the cruise, typically midnight in the port TZ.
- * @param showMarkersOutsideCruiseWeek When false, markers are suppressed unless nowDate falls within [startDate, endDate).
- * @param calcDayTime Computes the CruiseDayTime of an instant (see useCalcCruiseDayTime).
+ * @param endDate End Date() of the cruise, typically midnight in the port TZ. Exclusive.
+ * @param showMarkersOutsideCruiseWeek Show them outside [startDate, endDate) as well.
  */
-export const getScheduleItemMarker = (
-  item: ScheduleListItem,
-  tzOffset: number,
-  nowDate: Date,
+export const areScheduleMarkersShown = (
+  now: Date,
   startDate: Date,
   endDate: Date,
   showMarkersOutsideCruiseWeek: boolean,
-  calcDayTime: (date: Date) => CruiseDayTime,
-): ScheduleCardMarkerType => {
+): boolean => showMarkersOutsideCruiseWeek || (now >= startDate && now < endDate);
+
+/** How long before an item starts it counts as "soon", in milliseconds. */
+const SOON_WINDOW_MS = 30 * 60 * 1000;
+
+/**
+ * Determines if a schedule item should display a "now" or "soon" marker. Both are instant comparisons against
+ * `apparentNow`: "now" is `start <= apparentNow < end` and "soon" is the half hour before the start. They need no zone
+ * and no cruise day, so an item that crosses midnight or the day boundary, or a zone change, is handled the same as any
+ * other. Whether markers show at all outside the cruise week is the caller's decision (`areScheduleMarkersShown`).
+ * @param item The schedule item (event or LFG)
+ * @param apparentNow The instant to compare with (see `getApparentNow`): the real now during the sailing.
+ */
+export const getScheduleItemMarker = (item: ScheduleListItem, apparentNow: Date): ScheduleCardMarkerType => {
   if (!item.startTime || !item.endTime || !item.timeZoneID) {
     return;
   }
-  if (!showMarkersOutsideCruiseWeek && (nowDate < startDate || nowDate >= endDate)) {
-    return;
-  }
-  const itemStartTime = parseISO(item.startTime);
-  const itemEndTime = parseISO(item.endTime);
-  const eventStartDayTime = calcDayTime(itemStartTime);
-  const eventEndDayTime = calcDayTime(itemEndTime);
-  const nowDayTime = calcDayTime(nowDate);
-
-  if (
-    nowDayTime.cruiseDay === eventStartDayTime.cruiseDay &&
-    nowDayTime.dayMinutes - tzOffset >= eventStartDayTime.dayMinutes &&
-    nowDayTime.dayMinutes - tzOffset < eventEndDayTime.dayMinutes
-  ) {
+  const start = parseISO(item.startTime).getTime();
+  const end = parseISO(item.endTime).getTime();
+  const nowMs = apparentNow.getTime();
+  if (start <= nowMs && nowMs < end) {
     return 'now';
-  } else if (
-    nowDayTime.cruiseDay === eventStartDayTime.cruiseDay &&
-    nowDayTime.dayMinutes - tzOffset >= eventStartDayTime.dayMinutes - 30 &&
-    nowDayTime.dayMinutes - tzOffset < eventStartDayTime.dayMinutes
-  ) {
+  } else if (start - SOON_WINDOW_MS <= nowMs && nowMs < start) {
     return 'soon';
   }
 };
 
 /**
- * Returns a string identifier of a schedule item. Convention is this is "HH:MM" which indicates
- * a block of time that we care about for things like rendering separators or determining when
- * "now" is and if this is block we are in.
- * @param date Date object to generate the ID for.
+ * Returns a string identifier of a schedule item's start: the calendar day and "HH:MM" on the ship's clocks in the
+ * item's own zone. It marks a block of time that we care about for things like rendering separators or determining
+ * when "now" is and if this is block we are in. The day is part of it so that items at the same clock time on
+ * different days are different blocks, and the zone keeps it independent of the device.
+ * @param startTime ISO8601 start of the item.
+ * @param timeZoneID The item's time zone ID.
  */
-export const getScheduleListTimeSeparatorID = (date: Date) => `${date.getHours()}:${date.getMinutes()}`;
+export const getScheduleListTimeSeparatorID = (startTime: string, timeZoneID: string) =>
+  moment(startTime).tz(timeZoneID).format('YYYY-MM-DD HH:mm');
 
 export const getCalFeedFromUrl = async (feedUrl: string) => {
   const icalResponse = await ical.async.fromURL(feedUrl);

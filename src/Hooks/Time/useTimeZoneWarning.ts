@@ -1,7 +1,10 @@
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
+import {useClockSkewMs} from '#src/Hooks/Time/useClockSkewMs';
 import useDateTime from '#src/Libraries/DateTime';
+import {shouldShowClockWarning} from '#src/Libraries/Time/ClockSkew';
+import {deviceOffsetDiffersFromServer} from '#src/Libraries/Time/DeviceTime';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 
 /**
@@ -31,11 +34,15 @@ function shouldShowTimezoneWarning(params: {
 
 export interface UseTimeZoneWarningReturn {
   showTimeZoneWarning: boolean;
+  /** Whether the device clock itself, as distinct from its zone, is wrong by more than a few minutes. */
+  showClockWarning: boolean;
+  /** Server time minus device time in milliseconds, when measured. */
+  clockSkewMs?: number;
 }
 
 /**
- * Device vs server timezone: .getTimezoneOffset() is in minutes and opposite sign
- * from the server (server "you're -4" vs device "they're +4"), so we flip sign.
+ * Device vs server timezone, compared as UTC offsets in seconds east of UTC. The device's
+ * offset comes from `getDeviceUtcOffsetSeconds`, not from `Date.getTimezoneOffset()`.
  */
 export const useTimeZoneWarning = (): UseTimeZoneWarningReturn => {
   const {appConfig} = useConfig();
@@ -46,8 +53,10 @@ export const useTimeZoneWarning = (): UseTimeZoneWarningReturn => {
   });
   // Re-evaluate every minute so an expired snooze re-shows the warning without a restart.
   const now = useDateTime('minute');
-  const deviceTimeOffset = new Date().getTimezoneOffset() * -60;
-  const deviceOffsetMismatch = !!userNotificationData && deviceTimeOffset !== userNotificationData.serverTimeOffset;
+  // The device's zone from the native side, read on each of those ticks (and on resume, which ticks it too) so a zone
+  // change is seen without restarting the app. See DeviceTime.ts.
+  const deviceOffsetMismatch =
+    !!userNotificationData && deviceOffsetDiffersFromServer(userNotificationData.serverTimeOffset, now);
   const showTimeZoneWarning = shouldShowTimezoneWarning({
     preRegistrationMode,
     deviceOffsetMismatch,
@@ -56,5 +65,13 @@ export const useTimeZoneWarning = (): UseTimeZoneWarningReturn => {
     snoozeUntil: appConfig.timezoneWarningSnoozeUntil,
     now: now.getTime(),
   });
-  return {showTimeZoneWarning};
+  const clockSkewMs = useClockSkewMs();
+  const showClockWarning = shouldShowClockWarning({
+    preRegistrationMode,
+    clockSkewMs,
+    silenceTimezoneWarnings: appConfig.silenceTimezoneWarnings,
+    snoozeUntil: appConfig.timezoneWarningSnoozeUntil,
+    now: now.getTime(),
+  });
+  return {showTimeZoneWarning, showClockWarning, clockSkewMs};
 };

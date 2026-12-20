@@ -407,7 +407,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         }: {
           route: RouteProp<CommonStackParamList, typeof CommonStackComponents.moderatorReportsScreen>;
         }) => ({
-          title: route.params.closed ? 'Closed Reports' : 'Open Reports',
+          title: route.params?.closed ? 'Closed Reports' : 'Open Reports',
         })}
       />
       <Stack.Screen

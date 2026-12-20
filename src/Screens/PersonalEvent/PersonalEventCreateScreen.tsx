@@ -89,11 +89,11 @@ const PersonalEventCreateForm = ({initialValues, outboxID}: PersonalEventCreateF
   return (
     <FezCreateScreenBase
       initialValues={initialValues}
-      buildFezContentData={(values, startTime, endTime) => ({
+      buildFezContentData={(values, {startTime, endTime}) => ({
         title: values.title,
         info: values.info,
-        startTime: startTime.toISOString(),
-        endTime: endTime.toISOString(),
+        startTime,
+        endTime,
         location: values.location,
         minCapacity: 0,
         maxCapacity: 0,
