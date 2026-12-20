@@ -21,12 +21,12 @@ export const AdminLocationsHelpScreen = () => {
             event or Quartermastarr item, and they filter the schedule by venue.
           </HelpTopicView>
           <HelpTopicView title={'Sched and Custom'}>
-            Locations marked Sched came from Sched's venue list. Their name and address can't be changed, but they can
-            be hidden. Custom locations were added here and can be edited freely.
+            Locations that came from Sched's venue list can't have their name or address changed, only be hidden. Custom
+            locations were added here and can be edited freely.
           </HelpTopicView>
-          <HelpTopicView title={'Hidden'}>
-            A hidden location is left out of suggestions and the schedule venue filter. Hide a Sched location rather
-            than deleting it, because a deleted one comes back the next time Sched is loaded.
+          <HelpTopicView title={'Hidden'} icon={AppIcons.hide}>
+            The icon marks a hidden location, which is left out of suggestions and the schedule venue filter. Hide a
+            Sched location rather than deleting it, because a deleted one comes back the next time Sched is loaded.
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Floating Action Button'} />

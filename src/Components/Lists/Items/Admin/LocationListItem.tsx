@@ -1,10 +1,11 @@
 import React, {memo, useCallback, useMemo} from 'react';
 import {StyleSheet} from 'react-native';
-import {Text} from 'react-native-paper';
 
+import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {ListItem} from '#src/Components/Lists/ListItem';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {LocationData} from '#src/Structs/ControllerStructs';
@@ -14,8 +15,8 @@ interface LocationListItemProps {
 }
 
 /**
- * Row for a location: its name in bold, its address (and "Hidden" when it is) beneath, and where it came from
- * (Sched or Custom) on the right. Tapping opens it for editing.
+ * Row for a location: its name in bold and its address beneath, with a hidden icon on the right when the location
+ * is hidden. Tapping opens it for editing.
  */
 const LocationListItemInternal = ({location}: LocationListItemProps) => {
   const {commonStyles} = useStyles();
@@ -37,9 +38,6 @@ const LocationListItemInternal = ({location}: LocationListItemProps) => {
           ...commonStyles.bold,
           ...commonStyles.onBackground,
         },
-        source: {
-          ...commonStyles.onSurfaceVariant,
-        },
       }),
     [commonStyles, theme.colors.background],
   );
@@ -47,12 +45,8 @@ const LocationListItemInternal = ({location}: LocationListItemProps) => {
   const onPress = useCallback(() => openPath(AppPaths.adminLocationEdit(location.locationID)), [openPath, location]);
   // A row with nothing to show still renders this line, as a non-breaking space, so every row is the same height at
   // any text size.
-  const description =
-    [location.address, location.isHidden ? 'Hidden' : undefined].filter(Boolean).join(' · ') || '\u00A0';
-  const getRight = useCallback(
-    () => <Text style={styles.source}>{location.schedID ? 'Sched' : 'Custom'}</Text>,
-    [location.schedID, styles.source],
-  );
+  const description = location.address || '\u00A0';
+  const getRight = useCallback(() => <AppIcon icon={AppIcons.hide} />, []);
 
   return (
     <ListItem
@@ -64,7 +58,7 @@ const LocationListItemInternal = ({location}: LocationListItemProps) => {
       titleNumberOfLines={2}
       description={description}
       descriptionNumberOfLines={2}
-      right={getRight}
+      right={location.isHidden ? getRight : undefined}
       onPress={onPress}
     />
   );
