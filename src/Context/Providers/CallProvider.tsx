@@ -1,10 +1,12 @@
 import {useAppState} from '@react-native-community/hooks';
 import React, {type PropsWithChildren, useCallback, useEffect, useReducer, useRef, useState} from 'react';
 import {Platform} from 'react-native';
+import {RESULTS} from 'react-native-permissions';
 import type ReconnectingWebSocket from 'reconnecting-websocket';
 import {v4 as uuidv4} from 'uuid';
 
 import {CallContext, CallState, type ReceiveCallOptions} from '#src/Context/Contexts/CallContext';
+import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -25,6 +27,9 @@ import {CallActions, callReducer, initialCallState} from '#src/Reducers/Call/Cal
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('CallProvider.tsx');
+
+/** How long an outgoing call waits to connect before it is given up as unanswered. */
+const OUTGOING_CALL_TIMEOUT_MS = 60 * 1000;
 
 export const CallProvider = ({children}: PropsWithChildren) => {
   const [state, dispatch] = useReducer(callReducer, initialCallState);
@@ -70,6 +75,7 @@ export const CallProvider = ({children}: PropsWithChildren) => {
   const [isMutePending, setMutePending] = useState(false);
   const [isSpeakerPending, setSpeakerPending] = useState(false);
   const {setSnackbarPayload} = useSnackbar();
+  const {requestMicrophonePermission} = usePermissions();
   const {currentAccount} = useSession();
   const currentAccountID = currentAccount?.accountID;
   const appState = useAppState();
@@ -277,8 +283,36 @@ export const CallProvider = ({children}: PropsWithChildren) => {
     }
   }, []);
 
+  /**
+   * Asks for the microphone if it isn't granted yet. Calls need it for capture and for the Android
+   * microphone foreground service, so a call is never placed or answered without it. Tells the user
+   * when it was refused.
+   */
+  const ensureMicrophonePermission = useCallback(async () => {
+    const status = await requestMicrophonePermission();
+    if (status === RESULTS.GRANTED) {
+      return true;
+    }
+    logger.warn('[CallProvider] Microphone permission not granted:', status);
+    setSnackbarPayload({
+      message:
+        status === RESULTS.BLOCKED
+          ? 'Calls need microphone access. Enable it for this app in your device settings.'
+          : 'Calls need microphone access. Allow it to place or answer a call.',
+      messageType: 'error',
+    });
+    return false;
+  }, [requestMicrophonePermission, setSnackbarPayload]);
+
+  /**
+   * Places a call to the user. Resolves false, without starting anything, when the microphone
+   * permission is refused.
+   */
   const initiateCall = useCallback(
-    async (userHeader: UserHeader) => {
+    async (userHeader: UserHeader): Promise<boolean> => {
+      if (!(await ensureMicrophonePermission())) {
+        return false;
+      }
       const callID = uuidv4();
       logger.debug('[CallProvider] initiateCall() starting - callID:', callID, 'callee:', userHeader.username);
 
@@ -614,8 +648,9 @@ export const CallProvider = ({children}: PropsWithChildren) => {
         pendingAudioStartSocketRef.current = null;
         dispatch({type: CallActions.END});
       }
+      return true;
     },
-    [startAudioWhenReady, stopAudioStreaming, setSnackbarPayload, state.currentCall],
+    [ensureMicrophonePermission, startAudioWhenReady, stopAudioStreaming, setSnackbarPayload, state.currentCall],
   );
 
   /**
@@ -651,11 +686,18 @@ export const CallProvider = ({children}: PropsWithChildren) => {
     }
   }, []);
 
+  /**
+   * Answers the ringing call. Resolves false, leaving it ringing, when there is no call to answer or
+   * the microphone permission is refused.
+   */
   const answerCall = useCallback(
-    async (callID: string) => {
+    async (callID: string): Promise<boolean> => {
       if (!state.currentCall) {
         logger.warn('[CallProvider] No current call to answer');
-        return;
+        return false;
+      }
+      if (!(await ensureMicrophonePermission())) {
+        return false;
       }
 
       dispatch({type: CallActions.ANSWER, payload: {callID}});
@@ -970,8 +1012,16 @@ export const CallProvider = ({children}: PropsWithChildren) => {
         pendingAudioStartSocketRef.current = null;
         dispatch({type: CallActions.END});
       }
+      return true;
     },
-    [state.currentCall, answerMutation, startAudioWhenReady, stopAudioStreaming, setSnackbarPayload],
+    [
+      state.currentCall,
+      ensureMicrophonePermission,
+      answerMutation,
+      startAudioWhenReady,
+      stopAudioStreaming,
+      setSnackbarPayload,
+    ],
   );
 
   const declineCall = useCallback(
@@ -1106,6 +1156,23 @@ export const CallProvider = ({children}: PropsWithChildren) => {
     // to NotificationDataListener and thrashing its WebSocket handler.
   }, [declineMutation, stopAudioStreaming]);
 
+  // The server gives no answer for a call it could not register (for example, one side still has a
+  // stale call), and a callee that never picks up is not reported either, so an outgoing call that has
+  // not connected by now is ended instead of waiting forever on "Connecting...".
+  const outgoingCallID = state.currentCall && !state.currentCall.isIncoming ? state.currentCall.callID : undefined;
+  const isConnectingOutgoing = state.state === CallState.INITIATING || state.state === CallState.CONNECTING;
+  useEffect(() => {
+    if (!outgoingCallID || !isConnectingOutgoing) {
+      return;
+    }
+    const timeout = setTimeout(() => {
+      logger.warn('[CallProvider] Outgoing call timed out before connecting', outgoingCallID);
+      setSnackbarPayload({message: 'No answer.', messageType: 'error'});
+      void endCall();
+    }, OUTGOING_CALL_TIMEOUT_MS);
+    return () => clearTimeout(timeout);
+  }, [outgoingCallID, isConnectingOutgoing, endCall, setSnackbarPayload]);
+
   const toggleMute = useCallback(async () => {
     if (muteChangeInFlightRef.current) {
       logger.debug('[CallProvider] toggleMute ignored, a change is already in flight');
@@ -1231,11 +1298,16 @@ export const CallProvider = ({children}: PropsWithChildren) => {
 
   /**
    * Answers the ringing call after the user accepted it in the CallKit UI, and opens the call screen.
+   * Declines it instead when the microphone permission is refused.
    */
   const answerFromCallKit = useCallback(
-    (callID: string) => {
+    async (callID: string) => {
       answeredViaCallKitRef.current = true;
-      void answerCall(callID);
+      if (!(await answerCall(callID))) {
+        // Left ringing, so CallKit's answered call would otherwise hang with nothing behind it.
+        await declineCall(callID);
+        return;
+      }
 
       // Navigate to ActiveCallScreen after answering
       // When device is unlocked, iOS hands control to the app after CallKit answer
@@ -1243,7 +1315,7 @@ export const CallProvider = ({children}: PropsWithChildren) => {
       logger.debug('[CallProvider] Navigating to ActiveCallScreen after CallKit answer');
       openPath(AppPaths.krakenTalkActiveCall({callID}), {inTab: true});
     },
-    [answerCall],
+    [answerCall, declineCall],
   );
 
   // Set CallKit event handlers once on mount
@@ -1273,7 +1345,7 @@ export const CallProvider = ({children}: PropsWithChildren) => {
 
         if (uuidsMatch && currentState === CallState.RINGING) {
           // Use the original currentCallID (uppercase) for consistency with server
-          answerFromCallKit(currentCallID!);
+          void answerFromCallKit(currentCallID!);
         } else {
           // The call may not have reached the ringing state here yet. The effect below answers it
           // once it does, and drops the answer if a different call turns up.
@@ -1393,7 +1465,7 @@ export const CallProvider = ({children}: PropsWithChildren) => {
     }
     pendingCallKitAnswerRef.current = undefined;
     if (pendingAnswer.toLowerCase() === call.callID.toLowerCase()) {
-      answerFromCallKit(call.callID);
+      void answerFromCallKit(call.callID);
     }
   }, [state.currentCall, state.state, currentAccountID, answerFromCallKit, setSnackbarPayload]);
 

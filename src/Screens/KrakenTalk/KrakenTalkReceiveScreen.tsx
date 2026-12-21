@@ -61,7 +61,13 @@ const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
     }
     respondedRef.current = true;
     setResponding(true);
-    await answerCall(route.params.callID);
+    const answered = await answerCall(route.params.callID);
+    if (!answered) {
+      // Left ringing (the microphone was refused), so Answer or Decline can be pressed again.
+      respondedRef.current = false;
+      setResponding(false);
+      return;
+    }
     // This is a replace instead of a push because we want to remove this screen
     // from the stack and never go back.
     openPath(AppPaths.krakenTalkActiveCall({callID: route.params.callID}), {mode: 'replace'});
@@ -122,7 +128,7 @@ const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
               {route.params.callerUsername}
             </Text>
 
-            <Text variant={'titleMedium'} style={styles.callStatus}>
+            <Text variant={'titleMedium'} style={styles.callStatus} testID={'krakenTalkIncomingStatus-text'}>
               Incoming Call...
             </Text>
 
@@ -130,6 +136,7 @@ const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
               <Button
                 mode={'contained'}
                 onPress={onDecline}
+                testID={'krakenTalkDecline-button'}
                 disabled={responding}
                 buttonColor={theme.colors.error}
                 icon={'phone-hangup'}
@@ -141,6 +148,7 @@ const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
               <Button
                 mode={'contained'}
                 onPress={onAnswer}
+                testID={'krakenTalkAnswer-button'}
                 disabled={responding}
                 buttonColor={theme.colors.twitarrPositiveButton}
                 icon={'phone'}

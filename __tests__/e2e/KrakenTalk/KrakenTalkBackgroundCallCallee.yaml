@@ -1,0 +1,55 @@
+# The callee's half of a KrakenTalk call (see KrakenTalkBackgroundCallCaller.yaml). It favorites the
+# caller through the API (KrakenTalk only allows calling someone who has favorited you), then waits
+# for the incoming call, answers it, and stays connected until the caller hangs up.
+#
+# Start this flow first and let it reach the wait for the call, then start the caller flow on the other
+# device. It waits up to four minutes for the call.
+#
+# Precondition: the app is signed in as the callee (run ../OOBE/Login.yaml first) and open.
+#
+# Env (pass with `-e NAME=value`; see docs/Testing.md, "Flow environment variables"):
+#   APP_ID             Required. com.tricordarr on Android, com.grantcohoe.tricordarr on iOS.
+#   SERVER_URL         Required. Server base URL, e.g. https://beta.twitarr.com.
+#   TWITARR_USER       Required. The callee's username.
+#   TWITARR_PASSWORD   Required. The callee's password.
+#   CALLER_USER        Required. The account that will place the call.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/FavoriteCaller.yaml
+# Bring the running app forward without restarting it, which would drop the dev client's Metro connection.
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: '(?s).*Forums.*'
+    timeout: 60000
+# On Android an incoming call is not a screen: the native push service posts a ringing notification with
+# Decline and Answer buttons, so the call is answered from the notification shade. It is pulled down now
+# and stays open until the notification shows (a heads-up banner alone is gone in seconds).
+- swipe:
+    start: 50%, 0%
+    end: 50%, 60%
+    duration: 400
+- extendedWaitUntil:
+    visible: 'Answer'
+    timeout: 240000
+- tapOn: 'Answer'
+# Answer opens the incoming call screen with autoAnswer, which answers as soon as the call is ringing and
+# replaces itself with the call screen. Assert that screen before pulling the shade over it. The call is then
+# followed through its ongoing-call notification, which goes when the caller hangs up.
+- extendedWaitUntil:
+    visible:
+      id: 'krakenTalkCallStatus-text'
+    timeout: 30000
+- swipe:
+    start: 50%, 0%
+    end: 50%, 60%
+    duration: 400
+- extendedWaitUntil:
+    visible: 'Call with .*'
+    timeout: 30000
+# Stay on the call until the caller hangs up, which removes the notification.
+- extendedWaitUntil:
+    notVisible: 'Call with .*'
+    timeout: 240000
+- pressKey: Back
