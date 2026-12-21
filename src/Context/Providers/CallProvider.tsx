@@ -28,6 +28,9 @@ import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('CallProvider.tsx');
 
+/** How long an outgoing call waits to connect before it is given up as unanswered. */
+const OUTGOING_CALL_TIMEOUT_MS = 60 * 1000;
+
 export const CallProvider = ({children}: PropsWithChildren) => {
   const [state, dispatch] = useReducer(callReducer, initialCallState);
   const durationIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -1152,6 +1155,23 @@ export const CallProvider = ({children}: PropsWithChildren) => {
     // recreate every second from the duration timer, propagating through CallContext
     // to NotificationDataListener and thrashing its WebSocket handler.
   }, [declineMutation, stopAudioStreaming]);
+
+  // The server gives no answer for a call it could not register (for example, one side still has a
+  // stale call), and a callee that never picks up is not reported either, so an outgoing call that has
+  // not connected by now is ended instead of waiting forever on "Connecting...".
+  const outgoingCallID = state.currentCall && !state.currentCall.isIncoming ? state.currentCall.callID : undefined;
+  const isConnectingOutgoing = state.state === CallState.INITIATING || state.state === CallState.CONNECTING;
+  useEffect(() => {
+    if (!outgoingCallID || !isConnectingOutgoing) {
+      return;
+    }
+    const timeout = setTimeout(() => {
+      logger.warn('[CallProvider] Outgoing call timed out before connecting', outgoingCallID);
+      setSnackbarPayload({message: 'No answer.', messageType: 'error'});
+      void endCall();
+    }, OUTGOING_CALL_TIMEOUT_MS);
+    return () => clearTimeout(timeout);
+  }, [outgoingCallID, isConnectingOutgoing, endCall, setSnackbarPayload]);
 
   const toggleMute = useCallback(async () => {
     if (muteChangeInFlightRef.current) {

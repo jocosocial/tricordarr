@@ -35,13 +35,12 @@ appId: ${APP_ID}
     timeout: 240000
 - tapOn: 'Answer'
 # Answer opens the incoming call screen with autoAnswer, which answers as soon as the call is ringing and
-# moves on to the call screen, so the answer is not asserted on screen (the call screen is short-lived here).
-# The call is followed through its ongoing-call notification instead: it shows once the call connects and
-# goes when the caller hangs up.
+# replaces itself with the call screen. Assert that screen before pulling the shade over it. The call is then
+# followed through its ongoing-call notification, which goes when the caller hangs up.
 - extendedWaitUntil:
-    visible: 'zzz-never-on-screen'
-    timeout: 3000
-    optional: true
+    visible:
+      id: 'krakenTalkCallStatus-text'
+    timeout: 30000
 - swipe:
     start: 50%, 0%
     end: 50%, 60%
