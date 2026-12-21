@@ -12,7 +12,7 @@ import type {ScheduleFilterSettings} from '#src/Types';
 
 /**
  * Provides the schedule filter state (see #458): sources (which lists contribute items —
- * additive/OR) and refinements (event type, favorite, shutternaut status, age rating, unread — narrow a
+ * additive/OR) and refinements (event type, favorite, shutternaut status, age rating, venue, unread — narrow a
  * source, AND). Selecting a refinement implies its source; deselecting a source clears its
  * refinements. See resolveScheduleSources() in src/Libraries/Schedule.ts for how eventSources
  * resolves to a concrete set.
@@ -26,6 +26,7 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
   const [eventFavoriteFilter, setEventFavoriteFilter] = useState(false);
   const [eventShutternautFilter, setEventShutternautFilter] = useState<ShutternautFilterKey | undefined>(undefined);
   const [eventAgeRatingFilter, setEventAgeRatingFilter] = useState<AgeRatingFilterKey | undefined>(undefined);
+  const [eventLocationFilter, setEventLocationFilter] = useState('');
   const [eventPersonalUnreadFilter, setEventPersonalUnreadFilter] = useState(false);
 
   // Shutternaut filters only make sense for users holding one of the roles. If the role is
@@ -104,6 +105,19 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
     [addSource],
   );
 
+  const setEventLocationFilterWithSource = useCallback(
+    (value: React.SetStateAction<string>) => {
+      setEventLocationFilter(prev => {
+        const next = typeof value === 'function' ? value(prev) : value;
+        if (next) {
+          addSource('officialEvents');
+        }
+        return next;
+      });
+    },
+    [addSource],
+  );
+
   const setEventPersonalUnreadFilterWithSource = useCallback(
     (value: React.SetStateAction<boolean>) => {
       setEventPersonalUnreadFilter(prev => {
@@ -128,6 +142,7 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
             setEventFavoriteFilter(false);
             setEventShutternautFilter(undefined);
             setEventAgeRatingFilter(undefined);
+            setEventLocationFilter('');
           }
           if (source === 'privateEvents') {
             setEventPersonalUnreadFilter(false);
@@ -146,6 +161,7 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
     setEventFavoriteFilter(false);
     setEventShutternautFilter(undefined);
     setEventAgeRatingFilter(undefined);
+    setEventLocationFilter('');
     setEventPersonalUnreadFilter(false);
   }, []);
 
@@ -156,6 +172,7 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
       eventFavoriteFilter,
       eventShutternautFilter,
       eventAgeRatingFilter,
+      eventLocationFilter: eventLocationFilter || undefined,
       eventPersonalUnreadFilter,
       showJoinedLfgs: appConfig.schedule.eventsShowJoinedLfgs,
       showOpenLfgs: appConfig.schedule.eventsShowOpenLfgs,
@@ -167,6 +184,7 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
       eventFavoriteFilter,
       eventShutternautFilter,
       eventAgeRatingFilter,
+      eventLocationFilter,
       eventPersonalUnreadFilter,
       appConfig.schedule.eventsShowJoinedLfgs,
       appConfig.schedule.eventsShowOpenLfgs,
@@ -180,6 +198,7 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
     eventFavoriteFilter ||
     eventShutternautFilter !== undefined ||
     eventAgeRatingFilter !== undefined ||
+    eventLocationFilter ||
     eventPersonalUnreadFilter
   );
 
@@ -197,6 +216,8 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
         setEventShutternautFilter: setEventShutternautFilterWithSource,
         eventAgeRatingFilter,
         setEventAgeRatingFilter: setEventAgeRatingFilterWithSource,
+        eventLocationFilter,
+        setEventLocationFilter: setEventLocationFilterWithSource,
         eventPersonalUnreadFilter,
         setEventPersonalUnreadFilter: setEventPersonalUnreadFilterWithSource,
         scheduleFilterSettings,

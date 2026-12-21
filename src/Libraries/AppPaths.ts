@@ -270,6 +270,7 @@ export const AppPaths = {
   accountsHelp: () => buildPath('AccountsHelpScreen'),
   adminAuditLogHelp: () => buildPath('AdminAuditLogHelpScreen'),
   adminClientAppsHelp: () => buildPath('AdminClientAppsHelpScreen'),
+  adminLocationsHelp: () => buildPath('AdminLocationsHelpScreen'),
   adminDailyReportsHelp: () => buildPath('AdminDailyReportsHelpScreen'),
   adminHelp: () => buildPath('AdminHelpScreen'),
   adminPerformersHelp: () => buildPath('AdminPerformersHelpScreen'),
@@ -337,6 +338,7 @@ export const AppPaths = {
   // Admin
   adminAnnouncementEdit: (announcementID: number) => buildPath('AdminAnnouncementEditScreen', {announcementID}),
   adminClientAppEdit: (clientAppID: string) => buildPath('AdminClientAppEditScreen', {clientAppID}),
+  adminLocationEdit: (locationID: string) => buildPath('AdminLocationEditScreen', {locationID}),
   adminDailyReportCreate: () => buildPath('AdminDailyReportCreateScreen'),
   adminDailyReportDetailsEdit: (reportID: string) => buildPath('AdminDailyReportDetailsEditScreen', {reportID}),
   adminDailyReport: (reportID: string) => buildPath('AdminDailyReportScreen', {reportID}),
@@ -365,6 +367,8 @@ export const AppPaths = {
   adminDailyThemeCreate: () => buildAliasPath('AdminDailyThemeEditScreen'),
   /** Opens the form that registers a client app. */
   adminClientAppCreate: () => buildAliasPath('AdminClientAppEditScreen'),
+  /** Opens the form that adds a custom location. */
+  adminLocationCreate: () => buildAliasPath('AdminLocationEditScreen'),
   /** Opens the form that creates a hunt. */
   huntCreate: () => buildAliasPath('HuntEditScreen'),
 
@@ -455,6 +459,9 @@ export const AppPaths = {
   adminEventFeedback: () => buildPath('AdminEventFeedbackScreen'),
   adminFeatures: () => buildPath('AdminFeaturesScreen'),
   adminKaraoke: () => buildPath('AdminKaraokeScreen'),
+  adminLocations: () => buildPath('AdminLocationsScreen'),
+  adminLocationsSched: () => buildPath('AdminLocationsSchedScreen'),
+  adminLocationsSchedVerify: () => buildPath('AdminLocationsSchedVerifyScreen'),
   adminPerformerBulk: () => buildPath('AdminPerformerBulkScreen'),
   adminPerformerLink: () => buildPath('AdminPerformerLinkScreen'),
   adminPerformers: () => buildPath('AdminPerformersScreen'),

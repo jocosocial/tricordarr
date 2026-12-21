@@ -14,7 +14,12 @@ import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {BadResponseFormatError, createQueryClient, createSessionPersister} from '#src/Libraries/Network/APIClient';
 import {getApiClientHeaders, getClientIdentityHeaders} from '#src/Libraries/Network/ClientHeaders';
-import {isHttpClientError, isResponseValidationError, shouldRetryQuery} from '#src/Libraries/Network/Retry';
+import {
+  isHttpClientError,
+  isHttpNotFoundError,
+  isResponseValidationError,
+  shouldRetryQuery,
+} from '#src/Libraries/Network/Retry';
 import {withValidatedData} from '#src/Libraries/Network/Validation';
 import {openPath} from '#src/Libraries/OpenPath';
 import {joinUrl} from '#src/Libraries/UrlParser';
@@ -297,7 +302,9 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
           });
           return;
         }
-        if (!disruptionDetected && !serverSwitchInProgress && !isMaintenanceResponse) {
+        // A query that marks a 404 as expected (an endpoint newer than the server) works without the data.
+        const isExpectedNotFound = !!query.meta?.silentNotFound && isHttpNotFoundError(error);
+        if (!disruptionDetected && !serverSwitchInProgress && !isMaintenanceResponse && !isExpectedNotFound) {
           setSnackbarPayload({message: errorString, messageType: 'error'});
         }
       },

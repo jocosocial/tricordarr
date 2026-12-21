@@ -12,6 +12,7 @@ import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
+import {useUserLocationSuggestions} from '#src/Hooks/Events/useLocationSuggestions';
 import {
   QUARTERMASTER_DESCRIPTION_MAX,
   QUARTERMASTER_LOCATION_MAX,
@@ -19,8 +20,6 @@ import {
   QUARTERMASTER_NAME_MAX,
   QUARTERMASTER_NAME_MIN,
 } from '#src/Libraries/Quartermaster/QuartermasterForm';
-import {getUserSuggestedLocations} from '#src/Libraries/Ship';
-import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import type {QuartermasterFormValues} from '#src/Types/FormValues';
 
 interface QuartermasterFormProps {
@@ -70,7 +69,7 @@ export const QuartermasterForm = ({
   onSubmitAndAddAnother,
   buttonText = 'Save',
 }: QuartermasterFormProps) => {
-  const {data: profilePublicData} = useUserProfileQuery();
+  const locationSuggestions = useUserLocationSuggestions();
   // Which button started the submit. Formik has one onSubmit, so the secondary button flags
   // itself here before calling handleSubmit.
   const addAnotherRef = useRef(false);
@@ -132,7 +131,7 @@ export const QuartermasterForm = ({
             label={'Location (optional)'}
             autoCapitalize={'sentences'}
             maxLength={QUARTERMASTER_LOCATION_MAX}
-            suggestions={getUserSuggestedLocations(profilePublicData)}
+            suggestions={locationSuggestions}
           />
           <BooleanField
             name={'hideOwnerName'}

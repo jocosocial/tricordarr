@@ -31,6 +31,34 @@ export const alertDeleteClientApp = (onConfirm: () => void, onCancel?: () => voi
 };
 
 /**
+ * Confirms deleting a location.
+ */
+export const alertDeleteLocation = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert(
+    'Delete Location',
+    'Delete this location? A location from Sched comes back the next time Sched is loaded, so hide it instead to keep it out of suggestions.',
+    [
+      {text: 'Close', style: 'cancel', onPress: onCancel},
+      {text: 'Delete', style: 'destructive', onPress: onConfirm},
+    ],
+  );
+};
+
+/**
+ * Confirms loading the venue list from Sched into the locations.
+ */
+export const alertApplyLocationSched = (onConfirm: () => void, onCancel?: () => void): void => {
+  Alert.alert(
+    'Apply Sched Locations',
+    'Locations will be created, updated, and deleted to match Sched, except where skipped. Custom locations and hidden locations are kept. Continue?',
+    [
+      {text: 'Close', style: 'cancel', onPress: onCancel},
+      {text: 'Apply', style: 'destructive', onPress: onConfirm},
+    ],
+  );
+};
+
+/**
  * Confirms applying the schedule's theme days to the daily themes.
  */
 export const alertApplyDailyThemeSchedule = (onConfirm: () => void, onCancel?: () => void): void => {

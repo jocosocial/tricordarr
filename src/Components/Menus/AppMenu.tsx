@@ -23,6 +23,7 @@ import {useMenuBottomInset} from '#src/Hooks/Menu/useMenuBottomInset';
  */
 export interface AppMenuProps extends MenuProps {
   onScroll?: ScrollViewProps['onScroll'];
+  /** Rendered at the top of the scrolling content, so it scrolls away with the items. */
   header?: React.ReactElement | (() => React.ReactElement);
   /**
    * Whether the scroll view may overscroll past its ends (iOS bounce, Android overscroll effect).
@@ -223,12 +224,14 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
               ref={containerRef}
               style={styles.scrollViewContainer}
               onLayout={event => setMenuWidth(event.nativeEvent.layout.width)}>
-              {renderHeader()}
               <ScrollView
                 ref={scrollViewRef}
                 style={styles.scrollView}
                 keyboardShouldPersistTaps={menuProps.keyboardShouldPersistTaps || 'handled'}
                 scrollEnabled={isScrollable}
+                // Paper wraps a menu that doesn't fit below its anchor in its own scroller. On Android the
+                // inner list can't take the drag from it unless nested scrolling is on.
+                nestedScrollEnabled={true}
                 // Overscroll is off by default. Bouncing past either end exposes the plain Paper menu
                 // surface behind the content (Paper pads the menu by 8dp top and bottom). That shows
                 // as a seam next to rows or headers with their own background, e.g. the surfaceVariant
@@ -242,6 +245,7 @@ export const AppMenu = ({visible, children, onScroll, style, header, bounces = f
                 onScroll={handleScroll}
                 scrollEventThrottle={16}
                 scrollsToTop={false}>
+                {renderHeader()}
                 {children}
               </ScrollView>
               <MenuScrollIndicator visible={showTopIndicator} onPress={scrollToTop} direction={'up'} />

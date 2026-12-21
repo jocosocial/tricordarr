@@ -11,7 +11,7 @@ import {ShipTimePickerField} from '#src/Components/Forms/Fields/ShipTimePickerFi
 import {SuggestedTextField} from '#src/Components/Forms/Fields/SuggestedTextField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
-import {publicLocationSuggestions} from '#src/Libraries/Ship';
+import {usePublicLocationSuggestions} from '#src/Hooks/Events/useLocationSuggestions';
 import {
   DateValidation,
   InfoStringValidation,
@@ -50,6 +50,7 @@ export const LfgForm = ({
   allowPristineSubmit = false,
   startTimeZoneID,
 }: LfgFormProps) => {
+  const locationSuggestions = usePublicLocationSuggestions();
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting, isValid, dirty}) => (
@@ -61,7 +62,7 @@ export const LfgForm = ({
             testID={'lfgLocation-input'}
             label={'Location'}
             autoCapitalize={'words'}
-            suggestions={publicLocationSuggestions}
+            suggestions={locationSuggestions}
           />
           <FezTypePickerField name={'fezType'} testID={'lfgType-button'} label={'Type'} value={values.fezType} />
           <DatePickerField name={'startDate'} testID={'lfgStartDate-button'} limitRange={true} />

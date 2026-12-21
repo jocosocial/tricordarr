@@ -3,6 +3,7 @@ import type {QueryKey} from '@tanstack/react-query';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {getEventCacheKeys} from '#src/Queries/Events/EventCacheKeys';
 import {getHuntAdminEndpoint, getHuntEndpoint, HUNT_LIST_ENDPOINT} from '#src/Queries/Hunts/HuntCacheKeys';
+import {getLocationCacheKeys} from '#src/Queries/Locations/LocationCacheKeys';
 import {getPerformerListCacheKeys, isPerformerDetailEndpoint} from '#src/Queries/Performer/PerformerCacheKeys';
 
 /**
@@ -54,6 +55,15 @@ export const ADMIN_CLIENT_APPS_ENDPOINT = '/admin/clients';
 /** Endpoint of one client app. */
 export const getAdminClientAppEndpoint = (clientAppID: string): string =>
   `${ADMIN_CLIENT_APPS_ENDPOINT}/${clientAppID}`;
+
+/** Endpoint, and so cache key prefix, of the admin list of locations, hidden ones included. */
+export const ADMIN_LOCATIONS_ENDPOINT = '/admin/locations';
+
+/** Endpoint of the diff between the locations and Sched's venue list. */
+export const ADMIN_LOCATIONS_VERIFY_ENDPOINT = '/admin/locations/verify';
+
+/** Endpoint of the admin sync of locations from Sched. */
+export const ADMIN_LOCATIONS_APPLY_ENDPOINT = '/admin/locations/apply';
 
 /** Endpoint, and so cache key prefix, of the list of event feedback reports. */
 export const ADMIN_FEEDBACK_REPORTS_ENDPOINT = '/admin/feedback/reports';
@@ -165,6 +175,16 @@ export const getAdminClientAppCacheKeys = (clientAppID?: string): QueryKey[] => 
   }
   return keys;
 };
+
+/**
+ * Keys of every cached location list: the admin list (hidden locations included), the Sched diff, and the
+ * public list that suggestions and the schedule venue filter read.
+ */
+export const getAdminLocationCacheKeys = (): QueryKey[] => [
+  [ADMIN_LOCATIONS_ENDPOINT],
+  [ADMIN_LOCATIONS_VERIFY_ENDPOINT],
+  ...getLocationCacheKeys(),
+];
 
 /** Keys of the event feedback statistics. */
 export const getFeedbackStatsCacheKeys = (): QueryKey[] => [[ADMIN_FEEDBACK_STATS_ENDPOINT]];
