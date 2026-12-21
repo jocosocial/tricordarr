@@ -101,7 +101,7 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
             {currentCall.remoteUser.username}
           </Text>
 
-          <Text variant={'titleMedium'} style={styles.duration}>
+          <Text variant={'titleMedium'} style={styles.duration} testID={'krakenTalkCallStatus-text'}>
             {isConnecting ? 'Connecting...' : formatCallDuration(callDuration)}
           </Text>
         </View>
@@ -116,6 +116,7 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
                 selected={isMuted}
                 containerColor={isMuted ? theme.colors.errorContainer : theme.colors.surfaceVariant}
                 onPress={toggleMute}
+                testID={'krakenTalkMute-button'}
                 disabled={isMutePending}
               />
               <Text variant={'labelSmall'} style={styles.controlLabel}>
@@ -131,6 +132,7 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
                 selected={isSpeakerOn}
                 containerColor={isSpeakerOn ? theme.colors.primaryContainer : theme.colors.surfaceVariant}
                 onPress={toggleSpeaker}
+                testID={'krakenTalkSpeaker-button'}
                 disabled={isSpeakerPending}
               />
               <Text variant={'labelSmall'} style={styles.controlLabel}>
@@ -147,6 +149,7 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
               containerColor={theme.colors.error}
               iconColor={theme.colors.onError}
               onPress={handleEndCall}
+              testID={'krakenTalkHangUp-button'}
               disabled={isEnding}
             />
           </View>

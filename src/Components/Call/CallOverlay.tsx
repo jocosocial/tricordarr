@@ -104,7 +104,11 @@ const CallOverlayInner = () => {
   };
 
   return (
-    <TouchableOpacity style={[styles.container, {top: topOffset}]} onPress={handlePress} activeOpacity={0.8}>
+    <TouchableOpacity
+      style={[styles.container, {top: topOffset}]}
+      onPress={handlePress}
+      activeOpacity={0.8}
+      testID={'callOverlay-button'}>
       <View style={[styles.content, {backgroundColor: theme.colors.surface}]}>
         <View style={styles.avatarContainer}>
           <AvatarImage userHeader={currentCall.remoteUser} small={true} />
@@ -114,7 +118,10 @@ const CallOverlayInner = () => {
           <Text variant={'bodyMedium'} style={styles.username} numberOfLines={1}>
             {currentCall.remoteUser.username}
           </Text>
-          <Text variant={'bodySmall'} style={[styles.duration, {color: theme.colors.onSurfaceVariant}]}>
+          <Text
+            variant={'bodySmall'}
+            style={[styles.duration, {color: theme.colors.onSurfaceVariant}]}
+            testID={'callOverlayStatus-text'}>
             {formatCallDuration(callDuration)}
           </Text>
         </View>
@@ -125,6 +132,7 @@ const CallOverlayInner = () => {
           iconColor={theme.colors.onError}
           containerColor={theme.colors.error}
           onPress={handleEndCall}
+          testID={'callOverlayHangUp-button'}
           style={styles.endButton}
         />
       </View>
