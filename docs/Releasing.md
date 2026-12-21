@@ -6,8 +6,9 @@ Store builds are made with Expo Application Services (EAS). Each one is built an
 ## Quick reference
 
 In Claude Code, the local `/release` skill runs the whole release from the primary checkout. It checks for a clean,
-up-to-date `main`, runs `npm run deps:refresh` , builds and submits both
-platforms in parallel, and publishes the GitHub release once both succeed. By hand:
+up-to-date `main`, runs `npm run deps:refresh`, bumps the version (patch by default, `/release minor` etc.) and
+pushes the bump, builds and submits both platforms in parallel, and publishes the GitHub release once both succeed.
+By hand:
 
 ```sh
 npm run deps:refresh
