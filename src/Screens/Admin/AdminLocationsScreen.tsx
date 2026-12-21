@@ -6,8 +6,6 @@ import {AdminLocationsFAB} from '#src/Components/Buttons/FloatingActionButtons/A
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {LocationListItem} from '#src/Components/Lists/Items/Admin/LocationListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -62,9 +60,6 @@ const AdminLocationsScreenInner = ({navigation}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListSection>
-          <ListSubheader>Locations</ListSubheader>
-        </ListSection>
         {!data?.length && (
           <PaddedContentView padTop={true}>
             <Text>No locations.</Text>
