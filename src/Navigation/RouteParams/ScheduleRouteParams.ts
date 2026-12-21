@@ -100,11 +100,11 @@ export const KrakenTalkReceiveParamsSchema = z.object({
   ...KrakenTalkReceiveQuerySchema.shape,
 });
 export const KrakenTalkCreateQuerySchema = z.object({
-  /** The user to call at once. Omitted to pick one. */
-  initialUserID: z.string().optional(),
+  /** The user to call. */
+  initialUserID: z.string(),
 });
 export type KrakenTalkCreateQuery = z.infer<typeof KrakenTalkCreateQuerySchema>;
-export const KrakenTalkCreateParamsSchema = KrakenTalkCreateQuerySchema.optional();
+export const KrakenTalkCreateParamsSchema = KrakenTalkCreateQuerySchema;
 export const KrakenTalkActiveCallQuerySchema = z.object({callID: z.string()});
 export type KrakenTalkActiveCallQuery = z.infer<typeof KrakenTalkActiveCallQuerySchema>;
 export const KrakenTalkActiveCallParamsSchema = KrakenTalkActiveCallQuerySchema.optional();

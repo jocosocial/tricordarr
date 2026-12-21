@@ -61,7 +61,13 @@ const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
     }
     respondedRef.current = true;
     setResponding(true);
-    await answerCall(route.params.callID);
+    const answered = await answerCall(route.params.callID);
+    if (!answered) {
+      // Left ringing (the microphone was refused), so Answer or Decline can be pressed again.
+      respondedRef.current = false;
+      setResponding(false);
+      return;
+    }
     // This is a replace instead of a push because we want to remove this screen
     // from the stack and never go back.
     openPath(AppPaths.krakenTalkActiveCall({callID: route.params.callID}), {mode: 'replace'});

@@ -1,5 +1,5 @@
 # The caller's half of a KrakenTalk call that keeps running while the app is in the background. It
-# places the call, accepts the microphone prompt, waits for the other end to answer, goes Home, pulls
+# places the call (accepting the microphone prompt it raises), waits for the other end to answer, goes Home, pulls
 # down the notification shade so the ongoing-call notification (timer) and the system microphone
 # indicator show, holds there, and hangs up from the notification. Pair it with
 # KrakenTalkBackgroundCallCallee.yaml on a second device; see that flow for the order to start them.
@@ -25,23 +25,6 @@ env:
 - extendedWaitUntil:
     visible: '(?s).*Forums.*'
     timeout: 60000
-# The app asks for the microphone in onboarding and under Settings > Chat, not when a call starts (a call
-# placed without it connects with no microphone and no ongoing-call notification), so the prompt is
-# triggered here, from the screen that owns it, and accepted on screen.
-- openLink: 'tricordarr://settings/chat'
-- extendedWaitUntil:
-    visible:
-      id: 'chatAllowMicrophone-button'
-    timeout: 30000
-- tapOn:
-    id: 'chatAllowMicrophone-button'
-- extendedWaitUntil:
-    visible: 'While using the app'
-    timeout: 15000
-- tapOn: 'While using the app'
-- extendedWaitUntil:
-    visible: 'Already Allowed'
-    timeout: 15000
 # The call screen cannot be linked to (it is internal), so a call starts from the callee's profile.
 - openLink: 'tricordarr://username/${CALLEE_USER}'
 - extendedWaitUntil:
@@ -52,6 +35,11 @@ env:
     id: 'userProfile-fab'
 - tapOn:
     id: 'userProfileCall-fab'
+# Placing a call asks for the microphone first, and the call does not start until it is allowed.
+- extendedWaitUntil:
+    visible: 'While using the app'
+    timeout: 15000
+- tapOn: 'While using the app'
 - extendedWaitUntil:
     visible:
       id: 'krakenTalkCallStatus-text'

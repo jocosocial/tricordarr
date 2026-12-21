@@ -1,13 +1,10 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import React, {useCallback, useEffect, useMemo, useRef} from 'react';
+import React, {useCallback, useEffect, useRef} from 'react';
 import {View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
-import {UserMatchSearchBar} from '#src/Components/Search/UserSearchBar/UserMatchSearchBar';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
-import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {CallState, useCall} from '#src/Context/Contexts/CallContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
@@ -27,8 +24,9 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 const logger = createLogger('KrakenTalkCreateScreen.tsx');
 
 /**
- * Picks someone to call, or calls `initialUserID` at once. The user's header is resolved from the cache the caller
- * seeded.
+ * Places a call to `initialUserID` at once and hands off to the active call screen. There is no user
+ * picker: calls start from places that already show a known user, such as a profile or a user list
+ * swipe. The user's header is resolved from the cache the caller seeded.
  */
 export const KrakenTalkCreateScreen = (props: Props) => {
   return (
@@ -43,14 +41,10 @@ export const KrakenTalkCreateScreen = (props: Props) => {
 };
 
 /**
- * Resolves `initialUserID` to a header, holding the screen until it loads. Without one, renders at once.
+ * Resolves `initialUserID` to a header, holding the screen until it loads.
  */
 const KrakenTalkCreateLoader = (props: Props) => {
-  const initialUserID = props.route.params?.initialUserID;
-  const {data, error, refetch} = useUsersHeaderQuery(initialUserID);
-  if (initialUserID === undefined) {
-    return <KrakenTalkCreateScreenInner {...props} initialUserHeader={undefined} />;
-  }
+  const {data, error, refetch} = useUsersHeaderQuery(props.route.params.initialUserID);
   return (
     <LoadGateView data={data} error={error} refetch={refetch} errorMessage={'Unable to load this user.'}>
       {header => <KrakenTalkCreateScreenInner {...props} initialUserHeader={header} />}
@@ -58,56 +52,31 @@ const KrakenTalkCreateLoader = (props: Props) => {
   );
 };
 
-const KrakenTalkCreateScreenInner = ({
-  navigation,
-  initialUserHeader,
-}: Props & {initialUserHeader: UserHeader | undefined}) => {
+/**
+ * Starts the call, then replaces itself with the active call screen. Goes back instead when the call
+ * could not be placed, such as when the microphone permission was refused.
+ */
+const KrakenTalkCreateScreenInner = ({navigation, initialUserHeader}: Props & {initialUserHeader: UserHeader}) => {
   const openPath = useOpenPath();
   const {initiateCall, currentCall, callState} = useCall();
-  const initiatingRef = useRef(false);
   const initialCallMadeRef = useRef(false);
   const pushedCallIDRef = useRef<string | null>(null);
 
-  const excludeHeaders = useMemo((): UserHeader[] => {
-    const headers: UserHeader[] = [];
-    if (initialUserHeader) {
-      headers.push(initialUserHeader);
-    }
-    if (currentCall?.remoteUser) {
-      const alreadyIncluded = headers.some(h => h.userID === currentCall.remoteUser.userID);
-      if (!alreadyIncluded) {
-        headers.push(currentCall.remoteUser);
-      }
-    }
-    return headers;
-  }, [initialUserHeader, currentCall?.remoteUser]);
-
-  const handleInitiateCall = useCallback(
-    async (userHeader: UserHeader) => {
-      if (initiatingRef.current) {
-        return;
-      }
-      initiatingRef.current = true;
-      try {
-        await initiateCall(userHeader);
-      } catch (error) {
-        logger.error('Failed to initiate call:', error);
-      } finally {
-        initiatingRef.current = false;
-      }
-    },
-    [initiateCall],
-  );
-
-  // If initialUserHeader is provided, initiate call immediately (once only).
-  // handleInitiateCall changes reference when call state changes, so the ref
-  // guard prevents the effect from re-initiating on every dependency change.
+  // initiateCall changes reference when call state changes, so the ref guard keeps the effect from
+  // placing the call again on every dependency change.
   useEffect(() => {
-    if (initialUserHeader && !initialCallMadeRef.current) {
-      initialCallMadeRef.current = true;
-      void handleInitiateCall(initialUserHeader);
+    if (initialCallMadeRef.current) {
+      return;
     }
-  }, [initialUserHeader, handleInitiateCall]);
+    initialCallMadeRef.current = true;
+    initiateCall(initialUserHeader)
+      .then(placed => {
+        if (!placed && navigation.canGoBack()) {
+          navigation.goBack();
+        }
+      })
+      .catch(error => logger.error('Failed to initiate call:', error));
+  }, [initialUserHeader, initiateCall, navigation]);
 
   // Reset pushed ref when call ends so next call can push
   useEffect(() => {
@@ -116,8 +85,8 @@ const KrakenTalkCreateScreenInner = ({
     }
   }, [currentCall]);
 
-  // Navigate to ActiveCallScreen when call is initiated (once per call to avoid double push).
-  // When initialUserHeader is set (e.g. from users list swipe), replace so back returns to list.
+  // Navigate to ActiveCallScreen when call is initiated (once per call to avoid double push). A
+  // replace, so back returns to where the call was started from.
   useEffect(() => {
     if (
       currentCall &&
@@ -127,15 +96,9 @@ const KrakenTalkCreateScreenInner = ({
         return;
       }
       pushedCallIDRef.current = currentCall.callID;
-      const path = AppPaths.krakenTalkActiveCall({callID: currentCall.callID});
-      /**
-       * I like the effect of push when coming from the new call screen more but we
-       * need replace for coming from list screens where we silently pass through
-       * this screen.
-       */
-      openPath(path, initialUserHeader ? {mode: 'replace'} : undefined);
+      openPath(AppPaths.krakenTalkActiveCall({callID: currentCall.callID}), {mode: 'replace'});
     }
-  }, [currentCall, callState, openPath, initialUserHeader]);
+  }, [currentCall, callState, openPath]);
 
   const getNavButtons = useCallback(() => {
     return (
@@ -153,23 +116,5 @@ const KrakenTalkCreateScreenInner = ({
     });
   }, [getNavButtons, navigation]);
 
-  return (
-    <AppView>
-      <ScrollingContentView>
-        <PaddedContentView>
-          <UserMatchSearchBar
-            testID={'krakenTalkCreateUser-input'}
-            excludeHeaders={excludeHeaders}
-            label={'Search for a user to call'}
-            onPress={handleInitiateCall}
-            // clearOnPress is false so that the user can come back to this screen and still have
-            // the search query. This is useful in error conditions when the call fails pretty
-            // quickly
-            clearOnPress={false}
-            excludeSelf={true}
-          />
-        </PaddedContentView>
-      </ScrollingContentView>
-    </AppView>
-  );
+  return <AppView />;
 };

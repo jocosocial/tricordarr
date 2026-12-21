@@ -43,9 +43,11 @@ export interface CallContextType {
   isSpeakerPending: boolean;
 
   // Actions
-  initiateCall: (userHeader: UserHeader) => Promise<void>;
+  /** Resolves false when the microphone permission was refused, so no call was placed. */
+  initiateCall: (userHeader: UserHeader) => Promise<boolean>;
   receiveCall: (callID: string, callerUserHeader: UserHeader, options?: ReceiveCallOptions) => void;
-  answerCall: (callID: string) => Promise<void>;
+  /** Resolves false when the call was left ringing: no such call, or the microphone permission was refused. */
+  answerCall: (callID: string) => Promise<boolean>;
   declineCall: (callID: string) => Promise<void>;
   callAnsweredElsewhere: (callID: string) => void;
   /**
