@@ -3,7 +3,7 @@ jest.mock('#src/Libraries/Logger', () => ({
   createLogger: () => ({debug: (...args: unknown[]) => mockDebug(...args), error: jest.fn(), info: jest.fn()}),
 }));
 
-import {fetchSchedIcs, fetchSchedSessions, SchedClientError} from '#src/Libraries/Admin/SchedClient';
+import {fetchSchedIcs, fetchSchedSessions, fetchSchedVenues, SchedClientError} from '#src/Libraries/Admin/SchedClient';
 
 const BASE = 'https://example.sched.com';
 const KEY = 'super-secret-key';
@@ -128,5 +128,37 @@ describe('debug logging', () => {
     mockFetch.mockRejectedValue(new Error(`Network request failed: ${BASE}/api/session/export?api_key=${KEY}`));
     await failure(() => fetchSchedSessions({baseUrl: BASE, apiKey: KEY}));
     expect(logged()).not.toContain(KEY);
+  });
+});
+
+describe('fetchSchedVenues', () => {
+  it('requests the venue list with the key and format, and returns the venues', async () => {
+    respond('[{"id":"1","name":"Atrium","address":"Deck 1, Midship"}]');
+    await expect(fetchSchedVenues({baseUrl: BASE, apiKey: KEY})).resolves.toEqual([
+      {id: '1', name: 'Atrium', address: 'Deck 1, Midship'},
+    ]);
+    const requested = new URL(mockFetch.mock.calls[0][0]);
+    expect(requested.origin + requested.pathname).toBe(`${BASE}/api/venue/list`);
+    expect(requested.searchParams.get('api_key')).toBe(KEY);
+    expect(requested.searchParams.get('format')).toBe('json');
+  });
+
+  it('reports a Sched ERR body as an error', async () => {
+    respond('ERR: Invalid API key');
+    const error = await failure(() => fetchSchedVenues({baseUrl: BASE, apiKey: KEY}));
+    expect(error.message).toContain('ERR: Invalid API key');
+  });
+
+  it('rejects an empty list or a response that is not a list', async () => {
+    respond('[]');
+    await expect(fetchSchedVenues({baseUrl: BASE, apiKey: KEY})).rejects.toBeInstanceOf(SchedClientError);
+    respond('{"id":"1"}');
+    await expect(fetchSchedVenues({baseUrl: BASE, apiKey: KEY})).rejects.toBeInstanceOf(SchedClientError);
+  });
+
+  it('never puts the key in an error message', async () => {
+    respond('nope', 500);
+    const error = await failure(() => fetchSchedVenues({baseUrl: BASE, apiKey: KEY}));
+    expect(error.message).not.toContain(KEY);
   });
 });

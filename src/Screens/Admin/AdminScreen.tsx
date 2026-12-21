@@ -177,6 +177,11 @@ const AdminScreenInner = () => {
                 navPath={AppPaths.adminSchedule()}
               />
               <NavigationListItem
+                title={'Locations'}
+                description={'Venues suggested for LFGs and used to filter the schedule. Sync them with Sched.'}
+                navPath={AppPaths.adminLocations()}
+              />
+              <NavigationListItem
                 title={'Performers'}
                 description={'Import performers in bulk and link them to their events.'}
                 navPath={AppPaths.adminPerformers()}

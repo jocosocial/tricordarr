@@ -14,9 +14,8 @@ import {UserChipsField} from '#src/Components/Forms/Fields/UserChipsField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {FezVisibility} from '#src/Enums/FezVisibility';
-import {getUserSuggestedLocations} from '#src/Libraries/Ship';
+import {useUserLocationSuggestions} from '#src/Hooks/Events/useLocationSuggestions';
 import {DateValidation, InfoStringValidation} from '#src/Libraries/ValidationSchema';
-import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import type {FezFormValues} from '#src/Types/FormValues';
 
 interface PersonalEventFormProps {
@@ -63,7 +62,7 @@ export const PersonalEventForm = ({
   allowPristineSubmit = false,
   startTimeZoneID,
 }: PersonalEventFormProps) => {
-  const {data: profilePublicData} = useUserProfileQuery();
+  const locationSuggestions = useUserLocationSuggestions();
   const {preRegistrationMode} = usePreRegistration();
 
   return (
@@ -84,7 +83,7 @@ export const PersonalEventForm = ({
             testID={'personalEventLocation-input'}
             label={'Location'}
             autoCapitalize={'words'}
-            suggestions={getUserSuggestedLocations(profilePublicData)}
+            suggestions={locationSuggestions}
           />
           <DatePickerField name={'startDate'} testID={'personalEventStartDate-button'} limitRange={true} />
           <ShipTimePickerField

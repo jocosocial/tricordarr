@@ -64,41 +64,18 @@ export const getUniqueRoomNames = (locations: readonly string[]): string[] => {
   return [...seen.values()].sort((a, b) => a.localeCompare(b));
 };
 
-export const publicLocationSuggestions = [
-  'Atrium, Deck 1, Midship',
-  'Casino, Deck 2, Forward',
-  'Billboard Onboard, Deck 2, Forward',
-  'Gallery Bar, Deck 2, Forward',
-  'Rolling Stone Lounge, Deck 2, Midship',
-  'Pinnacle Bar, Deck 2, Midship',
-  'Pinnacle Restaurant, Deck 2, Midship',
-  "Explorer's Lounge, Deck 2, Aft",
-  'Lower Main Dining Room, Deck 2, Aft',
-  'Ocean Bar, Deck 3, Midship',
-  'Upper Main Dining Room, Deck 3, Aft',
-  'Fitness Center, Deck 9, Forward',
-  'Lido Bar, Deck 9, Midship',
-  'Lido Pool Area, Deck 9, Midship',
-  'Sea View Bar, Deck 9, Aft',
-  'Lido Market, Deck 9, Aft',
-  'Canaletto Restaurant, Deck 9, Midship',
-  'Sea View Pool Area, Deck 9, Aft',
-  'Shuffleboard Court, Deck 10, Midship',
-  'High Score Arcade, Deck 10, Midship',
-  'Hang 10, Deck 10, Midship',
-  "Crow's Nest (Ten Forward), Deck 11, Forward",
-  'Ready Room, Deck 11, Forward',
-  'Tamarind Restaurant, Deck 11, Midship',
-  'Morimoto Restaurant, Deck 11, Midship',
-  'Sports Court, Deck 11, Forward',
-  'Observation (Sun) Deck, Deck 12, Forward',
-];
-
-export const getUserSuggestedLocations = (profilePublicData?: ProfilePublicData) => {
+/**
+ * Location suggestions for a form: the user's own room first when known, then the server's locations, then a
+ * joke entry that only shows with the room (kept from the old list).
+ *
+ * @param locationNames `displayName` of each server location, which matches what Sched puts in an event's
+ * location. Empty while the list is loading or when the server predates the endpoint.
+ */
+export const getUserSuggestedLocations = (locationNames: string[], profilePublicData?: ProfilePublicData) => {
   if (profilePublicData?.roomNumber) {
     return [`Room ${profilePublicData.roomNumber}`]
-      .concat(publicLocationSuggestions)
+      .concat(locationNames)
       .concat(['That place where I put that thing that time']);
   }
-  return publicLocationSuggestions;
+  return locationNames;
 };

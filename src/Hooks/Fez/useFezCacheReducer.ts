@@ -17,7 +17,6 @@ import {
   sortItemsInPages,
   updateItemsInPages,
 } from '#src/Libraries/CacheReduction';
-import {swiftTimestampToISO} from '#src/Libraries/DateTime';
 import {
   fezListAccessor,
   insertFezAtStart,
@@ -642,20 +641,15 @@ export const useFezCacheReducer = () => {
    * Add a new post to the detail cache and update lastModificationTime,
    * postCount, and readCount in both list and detail caches.
    * The post mutation returns FezPostData (not the full FezData).
-   * Socket payloads may send timestamp as a number: Swiftarr uses seconds since
-   * 2001-01-01 (Swift Date reference). Normalize to ISO8601 string.
    * Idempotent: if the postID is already in the detail cache (mutation and socket
    * both delivering the same post), skip detail and list updates.
    */
   const appendPost = useCallback(
     (fezID: string, newPost: FezPostData) => {
       const now = new Date().toISOString();
-      const rawTs = (newPost as {timestamp: string | number}).timestamp;
-      const timestamp = swiftTimestampToISO(rawTs);
-      const post: FezPostData = {...newPost, timestamp};
       const alreadyInCache = queryClient
         .getQueriesData<InfiniteData<FezData>>({queryKey: [getFezEndpoint(fezID)]})
-        .some(([, data]) => data?.pages.some(page => page.members?.posts?.some(p => p.postID === post.postID)));
+        .some(([, data]) => data?.pages.some(page => page.members?.posts?.some(p => p.postID === newPost.postID)));
       if (alreadyInCache) {
         return;
       }
@@ -675,7 +669,7 @@ export const useFezCacheReducer = () => {
               return page;
             }
             const isLastPage = index === lastIndex;
-            const posts = isLastPage ? [...(page.members.posts ?? []), post] : page.members.posts;
+            const posts = isLastPage ? [...(page.members.posts ?? []), newPost] : page.members.posts;
             const nextCounts = applyAppendedPostCounts(page.members.postCount, page.members.readCount);
             return {
               ...page,

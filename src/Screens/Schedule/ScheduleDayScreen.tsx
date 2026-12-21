@@ -85,6 +85,7 @@ const ScheduleDayScreenActual = ({
     refetch: refetchEvents,
   } = useEventsQuery({
     cruiseDay: selectedCruiseDay === 0 ? undefined : selectedCruiseDay,
+    location: scheduleFilterSettings.eventLocationFilter,
   });
   const {
     data: lfgOpenData,

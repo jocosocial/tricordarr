@@ -3,18 +3,22 @@ import React, {type ReactNode} from 'react';
 import {
   type FocusEvent,
   type KeyboardTypeOptions,
+  TextInput as NativeTextInput,
   type StyleProp,
   StyleSheet,
+  type TextInputProps,
   type TextInputSelectionChangeEvent,
   type TextStyle,
   View,
 } from 'react-native';
 import {TextInput} from 'react-native-paper';
+import type {RenderProps} from 'react-native-paper/lib/typescript/components/TextInput/types';
 
 import {HelperText} from '#src/Components/Text/HelperText';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {isIOS} from '#src/Libraries/Platform/Detection';
 import type {RNInputModeOptions} from '#src/Types';
 
 export interface TextFieldProps {
@@ -112,6 +116,25 @@ export interface TextFieldProps {
     | 'username-new'
     | 'off';
 }
+
+/**
+ * Paper's native input for a secure field on iOS. Paper always gives its input an explicit text alignment, and with
+ * one set an unfocused secure field wraps a value wider than itself onto a second, clipped line. Without the
+ * alignment, clipping keeps the dots on one line, but they spill past the input, so its bounds are clipped too.
+ * The default (natural) alignment still follows the layout direction.
+ */
+const renderSecureInputIOS = ({ref, style, ...props}: RenderProps) => {
+  const {textAlign: _textAlign, ...inputStyle} = StyleSheet.flatten(style) ?? {};
+  const styles = StyleSheet.create({input: {...inputStyle, overflow: 'hidden'}});
+  return (
+    <NativeTextInput
+      {...(props as TextInputProps)}
+      ref={ref as React.ComponentProps<typeof NativeTextInput>['ref']}
+      lineBreakModeIOS={'clip'}
+      style={styles.input}
+    />
+  );
+};
 
 // @TODO make this type-generic
 export const TextField = ({
@@ -240,6 +263,7 @@ export const TextField = ({
         left={left}
         right={right}
         secureTextEntry={secureTextEntry}
+        render={secureTextEntry && isIOS ? renderSecureInputIOS : undefined}
         inputMode={inputMode}
         autoCapitalize={autoCapitalize}
         autoCorrect={autoCorrect}

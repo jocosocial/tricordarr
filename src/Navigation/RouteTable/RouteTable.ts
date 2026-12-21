@@ -9,6 +9,7 @@ import {
   AdminEventFeedbackReportParamsSchema,
   AdminEventFeedbackReportsParamsSchema,
   AdminEventFeedbackReportsQuerySchema,
+  AdminLocationEditParamsSchema,
   AdminScheduleLogParamsSchema,
   AdminUserRolesParamsSchema,
 } from '#src/Navigation/RouteParams/AdminRouteParams';
@@ -768,6 +769,15 @@ export const ROUTES = {
     params: AdminClientAppEditParamsSchema,
   }),
   AdminClientAppsHelpScreen: shared('HomeTab', {path: 'admin/clients/help'}),
+  AdminLocationsScreen: child('admin', {path: 'admin/locations'}),
+  AdminLocationEditScreen: child('admin', {
+    path: 'admin/locations/:locationID/edit',
+    aliases: ['admin/locations/create'],
+    params: AdminLocationEditParamsSchema,
+  }),
+  AdminLocationsSchedScreen: child('admin', {path: 'admin/locations/sched'}),
+  AdminLocationsSchedVerifyScreen: child('admin', {path: 'admin/locations/sched/verify'}),
+  AdminLocationsHelpScreen: shared('HomeTab', {path: 'admin/locations/help'}),
   AdminDailyThemeScheduleScreen: child('dailyThemes', {path: 'admin/dailythemes/schedule'}),
   AdminServerSettingsScreen: child('admin', {path: 'admin/serversettings'}),
   AdminServerSettingsHelpScreen: shared('HomeTab', {path: 'admin/serversettings/help'}),

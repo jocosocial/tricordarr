@@ -115,6 +115,35 @@ export const fetchSchedSessions = async ({baseUrl, apiKey}: {baseUrl: string; ap
 };
 
 /**
+ * Gets every venue from the Sched API (`venue/list`), the same data Swiftarr's own fetch gets. Errors come back
+ * the same way as for sessions, as an `ERR: ...` body with a 200 status.
+ *
+ * @param baseUrl The cruise's Sched site, e.g. `https://jococruise2026.sched.com`.
+ * @param apiKey The admin's Sched API key.
+ * @returns The raw venue objects, ready to upload to Swiftarr.
+ */
+export const fetchSchedVenues = async ({baseUrl, apiKey}: {baseUrl: string; apiKey: string}): Promise<unknown[]> => {
+  const url = buildSchedUrl(baseUrl, 'api/venue/list');
+  if (!url) {
+    throw new SchedClientError('The Sched base URL is not a valid web address.');
+  }
+  if (!apiKey.trim()) {
+    throw new SchedClientError('No Sched API key is stored on this device.');
+  }
+  url.searchParams.set('api_key', apiKey.trim());
+  url.searchParams.set('format', 'json');
+  const body = (await getText(url, 'API', apiKey.trim())).trim();
+  if (body.startsWith('ERR:')) {
+    throw new SchedClientError(`Sched API returned an error: ${body.slice(0, 200)}`);
+  }
+  const venues = parseSchedSessionExport(body);
+  if (!venues?.length) {
+    throw new SchedClientError('Sched did not return a list of venues.');
+  }
+  return venues;
+};
+
+/**
  * Gets the schedule as an iCalendar file (`all.ics`) from the Sched site. Needs no API key.
  *
  * @deprecated Sched serves `all.ics` behind a Cloudflare security challenge that a plain HTTP request cannot

@@ -35,6 +35,11 @@ import {AdminEventFeedbackStatsScreen} from '#src/Screens/Admin/AdminEventFeedba
 import {AdminFeaturesScreen} from '#src/Screens/Admin/AdminFeaturesScreen';
 import {AdminHelpScreen} from '#src/Screens/Admin/AdminHelpScreen';
 import {AdminKaraokeScreen} from '#src/Screens/Admin/AdminKaraokeScreen';
+import {AdminLocationEditScreen} from '#src/Screens/Admin/AdminLocationEditScreen';
+import {AdminLocationsHelpScreen} from '#src/Screens/Admin/AdminLocationsHelpScreen';
+import {AdminLocationsSchedScreen} from '#src/Screens/Admin/AdminLocationsSchedScreen';
+import {AdminLocationsSchedVerifyScreen} from '#src/Screens/Admin/AdminLocationsSchedVerifyScreen';
+import {AdminLocationsScreen} from '#src/Screens/Admin/AdminLocationsScreen';
 import {AdminPerformerBulkScreen} from '#src/Screens/Admin/AdminPerformerBulkScreen';
 import {AdminPerformerBulkVerifyScreen} from '#src/Screens/Admin/AdminPerformerBulkVerifyScreen';
 import {AdminPerformerLinkScreen} from '#src/Screens/Admin/AdminPerformerLinkScreen';
@@ -1213,6 +1218,31 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.adminClientAppsHelpScreen}
         component={AdminClientAppsHelpScreen}
         options={{title: 'Client Apps Help'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminLocationsScreen}
+        component={AdminLocationsScreen}
+        options={{title: 'Locations'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminLocationEditScreen}
+        component={AdminLocationEditScreen}
+        options={{title: 'Location'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminLocationsSchedScreen}
+        component={AdminLocationsSchedScreen}
+        options={{title: 'Sync with Sched'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminLocationsSchedVerifyScreen}
+        component={AdminLocationsSchedVerifyScreen}
+        options={{title: 'Review Sched Update'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminLocationsHelpScreen}
+        component={AdminLocationsHelpScreen}
+        options={{title: 'Locations Help'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminServerSettingsScreen}
