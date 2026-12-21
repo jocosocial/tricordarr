@@ -5,7 +5,12 @@ Store builds are made with Expo Application Services (EAS). Each one is built an
 
 ## Quick reference
 
+In Claude Code, the local `/release` skill runs the whole release from the primary checkout. It checks for a clean,
+up-to-date `main`, runs `npm run deps:refresh` , builds and submits both
+platforms in parallel, and publishes the GitHub release once both succeed. By hand:
+
 ```sh
+npm run deps:refresh
 npm run release:android   # build ./build/Tricordarr.aab, upload to Google Play (internal track)
 npm run release:ios       # build ./build/Tricordarr.ipa, upload to App Store Connect (TestFlight)
 ```

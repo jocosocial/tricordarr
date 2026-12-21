@@ -14,6 +14,7 @@
     "start": "expo start",
     "test": "jest",
     "postinstall": "patch-package",
+    "deps:refresh": "bundle install && npm ci && npx pod-install",
     "build-android-apk": "export NODE_ENV=production && cd android && ./gradlew assembleRelease",
     "build-android-debug-apk": "cd android && ./gradlew :app:assembleDebug -PreactNativeArchitectures=arm64-v8a",
     "build-android-aab": "export NODE_ENV=production && cd android && ./gradlew bundleRelease",
