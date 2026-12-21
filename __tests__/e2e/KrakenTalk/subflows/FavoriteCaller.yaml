@@ -1,0 +1,15 @@
+# Makes the signed-in-as account (TWITARR_USER) favorite the caller (CALLER_USER) through the API.
+# KrakenTalk only lets an account call someone who has favorited it, so run this for the callee
+# before the call. No UI is touched, so it can run on any device or none.
+#
+# Env (pass with `-e NAME=value`):
+#   SERVER_URL         Required. Server base URL, e.g. https://beta.twitarr.com.
+#   TWITARR_USER       Required. The callee, who does the favoriting.
+#   TWITARR_PASSWORD   Required. The callee's password.
+#   CALLER_USER        Required. The account to favorite (the one that will place the call).
+appId: ${APP_ID}
+---
+- runScript:
+    file: favoriteUser.js
+    env:
+      TARGET_USER: ${CALLER_USER}
