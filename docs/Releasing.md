@@ -7,21 +7,31 @@ Store builds are made with Expo Application Services (EAS). Each one is built an
 
 In Claude Code, the local `/release` skill runs the whole release from the primary checkout. It checks for a clean,
 up-to-date `main`, runs `npm run deps:refresh`, bumps the version (patch by default, `/release minor` etc.) and
-pushes the bump, builds and submits both platforms in parallel, and publishes the GitHub release once both succeed.
-By hand:
+pushes the bump, builds and submits both platforms in parallel (plus an internal APK), publishes the GitHub release
+once both succeed, and reports the paths of the built files. By hand:
 
 ```sh
 npm run deps:refresh
-npm run release:android   # build ./build/Tricordarr.aab, upload to Google Play (internal track)
-npm run release:ios       # build ./build/Tricordarr.ipa, upload to App Store Connect (TestFlight)
+npm run release:android       # build the AAB, upload to Google Play (internal track)
+npm run release:android-apk   # build a signed release APK for internal use; not uploaded
+npm run release:ios           # build the IPA, upload to App Store Connect (TestFlight)
 ```
 
-Each script builds with the `production` profile in `eas.json`, then submits the file it just built. A failed
-build skips the submit. To upload a file again without rebuilding:
+All three run `scripts/eas-release.sh`. The AAB and IPA use the `production` profile in `eas.json`, and each is
+submitted after it builds; a failed build skips the submit. The APK uses the `production-apk` profile: the same
+signing key, but no build number bump, so it shares the versionCode of the latest AAB. Build it after the AAB, not
+alongside it.
+
+Files go to `build/`, named after the version: `Tricordarr-2027.0.1.aab`, `.ipa`, `.apk`. When the build is not of
+that version, the short commit hash is added (`Tricordarr-2027.0.1-63981ea6.apk`, plus `-dirty` for uncommitted
+changes): that is, when the tree has uncommitted changes or the version's tag already exists on another commit. A
+bumped version that is not tagged yet counts as the release. Each script's last line is `Artifact: <absolute path>`.
+
+To upload a file again without rebuilding:
 
 ```sh
-eas submit -p android --profile production --path ./build/Tricordarr.aab
-eas submit -p ios --profile production --path ./build/Tricordarr.ipa
+eas submit -p android --profile production --path ./build/Tricordarr-<version>.aab
+eas submit -p ios --profile production --path ./build/Tricordarr-<version>.ipa
 ```
 
 After a release, tag it and publish a GitHub release (see [Tagging and GitHub release](#tagging-and-github-release)).

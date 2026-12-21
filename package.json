@@ -20,8 +20,9 @@
     "build-android-aab": "export NODE_ENV=production && cd android && ./gradlew bundleRelease",
     "version:bump": "node scripts/set-version.js",
     "version:sync": "node scripts/sync-build-numbers.js",
-    "release:android": "mkdir -p build && eas build -p android --profile production --local --output ./build/Tricordarr.aab && eas submit -p android --profile production --path ./build/Tricordarr.aab",
-    "release:ios": "mkdir -p build && eas build -p ios --profile production --local --output ./build/Tricordarr.ipa && eas submit -p ios --profile production --path ./build/Tricordarr.ipa",
+    "release:android": "bash scripts/eas-release.sh aab",
+    "release:android-apk": "bash scripts/eas-release.sh apk",
+    "release:ios": "bash scripts/eas-release.sh ipa",
     "release:github": "node scripts/github-release.js"
   },
   "dependencies": {
