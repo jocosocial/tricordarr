@@ -120,7 +120,7 @@ android {
         applicationId "com.tricordarr"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 50
+        versionCode 61
         versionName "2027.0.0"
     }
     signingConfigs {

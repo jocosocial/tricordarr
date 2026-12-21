@@ -27,6 +27,17 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./credentials/twitarr-2ea799e6ff3e.json",
+        "track": "internal"
+      },
+      "ios": {
+        "ascAppId": "6754777522",
+        "ascApiKeyPath": "./credentials/AuthKey_4FCM5C2XHC.p8",
+        "ascApiKeyIssuerId": "37e53131-1308-4961-b65f-68e512973104",
+        "ascApiKeyId": "4FCM5C2XHC"
+      }
+    }
   }
 }
