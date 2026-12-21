@@ -121,7 +121,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 61
-        versionName "2027.0.0"
+        versionName "2027.0.1"
     }
     signingConfigs {
         // The debug config is intentionally not customized. The Android Gradle Plugin
