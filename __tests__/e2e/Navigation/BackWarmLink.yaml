@@ -1,0 +1,52 @@
+# A link opened while the app is running on another tab (a notification tap). Back backs out of the event, then to the
+# tab the user was on (Seamail), then Today, where Back leaves the app. Pressing Today and then Back leaves the app too.
+#
+# Precondition: signed in (../OOBE/Login.yaml), a server with the event, Metro running.
+# Env: APP_ID, METRO_URL, METRO_HOST, EVENT_ID, EVENT_TITLE
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/LaunchDevApp.yaml
+- tapOn: '(?s).*Seamail.*'
+- waitForAnimationToEnd
+- assertVisible:
+    id: "seamailCreate-fab"
+- openLink: "tricordarr://events/${EVENT_ID}"
+- extendedWaitUntil:
+    visible: ${EVENT_TITLE}
+    timeout: 30000
+- back
+- waitForAnimationToEnd
+- assertVisible: "Day Planner"
+- back
+- waitForAnimationToEnd
+- assertVisible:
+    id: "seamailCreate-fab"
+- back
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertToday.yaml
+- back
+- waitForAnimationToEnd
+# Back at Today's root leaves the app.
+- runFlow:
+    file: subflows/AssertAppLeft.yaml
+# Again, this time pressing Today first.
+- runFlow:
+    file: subflows/LaunchDevApp.yaml
+- tapOn: '(?s).*Seamail.*'
+- waitForAnimationToEnd
+- openLink: "tricordarr://events/${EVENT_ID}"
+- extendedWaitUntil:
+    visible: ${EVENT_TITLE}
+    timeout: 30000
+- tapOn: '(?s).*Today.*'
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- assertNotVisible: ${EVENT_TITLE}
+- assertNotVisible: "Day Planner"
+- assertNotVisible:
+    id: "seamailCreate-fab"
+- runFlow:
+    file: subflows/AssertAppLeft.yaml

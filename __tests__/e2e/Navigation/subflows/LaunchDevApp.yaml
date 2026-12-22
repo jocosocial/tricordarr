@@ -1,0 +1,28 @@
+# Brings the dev client up on Today with its Metro bundle, whether the app is in the background or showing the dev
+# launcher, and reloads the bundle so no screen or tab history is left from an earlier flow. Precondition: signed in
+# (run ../OOBE/Login.yaml first).
+#
+# Env: APP_ID, METRO_URL (Metro as the device sees it, default http://localhost:8081), METRO_HOST (Metro as the host
+# sees it, for the reload, default http://localhost:8081)
+appId: ${APP_ID}
+---
+- launchApp:
+    arguments:
+      "-EXDevMenuIsOnboardingFinished": true
+- openLink: "tricordarr://expo-development-client/?url=${encodeURIComponent(((typeof METRO_URL !== 'undefined' && METRO_URL) || 'http://localhost:8081') + '/index.bundle?platform=android&dev=true&minify=false')}&__expo_disable_onboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1"
+- openLink: "tricordarr://home"
+# Reload through Metro: React restarts with the activity's current launch intent.
+- evalScript: "${http.post(((typeof METRO_HOST !== 'undefined' && METRO_HOST) || 'http://localhost:8081') + '/reload', {body: '{}'}).ok}"
+# The dev client's menu sheet sometimes opens over the app after a reload; Back closes it.
+- retry:
+    maxRetries: 5
+    commands:
+      - runFlow:
+          when:
+            visible: "Open DevTools"
+          commands:
+            - back
+            - waitForAnimationToEnd
+      - extendedWaitUntil:
+          visible: "Welcome Aboard!"
+          timeout: 30000

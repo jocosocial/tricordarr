@@ -1,0 +1,80 @@
+# Android Back after a true cold start, on a standalone (non-debuggable) build such as
+# build/Tricordarr-development.apk: the app's process is stopped, then started by a link (the way a notification tap
+# or an external link starts it). The debug dev client cannot do this, since its launcher swallows the link (see
+# subflows/ColdStartLink.yaml for the stand-in the other Back flows use).
+#
+# Checks, each from a stopped app:
+#   1. link to an event: Back goes event -> Schedule root -> Today, then leaves the app
+#   2. link to an event, tap Today, Back: leaves the app, never returns to the event
+#   3. Today -> Seamail -> Today -> Back: leaves the app, never goes forward to Seamail
+#   4. Back at Today's root leaves the app
+#
+# A standalone build refuses a plain http:// server, so sign in first to an https server, e.g.
+# `-e SERVER_URL=https://beta.twitarr.com` on ../OOBE/Login.yaml's server steps. No Metro is involved.
+# Precondition: signed in, the server has the event.
+# Env: APP_ID, EVENT_ID, EVENT_TITLE
+appId: ${APP_ID}
+---
+- stopApp
+- openLink: "tricordarr://events/${EVENT_ID}"
+- extendedWaitUntil:
+    visible: ${EVENT_TITLE}
+    timeout: 60000
+- back
+- waitForAnimationToEnd
+- assertNotVisible: ${EVENT_TITLE}
+- assertVisible: "Day Planner"
+- back
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertToday.yaml
+- assertNotVisible: "Day Planner"
+- back
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertAppLeft.yaml
+
+- stopApp
+- openLink: "tricordarr://events/${EVENT_ID}"
+- extendedWaitUntil:
+    visible: ${EVENT_TITLE}
+    timeout: 60000
+- tapOn: '(?s).*Today.*'
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertToday.yaml
+- back
+- waitForAnimationToEnd
+- assertNotVisible: ${EVENT_TITLE}
+- runFlow:
+    file: subflows/AssertAppLeft.yaml
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Welcome Aboard!"
+    timeout: 60000
+- tapOn: '(?s).*Seamail.*'
+- waitForAnimationToEnd
+- assertVisible:
+    id: "seamailCreate-fab"
+- tapOn: '(?s).*Today.*'
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertToday.yaml
+- back
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "seamailCreate-fab"
+- runFlow:
+    file: subflows/AssertAppLeft.yaml
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Welcome Aboard!"
+    timeout: 60000
+- back
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertAppLeft.yaml

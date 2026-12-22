@@ -1,0 +1,67 @@
+# Android Back through the On Land (pre-registration) setup: each setup screen goes back to the one before it, and
+# once setup is finished the pre-registration screen is a root, so Back leaves the app.
+#
+# Wipes the app's data (SetupApp.yaml clears state): sign in again with ../OOBE/Login.yaml afterwards.
+# Env: APP_ID, METRO_URL
+appId: ${APP_ID}
+---
+- runFlow:
+    file: ../SetupApp.yaml
+- repeat:
+    times: 5
+    while:
+      notVisible: "Select your location:"
+    commands:
+      - tapOn:
+          id: "oobeNext-button"
+      - waitForAnimationToEnd
+- tapOn:
+    id: "oobeLocationLand-card"
+- repeat:
+    times: 5
+    while:
+      notVisible:
+        id: "serverChoice-button"
+    commands:
+      - tapOn:
+          id: "oobeNext-button"
+      - waitForAnimationToEnd
+# Back from the server choice returns to the location screen, then Next again.
+- back
+- waitForAnimationToEnd
+- assertVisible: "Select your location:"
+- repeat:
+    times: 5
+    while:
+      notVisible:
+        id: "serverChoice-button"
+    commands:
+      - tapOn:
+          id: "oobeNext-button"
+      - waitForAnimationToEnd
+- tapOn:
+    id: "serverChoice-button"
+    retryTapIfNoChange: true
+- tapOn: "Emulator"
+- tapOn:
+    id: "serverUrlSave-button"
+- repeat:
+    times: 5
+    while:
+      notVisible:
+        id: "oobeProceedWithoutAccount-button"
+    commands:
+      - tapOn:
+          id: "oobeNext-button"
+      - waitForAnimationToEnd
+- tapOn:
+    id: "oobeProceedWithoutAccount-button"
+- runFlow:
+    file: ../OOBE/subflows/Finish.yaml
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- assertNotVisible: "Select your location:"
+- assertNotVisible: "Welcome to Twitarr!"
+- runFlow:
+    file: subflows/AssertAppLeft.yaml

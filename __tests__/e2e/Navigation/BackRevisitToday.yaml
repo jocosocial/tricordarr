@@ -1,0 +1,23 @@
+# Returning to Today by its tab makes it the root of the history again: Today -> Seamail -> Today -> Back must not go
+# "forward" to Seamail. Back at Today's root leaves the app.
+#
+# Precondition: signed in (../OOBE/Login.yaml), Metro running.
+# Env: APP_ID, METRO_URL, METRO_HOST
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/LaunchDevApp.yaml
+- tapOn: '(?s).*Seamail.*'
+- waitForAnimationToEnd
+- assertVisible:
+    id: "seamailCreate-fab"
+- tapOn: '(?s).*Today.*'
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertToday.yaml
+- back
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "seamailCreate-fab"
+- runFlow:
+    file: subflows/AssertAppLeft.yaml

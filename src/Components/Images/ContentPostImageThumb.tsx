@@ -71,7 +71,7 @@ export const ContentPostImageThumb = ({
   const handleImageSize = useCallback((size: ImageSize) => onImageSize(fileName, size), [onImageSize, fileName]);
 
   return (
-    <View ref={thumbRef} collapsable={false} style={style}>
+    <View testID={'contentPostImage-view'} ref={thumbRef} collapsable={false} style={style}>
       <APIImage path={fileName} mode={'framedimage'} onImageSize={handleImageSize} onPress={handlePress} />
       {showPosition && (
         <View style={styles.position} pointerEvents={'none'}>

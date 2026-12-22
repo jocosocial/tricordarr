@@ -1,0 +1,36 @@
+# Android Back with a bottom sheet open (the reaction emoji picker) closes only the sheet: the app does not exit and
+# the thread under it stays. A second Back then pops the thread.
+#
+# Precondition: signed in as sam (../OOBE/Login.yaml), Metro running, local Swiftarr seeded with
+# ../seed/seedOverlayThread.sh (the first post is heidi's, so React is available).
+# Env: APP_ID, METRO_URL, METRO_HOST
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/OpenOverlayThread.yaml
+- longPressOn:
+    id: 'forumPost-message'
+    index: 0
+- tapOn:
+    id: 'postActionsReact-button'
+- extendedWaitUntil:
+    visible:
+      id: 'reactionPickerCheckMarkButton-button'
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: 'reactionPickerCheckMarkButton-button'
+    timeout: 15000
+- assertNotVisible:
+    id: 'postActionsReact-button'
+- assertVisible:
+    id: 'contentPostText-input'
+- assertVisible:
+    id: 'forumPost-message'
+    index: 0
+- back
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: 'contentPostText-input'
+- assertVisible: '(?s).*Back overlay test thread.*'

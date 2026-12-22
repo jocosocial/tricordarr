@@ -1,0 +1,34 @@
+# Android Back on a screen above the tabs (Lighter, in the root stack): it closes the screen and lands on Today, and
+# Back at Today then leaves the app. Started from a link, Lighter is the only screen over Today.
+#
+# Precondition: signed in (../OOBE/Login.yaml), Metro running.
+# Env: APP_ID, METRO_URL, METRO_HOST
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/LaunchDevApp.yaml
+- openLink: "tricordarr://lighter"
+- extendedWaitUntil:
+    visible:
+      id: "lighter-close-button"
+    timeout: 15000
+- back
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "lighter-close-button"
+- runFlow:
+    file: subflows/AssertToday.yaml
+- openLink: "tricordarr://lighter"
+- extendedWaitUntil:
+    visible:
+      id: "lighter-close-button"
+    timeout: 15000
+- tapOn:
+    id: "lighter-close-button"
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertToday.yaml
+- back
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertAppLeft.yaml

@@ -1,0 +1,26 @@
+# Opens the seeded thread the Back*Overlay flows use, from the Forums tab: LaunchDevApp, then Forums > General > the
+# thread. Seed it with ../seed/seedOverlayThread.sh against local Swiftarr.
+#
+# Env: APP_ID, METRO_URL, METRO_HOST. FORUM_THREAD defaults to the seeded title.
+appId: ${APP_ID}
+env:
+  FORUM_CATEGORY: 'General'
+  FORUM_THREAD: 'Back overlay test thread'
+---
+- runFlow:
+    file: LaunchDevApp.yaml
+- tapOn: '(?s).*Forums.*'
+# Moderator accounts see extra categories that push the rest below the fold.
+- scrollUntilVisible:
+    element: '(?s).*${FORUM_CATEGORY}.*'
+    direction: DOWN
+- tapOn: '(?s).*${FORUM_CATEGORY}.*'
+- tapOn: '(?s).*${FORUM_THREAD}.*'
+- extendedWaitUntil:
+    visible:
+      id: 'contentPostText-input'
+    timeout: 30000
+- assertVisible:
+    id: 'forumPost-message'
+    index: 0
+- waitForAnimationToEnd

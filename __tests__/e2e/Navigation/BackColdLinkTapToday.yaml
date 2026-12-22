@@ -1,0 +1,22 @@
+# After the app starts on a link into another tab, tapping Today and pressing Back must not return to that tab. Today is
+# the root of the history, so Back leaves the app.
+#
+# Precondition: signed in (../OOBE/Login.yaml), a server with the event, Metro running.
+# Env: APP_ID, METRO_URL, METRO_HOST, EVENT_ID, EVENT_TITLE
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/ColdStartLink.yaml
+    env:
+      LINK: "tricordarr://events/${EVENT_ID}"
+      WAIT_FOR: ${EVENT_TITLE}
+- tapOn: '(?s).*Today.*'
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertToday.yaml
+- back
+- waitForAnimationToEnd
+- assertNotVisible: ${EVENT_TITLE}
+- assertNotVisible: "Day Planner"
+- runFlow:
+    file: subflows/AssertAppLeft.yaml

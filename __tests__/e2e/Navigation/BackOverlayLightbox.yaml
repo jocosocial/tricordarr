@@ -1,0 +1,33 @@
+# Android Back with the image lightbox open closes only the lightbox: the app does not exit and the thread under it
+# stays. A second Back then pops the thread.
+#
+# Precondition: signed in as sam (../OOBE/Login.yaml), Metro running, local Swiftarr seeded with
+# ../seed/seedOverlayThread.sh.
+# Env: APP_ID, METRO_URL, METRO_HOST
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/OpenOverlayThread.yaml
+- tapOn:
+    id: 'contentPostImage-view'
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: 'lightbox-view'
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: 'lightbox-view'
+    timeout: 15000
+# Still on the thread, with the app in the foreground.
+- assertVisible:
+    id: 'contentPostText-input'
+- assertVisible:
+    id: 'forumPost-message'
+    index: 0
+- back
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: 'contentPostText-input'
+- assertVisible: '(?s).*Back overlay test thread.*'

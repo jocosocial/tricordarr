@@ -1,0 +1,19 @@
+# Android Back during setup, before any account exists: a later setup screen goes back to the one before it, and at
+# the first screen (the root navigator's root) Back leaves the app.
+#
+# Wipes the app's data (SetupApp.yaml clears state): sign in again with ../OOBE/Login.yaml afterwards.
+# Env: APP_ID, METRO_URL
+appId: ${APP_ID}
+---
+- runFlow:
+    file: ../SetupApp.yaml
+- tapOn:
+    id: "oobeNext-button"
+- waitForAnimationToEnd
+- assertNotVisible: "Welcome to Twitarr!"
+- back
+- waitForAnimationToEnd
+- assertVisible: "Welcome to Twitarr!"
+- back
+- waitForAnimationToEnd
+- assertNotVisible: "Welcome to Twitarr!"

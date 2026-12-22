@@ -1,3 +1,4 @@
+import {useBackHandler} from '@react-native-community/hooks';
 import {useNavigation} from '@react-navigation/native';
 import {useCallback, useEffect, useRef, useState} from 'react';
 
@@ -48,6 +49,8 @@ export const closeAllMenus = () => {
  *
  * It was irksome duplicated code. And with the Navigation v7 upgrade the typing
  * became a pain in the ass.
+ *
+ * While the menu is open it also takes Android Back (closing the menu and nothing else).
  *
  * @returns An object with the visibility state, open menu function, and close menu function.
  */
@@ -101,6 +104,17 @@ export const useMenu = () => {
     });
     return unsubscribe;
   }, [navigation, visible]);
+
+  // Paper's Menu dismisses itself on Android Back but does not consume it, so the press would also reach navigation
+  // (going back a screen, or leaving the app at Today's root). Consume it while this menu is open.
+  const handleMenuBackPress = useCallback(() => {
+    if (visible) {
+      setVisible(false);
+      return true;
+    }
+    return false;
+  }, [visible]);
+  useBackHandler(handleMenuBackPress);
 
   return {visible, openMenu, closeMenu};
 };

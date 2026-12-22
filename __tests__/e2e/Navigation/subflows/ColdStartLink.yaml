@@ -1,0 +1,18 @@
+# Starts the app's JS afresh with a link as its launch URL, the way a notification tap or an external link does
+# when the app is not running. The dev client launcher swallows a true cold start (the app's process killed),
+# so this opens the link on the running app and then reloads the bundle: React Navigation then builds its initial
+# state from the link, the same path a cold start takes.
+#
+# Env: APP_ID, METRO_URL, METRO_HOST (Metro as the host sees it, for the reload), LINK, WAIT_FOR (text that shows once
+# the linked screen is up)
+appId: ${APP_ID}
+---
+- runFlow:
+    file: LaunchDevApp.yaml
+- openLink: ${LINK}
+# Reload through Metro: React restarts with the activity's current launch intent.
+- evalScript: "${http.post(((typeof METRO_HOST !== 'undefined' && METRO_HOST) || 'http://localhost:8081') + '/reload', {body: '{}'}).ok}"
+- extendedWaitUntil:
+    visible: ${WAIT_FOR}
+    timeout: 90000
+- waitForAnimationToEnd

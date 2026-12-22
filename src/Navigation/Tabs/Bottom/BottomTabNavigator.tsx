@@ -1,6 +1,6 @@
 import {type BottomTabBarProps, createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {StackActions} from '@react-navigation/native';
-import React, {useCallback, useRef} from 'react';
+import React, {type ComponentProps, useCallback, useRef} from 'react';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {AppTabBar} from '#src/Components/Navigation/AppTabBar';
@@ -19,6 +19,7 @@ import {
   getDestinationTabName,
   TAB_BACK_BEHAVIOR,
 } from '#src/Libraries/Drawer/Destinations';
+import {withTodayHistoryFloor} from '#src/Libraries/Drawer/TabHistory';
 import {navChromeHasBottomBar} from '#src/Libraries/Layout/ShellLayout';
 import {getBadgeDisplayValue} from '#src/Libraries/StringUtils';
 import {ChatStackNavigator} from '#src/Navigation/Stacks/Chat/ChatStackNavigator';
@@ -32,6 +33,21 @@ import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueri
 
 // Created once at module scope: a navigator created during render is a new component type on every render.
 const Tab = createBottomTabNavigator<BottomTabParamList>();
+
+/**
+ * Router overrides that keep Today as the floor of the tab history (`withTodayHistoryFloor`) on every state the router
+ * produces: the initial state, a restored one, and the result of each action. Module scope and pure, as
+ * `UNSTABLE_router` requires.
+ */
+const todayFloorRouter: ComponentProps<typeof Tab.Navigator>['UNSTABLE_router'] = original => ({
+  getInitialState: options => withTodayHistoryFloor(original.getInitialState(options), BottomTabComponents.homeTab),
+  getRehydratedState: (partialState, options) =>
+    withTodayHistoryFloor(original.getRehydratedState(partialState, options), BottomTabComponents.homeTab),
+  getStateForAction: (state, action, options) => {
+    const next = original.getStateForAction(state, action, options);
+    return next ? withTodayHistoryFloor(next, BottomTabComponents.homeTab) : next;
+  },
+});
 
 /**
  * The five main tabs, with their unread badges (Schedule's is the outbox's unsent count, in the warning color), plus
@@ -102,8 +118,10 @@ export const BottomTabNavigator = () => {
           initialRouteName={BottomTabComponents.homeTab}
           // What Back does at the top of a tab is one switch, TAB_BACK_BEHAVIOR ('history': Back returns to the tab the
           // user came from; 'firstRoute': Back goes to Today). Deeper screens pop their stack first. A destination root
-          // on a phone also has a header Back arrow that follows it (useDestinationBack).
+          // on a phone also has a header Back arrow that follows it (useDestinationBack). todayFloorRouter makes
+          // Today the bottom of that history, so Back from Today never goes to another tab.
           backBehavior={TAB_BACK_BEHAVIOR}
+          UNSTABLE_router={todayFloorRouter}
           tabBar={tabBar}
           screenListeners={({navigation}) => ({
             tabPress: e => {
