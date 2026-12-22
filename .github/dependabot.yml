@@ -12,8 +12,7 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
@@ -31,16 +30,22 @@ updates:
       # react-dom / react-test-renderer must match it, so patch bumps are ignored too.
       - dependency-name: "react"
       - dependency-name: "@react-native/*"
+      # Expo and its modules are pinned per SDK release. Move them together with
+      # `npx expo install --fix`, not one Dependabot PR at a time.
       - dependency-name: "expo"
-        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-*"
       - dependency-name: "react-dom"
       # Must match the exact `react` version (peer dependency), so it moves with React.
       - dependency-name: "react-test-renderer"
       # React Native pins its CLI major (0.88 expects 20.x).
-      - dependency-name: "@react-native-community/cli"
+      # Covers the cli-platform-* / cli-server-api sub-packages too.
+      - dependency-name: "@react-native-community/cli*"
         update-types: ["version-update:semver-major"]
       # @babel/eslint-parser and babel-preset-expo peer on @babel/core ^7.
       - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
+      # 8.x requires @babel/core 8, which babel-preset-expo does not support.
+      - dependency-name: "@babel/eslint-parser"
         update-types: ["version-update:semver-major"]
       # Native modules that Expo SDK pins to an exact tested version
       # (`npx expo install --check` reports the expected one). Move them with
@@ -79,8 +84,7 @@ updates:
   - package-ecosystem: "bundler"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     cooldown:
       default-days: 7
     ignore:
@@ -93,8 +97,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     cooldown:
       default-days: 7
     open-pull-requests-limit: 3
