@@ -3405,7 +3405,7 @@ SPEC CHECKSUMS:
   React-viewtransitionnativemodule: 99402d4ed83b8b0319d0df44a93df34eed743909
   React-webperformancenativemodule: 7e6b002337a17d54830b244bbaf3849cdb0f12b2
   ReactAppDependencyProvider: 7ce424d45f37d24a33edcf95d25a616d45ad7f5a
-  ReactCodegen: ad8642baa10aa650d0ea51822a43a6773db18902
+  ReactCodegen: cec16dc2b65be42eed8796b3c75f3db1f4b2d7c3
   ReactCommon: e82bb452445a5cd69894437db86bfa6730ea1e0a
   ReactNativeDependencies: fdca3950d3fa317e8fc97d7690e9385aacd44720
   ReactNativeEnrichedMarkdown: 956cdeae3a3831a0213bec7479391e9d7aa47e93
