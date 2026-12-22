@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Resources the shrinker cannot see referenced from code, because JS loads them by name
+  (useSoundEffect('yeah.mp3') plays res/raw/yeah). Keep them through shrinkResources.
+  Not named keep.xml: React Native generates its own raw/keep.xml for bundled assets, and
+  the resource merge would let that one replace this one.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/yeah" />
