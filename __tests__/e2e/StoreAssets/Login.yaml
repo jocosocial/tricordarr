@@ -1,0 +1,44 @@
+# OOBE/Login.yaml with a wait for iOS's "Save Password?" sheet. On a tablet simulator the sheet can appear well
+# after the sign-in button is tapped, and while it is up the app behind it is not visible to Maestro.
+#
+# The sheet is not in Maestro's view hierarchy there, so it can only be tapped by position.
+#
+# Env: APP_ID, METRO_URL, SERVER_URL, TWITARR_USER, TWITARR_PASSWORD as in OOBE/Login.yaml, plus
+#   NOT_NOW_POINT  Optional. Screen position of the sheet's Not Now button, e.g. "43%,57%" on the iPad simulator.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: ../SetupApp.yaml
+- runFlow:
+    file: ../OOBE/subflows/ServerSetup.yaml
+- tapOn:
+    id: "oobeLogIn-button"
+- tapOn:
+    id: "loginUsername-input"
+- inputText: ${TWITARR_USER}
+- tapOn: "Logging in to .*"
+- tapOn:
+    id: "loginPassword-input"
+- inputText: ${TWITARR_PASSWORD}
+- tapOn: "Logging in to .*"
+- tapOn:
+    id: "loginSubmit-button"
+- extendedWaitUntil:
+    visible: "Not Now"
+    timeout: 10000
+    optional: true
+- tapOn:
+    text: "Not Now"
+    optional: true
+- runFlow:
+    when:
+      true: ${typeof NOT_NOW_POINT !== 'undefined' && NOT_NOW_POINT != ''}
+    commands:
+      - extendedWaitUntil:
+          notVisible: "Session"
+          timeout: 4000
+          optional: true
+      - tapOn:
+          point: ${NOT_NOW_POINT}
+- runFlow:
+    file: ../OOBE/subflows/Finish.yaml
