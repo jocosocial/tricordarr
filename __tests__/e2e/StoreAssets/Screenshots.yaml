@@ -1,0 +1,120 @@
+# Captures the app store screenshot set on an already signed-in app (run OOBE/Login.yaml first, against a
+# Swiftarr seeded by scripts/store-screenshots/seed.py). Screens are opened by deep link so the same flow
+# runs on phones and tablets, iOS and Android. Screenshots land in the directory given to `--test-output-dir`.
+#
+# Env (pass with `-e NAME=value`):
+#   APP_ID         Required. com.grantcohoe.tricordarr on iOS, com.tricordarr on Android.
+#   FORUM_ID       Required. Forum thread to show (the "Tricordarr Help & Feedback" thread).
+#   CATEGORY_ID    Required. Forum category to list (Help Desk).
+#   SEAMAIL_ID     Required. Seamail chat to show ("Dinner tonight?").
+#   LFG_ID         Required. LFG to show ("Board Game Meetup").
+#   DECK           Optional. Deck number for the deck map. Defaults to 6.
+appId: ${APP_ID}
+---
+# Today. The time zone warning and the welcome card only show on a fresh install, so dismiss them.
+- openLink: "tricordarr://home"
+- tapOn:
+    text: "Open"
+    optional: true
+# On a device that has already dismissed them (a second run) these never appear, so the wait is optional.
+- extendedWaitUntil:
+    visible:
+      id: "todayWelcomeAboardCardDismiss"
+    timeout: 20000
+    optional: true
+# The host's time zone differs from the ship's, which raises a warning card (and banners on other screens).
+- runFlow:
+    when:
+      visible:
+        id: "timezoneWarningCardDismiss"
+    commands:
+      - tapOn:
+          id: "timezoneWarningCardDismiss"
+      - tapOn: "Permanently"
+- runFlow:
+    when:
+      visible:
+        id: "todayWelcomeAboardCardDismiss"
+    commands:
+      - tapOn:
+          id: "todayWelcomeAboardCardDismiss"
+      - tapOn: "Hide"
+- extendedWaitUntil:
+    visible: "Today's Theme.*"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 01-today
+
+# Forum thread.
+- openLink: "tricordarr://forum/${FORUM_ID}"
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*Help & Feedback.*"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 02-forum-thread
+
+# Forum category thread list.
+- openLink: "tricordarr://forums/${CATEGORY_ID}"
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: "Lost and Found.*"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 03-forums
+
+# Seamail chat.
+- openLink: "tricordarr://seamail/${SEAMAIL_ID}"
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*save us a table.*"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 04-seamail
+
+# Schedule.
+- openLink: "tricordarr://events"
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: ".*Schedule.*"
+    timeout: 20000
+- waitForAnimationToEnd
+# The list opens at the start of the day; bring the afternoon (ship time is about 1 PM) into view.
+- scrollUntilVisible:
+    element: "(12|01):00 PM GMT.*"
+    centerElement: true
+    timeout: 20000
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 05-schedule
+
+# LFG detail.
+- openLink: "tricordarr://lfg/${LFG_ID}"
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*Board Game Meetup.*"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 06-lfg
+
+# Deck map.
+- openLink: "tricordarr://map/${typeof DECK !== 'undefined' && DECK ? DECK : '6'}"
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: "Deck .*"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 07-deck-map
