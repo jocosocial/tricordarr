@@ -171,20 +171,27 @@ const stringifyLfgEndpoint = (value: string): string => {
 
 /**
  * The web UI's report pages, `/forum/report/:id` and the like, all open ReportScreen. The first path segment is the
- * kind of content, which `parse` turns into the screen's `contentType`.
+ * kind of content, which `parse` turns into the screen's `contentType`. `/lfg/post/report/:id` has two segments before
+ * `report`, which a regex param cannot span (React Navigation matches static segments by position), so it is an
+ * alias whose `contentType` param is the second segment, `post`.
  */
 const REPORT_CONTENT_TYPE_BY_PATH: Record<string, ReportContentType> = {
   forum: ReportContentType.forum,
   forumpost: ReportContentType.forumPost,
   lfg: ReportContentType.fez,
-  'lfg/post': ReportContentType.fezPost,
   photostream: ReportContentType.photostreamImage,
   quartermaster: ReportContentType.quartermasterItem,
   profile: ReportContentType.users,
 };
+const REPORT_FEZ_POST_SEGMENT = 'post';
 const REPORT_LINK_PATH = `:contentType(${Object.keys(REPORT_CONTENT_TYPE_BY_PATH).join('|')})/report/:contentID`;
+const REPORT_FEZ_POST_LINK_PATH = `lfg/:contentType(${REPORT_FEZ_POST_SEGMENT})/report/:contentID`;
+const parseReportContentType = (value: string): ReportContentType | undefined =>
+  value === REPORT_FEZ_POST_SEGMENT ? ReportContentType.fezPost : REPORT_CONTENT_TYPE_BY_PATH[value];
 const stringifyReportContentType = (value: ReportContentType): string =>
-  Object.keys(REPORT_CONTENT_TYPE_BY_PATH).find(key => REPORT_CONTENT_TYPE_BY_PATH[key] === value) as string;
+  value === ReportContentType.fezPost
+    ? `lfg/${REPORT_FEZ_POST_SEGMENT}`
+    : (Object.keys(REPORT_CONTENT_TYPE_BY_PATH).find(key => REPORT_CONTENT_TYPE_BY_PATH[key] === value) as string);
 
 /**
  * The route table: one entry per screen, written once. Order matters where two paths could match one URL, since the
@@ -576,7 +583,8 @@ export const ROUTES = {
   }),
   ReportScreen: shared('HomeTab', {
     linkPath: REPORT_LINK_PATH,
-    parse: {contentType: (value: string) => REPORT_CONTENT_TYPE_BY_PATH[value]},
+    aliases: [REPORT_FEZ_POST_LINK_PATH],
+    parse: {contentType: parseReportContentType},
     stringify: {contentType: stringifyReportContentType},
     params: ReportParamsSchema,
   }),
