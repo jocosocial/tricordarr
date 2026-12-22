@@ -1,8 +1,8 @@
 # Android Back with the keyboard open in the thread composer: the first Back only hides the keyboard (the thread and
 # the composer stay, the app does not exit), the second Back pops the thread.
 #
-# On the phone the open keyboard covers the bottom tab bar, so the flow also checks the tab bar is gone while the
-# keyboard is up and back once the first Back has hidden it.
+# On the phone (the chrome without the navigation rail) the open keyboard covers the bottom tab bar, so the flow also
+# checks the tab bar is gone while the keyboard is up and back once the first Back has hidden it.
 #
 # Precondition: signed in as sam (../OOBE/Login.yaml), Metro running, local Swiftarr seeded with
 # ../seed/seedOverlayThread.sh.
@@ -17,7 +17,7 @@ appId: ${APP_ID}
 - runFlow:
     when:
       notVisible:
-        id: 'navigationRailAccount-button'
+        id: 'navigationRail-tab-HomeTab-button'
     commands:
       - assertNotVisible: '(?s).*Schedule.*'
 - back
@@ -30,7 +30,7 @@ appId: ${APP_ID}
 - runFlow:
     when:
       notVisible:
-        id: 'navigationRailAccount-button'
+        id: 'navigationRail-tab-HomeTab-button'
     commands:
       - assertVisible: '(?s).*Schedule.*'
 - back
