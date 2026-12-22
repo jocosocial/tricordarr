@@ -47,15 +47,15 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>We need access to your camera to take photos.</string>
+	<string>Tricordarr uses your camera when you choose to take a new photo to attach to a forum post, set as your profile photo, or add to the Photostream. For example, when writing a forum post you can take a picture with the camera and attach it to your post.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Tricordarr needs to access devices on your local network to connect to the Twitarr server aboard the ship.</string>
+	<string>Tricordarr requires local network access to function. Its server runs on the ship's private network rather than the internet, so the app must reach the Twitarr server on that network over the ship Wi-Fi. Without this permission the app cannot connect to the server at all.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Tricordarr does not use your location. A bundled library references location services, which requires this text.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>We need access to your microphone for voice calls with other users.</string>
+	<string>Tricordarr uses your microphone during voice calls with other users so they can hear you. For example, when you place or answer a KrakenTalk call, your voice is sent to the other person. Audio is only captured during a call.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>We need access to your photo library to share and/or save images.</string>
+	<string>Tricordarr accesses your photo library so you can pick existing photos to attach to forum posts, set as your profile photo, or add to the Photostream, and so you can save images from the app to your library. For example, choose a photo from your library to include in a forum post, or save a picture from a forum post to your library.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>INSendMessageIntent</string>
