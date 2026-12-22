@@ -120,8 +120,8 @@ android {
         applicationId "com.tricordarr"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 66
-        versionName "2027.0.3"
+        versionCode 67
+        versionName "2027.0.4"
     }
     signingConfigs {
         // The debug config is intentionally not customized. The Android Gradle Plugin
