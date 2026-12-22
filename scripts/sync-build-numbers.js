@@ -5,7 +5,12 @@
  * for the app and LocalPushExtension in the Xcode project. EAS builds ignore these values; plain Gradle and Xcode
  * builds use them. TricordarrKit keeps its own build number.
  *
- * Usage: npm run version:sync   (needs eas-cli, logged in to the project's Expo account)
+ * With --next, writes the numbers EAS will assign to the next production build (each counter plus one) instead. Run
+ * this before a release build and commit the result: EAS only sets the app target's build number itself, so the
+ * LocalPushExtension keeps whatever is checked in, and iOS rejects an extension whose CFBundleVersion differs from the
+ * app's. Run it without --next after the builds to confirm the checked-in numbers match what EAS used.
+ *
+ * Usage: npm run version:sync [-- --next]   (needs eas-cli, logged in to the project's Expo account)
  */
 const {execFileSync} = require('child_process');
 const fs = require('fs');
@@ -82,7 +87,10 @@ function updatePbxproj(text, buildNumber) {
   return updated;
 }
 
-const {versionCode, buildNumber} = fetchRemoteBuildNumbers();
+const remote = fetchRemoteBuildNumbers();
+const offset = process.argv.includes('--next') ? 1 : 0;
+const versionCode = String(Number(remote.versionCode) + offset);
+const buildNumber = String(Number(remote.buildNumber) + offset);
 
 // Build both new files before writing either, so a failure leaves the repo untouched.
 const gradleText = updateGradle(fs.readFileSync(GRADLE, 'utf8'), versionCode);

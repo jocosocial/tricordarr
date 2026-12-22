@@ -6,9 +6,9 @@ Store builds are made with Expo Application Services (EAS). Each one is built an
 ## Quick reference
 
 In Claude Code, the local `/release` skill runs the whole release from the primary checkout. It checks for a clean,
-up-to-date `main`, runs `npm run deps:refresh`, bumps the version (patch by default, `/release minor` etc.) in a
-local commit, builds and submits both platforms in parallel (plus an internal APK), then runs `npm run version:sync`
-to fold the new build numbers into that commit, pushes it, tags it with the GitHub release, and reports the paths of
+up-to-date `main`, runs `npm run deps:refresh`, bumps the version (patch by default, `/release minor` etc.) and
+pre-syncs the upcoming build numbers (`npm run version:sync -- --next`) in a local commit, builds and submits both
+platforms in parallel (plus an internal APK), then runs `npm run version:sync` to confirm the numbers match, pushes it, tags it with the GitHub release, and reports the paths of
 the built files. If a store build fails, nothing is pushed and the local bump commit is dropped. By hand:
 
 ```sh
@@ -55,8 +55,11 @@ After a release, tag it and publish a GitHub release (see [Tagging and GitHub re
   it before every production build. The `versionCode` in `build.gradle` and `CURRENT_PROJECT_VERSION` in the Xcode
   project are ignored by EAS builds. They are only used by the plain Gradle scripts below. To copy the EAS counters
   into them (`versionCode`, and `CURRENT_PROJECT_VERSION` for the app and `LocalPushExtension`), run
-  `npm run version:sync` (`scripts/sync-build-numbers.js`) after a release (`/release` does this
-  itself, in the release commit). It needs `eas-cli` logged in, and it does not commit.
+  `npm run version:sync` (`scripts/sync-build-numbers.js`) after a release. Before a release build, run
+  `npm run version:sync -- --next` and commit: EAS only sets the app target's build number, so the
+  `LocalPushExtension` builds with the checked-in value, and iOS rejects an extension whose `CFBundleVersion` differs
+  from the app's. `/release` does both itself, in the release commit. It needs `eas-cli` logged in, and it does not
+  commit.
 
 ```sh
 eas build:version:get        # show the remote counters
