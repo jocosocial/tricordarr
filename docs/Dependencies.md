@@ -17,6 +17,15 @@ None!
 - **diff** (pinned to 5.2.2): pulled in by `react-native-controlled-mentions`. Upstream still depends on vulnerable 5.0.0; the override resolves the DoS advisory (parsePatch/applyPatch). When the library updates its dependency range, the override can be removed.
 - **uuid**, scoped to `xcode` (pinned to 11.1.1): `xcode` (a transitive dep of the Expo config-plugins toolchain) declares vulnerable `^7.0.3`. 11.1.1 fixes the buffer-bounds-check advisory (GHSA-w5hq-g745-h8pq); `xcode` only calls `uuid.v4()`, which is unchanged. Scoped to `xcode` specifically because the app also has a direct, already-patched `uuid@^14.0.1` dependency that a global override would conflict with. When `xcode` updates its range, the override can be removed.
 
+## Pinned React Navigation
+
+`@react-navigation/*` is pinned to exact versions (native 7.5.2, core 7.25.0 via `overrides`, bottom-tabs 7.22.0,
+elements 2.9.46, native-stack 7.21.1, stack 7.12.2). Core 7.25.1 matches static path segments by position, so the
+report link path `:contentType(forum|lfg/post|...)/report/:contentID` (a regex param containing a `/`) no longer
+matches `/lfg/post/report/...`. `TestLinking`, `TestLinkTable`, `TestAppPaths` and `TestSiteRouteCoverage` catch it.
+To upgrade, make those pass first (for instance one route entry per content type), then lift the pins and the
+Dependabot ignore.
+
 ## Local patches
 
 - **@shopify/flash-list** (pinned to exactly `2.3.3`, `patches/@shopify+flash-list+2.3.3.patch`): not an upstream backport. It changes prepend handling in FlashList's data-update path so that loading an older chat page does not move the viewport or remount the posts on screen (details in `docs/ChatList/README.md`). The new path is opt-in through `maintainVisibleContentPosition.anchorThroughDataUpdates`, which only `ChatList` passes; every other FlashList runs stock code. The version is pinned without a range because the patch edits 2.3.3 internals and a newer release would fail to apply or apply wrongly. To upgrade, re-port the patch to the new version and re-run the chat scenarios in `docs/ChatList/README.md` ("Scenario gate", especially 1, 2 and 7).

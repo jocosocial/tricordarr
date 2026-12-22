@@ -59,6 +59,10 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@types/jest"
         update-types: ["version-update:semver-major"]
+      # @react-navigation/core 7.25.1 (via native 7.5.3) matches static path segments by
+      # position, which breaks regex params that span a slash (`:contentType(lfg/post)/report/...`)
+      # and fails TestLinking/TestLinkTable. Pinned until the route table or upstream is fixed.
+      - dependency-name: "@react-navigation/*"
       - dependency-name: "react-native-pager-view"
       - dependency-name: "react-native-keyboard-controller"
       - dependency-name: "react-native-reanimated"
