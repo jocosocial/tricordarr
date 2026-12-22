@@ -1,0 +1,58 @@
+# What PR #758 chose the 'history' back behavior for: Back at the root of a tab returns to the tab the user came from
+# (Today -> Seamail -> Schedule -> Back is Seamail), and from a drawer destination (Settings) the root's Back arrow and
+# the hardware Back both return to the tab it was opened from. The Back arrow step is the phone's.
+#
+# Precondition: signed in (../OOBE/Login.yaml), Metro running.
+# Env: APP_ID, METRO_URL, METRO_HOST
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/LaunchDevApp.yaml
+- tapOn: '(?s).*Seamail.*'
+- waitForAnimationToEnd
+- tapOn: '(?s).*Schedule.*'
+- waitForAnimationToEnd
+- assertVisible: "Day Planner"
+- back
+- waitForAnimationToEnd
+- assertVisible:
+    id: "seamailCreate-fab"
+- assertNotVisible: "Day Planner"
+- back
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertToday.yaml
+# Settings opened from Seamail: its root's header Back arrow returns to Seamail.
+- tapOn: '(?s).*Seamail.*'
+- waitForAnimationToEnd
+- openLink: "tricordarr://settings"
+- waitForAnimationToEnd
+- assertVisible: "Server URL.*"
+# Only the phone's destination roots have the header Back arrow; on the rail the hardware Back below does the same.
+- runFlow:
+    when:
+      visible:
+        id: "headerBack-headerButton"
+    commands:
+      - tapOn:
+          id: "headerBack-headerButton"
+      - waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible:
+        id: "headerBack-headerButton"
+    commands:
+      - back
+      - waitForAnimationToEnd
+- assertVisible:
+    id: "seamailCreate-fab"
+- assertNotVisible: "Server URL.*"
+# The same with the hardware Back.
+- openLink: "tricordarr://settings"
+- waitForAnimationToEnd
+- assertVisible: "Server URL.*"
+- back
+- waitForAnimationToEnd
+- assertVisible:
+    id: "seamailCreate-fab"
+- assertNotVisible: "Server URL.*"

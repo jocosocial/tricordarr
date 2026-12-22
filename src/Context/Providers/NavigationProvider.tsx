@@ -1,4 +1,3 @@
-import {useBackHandler} from '@react-native-community/hooks';
 import {type LinkingOptions, NavigationContainer} from '@react-navigation/native';
 import React, {type PropsWithChildren, type ReactElement, useCallback, useMemo} from 'react';
 import {PaperProvider} from 'react-native-paper';
@@ -22,6 +21,11 @@ const logger = createLogger('NavigationProvider.tsx');
 
 /**
  * The navigation container, with the linking config and the checks that decide which incoming links it routes.
+ *
+ * It registers no Android Back handler of its own. The container pops screens and goes back through the tab history
+ * (Today is its floor, see `withTodayHistoryFloor`); an open drawer, lightbox, bottom sheet or FAB group takes Back
+ * before it; and at Today's root nothing is left to take it, so the system finishes the activity, as in any Android
+ * app.
  */
 export const NavigationProvider = ({children}: PropsWithChildren) => {
   const {navTheme, theme} = useAppTheme();
@@ -65,24 +69,6 @@ export const NavigationProvider = ({children}: PropsWithChildren) => {
    * This catches deep linking navigation that might not trigger nested navigator listeners.
    */
   const handleStateChange = useCallback(() => closeAllMenus(), []);
-
-  /**
-   * Consume Android Back at the true root so React Native does not finish the activity.
-   * Nested screens still pop via React Navigation when canGoBack() is true.
-   *
-   * 20260827: I am worried this may be bit overzealous.
-   */
-  const handleRootBackPress = useCallback(() => {
-    if (!navigationRef.isReady()) {
-      return true;
-    }
-    if (navigationRef.canGoBack()) {
-      return false;
-    }
-    return true;
-  }, []);
-
-  useBackHandler(handleRootBackPress);
 
   return (
     <NavigationContainer ref={navigationRef} linking={linking} theme={navTheme} onStateChange={handleStateChange}>

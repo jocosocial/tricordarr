@@ -1,0 +1,8 @@
+# Passes when Today's root is showing, on the phone bottom bar and on the tablet rail alike (the drawer toggle only
+# exists on the phone). The Welcome Aboard card is on Today's root until the user dismisses it, so use this with the
+# fresh sign-in the flows start from (../OOBE/Login.yaml).
+#
+# Env: APP_ID
+appId: ${APP_ID}
+---
+- assertVisible: "Welcome Aboard!"

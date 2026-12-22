@@ -1,0 +1,41 @@
+# The app starts on a link to a drawer destination (Settings). Its root's header Back arrow, and the hardware Back,
+# go to Today, since the destination has nothing before it but Today. The Back arrow is the phone's; on the rail only the hardware Back is exercised.
+#
+# Precondition: signed in (../OOBE/Login.yaml), Metro running.
+# Env: APP_ID, METRO_URL, METRO_HOST
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/ColdStartLink.yaml
+    env:
+      LINK: "tricordarr://settings"
+      WAIT_FOR: "Server URL.*"
+# Only the phone's destination roots have the header Back arrow.
+- runFlow:
+    when:
+      visible:
+        id: "headerBack-headerButton"
+    commands:
+      - tapOn:
+          id: "headerBack-headerButton"
+- runFlow:
+    when:
+      notVisible:
+        id: "headerBack-headerButton"
+    commands:
+      - back
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertToday.yaml
+- assertNotVisible: "Server URL.*"
+# The hardware Back does the same.
+- runFlow:
+    file: subflows/ColdStartLink.yaml
+    env:
+      LINK: "tricordarr://settings"
+      WAIT_FOR: "Server URL.*"
+- back
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertToday.yaml
+- assertNotVisible: "Server URL.*"

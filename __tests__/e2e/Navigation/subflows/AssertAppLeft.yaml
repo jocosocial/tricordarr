@@ -1,0 +1,7 @@
+# Passes when the app is no longer on screen, as after Android Back at Today's root finishes the activity.
+#
+# Env: APP_ID
+appId: ${APP_ID}
+---
+- assertNotVisible: "Welcome Aboard!"
+- assertNotVisible: '(?s).*Seamail.*'

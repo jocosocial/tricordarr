@@ -1,0 +1,40 @@
+# Android Back with the keyboard open in the thread composer: the first Back only hides the keyboard (the thread and
+# the composer stay, the app does not exit), the second Back pops the thread.
+#
+# On the phone the open keyboard covers the bottom tab bar, so the flow also checks the tab bar is gone while the
+# keyboard is up and back once the first Back has hidden it.
+#
+# Precondition: signed in as sam (../OOBE/Login.yaml), Metro running, local Swiftarr seeded with
+# ../seed/seedOverlayThread.sh.
+# Env: APP_ID, METRO_URL, METRO_HOST
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/OpenOverlayThread.yaml
+- tapOn:
+    id: 'contentPostText-input'
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible:
+        id: 'navigationRailAccount-button'
+    commands:
+      - assertNotVisible: '(?s).*Schedule.*'
+- back
+- waitForAnimationToEnd
+- assertVisible:
+    id: 'contentPostText-input'
+- assertVisible:
+    id: 'forumPost-message'
+    index: 0
+- runFlow:
+    when:
+      notVisible:
+        id: 'navigationRailAccount-button'
+    commands:
+      - assertVisible: '(?s).*Schedule.*'
+- back
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: 'contentPostText-input'
+- assertVisible: '(?s).*Back overlay test thread.*'

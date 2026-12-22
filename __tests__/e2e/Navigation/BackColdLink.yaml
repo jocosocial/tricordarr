@@ -1,0 +1,27 @@
+# Back after the app starts on a link into another tab (a notification for an event). Today must be the bottom of the
+# history: Back goes event -> Schedule root -> Today, and Back at Today's root leaves the app. It never goes "forward" to a screen visited earlier.
+#
+# Precondition: signed in (../OOBE/Login.yaml), a server with the event, Metro running.
+# Env: APP_ID, METRO_URL, METRO_HOST, EVENT_ID, EVENT_TITLE
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/ColdStartLink.yaml
+    env:
+      LINK: "tricordarr://events/${EVENT_ID}"
+      WAIT_FOR: ${EVENT_TITLE}
+- assertVisible: ${EVENT_TITLE}
+- back
+- waitForAnimationToEnd
+- assertNotVisible: ${EVENT_TITLE}
+- assertVisible: "Day Planner"
+- back
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertToday.yaml
+- assertNotVisible: "Day Planner"
+- back
+- waitForAnimationToEnd
+# Back at Today's root leaves the app.
+- runFlow:
+    file: subflows/AssertAppLeft.yaml

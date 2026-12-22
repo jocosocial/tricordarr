@@ -1,0 +1,30 @@
+# Android Back with the post long-press menu open closes only the menu: the app does not exit and the thread under
+# it stays. A second Back then pops the thread.
+#
+# Precondition: signed in as sam (../OOBE/Login.yaml), Metro running, local Swiftarr seeded with
+# ../seed/seedOverlayThread.sh.
+# Env: APP_ID, METRO_URL, METRO_HOST
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/OpenOverlayThread.yaml
+- longPressOn:
+    id: 'forumPost-message'
+    index: 0
+- assertVisible:
+    id: 'postActionsReact-button'
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: 'postActionsReact-button'
+    timeout: 15000
+- assertVisible:
+    id: 'contentPostText-input'
+- assertVisible:
+    id: 'forumPost-message'
+    index: 0
+- back
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: 'contentPostText-input'
+- assertVisible: '(?s).*Back overlay test thread.*'

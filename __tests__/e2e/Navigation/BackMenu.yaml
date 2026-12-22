@@ -1,0 +1,47 @@
+# An open actions menu takes Android Back first: it closes and the screen stays where it is. Back then continues as
+# usual, and at Today's root leaves the app. Today's account menu is the menu under test (the rail's account row on the
+# tablet, the header avatar on the phone).
+#
+# Precondition: signed in (../OOBE/Login.yaml), Metro running.
+# Env: APP_ID, METRO_URL, METRO_HOST
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/LaunchDevApp.yaml
+# Away from Today: the header overflow menu on Schedule closes first, and Back does not also leave Schedule.
+- tapOn: '(?s).*Schedule.*'
+- waitForAnimationToEnd
+- tapOn: "󰇙"
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- assertVisible: "Day Planner"
+- back
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertToday.yaml
+- runFlow:
+    when:
+      visible:
+        id: "navigationRailAccount-button"
+    commands:
+      - tapOn:
+          id: "navigationRailAccount-button"
+- runFlow:
+    when:
+      notVisible:
+        id: "navigationRailAccount-button"
+    commands:
+      - tapOn:
+          id: "mainAccountMenu-button"
+- waitForAnimationToEnd
+- assertVisible: "Manage Account"
+- back
+- waitForAnimationToEnd
+- assertNotVisible: "Manage Account"
+- runFlow:
+    file: subflows/AssertToday.yaml
+- back
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertAppLeft.yaml

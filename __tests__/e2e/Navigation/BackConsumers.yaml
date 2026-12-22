@@ -1,0 +1,52 @@
+# Things that take Android Back before navigation does: an open drawer and an open FAB group close first and leave the
+# screen where it is. Back then continues as usual, and at Today's root it leaves the app.
+#
+# Precondition: signed in (../OOBE/Login.yaml), Metro running. The drawer step runs on the phone chrome only.
+# Env: APP_ID, METRO_URL, METRO_HOST
+appId: ${APP_ID}
+---
+- runFlow:
+    file: subflows/LaunchDevApp.yaml
+# The drawer, opened from Today (a modal on the phone only; the tablet rail has none).
+- runFlow:
+    when:
+      visible:
+        id: "drawerToggle-button"
+    commands:
+      - tapOn:
+          id: "drawerToggle-button"
+      - waitForAnimationToEnd
+      - assertVisible: "Directory"
+      - back
+      - waitForAnimationToEnd
+      - assertNotVisible: "Directory"
+      - runFlow:
+          file: subflows/AssertToday.yaml
+# The FAB group on Day Planner, reached from Schedule.
+- tapOn: '(?s).*Schedule.*'
+- waitForAnimationToEnd
+- tapOn: "Day Planner"
+- waitForAnimationToEnd
+- tapOn:
+    id: "dayPlanner-fab"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "dayPlannerPrivate-fab"
+- back
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "dayPlannerPrivate-fab"
+- assertVisible:
+    id: "dayPlanner-fab"
+# Then Back pops Day Planner, goes to Today, and leaves the app.
+- back
+- waitForAnimationToEnd
+- assertVisible: "Day Planner"
+- back
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertToday.yaml
+- back
+- waitForAnimationToEnd
+- runFlow:
+    file: subflows/AssertAppLeft.yaml

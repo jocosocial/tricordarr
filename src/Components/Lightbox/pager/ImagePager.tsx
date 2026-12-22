@@ -393,7 +393,7 @@ function ImageView({
   );
 
   return (
-    <Animated.View style={[styles.container, containerStyle]}>
+    <Animated.View testID={'lightbox-view'} style={[styles.container, containerStyle]}>
       <StatusBar barStyle={'light-content'} hidden={isScaled || !showControls} animated />
       <NavigationBar barStyle={'light-content'} />
       <Animated.View style={[styles.backdrop, backdropStyle]} renderToHardwareTextureAndroid />

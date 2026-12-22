@@ -53,11 +53,17 @@ export const isForeignDestinationRoot = (screen: string, ownRoot?: string): bool
   );
 
 /**
- * THE switch for what Back does at the top of a tab (the tab navigator's `backBehavior`). Changing it is the only edit
- * needed; `getDestinationBackAction` reads whatever history the setting leaves.
- * - `'history'`: Back returns to the tab the user came from, such as Forums after Forums -> Settings -> Back. At a
+ * THE switch for what Back does at the top of a tab (the tab navigator's `backBehavior`). The rules, in full
+ * (Layout.md section 7.2):
+ * 1. Back inside a tab pops that tab's stack to its root.
+ * 2. Back at a non-Today tab root retraces the tabs visited since the user was last on Today, most recent first, and
+ *    always ends at Today.
+ * 3. Arriving at Today by any route clears that trail, so Back from Today never goes to another tab ("forward").
+ * 4. Back at Today's root with nothing else open exits the app; it never exits anywhere else.
+ * - `'history'`: rules 2 and 3, with `withTodayHistoryFloor` (TabHistory.ts) keeping Today as the floor. At a
  *   destination root on a phone that is the header Back arrow, and on Android the hardware Back.
- * - `'firstRoute'`: Back goes to Today, wherever the user came from (the behavior before `'history'`).
+ * - `'firstRoute'`: Back from any other tab goes to Today, wherever the user came from (the behavior before
+ *   `'history'`).
  * Bluesky uses `'initialRoute'` (Home) with an always-visible arrow that calls `goBack()`.
  */
 export const TAB_BACK_BEHAVIOR: 'history' | 'firstRoute' | 'initialRoute' | 'order' | 'none' = 'history';
