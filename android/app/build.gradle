@@ -92,7 +92,7 @@ afterEvaluate {
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -150,6 +150,9 @@ android {
             // see https://reactnative.dev/docs/signed-apk-android.
             signingConfig = signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
+            // Resources only referenced by name at runtime (e.g. sounds JS loads from res/raw) are
+            // listed in res/raw/tricordarr_keep.xml so the shrinker does not strip them.
+            shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }
