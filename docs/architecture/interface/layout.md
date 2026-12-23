@@ -8,6 +8,10 @@ How screens adapt from a phone to a tablet. The rules for writing a screen are i
 Layout follows a width class: compact, medium or expanded. It is measured from the app's **window**, not the device, so
 Split View and rotation need no special handling.
 
+A window under 720dp is compact, so a 7 inch tablet in portrait and a half-screen iPad get the phone layout: the bottom
+bar and no rail. Medium is 720 to 839dp and expanded starts at 840dp. A bottom sheet or menu is classified by its own
+width with a cutoff of 600dp instead (see below), so a container can be medium inside a compact window.
+
 Anything that isn't a tablet is always compact. An unfolded foldable counts as a tablet, so this can change while the
 app is running. See [Tablet Navigation](../../decisions/tablet-navigation.md).
 
@@ -28,7 +32,7 @@ does nothing.
 ## Sheets and menus
 
 A bottom sheet or menu is narrower than the window, so it supplies its own measured width and its content adapts to
-that. The navigation chrome always follows the window.
+that. It is classified with the 600dp cutoff, not the window's 720dp. The navigation chrome always follows the window.
 
 ## Navigation chrome
 
