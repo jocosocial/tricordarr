@@ -374,8 +374,8 @@ export const CallProvider = ({children}: PropsWithChildren) => {
             try {
               // Try to decode as UTF-8 text (for JSON messages like PhoneSocketStartData)
               const text = bufferToString(buffer);
-              logger.debug('[CallProvider] Received ArrayBuffer message, decoded as text:', text.substring(0, 100));
               const data = JSON.parse(text);
+              logger.debug('[CallProvider] Received binary control message:', data);
               if (data.phonecallStartTime) {
                 logger.debug('[CallProvider] Call connected, starting audio');
                 dispatch({type: CallActions.CONNECT});
@@ -388,8 +388,10 @@ export const CallProvider = ({children}: PropsWithChildren) => {
               // Audio packets are typically much larger (at least 4 bytes for frame count + audio data)
               // If it's a small buffer, it might be a different message type
               if (buffer.byteLength < 100) {
-                const text = bufferToString(buffer);
-                logger.warn('[CallProvider] Small ArrayBuffer message that failed JSON parse:', text, jsonError);
+                logger.warn('[CallProvider] Small ArrayBuffer message that failed JSON parse:', {
+                  bufferSize: buffer.byteLength,
+                  jsonError,
+                });
               }
               try {
                 const samples = decodeAudioPacket(buffer);
@@ -737,8 +739,8 @@ export const CallProvider = ({children}: PropsWithChildren) => {
             try {
               // Try to decode as UTF-8 text (for JSON messages like PhoneSocketStartData)
               const text = bufferToString(buffer);
-              logger.debug('[CallProvider] Received ArrayBuffer message, decoded as text:', text.substring(0, 100));
               const data = JSON.parse(text);
+              logger.debug('[CallProvider] Received binary control message:', data);
               if (data.phonecallStartTime) {
                 logger.debug('[CallProvider] Call connected, starting audio');
                 dispatch({type: CallActions.CONNECT});
@@ -751,8 +753,10 @@ export const CallProvider = ({children}: PropsWithChildren) => {
               // Audio packets are typically much larger (at least 4 bytes for frame count + audio data)
               // If it's a small buffer, it might be a different message type
               if (buffer.byteLength < 100) {
-                const text = bufferToString(buffer);
-                logger.warn('[CallProvider] Small ArrayBuffer message that failed JSON parse:', text, jsonError);
+                logger.warn('[CallProvider] Small ArrayBuffer message that failed JSON parse:', {
+                  bufferSize: buffer.byteLength,
+                  jsonError,
+                });
               }
               try {
                 const samples = decodeAudioPacket(buffer);
