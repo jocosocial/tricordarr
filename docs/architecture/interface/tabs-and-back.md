@@ -64,8 +64,15 @@ single stack, so links, Back and phones behave as before. Rotating or opening th
 - **A link shows the first list screen on the left**, whichever category you were in.
 - **A screen in the left pane is mounted but not focused** while something is open on the right. Anything that used
   `useIsFocused` to mean "the user is looking at this" has to say what it meant instead.
-- **Crossing 840 remounts the screens**, because one stack view becomes two. A draft is stored, so it survives; anything
-  else that has to must be kept outside the screen.
+- **Crossing 840 remounts the screens**, because one stack view becomes two. A draft is stored, so it survives. A list
+  keeps its scroll position by asking for `restoreScroll`, which remembers where the user last stopped scrolling. An open
+  chat or thread is not restored: it opens where it normally opens.
+- **Forum lists that are list screens** are the categories, a category, and the favourite, muted, owned, recent and unread
+  thread lists. Search, post lists, lists of a user's threads and the create form are details, because they are an answer
+  to something, not a place to browse from.
+- **A row is highlighted** when the screen first in the right pane was opened from it. The row's screen asks for it with
+  `useOpenDetailParam`.
+- **One toast shows at a time.** Every pane draws its own snackbar, so the list pane's stays quiet while a detail is open.
 
 The rules are pure functions in `src/Navigation/Split/PaneModel.ts`, tested against every row of the table above.
 

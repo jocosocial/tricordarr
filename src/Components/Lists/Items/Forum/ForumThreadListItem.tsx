@@ -20,7 +20,12 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getEventTimeString} from '#src/Libraries/DateTime';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
+import {usePane} from '#src/Navigation/Split/Panes';
+import {useOpenDetailParam} from '#src/Navigation/Split/useOpenDetailParam';
 import type {ForumListData} from '#src/Structs/ControllerStructs';
+
+/** The screens that open a thread from a row, so the open thread's row is highlighted in a split view. */
+const THREAD_SCREENS = ['ForumThreadScreen'] as const;
 
 interface ForumThreadListItemProps {
   forumListData: ForumListData;
@@ -31,7 +36,8 @@ interface ForumThreadListItemProps {
 }
 
 /**
- * One thread in a forum thread list, with its title, activity and unread state.
+ * One thread in a forum thread list, with its title, activity and unread state. In the list pane of a split view the row
+ * is compact (title, then when and how many posts) and the row of the thread open beside it is highlighted.
  */
 const ForumThreadListInternal = ({
   forumListData,
@@ -47,10 +53,12 @@ const ForumThreadListInternal = ({
   const {dispatchSelectedItems} = useSelection();
   const {appConfig} = useConfig();
   const {fromForumListData} = useSelectable();
+  const compact = usePane() === 'list';
+  const isOpen = useOpenDetailParam(THREAD_SCREENS, 'forumID') === forumListData.forumID;
 
   const styles = StyleSheet.create({
     item: {
-      backgroundColor: theme.colors.background,
+      backgroundColor: isOpen ? theme.colors.secondaryContainer : theme.colors.background,
       ...commonStyles.paddingRightSmall,
     },
     content: {
@@ -91,6 +99,19 @@ const ForumThreadListInternal = ({
         </View>
       );
     }
+  };
+
+  /**
+   * The narrow row's second line: when it last moved (or when it was made) and how many posts it holds.
+   */
+  const getCompactDescription = () => {
+    const when = forumListData.lastPostAt ?? forumListData.createdAt;
+    return (
+      <Text variant={'bodyMedium'} numberOfLines={1}>
+        <RelativeTimeTag date={new Date(when)} variant={'bodyMedium'} /> · {forumListData.postCount}{' '}
+        {pluralize('post', forumListData.postCount)}
+      </Text>
+    );
   };
 
   const getDescription = () => (
@@ -158,8 +179,8 @@ const ForumThreadListInternal = ({
         style={styles.item}
         title={forumListData.title}
         titleStyle={styles.title}
-        titleNumberOfLines={0}
-        description={getDescription}
+        titleNumberOfLines={compact ? 1 : 0}
+        description={compact ? getCompactDescription : getDescription}
         onPress={enableSelection ? handleSelection : onPress}
         right={getRight}
         left={enableSelection ? getLeft : undefined}

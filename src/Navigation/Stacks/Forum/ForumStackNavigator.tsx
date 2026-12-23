@@ -1,8 +1,9 @@
-import {createStackNavigator} from '@react-navigation/stack';
 import React from 'react';
 
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {AppIcons} from '#src/Enums/Icons';
+import {createSplitStackNavigator} from '#src/Navigation/Split/SplitStackNavigator';
 import {CommonScreens} from '#src/Navigation/Stacks/Common/CommonScreens';
 import {ForumStackComponents, type ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import {ForumCategoriesScreen} from '#src/Screens/Forum/ForumCategoriesScreen';
@@ -15,15 +16,25 @@ import {ForumThreadOwnedScreen} from '#src/Screens/Forum/Thread/ForumThreadOwned
 import {ForumThreadRecentScreen} from '#src/Screens/Forum/Thread/ForumThreadRecentScreen';
 import {ForumThreadUnreadScreen} from '#src/Screens/Forum/Thread/ForumThreadUnreadScreen';
 
+// Beware: https://github.com/react-navigation/react-navigation/issues/10802
+const Stack = createSplitStackNavigator<ForumStackParamList>();
+
+/** What the right pane says while no thread is open (a tablet with room for two panes). */
+const EMPTY_PANE = {
+  icon: AppIcons.forum,
+  title: 'No forum selected',
+  text: 'Choose a thread from the list. It opens here.',
+};
+
 export const ForumStackNavigator = () => {
   const {screenOptions} = useStyles();
-  const Stack = createStackNavigator<ForumStackParamList>();
   const {getLeftMainHeaderButtons} = useDrawer();
 
   return (
     <Stack.Navigator
       initialRouteName={ForumStackComponents.forumCategoriesScreen}
-      screenOptions={{...screenOptions, headerShown: true}}>
+      screenOptions={{...screenOptions, headerShown: true}}
+      emptyPane={EMPTY_PANE}>
       <Stack.Screen
         name={ForumStackComponents.forumCategoriesScreen}
         component={ForumCategoriesScreen}
