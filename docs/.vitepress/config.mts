@@ -118,7 +118,7 @@ function rawMarkdown(): Plugin {
 export default withMermaid({
   title: 'Tricordarr Handbook',
   description: 'Documentation for Tricordarr, the JoCo Cruise mobile app.',
-  // A user/org site (tricordarr.github.io) is served from the root. Set DOCS_BASE=/<repo>/ for a project site.
+  // The published site lives under /tricordarr/, which the workflow sets here. Local runs use the root.
   base: process.env.DOCS_BASE ?? '/',
   srcExclude: ['**/node_modules/**'],
   rewrites,
