@@ -132,7 +132,7 @@ export type SessionAction =
   | {
       type: 'account-settings-updated';
       accountID: string;
-      patch: Partial<Pick<Account, 'enableEasterEgg' | 'dismissMinAccessWarning'>>;
+      patch: Partial<Pick<Account, 'dismissMinAccessWarning'>>;
     }
   | {type: 'cleared'};
 
@@ -319,7 +319,6 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         accountID,
         notifications: existing?.notifications ?? inherited ?? incoming.notifications,
         today: existing?.today ?? incoming.today,
-        enableEasterEgg: existing?.enableEasterEgg ?? incoming.enableEasterEgg,
         dismissMinAccessWarning: existing?.dismissMinAccessWarning ?? incoming.dismissMinAccessWarning,
         createdAt: existing?.createdAt ?? incoming.createdAt,
         status: 'signedIn',

@@ -310,7 +310,6 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
         status: 'signedIn',
         notifications: existing?.notifications ?? defaultAccountNotifications(),
         today: existing?.today ?? defaultAccountToday(),
-        enableEasterEgg: existing?.enableEasterEgg ?? false,
         dismissMinAccessWarning: existing?.dismissMinAccessWarning ?? false,
         createdAt: now,
         lastUsedAt: now,
@@ -418,7 +417,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
   );
 
   const updateAccountSettings = useCallback(
-    async (accountID: string, patch: Partial<Pick<Account, 'enableEasterEgg' | 'dismissMinAccessWarning'>>) => {
+    async (accountID: string, patch: Partial<Pick<Account, 'dismissMinAccessWarning'>>) => {
       store.dispatch({type: 'account-settings-updated', accountID, patch});
     },
     [store],

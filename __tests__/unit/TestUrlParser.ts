@@ -209,7 +209,6 @@ describe('findLinkCandidates', () => {
     lastUsedAt: '2026-01-01T00:00:00Z',
     notifications: defaultAccountNotifications(),
     today: defaultAccountToday(),
-    enableEasterEgg: false,
     dismissMinAccessWarning: false,
     ...overrides,
   });

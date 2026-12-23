@@ -91,11 +91,8 @@ export interface SessionContextType {
   updateAccountNotifications: (accountID: string, patch: AccountNotificationsPatch) => Promise<void>;
   /** Change the account's Today screen settings. Components use `useTodaySettings()` and `useTodayCard()`. */
   updateAccountToday: (accountID: string, patch: AccountTodayPatch) => Promise<void>;
-  /** Change per-account settings other than notifications. Components use `useEasterEgg()` and `useDismissMinAccessWarning()`. */
-  updateAccountSettings: (
-    accountID: string,
-    patch: Partial<Pick<Account, 'enableEasterEgg' | 'dismissMinAccessWarning'>>,
-  ) => Promise<void>;
+  /** Change per-account settings other than notifications. Components use `useDismissMinAccessWarning()`. */
+  updateAccountSettings: (accountID: string, patch: Partial<Pick<Account, 'dismissMinAccessWarning'>>) => Promise<void>;
   /**
    * Merge a patch into a server's profile. Components use `useServerProfile()` instead. Pass
    * `sourceSessionID` from asynchronous callers so a late result is dropped once that session is

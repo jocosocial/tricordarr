@@ -30,14 +30,16 @@ const readList = async <T>(key: string): Promise<T[]> => {
  */
 export namespace SessionStorage {
   export const getAccounts = async (): Promise<Account[]> =>
-    (await readList<Account>(StorageKeys.ACCOUNTS)).map(account => ({
-      ...account,
-      // Fills in a push type that a later release added.
-      notifications: reviveAccountNotifications(account.notifications),
-      today: reviveAccountToday(account.today),
-      enableEasterEgg: account.enableEasterEgg ?? false,
-      dismissMinAccessWarning: account.dismissMinAccessWarning ?? false,
-    }));
+    (await readList<Account & {enableEasterEgg?: boolean}>(StorageKeys.ACCOUNTS)).map(
+      ({enableEasterEgg: _, ...account}) => ({
+        ...account,
+        // `enableEasterEgg` (an old per-account setting) is dropped on read; the rest fills in fields a later release added.
+        // Fills in a push type that a later release added.
+        notifications: reviveAccountNotifications(account.notifications),
+        today: reviveAccountToday(account.today),
+        dismissMinAccessWarning: account.dismissMinAccessWarning ?? false,
+      }),
+    );
 
   export const getSessions = (): Promise<Session[]> => readList<Session>(StorageKeys.SESSIONS);
 
