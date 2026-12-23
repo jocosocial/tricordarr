@@ -202,8 +202,7 @@ class NativeTricordarrModule(reactContext: ReactApplicationContext) : NativeTric
     const val NAME = "NativeTricordarrModule"
   }
 
-  // Tablet navigation rail support (docs/Specifications/Layout.md section 7.1, "Reserved from Android's
-  // Back gesture"). With gesture navigation Android claims roughly the left 24-32dp of the screen for
+  // Tablet navigation rail support (see docs/architecture/interface/layout.md). With gesture navigation Android claims roughly the left 24-32dp of the screen for
   // the system Back swipe, and on a tablet the rail sits exactly there, so a swipe that starts at the
   // edge to drag the rail open or closed would go Back instead. Excluding a band of the rail from the
   // system gesture gives that swipe to the app. Nothing in React Native or our dependencies exposes

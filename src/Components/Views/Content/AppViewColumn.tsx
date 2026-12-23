@@ -23,7 +23,7 @@ interface AppViewColumnProps {
  *
  * It is also the one place that sees every screen's gutter: a full-width outer View listens for taps (without taking
  * the touch) and, while the docked rail is expanded, a tap in the empty strip left of the column collapses the rail
- * (useGutterTapCollapse, Layout.md 7.1).
+ * (useGutterTapCollapse).
  */
 export const AppViewColumn = ({contentWidth, children}: PropsWithChildren<AppViewColumnProps>) => {
   const {commonStyles, layout} = useStyles();

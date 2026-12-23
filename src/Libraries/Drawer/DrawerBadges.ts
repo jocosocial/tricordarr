@@ -43,7 +43,7 @@ export const getPrivilegedBadgeCounts = (
 
 /**
  * Whether the rail's hamburger shows its empty alert dot (no number): any privileged badge is non-zero. The rows
- * keep their counts in the expanded rail (Layout.md 7.1).
+ * keep their counts in the expanded rail.
  */
 export const shouldShowRailAlertDot = (counts: PrivilegedBadgeCounts): boolean =>
   counts.communitySupport > 0 || counts.moderator > 0 || counts.serverAdmin > 0;

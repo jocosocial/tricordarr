@@ -11,7 +11,7 @@ import type {NavChrome} from '#src/Libraries/Layout/ShellLayout';
 type TransitionSpec = NonNullable<StackNavigationOptions['transitionSpec']>['open'];
 
 /**
- * How a screen pushed onto a stack animates on the tablet rail chrome (Layout.md section 7.4). The phone's full-width slide
+ * How a screen pushed onto a stack animates on the tablet rail chrome. The phone's full-width slide
  * crosses a lot of screen on a tablet, so tablets get a short slide with a fade instead.
  * - `slideFade`: the incoming card slides a short way in while it fades in; the card beneath fades slightly.
  * - `none`: no animation.

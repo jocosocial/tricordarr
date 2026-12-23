@@ -16,7 +16,7 @@ interface TapStart {
 }
 
 /**
- * Collapses the docked rail when a tap lands in the empty strip left of the content column (Layout.md 7.1). It uses
+ * Collapses the docked rail when a tap lands in the empty strip left of the content column. It uses
  * plain React Native touch events on the container, which observe touches bubbling up from children without ever
  * becoming the responder, so scrolling, pull-to-refresh, touchables and the stack's back swipe are untouched: a
  * scroll or swipe takes over the touch and cancels it, and a drag past the tap slop is not a tap. Hit-testing is

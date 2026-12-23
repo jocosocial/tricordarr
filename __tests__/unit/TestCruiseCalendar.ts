@@ -76,7 +76,7 @@ describe('getCruiseCalendar across the zone changes', () => {
   });
 
   it('maps the days after the sailing onto the sailing week, and keeps the end date exclusive', () => {
-    // Debarkation day (Saturday Feb 27, the exclusive end) maps onto day 1 by design (finding T5), as does the Saturday
+    // Debarkation day (Saturday Feb 27, the exclusive end) maps onto day 1 by design (docs/conventions/concepts/time.md), as does the Saturday
     // after it. Friday Feb 26 is the last day inside the sailing, day 7.
     expect(calendar('2027-03-06T20:00:00Z').cruiseDayToday).toBe(1);
     expect(calendar('2027-02-27T20:00:00Z').cruiseDayToday).toBe(1);

@@ -39,7 +39,7 @@ describe('getScheduleItemMarker', () => {
     expect(marker(inEastern, '2027-02-24T18:30:00Z')).toBe('now');
   });
 
-  it('shows now for an item the day boundary or midnight splits (T4)', () => {
+  it('shows now for an item the day boundary or midnight splits', () => {
     // 01:30 to 04:00 on Thu Feb 25 EST is 06:30Z to 09:00Z, across the 3 AM boundary.
     const overnight = item('2027-02-25T06:30:00.000Z', '2027-02-25T09:00:00.000Z', NY);
     expect(marker(overnight, '2027-02-25T07:30:00Z')).toBe('now');
@@ -169,7 +169,7 @@ describe('getScheduleListTimeSeparatorID', () => {
     }
   });
 
-  it('tells the same clock time on different days apart (T9)', () => {
+  it('tells the same clock time on different days apart', () => {
     expect(getScheduleListTimeSeparatorID('2027-02-22T19:00:00.000Z', NY)).not.toBe(
       getScheduleListTimeSeparatorID('2027-02-21T19:00:00.000Z', NY),
     );

@@ -3,12 +3,12 @@ layout: home
 hero:
   name: Tricordarr Handbook
   text: Documentation for the JoCo Cruise app
-  tagline: Architecture, conventions, specifications and operations for Tricordarr contributors.
+  tagline: How we build it, how it behaves, and what to do before each sailing.
   actions:
     - theme: brand
-      text: Building
-      link: /Building
+      text: Conventions
+      link: /conventions/
     - theme: alt
-      text: Code Notes
-      link: /Code Notes
+      text: Runbooks
+      link: /runbooks/
 ---

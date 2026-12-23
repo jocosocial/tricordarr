@@ -3,7 +3,7 @@ import moment from 'moment-timezone';
 /**
  * Pure ship time arithmetic: no hooks, no React, and no device zone. Everything that depends on the zone table or on
  * "now" takes it as a parameter, so the same code can be exercised against any sailing's table on any day. See
- * docs/Specifications/Ship Time Guiding Principles.md for the vocabulary (`wall`, `inst`, `zoneAt`).
+ * docs/conventions/concepts/time.md for the vocabulary (`wall`, `inst`, `zoneAt`).
  */
 
 const MS_PER_MINUTE = 60 * 1000;

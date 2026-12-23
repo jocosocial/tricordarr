@@ -1,12 +1,10 @@
 # Code Notes
 
-Many of these have been moved to [cursorrules](../.cursorrules)
-
 Query cache, cache reducers, optimistic updates, mutation in-flight state and invalidation now
 live in [Cache and State](<Cache and State.md>).
 
-Responsive and tablet layout (width classes, content column, responsive styles) is specified in
-[Layout](Specifications/Layout.md).
+Responsive and tablet layout (width classes, content column, responsive styles) is described in
+[Layout](architecture/interface/layout.md).
 
 ## iPad `scrollsToTop`
 
@@ -115,7 +113,8 @@ margin to bleed a row to the screen edge. The tradeoff: a field's error line app
 since the space is not held.
 
 `BooleanField` only toggles from its `Switch` (which carries the `testID` and an `accessibilityLabel`); the label and
-helper text are not tappable. `ContentPostForm` is a composer, not a form column, and keeps its own layout.
+helper text are not tappable, because a tappable row would need its own padding and `FormView` could no longer own the
+spacing. `ContentPostForm` is a composer, not a form column, and keeps its own layout.
 `MentionTextField` is an input primitive that keeps a `style` prop for the composer and `PersonField` that wrap it.
 Settings > Developers > Form Gallery renders each field in a `FormView` and a `FormSection` for checking spacing.
 
@@ -144,7 +143,7 @@ Content made while the server could not be reached (creating a Seamail, an LFG o
 and sent when the server is back. A form opts in by handling an unreachable server in its submit handler;
 `OutboxRunner` does the sending. The store is the source of truth for anything unsent: an outbox item is never
 written into the query cache, and lists that show one merge it in at render time (`usePendingScheduleItems`). See
-`docs/Specifications/Outbox.md`.
+[Outbox](architecture/app/outbox.md).
 
 ## Floating promises
 
@@ -240,6 +239,17 @@ a spinner from showing up on whatever thread the cell is recycled into. Use a se
 instance per action (e.g. Forum favorite vs. mute) so one action's in-flight state can't overwrite
 the other's.
 
+Keep a `key` of the item's ID on every swipeable, and never put state such as muted or favorite in it. A changed key
+remounts the row while its swipe is still closing.
+
+`BaseSwipeable` never uses the library's reduced-motion path. With animations off, that path can leave a half-swiped row
+frozen on Android until something else redraws the screen. When an animation or gesture bug only happens on one Android
+device, check whether animations are off first: `adb shell settings get global transition_animation_scale`.
+
+Build swipe rows on `ReanimatedSwipeable` through `BaseSwipeable`, not on a gesture of our own. The scrolling and
+stuck-row problems we hit were library bugs or the reduced-motion case above, and a custom gesture would have to solve
+the same conflicts with list scrolling.
+
 ## Day Planner Card Menus
 
 The list card menus (`EventCardActionsMenu` etc.) wrap the card as the Paper `Menu` anchor. Do not
@@ -283,7 +293,7 @@ Do not include plugins in `app.json` since we have a custom native code structur
 
 ## Text scaling
 
-See `docs/Specifications/Text Scaling.md` for the design.
+See [Text Scaling](architecture/interface/text-scaling.md) for how it behaves.
 
 - Read sizes from `useStyles()` / `useTheme`, never a numeric `fontSize` literal in a component. A size the theme does
   not cover comes from `useTextScale().toToken(px)`.

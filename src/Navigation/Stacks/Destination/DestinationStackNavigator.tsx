@@ -13,7 +13,7 @@ import {SettingsDestinationScreens} from '#src/Navigation/Stacks/Settings/Settin
 const DestinationStack = createStackNavigator<DestinationStackParamList>();
 
 /**
- * The stack inside one hidden destination tab (Layout.md section 7.2), shared by all of them: it starts at the
+ * The stack inside one hidden destination tab, shared by all of them: it starts at the
  * destination its tab belongs to, read from the tab's route name, and holds every destination plus the common screens,
  * so anything opened from a destination stays in its tab. The Settings tab's stack also holds the Settings pages.
  */

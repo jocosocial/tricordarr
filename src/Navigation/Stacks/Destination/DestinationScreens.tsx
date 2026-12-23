@@ -6,7 +6,7 @@ import {ROUTES} from '#src/Navigation/RouteTable/RouteTable';
 
 /**
  * Drops the screens of `screens`, a fragment of `Stack.Screen` elements such as `CommonScreens`, that register another
- * destination's root (Layout.md section 7.2). A destination's root is registered only in its own tab's stack, so each
+ * destination's root. A destination's root is registered only in its own tab's stack, so each
  * destination has one home and one history. Each stack calls this through `CommonScreens`.
  *
  * @param screens A fragment whose direct children are the stack's `Screen` elements.

@@ -169,7 +169,7 @@ developer tools; a phone call; the recovery key, whose secret is held in memory 
 performer) has `internal: true` on its entry. Its path is still in the linking config, so `openPath` and `resolveInAppLink`
 read it, but `getExternalLinkState` (the linking config's `getStateFromPath`, which every system link, universal link and
 tapped notification goes through) returns nothing for it, and `openAppUrl` refuses it. `TestInternalPaths` proves a URL
-cannot open such a screen. `docs/Specifications/NavigationGroundwork.md` section 7 gave the original proposals.
+cannot open such a screen.
 
 ## Navigating by path
 
@@ -229,6 +229,13 @@ Anything that must outlive a switch belongs above `SessionBoundaryProvider`. The
 
 Add a row when you add a route or an alias. The values were generated from current behavior and reviewed by hand; a row that records behavior that looks wrong carries a `knownIssue` saying why, so fixing the bug means editing the row. `SiteUILinkScreen` is the web view that unmatched URLs fall through to, and a row with no `screen` matches nothing. The web UI's old `/fez/...` pages are gone from Swiftarr (its site routes for LFGs are all under `lfg`), so a stray `/fez` link is an unknown path like any other and has no row.
 
+## What a link may set
+
+- **Some params are for the app only**, such as acting as a privileged account. They are removed from links that come from
+  outside the app or from user content, and kept on paths the app builds itself.
+- **`/moderator/seamail` and `/communitysupport/seamail` are the exception.** They match the web UI and choose the
+  account from the path. That is safe because Swiftarr checks the user's role on every request.
+
 ## Links that arrive before setup is done
 
 While first-run setup is incomplete (`oobeCompleted` is false) `NavigationProvider`'s linking filter (`shouldRouteIncomingLink`) routes only `tricordarr://oobe`. Every other link, app-scheme or universal, is dropped: its state would replace the setup route or open a screen with no session behind it. Links are not held for after setup.
@@ -239,7 +246,7 @@ One root-level stack, `OobeStackNavigator`, serves first-run setup, boarding fro
 
 ## Tablet chrome: the rail
 
-`getShellLayout` (`src/Libraries/Layout/ShellLayout.ts`, read through `useNavChrome()` / `useShellLayout().navChrome`) picks one of two chromes. The design record is [Layout](Specifications/Layout.md), section 7.
+`getShellLayout` (`src/Libraries/Layout/ShellLayout.ts`, read through `useNavChrome()` / `useShellLayout().navChrome`) picks one of two chromes. See also [Layout](architecture/interface/layout.md) and [Tablet Navigation](decisions/tablet-navigation.md).
 
 | `navChrome` | When | Tabs | Modal drawer |
 |---|---|---|---|
@@ -262,14 +269,14 @@ One root-level stack, `OobeStackNavigator`, serves first-run setup, boarding fro
 - **Chrome color.** On the rail chrome `screenOptions` gives stack headers the rail's `elevation.level2` with no shadow and one hairline; phones are unchanged.
 - **Tab presses.** `useRailTabPress` (rule `getRailTapAction`): focused at its root scrolls to top (`requestScrollToTopOfRoute` on the tab's root route), focused but deep pops that stack to top, otherwise navigates. It emits `tabPress` first so `useBlockTabPress` guards still work.
 - **No modal drawer.** `getLeftMainHeaderButtons` returns nothing on the rail chrome and `AppDrawer` never opens there (`DrawerProvider` closes it if the chrome flips to the rail while it is open). The phone's drawer opens by the hamburger only; edge swiping is off (`swipeEnabled={false}`).
-- **Swipe the rail.** The rail is itself the gesture surface (rail chrome only): a `Gesture.Pan()` over the whole rail (`activeOffsetX` 10, `failOffsetY` 10), so vertical list scrolling and taps still work. It drives the rail's Reanimated width on the UI thread, clamped to 56..256 plus the safe-area inset (`clampRailDragWidth`), and on release snaps by the midpoint or a fling over 500 pt/s (`getRailSnapExpanded`), persisting `railExpanded` through `setRailExpanded` and animating as the hamburger does (instantly under reduced motion). `RailInsetContext` stays on the settled width. It is not the content's left edge because that edge belongs to the iOS stack back swipe, which that gesture would fight on every pushed screen. Layout.md 7.1.
-- **Android Back gesture.** The left edge is the system Back gesture zone, so `useRailGestureExclusion` excludes a band from it: the vertical middle of the rail's list, at most 200dp (the system's per-edge cap), full rail width, via the native `setGestureExclusionRect` (Android only; iOS no-op; cleared on unmount). The middle is where a thumb rests and leaves the top and bottom to the system. Layout.md 7.1.
-- **Tap the gutter to collapse.** While expanded, a tap in the empty strip left of the content column collapses the rail (`useGutterTapCollapse` in `AppViewColumn`, plain RN touch events so scrolling and the back swipe are untouched). Layout.md 7.1.
+- **Swipe the rail.** The rail is itself the gesture surface (rail chrome only): a `Gesture.Pan()` over the whole rail (`activeOffsetX` 10, `failOffsetY` 10), so vertical list scrolling and taps still work. It drives the rail's Reanimated width on the UI thread, clamped to 56..256 plus the safe-area inset (`clampRailDragWidth`), and on release snaps by the midpoint or a fling over 500 pt/s (`getRailSnapExpanded`), persisting `railExpanded` through `setRailExpanded` and animating as the hamburger does (instantly under reduced motion). `RailInsetContext` stays on the settled width. It is not the content's left edge because that edge belongs to the iOS stack back swipe, which that gesture would fight on every pushed screen.
+- **Android Back gesture.** The left edge is the system Back gesture zone, so `useRailGestureExclusion` excludes a band from it: the vertical middle of the rail's list, at most 200dp (the system's per-edge cap), full rail width, via the native `setGestureExclusionRect` (Android only; iOS no-op; cleared on unmount). The middle is where a thumb rests and leaves the top and bottom to the system.
+- **Tap the gutter to collapse.** While expanded, a tap in the empty strip left of the content column collapses the rail (`useGutterTapCollapse` in `AppViewColumn`, plain RN touch events so scrolling and the back swipe are untouched).
 - **Testing hooks.** testIDs `navigationRailHamburger-button`, `navigationRail-<item key>-button` (for example `navigationRail-tab-HomeTab-button`, `navigationRailHelp-button` and `navigationRailSettings-button`, both in the footer), `navigationRailNotifications-button`, `navigationRailAccount-button`, `navigationRailList-scrollView`, `navigationRail-view` (the whole rail, for swipes).
 
 ### Drawer destinations
 
-Every drawer destination is a **hidden tab of its own**, on every chrome (Bluesky's secondary tabs). The design record is [Layout](Specifications/Layout.md), section 7.2.
+Every drawer destination is a **hidden tab of its own**, on every chrome (Bluesky's secondary tabs). The reasons are in [Every Drawer Destination Is a Tab](decisions/drawer-destinations.md).
 
 - **The tabs.** `DESTINATION_SCREENS` (`src/Libraries/Drawer/Destinations.ts`) maps a drawer row key to its root screen. `BottomTabNavigator` renders a `<Key>Destination` tab for each one over `DestinationStackNavigator`, which starts at the destination its tab belongs to and holds `CommonScreens`. `getTabBarItems` / `getVisibleTabState` drop them from the bottom bar and the rail's Main section.
 - **One home per destination.** A root is registered only in its own tab's stack: `CommonScreens(Stack, ownRoot)` drops every other destination root (`withoutForeignDestinationRoots`), and only `DestinationStackNavigator` passes an `ownRoot`. Never `push` a root, in a card, menu, banner or list row: call `useOpenDestination()` (or `openPath(AppPaths.settings())`, which does the same). A root is not in `pushableRoutes`, so an in-app link to one resolves through the linking config into its tab. The exception is Deck Map (`PUSHED_DESTINATION_ROOTS`), which content screens push at a location. A menu that opens a destination from a screen on another tab closes itself, since switching tabs leaves it mounted. `TestDestinationRoots` guards all of this.
@@ -293,4 +300,4 @@ Only the root stack's other screens lose the tab navigator: `OobeStackNavigator`
 
 ### The bottom inset
 
-With no bottom bar (`rail`) `AppView` no longer pads the bottom safe-area inset with a painted strip; content runs to the window edge and clears the inset itself through `ScreenBottomInsetContext` (scroll containers pad their content, the composer, FABs and snackbar sit above it). Phones keep the strip outside the tabs. See [Layout](Specifications/Layout.md), section 7.3, and `getScreenBottomInset` in `src/Libraries/Layout/BottomInset.ts`.
+With no bottom bar (`rail`) `AppView` no longer pads the bottom safe-area inset with a painted strip; content runs to the window edge and clears the inset itself through `ScreenBottomInsetContext` (scroll containers pad their content, the composer, FABs and snackbar sit above it). Phones keep the strip outside the tabs. See [Layout](architecture/interface/layout.md) and `getScreenBottomInset` in `src/Libraries/Layout/BottomInset.ts`.

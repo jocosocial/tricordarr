@@ -8,7 +8,10 @@ import {withMermaid} from 'vitepress-plugin-mermaid';
 const docsRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // Files and directories under docs/ that are not handbook content.
-const IGNORED = new Set(['node_modules', 'dist', 'cache', 'index.md', 'package.json', 'package-lock.json']);
+const IGNORED = new Set(['node_modules', 'dist', 'cache', 'package.json', 'package-lock.json']);
+
+// File names served as their directory's own page.
+const INDEX_PAGES = new Set(['index.md', 'README.md']);
 
 /** Recursively lists every Markdown source file under `dir`, relative to the docs root. */
 function markdownPaths(dir: string): string[] {
@@ -31,31 +34,63 @@ const rewrites = Object.fromEntries(
     .map(p => [p, join(dirname(p), 'index.md')]),
 );
 
-/** Builds a sidebar tree straight from the directory layout, so no restructuring is needed yet. */
-function sidebarItems(dir: string): DefaultTheme.SidebarItem[] {
+/**
+ * The handbook's chapters and their groups, in reading order. Anything on disk but not named here still shows up,
+ * after the entries that are.
+ */
+const CHAPTERS: Record<string, string[]> = {
+  conventions: ['concepts', 'structure', 'data', 'interface', 'navigation', 'testing'],
+  architecture: ['app', 'interface', 'integrations', 'testing'],
+  runbooks: ['sailing', 'releases', 'testing'],
+  decisions: [],
+};
+
+/** A directory name as a heading. */
+function heading(name: string): string {
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+/** A page's `#` title, or its file name when it doesn't start with one. */
+function pageTitle(file: string): string {
+  return /^# (.+)/.exec(readFileSync(file, 'utf8'))?.[1].trim() ?? basename(file, '.md');
+}
+
+/** Sorts by position in `order`, then alphabetically for names that aren't in it. */
+function compareByOrder(order: string[]): (a: string, b: string) => number {
+  const rank = (name: string) => (order.includes(name) ? order.indexOf(name) : order.length);
+  return (a, b) => rank(a) - rank(b) || a.localeCompare(b);
+}
+
+/** Builds sidebar entries from the directory layout. A directory with an index page links to it. */
+function sidebarItems(dir: string, order: string[] = []): DefaultTheme.SidebarItem[] {
   const entries = readdirSync(dir, {withFileTypes: true})
-    .filter(e => !e.name.startsWith('.') && !IGNORED.has(e.name))
-    .sort((a, b) => a.name.localeCompare(b.name));
-  const items: DefaultTheme.SidebarItem[] = [];
-  for (const entry of entries) {
+    .filter(e => !e.name.startsWith('.') && !IGNORED.has(e.name) && !INDEX_PAGES.has(e.name))
+    .sort((a, b) => compareByOrder(order)(a.name, b.name));
+  return entries.flatMap(entry => {
     const full = join(dir, entry.name);
-    const rel = relative(docsRoot, full);
+    const link = `/${encodeURI(relative(docsRoot, full))}`;
     if (entry.isDirectory()) {
-      const children = sidebarItems(full);
-      if (children.length) {
-        const readme = existsSync(join(full, 'README.md'));
-        items.push({
-          text: entry.name,
-          ...(readme ? {link: `/${encodeURI(rel)}/`} : {}),
-          collapsed: true,
-          items: children.filter(c => !(readme && c.link === `/${encodeURI(rel)}/`)),
-        });
+      const items = sidebarItems(full);
+      const hasIndex = [...INDEX_PAGES].some(name => existsSync(join(full, name)));
+      if (!items.length && !hasIndex) {
+        return [];
       }
-    } else if (entry.name.endsWith('.md') && entry.name !== 'README.md') {
-      items.push({text: basename(entry.name, '.md'), link: `/${encodeURI(rel.replace(/\.md$/, ''))}`});
+      return [{text: heading(entry.name), ...(hasIndex ? {link: `${link}/`} : {}), ...(items.length ? {collapsed: true, items} : {})}];
     }
-  }
-  return items;
+    return entry.name.endsWith('.md') ? [{text: pageTitle(full), link: link.replace(/\.md$/, '')}] : [];
+  });
+}
+
+/** The chapters, followed by the pages that haven't been moved into one yet. */
+function sidebar(): DefaultTheme.SidebarItem[] {
+  const chapters = Object.entries(CHAPTERS).map(([name, groups]) => ({
+    text: heading(name),
+    link: `/${name}/`,
+    collapsed: false,
+    items: sidebarItems(join(docsRoot, name), groups),
+  }));
+  const unsorted = sidebarItems(docsRoot).filter(item => !chapters.some(chapter => chapter.link === item.link));
+  return unsorted.length ? [...chapters, {text: 'Not yet sorted', collapsed: true, items: unsorted}] : chapters;
 }
 
 /**
@@ -112,8 +147,8 @@ export default withMermaid({
   // Docs link to source files (../src/...) that are not part of the site.
   ignoreDeadLinks: true,
   themeConfig: {
-    nav: [{text: 'Home', link: '/'}],
-    sidebar: sidebarItems(docsRoot),
+    nav: Object.keys(CHAPTERS).map(name => ({text: heading(name), link: `/${name}/`})),
+    sidebar: sidebar(),
     search: {provider: 'local'},
     outline: [2, 3],
     socialLinks: [{icon: 'github', link: 'https://github.com/jocosocial/tricordarr'}],

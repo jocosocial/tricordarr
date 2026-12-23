@@ -7,8 +7,8 @@ import {appUrl} from '#src/Libraries/UrlParser';
 
 /**
  * The drawer's rows as data, so the modal drawer and the docked rail render the same sections with the same
- * role gating. Every in-app destination row opens its hidden destination tab (Layout.md section 7.2); the Main
- * section's rows are the five tabs and switch tabs instead (Layout.md section 7.1).
+ * role gating. Every in-app destination row opens its hidden destination tab; the Main
+ * section's rows are the five tabs and switch tabs instead.
  */
 
 export type DrawerItemKind =

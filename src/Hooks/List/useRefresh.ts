@@ -21,6 +21,9 @@ export type SetRefreshing = UseRefreshReturn['setRefreshing'];
  * Encapsulates the common pattern of managing refreshing state around async refresh operations.
  * Supports both manual refresh calls and external signals via the `isRefreshing` prop.
  *
+ * The spinner must only show for a refresh the user asked for. Tying it to a query's `isFetching` makes background
+ * refetches flash it, which also makes the screen jump on iOS.
+ *
  * @param props - Configuration props
  * @param props.refresh - Optional async function to execute during refresh. Omit when only using setRefreshing for manual state (e.g. mutation loading).
  * @param props.isRefreshing - Optional external signal indicating refresh activity. When it transitions from true to false/undefined, the internal refreshing state is set to false.

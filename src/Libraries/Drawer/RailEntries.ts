@@ -1,7 +1,7 @@
 import type {DrawerItem, DrawerSection} from '#src/Libraries/Drawer/DrawerSections';
 
 /**
- * One line of the rail's scrolling list (Layout.md section 7.1): a destination, or the fixed-height band between two
+ * One line of the rail's scrolling list: a destination, or the fixed-height band between two
  * sections (a hairline, labelled with the section's title that follows it). The band is the same in every rail state.
  */
 export type RailEntry = {kind: 'item'; key: string; item: DrawerItem} | {kind: 'band'; key: string; title: string};

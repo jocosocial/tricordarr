@@ -1,4 +1,4 @@
-# Drawer destinations are hidden tabs of their own (docs/Specifications/Layout.md, section 7.2), on the
+# Drawer destinations are hidden tabs of their own (docs/decisions/drawer-destinations.md), on the
 # phone's bottom bar and on the tablet rail alike. Each keeps its own history while the user is elsewhere,
 # pressing the open destination again pops it to its root (rail), a link to it pops back to its root, and Android
 # Back at its root leaves it.

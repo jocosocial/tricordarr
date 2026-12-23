@@ -53,6 +53,8 @@ Mechanics
 ---------
 
 * Use `HelpTopicView` / `HelpChapterTitleView`.
+* A button that appears on many screens, such as Share, has one shared help entry. Reuse it from
+  `src/Components/Views/Help/Common`.
 * Link new screens in `HelpManualScreen.tsx`.
 * A screen named `...HelpScreen` is part of `HelpScreenComponents` already (it is derived from the route table); a help-like screen with another name goes in the list in `CommonStackComponents.ts`.
 * "Actions" lists the screen's icon buttons and menu items (exclude Back).

@@ -28,7 +28,7 @@ export interface TabBarItem {
 
 /**
  * Whether a tab route is one a bar or rail lists. The hidden destination tabs are not: they are reached through the
- * drawer rows (Layout.md section 7.2).
+ * drawer rows.
  */
 export const isTabRouteVisible = (routeName: string): boolean => getDestinationForTab(routeName) === undefined;
 

@@ -12,7 +12,7 @@ import type {ScheduleStackParamList} from '#src/Navigation/Stacks/Schedule/Sched
 /**
  * This is where we define the root tabs and associate each one with its relevant
  * navigation param list. Besides the five main tabs there is one hidden tab per drawer destination
- * (`PhotostreamDestination` and the rest, Layout.md section 7.2), never listed in a tab bar.
+ * (`PhotostreamDestination` and the rest), never listed in a tab bar.
  */
 export type BottomTabParamList = {
   HomeTab: NavigatorScreenParams<MainStackParamList>;

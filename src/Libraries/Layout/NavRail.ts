@@ -1,5 +1,5 @@
 /**
- * Pure rules for the tablet navigation rail (Layout.md section 7.1).
+ * Pure rules for the tablet navigation rail.
  */
 
 /** The collapsed rail's width, before the left safe-area inset (Home Assistant's sidebar). */

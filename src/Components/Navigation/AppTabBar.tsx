@@ -10,8 +10,7 @@ import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {navChromeHasBottomBar} from '#src/Libraries/Layout/ShellLayout';
 
 /**
- * The tab navigator's custom tab bar. It draws the navigation chrome the window calls for (`useNavChrome`, Layout.md
- * 7.1) and keeps the shell state that depends on it in step. The navigator lays the rail out beside the scenes
+ * The tab navigator's custom tab bar. It draws the navigation chrome the window calls for (`useNavChrome`) and keeps the shell state that depends on it in step. The navigator lays the rail out beside the scenes
  * (`tabBarPosition: 'left'`), so this only chooses what to draw.
  */
 export const AppTabBar = (props: BottomTabBarProps) => {

@@ -71,7 +71,7 @@ Forgot Password / Forgot Username take the login form's `serverUrl` the same way
 
 ## Config
 
-There is no merged config object. Three kinds of data each have their own home, hook and setter. See `docs/Specifications/AppConfig Scope Analysis.md` for the reasoning.
+There is no merged config object. Three kinds of data each have their own home, hook and setter. See [Settings Belong to the Device](decisions/settings-scope.md) for the reasoning.
 
 | Data                                                                                                                                                                                                                                                     | Hook                           | Stored                                           | Setter                              |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------ | ----------------------------------- |

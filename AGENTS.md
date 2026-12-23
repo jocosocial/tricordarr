@@ -13,6 +13,8 @@
 ## API
 
 - Swiftarr API dates are ISO8601 strings
+- Before showing, comparing or saving the time of an event, LFG or personal event, read
+  `docs/conventions/concepts/time.md`
 
 ## Imports
 
@@ -179,11 +181,11 @@ LoggedInScreen
 - Do not remove comments unless they are no longer relevant or are being updated
   - Rewording or re-wrapping a comment to satisfy a lint rule is allowed and is not removal. E.g. `jest/no-commented-out-tests` flags any comment line that starts like `it (` or `test (`, so re-wrap the line so it starts with a different word. Keep the meaning; don't disable the rule
 - New or altered functions must have docstrings. Omitting props is OK.
-- A component docstring says what the component is for, in a sentence or two. Do not enumerate its cases, branches, or literal strings; that restates the implementation and goes stale
-- Docstrings and comments do not list every child item of a container (each footer icon, each menu entry, each card).
-  Name at least one accurate, concrete example and summarize the rest: "holds Settings, Account and other persistent
-  icons". "etc." and "and similar" are fine as long as the named examples are real. A full list goes out of date the
-  next time an item is added, or forces an unrelated doc edit
+- Docs, docstrings and comments describe the outcome: what something is for and what must stay true. Do not explain
+  the implementation
+- Do not list what the code lists (enum cases, menu items, branches). Describe the group, with one real example if it
+  helps. Adding a case must never require a doc edit
+- Before writing or changing a page in `docs/`, read `docs/conventions/structure/writing-docs.md`
 - Avoid inline JSX comments (`{/* ... */}` inside the returned markup). Put the comment in the component body, above the logic or variable it explains
 
 ## Floating Promises
@@ -251,7 +253,7 @@ Use `createLogger` rather than `console.log`
 - `styleDefaults.fontSize` is for text only; icons beside text use `styleDefaults.iconSizeSmall`
 - Text containers use `minHeight`, not `height`
 - Chrome and single-line controls go in `CappedTextScope`; badges use `AppBadge`, chips `AppChip`, helper text the
-  `HelperText` wrapper, list rows `BaseListItem`. See `docs/Specifications/Text Scaling.md`
+  `HelperText` wrapper, list rows `BaseListItem`. See `docs/architecture/interface/text-scaling.md`
 
 ## Swiftarr Structs
 
@@ -284,7 +286,7 @@ Use `createLogger` rather than `console.log`
 
 ## Responsive Layout
 
-Design record: `docs/Specifications/Layout.md`.
+How it works: `docs/architecture/interface/layout.md`.
 
 - Never call `useWindowDimensions` / `Dimensions.get` in screens or components. Use `useFormFactor()` or `useStyles().layout`. (Lightbox is the one existing exception.)
 - Non-tablets (phones) are always `compact` at any width or orientation; a foldable unfolded to tablet size is a tablet. Phones are locked to portrait (iOS `Info.plist`, Android `MainActivity`); tablets rotate. Use `useFormFactor()`, never device checks (`DeviceInfo.isTablet`, `Platform.isPad`) in screens.

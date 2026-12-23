@@ -4,7 +4,7 @@ import type {WidthClass} from '#src/Libraries/Layout/FormFactor';
  * How the five tabs are reached:
  * - `bottomBar`: the bottom tab bar plus the modal drawer (every phone, and a tablet at a compact width).
  * - `rail`: the docked navigation rail (56pt collapsed, 256pt expanded, reflowing the content) holding every drawer
- *   destination, with no modal drawer (Layout.md section 7.1). A tablet device at a medium or expanded width.
+ *   destination, with no modal drawer. A tablet device at a medium or expanded width.
  */
 export type NavChrome = 'bottomBar' | 'rail';
 

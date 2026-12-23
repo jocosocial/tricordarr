@@ -51,7 +51,7 @@ const todayFloorRouter: ComponentProps<typeof Tab.Navigator>['UNSTABLE_router'] 
 
 /**
  * The five main tabs, with their unread badges (Schedule's is the outbox's unsent count, in the warning color), plus
- * one hidden tab per drawer destination (Layout.md section 7.2). Its tab bar draws the bottom bar or the tablet rail
+ * one hidden tab per drawer destination. Its tab bar draws the bottom bar or the tablet rail
  * (AppTabBar), and it publishes the rail's width to the screens beside it (RailInsetContext).
  */
 export const BottomTabNavigator = () => {
@@ -110,7 +110,7 @@ export const BottomTabNavigator = () => {
   // lays the rail beside the scenes and reads BottomTabBarHeightContext as 0. A rail makes everything inside a scene
   // that much narrower than the window, by its current (collapsed or docked) width. Screens above the tabs on the
   // root stack (setup, Lighter) are outside this provider and keep the full window: they are deliberate exceptions
-  // with no rail (Layout.md 7.1).
+  // with no rail.
   return (
     <TabPressGuardContext.Provider value={tabPressGuardRef}>
       <RailInsetContext.Provider value={railWidth}>
