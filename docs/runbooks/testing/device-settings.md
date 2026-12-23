@@ -62,8 +62,7 @@ before handing the device to someone to type on.
 
 ### Stylus handwriting
 
-`docs/Testing.md` recommends turning off the system handwriting overlay, which can swallow the first
-`inputText`:
+The system handwriting overlay can swallow the first `inputText`. Turn it off:
 
 ```
 settings get secure stylus_handwriting_enabled     # note the original (often unset, prints null)

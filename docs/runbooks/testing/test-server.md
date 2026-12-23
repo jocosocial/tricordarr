@@ -26,7 +26,7 @@ automated runs at Production. Use a local Swiftarr only when the work needs one 
 destructive data, offline); otherwise use Alpha or Beta.
 
 Maestro flows take the server and Metro addresses as environment variables (`SERVER_URL`, `METRO_URL`),
-documented in `docs/Testing.md` under "Flow environment variables". The routes below say what to put in them.
+documented in the header of each flow. The routes below say what to put in them.
 
 ## Local Swiftarr: which route
 

@@ -12,7 +12,7 @@
 # its microphone permission is not granted (so the prompt shows), and the callee account has favorited the
 # caller (subflows/FavoriteCaller.yaml). KrakenTalk only allows a call to someone who has favorited you.
 #
-# Env (pass with `-e NAME=value`; see docs/Testing.md, "Flow environment variables"):
+# Env (pass with `-e NAME=value`):
 #   APP_ID         Required. com.tricordarr (Android only).
 #   CALLEE_USER    Required. Username of the account to call.
 #   HOLD_SECONDS   Optional. How long to stay on the notification shade. Default 8.

@@ -243,7 +243,7 @@ claiming chat screens use `KeyboardAwareLegendList`.
 
 Only `tests/UnreadCounts.test.ts` touches this area. No tests for `usePagination`, `getPrevious/NextPageParam`,
 cache reducers, `getInitialScrollIndex`, or any list component. Maestro `ForumPostReply.yaml` opens a thread
-but does not scroll. The `conversationListScroll-button` and `conversationListSecondaryScroll-button` testIDs are unreferenced. `docs/Testing.md`: CI runs
+but does not scroll. The `conversationListScroll-button` and `conversationListSecondaryScroll-button` testIDs are unreferenced. CI runs
 typecheck and lint only.
 
 ### Requirements
@@ -479,7 +479,6 @@ Run on an iOS simulator and an Android emulator before replacing V2:
 - `ForumPostPinnedScreen` passes `refreshing={isFetching}` directly to `AppRefreshControl` (against the
   RefreshControl rule).
 - `AppFlashList` lacks `scrollsToTop={false}` (iPad header-tap issue documented in Code Notes).
-- `docs/Testing.md` reports 5 unit tests failing on clean checkout.
 
 ### Sources
 

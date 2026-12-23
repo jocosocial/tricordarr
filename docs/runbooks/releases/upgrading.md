@@ -8,7 +8,7 @@ The React Native upgrade process is miserable. Don't do it. Or if you do, at lea
 
 ## Checklist
 
-1. `npm ci`, then record the baseline from `docs/Testing.md` (typecheck, lint, tests) on `main`.
+1. `npm ci`, then run the [checks](../../conventions/testing/checks.md) on `main` for a baseline.
 2. Check the Node requirement of the new SDK against `engines` in `package.json` and the EAS build images.
 3. `npx expo install expo@^NN.0.0`, then `npx expo install --fix`, then `npx expo-doctor@latest`. Review every dependency change. `expo.install.exclude` in `package.json` lists packages we deliberately keep off Expo's pins (async-storage 3, gesture-handler, jest 29, and so on); `--fix` also rewrites anything not listed there, and may add entries to `app.json` that should be reverted.
 4. Move the `@react-native/*` dev packages to the new React Native version by hand; `--fix` does not.

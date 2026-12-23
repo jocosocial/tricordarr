@@ -65,7 +65,7 @@ VALUES (gen_random_uuid(), 'abc123', false);
 
 Codes must be lowercase with no spaces. This insert has not been exercised against the app yet; confirm the
 Register flow accepts a newly inserted code before relying on it. Passing the code to a flow: set the
-`TWITARR_REG_CODE` environment variable (see `docs/Testing.md`, "Flow environment variables").
+`TWITARR_REG_CODE` environment variable (see the header of `OOBE/Register.yaml`).
 
 Do not edit or delete existing code rows to "free" a used code; the `user` column is a foreign key, and a
 used code belongs to a real test account. Insert new codes instead.

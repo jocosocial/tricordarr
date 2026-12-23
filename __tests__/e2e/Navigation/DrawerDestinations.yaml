@@ -9,7 +9,7 @@
 #
 # Precondition: the app is running and signed in (run ../OOBE/Login.yaml first).
 #
-# Env (pass with `-e NAME=value`; see docs/Testing.md, "Flow environment variables"): APP_ID
+# Env (pass with `-e NAME=value`): APP_ID
 appId: ${APP_ID}
 ---
 - extendedWaitUntil:

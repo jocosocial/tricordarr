@@ -48,7 +48,10 @@
 
 ## Testing
 
-- ALL guidance on verifying work (typecheck, lint, tests, known failures) lives in `docs/Testing.md`. Read it before running checks or reporting work complete.
+- Before reporting work complete, read `docs/conventions/testing/checks.md`
+- Before writing a unit test, read `docs/conventions/testing/unit-tests.md`. Before writing a Maestro flow or adding a
+  `testID`, read `docs/conventions/testing/end-to-end-tests.md`. To run a flow, read
+  `docs/runbooks/testing/running-flows.md`
 
 ## Form Layout
 

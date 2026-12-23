@@ -141,7 +141,7 @@ app launches but cannot load the bundle, check that Metro is actually running an
 device. A device stuck on a white screen is usually trying to reach the wrong Metro address.
 
 Maestro flows launch the app and connect it to Metro themselves (`SetupApp.yaml`), so they need `METRO_URL`
-set to Metro as the device sees it (see `docs/Testing.md`, "Flow environment variables"). For Android hardware
+set to Metro as the device sees it (see [Running Flows](running-flows.md)). For Android hardware
 that is `http://localhost:8081` with `adb -s <id> reverse tcp:8081 tcp:8081`. That combination is what has
 worked in testing. It has not been checked whether `expo run:android` already sets up the reverse for Metro
 by itself, so add it anyway; it is harmless. Without it the flow's fallback address (`10.0.2.2`) only exists
