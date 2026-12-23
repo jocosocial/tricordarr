@@ -18,6 +18,7 @@ Read the page that covers what you are about to change. Paths are under `docs/co
 | Anything whose size or position depends on the screen | `interface/layout.md` |
 | Text sizes, badges, chips or icons beside text | `interface/text.md` |
 | A card on the Today screen | `interface/today-cards.md` |
+| A photo that ships with the app | `interface/card-images.md` |
 | A Help screen | `interface/help.md` |
 | Navigation, links or route params | `navigation/navigation.md` |
 | A socket, a promise nobody awaits, or error handling | `structure/errors.md` |
