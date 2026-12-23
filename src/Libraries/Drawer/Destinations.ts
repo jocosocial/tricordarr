@@ -4,7 +4,7 @@ import {ROUTES} from '#src/Navigation/RouteTable/RouteTable';
 
 /**
  * Drawer destinations: the top-level places the drawer and the rail list beside the five tabs, such as Directory, Photo
- * Stream and Settings (Layout.md section 7.2). Each one is a hidden tab of its own, on every chrome, whose stack starts
+ * Stream and Settings (see docs/decisions/drawer-destinations.md). Each one is a hidden tab of its own, on every chrome, whose stack starts
  * at the destination's screen. That tab is the destination's identity: which one is open is the focused tab's name, and
  * each keeps its own history while the user is elsewhere. These are the pure rules; the React Navigation plumbing is
  * `useOpenDestination` and `DestinationStackNavigator`.
@@ -53,8 +53,7 @@ export const isForeignDestinationRoot = (screen: string, ownRoot?: string): bool
   );
 
 /**
- * THE switch for what Back does at the top of a tab (the tab navigator's `backBehavior`). The rules, in full
- * (Layout.md section 7.2):
+ * THE switch for what Back does at the top of a tab (the tab navigator's `backBehavior`). The rules, in full:
  * 1. Back inside a tab pops that tab's stack to its root.
  * 2. Back at a non-Today tab root retraces the tabs visited since the user was last on Today, most recent first, and
  *    always ends at Today.

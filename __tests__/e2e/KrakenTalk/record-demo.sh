@@ -3,7 +3,7 @@
 # caller flow on the recorded one under `adb shell screenrecord`, and pulls the video.
 #
 # Both emulators must already be booted with the app installed and signed in as the matching account
-# (see docs/Testing.md and the headers of the two flows), with Metro reachable from both.
+# (see docs/runbooks/testing/running-flows.md and the headers of the two flows), with Metro reachable from both.
 #
 # Usage: record-demo.sh <caller-device> <callee-device> [output-dir]
 #   Env: SERVER_URL (default https://beta.twitarr.com), CALLER_USER (sam), CALLEE_USER (heidi),

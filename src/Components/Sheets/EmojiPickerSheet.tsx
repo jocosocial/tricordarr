@@ -50,7 +50,7 @@ interface PickerItem {
 /** A row of the list: a section title, or up to a row's worth of emoji. */
 type PickerRow = {key: string; title: string} | {key: string; items: PickerItem[]};
 
-/** `party popper` becomes `PartyPopper`, the camelCase stem docs/Testing.md asks for. */
+/** `party popper` becomes `PartyPopper`, the camelCase stem test IDs use. */
 const toTestIDStem = (label: string) =>
   label
     .split(/[^A-Za-z0-9]+/)

@@ -35,6 +35,9 @@ import {SwiftarrQueryClientProvider} from '#src/Context/Providers/SwiftarrQueryC
 import {TextScaleProvider} from '#src/Context/Providers/TextScaleProvider';
 import {ThemeProvider} from '#src/Context/Providers/ThemeProvider';
 import {TwitarrProvider} from '#src/Context/Providers/TwitarrProvider';
+import {createLogger} from '#src/Libraries/Logger';
+
+const logger = createLogger('App.tsx');
 
 // https://github.com/facebook/react-native/issues/30034
 // https://phab.comm.dev/D6193
@@ -52,7 +55,7 @@ if (__DEV__) {
   LogBox.ignoreLogs(['AxiosError', 'Websockets.ts']);
 }
 
-console.log('[App.tsx] Tricordarr start!');
+logger.info('Tricordarr start!');
 // Time and locale setup, used in various places within the app.
 registerTranslation('en', paperEn);
 

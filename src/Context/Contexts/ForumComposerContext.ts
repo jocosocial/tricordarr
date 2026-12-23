@@ -18,6 +18,6 @@ export const ForumComposerContext = createContext<ForumComposerContextType | und
  *
  * React Native Paper menu items remount inside `Portal.Host`, which drops this context. Menu
  * items can still call this hook because `MenuContextBridge` re-provides it inside every menu
- * (AppMenu does so automatically). See `docs/Navigation.md`.
+ * (AppMenu does so automatically). See `docs/conventions/navigation/navigation.md`.
  */
 export const useForumComposer = () => useContext(ForumComposerContext);

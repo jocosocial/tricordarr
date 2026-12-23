@@ -12,7 +12,7 @@ import {executePathPlan, type OpenPathOptions, type PathNavigator, planPath} fro
  * focuses the tab; any other screen navigates as a link does. Returns whether anything could be opened.
  *
  * Like `useNavigation`, it reads the nearest navigator, so a menu in a Paper portal needs the `MenuContextBridge`
- * (docs/Navigation.md). Code outside any stack uses `openPath` (`src/Libraries/OpenPath.ts`).
+ * (docs/conventions/navigation/navigation.md). Code outside any stack uses `openPath` (`src/Libraries/OpenPath.ts`).
  */
 export const useOpenPath = () => {
   const navigation = useNavigation();

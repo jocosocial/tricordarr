@@ -13,7 +13,7 @@
 /**
  * Whether a chat anchored to the end lets FlashList start from the bottom
  * (`maintainVisibleContentPosition.startRenderingFromBottom`). This is the single switch for the
- * first fallback in `docs/ChatList/README.md`: set it to false if
+ * fallback in `docs/architecture/interface/chat-list.md`: set it to false if
  * `startRenderingFromBottom` misbehaves on a device (short chats, Android flicker). The list then
  * opens via `initialScrollIndex = last item` instead, which leaves chats shorter than the viewport
  * top-aligned.

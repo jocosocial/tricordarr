@@ -1,3 +1,9 @@
+# Sets the app up and creates an account. Wipes the app's data first, and uses up one registration code per run (see
+# docs/runbooks/testing/test-database.md for finding one).
+#
+# Env (pass with `-e NAME=value`): APP_ID, METRO_URL (see ../SetupApp.yaml), SERVER_URL (see subflows/ServerSetup.yaml)
+#   TWITARR_CREATE_USER, TWITARR_PASSWORD   Required. The account to create.
+#   TWITARR_REG_CODE                        Required. An unused registration code.
 appId: ${APP_ID}
 ---
 - runFlow:

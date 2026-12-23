@@ -9,17 +9,17 @@ const PAPER_MENU_SYNTAX = {
     ":matches(JSXElement[openingElement.name.name!='MenuContextBridge'], JSXExpressionContainer, JSXFragment)",
   message:
     'A raw Paper <Menu> must render <MenuContextBridge> as its only direct child (or use AppMenu). ' +
-    'See docs/Navigation.md, "MenuContextBridge".',
+    'See docs/conventions/navigation/navigation.md, "MenuContextBridge".',
 };
 
 // Every screen is opened by path (`openPath(AppPaths.x())`, `useOpenPath`), never by name. A call that names a
 // screen on a navigation object is flagged: `navigation.push(...)`, `navigationRef.navigate(...)`, a dispatched
 // `StackActions` or `CommonActions` action. The navigation plumbing (listed in the override below) is exempt.
-// See docs/Navigation.md, "Navigating by path".
+// See docs/conventions/navigation/navigation.md, "Navigating by path".
 const NAVIGATION_RECEIVER = '/^(nav|.*[nN]avigation|navigationRef|.*Stack|.*Navigator)$/';
 const BY_NAME_MESSAGE =
   'Open a screen by path: `openPath(AppPaths.x())` from `useOpenPath` (or `openPath` outside a component). ' +
-  'See docs/Navigation.md, "Navigating by path".';
+  'See docs/conventions/navigation/navigation.md, "Navigating by path".';
 const BY_NAME_SYNTAX = [
   {
     selector:
@@ -34,6 +34,108 @@ const BY_NAME_SYNTAX = [
   {
     selector: "CallExpression[callee.property.name='getParent']",
     message: BY_NAME_MESSAGE,
+  },
+];
+
+// The window size comes from the form factor and layout hooks, so a screen follows the space it really has.
+const WINDOW_SIZE_MESSAGE = 'Use useFormFactor() or useStyles().layout. See docs/conventions/interface/layout.md.';
+const WINDOW_SIZE_SYNTAX = [
+  {
+    selector: "CallExpression[callee.object.name='Dimensions'][callee.property.name='get']",
+    message: WINDOW_SIZE_MESSAGE,
+  },
+  {selector: "CallExpression[callee.name='useWindowDimensions']", message: WINDOW_SIZE_MESSAGE},
+  {selector: "CallExpression[callee.property.name='isTablet']", message: WINDOW_SIZE_MESSAGE},
+];
+
+const FONT_SIZE_SYNTAX = {
+  selector: "Property[key.name='fontSize'] > Literal[raw=/^[0-9.]+$/]",
+  message:
+    'A fixed fontSize ignores the Text Size setting. Use the theme, useStyles() or useTextScale().toToken(). ' +
+    'See docs/conventions/interface/text.md.',
+};
+
+const CANCEL_QUERIES_SYNTAX = {
+  selector: "CallExpression[callee.property.name='cancelQueries']",
+  message:
+    'Use cancelQueriesWithData(), which leaves an initial load alone. ' +
+    'See docs/conventions/data/cache-and-state.md, "cancelQueries only where there is data".',
+};
+
+const FORM_NESTING_MESSAGE =
+  'FormView owns form spacing and never nests with PaddedContentView. See docs/conventions/interface/forms.md.';
+
+// Rules with no exceptions in the app's code.
+const APP_SYNTAX = [
+  {
+    selector: "Property[key.name='maxWidth'] > Literal[raw=/^[0-9.]+$/]",
+    message: 'Use the content column styles from useStyles(). See docs/conventions/interface/layout.md.',
+  },
+  {
+    selector:
+      "CallExpression[callee.object.name='JSON'][callee.property.name='parse'] > MemberExpression[property.name='data']",
+    message: 'Use parseSocketMessage() for socket data. See docs/conventions/structure/errors.md.',
+  },
+  {
+    selector: "CallExpression[callee.property.name='reset'][callee.object.name=/[sS]wipeable/]",
+    message: 'Use close(). reset() leaves the row swallowing taps. See docs/conventions/interface/lists.md.',
+  },
+  {
+    selector:
+      "JSXElement[openingElement.name.name='FormView'] > JSXElement[openingElement.name.name='PaddedContentView']",
+    message: FORM_NESTING_MESSAGE,
+  },
+  {
+    selector:
+      "JSXElement[openingElement.name.name='PaddedContentView'] > JSXElement[openingElement.name.name='FormView']",
+    message: FORM_NESTING_MESSAGE,
+  },
+];
+
+// Every syntax rule for the app's code. An override that needs an exception lists the rest again without it, because
+// ESLint replaces a rule's options instead of merging them.
+const appSyntaxWithout = (...exceptions) => [
+  'error',
+  ...[
+    PAPER_MENU_SYNTAX,
+    ...BY_NAME_SYNTAX,
+    ...WINDOW_SIZE_SYNTAX,
+    FONT_SIZE_SYNTAX,
+    CANCEL_QUERIES_SYNTAX,
+    ...APP_SYNTAX,
+  ].filter(rule => !exceptions.includes(rule)),
+];
+
+const IMPORT_PATTERNS = [
+  {group: ['./*', '../*']},
+  {
+    // Generated code is re-exported from a hand-written module (e.g. NotificationTypeData from
+    // SocketStructs); import it from there so the generated file stays an implementation detail.
+    group: ['**/*.generated'],
+    message: 'Import generated code through the module that re-exports it, not from the *.generated file.',
+  },
+];
+
+// Library exports the app wraps. The wrapper is the only file that imports the original.
+const WRAPPED_IMPORTS = [
+  {
+    name: 'react-native',
+    importNames: ['RefreshControl'],
+    message: 'Use AppRefreshControl with useRefresh(). See docs/conventions/interface/lists.md.',
+  },
+  {
+    name: 'react-native-paper',
+    importNames: ['Badge', 'Chip', 'HelperText'],
+    message: 'Use AppBadge, AppChip or our HelperText. See docs/conventions/interface/text.md.',
+  },
+  {
+    name: '@react-native-clipboard/clipboard',
+    message: 'Use useClipboard(), which tells iOS users that something was copied.',
+  },
+  {
+    name: 'react-native-keyboard-controller',
+    importNames: ['KeyboardStickyView', 'useKeyboardChatComposerInset'],
+    message: 'These hide a composer behind the keyboard. See docs/conventions/interface/screens.md, "The keyboard".',
   },
 ];
 
@@ -60,15 +162,7 @@ module.exports = {
     'no-restricted-imports': [
       'error',
       {
-        patterns: [
-          {group: ['./*', '../*']},
-          {
-            // Generated code is re-exported from a hand-written module (e.g. NotificationTypeData from
-            // SocketStructs); import it from there so the generated file stays an implementation detail.
-            group: ['**/*.generated'],
-            message: 'Import generated code through the module that re-exports it, not from the *.generated file.',
-          },
-        ],
+        patterns: IMPORT_PATTERNS,
       },
     ],
     'no-restricted-syntax': ['error', PAPER_MENU_SYNTAX],
@@ -179,7 +273,7 @@ module.exports = {
       // `import {type FezPostData, FezPostDataSchema} from '...'`. A module whose names are all
       // types becomes `import type {...}`, so the import is erased at runtime. Babel compiles one
       // file at a time and can't tell types from values on its own, so the marker guarantees the
-      // import disappears. See AGENTS.md, "Imports".
+      // import disappears. `npm run lint:fix` does all of this.
       files: ['**/*.ts', '**/*.tsx'],
       rules: {
         '@typescript-eslint/consistent-type-imports': [
@@ -193,7 +287,7 @@ module.exports = {
     {
       // A promise that is neither awaited, returned, `void`ed nor `.catch`ed swallows its rejection
       // into an unhandled-rejection LogBox error with no call site. Make every fire-and-forget explicit.
-      // See docs/Code Notes.md, "Floating promises".
+      // See docs/conventions/structure/errors.md, "Floating promises".
       files: ['src/**/*.ts', 'src/**/*.tsx', 'App.tsx'],
       rules: {
         '@typescript-eslint/no-floating-promises': 'error',
@@ -210,7 +304,52 @@ module.exports = {
     {
       // Screens open by path in the app (tests dispatch and inspect navigation actions freely).
       files: ['src/**/*.ts', 'src/**/*.tsx', 'App.tsx'],
-      rules: {'no-restricted-syntax': ['error', PAPER_MENU_SYNTAX, ...BY_NAME_SYNTAX]},
+      rules: {
+        'no-console': 'error',
+        'no-restricted-syntax': appSyntaxWithout(),
+        'no-restricted-imports': ['error', {patterns: IMPORT_PATTERNS, paths: WRAPPED_IMPORTS}],
+      },
+    },
+    {
+      // The wrappers themselves.
+      files: [
+        'src/Components/Controls/AppRefreshControl.tsx',
+        'src/Components/Badges/AppBadge.tsx',
+        'src/Components/Chips/AppChip.tsx',
+        'src/Components/Text/HelperText.tsx',
+        'src/Hooks/UI/useClipboard.ts',
+      ],
+      rules: {'no-restricted-imports': ['error', {patterns: IMPORT_PATTERNS}]},
+    },
+    {
+      // The layout and text scale sources, and surfaces that clamp themselves against the window's height.
+      files: [
+        'src/Libraries/Layout/WindowSize.ts',
+        'src/Hooks/Layout/useDeviceFontScale.ts',
+        'src/Components/Menus/AppMenu.tsx',
+        'src/Components/Views/Content/ContentPostMentionSuggestionsView.tsx',
+        'src/Components/Lightbox/**',
+      ],
+      rules: {'no-restricted-syntax': appSyntaxWithout(...WINDOW_SIZE_SYNTAX)},
+    },
+    {
+      // Our logger can't be called from a worklet.
+      files: ['src/Components/Lightbox/pager/ImagePager.tsx'],
+      rules: {'no-console': 'off'},
+    },
+    {
+      // Where font sizes are defined, and the crash screen, which can't rely on the theme.
+      files: [
+        'src/Context/Providers/StyleProvider.tsx',
+        'src/Styles/Theme.ts',
+        'src/Components/Views/Static/RootErrorFallback.tsx',
+      ],
+      rules: {'no-restricted-syntax': appSyntaxWithout(FONT_SIZE_SYNTAX)},
+    },
+    {
+      // Owns cancelQueriesWithData.
+      files: ['src/Libraries/CacheReduction.ts'],
+      rules: {'no-restricted-syntax': appSyntaxWithout(CANCEL_QUERIES_SYNTAX)},
     },
     {
       // The navigation plumbing, which is the only code that names a screen or dispatches a navigation action: the
@@ -227,7 +366,7 @@ module.exports = {
         'src/Navigation/Tabs/Bottom/BottomTabNavigator.tsx',
         'src/Navigation/Stacks/Root/RootStackNavigator.tsx',
       ],
-      rules: {'no-restricted-syntax': ['error', PAPER_MENU_SYNTAX]},
+      rules: {'no-restricted-syntax': appSyntaxWithout(...BY_NAME_SYNTAX)},
     },
     {
       // Enum and struct files hold only types so they can be generated. Their helper logic lives in

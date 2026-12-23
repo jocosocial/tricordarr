@@ -94,8 +94,10 @@ const AlertKeywordsScreenInner = () => {
 
   return (
     <AppView>
-      <ScrollingContentView refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <PaddedContentView>
+      <ScrollingContentView
+        isStack={true}
+        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+        <PaddedContentView padTop={true}>
           <Text>Generate an alert/notification whenever new content is made containing these keywords.</Text>
         </PaddedContentView>
         <PaddedContentView>

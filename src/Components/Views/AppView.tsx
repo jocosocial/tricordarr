@@ -55,10 +55,10 @@ interface AppViewProps extends PropsWithChildren {
  * loop in the chat list fighting the KAV's relayout). Keyboard handling is
  * now per-surface: ScrollingContentView uses KeyboardAwareScrollView for forms,
  * and chat screens wrap ChatList and the composer in a local KeyboardAvoidingView
- * (see "Keyboard Avoidance" in docs/Code Notes.md).
+ * (see "The keyboard" in docs/conventions/interface/screens.md).
  *
  * Banners and warnings stay full-bleed; children are wrapped in a centered, width-capped
- * content column (see docs/Specifications/Layout.md).
+ * content column (see docs/architecture/interface/layout.md).
  *
  * The bottom safe-area inset: under a tab bar nothing is needed, and a phone outside the tabs gets padding painted in
  * the background. A tablet without a bottom bar has neither, so content flows under the home indicator and

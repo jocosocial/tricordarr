@@ -52,8 +52,10 @@ const ForumPostPinnedScreenInner = () => {
   if (data.length === 0) {
     return (
       <AppView>
-        <ScrollingContentView refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-          <PaddedContentView>
+        <ScrollingContentView
+          isStack={true}
+          refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+          <PaddedContentView padTop={true}>
             <TimeDivider label={'No posts to display'} />
           </PaddedContentView>
         </ScrollingContentView>

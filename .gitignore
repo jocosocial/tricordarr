@@ -73,14 +73,9 @@ yarn-error.log
 !.yarn/sdks
 !.yarn/versions
 
-# Cursor/Claude
-.cursor/debug.log
+# Claude
 .claude/settings.local.json
 CLAUDE.local.md
-.cursor/debug*.log
-.cursor/plans
-# Put skills in docs/Skills/ and symlink to .cursor/skills
-.cursor/skills
 
 # Custom Things They Forgot or I added.
 .watchman-cookie*
@@ -91,7 +86,11 @@ CLAUDE.local.md
 *.apk
 *.tar.gz
 *.aab
-# Local-only test data (Device Farm device list, test accounts). Shared into worktrees by orca.yaml.
+# Local-only test data (physical device list, test accounts). Shared into worktrees by orca.yaml.
 .fixtures
 credentials.json
 credentials/
+
+# Handbook (VitePress) build output
+docs/.vitepress/cache/
+docs/.vitepress/dist/

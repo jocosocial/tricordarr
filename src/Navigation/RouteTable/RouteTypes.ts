@@ -8,7 +8,7 @@ import type {BottomTabParamList} from '#src/Navigation/Tabs/Bottom/BottomTabComp
 
 /**
  * The names, stacks and param types of the screens, all read off the route table (`RouteTable.ts`), so a screen is
- * written down once. See `docs/Navigation.md`, "The route table".
+ * written down once. See `docs/conventions/navigation/navigation.md`, "The route table".
  */
 
 type Routes = typeof ROUTES;

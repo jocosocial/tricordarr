@@ -48,7 +48,7 @@ export const styleDefaults = {
   swipeableButtonMinWidth: 68,
   // Border marking the current thing, such as a ship map location or the event being compared in Overlapping Events.
   highlightBorderWidth: 2,
-  // Responsive layout. See docs/Specifications/Layout.md. These are caps applied on medium/expanded
+  // Responsive layout. See docs/architecture/interface/layout.md. These are caps applied on medium/expanded
   // width classes only; compact (phones) is never constrained.
   contentMaxWidth: 640, // reading column: chat, forum, Today (single column), profile (stacked)
   contentMaxWidthWide: 840, // card lists (schedule, LFG) and two-column layouts (Today split, profile)

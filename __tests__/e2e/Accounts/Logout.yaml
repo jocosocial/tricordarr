@@ -1,6 +1,6 @@
 # Signs in, then signs the account out of the device from Settings > Accounts.
 #
-# Env (pass with `-e NAME=value`; see docs/Testing.md, "Flow environment variables"):
+# Env (pass with `-e NAME=value`):
 #   APP_ID, METRO_URL, SERVER_URL, TWITARR_USER, TWITARR_PASSWORD
 appId: ${APP_ID}
 ---

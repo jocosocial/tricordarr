@@ -104,7 +104,7 @@ const getTabLinkConfig = (tab: MainTab, screens: Record<string, ScreenLinkConfig
 /**
  * The hidden tab configs of the drawer destinations, so a link to a destination's root path (`/photostream`) resolves
  * into that destination's tab, and a link to one of its child screens resolves into the same tab with the root beneath
- * it (Layout.md section 7.2). The Settings pages are children of the Settings destination like any other.
+ * it. The Settings pages are children of the Settings destination like any other.
  */
 const getDestinationLinkConfigs = (places: LinkPlaces): Record<string, NavigatorLinkConfig> => {
   const configs: Record<string, NavigatorLinkConfig> = {};

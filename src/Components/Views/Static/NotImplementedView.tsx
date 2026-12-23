@@ -12,8 +12,8 @@ interface NotImplementedViewProps {
 export const NotImplementedView = (props: NotImplementedViewProps) => {
   return (
     <AppView>
-      <ScrollingContentView>
-        <PaddedContentView>
+      <ScrollingContentView isStack={true}>
+        <PaddedContentView padTop={true}>
           <Text>This feature is not yet implemented.</Text>
           {props.additionalText && <Text>{props.additionalText}</Text>}
         </PaddedContentView>

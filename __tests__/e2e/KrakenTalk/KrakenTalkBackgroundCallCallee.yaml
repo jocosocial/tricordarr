@@ -5,9 +5,12 @@
 # Start this flow first and let it reach the wait for the call, then start the caller flow on the other
 # device. It waits up to four minutes for the call.
 #
+# If a run dies during a call, force-stop the app on both devices before the next one. The server allows one call per
+# account, so it would silently drop the new call.
+#
 # Precondition: the app is signed in as the callee (run ../OOBE/Login.yaml first) and open.
 #
-# Env (pass with `-e NAME=value`; see docs/Testing.md, "Flow environment variables"):
+# Env (pass with `-e NAME=value`):
 #   APP_ID             Required. com.tricordarr on Android, com.grantcohoe.tricordarr on iOS.
 #   SERVER_URL         Required. Server base URL, e.g. https://beta.twitarr.com.
 #   TWITARR_USER       Required. The callee's username.

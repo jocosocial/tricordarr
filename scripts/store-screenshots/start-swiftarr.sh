@@ -1,7 +1,7 @@
 #!/bin/bash
 # Starts a throwaway local Swiftarr for the store screenshots: its own Postgres and Redis containers (nothing
 # shared with your dev stack), a fresh database, the stock 2026 schedule moved onto the current week, and the
-# server on port 3050 (the app's "Emulator" server preset). Run seed.py afterwards. See docs/Store Screenshots.md.
+# server on port 3050 (the app's "Emulator" server preset). Run seed.py afterwards. See docs/runbooks/releases/store-screenshots.md.
 #
 # Usage: scripts/store-screenshots/start-swiftarr.sh [swiftarr-checkout]   (default ~/Projects/jocosocial/swiftarr)
 # Needs a built swiftarr (.build/debug/swiftarr) and Docker. Tear down with `docker compose -p swiftarr_storeshots

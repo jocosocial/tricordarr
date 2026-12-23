@@ -66,8 +66,9 @@ export const TestErrorScreen = () => {
   return (
     <AppView>
       <ScrollingContentView
+        isStack={true}
         refreshControl={<AppRefreshControl refreshing={isFetchingError || isFetchingSuccess} enabled={false} />}>
-        <PaddedContentView>
+        <PaddedContentView padTop={true}>
           <Text>Snackbar: {snackbarPayload?.message}</Text>
           <PrimaryActionButton
             testID={'snackbar-button'}

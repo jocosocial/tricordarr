@@ -1,6 +1,6 @@
 /**
  * Pure form factor helpers. Kept free of React and native imports so they are unit testable.
- * See docs/Specifications/Layout.md.
+ * See docs/architecture/interface/layout.md.
  */
 
 export type WidthClass = 'compact' | 'medium' | 'expanded';

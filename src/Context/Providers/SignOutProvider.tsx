@@ -76,7 +76,7 @@ export const SignOutProvider = ({children}: PropsWithChildren) => {
    * Alert confirm, then finishLogout. All-devices waits for POST /auth/logout
    * success before teardown so a failed API leaves the user on this screen
    * still logged in. This provider cannot call useNavigation() (it sits above
-   * the root navigator; see docs/Navigation.md).
+   * the root navigator; see docs/conventions/navigation/navigation.md).
    */
   const confirmLogout = useCallback(
     (options?: ConfirmLogoutOptions) => {

@@ -82,8 +82,8 @@ export interface ClockSkewStore {
 
 /**
  * A tiny subscribable holder of the clock skew. The clock is a parameter so a test never depends on the real one.
- * Timestamps, logs, deadlines and network code keep using the device clock (principle 1 of the ship time guiding
- * principles); only what is compared with the schedule uses `getCorrectedNow`.
+ * Timestamps, logs, deadlines and network code keep using the device clock (see
+ * docs/conventions/concepts/time.md); only what is compared with the schedule uses `getCorrectedNow`.
  *
  * @param deviceNow The device clock in epoch milliseconds.
  */

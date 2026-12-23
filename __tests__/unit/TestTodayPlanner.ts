@@ -137,7 +137,7 @@ describe('getTodayPlannerNow', () => {
   });
 });
 
-describe('getTodayPlannerNow across the 2027 zone changes (T3)', () => {
+describe('getTodayPlannerNow across the 2027 zone changes', () => {
   const start = new Date('2027-02-20T05:00:00Z');
   const end = new Date('2027-02-27T05:00:00Z');
   const options = {dayBoundaryHour: 0};

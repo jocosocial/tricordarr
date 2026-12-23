@@ -4,6 +4,6 @@
  * re-exported here, so import them from this module, never from the `*.generated` file.
  *
  * These describe the typed value of each parameter (number, boolean, enum), not the strings a URL
- * carries. See "Query DTOs" in docs/Code Notes.md.
+ * carries. See "Query structs" in docs/architecture/integrations/swiftarr-structs.md.
  */
 export * from '#src/Structs/QueryStructs.generated';

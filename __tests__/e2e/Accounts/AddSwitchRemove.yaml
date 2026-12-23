@@ -4,7 +4,7 @@
 # second one. Both accounts must already exist on the server (this flow does not register, so it can be
 # repeated without using up registration codes).
 #
-# Env (pass with `-e NAME=value`; see docs/Testing.md, "Flow environment variables"):
+# Env (pass with `-e NAME=value`):
 #   APP_ID, METRO_URL, SERVER_URL
 #   TWITARR_USER, TWITARR_PASSWORD     The first account.
 #   TWITARR_USER2, TWITARR_PASSWORD2   The second account.

@@ -20,4 +20,4 @@ npx pod-install
 npx expo run:ios --scheme Development # or Production, --device "Simulator Name"
 ```
 
-See [Docs](./docs/) for more.
+See the [Tricordarr Handbook](https://jocosocial.github.io/tricordarr/) for more. Its source is in [docs](./docs/).

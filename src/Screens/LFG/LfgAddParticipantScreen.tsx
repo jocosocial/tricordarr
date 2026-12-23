@@ -73,8 +73,10 @@ const LfgAddParticipantScreenInner = ({navigation}: Props) => {
 
   return (
     <AppView>
-      <ScrollingContentView refreshControl={<AppRefreshControl refreshing={participantMutation.isPending} />}>
-        <PaddedContentView>
+      <ScrollingContentView
+        isStack={true}
+        refreshControl={<AppRefreshControl refreshing={participantMutation.isPending} />}>
+        <PaddedContentView padTop={true}>
           <Text>
             Don't just add random people to your {FezTypeHelpers.getChatTypeString(params.fezType)}. It's not nice.
             Anyone you add should already expect to be added or know you.

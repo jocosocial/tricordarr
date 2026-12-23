@@ -3,7 +3,7 @@
 # Starts by signing in as the parent account. The alt username must be unused on the server, and each
 # parent account can only have a limited number of alts (6 by default), so pass a fresh name per run.
 #
-# Env (pass with `-e NAME=value`; see docs/Testing.md, "Flow environment variables"):
+# Env (pass with `-e NAME=value`):
 #   APP_ID, METRO_URL, SERVER_URL
 #   TWITARR_USER, TWITARR_PASSWORD             The parent account.
 #   TWITARR_ALT_USER, TWITARR_ALT_PASSWORD     The alt account to create.

@@ -4,7 +4,7 @@ import type {BottomTabComponents} from '#src/Navigation/Tabs/Bottom/BottomTabCom
 
 /**
  * The types and builders of the route table (`RouteTable.ts`), the one place a screen's identity is written down. See
- * `docs/Navigation.md`, "The route table".
+ * `docs/conventions/navigation/navigation.md`, "The route table".
  */
 
 /** The route name of one of the five main tabs: `HomeTab`, `ForumsTab` and the rest. */

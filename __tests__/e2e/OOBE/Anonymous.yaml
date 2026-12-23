@@ -1,3 +1,6 @@
+# Sets the app up without an account. Wipes the app's data first.
+#
+# Env (pass with `-e NAME=value`): APP_ID, METRO_URL (see ../SetupApp.yaml), SERVER_URL (see subflows/ServerSetup.yaml)
 appId: ${APP_ID}
 ---
 - runFlow:

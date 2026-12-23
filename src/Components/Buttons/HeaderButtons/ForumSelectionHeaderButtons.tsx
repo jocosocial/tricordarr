@@ -36,7 +36,7 @@ export const ForumSelectionHeaderButtons = (props: ForumSelectionHeaderButtonsPr
     // https://stackoverflow.com/questions/70771324/how-to-handle-multiple-mutations-in-parallel-with-react-query
     // Bulk operation: the mutation hook applies each item optimistically and rolls back its own
     // failures; one invalidate once the whole batch has settled reconciles the rest (see
-    // "Optimistic Cache Updates" in docs/Cache and State.md).
+    // "Optimistic Cache Updates" in docs/conventions/data/cache-and-state.md).
     const mutations: Promise<AxiosResponse<void, any>>[] = [];
     props.selectedItems.forEach(selectedItem => {
       const sourceItem = props.items?.find(item => item.forumID === selectedItem.id);
