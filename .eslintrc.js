@@ -353,7 +353,7 @@ module.exports = {
     },
     {
       // The navigation plumbing, which is the only code that names a screen or dispatches a navigation action: the
-      // path opener and its hook, the drawer and tab presses, the tab bars, and the root navigator.
+      // path opener and its hook, the drawer and tab presses, the tab bars, the root navigator and the split view's panes.
       files: [
         'src/Libraries/OpenPath.ts',
         'src/Hooks/UI/useOpenPath.ts',
@@ -365,6 +365,7 @@ module.exports = {
         'src/Components/Navigation/AppBottomTabBar.tsx',
         'src/Navigation/Tabs/Bottom/BottomTabNavigator.tsx',
         'src/Navigation/Stacks/Root/RootStackNavigator.tsx',
+        'src/Navigation/Split/**',
       ],
       rules: {'no-restricted-syntax': appSyntaxWithout(...BY_NAME_SYNTAX)},
     },

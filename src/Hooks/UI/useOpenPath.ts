@@ -1,8 +1,10 @@
-import {useNavigation} from '@react-navigation/native';
+import {CommonActions, useNavigation} from '@react-navigation/native';
 import {useCallback} from 'react';
 
 import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {executePathPlan, type OpenPathOptions, type PathNavigator, planPath} from '#src/Libraries/OpenPath';
+import {openFromListPane} from '#src/Navigation/Split/PaneModel';
+import {isListRoute, usePane} from '#src/Navigation/Split/Panes';
 
 /**
  * Returns a function that opens an in-app path (`AppPaths.forumThread(id)`) from a component, the one way to navigate
@@ -13,10 +15,14 @@ import {executePathPlan, type OpenPathOptions, type PathNavigator, planPath} fro
  *
  * Like `useNavigation`, it reads the nearest navigator, so a menu in a Paper portal needs the `MenuContextBridge`
  * (docs/conventions/navigation/navigation.md). Code outside any stack uses `openPath` (`src/Libraries/OpenPath.ts`).
+ *
+ * In the list pane of a split view, a pushed screen is not stacked on the history: it replaces everything in the detail
+ * pane (`openFromListPane`), so a tap on a row never piles details up and a tap on a category closes the open thread.
  */
 export const useOpenPath = () => {
   const navigation = useNavigation();
   const openDestination = useOpenDestination();
+  const pane = usePane();
 
   return useCallback(
     (path: string, options: OpenPathOptions = {}): boolean => {
@@ -24,11 +30,17 @@ export const useOpenPath = () => {
         dispatch: action => navigation.dispatch(action),
         getState: () => navigation.getState(),
       };
-      return executePathPlan(planPath(path, navigator.getState()?.routeNames, options), path, options, {
-        navigator,
-        openDestination,
-      });
+      const plan = planPath(path, navigator.getState()?.routeNames, options);
+      if (pane === 'list' && plan.kind === 'stack' && (options.mode ?? 'push') === 'push') {
+        const route = {name: plan.screen, params: plan.params};
+        navigation.dispatch(state => {
+          const routes = openFromListPane(state.routes, route as (typeof state.routes)[number], isListRoute);
+          return CommonActions.reset({...state, routes, index: routes.length - 1});
+        });
+        return true;
+      }
+      return executePathPlan(plan, path, options, {navigator, openDestination});
     },
-    [navigation, openDestination],
+    [navigation, openDestination, pane],
   );
 };

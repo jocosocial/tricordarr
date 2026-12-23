@@ -93,6 +93,13 @@ export interface RouteSpec {
    * steps, a phone call, a form that is only reached from another screen.
    */
   internal?: boolean;
+  /**
+   * Which pane of a split view the screen belongs to (`docs/architecture/interface/tabs-and-back.md`, "Split view"):
+   * `list` for a screen that is a list to pick from, which stays in the narrow left pane while the pick opens beside it.
+   * Absent for everything else, which is a detail and opens in the right pane. A narrow window ignores it: the same
+   * history is one stack.
+   */
+  pane?: 'list';
 }
 
 /** The options of a route besides where it lives. */

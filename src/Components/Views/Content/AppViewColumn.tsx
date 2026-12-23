@@ -3,11 +3,12 @@ import {View} from 'react-native';
 
 import {ContentColumnContext, useContentColumn} from '#src/Context/Contexts/ContentColumnContext';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
-import {useFormFactor, useIsWithinContainer} from '#src/Context/Contexts/FormFactorContext';
+import {useFormFactor, useIsWithinSheet} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useGutterTapCollapse} from '#src/Hooks/Layout/useGutterTapCollapse';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {shouldApplyContentColumn} from '#src/Libraries/Layout/ContentColumn';
+import {usePane} from '#src/Navigation/Split/Panes';
 
 interface AppViewColumnProps {
   contentWidth: 'reading' | 'wide' | 'full';
@@ -29,13 +30,14 @@ export const AppViewColumn = ({contentWidth, children}: PropsWithChildren<AppVie
   const {commonStyles, layout} = useStyles();
   const {widthClass} = useFormFactor();
   const {isWithinContentColumn} = useContentColumn();
-  const isWithinSheet = useIsWithinContainer();
+  const isWithinSheet = useIsWithinSheet();
+  const pane = usePane();
 
   const apply = shouldApplyContentColumn({
     widthClass,
     isWithinContentColumn,
     isWithinSheet,
-    isWithinSplitView: false,
+    isWithinSplitView: pane === 'list',
     disabled: contentWidth === 'full',
   });
   const navChrome = useNavChrome();

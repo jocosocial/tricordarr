@@ -1,10 +1,12 @@
 import {createFormFactor, type WidthClass} from '#src/Libraries/Layout/FormFactor';
 import {
+  getListPaneWidth,
   getShellLayout,
   navChromeHasBottomBar,
   navChromeHasModalDrawer,
   navChromeHasRailFooter,
   navChromeShowsTabsInDrawer,
+  shouldSplitView,
 } from '#src/Libraries/Layout/ShellLayout';
 
 const layout = (widthClass: WidthClass, isTabletDevice: boolean) => getShellLayout({widthClass, isTabletDevice});
@@ -65,11 +67,42 @@ describe('getShellLayout contentColumn', () => {
   });
 });
 
-describe('getShellLayout supportsSplitView', () => {
-  it('needs an expanded tablet device', () => {
-    expect(layout('expanded', true).supportsSplitView).toBe(true);
-    expect(layout('expanded', false).supportsSplitView).toBe(false);
-    expect(layout('medium', true).supportsSplitView).toBe(false);
+describe('shouldSplitView', () => {
+  it('needs 840 beside the rail on a tablet', () => {
+    expect(shouldSplitView({availableWidth: 840, isTabletDevice: true})).toBe(true);
+    expect(shouldSplitView({availableWidth: 839, isTabletDevice: true})).toBe(false);
+  });
+
+  it('measures the space beside the rail, so an open rail can take a landscape iPad mini back to one pane', () => {
+    const window = 1133;
+    expect(shouldSplitView({availableWidth: window - 56, isTabletDevice: true})).toBe(true);
+    expect(shouldSplitView({availableWidth: window - 256, isTabletDevice: true})).toBe(true);
+    // A 7 inch Android in landscape: two panes with the rail closed, one with it open.
+    expect(shouldSplitView({availableWidth: 960 - 56, isTabletDevice: true})).toBe(true);
+    expect(shouldSplitView({availableWidth: 960 - 256, isTabletDevice: true})).toBe(false);
+  });
+
+  it('is one pane in portrait on the iPad mini, the iPad and the 10 inch Android', () => {
+    expect(shouldSplitView({availableWidth: 744 - 56, isTabletDevice: true})).toBe(false);
+    expect(shouldSplitView({availableWidth: 820 - 56, isTabletDevice: true})).toBe(false);
+    expect(shouldSplitView({availableWidth: 800 - 56, isTabletDevice: true})).toBe(false);
+  });
+
+  it('never splits a phone, however wide it is', () => {
+    expect(shouldSplitView({availableWidth: 932, isTabletDevice: false})).toBe(false);
+  });
+});
+
+describe('getListPaneWidth', () => {
+  it.each([
+    [840, 320],
+    [1200, 320],
+    [1320, 330],
+    [1400, 350],
+    [1600, 400],
+    [2200, 400],
+  ])('gives %s of space a list pane of %s', (availableWidth, expected) => {
+    expect(getListPaneWidth(availableWidth)).toBe(expected);
   });
 });
 
@@ -78,15 +111,13 @@ describe('shell layout from the clamped form factor', () => {
     expect(formFactorLayout('expanded', false)).toEqual({
       navChrome: 'bottomBar',
       contentColumn: 'none',
-      supportsSplitView: false,
     });
   });
 
-  it('gives a tablet at expanded width the rail, wide column and split view', () => {
+  it('gives a tablet at expanded width the rail and the wide column', () => {
     expect(formFactorLayout('expanded', true)).toEqual({
       navChrome: 'rail',
       contentColumn: 'wide',
-      supportsSplitView: true,
     });
   });
 });

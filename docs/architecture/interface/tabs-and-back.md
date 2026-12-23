@@ -34,6 +34,41 @@ Settings, Notifications and Account fixed at the bottom.
 - **Drag the rail itself to resize it.** The edge of the content belongs to the swipe that goes back.
 - **It sits outside every screen**, so its menus open screens with `openPath`.
 
+## Split view
+
+A tablet with at least 840 dp beside the rail draws a tab as two panes: a list on the left and whatever is open on the
+right. The space is measured beside the rail, not the whole window, so opening the rail can turn two panes back into one.
+A phone never splits.
+
+**The tab still has one history.** Two panes are a way of drawing it. The leading run of list screens (`pane: 'list'` in
+the route table) is the left pane, and everything after it is the right pane. Narrower, the same history is the ordinary
+single stack, so links, Back and phones behave as before. Rotating or opening the rail changes only how much is drawn.
+
+| What you do | The tab's history | Left pane | Right pane | One pane |
+|---|---|---|---|---|
+| Open the Seamail tab | Seamail | Seamail | Nothing selected | Seamail |
+| Tap a chat, or another chat | Seamail > Chat | Seamail | The chat | The chat |
+| Tap a category | Categories > Event Forums | Event Forums, with Back | Nothing selected | Event Forums |
+| Tap a thread | Categories > Event Forums > Thread | Event Forums, with Back | The thread | The thread |
+| Back in the left pane | Categories > Thread | Categories | The thread stays open | Not possible |
+| Tap a category with a thread open | Categories > General | General, with Back | Nothing selected | Not possible |
+| Open a link to a thread | Categories > Thread | Categories | The thread | The thread |
+| Android Back with a thread open | Categories > Event Forums | Event Forums, with Back | Nothing selected | Event Forums |
+
+- **A tap in the left pane replaces everything in the right pane.** It never stacks details, and a category closes the
+  open thread. A tap in the right pane pushes onto the history as usual, so the chat's details open on top of the chat.
+- **Back in the left pane keeps the open thread.** The stock header Back ignores a tap when its screen is not the focused
+  route, and the left pane's screen no longer is. The left pane has its own Back, which removes that screen from the middle
+  of the history.
+- **Android's Back removes the last screen**, the thread first.
+- **A link shows the first list screen on the left**, whichever category you were in.
+- **A screen in the left pane is mounted but not focused** while something is open on the right. Anything that used
+  `useIsFocused` to mean "the user is looking at this" has to say what it meant instead.
+- **Crossing 840 remounts the screens**, because one stack view becomes two. A draft is stored, so it survives; anything
+  else that has to must be kept outside the screen.
+
+The rules are pure functions in `src/Navigation/Split/PaneModel.ts`, tested against every row of the table above.
+
 ## Screens without tabs
 
 Setup and Lighter cover the whole window, with no bar or rail. Anything new placed beside them in the root stack does too.

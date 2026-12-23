@@ -64,6 +64,20 @@ sideways with a pan gesture beside the native vertical scroll, as in the Day Pla
 names and hours stay in view. It opens near now on today, or near the first event on another day. Events longer than four
 hours go in the same strip as the list.
 
+## Split view
+
+A tablet draws Seamail and Forums as a list beside a detail when there are 840 dp beside the rail. The list pane is a
+quarter of that space, kept between 320 and 400, and the detail pane is the rest. What is in each pane, and what Back does,
+is in [Tabs and Back](tabs-and-back.md#split-view).
+
+- **Each pane lays out against its own width**, as a sheet does, through `FormFactorWidthProvider`. The list pane is
+  narrow enough to be a phone layout; the detail pane keeps the reading column for messages and the composer.
+- **A pane is not a sheet.** `useIsWithinSheet` is false inside a pane, so `AppView` and `ContentColumnView` still cap the
+  detail pane's width. Anything that sets its own width inside a pane (a sheet, a menu) resets that.
+- **The keyboard moves only the detail pane.** Only the chat screens have a keyboard-avoiding view, and the list pane has
+  none.
+- **Both panes' headers are the same height**, so the one global header height that `AppView` publishes is right for either.
+
 ## Sheets and menus
 
 A bottom sheet or menu is narrower than the window, so it supplies its own measured width and its content adapts to

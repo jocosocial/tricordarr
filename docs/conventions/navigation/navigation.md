@@ -40,6 +40,14 @@ Unit tests fail until these agree.
 
 Mark a screen `internal: true` if no link may open it, such as a step of the setup flow.
 
+Mark a screen `pane: 'list'` if it is a list to pick from and the pick should open beside it on a tablet: the Seamail list,
+the forum categories, a category. Everything else is a detail and needs nothing. Only the stacks built with
+`createSplitStackNavigator` (Seamail and Forums) draw panes, and a narrow window ignores the field. How the panes behave is
+in [Tabs and Back](../../architecture/interface/tabs-and-back.md#split-view).
+
+In the left pane `openPath` replaces the right pane instead of stacking on it, so open a pick the same way as anywhere
+else. A form or search that a list opens is a detail: it opens on the right.
+
 `specs/LinkTable.json` lists what every URL does. A row that records a known bug has a `knownIssue`, so fixing the bug means
 editing the row.
 

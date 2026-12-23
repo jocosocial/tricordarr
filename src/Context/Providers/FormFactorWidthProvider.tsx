@@ -1,6 +1,6 @@
 import React, {type PropsWithChildren, useContext, useMemo} from 'react';
 
-import {FormFactorContext, FormFactorWidthContext} from '#src/Context/Contexts/FormFactorContext';
+import {FormFactorContext, FormFactorWidthContext, PaneWidthContext} from '#src/Context/Contexts/FormFactorContext';
 import {StyleContext} from '#src/Context/Contexts/StyleContext';
 import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
@@ -10,6 +10,8 @@ import {withContainerWidth} from '#src/Libraries/Layout/FormFactor';
 interface FormFactorWidthProviderProps {
   /** The surface's measured width, or undefined before it has laid out (the window's classification applies). */
   width: number | undefined;
+  /** The surface is a pane of a split view rather than a sheet, so it keeps the content column (see `PaneWidthContext`). */
+  isPane?: boolean;
 }
 
 /**
@@ -18,7 +20,11 @@ interface FormFactorWidthProviderProps {
  * bubble and image caps, card cover). The styles are rebuilt only when the surface's width class differs from the
  * window's; otherwise the window's StyleContext is passed through.
  */
-export const FormFactorWidthProvider = ({width, children}: PropsWithChildren<FormFactorWidthProviderProps>) => {
+export const FormFactorWidthProvider = ({
+  width,
+  isPane = false,
+  children,
+}: PropsWithChildren<FormFactorWidthProviderProps>) => {
   const windowFormFactor = useContext(FormFactorContext);
   const windowStyles = useContext(StyleContext);
   const {theme} = useAppTheme();
@@ -41,7 +47,9 @@ export const FormFactorWidthProvider = ({width, children}: PropsWithChildren<For
 
   return (
     <FormFactorWidthContext.Provider value={width}>
-      <StyleContext.Provider value={styles}>{children}</StyleContext.Provider>
+      <PaneWidthContext.Provider value={isPane}>
+        <StyleContext.Provider value={styles}>{children}</StyleContext.Provider>
+      </PaneWidthContext.Provider>
     </FormFactorWidthContext.Provider>
   );
 };

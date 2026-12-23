@@ -359,6 +359,7 @@ export const ROUTES = {
     params: MapParamsSchema.optional(),
   }),
   SeamailListScreen: tabRoot('SeamailTab', {
+    pane: 'list',
     // The seamail stack's first screen comes from the common list, not from its navigator.
     stack: 'common',
     path: 'seamail',
@@ -471,8 +472,9 @@ export const ROUTES = {
     query: {schema: PersonalEventCreateQuerySchema, keys: ['initialUserIDs', 'cruiseDay', 'outboxID']},
     params: PersonalEventCreateParamsSchema,
   }),
-  ForumCategoriesScreen: tabRoot('ForumsTab', {path: 'forums'}),
+  ForumCategoriesScreen: tabRoot('ForumsTab', {pane: 'list', path: 'forums'}),
   ForumCategoryScreen: shared('ForumsTab', {
+    pane: 'list',
     path: 'forums/:categoryID',
     uuid: true,
     params: ForumCategoryParamsSchema,
@@ -503,11 +505,31 @@ export const ROUTES = {
     query: {schema: ModerateIntentQuerySchema, keys: ['intent']},
     params: ForumPostEditParamsSchema,
   }),
-  ForumFavoritesScreen: tabOnly('ForumsTab', {path: 'forum/favorites', params: ForumRelationParamsSchema.optional()}),
-  ForumMutesScreen: tabOnly('ForumsTab', {path: 'forum/mutes', params: ForumRelationParamsSchema.optional()}),
-  ForumOwnedScreen: tabOnly('ForumsTab', {path: 'forum/owned', params: ForumRelationParamsSchema.optional()}),
-  ForumRecentScreen: tabOnly('ForumsTab', {path: 'forum/recent', params: ForumRelationParamsSchema.optional()}),
-  ForumUnreadScreen: tabOnly('ForumsTab', {path: 'forum/unread', params: ForumRelationParamsSchema.optional()}),
+  ForumFavoritesScreen: tabOnly('ForumsTab', {
+    pane: 'list',
+    path: 'forum/favorites',
+    params: ForumRelationParamsSchema.optional(),
+  }),
+  ForumMutesScreen: tabOnly('ForumsTab', {
+    pane: 'list',
+    path: 'forum/mutes',
+    params: ForumRelationParamsSchema.optional(),
+  }),
+  ForumOwnedScreen: tabOnly('ForumsTab', {
+    pane: 'list',
+    path: 'forum/owned',
+    params: ForumRelationParamsSchema.optional(),
+  }),
+  ForumRecentScreen: tabOnly('ForumsTab', {
+    pane: 'list',
+    path: 'forum/recent',
+    params: ForumRelationParamsSchema.optional(),
+  }),
+  ForumUnreadScreen: tabOnly('ForumsTab', {
+    pane: 'list',
+    path: 'forum/unread',
+    params: ForumRelationParamsSchema.optional(),
+  }),
   ForumPostSearchScreen: shared('ForumsTab', {
     path: 'forumpost/search',
     params: ForumPostSearchParamsSchema.optional(),
