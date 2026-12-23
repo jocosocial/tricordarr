@@ -1,123 +1,73 @@
-# Links
+# Web Links
 
-How `https` links from outside the app open Tricordarr, through iOS Universal Links and Android App Links.
-Links tapped inside the app go through `openWebUrl` in `LinkingProvider.tsx` instead.
+Links to Twitarr's website open in the app when it is installed, using iOS Universal Links and Android App Links.
 
-## Claimed Hosts
+## Claimed hosts
 
-Hosts are fixed at build time, so changing them requires a new build. Keep these lists in sync. `__tests__/unit/TestLinking.ts`
-fails if they drift.
+The app claims every page on the production, start, beta and alpha hosts. The list is built into the app, so changing it
+takes a new release. A unit test checks that the copies in JavaScript, iOS and Android match.
 
-| Hosts                                                                       | JS list              | iOS                                                        | Android                                                            |
-| --------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
-| `twitarr.com`, `start.twitarr.com`, `beta.twitarr.com`, `alpha.twitarr.com` | `universalLinkHosts` | `Tricordarr.entitlements`, `Tricordarr.Debug.entitlements` | `src/release/AndroidManifest.xml`, `src/debug/AndroidManifest.xml` |
+- **Each host has to serve its own approval files**, without a redirect. That is why `www.twitarr.com` isn't claimed.
+- **On Android 11 and older, one host that fails breaks all of them.** Every host must serve its file before a release.
+- **The same hosts share saved passwords with the website**, so a password manager can fill in the login screen.
+- **To send someone to a browser, use `openInBrowser()`.** A claimed link opened any other way comes straight back to the
+  app.
 
-Every build type claims the same hosts. The `webcredentials` entries and the Android `asset_statements.xml` follow the same list.
+## Links to another server
 
-`www.twitarr.com` isn't claimed because it redirects, and both platforms need the well-known files served without a redirect.
+A link opens on the current server if it belongs to it, or to a main address such as `twitarr.com`.
 
-## Claimed Paths
+Otherwise the app looks for accounts on the link's server. If exactly one is signed in, it switches to it. If not, it asks
+what to do. The link is kept for 10 minutes while the user signs in, and dropped if they end up on a different server.
 
-The app claims every path on those hosts.
+## Pages without a screen
 
-- **iOS:** the server's `/.well-known/apple-app-site-association` lists `/*`, so paths can change without an app build.
-- **Android:** the intent filters have no path elements, so changing this needs a new build. The server's
-  `/.well-known/assetlinks.json` only approves the app and its signing certificates.
+A page the app has no screen for opens in a web view inside the app. IDs only match real IDs, so a page such as
+`/forum/search` isn't mistaken for a thread.
 
-## Shared Logins
+Known gaps: downloads such as calendar files also open in the web view, and a link to the home page opens the app without
+going anywhere.
 
-The same hosts share saved logins with the website, so password managers can offer them on the login screen.
+## Keeping up with Swiftarr
 
-- **iOS:** `webcredentials:` entries in the entitlements, plus the `webcredentials` block in the server's
-  `apple-app-site-association`.
-- **Android:** the `asset_statements` string in `src/<build type>/res/values/asset_statements.xml`, plus the
-  `common.get_login_creds` relation in the server's `assetlinks.json`.
+`npm run codegen:site-routes` lists every page on Swiftarr's website. A unit test fails until each one has a screen, or a
+reason in `specs/SiteRouteFallThroughs.json` for not having one.
 
-## Routing
+## Testing links
 
-Each host must serve its own well-known files. Once the OS hands the app a link, `shouldRouteIncomingLink` in `UrlParser.ts`
-decides what happens:
+Phones check the hosts over the internet, so this can't be set up for the first time on the ship. Test starting the app from
+a link with a release build. A development build stops at its launcher.
 
-- Links are dropped until OOBE is complete, since a link's initial state would otherwise skip it.
-- A link on the session's server, or on a canonical host like `twitarr.com`, opens on the session's server.
-- Any other claimed host is dropped by the linking filter and handled by `ForeignLinkHandler`, which looks for accounts and anonymous
-  sessions on this device for that server (`findLinkCandidates`). Exactly one signed-in account: it switches to it. Anything else
-  (several, signed out, anonymous only, none): `ForeignLinkSheet` offers each of them, Add Account, and Open in Browser.
-- The link is held by server (`stashServerLink` in `AccountLink.ts`), not by account, so it survives a login as a different user,
-  an anonymous session and Add Account. `AccountLinkHandler` opens it in the next session that lands on that server, but not while
-  the setup flow is still running (`resumeMode`). A held link expires after 10 minutes, and is dropped if any other server is reached.
+Phones read a cached copy of the approval files, which can be out of date. For `twitarr.com`:
 
-A path with no native route falls through to `SiteUILinkScreen`. ID params only match UUIDs, so pages like `/forum/search`
-reach it too.
-
-The web UI reaches `/forum/unread`, `/forum/favorites`, `/forum/owned` and `/forum/mutes` from a forum category's "Only show"
-menu, always with `?cat=<categoryID>`. A query parameter becomes a route param of the same name, so those screens take `cat`
-and limit their list to that category (`ForumThreadRelationScreenBase`). Without `cat` they list every category.
-
-Claiming every path has known gaps. Downloads like `.ics` files and vCards load in the WebView, and a link to `/` opens the app
-without navigating.
-
-To leave the app, use `openInBrowser` in `src/Libraries/Browser.ts`. `Linking.openURL` on a claimed URL comes straight back to the
-app, and so does a Custom Tab that doesn't name a browser.
-
-## Keeping Up With Swiftarr's Pages
-
-`specs/SiteRoutes.generated.json` lists every page (GET route) of Swiftarr's web UI, read from the Swift source in
-`Sources/swiftarr/Site` by `scripts/generate-site-routes.js`. `npm run codegen:site-routes` refreshes it, from the ref in
-`specs/SwiftarrStructs.json` by default, or `-- --swiftarr-dir=<path>` for a local checkout. `-- --check` fails when the file
-is stale.
-
-`__tests__/unit/TestSiteRouteCoverage.ts` checks each listed page against the link config. A page must open a native screen,
-or be listed with a reason in `specs/SiteRouteFallThroughs.json` as one the site UI is meant to handle. So:
-
-- A page Swiftarr adds or renames fails the test until it is given an entry in the route table (`RouteTable.ts`), or added to the
-  fall-through list.
-- Mapping a page that is on the fall-through list fails the test until its entry is removed.
-
-The generator reads route registrations by pattern, not as Swift. It reports a route segment it doesn't understand instead of
-guessing, and `__tests__/unit/TestSiteRoutesGenerator.ts` covers the shapes it handles.
-
-## Checking What Devices See
-
-Devices read these cached copies rather than the server, so they can lag behind it. Replace `twitarr.com` with the host you're checking.
-
-- **iOS:** [https://app-site-association.cdn-apple.com/a/v1/twitarr.com](https://app-site-association.cdn-apple.com/a/v1/twitarr.com)
-- **Android:** [https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://twitarr.com](https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://twitarr.com)
-
-## Testing
-
-Verification needs public internet, so this won't work for the first time on ship wifi.
-
-Test killed-app links on a release build. In a debug build on Android, a link that starts the app stops at Expo's dev launcher, and the
-app's JS never loads.
+- [What iPhones see](https://app-site-association.cdn-apple.com/a/v1/twitarr.com)
+- [What Android phones see](https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://twitarr.com)
 
 ### iOS
 
-Send a link with `xcrun simctl openurl booted <url>`, or tap one in Messages or Notes. Typing it into Safari's address bar
-won't open the app.
-
-The download happens around install. If it fails, the simulator can keep failing without retrying soon, so install the app again
-over the top. Look for `SWCERR` errors with:
-
+```sh
+xcrun simctl openurl booted <url>
 ```
+
+You can also tap a link in Messages. Typing it into Safari won't open the app.
+
+If links open in Safari, install the app again, because the check runs at install. To see why it failed, look for `SWCERR`:
+
+```sh
 xcrun simctl spawn booted log show --last 5m --info --debug --predicate 'process == "swcd"'
 ```
 
 ### Android
 
-Debug builds can't verify any host, because the debug certificate isn't in `assetlinks.json` and shouldn't be added. On Android
-12 and higher, approve a host by hand:
+A debug build can't pass the check. Approve a host by hand:
 
-```
+```sh
 adb shell pm set-app-links-user-selection --user 0 --package com.tricordarr true alpha.twitarr.com
 ```
 
-Release-signed builds verify for real. Check the result and send a link with:
+A release build passes by itself. To check it, and to open a link:
 
-```
+```sh
 adb shell pm get-app-links com.tricordarr
 adb shell am start -a android.intent.action.VIEW -d https://twitarr.com/forums
 ```
-
-Android 11 and lower fail verification for every host if any one host fails, so every release host must serve `assetlinks.json`
-before an Android release.

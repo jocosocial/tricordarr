@@ -30,4 +30,5 @@ Each one is a type and a zod schema, taken from Swiftarr's own source.
 
 - Every type is listed under `events` or `unposted`.
 - Every entry has a `title` and a `doc`. The `doc` becomes the comment in the generated code.
-- One run covers every platform, so a new type needs no other edits.
+- One run covers every platform, and gives the type its setting. Anything beyond posting a notification is still written by
+  hand, such as updating the cache in `NotificationDataListener`.

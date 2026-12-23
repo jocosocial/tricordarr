@@ -80,7 +80,7 @@ step to show an "Allow" button until it is granted.
 
 ### Port forwarding
 
-Metro and a local Swiftarr reach a hardware device through `adb reverse`; see `docs/runbooks/testing/test-server.md`.
+Metro and a local Swiftarr reach a hardware device through `adb reverse`; see [Test Server](test-server.md).
 `adb reverse` mappings are lost when the device disconnects or adb restarts.
 
 ### Restoring everything

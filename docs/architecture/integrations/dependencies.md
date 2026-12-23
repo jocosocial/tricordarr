@@ -1,23 +1,20 @@
 # Dependencies
 
-## References
+What to know before upgrading or replacing a package. Look for packages that support our React Native version in the
+[React Native Directory](https://reactnative.directory/).
 
-- https://reactnative.directory/
+## Forced versions
 
-## Deprecation
+`overrides` in `package.json` replaces a dependency of a dependency, usually for a security fix. Check whether each is still
+needed when you upgrade.
 
-These modules are unsupported and need to go:
+- **diff**: `react-native-controlled-mentions` asks for a version with a denial of service bug.
 
-None!
+## Patches
 
-## Transitive dependency overrides (security)
+The files are in `patches/`. How to update one is in [Native Code](../../conventions/structure/native-code.md#patches).
 
-`package.json` uses npm `overrides` to force patched versions of vulnerable transitive dependencies:
-
-- **diff** (pinned to 5.2.2): pulled in by `react-native-controlled-mentions`. Upstream still depends on vulnerable 5.0.0; the override resolves the DoS advisory (parsePatch/applyPatch). When the library updates its dependency range, the override can be removed.
-- **uuid**, scoped to `xcode` (pinned to 11.1.1): `xcode` (a transitive dep of the Expo config-plugins toolchain) declares vulnerable `^7.0.3`. 11.1.1 fixes the buffer-bounds-check advisory (GHSA-w5hq-g745-h8pq); `xcode` only calls `uuid.v4()`, which is unchanged. Scoped to `xcode` specifically because the app also has a direct, already-patched `uuid@^14.0.1` dependency that a global override would conflict with. When `xcode` updates its range, the override can be removed.
-
-## Local patches
+### Our own changes
 
 - **@shopify/flash-list** (pinned to exactly `2.3.3`): keeps a chat still while an older page loads. Only `ChatList` turns
   it on, with `maintainVisibleContentPosition.anchorThroughDataUpdates`. It fixes two things:
@@ -32,43 +29,27 @@ None!
   - `bottomInset` and `topInset` keep a menu clear of our tab bar and the system bars, which Paper doesn't know about.
   - A menu reopened while it is still closing no longer gets stuck closed.
   - Long titles can wrap, and items accept a long press.
+- **react-native-image-crop-picker**: the iPhone camera's flash starts off instead of on Auto.
+- **react-navigation-header-buttons**: `HeaderButtons` accepts a `style`.
 
-## Upstream fixes carried as patches
+### Until the package is fixed
 
-- **@mattermost/react-native-paste-input** (2.0.1, `patches/@mattermost+react-native-paste-input+2.0.1.patch`): applies three open upstream PRs, without which image paste into composers does nothing. Drop each part once a release includes it.
-  - [#58](https://github.com/mattermost/react-native-paste-input/pull/58): Android long-press → Paste of an image produced no event; also stops the podspec from requiring `RCT_NEW_ARCH_ENABLED`, which RN 0.82+ no longer sets before autolinking.
-  - [#55](https://github.com/mattermost/react-native-paste-input/pull/55): iOS never registered the input on Fabric (`__nativeTag` is undefined).
-  - [#56](https://github.com/mattermost/react-native-paste-input/pull/56): iOS couldn't find the text view under Expo, because `setup` captured a `reactHost` that Expo creates later.
-  - React Native 0.88 only forward-declares `RCTSurfacePresenterBridgeAdapter`, so the bridge-mode fallback in `PasteInputModule.mm` talks to the adapter through `id` instead of the class.
-  - The package ships no Swift module, so `AppDelegate.swift` reaches `PasteInputModule.setup` through a declaration in `Tricordarr-Bridging-Header.h` rather than an `import`.
-- **@d11/react-native-fast-image** (8.13.0, `patches/@d11+react-native-fast-image+8.13.0.patch`): besides its other changes, its typings made `ImageStyle` extend `FlexStyle` and `ShadowStyleIOS`, which React Native 0.88 no longer exports. The patch extends React Native's own `ImageStyle` instead. Without it every `FastImage` `style` prop fails to typecheck.
-- **react-native-image-crop-picker** (0.52.0, `patches/react-native-image-crop-picker+0.52.0.patch`): turns the iOS camera flash off by default instead of leaving it on Auto.
+- **@mattermost/react-native-paste-input**: without this, pasting an image into a post does nothing. It includes three pull
+  requests. Remove each part when a release has it.
+  - [#58](https://github.com/mattermost/react-native-paste-input/pull/58): pasting on Android
+  - [#55](https://github.com/mattermost/react-native-paste-input/pull/55) and
+    [#56](https://github.com/mattermost/react-native-paste-input/pull/56): pasting on iOS, and under Expo
+- **@d11/react-native-fast-image**: types that work with React Native 0.88, a way to read an image's size, and no crash on
+  an empty address.
+- **@react-native-clipboard/clipboard**: fixes reading an image from the clipboard on Android.
+- **node-ical**: works on Hermes, which doesn't support the newest regular expressions or Node's `crypto`.
+- **react-native-hyperlink**: stops a React warning in development.
 
-## Device time zone
+## Choices that aren't obvious
 
-`react-native-localize` (`getTimeZone()`) supplies the device's current time zone for the Time Zone Warning
-(`src/Libraries/Time/DeviceTime.ts`). The JS engine's own `Date` is not a safe source: on Android
-`getTimezoneOffset()` stays at the value the process started with after the user changes the system zone, until the app
-is restarted. `getTimeZone()` is a synchronous native call each time (Android `TimeZone.getDefault()`, iOS
-`NSTimeZone localTimeZone`), so nothing is cached; the library has no change listener, so the app reads it on the
-minute tick and on resume. It is a native module, so adding or upgrading it needs a native rebuild (autolinking, no
-config plugin). Jest maps it to the library's own mock (`jest.config.js`), whose zone is `Europe/Paris` unless a test
-sets one. The date and time pickers deliberately stay on the JS engine's local fields (see `wallClockToPickerDate`).
-
-## Markdown rendering
-
-Post Markdown is drawn by `react-native-enriched-markdown` (native text views, no WebView), through `MarkdownText`
-(`src/Components/Text/MarkdownText.tsx`). It parses CommonMark and GFM but knows nothing about Swiftarr, so
-`src/Libraries/Markdown/MarkdownPreprocess.ts` rewrites Swiftarr's syntax into plain Markdown first: custom emoji
-(`:joco:`) become inline images, server-relative image paths become absolute, and search matches get `==` marks for
-the highlight style. `@mentions` and `#hashtags` use the library's `linkRecognition`, and server-relative links are
-resolved in `useMarkdownLinkHandler`. Raw HTML, including `<!-- comments -->`, is ignored by the library. Theme
-mapping is `useMarkdownStyles`. It is a native module, so adding or upgrading it needs a native rebuild.
-
-## PDF viewing
-
-Holland America dining menus are PDFs, shown in the app by `react-native-pdf-renderer` (`PdfRendererView`), which draws
-them with Android's `PdfRenderer` and iOS's PDFKit and has no third-party native dependencies. It reads local files
-only, so `useHalMenuPdfQuery` (`src/Queries/Dining/DiningQueries.ts`) downloads a menu into the cache directory
-(`dining-menus/`) first, under its hashed file name. On Android, text selection and links inside the PDF do not work.
-It is a native module, so adding or upgrading it needs a native rebuild (and `pod install` on iOS).
+- **The phone's time zone comes from `react-native-localize`.** On Android, JavaScript's own `Date` keeps the zone the app
+  started with until it is restarted. The package doesn't report changes, so the app checks every minute.
+- **Posts are drawn by `react-native-enriched-markdown`**, which uses native text. It doesn't know Swiftarr's additions, such
+  as custom emoji, so `src/Libraries/Markdown` turns them into ordinary Markdown first.
+- **PDFs use `react-native-pdf-renderer`**, which adds no other native code. It only opens local files, so download them
+  first.

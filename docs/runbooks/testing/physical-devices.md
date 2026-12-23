@@ -37,9 +37,9 @@ Before building, confirm `node_modules` matches `package.json` (`npm ls expo rea
 errors such as a Kotlin metadata version mismatch.
 
 - If it does not match, run `npm ci`. NEVER run `npm install`: it does not honor `package-lock.json` and
-  rewrites it. See `docs/runbooks/releases/upgrading.md`.
+  rewrites it. See [Upgrading](../releases/upgrading.md).
 - iOS only: after `npm ci`, or any native dependency change, run `npx pod-install`. Do not call
-  `pod install` directly. See `docs/runbooks/releases/ios.md`. Android has no pod step.
+  `pod install` directly. See [iOS Support](../releases/ios.md). Android has no pod step.
 
 ## Android
 
@@ -56,7 +56,7 @@ show up as an `IP:port` pair instead. If the stored `id` is not listed, match on
 
 ### Prepare the device
 
-One-time device setup (stay awake, the Maestro input method, and so on) is in `docs/runbooks/testing/device-settings.md`. Check
+One-time device setup (stay awake, the Maestro input method, and so on) is in [Device Settings](device-settings.md). Check
 it has been applied before running any flow that types text.
 
 - Wake it: `adb -s <id> shell input keyevent KEYCODE_WAKEUP`. Prefer this over Maestro's `pressKey: Power`,
@@ -64,7 +64,7 @@ it has been applied before running any flow that types text.
 - Dismiss the lock screen (only works when no PIN is set): `adb -s <id> shell wm dismiss-keyguard`
 - A screenshot taken immediately after waking can come back black while the display powers on. Wait a
   moment and take it again before concluding the device is not ready.
-- Keeping the screen awake for a whole run (raising the screen timeout) is in `docs/runbooks/testing/device-settings.md`.
+- Keeping the screen awake for a whole run (raising the screen timeout) is in [Device Settings](device-settings.md).
 
 ### Build, install, and launch
 
@@ -157,5 +157,5 @@ Installing is not verifying. Look at the app on the device:
 
 ## Cleanup
 
-Restore any device setting you changed, using the table in `docs/runbooks/testing/device-settings.md`. Remove any `adb reverse`
+Restore any device setting you changed, using the table in [Device Settings](device-settings.md). Remove any `adb reverse`
 mapping you added (`adb -s <id> reverse --remove tcp:<port>`), and stop a Metro or ngrok process you started.

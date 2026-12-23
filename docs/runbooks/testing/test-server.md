@@ -48,7 +48,7 @@ address (see "LAN address").
 
 Flows pick the server with `SERVER_URL`: set it to the tunnel URL for hardware, and leave it unset for
 simulators and emulators (the flow then uses the Emulator choice). Typing a URL into the Other field on
-Android hardware requires the Maestro input method; see `docs/runbooks/testing/device-settings.md`.
+Android hardware requires the Maestro input method; see [Device Settings](device-settings.md).
 
 Notes:
 

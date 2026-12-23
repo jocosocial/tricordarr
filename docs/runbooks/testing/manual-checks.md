@@ -129,3 +129,14 @@ Run these on iOS and Android, and once on a tablet, after changing `ChatList` or
 - Opening and closing the keyboard at the end keeps the last post above the composer
 - A long thread full of images opens at the first unread post and scrolls both ways without blanks or jumps
 - A link to one post opens at that post, and you can scroll back to the first
+
+## Notification scenarios
+Run these on a real phone after changing the background connection. On iOS, use a Wi-Fi network from the server's list.
+
+- A message arrives with the app open, in the background, swiped away, and after a restart
+- Android: also in Doze, and with battery optimization on and off
+- Turning airplane mode on and off reconnects
+- Signing out everywhere from another device stops notifications for that account
+- Tapping a notification opens the right screen, including one for another account and one with the app closed
+- Android: Mark as Read works without opening the app
+- A call rings with the app closed. Declining works, and it stops ringing when answered on another device
