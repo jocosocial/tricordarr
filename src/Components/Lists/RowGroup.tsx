@@ -61,9 +61,9 @@ export const RowGroup = ({title, testID, children}: RowGroupProps) => {
           paddingBottom: styleDefaults.marginSize / 4,
         },
         box: {
-          ...commonStyles.roundedBorder,
+          ...commonStyles.roundedBorderCard,
           borderWidth: DIVIDER_WIDTH,
-          borderColor: theme.colors.outline,
+          borderColor: theme.colors.outlineVariant,
           backgroundColor: theme.colors.background,
           overflow: 'hidden',
         },
@@ -76,10 +76,16 @@ export const RowGroup = ({title, testID, children}: RowGroupProps) => {
           left: 0,
           right: 0,
           height: DIVIDER_WIDTH,
-          backgroundColor: theme.colors.outline,
+          backgroundColor: theme.colors.outlineVariant,
         },
       }),
-    [commonStyles, styleDefaults.marginSize, theme.colors.background, theme.colors.outline, theme.colors.primary],
+    [
+      commonStyles,
+      styleDefaults.marginSize,
+      theme.colors.background,
+      theme.colors.outlineVariant,
+      theme.colors.primary,
+    ],
   );
 
   return (

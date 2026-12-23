@@ -62,7 +62,9 @@ export const DataFieldListItem = ({
   const {commonStyles} = useStyles();
   const {setString} = useClipboard();
   const {theme} = useAppTheme();
-  const {scale} = useTextScale();
+  // The size text actually renders at: the chosen scale, or the device's at Default.
+  const {scale: chosenScale, followsDevice, deviceScale} = useTextScale();
+  const scale = followsDevice ? deviceScale : chosenScale;
   const inGroup = useInsideRowGroup();
   const styles = StyleSheet.create({
     title: {
@@ -96,7 +98,7 @@ export const DataFieldListItem = ({
       ...commonStyles.onBackground,
     },
     inlineValue: {
-      ...commonStyles.fontSizeLabel,
+      ...commonStyles.fontSizeDefault,
       ...commonStyles.flexShrink,
       color: theme.colors.onSurfaceVariant,
       textAlign: 'right',

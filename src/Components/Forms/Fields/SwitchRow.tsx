@@ -41,7 +41,9 @@ export const SwitchRow = ({
 }: SwitchRowProps) => {
   const {commonStyles, styleDefaults} = useStyles();
   const {theme} = useAppTheme();
-  const {scale} = useTextScale();
+  // The size text actually renders at: the chosen scale, or the device's at Default.
+  const {scale: chosenScale, followsDevice, deviceScale} = useTextScale();
+  const scale = followsDevice ? deviceScale : chosenScale;
   const {widthClass} = useFormFactor();
   const inGroup = useInsideRowGroup();
   const groupRowStyle = useGroupRowStyle();

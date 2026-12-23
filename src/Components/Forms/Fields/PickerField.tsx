@@ -59,7 +59,9 @@ export const PickerField = <TData,>({
   const {setFieldValue, isSubmitting} = useFormikContext();
   const inGroup = useInsideRowGroup();
   const groupRowStyle = useGroupRowStyle();
-  const {scale} = useTextScale();
+  // The size text actually renders at: the chosen scale, or the device's at Default.
+  const {scale: chosenScale, followsDevice, deviceScale} = useTextScale();
+  const scale = followsDevice ? deviceScale : chosenScale;
   const stacked = scale >= STACK_TEXT_SCALE;
   const [_, meta] = useField<TData>(name);
   const isFieldDisabled = disabled || isSubmitting;
