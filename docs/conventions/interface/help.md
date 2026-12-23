@@ -68,4 +68,4 @@ Mechanics
     "Privileged Actions" as `HelpTopicView`s with their icons, with no `HelpFABView`.
 * Swipe / selection behavior: document only when it is the sole path to an important action (see Judgment Calls).
 * `ScrollingContentView`: `isStack={true}`, `overScroll={true}`.
-* Screen wrapping passes the help screen to `PreRegistrationScreen(helpScreen)`; see "Screen Wrapping" in `AGENTS.md`.
+* Screen wrapping passes the help screen to `PreRegistrationScreen(helpScreen)`; see [Screens](screens.md#checkpoints).

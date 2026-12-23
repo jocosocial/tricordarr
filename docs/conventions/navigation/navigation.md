@@ -229,6 +229,15 @@ Anything that must outlive a switch belongs above `SessionBoundaryProvider`. The
 
 Add a row when you add a route or an alias. The values were generated from current behavior and reviewed by hand; a row that records behavior that looks wrong carries a `knownIssue` saying why, so fixing the bug means editing the row. `SiteUILinkScreen` is the web view that unmatched URLs fall through to, and a row with no `screen` matches nothing. The web UI's old `/fez/...` pages are gone from Swiftarr (its site routes for LFGs are all under `lfg`), so a stray `/fez` link is an unknown path like any other and has no row.
 
+## Route params
+
+- **Every param is a simple value that fits in a URL**: a string, number, boolean or string enum. Pass an ID, never an
+  object, and let the screen load it with `LoadGateView`.
+- **If you already have the object, put it in the cache before opening the screen.** Use the "prime" action in that
+  feature's cache reducer, such as `primeFezDetail`. It is marked stale, so the screen still refreshes it.
+- **Several user IDs go in one param**, built with `joinUserIDs()`.
+- **Secrets never go in a param.** Keep them in memory, as `src/Libraries/Account/PendingSignIn.ts` does.
+
 ## What a link may set
 
 - **Some params are for the app only**, such as acting as a privileged account. They are removed from links that come from

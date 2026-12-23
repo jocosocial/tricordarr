@@ -177,7 +177,7 @@ Two failure shapes, two different fixes:
 **Non-Formik controls** (menu items, swipeables, header buttons, anything driving `mutation.mutate()` directly). Formik isn't involved, so there's no default protection at all — you must explicitly disable the control while the mutation is in flight:
 
 - Single mutation: `disabled={mutation.isPending}` on the pressable (`Menu.Item`, `PrimaryActionButton`, etc). `SubmitIconButton` already does this internally via its `submitting` prop.
-- Menus specifically: a `Menu.Item`'s parent menu stays open until `onSettled` calls `closeMenu()` (per `AGENTS.md`'s Menus convention), so the item itself needs `disabled`, not just a loading icon — a loading icon alone (`getStateLoadingIcon`) is decorative and does not block a second tap.
+- Menus specifically: a `Menu.Item`'s parent menu stays open until `onSettled` calls `closeMenu()` (see [Menus](../interface/menus.md#closing)), so the item itself needs `disabled`, not just a loading icon — a loading icon alone (`getStateLoadingIcon`) is decorative and does not block a second tap.
 - Batch operations (`Promise.allSettled` over several `mutateAsync` calls) aren't covered by any single mutation's `isPending`: track a local `busy` boolean set before the batch starts and cleared after it settles, and fold it into the button's `disabled`. Don't reuse `setRefreshing` for this — that drives the pull-to-refresh spinner on a parent list, not this control's own tappability.
 
 `PrimaryActionButton`'s `isLoading` prop implies `disabled` (so passing one without the other can't happen); other buttons don't get this for free.
@@ -206,7 +206,7 @@ This bites any control that unmounts before its request finishes. The common cas
 
 It's a race, so it can look platform-specific or only show on a slow first request. Watch for anything that unmounts the caller: closing a menu or sheet, `navigation.goBack()`, or a list row that disappears.
 
-- **Keep the caller mounted until the mutation settles.** This is the Menus convention in `AGENTS.md`: call `closeMenu()` from `onSettled`, not before `mutate()`.
+- **Keep the caller mounted until the mutation settles.** This is the rule in [Menus](../interface/menus.md#closing): call `closeMenu()` from `onSettled`, not before `mutate()`.
 - **If the control has to go away first,** for example to make room for a sheet, `await mutation.mutateAsync(...)` and do the follow-up after the `await`. The promise settles whether or not the caller is mounted. Catch the rejection, since the hook's `onError` already reports it:
 
   ```tsx
@@ -231,14 +231,14 @@ A mutation whose screen shows `RateLimitWarningView` (`src/Components/Views/Warn
 
 ## Optimistic Cache Updates (local-first reducer pattern)
 
-If you only update the cache after the server responds, any control whose _appearance_ depends on that cache (a star, a checkmark, a mute icon) sits in the wrong state for the entire round trip — and on the ship's slow network (see "Mutation In-Flight State" above), that's long enough for the user to notice. The fix: for a toggle where you already know the new value the instant the user taps (a boolean flip, a field the user picked), call the reducer _before_ calling `mutation.mutate(...)`, not inside `onSuccess`.
+If you only update the cache after the server responds, any control whose _appearance_ depends on that cache (a star, a checkmark, a mute icon) sits in the wrong state for the entire round trip — and on the ship's slow network (see "Mutation In-Flight State" above), that's long enough for the user to notice. The fix: for a toggle where you already know the new value the instant the user taps (a boolean flip, a field the user picked), have the mutation hook call the reducer in `onMutate`, not in `onSuccess`. The component only calls `mutate()`.
 
 Order of operations:
 
-1. Compute the new value (e.g. `const newValue = !current`).
-2. Call the reducer action with that new value — this updates the cache and the UI immediately, before any network request has even started.
-3. Call `mutation.mutate(...)`.
-4. In `onError`, call the same reducer action again with the _old_ value to roll back, **and** invalidate the relevant keys so the server — not our captured stale copy — gets the last word (see "Rollback is a tiebreak, not a truth" below for why the rollback alone isn't enough).
+1. The component computes the new value (e.g. `const newValue = !current`) and passes it to `mutate(...)`.
+2. The hook's `onMutate` calls the reducer action with that value. This updates the cache and the UI before the network request starts.
+3. The request is sent.
+4. In the hook's `onError`, call the same reducer action again with the _old_ value to roll back, **and** invalidate the relevant keys so the server — not our captured stale copy — gets the last word (see "Rollback is a tiebreak, not a truth" below for why the rollback alone isn't enough).
 5. Keep everything already required by "Mutation In-Flight State" (disable the control while pending, `closeMenu()` in `onSettled` for menu items) — this pattern doesn't replace that, it's an addition.
 6. Only use `onSuccess` for something that genuinely can't be known until the server responds (see "When NOT to do this" below).
 
@@ -279,13 +279,13 @@ eventFavoriteMutation.mutate({event: eventData, action: newValue ? 'favorite' : 
 //   },
 ```
 
-**Menus keep closing on `onSettled`, not on tap.** This was considered and decided, not overlooked. An optimistic menu item still holds the menu open for the whole round trip, which means the visible win lands on the list underneath rather than in the menu itself. Closing on tap would be the larger UX win, and `AGENTS.md`'s filter-item rule (pick a filter, menu dismisses) arguably already points that way for a favorite/mute item. We're staying with `onSettled` anyway, because:
+**Menus keep closing on `onSettled`, not on tap.** This was considered and decided, not overlooked. An optimistic menu item still holds the menu open for the whole round trip, which means the visible win lands on the list underneath rather than in the menu itself. Closing on tap would be the larger UX win, and the filter rule in [Menus](../interface/menus.md#closing) (pick a filter, menu dismisses) arguably already points that way for a favorite/mute item. We're staying with `onSettled` anyway, because:
 
 - the open menu is where a rollback is legible — the row the user tapped visibly reverts, instead of a snackbar appearing over a screen where something silently un-changed;
 - it's the only in-flight feedback these items have (`getStateLoadingIcon` on the row);
 - one unconditional rule ("mutating items close in `onSettled`") beats a rule with an "unless it's optimistic" carve-out that every future menu-item author has to evaluate.
 
-A mutating toggle (favorite/mute/pin) counts as a **mutating item** under `AGENTS.md`'s Menus section, not a filter item — that ambiguity is what makes this worth stating. If we ever revisit, the follow-up order is: fix the in-flight `disabled` gaps first, then rewrite the Menus rules around "can you compute the new value locally", then convert — with verification aimed squarely at the forced-failure path.
+A mutating toggle (favorite/mute/pin) counts as a **mutating item** in [Menus](../interface/menus.md#closing), not a filter item — that ambiguity is what makes this worth stating. If we ever revisit, the follow-up order is: fix the in-flight `disabled` gaps first, then rewrite the Menus rules around "can you compute the new value locally", then convert — with verification aimed squarely at the forced-failure path.
 
 **`cancelQueries` before the optimistic write.** TanStack's optimistic-update recipe starts with `queryClient.cancelQueries(...)` for a reason: a refetch that was already in flight when the user tapped will resolve _after_ our optimistic write and stomp it back to the stale value — the same flicker this pattern exists to remove, on the same slow network that makes the window wide. Rather than asking every call site to remember this, the cancel is folded into the reducer actions themselves (`updateFavorite`, `updateMute`, `updatePinned`, `updatePostPin`, `updatePostBookmark`, the photographer toggles), since they already know which query keys they touch, through `cancelQueriesWithData`. See "`cancelQueries` only where there is data" above for the one thing that cancel must not catch. `cancelQueries` returns a promise; the reducers stay synchronous and fire it with `void` rather than becoming `async`, since callers already treat these as synchronous cache writes. Not awaiting is safe: `cancelQueries` cancels each matching fetch synchronously (the returned promise only reports when the cancelled fetches have settled) and it never rejects. Do not "fix" it with `await`, which would make the reducer async and let the caller's `mutate()` run before the optimistic write.
 

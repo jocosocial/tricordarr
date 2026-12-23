@@ -1,6 +1,7 @@
 # Layout
 
-How screens adapt from a phone to a tablet. The rules for writing a screen are in `AGENTS.md`, "Responsive Layout".
+How screens adapt from a phone to a tablet. The rules for writing a screen are in
+[Layout](../../conventions/interface/layout.md) in Conventions.
 
 ## Width classes
 

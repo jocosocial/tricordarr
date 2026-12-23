@@ -1,6 +1,7 @@
 # Text Scaling
 
-How the in-app Text Size setting behaves. The rules for writing components are in `AGENTS.md`, "Text Size".
+How the in-app Text Size setting behaves. The rules for writing components are in
+[Text](../../conventions/interface/text.md).
 
 - **The setting replaces the device's text size. It never multiplies it.** At Default the app follows the device. At any
   other stop, text is exactly that percentage of the app's own sizes.
