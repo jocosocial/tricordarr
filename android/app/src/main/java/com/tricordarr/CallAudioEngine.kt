@@ -38,7 +38,7 @@ object CallAudioEngine {
   private const val THREAD_JOIN_TIMEOUT_MS = 500L
 
   // Bounds how far playback can fall behind the far end. Senders use packets of roughly 100ms.
-  private const val MAX_QUEUED_PACKETS = 10
+  private const val MAX_QUEUED_PACKETS = 5
 
   // Guards the stream handles. start() and stop() can run on different threads, including a
   // broadcast receiver.

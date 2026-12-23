@@ -225,7 +225,7 @@ export const CallProvider = ({children}: PropsWithChildren) => {
           logger.error('[CallProvider] Failed to set initial speaker state:', error);
         }
 
-        // Start playback loop - pull from jitter buffer every 20ms
+        // Start playback loop. The jitter buffer decides when each packet is due.
         playbackIntervalRef.current = setInterval(() => {
           const samples = jitterBuffer.dequeue();
           if (samples && samples.length > 0) {
