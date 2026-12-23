@@ -195,8 +195,7 @@ const stringifyReportContentType = (value: ReportContentType): string =>
 
 /**
  * The route table: one entry per screen, written once. Order matters where two paths could match one URL, since the
- * linking config reads entries in this order. `docs/conventions/navigation/navigation.md`, "The route table", explains each field and what
- * is derived from it.
+ * linking config reads entries in this order. `RouteSpec.ts` explains each field, and `docs/conventions/navigation/navigation.md` how to add a screen.
  */
 export const ROUTES = {
   OobeWelcomeScreen: root({path: 'oobe', navigator: 'OobeStackNavigator'}),

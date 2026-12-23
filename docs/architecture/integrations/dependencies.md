@@ -19,7 +19,19 @@ None!
 
 ## Local patches
 
-- **@shopify/flash-list** (pinned to exactly `2.3.3`, `patches/@shopify+flash-list+2.3.3.patch`): not an upstream backport. It changes prepend handling in FlashList's data-update path so that loading an older chat page does not move the viewport or remount the posts on screen (details in `docs/architecture/interface/chat-list.md`). The new path is opt-in through `maintainVisibleContentPosition.anchorThroughDataUpdates`, which only `ChatList` passes; every other FlashList runs stock code. The version is pinned without a range because the patch edits 2.3.3 internals and a newer release would fail to apply or apply wrongly. To upgrade, re-port the patch to the new version and re-run the chat scenarios in `docs/architecture/interface/chat-list.md` ("Scenario gate", especially 1, 2 and 7).
+- **@shopify/flash-list** (pinned to exactly `2.3.3`): keeps a chat still while an older page loads. Only `ChatList` turns
+  it on, with `maintainVisibleContentPosition.anchorThroughDataUpdates`. It fixes two things:
+  - FlashList picked a new row to hold in place in the middle of an update. That row's height was still a guess, so the
+    content moved when it was measured. The patch keeps the old row until the next pass.
+  - It gave the visible posts' cells to the new ones, so every post on screen reloaded its images. The patch moves the
+    measured heights along with the posts.
+
+  The patch changes FlashList's internals, so redo it for each new version and run the
+  [chat scenarios](../../runbooks/testing/manual-checks.md#chat-scenarios).
+- **react-native-paper**: changes to `Menu` and `Menu.Item`.
+  - `bottomInset` and `topInset` keep a menu clear of our tab bar and the system bars, which Paper doesn't know about.
+  - A menu reopened while it is still closing no longer gets stuck closed.
+  - Long titles can wrap, and items accept a long press.
 
 ## Upstream fixes carried as patches
 

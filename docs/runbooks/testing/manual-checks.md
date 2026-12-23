@@ -116,3 +116,16 @@ Things to try by hand before a release, because no automated test covers them. W
 - At 150% and 200%: tab bar and header keep their height, chips and badges stop at 130%, nothing is clipped on the
   Today, schedule, Day Planner, Seamail, forum thread and form screens, phone and tablet, both orientations
 - Settings > Developers > Text Gallery lists every Paper variant with its expected and measured size
+
+## Chat scenarios
+Run these on iOS and Android, and once on a tablet, after changing `ChatList` or upgrading FlashList.
+
+- A long chat you have read opens at the end, with no flash of older posts. Scrolling up loads two older pages without a jump
+- The same with a page size of 5. Loading older posts doesn't jump to the end
+- A chat with unread posts across a page boundary opens at the "New" divider. The scroll buttons go to both ends, and
+  sending a post clears the divider
+- A chat with two messages and an empty chat both show, and sending works
+- A post from someone else scrolls into view when you are at the end, and doesn't when you have scrolled up
+- Opening and closing the keyboard at the end keeps the last post above the composer
+- A long thread full of images opens at the first unread post and scrolls both ways without blanks or jumps
+- A link to one post opens at that post, and you can scroll back to the first

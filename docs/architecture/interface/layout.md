@@ -33,7 +33,7 @@ that. The navigation chrome always follows the window.
 ## Navigation chrome
 
 A phone has the bottom bar and a modal drawer. A tablet at medium or expanded width has the docked rail instead, which
-sits beside the content and never covers it. How the rail behaves is in [Navigation](../../conventions/navigation/navigation.md).
+sits beside the content and never covers it. How the rail behaves is in [Tabs and Back](tabs-and-back.md).
 
 The width class doesn't account for the rail. It can't, because the class decides whether there is a rail. An expanded
 rail can therefore leave a screen narrower than its class suggests. Anything that computes pixels uses
