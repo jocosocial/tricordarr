@@ -1,6 +1,6 @@
 import React from 'react';
 import {StyleSheet, TouchableOpacity, View} from 'react-native';
-import {IconButton} from 'react-native-paper';
+import {IconButton, Text} from 'react-native-paper';
 
 import {AvatarImage} from '#src/Components/Images/AvatarImage';
 import {PhotostreamImageActionsMenu} from '#src/Components/Menus/Photostream/PhotostreamImageActionsMenu';
@@ -17,6 +17,10 @@ interface PhotostreamAuthorViewProps {
   hideMenuButton?: boolean;
 }
 
+/**
+ * Author row of a photo: avatar, name, the time and where it was taken (tapping the place opens the map), and the
+ * actions menu.
+ */
 export const PhotostreamImageHeaderView = ({image, hideMenuButton}: PhotostreamAuthorViewProps) => {
   const {commonStyles} = useStyles();
   const [menuVisible, setMenuVisible] = React.useState(false);
@@ -40,9 +44,18 @@ export const PhotostreamImageHeaderView = ({image, hideMenuButton}: PhotostreamA
     menuIconButton: {
       ...commonStyles.marginZero,
     },
+    detailRow: {
+      ...commonStyles.flexRow,
+      ...commonStyles.alignItemsCenter,
+    },
+    location: {
+      ...commonStyles.flexShrink,
+      minWidth: 0,
+    },
   });
 
   const onHeaderPress = () => openPath(AppPaths.userProfile(image.author.userID));
+  const onLocationPress = () => openPath(AppPaths.map({location: image.location}));
 
   return (
     <View style={styles.viewContainer}>
@@ -53,7 +66,17 @@ export const PhotostreamImageHeaderView = ({image, hideMenuButton}: PhotostreamA
         <TouchableOpacity onPress={onHeaderPress}>
           <UserBylineTag user={image.author} style={commonStyles.bold} />
         </TouchableOpacity>
-        <RelativeTimeTag date={new Date(image.createdAt)} variant={'labelMedium'} />
+        <View style={styles.detailRow}>
+          <RelativeTimeTag date={new Date(image.createdAt)} variant={'labelMedium'} />
+          {!!image.location && (
+            <>
+              <Text variant={'labelMedium'}>{' · '}</Text>
+              <Text variant={'labelMedium'} style={styles.location} numberOfLines={1} onPress={onLocationPress}>
+                {image.location}
+              </Text>
+            </>
+          )}
+        </View>
       </View>
       {!hideMenuButton && (
         <View>

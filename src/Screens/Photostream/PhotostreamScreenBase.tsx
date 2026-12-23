@@ -2,13 +2,14 @@ import type {FlashListRef} from '@shopify/flash-list';
 import type {InfiniteData, UseInfiniteQueryResult} from '@tanstack/react-query';
 import type {AxiosError} from 'axios';
 import React, {type ReactNode, useCallback, useEffect, useMemo, useRef} from 'react';
+import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {PhotostreamFAB} from '#src/Components/Buttons/FloatingActionButtons/PhotostreamFAB';
+import {PhotostreamCard} from '#src/Components/Cards/Photostream/PhotostreamCard';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {EndResultsFooter} from '#src/Components/Lists/Footers/EndResultsFooter';
-import {PhotostreamListItem} from '#src/Components/Lists/Items/Photostream/PhotostreamListItem';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -19,6 +20,7 @@ import {useGridScrollAnchor} from '#src/Hooks/List/useGridScrollAnchor';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
+import {getGridColumnCount} from '#src/Libraries/Layout/GridColumns';
 import type {PaginationQueryParams} from '#src/Queries/Pagination';
 import type {ErrorResponse, PhotostreamImageData, PhotostreamListData} from '#src/Structs/ControllerStructs';
 
@@ -33,6 +35,13 @@ interface PhotostreamScreenBaseProps {
   flashListRef?: React.RefObject<FlashListRef<PhotostreamImageData> | null>;
 }
 
+/** Narrowest a photo card gets (dp) before the stream drops a column. */
+const PHOTO_CARD_MIN_WIDTH = 320;
+
+/**
+ * The photo stream: spaced, outlined cards in as many columns as fit, one on a phone layout. Shared by the whole
+ * stream and the per event and per user streams. A new upload lands at the top and rotating keeps the user's place.
+ */
 export const PhotostreamScreenBase = ({
   queryResult,
   titleView,
@@ -48,11 +57,17 @@ export const PhotostreamScreenBase = ({
     isFetchingNextPage,
   });
   const width = useAvailableWidth();
-  const {layout} = useStyles();
-  // Photostream cells carry a header and body, so they want more room than the generic grid minimum.
-  // Compact stays a single column. A numColumns change remounts the list; useGridScrollAnchor keeps the place.
+  // Cards are at least PHOTO_CARD_MIN_WIDTH wide with 16 between them and at the edges. Compact stays a single
+  // column. A numColumns change remounts the list; useGridScrollAnchor keeps the place.
   const {isCompact} = useFormFactor();
-  const numColumns = isCompact ? 1 : Math.max(1, Math.floor(width / (layout.gridMinItemWidth * 2)));
+  const {commonStyles} = useStyles();
+  const numColumns = isCompact ? 1 : getGridColumnCount({width, minItemWidth: PHOTO_CARD_MIN_WIDTH});
+  // Cells add 8 on every side, so the list's 8 side padding makes the 16 margin that the 16 gap matches.
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({cell: {...commonStyles.paddingSmall}, listContent: {...commonStyles.paddingHorizontalSmall}}),
+    [commonStyles],
+  );
   const {listKey, initialScrollIndex, onViewableItemsChanged, viewabilityConfig} = useGridScrollAnchor(numColumns);
   const internalFlashListRef = useRef<FlashListRef<PhotostreamImageData>>(null);
   const flashListRef = externalFlashListRef || internalFlashListRef;
@@ -65,7 +80,14 @@ export const PhotostreamScreenBase = ({
     }
   }, [scrollToTopIntent, flashListRef]);
 
-  const renderItem = useCallback(({item}: {item: PhotostreamImageData}) => <PhotostreamListItem item={item} />, []);
+  const renderItem = useCallback(
+    ({item}: {item: PhotostreamImageData}) => (
+      <View style={styles.cell}>
+        <PhotostreamCard item={item} />
+      </View>
+    ),
+    [styles.cell],
+  );
   const keyExtractor = useCallback((item: PhotostreamImageData) => item.postID.toString(), []);
 
   const streamList = useMemo(() => data?.pages.flatMap(p => p.photos), [data?.pages]);
@@ -104,6 +126,7 @@ export const PhotostreamScreenBase = ({
         keyExtractor={keyExtractor}
         renderListFooter={EndResultsFooter}
         scrollButtonRaised={showFAB}
+        contentContainerStyle={styles.listContent}
         // FlashList v2 enables maintainVisibleContentPosition by default, which holds the
         // user's scroll position when content is added at the top. An upload prepends into
         // this list (usePhotostreamCacheReducer), so that default would park the new photo
