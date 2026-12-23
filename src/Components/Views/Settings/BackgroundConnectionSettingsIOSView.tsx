@@ -81,7 +81,6 @@ export const BackgroundConnectionSettingsIOSView = () => {
     });
     setEnable(newValue);
     setTimeout(() => {
-      void fetchManagerStatus();
       void fetchForegroundProviderStatus();
       void fetchWebsocketStatus();
     }, 1000);
@@ -106,7 +105,6 @@ export const BackgroundConnectionSettingsIOSView = () => {
           wifiNetworkNames: [data.shipWifiSSID],
         },
       });
-      void fetchManagerStatus();
     } else {
       setSnackbarPayload({
         message: 'No SSID found in server payload.',
@@ -129,7 +127,6 @@ export const BackgroundConnectionSettingsIOSView = () => {
         wifiNetworkNames: values.wifiNetworkNames,
       },
     });
-    void fetchManagerStatus();
   };
 
   const handleBackgroundNotifications = () => {
@@ -242,6 +239,14 @@ export const BackgroundConnectionSettingsIOSView = () => {
     void fetchManagerStatus();
     void fetchForegroundProviderStatus();
     void fetchWebsocketStatus();
+  }, []);
+
+  // Native saves and starts the manager in its own time.
+  useEffect(() => {
+    const subscription = NativeTricordarrModule.onPushManagerChanged(() => {
+      void fetchManagerStatus();
+    });
+    return () => subscription.remove();
   }, []);
 
   return (

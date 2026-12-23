@@ -21,8 +21,20 @@
 
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
     (const facebook::react::ObjCTurboModule::InitParams &)params {
-  return std::make_shared<facebook::react::NativeTricordarrModuleSpecJSI>(
-      params);
+  auto turboModule =
+      std::make_shared<facebook::react::NativeTricordarrModuleSpecJSI>(params);
+  // Observed only from here, because emitting before the line above has run would crash.
+  NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+  [center removeObserver:self name:@"pushManagerDidChange" object:nil];
+  [center addObserver:self
+             selector:@selector(pushManagerDidChange)
+                 name:@"pushManagerDidChange"
+               object:nil];
+  return turboModule;
+}
+
+- (void)pushManagerDidChange {
+  [self emitOnPushManagerChanged];
 }
 
 - (void)blurTextInImage:(nonnull NSString *)inputFilePath

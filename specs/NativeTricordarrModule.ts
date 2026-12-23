@@ -74,6 +74,8 @@ export interface Spec extends TurboModule {
   readonly onNotificationSocketEvent: EventEmitter<{accountID: string; raw: string}>;
   /** Android only. An account's background socket status changed. `status` is the JSON of one getWebsocketStatus entry. */
   readonly onBackgroundStatusChanged: EventEmitter<{accountID: string; status: string}>;
+  /** iOS only. The background push manager was loaded, saved or removed, or became active or inactive. */
+  readonly onPushManagerChanged: EventEmitter<void>;
   /** Android only. Mark as Read was tapped on a notification and the server call succeeded. */
   readonly onMarkAsRead: EventEmitter<{accountID: string; contentID: string}>;
   /**

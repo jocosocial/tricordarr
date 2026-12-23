@@ -21,7 +21,7 @@ Read the page that covers what you are about to change. Paths are under `docs/co
 | A photo that ships with the app | `interface/card-images.md` |
 | A Help screen | `interface/help.md` |
 | Navigation, links or route params | `navigation/navigation.md` |
-| A socket, a promise nobody awaits, or error handling | `structure/errors.md` |
+| A socket, a timer, a promise nobody awaits, or error handling | `structure/errors.md` |
 | Native code, the native module or a patch | `structure/native-code.md` |
 | Where a new file goes | `structure/project-layout.md` |
 | A page in `docs/` | `structure/writing-docs.md` |

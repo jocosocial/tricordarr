@@ -164,6 +164,7 @@ import UserNotifications
 		if let manager = instance.backgroundPushManager, manager.isEnabled {
 			manager.isEnabled = false
 			manager.saveToPreferences { error in
+				instance.announceManagerChange()
 				if let error = error {
 					instance.logger.error(
 						"[Notifications.swift] Error saving disabled push manager preferences: \(error.localizedDescription, privacy: .public)"
@@ -538,7 +539,12 @@ import UserNotifications
 
 		let settings = PushManagerSettings(accounts: storedAccounts, appConfig: appConfig)
 
-		//
+		// With no networks the extension has nowhere to run.
+		guard !settings.matchSSIDs.isEmpty else {
+			removeManager(manager)
+			return
+		}
+
 		guard settings.hasManagerChanged(manager) || !manager.isEnabled else {
 			logger.log("[Notifications.swift] Configuration unchanged, skipping saveToPreferences")
 			return
@@ -551,6 +557,7 @@ import UserNotifications
 		manager.localizedDescription = "App Extension for Background Server Communication"
 
 		manager.saveToPreferences { error in
+			self.announceManagerChange()
 			if let error = error {
 				self.logger.error(
 					"[Notifications.swift] Error saving push manager preferences: \(error.localizedDescription, privacy: .public)"
@@ -561,6 +568,35 @@ import UserNotifications
 
 			self.logger.log("[Notifications.swift] Push manager preferences saved successfully")
 			self.reconcileProviderCycle(reason: "saveToPreferences-success")
+		}
+	}
+
+	/**
+	 Deletes the saved push manager, which stops the extension, and leaves a blank one in its place.
+	 An enabled manager can't be saved without networks, so saving an empty list would leave iOS
+	 running the old one.
+	 */
+	private func removeManager(_ manager: NEAppPushManager) {
+		// Only a saved (or about to be saved) manager has a provider to remove.
+		guard manager.providerBundleIdentifier != nil else {
+			return
+		}
+
+		manager.removeFromPreferences { error in
+			DispatchQueue.main.async {
+				if let error = error {
+					self.logger.error(
+						"[Notifications.swift] Error removing push manager preferences: \(error.localizedDescription, privacy: .public)"
+					)
+				}
+				else if self.backgroundPushManager === manager {
+					self.logger.log("[Notifications.swift] Push manager removed, there are no networks")
+					self.backgroundPushManager = NEAppPushManager()
+					self.setupIsActiveObserver()
+				}
+				self.announceManagerChange()
+				self.reconcileProviderCycle(reason: "removeFromPreferences")
+			}
 		}
 	}
 
@@ -651,6 +687,7 @@ import UserNotifications
 				// Configure and save settings
 				instance.backgroundPushManager = manager
 				instance.saveSettings(for: manager)
+				instance.announceManagerChange()
 
 				// Set up KVO observer for isActive property
 				instance.setupIsActiveObserver()
@@ -684,6 +721,7 @@ import UserNotifications
 	 */
 	private func handleManagerStateChange() {
 		logger.log("[Notifications.swift] handleManagerStateChange")
+		announceManagerChange()
 		if let manager = backgroundPushManager {
 			if manager.isActive {
 				logger.log("[Notifications.swift] Extension push provider is active")
@@ -699,6 +737,12 @@ import UserNotifications
 		else {
 			logger.log("[Notifications.swift] Extension push provider is nil")
 		}
+	}
+
+	/// Tells the app that the status it reads from the background manager is out of date. The name is
+	/// matched by `RCTNativeTricordarrModule`.
+	private func announceManagerChange() {
+		NotificationCenter.default.post(name: Foundation.Notification.Name("pushManagerDidChange"), object: nil)
 	}
 
 	// MARK: - AppConfig Change Handling
