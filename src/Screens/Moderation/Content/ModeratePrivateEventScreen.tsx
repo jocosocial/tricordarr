@@ -99,10 +99,9 @@ const ModeratePrivateEventScreenInner = ({route}: Props) => {
   const onRemove = (user: UserHeader) => {
     alertRemovePrivateEventMember(user.username, () => {
       removeMutation.mutate(
-        {eventID: id, userID: user.userID},
+        {eventID: id, userID: user.userID, moderationKeys: actions.moderationKeys},
         {
-          onSuccess: async () => {
-            await actions.invalidate();
+          onSuccess: () => {
             setSnackbarPayload({message: `@${user.username} removed from this private event.`, messageType: 'info'});
           },
         },

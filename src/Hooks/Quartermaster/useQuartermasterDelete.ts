@@ -1,3 +1,4 @@
+import type {QueryKey} from '@tanstack/react-query';
 import {useCallback} from 'react';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
@@ -6,6 +7,8 @@ import {useQuartermasterDeleteMutation} from '#src/Queries/Quartermaster/Quarter
 import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
 interface QuartermasterDeleteOptions {
+  /** Set by the moderate screen: its `/mod/*` views, which the mutation hook refetches. */
+  moderationKeys?: QueryKey[];
   /** Runs once the server has deleted the item and the mutation hook has patched the caches. */
   onSuccess?: () => void;
   /** Runs when the request finishes, whether or not it succeeded. */
@@ -39,7 +42,7 @@ export const useQuartermasterDelete = () => {
   const deleteNow = useCallback(
     (itemID: string, options?: QuartermasterDeleteOptions) => {
       mutate(
-        {itemID},
+        {itemID, moderationKeys: options?.moderationKeys},
         {
           onSuccess: () => {
             setSnackbarPayload({message: 'Item deleted.', messageType: 'info'});

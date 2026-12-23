@@ -85,10 +85,9 @@ const ModerateFezPostScreenInner = ({route}: Props) => {
   const onDelete = () => {
     alertDeleteModeratedContent('post', () => {
       deleteMutation.mutate(
-        {postID: id, fezID: data.fezID},
+        {postID: id, fezID: data.fezID, moderationKeys: actions.moderationKeys},
         {
-          onSuccess: async () => {
-            await actions.invalidate();
+          onSuccess: () => {
             setSnackbarPayload({message: 'Post deleted.', messageType: 'info'});
           },
         },

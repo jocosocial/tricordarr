@@ -103,10 +103,9 @@ const ModerateForumPostScreenInner = ({route}: Props) => {
   const onDelete = () => {
     alertDeleteModeratedContent('forum post', () => {
       deleteMutation.mutate(
-        {postID: id, forumID: data.forumPost.forumID},
+        {postID: id, forumID: data.forumPost.forumID, moderationKeys: actions.moderationKeys},
         {
-          onSuccess: async () => {
-            await actions.invalidate();
+          onSuccess: () => {
             setSnackbarPayload({message: 'Forum post deleted.', messageType: 'info'});
           },
         },

@@ -1,12 +1,10 @@
-import {type QueryKey, useQueryClient} from '@tanstack/react-query';
+import type {QueryKey} from '@tanstack/react-query';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import type {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
 import {countNewReports} from '#src/Libraries/Moderation/ModerationCacheReduction';
 import type {ModeratedContentData} from '#src/Libraries/Moderation/ModerationStateContext';
-import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
-import {getModerationLogCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {
   type ModerationSetStatePath,
   useCloseReportsMutation,
@@ -20,28 +18,19 @@ import type {ReportModerationData} from '#src/Structs/ControllerStructs';
  *
  * `cacheKeys` must be moderation keys only (`/mod/*`, see `ModerationCacheKeys.ts`). The public caches a
  * set-state touches are patched by `useSetModerationStateMutation`, and the open-report count in the
- * notification data by the handle and close mutations; this hook only refetches the moderation views.
+ * notification data by the handle and close mutations, and those mutations refetch the moderation views given
+ * as `moderationKeys`, so this hook only passes them along and shows the snackbar. Screens pass `moderationKeys`
+ * to their own delete mutations the same way.
  */
 export const useModerationContentActions = (cacheKeys: QueryKey[]) => {
-  const queryClient = useQueryClient();
   const {setSnackbarPayload} = useSnackbar();
   const setStateMutation = useSetModerationStateMutation();
   const handleMutation = useHandleReportsMutation();
   const closeMutation = useCloseReportsMutation();
-  const keys = cacheKeys.concat(getModerationLogCacheKeys());
 
   /**
-   * Refetch the moderation views of this content, the reports list and the action log. Rule 7.1 of the
-   * cache reducer spec: these are server-generated payloads (edit history, reports, log entries) the
-   * client cannot construct.
-   */
-  const invalidate = async () => {
-    await invalidateQueryKeys(queryClient, keys);
-  };
-
-  /**
-   * Set content moderation status. The mutation patches the public caches; on success this refetches the
-   * moderation views.
+   * Set content moderation status. The mutation patches the public caches and refetches the moderation
+   * views.
    * @param content The moderation payload of the content, which holds its real fields.
    */
   const setState = (
@@ -51,10 +40,9 @@ export const useModerationContentActions = (cacheKeys: QueryKey[]) => {
     content: ModeratedContentData,
   ) => {
     setStateMutation.mutate(
-      {path, contentID, state, content},
+      {path, contentID, state, content, moderationKeys: cacheKeys},
       {
-        onSuccess: async () => {
-          await invalidate();
+        onSuccess: () => {
           setSnackbarPayload({
             message: `State set to ${ContentModerationStatusHelpers.getLabel(state)}.`,
             messageType: 'info',
@@ -70,10 +58,9 @@ export const useModerationContentActions = (cacheKeys: QueryKey[]) => {
       return;
     }
     handleMutation.mutate(
-      {reportID: firstOpen.id, newReportCount: countNewReports(reports)},
+      {reportID: firstOpen.id, newReportCount: countNewReports(reports), moderationKeys: cacheKeys},
       {
-        onSuccess: async () => {
-          await invalidate();
+        onSuccess: () => {
           setSnackbarPayload({message: 'Reports marked as being handled.', messageType: 'info'});
         },
       },
@@ -86,10 +73,9 @@ export const useModerationContentActions = (cacheKeys: QueryKey[]) => {
       return;
     }
     closeMutation.mutate(
-      {reportID: firstOpen.id, newReportCount: countNewReports(reports)},
+      {reportID: firstOpen.id, newReportCount: countNewReports(reports), moderationKeys: cacheKeys},
       {
-        onSuccess: async () => {
-          await invalidate();
+        onSuccess: () => {
           setSnackbarPayload({message: 'Reports closed.', messageType: 'info'});
         },
       },
@@ -100,7 +86,8 @@ export const useModerationContentActions = (cacheKeys: QueryKey[]) => {
     setState,
     handleAll,
     closeAll,
-    invalidate,
+    /** Pass as `moderationKeys` to the screen's own moderator mutations, so they refetch these views. */
+    moderationKeys: cacheKeys,
     isLoading: setStateMutation.isPending || handleMutation.isPending || closeMutation.isPending,
   };
 };

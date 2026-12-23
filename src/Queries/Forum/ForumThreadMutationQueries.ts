@@ -1,5 +1,8 @@
+import type {QueryKey} from '@tanstack/react-query';
+
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {type ForumCreateData, type ForumData, ForumDataSchema, type UserHeader} from '#src/Structs/ControllerStructs';
 
@@ -85,18 +88,28 @@ export const useForumMarkReadMutation = () => {
 /**
  * Soft-deletes a forum and its posts, then removes it from the cached lists. Moderators can delete forums
  * they do not own; the moderate screen is the only caller. `categoryID` is the category that holds it,
- * which the server does not return.
+ * which the server does not return. `moderationKeys` are the `/mod/*` views, refetched with the action log.
  * POST /api/v3/forum/:id/delete
  */
 export const useForumDeleteMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
   const {deleteThread} = useForumCacheReducer();
+  const {invalidateModerationViews} = useModerationCacheReducer();
 
-  const forumDeleteQueryHandler = async ({forumID}: {forumID: string; categoryID: string}) => {
+  const forumDeleteQueryHandler = async ({
+    forumID,
+  }: {
+    forumID: string;
+    categoryID: string;
+    moderationKeys: QueryKey[];
+  }) => {
     return await apiPost(`/forum/${forumID}/delete`);
   };
 
   return useTokenAuthMutation(forumDeleteQueryHandler, {
-    onSuccess: (_data, {forumID, categoryID}) => deleteThread(forumID, categoryID),
+    onSuccess: async (_data, {forumID, categoryID, moderationKeys}) => {
+      deleteThread(forumID, categoryID);
+      await invalidateModerationViews(moderationKeys);
+    },
   });
 };

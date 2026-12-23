@@ -1,9 +1,10 @@
-import type {UseMutationOptions} from '@tanstack/react-query';
+import type {QueryKey, UseMutationOptions} from '@tanstack/react-query';
 import type {AxiosError, AxiosResponse} from 'axios';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {createUserOnServer} from '#src/Queries/ServerAuth';
@@ -73,6 +74,8 @@ export const useUserPasswordMutation = (options = {}) => {
 interface UserUsernameMutationProps {
   userUsernameData: UserUsernameData;
   userID?: string;
+  /** Set by the moderate screen: its `/mod/*` views, refetched on success along with the action log. */
+  moderationKeys?: QueryKey[];
 }
 
 /**
@@ -84,6 +87,7 @@ export const useUserUsernameMutation = (options = {}) => {
   const {apiPost} = useSwiftarrQueryClient();
   const {currentUserID} = useSession();
   const {updateUsername} = useUserCacheReducer();
+  const {invalidateModerationViews} = useModerationCacheReducer();
 
   const userUsernameHandler = async ({userUsernameData, userID}: UserUsernameMutationProps) => {
     let url = '/user/username';
@@ -95,10 +99,13 @@ export const useUserUsernameMutation = (options = {}) => {
 
   return useTokenAuthMutation(userUsernameHandler, {
     ...options,
-    onSuccess: (_response, {userUsernameData, userID}) => {
+    onSuccess: async (_response, {userUsernameData, userID, moderationKeys}) => {
       const targetUserID = userID ?? currentUserID;
       if (targetUserID) {
         updateUsername(targetUserID, userUsernameData.username);
+      }
+      if (moderationKeys) {
+        await invalidateModerationViews(moderationKeys);
       }
     },
   });

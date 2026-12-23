@@ -1,6 +1,9 @@
+import type {QueryKey} from '@tanstack/react-query';
+
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useIdempotencyKey} from '#src/Hooks/Util/useIdempotencyKey';
 import {getPostContentFingerprint} from '#src/Libraries/Network/IdempotencyKey';
 import {isHttpConflictError} from '#src/Libraries/Network/Retry';
@@ -14,6 +17,8 @@ interface ForumPostDeleteMutationProps {
   forumID?: string;
   /** Category the thread is listed in, if the post is viewed through one. */
   categoryID?: string;
+  /** Set by the moderate screen: its `/mod/*` views, refetched on success along with the action log. */
+  moderationKeys?: QueryKey[];
 }
 
 /**
@@ -24,13 +29,19 @@ interface ForumPostDeleteMutationProps {
 export const useForumPostDeleteMutation = () => {
   const {apiDelete} = useSwiftarrQueryClient();
   const {deletePost} = useForumCacheReducer();
+  const {invalidateModerationViews} = useModerationCacheReducer();
 
   const deleteQueryHandler = async ({postID}: ForumPostDeleteMutationProps) => {
     return await apiDelete(`/forum/post/${postID}`);
   };
 
   return useTokenAuthMutation(deleteQueryHandler, {
-    onSuccess: (_data, {postID, forumID, categoryID}) => deletePost(Number(postID), forumID, categoryID),
+    onSuccess: async (_data, {postID, forumID, categoryID, moderationKeys}) => {
+      deletePost(Number(postID), forumID, categoryID);
+      if (moderationKeys) {
+        await invalidateModerationViews(moderationKeys);
+      }
+    },
   });
 };
 

@@ -64,13 +64,9 @@ const ModeratePhotostreamScreenInner = ({route}: Props) => {
   const onDelete = () => {
     alertDeleteModeratedContent('photostream photo', () => {
       deleteMutation.mutate(
-        {photoID: id, postID: data.photo.postID},
+        {photoID: id, postID: data.photo.postID, moderationKeys: actions.moderationKeys},
         {
-          onSuccess: async () => {
-            // The mutation hook patches the stream lists locally (#622); the invalidate
-            // below still covers the reports, action log and this screen's own
-            // /mod/photostream query, which has to refetch for isDeleted to flip.
-            await actions.invalidate();
+          onSuccess: () => {
             setSnackbarPayload({message: 'Photo deleted.', messageType: 'info'});
           },
         },

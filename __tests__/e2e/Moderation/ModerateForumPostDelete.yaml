@@ -1,0 +1,24 @@
+# Deleting a forum post from its moderate screen refreshes the screen by itself.
+#
+# The mutation hook, not the screen, refetches the `/mod/forumpost/:id` view, so the "has been deleted"
+# banner (which only the refetched view can show) must appear with no pull to refresh. Guards against
+# putting that refetch back into a mutate() callback, which is dropped if the screen has gone.
+#
+# Precondition: the app is signed in as a moderator or admin (../OOBE/Login.yaml with `admin`).
+#
+# Env (pass with `-e NAME=value`):
+#   APP_ID    Required (see ../SetupApp.yaml).
+#   POST_ID   Required. The ID of a forum post by another user that is not yet deleted.
+appId: ${APP_ID}
+---
+- openLink: "tricordarr://moderate/forumpost/${POST_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "forumPostModerateDelete-button"
+    timeout: 30000
+- tapOn:
+    id: "forumPostModerateDelete-button"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: "This forum post has been deleted."
+    timeout: 20000

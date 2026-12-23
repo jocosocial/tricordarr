@@ -1,4 +1,3 @@
-import {useQueryClient} from '@tanstack/react-query';
 import React from 'react';
 import {Menu} from 'react-native-paper';
 
@@ -8,9 +7,8 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {useForumCategoriesQuery} from '#src/Queries/Forum/ForumCategoryQueries';
-import {getForumModerationCacheKeys, getModerationLogCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
+import {getForumModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {useForumSetCategoryMutation} from '#src/Queries/Moderation/ModerationMutations';
 
 interface ModeratorForumThreadChangeCategoryButtonViewProps {
@@ -27,7 +25,6 @@ export const ModeratorForumThreadChangeCategoryButtonView = ({
   currentCategoryID,
   isDeleted,
 }: ModeratorForumThreadChangeCategoryButtonViewProps) => {
-  const queryClient = useQueryClient();
   const {setSnackbarPayload} = useSnackbar();
   const {theme} = useAppTheme();
   const {visible, openMenu, closeMenu} = useMenu();
@@ -37,15 +34,10 @@ export const ModeratorForumThreadChangeCategoryButtonView = ({
   const onSetCategory = (categoryID: string) => {
     closeMenu();
     setCategoryMutation.mutate(
-      {forumID, categoryID, fromCategoryID: currentCategoryID},
+      // The mutation moves the thread between the cached category lists and refetches its moderation view.
+      {forumID, categoryID, fromCategoryID: currentCategoryID, moderationKeys: getForumModerationCacheKeys(forumID)},
       {
-        onSuccess: async () => {
-          // Rule 7.1: the thread's moderation view and the action log are server-generated. The category
-          // lists were already updated by the mutation (moveThread).
-          await invalidateQueryKeys(
-            queryClient,
-            getForumModerationCacheKeys(forumID).concat(getModerationLogCacheKeys()),
-          );
+        onSuccess: () => {
           setSnackbarPayload({message: 'Forum category updated.', messageType: 'info'});
         },
       },
