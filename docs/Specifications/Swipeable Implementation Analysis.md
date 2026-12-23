@@ -128,7 +128,7 @@ sequenceDiagram
   RootView->>Pan: BEGAN
   Finger->>SV: vertical MOVE > slop
   SV->>RootView: requestDisallowInterceptTouchEvent
-  Note over RootView,Pan: 3.2.x cancels only legacy handlers; v3 Pan stays BEGAN
+  Note over RootView,Pan: 3.2.x cancels only legacy handlers, v3 Pan stays BEGAN
   Finger->>Pan: drift dx > 20
   Pan->>RootView: ACTIVE, start intercepting
   RootView->>SV: ACTION_CANCEL (list stops dead)

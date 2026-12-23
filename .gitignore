@@ -95,3 +95,7 @@ CLAUDE.local.md
 .fixtures
 credentials.json
 credentials/
+
+# Handbook (VitePress) build output
+docs/.vitepress/cache/
+docs/.vitepress/dist/

@@ -1,0 +1,16 @@
+{
+  "name": "tricordarr-handbook",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Tricordarr Handbook: the docs in this directory rendered as a VitePress site.",
+  "scripts": {
+    "dev": "vitepress dev --open",
+    "build": "vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "mermaid": "^11.4.0",
+    "vitepress": "^1.6.4",
+    "vitepress-plugin-mermaid": "^2.0.17"
+  }
+}

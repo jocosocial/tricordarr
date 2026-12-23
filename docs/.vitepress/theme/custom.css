@@ -1,0 +1,113 @@
+/*
+ * The app's palette, mapped onto VitePress's variables. Values are copied from `src/Styles/Theme.ts`
+ * (`twitarrTheme` for light, `twitarrThemeDark` for dark); update both together.
+ */
+:root {
+  --app-primary: rgb(0, 101, 145);
+  --app-on-primary: rgb(255, 255, 255);
+  --app-primary-container: rgb(201, 230, 255);
+  --app-on-primary-container: rgb(0, 30, 47);
+  --app-secondary-container: rgb(211, 229, 245);
+  --app-tertiary: rgb(100, 89, 124);
+  --app-error: rgb(186, 26, 26);
+  --app-warning-bg: rgb(255, 243, 205);
+  --app-on-warning-bg: rgb(102, 77, 3);
+  --app-background: rgb(252, 252, 255);
+  --app-on-background: rgb(25, 28, 30);
+  --app-surface-variant: rgb(221, 227, 234);
+  --app-on-surface-variant: rgb(65, 71, 77);
+  --app-outline: rgb(113, 120, 126);
+  --app-outline-variant: rgb(193, 199, 206);
+  --app-elevation-1: rgb(239, 244, 250);
+  --app-elevation-2: rgb(232, 240, 246);
+  --app-green: rgb(25, 135, 84);
+  --app-neutral: rgb(13, 110, 253);
+}
+
+.dark {
+  --app-primary: rgb(137, 206, 255);
+  --app-on-primary: rgb(0, 52, 77);
+  --app-primary-container: rgb(0, 76, 110);
+  --app-on-primary-container: rgb(255, 255, 255);
+  --app-secondary-container: rgb(56, 73, 86);
+  --app-tertiary: rgb(206, 192, 232);
+  --app-error: rgb(255, 180, 171);
+  --app-warning-bg: rgb(51, 39, 1);
+  --app-on-warning-bg: rgb(255, 218, 106);
+  --app-background: rgb(25, 28, 30);
+  --app-on-background: rgb(255, 255, 255);
+  --app-surface-variant: rgb(65, 71, 77);
+  --app-on-surface-variant: rgb(255, 255, 255);
+  --app-outline: rgb(139, 145, 152);
+  --app-outline-variant: rgb(65, 71, 77);
+  --app-elevation-1: rgb(31, 37, 41);
+  --app-elevation-2: rgb(34, 42, 48);
+}
+
+:root {
+  --vp-c-bg: var(--app-background);
+  --vp-c-bg-alt: var(--app-elevation-1);
+  --vp-c-bg-elv: var(--app-background);
+  --vp-c-bg-soft: var(--app-elevation-2);
+
+  --vp-c-text-1: var(--app-on-background);
+  --vp-c-text-2: var(--app-on-surface-variant);
+  --vp-c-text-3: var(--app-outline);
+
+  --vp-c-divider: var(--app-outline-variant);
+  --vp-c-border: var(--app-outline-variant);
+  --vp-c-gutter: var(--app-outline-variant);
+
+  --vp-c-default-1: var(--app-outline-variant);
+  --vp-c-default-2: var(--app-surface-variant);
+  --vp-c-default-3: var(--app-outline);
+  --vp-c-default-soft: var(--app-surface-variant);
+
+  --vp-c-brand-1: var(--app-primary);
+  --vp-c-brand-2: var(--app-primary);
+  --vp-c-brand-3: var(--app-primary);
+  --vp-c-brand-soft: var(--app-primary-container);
+
+  --vp-c-tip-1: var(--app-green);
+  --vp-c-tip-soft: color-mix(in srgb, var(--app-green) 14%, transparent);
+  --vp-c-warning-1: var(--app-on-warning-bg);
+  --vp-c-warning-soft: var(--app-warning-bg);
+  --vp-c-danger-1: var(--app-error);
+  --vp-c-danger-soft: color-mix(in srgb, var(--app-error) 14%, transparent);
+  --vp-c-important-1: var(--app-tertiary);
+  --vp-c-important-soft: color-mix(in srgb, var(--app-tertiary) 14%, transparent);
+  --vp-c-note-1: var(--app-neutral);
+  --vp-c-note-soft: color-mix(in srgb, var(--app-neutral) 14%, transparent);
+
+  --vp-button-brand-bg: var(--app-primary);
+  --vp-button-brand-text: var(--app-on-primary);
+  --vp-button-brand-hover-bg: var(--app-primary);
+  --vp-button-brand-hover-text: var(--app-on-primary);
+  --vp-button-brand-active-bg: var(--app-primary);
+  --vp-button-brand-active-text: var(--app-on-primary);
+  --vp-button-alt-bg: var(--app-surface-variant);
+  --vp-button-alt-text: var(--app-on-surface-variant);
+
+  --vp-home-hero-name-color: var(--app-primary);
+  --vp-custom-block-code-bg: var(--app-elevation-1);
+  --vp-code-block-bg: var(--app-elevation-1);
+  --vp-code-line-highlight-color: var(--app-secondary-container);
+  --vp-code-color: var(--app-on-primary-container);
+  --vp-code-bg: var(--app-primary-container);
+}
+
+.dark {
+  --vp-code-color: var(--app-on-primary-container);
+}
+
+/* Brand-soft chips in the app are container-on-container; keep inline code readable in both schemes. */
+.vp-doc :not(pre) > code {
+  background-color: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+}
+.vp-doc a {
+  color: var(--vp-c-brand-1);
+}
+.vp-doc a:hover {
+  text-decoration: underline;
+}
