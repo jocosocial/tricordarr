@@ -16,6 +16,12 @@ export enum AppIcons {
   privateNoteEdit = 'note-edit',
   // Generic
   new = 'plus',
+  chevronDown = 'chevron-down',
+  chevronUp = 'chevron-up',
+  // Schedule views
+  scheduleViewList = 'view-grid-outline',
+  scheduleViewYourDay = 'timeline-clock-outline',
+  scheduleViewRooms = 'chart-gantt',
   insert = 'plus-circle-outline',
   insertClose = 'close-circle-outline',
   dismissCard = 'close-circle-outline',

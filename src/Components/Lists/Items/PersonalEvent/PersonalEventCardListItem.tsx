@@ -12,6 +12,8 @@ interface PersonalEventCardListItemProps {
   onPress?: () => void;
   marker?: ScheduleCardMarkerType;
   setRefreshing?: Dispatch<SetStateAction<boolean>>;
+  /** The small grid card instead of the list card. */
+  compact?: boolean;
 }
 
 const PersonalEventCardListItemInternal = (props: PersonalEventCardListItemProps) => {
@@ -19,7 +21,13 @@ const PersonalEventCardListItemInternal = (props: PersonalEventCardListItemProps
   const {isAddedTo} = useUserNotificationData();
   const addedTo = isAddedTo(notificationData, props.eventData);
   const anchorContent = (
-    <FezCard fez={props.eventData} onPress={props.onPress} marker={props.marker} addedTo={addedTo} />
+    <FezCard
+      fez={props.eventData}
+      onPress={props.onPress}
+      marker={props.marker}
+      addedTo={addedTo}
+      compact={props.compact}
+    />
   );
 
   return (

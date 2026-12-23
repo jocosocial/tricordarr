@@ -305,7 +305,8 @@ const ScheduleDayScreenActual = ({
   ]);
 
   return (
-    <AppView contentWidth={'wide'}>
+    // Full width: on a tablet the list is a grid that uses all of it. Phones and compact windows are unaffected.
+    <AppView contentWidth={'full'}>
       <TimezoneWarningView />
       <ScheduleHeaderView
         selectedCruiseDay={selectedCruiseDay}
@@ -326,6 +327,8 @@ const ScheduleDayScreenActual = ({
             refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} enabled={false} />}
             setRefreshing={setRefreshing}
             initialScrollIndex={scrollNowIndex}
+            tabletGrid={true}
+            foldLongItems={selectedCruiseDay !== 0}
           />
         )}
       </View>

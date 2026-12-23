@@ -7,9 +7,11 @@ import {PendingScheduleItemCard} from '#src/Components/Cards/Schedule/PendingSch
 import {EventCardListItem} from '#src/Components/Lists/Items/Event/EventCardListItem';
 import {PersonalEventCardListItem} from '#src/Components/Lists/Items/PersonalEvent/PersonalEventCardListItem';
 import {ScheduleFlatListBase} from '#src/Components/Lists/Schedule/ScheduleFlatListBase';
+import {ScheduleGridList} from '#src/Components/Lists/Schedule/ScheduleGridList';
 import {ScheduleItemHighlightView} from '#src/Components/Views/Schedule/ScheduleItemHighlightView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
@@ -39,6 +41,13 @@ interface ScheduleFlatListProps<TItem> {
   hasNextPage?: boolean;
   /** ID of an event or fez whose card gets a highlight border. */
   highlightedItemId?: string;
+  /**
+   * On a medium or expanded window, lay the list out as a grid of compact cards under their start times, using the full
+   * width. Off, or on a compact window, it is the one column list.
+   */
+  tabletGrid?: boolean;
+  /** In the grid, fold the items that run most of the day into a strip above it. Off for a list of every day. */
+  foldLongItems?: boolean;
 }
 
 /**
@@ -63,8 +72,12 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
   handleLoadNext,
   hasNextPage,
   highlightedItemId,
+  tabletGrid = false,
+  foldLongItems = false,
 }: ScheduleFlatListProps<TItem>): React.JSX.Element => {
   const openPath = useOpenPath();
+  // Phones and compact windows keep the one column list, whatever the screen asks for.
+  const {isTabletLayout} = useFormFactor();
   const {appConfig} = useConfig();
   const {startDate, endDate} = useCruise();
   const {zones} = useTimeZone();
@@ -88,23 +101,31 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
    * Render the card for a schedule item.
    */
   const renderCard = useCallback(
-    (item: TItem) => {
+    (item: TItem, compact: boolean) => {
       const marker = markersShown ? getScheduleItemMarker(item, apparentNow) : undefined;
       if ('outboxID' in item) {
         // Not on the server yet. The Drafts & Pending screen is where it can be sent, changed or discarded.
         return (
-          <PendingScheduleItemCard item={item} onPress={() => openPath(AppPaths.draftsSettings())} marker={marker} />
+          <PendingScheduleItemCard
+            item={item}
+            onPress={() => openPath(AppPaths.draftsSettings())}
+            marker={marker}
+            compact={compact}
+          />
         );
       }
       if ('fezID' in item) {
         if (FezTypeHelpers.isLFGType(item.fezType)) {
-          return <FezCard fez={item} onPress={() => openPath(AppPaths.lfg(item.fezID))} marker={marker} />;
+          return (
+            <FezCard fez={item} onPress={() => openPath(AppPaths.lfg(item.fezID))} marker={marker} compact={compact} />
+          );
         } else {
           return (
             <PersonalEventCardListItem
               eventData={item}
               onPress={() => openPath(AppPaths.personalEvent(item.fezID))}
               marker={marker}
+              compact={compact}
             />
           );
         }
@@ -115,6 +136,7 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
             onPress={() => openPath(AppPaths.event(item.eventID))}
             marker={marker}
             setRefreshing={setRefreshing}
+            compact={compact}
           />
         );
       }
@@ -127,17 +149,57 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
   const renderItem = useCallback(
     ({item}: {item: TItem}) => {
       if (getItemId(item) !== highlightedItemId) {
-        return renderCard(item);
+        return renderCard(item, false);
       }
       return (
         <View>
-          {renderCard(item)}
+          {renderCard(item, false)}
           <ScheduleItemHighlightView />
         </View>
       );
     },
     [renderCard, highlightedItemId],
   );
+
+  const renderGridCard = useCallback(
+    (item: TItem) => {
+      if (getItemId(item) !== highlightedItemId) {
+        return renderCard(item, true);
+      }
+      return (
+        <View>
+          {renderCard(item, true)}
+          <ScheduleItemHighlightView />
+        </View>
+      );
+    },
+    [renderCard, highlightedItemId],
+  );
+
+  const gridExtraData = useMemo(
+    () => [minutelyUpdatingDate, appConfig.schedule.timeZoneLabelMode],
+    [minutelyUpdatingDate, appConfig.schedule.timeZoneLabelMode],
+  );
+
+  if (tabletGrid && isTabletLayout) {
+    return (
+      <ScheduleGridList
+        listRef={listRef}
+        items={items}
+        renderCard={renderGridCard}
+        getItemKey={getItemId}
+        separator={separator}
+        showDayInDividers={showDayInDividers}
+        foldLongItems={foldLongItems}
+        headerContent={headerContent}
+        refreshControl={refreshControl}
+        onScrollThreshold={onScrollThreshold}
+        handleLoadNext={handleLoadNext}
+        hasNextPage={hasNextPage}
+        extraData={gridExtraData}
+      />
+    );
+  }
 
   return (
     <ScheduleFlatListBase

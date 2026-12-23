@@ -227,7 +227,8 @@ const LfgListScreenInner = ({
    * (see above) I think the consistency is more better with true.
    */
   return (
-    <AppView contentWidth={'wide'}>
+    // Full width: on a tablet the list is a grid that uses all of it. Phones and compact windows are unaffected.
+    <AppView contentWidth={'full'}>
       <TimezoneWarningView />
       {endpoint !== 'former' && (
         <ScheduleHeaderView
@@ -255,6 +256,9 @@ const LfgListScreenInner = ({
             showDayInCard={true}
             listHeader={preRegistrationMode && fezList.length === 0 ? <LfgPreRegistrationEmptyView /> : listHeader}
             overScroll={true}
+            tabletGrid={true}
+            // The merged All list is in start order, so its grid groups by start time.
+            gridSeparator={endpoint === 'all' && selectedCruiseDay !== 0 ? 'time' : undefined}
           />
         )}
       </View>

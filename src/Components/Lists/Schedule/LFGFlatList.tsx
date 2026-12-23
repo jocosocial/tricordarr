@@ -4,6 +4,8 @@ import type {RefreshControlProps} from 'react-native';
 
 import {FezCard} from '#src/Components/Cards/Schedule/FezCard';
 import {ScheduleFlatListBase} from '#src/Components/Lists/Schedule/ScheduleFlatListBase';
+import {ScheduleGridList} from '#src/Components/Lists/Schedule/ScheduleGridList';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -29,6 +31,13 @@ interface LFGFlatListProps {
   /** When false, card shows time only (e.g. "2:00 PM - 3:00 PM"), no "Wed Mar 5" day part. Default true. */
   showDayInCard?: boolean;
   overScroll?: boolean;
+  /**
+   * On a medium or expanded window, lay the list out as a grid of compact cards under their start times, using the
+   * full width. Off, or on a compact window, it is the one column list.
+   */
+  tabletGrid?: boolean;
+  /** The grid's own dividers, when its list is in start order though the single column list is not divided. */
+  gridSeparator?: ScheduleFlatListSeparator;
 }
 
 /**
@@ -49,8 +58,11 @@ export const LFGFlatList = ({
   showDayInCard = true,
   listHeader,
   overScroll,
+  tabletGrid = false,
+  gridSeparator,
 }: LFGFlatListProps) => {
   const openPath = useOpenPath();
+  const {isTabletLayout} = useFormFactor();
 
   const renderItemDefault = useCallback(
     ({item}: {item: FezData}) => {
@@ -73,6 +85,43 @@ export const LFGFlatList = ({
   );
 
   const keyExtractor = useCallback((item: FezData) => item.fezID, []);
+
+  const renderGridCard = useCallback(
+    (item: FezData) => (
+      <FezCard
+        fez={item}
+        compact={true}
+        onPress={() => {
+          if (FezTypeHelpers.isLFGType(item.fezType)) {
+            openPath(AppPaths.lfg(item.fezID));
+          } else if (FezTypeHelpers.isPrivateEventType(item.fezType)) {
+            openPath(AppPaths.personalEvent(item.fezID));
+          }
+        }}
+        enableReportOnly={enableReportOnly}
+      />
+    ),
+    [openPath, enableReportOnly],
+  );
+
+  if (tabletGrid && isTabletLayout) {
+    return (
+      <ScheduleGridList
+        listRef={listRef}
+        items={items}
+        renderCard={renderGridCard}
+        getItemKey={keyExtractor}
+        separator={gridSeparator ?? separator}
+        showDayInDividers={showDayInDividers}
+        listHeader={listHeader}
+        refreshControl={refreshControl}
+        onScrollThreshold={onScrollThreshold}
+        handleLoadNext={handleLoadNext}
+        hasNextPage={hasNextPage}
+        overScroll={overScroll}
+      />
+    );
+  }
 
   return (
     <ScheduleFlatListBase

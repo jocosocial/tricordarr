@@ -26,8 +26,25 @@ does nothing.
   cap and must wrap themselves in `ContentColumnView`.
 - Virtualized lists can't do that, so their scroll bar sits at the edge of the column.
 - Nested columns don't add up. The inner one renders as a plain view.
-- Schedule and LFG lists stay in one column on purpose. FlashList drops separators when a list has several columns, and
-  those lists need their time dividers.
+- The schedule and LFG lists take the full content width on a tablet, with no cap and no gutter, and lay their cards out
+  as a grid. See [The schedule grid](#the-schedule-grid). On a phone or any compact window they keep the single column.
+
+## The schedule grid
+
+On a medium or expanded window the schedule and LFG lists show compact cards, several to a row, under the start time
+they share. A phone, or any compact window, shows the same single column list as before.
+
+- **Rows are the list's items.** `buildGridRows` (`src/Libraries/ScheduleGridRows.ts`) groups neighbouring items with the
+  same start time and cuts each group into rows of N. FlashList's `numColumns` is never used, because it drops
+  separators and the time labels need to stay.
+- **N comes from the width the list really has**, measured, so the Your day panel, the open rail and rotation all count:
+  `floor((width - 120 + 10) / 270)`, never less than one.
+- **A new column count rebuilds the rows and scrolls back to the row the first visible card is in now.** The list does
+  not remount.
+- **Items longer than four hours fold into one strip** at the top ("13 running all day") that opens to show them. A list
+  of every day does not fold, because it would lose the day each one belongs to.
+- **There is no swipe on a schedule card.** Every action is on its long press menu, which the compact card keeps.
+- **Scroll to now** is offered through the same `listRef` the plain list takes, in terms of the original items.
 
 ## Sheets and menus
 
