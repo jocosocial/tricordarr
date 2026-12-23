@@ -46,7 +46,6 @@ const makeAccount = (id: string, overrides: Partial<Account> = {}): Account => (
   status: 'signedIn',
   notifications: defaultAccountNotifications(),
   today: defaultAccountToday(),
-  enableEasterEgg: false,
   dismissMinAccessWarning: false,
   createdAt: '2026-01-01T00:00:00.000Z',
   lastUsedAt: '2026-01-01T00:00:00.000Z',

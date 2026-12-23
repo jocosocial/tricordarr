@@ -23,8 +23,6 @@ export interface Account {
   notifications: AccountNotifications;
   /** Which Today screen cards this account has hidden. Per account. */
   today: AccountToday;
-  /** Shows the Easter egg header on the Today screen. Per account; off by default. */
-  enableEasterEgg: boolean;
   /** The user hid the maintenance mode (minimum access level) banner. Per account, not per server. */
   dismissMinAccessWarning: boolean;
   createdAt: string; // ISO date string

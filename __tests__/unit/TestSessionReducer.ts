@@ -87,7 +87,6 @@ const makeAccount = (id: string, userID: string, serverUrl = SERVER): Account =>
   status: 'signedIn',
   notifications: defaultAccountNotifications(),
   today: defaultAccountToday(),
-  enableEasterEgg: false,
   dismissMinAccessWarning: false,
   createdAt: t(0),
   lastUsedAt: t(0),
@@ -442,16 +441,6 @@ describe('sessionReducer', () => {
     expect(state.accounts.find(a => a.accountID === 'a2')?.today).toEqual(defaultAccountToday());
     state = signIn(state, 'a1-again', 'u1', 's1b', 3);
     expect(state.accounts.find(a => a.accountID === 'a1')?.today.hidden.moderator).toBe(true);
-  });
-
-  it('the Easter egg is per account and survives signing in again', () => {
-    let state = signIn(loaded(), 'a1', 'u1', 's1', 1);
-    state = signIn(state, 'a2', 'u2', 's2', 2);
-    state = sessionReducer(state, {type: 'account-settings-updated', accountID: 'a1', patch: {enableEasterEgg: true}});
-    expect(state.accounts.find(a => a.accountID === 'a1')?.enableEasterEgg).toBe(true);
-    expect(state.accounts.find(a => a.accountID === 'a2')?.enableEasterEgg).toBe(false);
-    state = signIn(state, 'a1-again', 'u1', 's1b', 3);
-    expect(state.accounts.find(a => a.accountID === 'a1')?.enableEasterEgg).toBe(true);
   });
 
   it('dismissing the maintenance banner is per account, not per server', () => {
@@ -834,10 +823,14 @@ describe('adding an account without switching', () => {
 
   it('re-adding an existing account keeps its accountID and settings', () => {
     let state = signIn(loaded(), 'a1', 'u1', 's1', 1);
-    state = sessionReducer(state, {type: 'account-settings-updated', accountID: 'a1', patch: {enableEasterEgg: true}});
+    state = sessionReducer(state, {
+      type: 'account-settings-updated',
+      accountID: 'a1',
+      patch: {dismissMinAccessWarning: true},
+    });
     state = addWithoutSwitch(state, 'fresh-id', 'u1', 'fresh-session', 2);
     expect(state.accounts).toHaveLength(1);
-    expect(state.accounts[0]).toMatchObject({accountID: 'a1', enableEasterEgg: true});
+    expect(state.accounts[0]).toMatchObject({accountID: 'a1', dismissMinAccessWarning: true});
     expect(state.sessions).toHaveLength(1);
     expect(state.currentSessionID).toBe('s1');
   });
