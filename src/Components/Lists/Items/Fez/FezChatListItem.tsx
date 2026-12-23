@@ -25,7 +25,7 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
 import {usePane} from '#src/Navigation/Split/Panes';
-import {useOpenDetailParam} from '#src/Navigation/Split/useOpenDetailParam';
+import {useIsOpenDetail} from '#src/Navigation/Split/useIsOpenDetail';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
 /** The screens that open a chat from a row, so the row of the open one is highlighted in a split view. */
@@ -52,7 +52,7 @@ const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, sele
   const {theme} = useAppTheme();
   const {fromFezData} = useSelectable();
   const compact = usePane() === 'list';
-  const isOpen = useOpenDetailParam(CHAT_SCREENS, 'fezID') === fez.fezID;
+  const isOpen = useIsOpenDetail(CHAT_SCREENS, 'fezID', fez.fezID);
 
   let badgeCount = 0;
   if (fez.members) {

@@ -71,7 +71,7 @@ single stack, so links, Back and phones behave as before. Rotating or opening th
   thread lists. Search, post lists, lists of a user's threads and the create form are details, because they are an answer
   to something, not a place to browse from.
 - **A row is highlighted** when the screen first in the right pane was opened from it. The row's screen asks for it with
-  `useOpenDetailParam`.
+  `useIsOpenDetail`.
 - **One toast shows at a time.** Every pane draws its own snackbar, so the list pane's stays quiet while a detail is open.
 
 The rules are pure functions in `src/Navigation/Split/PaneModel.ts`, tested against every row of the table above.

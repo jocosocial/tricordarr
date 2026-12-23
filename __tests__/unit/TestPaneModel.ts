@@ -1,4 +1,10 @@
-import {StackActions, type StackNavigationState, StackRouter} from '@react-navigation/native';
+import {
+  CommonActions,
+  type NavigationAction,
+  StackActions,
+  type StackNavigationState,
+  StackRouter,
+} from '@react-navigation/native';
 
 import {
   closeListRoute,
@@ -10,6 +16,7 @@ import {
   splitRoutes,
 } from '#src/Navigation/Split/PaneModel';
 import {isListRoute} from '#src/Navigation/Split/Panes';
+import {createSplitRouter} from '#src/Navigation/Split/SplitRouter';
 
 /** A route of the given screen, with a key that says which one it is (`Thread` and `Thread#2`). */
 const route = (name: string, key = name): PaneRoute => ({key, name});
@@ -268,5 +275,53 @@ describe('the stock router agrees with the pane rules about Back', () => {
       {routeNames: state.routeNames, routeParamList: {}, routeGetIdList: {}},
     ) as StackNavigationState<{}>;
     expect(names(next.routes)).toEqual(names(closeListRoute(stack, 'eventForums', isListRoute)));
+  });
+});
+
+describe('createSplitRouter', () => {
+  const getId = ({params}: {params?: object}) => (params as {forumID?: string} | undefined)?.forumID;
+  const options = {
+    routeNames: ['ForumCategoriesScreen', 'ForumCategoryScreen', 'ForumThreadScreen'],
+    routeParamList: {},
+    routeGetIdList: {ForumThreadScreen: getId},
+  };
+  const link = CommonActions.navigate('ForumThreadScreen', {forumID: 'linked'});
+
+  /** The history after `action` on a tab holding `stack`, drawn as two panes or as one. */
+  const run = (stack: PaneRoute[], action: NavigationAction, split: boolean) => {
+    const original = StackRouter({});
+    const splitRouter = createSplitRouter(isListRoute);
+    splitRouter.setSplit(split);
+    const router = {...original, ...splitRouter.override(original)};
+    const state = {
+      stale: false,
+      type: 'stack',
+      key: 'stack-1',
+      index: stack.length - 1,
+      routeNames: options.routeNames,
+      routes: stack,
+      preloadedRoutes: [],
+    } as unknown as StackNavigationState<{}>;
+    const next = router.getStateForAction(state, action as never, options) as StackNavigationState<{}>;
+    expect(next.index).toBe(next.routes.length - 1);
+    return next.routes.map(r => r.name);
+  };
+
+  it('opens a link beside the categories, closing the category and the open thread', () => {
+    expect(run([categories, eventForums, thread], link, true)).toEqual(['ForumCategoriesScreen', 'ForumThreadScreen']);
+  });
+
+  it('puts a link on top of the history when the tab is one stack', () => {
+    expect(run([categories, eventForums, thread], link, false)).toEqual([
+      'ForumCategoriesScreen',
+      'ForumCategoryScreen',
+      'ForumThreadScreen',
+      'ForumThreadScreen',
+    ]);
+  });
+
+  it('leaves a push inside the tab alone', () => {
+    const push = StackActions.push('ForumThreadScreen', {forumID: 'pushed'});
+    expect(run([categories, eventForums, thread], push, true)).toHaveLength(4);
   });
 });

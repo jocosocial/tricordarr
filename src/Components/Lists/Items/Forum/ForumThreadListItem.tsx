@@ -21,7 +21,7 @@ import {AppPaths} from '#src/Libraries/AppPaths';
 import {getEventTimeString} from '#src/Libraries/DateTime';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
 import {usePane} from '#src/Navigation/Split/Panes';
-import {useOpenDetailParam} from '#src/Navigation/Split/useOpenDetailParam';
+import {useIsOpenDetail} from '#src/Navigation/Split/useIsOpenDetail';
 import type {ForumListData} from '#src/Structs/ControllerStructs';
 
 /** The screens that open a thread from a row, so the open thread's row is highlighted in a split view. */
@@ -54,7 +54,7 @@ const ForumThreadListInternal = ({
   const {appConfig} = useConfig();
   const {fromForumListData} = useSelectable();
   const compact = usePane() === 'list';
-  const isOpen = useOpenDetailParam(THREAD_SCREENS, 'forumID') === forumListData.forumID;
+  const isOpen = useIsOpenDetail(THREAD_SCREENS, 'forumID', forumListData.forumID);
 
   const styles = StyleSheet.create({
     item: {

@@ -17,7 +17,7 @@ import {
   type StackNavigatorProps,
   StackView,
 } from '@react-navigation/stack';
-import React, {type ComponentType, useContext, useEffect, useMemo} from 'react';
+import React, {type ComponentType, useContext, useEffect, useLayoutEffect, useMemo, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 
 import {FormFactorContext} from '#src/Context/Contexts/FormFactorContext';
@@ -29,9 +29,10 @@ import {EmptyPane, type EmptyPaneContent} from '#src/Navigation/Split/EmptyPane'
 import {ListPaneBackButton} from '#src/Navigation/Split/ListPaneBackButton';
 import {countListRoutes} from '#src/Navigation/Split/PaneModel';
 import {isListRoute, PaneContext, type SplitState, SplitStateContext} from '#src/Navigation/Split/Panes';
+import {createSplitRouter} from '#src/Navigation/Split/SplitRouter';
 
 /** What a split stack takes besides a stack's own props. */
-export type SplitStackNavigatorProps = StackNavigatorProps & {
+export type SplitStackNavigatorProps = Omit<StackNavigatorProps, 'UNSTABLE_router'> & {
   /** What the right pane says while nothing is open in it. */
   emptyPane: EmptyPaneContent;
 };
@@ -69,7 +70,6 @@ const SplitStackNavigator = ({
   screenListeners,
   screenOptions,
   screenLayout,
-  UNSTABLE_router,
   emptyPane,
   ...rest
 }: SplitStackNavigatorProps) => {
@@ -79,6 +79,9 @@ const SplitStackNavigator = ({
   // Called here, outside the navigator, this is whether the tab holding the stack is the one on screen.
   const navigatorFocused = useIsFocused();
   const availableWidth = useAvailableWidth();
+  const hasRoom = shouldSplitView({availableWidth, isTabletDevice});
+  const [splitRouter] = useState(() => createSplitRouter(isListRoute));
+  useLayoutEffect(() => splitRouter.setSplit(hasRoom), [hasRoom, splitRouter]);
 
   const {state, describe, descriptors, navigation, render} = useNavigationBuilder<
     StackNavigationState<ParamListBase>,
@@ -95,7 +98,7 @@ const SplitStackNavigator = ({
     screenListeners,
     screenOptions,
     screenLayout,
-    UNSTABLE_router,
+    UNSTABLE_router: splitRouter.override,
   });
 
   // The same as the stock stack: pressing the current tab goes back to the tab's first screen.
@@ -128,7 +131,7 @@ const SplitStackNavigator = ({
   }, [navigation]);
 
   const listCount = countListRoutes(state.routes, isListRoute);
-  const split = shouldSplitView({availableWidth, isTabletDevice}) && listCount > 0;
+  const split = hasRoom && listCount > 0;
   const listWidth = getListPaneWidth(availableWidth);
 
   // The left pane's own Back and a left-aligned title, over whatever the screen set for itself.

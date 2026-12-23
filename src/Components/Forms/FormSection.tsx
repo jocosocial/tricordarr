@@ -1,5 +1,6 @@
 import React, {isValidElement, type PropsWithChildren, type ReactNode} from 'react';
 
+import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {SliderRow} from '#src/Components/Forms/Fields/SliderRow';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
@@ -17,6 +18,7 @@ interface FormSectionProps extends PropsWithChildren {
 /** Components that lay themselves out as a row of a `RowGroup`. Anything else is a form item. */
 const ROW_TYPES: ReadonlySet<unknown> = new Set([
   SwitchRow,
+  BooleanField,
   SliderRow,
   PickerField,
   DataFieldListItem,
