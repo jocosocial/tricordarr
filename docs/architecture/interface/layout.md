@@ -52,7 +52,7 @@ Beside the day chips, a tablet has a List / Your day switch. The choice is kept 
 Your day is the Day Planner's own page (`DayPlannerPage`), so it has the same queries and the same cache as the Day
 Planner, and following an event or joining an LFG shows up in it at once. `getScheduleViewLayout` decides the layout from
 the measured space beside the rail: from 1000 it is a 340 wide panel beside the list, narrower it replaces the list. The
-switch sits beside the chips from 1000 and under them when narrower. Without an account there is no Your day.
+switch sits beside the chips from 1180, where the chips and all three labels fit, and on its own row under them when narrower. Your day has a + menu (private event, LFG) like the Day Planner's New button. The floating Day Planner button is a phone control: the switch replaces it at medium and expanded widths. Without an account there is no Your day.
 
 ### Rooms
 
