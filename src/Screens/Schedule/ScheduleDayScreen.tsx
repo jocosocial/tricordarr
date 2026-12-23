@@ -14,6 +14,7 @@ import {ScheduleDayScreenActionsMenu} from '#src/Components/Menus/Schedule/Sched
 import {ScheduleEventFilterMenu} from '#src/Components/Menus/Schedule/ScheduleEventFilterMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScheduleHeaderView} from '#src/Components/Views/Schedule/ScheduleHeaderView';
+import {ScheduleRoomsView} from '#src/Components/Views/Schedule/ScheduleRoomsView';
 import {ScheduleYourDayView} from '#src/Components/Views/Schedule/ScheduleYourDayView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
@@ -86,6 +87,11 @@ const ScheduleDayScreenActual = ({
     setContentWidth(event.nativeEvent.layout.width);
   }, []);
   const listRef = useRef<FlashListRef<ScheduleListItem>>(null);
+  // The Rooms view's own scroll to now, while it is on screen.
+  const roomsScrollToNowRef = useRef<(() => void) | null>(null);
+  const registerRoomsScrollToNow = useCallback((scrollToNow: (() => void) | null) => {
+    roomsScrollToNowRef.current = scrollToNow;
+  }, []);
   const [scheduleList, setScheduleList] = useState<(EventData | FezData)[]>([]);
 
   const {selectedCruiseDay: contextCruiseDay, setSelectedCruiseDay: setContextCruiseDay} = useScheduleCruiseDay();
@@ -327,14 +333,24 @@ const ScheduleDayScreenActual = ({
     personalHasNextPage,
   ]);
 
+  // Tapping the selected day jumps to now in whichever view is showing.
+  const handleScrollToNow = useCallback(() => {
+    if (roomsScrollToNowRef.current) {
+      roomsScrollToNowRef.current();
+    } else {
+      scrollToNow();
+    }
+  }, [scrollToNow]);
+
   const viewLayout = getScheduleViewLayout({
     // Phones and compact windows have no switch and always show the list.
     mode: isTabletLayout ? viewMode : 'list',
     width: contentWidth,
     canShowYourDay: isLoggedIn,
   });
+  const roomsEvents = useMemo(() => displayList.filter((item): item is EventData => 'eventID' in item), [displayList]);
   const switchBeside = isTabletLayout && isViewSwitchBeside(contentWidth);
-  // All Days is not a day, so Your day shows today.
+  // All Days is not a day, so Your day and Rooms show today.
   const yourDayCruiseDay = selectedCruiseDay === 0 ? adjustedCruiseDayToday : selectedCruiseDay;
   const panelStyle = useMemo(
     () => ({
@@ -355,13 +371,13 @@ const ScheduleDayScreenActual = ({
             <ScheduleHeaderView
               selectedCruiseDay={selectedCruiseDay}
               setCruiseDay={handleSetCruiseDay}
-              scrollToNow={scrollToNow}
+              scrollToNow={handleScrollToNow}
               enableAll={true}
             />
           </View>
           {isTabletLayout && (
             <View style={switchBeside ? styles.switchWrapBeside : styles.switchWrapBelow}>
-              <ScheduleViewSwitch value={viewMode} onChange={setViewMode} showYourDay={isLoggedIn} showRooms={false} />
+              <ScheduleViewSwitch value={viewMode} onChange={setViewMode} showYourDay={isLoggedIn} showRooms={true} />
             </View>
           )}
         </View>
@@ -384,6 +400,15 @@ const ScheduleDayScreenActual = ({
                   foldLongItems={selectedCruiseDay !== 0}
                 />
               )}
+            </View>
+          )}
+          {viewLayout.showRooms && (
+            <View style={commonStyles.flex}>
+              <ScheduleRoomsView
+                events={roomsEvents}
+                cruiseDay={yourDayCruiseDay}
+                onRegisterScrollToNow={registerRoomsScrollToNow}
+              />
             </View>
           )}
           {viewLayout.yourDay === 'panel' && (

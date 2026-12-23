@@ -54,6 +54,16 @@ Planner, and following an event or joining an LFG shows up in it at once. `getSc
 the measured space beside the rail: from 1000 it is a 340 wide panel beside the list, narrower it replaces the list. The
 switch sits beside the chips from 1000 and under them when narrower. Without an account there is no Your day.
 
+### Rooms
+
+The third choice of the switch. Rooms go down the left with their deck, hours across the top, and an event is a block as
+wide as it is long. `buildRoomRows` (`src/Libraries/ScheduleRooms.ts`) groups events by room name, and an event goes in
+the first lane of its room that is free when it starts, so overlapping events stack and the rest share a line. Positions
+are minutes of real time from the start of the cruise day, so a 23 or 25 hour day needs no special case. The hours move
+sideways with a pan gesture beside the native vertical scroll, as in the Day Planner, so one drag moves both and the room
+names and hours stay in view. It opens near now on today, or near the first event on another day. Events longer than four
+hours go in the same strip as the list.
+
 ## Sheets and menus
 
 A bottom sheet or menu is narrower than the window, so it supplies its own measured width and its content adapts to

@@ -5,7 +5,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import type {ScheduleViewMode} from '#src/Libraries/ScheduleViewLayout';
 
 /** Room for a label such as "Your day" beside its icon. */
-const SEGMENT_WIDTH = 150;
+const SEGMENT_WIDTH = 125;
 
 interface ScheduleViewSwitchProps {
   value: ScheduleViewMode;
