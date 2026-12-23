@@ -21,7 +21,8 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 const withinColumn = {isWithinContentColumn: true};
 
 interface ScrollingContentViewProps {
-  isStack?: boolean;
+  /** Whether a navigation header sits above. False adds a top margin, for the few screens without one. */
+  isStack: boolean;
   refreshControl?: React.ReactElement<RefreshControlProps> | undefined;
   // Put a big margin at the bottom in case there's a FAB covering up View contents
   // that we care about.
@@ -60,7 +61,7 @@ export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChil
   (
     {
       children,
-      isStack = false,
+      isStack,
       refreshControl,
       overScroll = false,
       onScroll,

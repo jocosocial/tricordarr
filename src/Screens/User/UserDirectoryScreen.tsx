@@ -51,8 +51,8 @@ const UserDirectoryScreenInner = ({navigation}: Props) => {
 
   return (
     <AppView>
-      <ScrollingContentView>
-        <PaddedContentView>
+      <ScrollingContentView isStack={true}>
+        <PaddedContentView padTop={true}>
           <UserDirectoryText />
         </PaddedContentView>
         <PaddedContentView>

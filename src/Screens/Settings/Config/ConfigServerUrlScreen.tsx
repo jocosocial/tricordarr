@@ -51,8 +51,10 @@ export const ConfigServerUrlScreen = () => {
 
   return (
     <AppView>
-      <ScrollingContentView refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <PaddedContentView>
+      <ScrollingContentView
+        isStack={true}
+        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+        <PaddedContentView padTop={true}>
           <Text>Do not change this unless instructed to do so by the Twitarr Dev Team or THO.</Text>
         </PaddedContentView>
         <ServerUrlSettingsView />

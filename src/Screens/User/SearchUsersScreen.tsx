@@ -152,8 +152,8 @@ const SearchUsersScreenInner = ({navigation, route}: Props) => {
 
   return (
     <AppView>
-      <ScrollingContentView>
-        <PaddedContentView>
+      <ScrollingContentView isStack={true}>
+        <PaddedContentView padTop={true}>
           {mode === 'favorite' && <UserFavoriteText />}
           {mode === 'mute' && <UserMuteText />}
           {mode === 'block' && <UserBlockText />}

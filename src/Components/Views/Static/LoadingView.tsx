@@ -30,8 +30,9 @@ export const LoadingView = (props: LoadingViewProps) => {
 
   return (
     <ScrollingContentView
+      isStack={true}
       refreshControl={<AppRefreshControl refreshing={props.refreshing || false} onRefresh={props.onRefresh} />}>
-      <ActivityIndicator />
+      <ActivityIndicator style={commonStyles.marginTop} />
       <View style={styles.container}>
         <Text>Loading...</Text>
       </View>

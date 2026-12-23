@@ -5,7 +5,7 @@ import {encodeFormFactorKey, getWidthClass} from '#src/Libraries/Layout/FormFact
 import {isTabletDevice} from '#src/Libraries/Layout/TabletDevice';
 
 /**
- * The only place that reads Dimensions (Lightbox and two menu clamps aside). FormFactorProvider and
+ * Where the app reads the window size; lint lists the few exceptions. FormFactorProvider and
  * useAvailableWidth build their external stores from these, so nothing else needs the window size.
  */
 

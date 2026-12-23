@@ -29,13 +29,14 @@ export const MapHighlightOverlay = ({width, height, labels}: MapHighlightOverlay
   const {styleDefaults} = useStyles();
   const {triggerPulseAnimation, pulseAnimatedStyle} = useHighlightAnimation({});
 
+  const targetKey = labels.map(l => `${l.x},${l.y}`).join('|');
+
+  // Only re-trigger when the actual target changes, not on every re-render.
   React.useEffect(() => {
-    if (labels.length > 0) {
+    if (targetKey) {
       triggerPulseAnimation();
     }
-    // Only re-trigger when the actual target changes, not on every re-render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [labels.map(l => `${l.x},${l.y}`).join('|')]);
+  }, [targetKey, triggerPulseAnimation]);
 
   if (width === 0 || height === 0 || labels.length === 0) {
     return null;

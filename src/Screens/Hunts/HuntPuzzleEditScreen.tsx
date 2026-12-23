@@ -115,7 +115,7 @@ const HuntPuzzleEditScreenInner = ({route, navigation}: Props) => {
   if (!puzzle) {
     return (
       <AppView>
-        <ScrollingContentView>
+        <ScrollingContentView isStack={true}>
           <PaddedContentView padTop={true}>
             <Text>Puzzle not found.</Text>
           </PaddedContentView>
@@ -126,10 +126,8 @@ const HuntPuzzleEditScreenInner = ({route, navigation}: Props) => {
 
   return (
     <AppView>
-      <ScrollingContentView>
-        <PaddedContentView>
-          <AdminPuzzleForm initialValues={initialValues} onSubmit={onSubmit} />
-        </PaddedContentView>
+      <ScrollingContentView isStack={true}>
+        <AdminPuzzleForm initialValues={initialValues} onSubmit={onSubmit} />
       </ScrollingContentView>
     </AppView>
   );

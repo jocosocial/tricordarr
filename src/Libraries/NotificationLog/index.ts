@@ -92,7 +92,7 @@ const pruneIfNeeded = async (): Promise<void> => {
  * On iOS the actual write is a no-op: the notification socket that matters (background
  * delivery) lives entirely in native Swift (see WebsocketNotifier.swift), and the in-app JS
  * socket only ever duplicates what the native side already recorded via the App Group-backed
- * native log. See docs/Code Notes.md for the full rationale.
+ * native log.
  */
 export const recordNotificationEvent = async (
   rawData: string,

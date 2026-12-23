@@ -41,7 +41,7 @@ const AdminBoardgamesScreenInner = () => {
 
   return (
     <AppView>
-      <ScrollingContentView>
+      <ScrollingContentView isStack={true}>
         <PaddedContentView padTop={true}>
           <Text>Reload the board game catalog from the server seed files. Existing catalog data is replaced.</Text>
         </PaddedContentView>

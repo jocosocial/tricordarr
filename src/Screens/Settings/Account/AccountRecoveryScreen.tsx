@@ -47,8 +47,8 @@ export const AccountRecoveryScreen = ({route}: Props) => {
   if (tokenData) {
     return (
       <AppView disablePreRegistrationWarning={inSetupFlow}>
-        <ScrollingContentView>
-          <PaddedContentView>
+        <ScrollingContentView isStack={true}>
+          <PaddedContentView padTop={true}>
             <Text>Successfully recovered your account! Please go back and log in with your new password.</Text>
           </PaddedContentView>
         </ScrollingContentView>
@@ -59,7 +59,7 @@ export const AccountRecoveryScreen = ({route}: Props) => {
   return (
     <AppView disablePreRegistrationWarning={inSetupFlow}>
       <RateLimitWarningView error={recoveryMutation.error} submittedAt={recoveryMutation.submittedAt} />
-      <ScrollingContentView>
+      <ScrollingContentView isStack={true}>
         <PaddedContentView padTop={true} padBottom={false}>
           <Text>Recovering your account on {serverUrl}.</Text>
         </PaddedContentView>

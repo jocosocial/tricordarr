@@ -76,8 +76,8 @@ const UserPrivateNoteScreenInner = ({navigation, user}: Props & {user: ProfilePu
   };
   return (
     <AppView>
-      <ScrollingContentView>
-        <PaddedContentView>
+      <ScrollingContentView isStack={true}>
+        <PaddedContentView padTop={true}>
           <Text>Add a note about this user, visible only to you.</Text>
         </PaddedContentView>
         <UserNoteForm initialValues={initialValues} onSubmit={onSubmit} />

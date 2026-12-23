@@ -92,8 +92,10 @@ const MuteKeywordsScreenInner = () => {
 
   return (
     <AppView>
-      <ScrollingContentView refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <PaddedContentView>
+      <ScrollingContentView
+        isStack={true}
+        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+        <PaddedContentView padTop={true}>
           <Text>Hide any content that contains these keywords.</Text>
         </PaddedContentView>
         <PaddedContentView>
