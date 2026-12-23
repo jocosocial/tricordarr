@@ -8,7 +8,7 @@ import {withMermaid} from 'vitepress-plugin-mermaid';
 const docsRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // Files and directories under docs/ that are not handbook content.
-const IGNORED = new Set(['node_modules', 'dist', 'cache', 'package.json', 'package-lock.json']);
+const IGNORED = new Set(['node_modules', 'dist', 'cache', 'package.json', 'package-lock.json', 'tsconfig.json']);
 
 // File names served as their directory's own page.
 const INDEX_PAGES = new Set(['index.md', 'README.md']);
