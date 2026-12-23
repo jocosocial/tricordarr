@@ -12,6 +12,8 @@ interface RelativeTimeTagProps {
   date?: Date;
   style?: StyleProp<TextStyle>;
   variant?: keyof typeof MD3TypescaleKey;
+  /** "4m" and "2h" instead of "4 minutes ago", for a narrow list row. */
+  compact?: boolean;
 }
 
 /**
@@ -30,7 +32,7 @@ interface RelativeTimeTagProps {
  * the text node did not yet have its final measured width.
  * https://github.com/jocosocial/tricordarr/issues/419
  */
-export const RelativeTimeTag = ({date, style, variant}: RelativeTimeTagProps) => {
+export const RelativeTimeTag = ({date, style, variant, compact}: RelativeTimeTagProps) => {
   const [showRawTime, setShowRawTime] = React.useState(false);
   const {appConfig} = useConfig();
   const {setString} = useClipboard();
@@ -41,6 +43,7 @@ export const RelativeTimeTag = ({date, style, variant}: RelativeTimeTagProps) =>
   const {formattedDate} = useTimeAgo({
     date: dateMs,
     locale: 'en-US',
+    timeStyle: compact ? 'mini-now' : undefined,
   });
 
   const onPress = () => {

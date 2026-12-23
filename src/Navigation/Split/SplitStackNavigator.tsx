@@ -6,6 +6,7 @@ import {
   type StackNavigationState,
   StackRouter,
   type StackRouterOptions,
+  useIsFocused,
   useLocale,
   useNavigationBuilder,
 } from '@react-navigation/native';
@@ -27,7 +28,7 @@ import {getListPaneWidth, shouldSplitView} from '#src/Libraries/Layout/ShellLayo
 import {EmptyPane, type EmptyPaneContent} from '#src/Navigation/Split/EmptyPane';
 import {ListPaneBackButton} from '#src/Navigation/Split/ListPaneBackButton';
 import {countListRoutes} from '#src/Navigation/Split/PaneModel';
-import {isListRoute, PaneContext} from '#src/Navigation/Split/Panes';
+import {isListRoute, PaneContext, type SplitState, SplitStateContext} from '#src/Navigation/Split/Panes';
 
 /** What a split stack takes besides a stack's own props. */
 export type SplitStackNavigatorProps = StackNavigatorProps & {
@@ -75,6 +76,8 @@ const SplitStackNavigator = ({
   const {direction} = useLocale();
   const {theme} = useAppTheme();
   const {isTabletDevice} = useContext(FormFactorContext);
+  // Called here, outside the navigator, this is whether the tab holding the stack is the one on screen.
+  const navigatorFocused = useIsFocused();
   const availableWidth = useAvailableWidth();
 
   const {state, describe, descriptors, navigation, render} = useNavigationBuilder<
@@ -165,6 +168,8 @@ const SplitStackNavigator = ({
       }).pane,
     [listWidth, theme.colors.outlineVariant],
   );
+  const detailOpen = state.routes.length > listCount;
+  const splitState = useMemo<SplitState>(() => ({navigatorFocused, detailOpen}), [navigatorFocused, detailOpen]);
   const common = {...rest, direction, describe, navigation};
 
   if (!split) {
@@ -182,26 +187,28 @@ const SplitStackNavigator = ({
   const detailWidth = availableWidth - listWidth;
 
   return render(
-    <View style={styles.row}>
-      <View style={listPaneStyle} testID={'splitListPane'}>
-        <PaneContext.Provider value={'list'}>
-          <FormFactorWidthProvider width={listWidth} isPane>
-            <StackView {...common} state={slice(listRoutes)} descriptors={listPaneDescriptors} />
-          </FormFactorWidthProvider>
-        </PaneContext.Provider>
+    <SplitStateContext.Provider value={splitState}>
+      <View style={styles.row}>
+        <View style={listPaneStyle} testID={'splitListPane'}>
+          <PaneContext.Provider value={'list'}>
+            <FormFactorWidthProvider width={listWidth} isPane>
+              <StackView {...common} state={slice(listRoutes)} descriptors={listPaneDescriptors} />
+            </FormFactorWidthProvider>
+          </PaneContext.Provider>
+        </View>
+        <View style={styles.fill} testID={'splitDetailPane'}>
+          <PaneContext.Provider value={'detail'}>
+            <FormFactorWidthProvider width={detailWidth} isPane>
+              {detailRoutes.length > 0 ? (
+                <StackView {...common} state={slice(detailRoutes)} descriptors={descriptors} />
+              ) : (
+                <EmptyPane {...emptyPane} width={detailWidth} />
+              )}
+            </FormFactorWidthProvider>
+          </PaneContext.Provider>
+        </View>
       </View>
-      <View style={styles.fill} testID={'splitDetailPane'}>
-        <PaneContext.Provider value={'detail'}>
-          <FormFactorWidthProvider width={detailWidth} isPane>
-            {detailRoutes.length > 0 ? (
-              <StackView {...common} state={slice(detailRoutes)} descriptors={descriptors} />
-            ) : (
-              <EmptyPane {...emptyPane} width={detailWidth} />
-            )}
-          </FormFactorWidthProvider>
-        </PaneContext.Provider>
-      </View>
-    </View>,
+    </SplitStateContext.Provider>,
   );
 };
 

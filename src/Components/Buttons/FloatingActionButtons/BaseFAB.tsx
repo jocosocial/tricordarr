@@ -9,6 +9,8 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {CappedTextScope} from '#src/Context/Providers/CappedTextScope';
+import {LIST_PANE_FAB_MARGIN, LIST_PANE_FAB_SIZE} from '#src/Libraries/Layout/ShellLayout';
+import {usePane} from '#src/Navigation/Split/Panes';
 
 interface BaseFABProps {
   icon?: IconSource;
@@ -21,6 +23,10 @@ interface BaseFABProps {
   testID: string;
 }
 
+/**
+ * The floating action button. In the list pane of a split view it is a small round button with no label, so it covers
+ * little of a narrow list (the list leaves room for it below its last row: `AppFlashList`'s `clearFab`).
+ */
 export const BaseFAB = ({
   icon = 'plus',
   backgroundColor,
@@ -36,6 +42,7 @@ export const BaseFAB = ({
   const {commonStyles, styleDefaults} = useStyles();
   const {snackbarPayload} = useSnackbar();
   const screenBottomInset = useScreenBottomInset();
+  const compact = usePane() === 'list';
 
   const colorInternal = color
     ? color
@@ -51,6 +58,7 @@ export const BaseFAB = ({
         : asPrivilegedUser
           ? theme.colors.errorContainer
           : theme.colors.inverseSurface,
+      ...(compact ? {margin: LIST_PANE_FAB_MARGIN, borderRadius: LIST_PANE_FAB_SIZE / 2} : undefined),
       // Above the bottom safe-area inset when the screen runs under it (tablet without a bottom bar).
       bottom: (snackbarPayload ? styleDefaults.overScrollHeight * 0.75 : 0) + screenBottomInset,
     },
@@ -64,7 +72,8 @@ export const BaseFAB = ({
         style={[styles.fab, style]}
         onPress={onPress}
         color={colorInternal}
-        label={label && showLabel ? label : undefined}
+        size={compact ? 'small' : undefined}
+        label={label && showLabel && !compact ? label : undefined}
       />
     </CappedTextScope>
   );

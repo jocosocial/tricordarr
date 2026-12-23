@@ -12,6 +12,20 @@ export type Pane = 'list' | 'detail';
  */
 export const PaneContext = createContext<Pane | undefined>(undefined);
 
+/** What the panes share about the split view they are drawn in. */
+export interface SplitState {
+  /** The tab's stack is the one on screen: its tab is selected and nothing in the root stack covers it. */
+  navigatorFocused: boolean;
+  /** Something is open in the detail pane. */
+  detailOpen: boolean;
+}
+
+/** The split view's shared state, or undefined where nothing is split. */
+export const SplitStateContext = createContext<SplitState | undefined>(undefined);
+
+/** Whether something is open in the detail pane of the split view the caller is in. False where nothing is split. */
+export const useIsDetailOpen = (): boolean => useContext(SplitStateContext)?.detailOpen ?? false;
+
 /** The pane the calling screen is drawn in, or undefined where nothing is split. */
 export const usePane = (): Pane | undefined => useContext(PaneContext);
 

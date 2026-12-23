@@ -1,4 +1,3 @@
-import {useIsFocused} from '@react-navigation/native';
 import React, {useEffect} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Button} from 'react-native-paper';
@@ -9,6 +8,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SelectionActions} from '#src/Context/Reducers/SelectionReducer';
 import {AppIcons} from '#src/Enums/Icons';
 import {createLogger} from '#src/Libraries/Logger';
+import {useIsShown} from '#src/Navigation/Split/useIsShown';
 import type {SegmentedButtonType} from '#src/Types';
 import type {Selectable} from '#src/Types/Selectable';
 
@@ -21,7 +21,8 @@ interface SelectionButtonsProps {
 export const SelectionButtons = ({items = []}: SelectionButtonsProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
-  const isFocused = useIsFocused();
+  // Shown, not focused: in a split view the list's own selection must survive a chat open beside it.
+  const isFocused = useIsShown();
   const {dispatchSelectedItems, setEnableSelection, selectedItems} = useSelection();
 
   const styles = StyleSheet.create({

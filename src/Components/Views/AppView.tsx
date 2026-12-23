@@ -20,6 +20,7 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {getScreenBottomInset} from '#src/Libraries/Layout/BottomInset';
 import {createLogger} from '#src/Libraries/Logger';
+import {useIsDetailOpen, usePane} from '#src/Navigation/Split/Panes';
 
 const logger = createLogger('AppView.tsx');
 
@@ -85,6 +86,10 @@ export const AppView = ({
   const navHeaderHeight = React.useContext(HeaderHeightContext);
   const tabBarHeight = React.useContext(BottomTabBarHeightContext);
   const navChrome = useNavChrome();
+  // A split view shows one toast, in the detail pane, so the list beside an open detail leaves it to that pane.
+  const pane = usePane();
+  const isDetailOpen = useIsDetailOpen();
+  const leavesSnackbarToDetail = pane === 'list' && isDetailOpen;
   const bottomInset = getScreenBottomInset({navChrome, hasTabBar: !!tabBarHeight, safeAreaBottom: insets.bottom});
 
   const styles = useMemo(
@@ -132,7 +137,7 @@ export const AppView = ({
         <AppViewColumn contentWidth={contentWidth}>{children}</AppViewColumn>
       </ScreenBottomInsetContext.Provider>
       <UnsavedChangesWarningView isVisible={hasUnsavedWork} />
-      {!disableSnackbar && (
+      {!disableSnackbar && !leavesSnackbarToDetail && (
         <AppSnackbar
           ignoreBottomInset={!!tabBarHeight}
           bottomOffset={snackbarBottomOffset}

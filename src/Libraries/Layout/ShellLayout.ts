@@ -38,6 +38,11 @@ export const LIST_PANE_MIN_WIDTH = 320;
 export const LIST_PANE_MAX_WIDTH = 400;
 export const LIST_PANE_SHARE = 0.25;
 
+/** The small round New button in the list pane: its size, its margin from the corner, and what a list leaves below its last row. */
+export const LIST_PANE_FAB_SIZE = 40;
+export const LIST_PANE_FAB_MARGIN = 12;
+export const LIST_PANE_FAB_CLEARANCE = LIST_PANE_FAB_SIZE + LIST_PANE_FAB_MARGIN * 2;
+
 /**
  * Whether a tab draws as a list pane beside a detail pane. It measures the space the tab has, which is the window less
  * the rail beside it (`useAvailableWidth`), not the window, so opening the rail can turn two panes back into one. Only
