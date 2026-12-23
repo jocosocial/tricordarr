@@ -120,7 +120,7 @@ export default withMermaid({
   description: 'Documentation for Tricordarr, the JoCo Cruise mobile app.',
   // A user/org site (tricordarr.github.io) is served from the root. Set DOCS_BASE=/<repo>/ for a project site.
   base: process.env.DOCS_BASE ?? '/',
-  srcExclude: ['**/node_modules/**', 'Device Farm/devices.example.json'],
+  srcExclude: ['**/node_modules/**'],
   rewrites,
   // The docs are full of JSX such as {{x, y}}; escape the braces so Vue does not evaluate them as interpolation.
   // Done on the rendered HTML rather than with v-pre, which would also stop the mermaid component from mounting.
@@ -144,8 +144,6 @@ export default withMermaid({
   },
   cleanUrls: true,
   lastUpdated: true,
-  // Docs link to source files (../src/...) that are not part of the site.
-  ignoreDeadLinks: true,
   themeConfig: {
     nav: Object.keys(CHAPTERS).map(name => ({text: heading(name), link: `/${name}/`})),
     sidebar: sidebar(),

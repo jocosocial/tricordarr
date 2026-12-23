@@ -1,6 +1,6 @@
 # Accounts and Sessions
 
-Prerequisite for multiple accounts ([#334](https://github.com/jocosocial/tricordarr/issues/334)). Reference implementation studied: Bluesky `social-app` (`src/state/session`). Notification identity (account in payloads and tags) and the native multi-socket background providers are described in [Notifications](Notifications.md).
+Prerequisite for multiple accounts ([#334](https://github.com/jocosocial/tricordarr/issues/334)). Reference implementation studied: Bluesky `social-app` (`src/state/session`). Notification identity (account in payloads and tags) and the native multi-socket background providers are described in [Notifications](notifications.md).
 
 ## Model
 
@@ -25,7 +25,7 @@ Context API: `useSession()` (`SessionContext.ts`). Notable: `signIn(serverUrl, t
 
 `SessionBoundaryProvider` remounts everything beneath it on every session change. Each mount of `SwiftarrQueryClientProvider` creates its own `QueryClient`, persister (`query-cache-<sessionID>`) and axios clients from that session's account token and server, so cached data cannot cross sessions. Sockets, filters, selection state and navigation reset with it. `queryKeyExtraData` (`[sessionID, serverUrl, userID]`) stays so cache reducers remain correct even if two clients ever shared a cache.
 
-Above the scope (device-scoped): Config, Session, Oobe, PreRegistration, Permissions, Theme, Navigation, Keyboard, Style, ErrorHandler, Snackbar. Below it everything that touches the API client, query cache or sockets. See [Navigation](Navigation.md) for the navigator consequences.
+Above the scope (device-scoped): Config, Session, Oobe, PreRegistration, Permissions, Theme, Navigation, Keyboard, Style, ErrorHandler, Snackbar. Below it everything that touches the API client, query cache or sockets. See [Navigation](../../conventions/navigation/navigation.md) for the navigator consequences.
 
 Because the scope unmounts, anything that must outlive the old session happens in `SessionProvider` before the dispatch, not in the scope. The background push provider is not one of those: it is device-wide and keyed by account, and the new session's `PushNotificationService` re-syncs it.
 
@@ -39,7 +39,7 @@ Because the scope unmounts, anything that must outlive the old session happens i
 - **Pre-registration mode** is a property of the server, so it lives on its `ServerProfile` and every session on that server agrees. `preRegistrationMode` is the server's own `enablePreregistration`, mirrored from `/client/settings` by `ClientSettingsProvider` whenever that data changes; for a server nothing is known about yet, `SessionProvider` assumes it from whether the URL is the pre-registration server. `preRegistrationOverride` is a local decision that wins over it: the developer toggle and the banner's hidden disable (`setPreRegistrationOverride`; setting it to what the server reports clears it). Read it with `usePreRegistration()` or `isServerPreRegistration(profile)`.
 - **401 on a token route** (a request that carried this session's token, not a maintenance-mode 401): `account-revoked` for that account, guarded by `sessionID`, and a snackbar "Your session for username was signed out. Tap to sign in again."
 - **OOBE** completion is device-level (`APP_OOBE_COMPLETED_VERSION_V1`).
-- **429 rate limit** (Swiftarr's auth limiter): repeated failed attempts lock a bucket for 15 minutes, doubling per lockout up to 24 hours. Login, Forgot Password, Forgot Username, Register and Change Password can all return `429` with a `Retry-After` header and a `reason` such as "Too many failed attempts. Try again in 15 minutes." Each of those screens renders `RateLimitWarningView` from its mutation's `error` and `submittedAt`, so the notice shows the server's message and, from `Retry-After`, when to try again. The mutation sets `meta.inlineRateLimitNotice` so `useTokenAuthMutation` and `usePublicMutation` skip the error snackbar for a 429 (see `docs/Cache and State.md`, "429 notices"). The client enforces no lockout of its own: submit stays enabled and the next attempt clears the notice. Photostream uploads have a separate per-user limit that also answers 429, but with no `Retry-After`, so its notice has no retry time.
+- **429 rate limit** (Swiftarr's auth limiter): repeated failed attempts lock a bucket for 15 minutes, doubling per lockout up to 24 hours. Login, Forgot Password, Forgot Username, Register and Change Password can all return `429` with a `Retry-After` header and a `reason` such as "Too many failed attempts. Try again in 15 minutes." Each of those screens renders `RateLimitWarningView` from its mutation's `error` and `submittedAt`, so the notice shows the server's message and, from `Retry-After`, when to try again. The mutation sets `meta.inlineRateLimitNotice` so `useTokenAuthMutation` and `usePublicMutation` skip the error snackbar for a 429 (see `docs/conventions/data/cache-and-state.md`, "429 notices"). The client enforces no lockout of its own: submit stays enabled and the next attempt clears the notice. Photostream uploads have a separate per-user limit that also answers 429, but with no `Retry-After`, so its notice has no retry time.
 
 ## The setup flow
 
@@ -71,7 +71,7 @@ Forgot Password / Forgot Username take the login form's `serverUrl` the same way
 
 ## Config
 
-There is no merged config object. Three kinds of data each have their own home, hook and setter. See [Settings Belong to the Device](decisions/settings-scope.md) for the reasoning.
+There is no merged config object. Three kinds of data each have their own home, hook and setter. See [Settings Belong to the Device](../../decisions/settings-scope.md) for the reasoning.
 
 | Data                                                                                                                                                                                                                                                     | Hook                           | Stored                                           | Setter                              |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------ | ----------------------------------- |

@@ -12,4 +12,4 @@ for the truth, and lists still have to be corrected when an item no longer belon
 The cost is that every write needs code that knows which cached lists it affects. Admin screens are exempt, because few
 people use them and the server computes most of what they show.
 
-The rules are in [Cache and State](<../Cache and State.md>).
+The rules are in [Cache and State](../conventions/data/cache-and-state.md).

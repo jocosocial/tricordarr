@@ -42,4 +42,6 @@ Enough:
 - Pages live at `chapter/group/page.md`, and never deeper. Each chapter's index says what its groups are for.
 - Aim for about seven pages in a group. Past that, split the group or merge pages.
 - Don't create a group for one page unless more are coming, and never a "misc" or "notes" group.
+- Link to other pages, but write source files as `src/...` in backticks. They aren't part of the site, and a dead link
+  fails the build.
 - Name files in lowercase with hyphens. Start each one with a `#` title, which becomes its name in the sidebar.

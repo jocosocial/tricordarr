@@ -48,7 +48,7 @@ interface MenuContextBridgeProps {
  * hooks instead of having navigation or context values drilled in as props.
  *
  * Only the contexts listed here are bridged. A new screen-scoped provider whose value a menu item
- * reads must be added to both the hook and this component. See docs/Navigation.md,
+ * reads must be added to both the hook and this component. See docs/conventions/navigation/navigation.md,
  * "Paper portals remount outside those stacks".
  */
 export const MenuContextBridge = ({bridged, children}: PropsWithChildren<MenuContextBridgeProps>) => {

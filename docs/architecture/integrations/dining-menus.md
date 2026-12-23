@@ -45,5 +45,5 @@ The Navigator API keys menus by a lower-case ship code, which the app derives fr
 ## Requests
 
 Requests carry no Swiftarr token. The only identifying header is a `User-Agent` of the app name and version (the API
-asks clients to send one). Menu PDFs are downloaded to the cache (`dining-menus/`); see `docs/Dependencies.md`, "PDF
+asks clients to send one). Menu PDFs are downloaded to the cache (`dining-menus/`); see `docs/architecture/integrations/dependencies.md`, "PDF
 viewing".

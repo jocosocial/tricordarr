@@ -1,5 +1,4 @@
-Testing
-=======
+# Testing
 
 There is no CI for tests yet — typecheck and lint run on pull requests, but unit and
 end-to-end tests only run where you run them. Please exercise both locally before opening
@@ -91,7 +90,7 @@ also lists the variables it reads in its header comment; keep the two in sync.
 | `FORUM_CATEGORY`, `FORUM_THREAD` | `Navigation/BackOverlay*.yaml` (via `subflows/OpenOverlayThread.yaml`) | Optional. Default `General` and `Back overlay test thread`. The thread must exist, be started by a user other than the signed-in one (React is off on your own posts), and have an image on its first post. Seed it with `Navigation/seed/seedOverlayThread.sh [server]` (heidi, `password`; refuses a non-local server) against a local Swiftarr before the first run; the flows only read it and can be repeated. They cover Back with the lightbox, a bottom sheet (emoji picker), the post long-press menu and the keyboard open: Back closes only the overlay, and a second Back pops the thread. |
 | `SERVER_URL` | `OOBE/subflows/ServerSetup.yaml` | Optional. Full server URL entered under "Other". Empty means the Emulator preset (simulators and Android emulators only). |
 | `TWITARR_USER`, `TWITARR_PASSWORD` | `OOBE/Login.yaml` | Account to sign in with. |
-| `TWITARR_CREATE_USER`, `TWITARR_PASSWORD`, `TWITARR_REG_CODE` | `OOBE/Register.yaml` | Account to create, and the registration code. Each Register run uses up one registration code; see `docs/Device Farm/Local Swiftarr Database.md`. |
+| `TWITARR_CREATE_USER`, `TWITARR_PASSWORD`, `TWITARR_REG_CODE` | `OOBE/Register.yaml` | Account to create, and the registration code. Each Register run uses up one registration code; see `docs/runbooks/testing/test-database.md`. |
 | `TWITARR_USER`, `TWITARR_PASSWORD` | `Accounts/Logout.yaml`, `Accounts/AddSwitchRemove.yaml` | The signed-in account (they start with `OOBE/Login.yaml`). |
 | `TWITARR_USER2`, `TWITARR_PASSWORD2` | `Accounts/AddSwitchRemove.yaml` | A second existing account to add, switch to and remove. It must already exist on the server, so the flow can repeat without using registration codes. |
 | `TWITARR_USER`, `TWITARR_PASSWORD` | `Accounts/CreateAltAccount.yaml` | The parent account the alt is created under. Swiftarr allows 6 alts per parent by default, and each run uses one. |
@@ -111,12 +110,12 @@ dropped by the server and the callee's Answer closes at once.
 `OOBE/Anonymous.yaml` and `Navigation/DrawerDestinations.yaml` need only `APP_ID` (plus the optional ones above; the latter expects a signed-in app and runs on the phone bottom bar and the tablet rail). Note that `SetupApp.yaml` launches
 with `clearState: true`, so every run wipes the app's data. The `Schedule/PersonalEventQueueOutage` pair needs a
 Swiftarr you can make unreachable between steps: stop or pause it, run flow A, bring it back, run flow B. Each
-flow's header has the details. For running flows on Device Farm devices, see
-`docs/Device Farm/Server Selection.md`.
+flow's header has the details. For running flows on physical devices, see
+`docs/runbooks/testing/test-server.md`.
 
 On Android hardware, typing is unreliable with Gboard as the active keyboard (it can rewrite hyphens as spaces
 when Maestro types key by key). Switch the device to Maestro's own input method first; see
-`docs/Device Farm/Device Configuration.md`.
+`docs/runbooks/testing/device-settings.md`.
 
 Two things that will save you time. On Android, use an AVD built from a **non-Play**
 system image (`google_apis`, not `google_apis_playstore`); Play images set

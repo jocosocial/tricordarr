@@ -23,7 +23,7 @@ import {createContext, useContext} from 'react';
  * (session + cache) → navigate (`onLoggedOut`). The outgoing screen keeps its
  * logged-in UI; the destination is already logged-out when it becomes visible.
  *
- * SignOutProvider sits above the root navigator (see docs/Navigation.md) and
+ * SignOutProvider sits above the root navigator (see docs/conventions/navigation/navigation.md) and
  * cannot safely call useNavigation(). Callers pass screen-scoped callbacks.
  */
 export interface ConfirmLogoutOptions {

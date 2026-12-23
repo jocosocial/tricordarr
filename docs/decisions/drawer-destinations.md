@@ -14,4 +14,4 @@ app. With plain tab history, Back from Today could return to an event opened fro
 
 The cost is memory, since each visited destination stays mounted. We haven't measured it.
 
-How it works is in [Navigation](../Navigation.md).
+How it works is in [Navigation](../conventions/navigation/navigation.md).

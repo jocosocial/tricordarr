@@ -146,7 +146,7 @@ export const ChatList = <TItem,>({
       autoscrollToBottomThreshold: effectiveFollowTail && !hasNextPage ? AUTOSCROLL_TO_BOTTOM_THRESHOLD : undefined,
       animateAutoScrollToBottom: true,
       // Local FlashList patch, opt-in so other lists keep stock behaviour: loading an older page
-      // keeps the posts on screen mounted and still. See docs/ChatList/README.md and docs/Dependencies.md.
+      // keeps the posts on screen mounted and still. See docs/architecture/interface/chat-list.md and docs/architecture/integrations/dependencies.md.
       anchorThroughDataUpdates: true,
     }),
     [anchorsToEnd, effectiveFollowTail, hasNextPage],

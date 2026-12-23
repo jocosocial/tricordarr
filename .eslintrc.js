@@ -9,17 +9,17 @@ const PAPER_MENU_SYNTAX = {
     ":matches(JSXElement[openingElement.name.name!='MenuContextBridge'], JSXExpressionContainer, JSXFragment)",
   message:
     'A raw Paper <Menu> must render <MenuContextBridge> as its only direct child (or use AppMenu). ' +
-    'See docs/Navigation.md, "MenuContextBridge".',
+    'See docs/conventions/navigation/navigation.md, "MenuContextBridge".',
 };
 
 // Every screen is opened by path (`openPath(AppPaths.x())`, `useOpenPath`), never by name. A call that names a
 // screen on a navigation object is flagged: `navigation.push(...)`, `navigationRef.navigate(...)`, a dispatched
 // `StackActions` or `CommonActions` action. The navigation plumbing (listed in the override below) is exempt.
-// See docs/Navigation.md, "Navigating by path".
+// See docs/conventions/navigation/navigation.md, "Navigating by path".
 const NAVIGATION_RECEIVER = '/^(nav|.*[nN]avigation|navigationRef|.*Stack|.*Navigator)$/';
 const BY_NAME_MESSAGE =
   'Open a screen by path: `openPath(AppPaths.x())` from `useOpenPath` (or `openPath` outside a component). ' +
-  'See docs/Navigation.md, "Navigating by path".';
+  'See docs/conventions/navigation/navigation.md, "Navigating by path".';
 const BY_NAME_SYNTAX = [
   {
     selector:

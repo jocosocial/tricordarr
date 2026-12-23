@@ -1,5 +1,4 @@
-Design
-======
+# Design
 
 Design and UX guidelines that I remember to write down.
 

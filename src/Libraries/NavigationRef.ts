@@ -6,7 +6,7 @@ import type {RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComp
  * Global navigation ref attached to NavigationContainer.
  *
  * Navigation plumbing only (`OpenPath.ts`, `Navigation.ts`, the root navigator): nothing opens a screen by name through
- * it. Code outside a stack opens a screen with `openPath` (`OpenPath.ts`). See docs/Navigation.md.
+ * it. Code outside a stack opens a screen with `openPath` (`OpenPath.ts`). See docs/conventions/navigation/navigation.md.
  *
  * https://reactnavigation.org/docs/navigating-without-navigation-prop/
  */

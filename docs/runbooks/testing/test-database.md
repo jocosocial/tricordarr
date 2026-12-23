@@ -1,4 +1,4 @@
-# Local Swiftarr Database
+# Test Database
 
 How to read, and when necessary change, the database behind a local Swiftarr, so flows that need data (a
 registration code to create an account, an existing user to log in as) can find it. Local development

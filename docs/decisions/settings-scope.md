@@ -8,4 +8,4 @@ the same in both. They may not want both accounts to buzz their phone.
 
 Facts about a server, such as cruise dates, are not settings. They stay with that server's profile.
 
-The details are in [Accounts and Sessions](<../Accounts and Sessions.md>).
+The details are in [Accounts and Sessions](../architecture/app/accounts-and-sessions.md).

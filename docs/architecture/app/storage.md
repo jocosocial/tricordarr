@@ -2,7 +2,7 @@
 
 ## Map
 
-Accounts, sessions, tokens: see [Accounts and Sessions](Accounts%20and%20Sessions.md). Tokens are `expo-secure-store` (one value per account); the metadata is AsyncStorage. Read and written via `SessionStorage.ts` and `SessionPersistence.ts`.
+Accounts, sessions, tokens: see [Accounts and Sessions](accounts-and-sessions.md). Tokens are `expo-secure-store` (one value per account); the metadata is AsyncStorage. Read and written via `SessionStorage.ts` and `SessionPersistence.ts`.
 
 Small scalar config: AsyncStorage via `StorageKeys` in `src/Libraries/Storage/index.ts` (device config, OOBE completed version).
 

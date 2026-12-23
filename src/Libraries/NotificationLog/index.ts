@@ -62,7 +62,7 @@ const ensureLogDirectory = (): void => {
 
 /**
  * Rewrites the JS-side log file keeping only the newest MAX_ENTRIES entries. Called after
- * every append so the file never grows unbounded (see docs/Storage.md: unbounded data goes
+ * every append so the file never grows unbounded (see docs/architecture/app/storage.md: unbounded data goes
  * to the filesystem, but still needs a cap).
  */
 const pruneIfNeeded = async (): Promise<void> => {

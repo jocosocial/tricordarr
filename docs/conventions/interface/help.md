@@ -1,5 +1,4 @@
-Help
-====
+# Help
 
 Guiding principles for what belongs in the in-app Help system. This file is the single source for Help: what to document, and how to build it.
 

@@ -1,7 +1,7 @@
 # Code Notes
 
 Query cache, cache reducers, optimistic updates, mutation in-flight state and invalidation now
-live in [Cache and State](<Cache and State.md>).
+live in [Cache and State](conventions/data/cache-and-state.md).
 
 Responsive and tablet layout (width classes, content column, responsive styles) is described in
 [Layout](architecture/interface/layout.md).
@@ -18,7 +18,7 @@ Android ignores the prop. `AppFlashList` and a few raw settings `ScrollView`s st
 
 ## ChatList
 
-How `ChatList` works, what is easy to break, and the investigation spec it was built from: [ChatList](<ChatList/README.md>).
+How `ChatList` works, what is easy to break, and the investigation spec it was built from: [ChatList](architecture/interface/chat-list.md).
 
 ## Checkpoints
 

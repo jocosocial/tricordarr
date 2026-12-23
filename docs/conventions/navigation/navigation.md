@@ -202,7 +202,7 @@ openPath(AppPaths.fezChat(fezID, fezType, {initialReadCount}), {mode: 'popToOrPu
 
 ## What to use instead (portal / non-stack code)
 
-[`src/Libraries/NavigationRef.ts`](../src/Libraries/NavigationRef.ts) holds `navigationRef` on `NavigationContainer`. It is navigation plumbing: code that is **not** inside a nested stack (LinkingProvider, CallProvider, NotificationDataListener, the rail's menus) opens a screen with `openPath` from `src/Libraries/OpenPath.ts`, which acts on the stack the user is looking at. The ref has no `push` or `navigate` helper any more.
+`src/Libraries/NavigationRef.ts` holds `navigationRef` on `NavigationContainer`. It is navigation plumbing: code that is **not** inside a nested stack (LinkingProvider, CallProvider, NotificationDataListener, the rail's menus) opens a screen with `openPath` from `src/Libraries/OpenPath.ts`, which acts on the stack the user is looking at. The ref has no `push` or `navigate` helper any more.
 
 Inside a menu, rely on `MenuContextBridge` (above) rather than NavigationRef. Outside a menu, do not call `useCommonStack()` / `useNavigation()` from a component that itself mounts in a portal unless something re-provides the context there.
 
@@ -242,11 +242,11 @@ While first-run setup is incomplete (`oobeCompleted` is false) `NavigationProvid
 
 ## The setup flow
 
-One root-level stack, `OobeStackNavigator`, serves first-run setup, boarding from pre-registration and Add Account. Which one is running is the `mode` route param (`OnboardingMode`). The banner and the account switcher push it over the app with `navigateToBoarding()` / `navigateToAddAccount()`, so backing out returns to where the user was. See [Accounts and Sessions](Accounts%20and%20Sessions.md), "The setup flow".
+One root-level stack, `OobeStackNavigator`, serves first-run setup, boarding from pre-registration and Add Account. Which one is running is the `mode` route param (`OnboardingMode`). The banner and the account switcher push it over the app with `navigateToBoarding()` / `navigateToAddAccount()`, so backing out returns to where the user was. See [Accounts and Sessions](../../architecture/app/accounts-and-sessions.md), "The setup flow".
 
 ## Tablet chrome: the rail
 
-`getShellLayout` (`src/Libraries/Layout/ShellLayout.ts`, read through `useNavChrome()` / `useShellLayout().navChrome`) picks one of two chromes. See also [Layout](architecture/interface/layout.md) and [Tablet Navigation](decisions/tablet-navigation.md).
+`getShellLayout` (`src/Libraries/Layout/ShellLayout.ts`, read through `useNavChrome()` / `useShellLayout().navChrome`) picks one of two chromes. See also [Layout](../../architecture/interface/layout.md) and [Tablet Navigation](../../decisions/tablet-navigation.md).
 
 | `navChrome` | When | Tabs | Modal drawer |
 |---|---|---|---|
@@ -276,7 +276,7 @@ One root-level stack, `OobeStackNavigator`, serves first-run setup, boarding fro
 
 ### Drawer destinations
 
-Every drawer destination is a **hidden tab of its own**, on every chrome (Bluesky's secondary tabs). The reasons are in [Every Drawer Destination Is a Tab](decisions/drawer-destinations.md).
+Every drawer destination is a **hidden tab of its own**, on every chrome (Bluesky's secondary tabs). The reasons are in [Every Drawer Destination Is a Tab](../../decisions/drawer-destinations.md).
 
 - **The tabs.** `DESTINATION_SCREENS` (`src/Libraries/Drawer/Destinations.ts`) maps a drawer row key to its root screen. `BottomTabNavigator` renders a `<Key>Destination` tab for each one over `DestinationStackNavigator`, which starts at the destination its tab belongs to and holds `CommonScreens`. `getTabBarItems` / `getVisibleTabState` drop them from the bottom bar and the rail's Main section.
 - **One home per destination.** A root is registered only in its own tab's stack: `CommonScreens(Stack, ownRoot)` drops every other destination root (`withoutForeignDestinationRoots`), and only `DestinationStackNavigator` passes an `ownRoot`. Never `push` a root, in a card, menu, banner or list row: call `useOpenDestination()` (or `openPath(AppPaths.settings())`, which does the same). A root is not in `pushableRoutes`, so an in-app link to one resolves through the linking config into its tab. The exception is Deck Map (`PUSHED_DESTINATION_ROOTS`), which content screens push at a location. A menu that opens a destination from a screen on another tab closes itself, since switching tabs leaves it mounted. `TestDestinationRoots` guards all of this.
@@ -300,4 +300,4 @@ Only the root stack's other screens lose the tab navigator: `OobeStackNavigator`
 
 ### The bottom inset
 
-With no bottom bar (`rail`) `AppView` no longer pads the bottom safe-area inset with a painted strip; content runs to the window edge and clears the inset itself through `ScreenBottomInsetContext` (scroll containers pad their content, the composer, FABs and snackbar sit above it). Phones keep the strip outside the tabs. See [Layout](architecture/interface/layout.md) and `getScreenBottomInset` in `src/Libraries/Layout/BottomInset.ts`.
+With no bottom bar (`rail`) `AppView` no longer pads the bottom safe-area inset with a painted strip; content runs to the window edge and clears the inset itself through `ScreenBottomInsetContext` (scroll containers pad their content, the composer, FABs and snackbar sit above it). Phones keep the strip outside the tabs. See [Layout](../../architecture/interface/layout.md) and `getScreenBottomInset` in `src/Libraries/Layout/BottomInset.ts`.

@@ -1,5 +1,5 @@
 {
-  "comment": "The golden link table. Each row is a URL as it arrives and the screen it opens today, in terms of paths, route names and params only, so the same table can be run against another router. Checked by __tests__/unit/TestLinkTable.ts. See Link table in docs/Navigation.md.",
+  "comment": "The golden link table. Each row is a URL as it arrives and the screen it opens today, in terms of paths, route names and params only, so the same table can be run against another router. Checked by __tests__/unit/TestLinkTable.ts. See Link table in docs/conventions/navigation/navigation.md.",
   "rows": [
     {"url": "tricordarr://oobe", "tab": "OobeStackNavigator", "stack": ["OobeWelcomeScreen"], "screen": "OobeWelcomeScreen", "tap": "linking"},
     {"url": "tricordarr://lighter", "tab": "LighterScreen", "stack": [], "screen": "LighterScreen", "tap": "linking"},

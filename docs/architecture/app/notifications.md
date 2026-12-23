@@ -11,7 +11,7 @@ account), `cancelContentNotification`, `cancelSecondaryNotifications`, and the e
 `onNotificationSocketEvent`, `onBackgroundStatusChanged`, `onMarkAsRead` (Android only).
 
 - `accountID` is the `Account.accountID` from the account model (see
-  [Accounts and Sessions](Accounts%20and%20Sessions.md)). Native treats it as an opaque string.
+  [Accounts and Sessions](accounts-and-sessions.md)). Native treats it as an opaque string.
 - The JS in-app notification socket (`SocketProvider`) still runs while the app is foregrounded, for
   the active account's cache invalidation. The native service posts the notifications.
 

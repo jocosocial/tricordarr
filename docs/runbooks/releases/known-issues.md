@@ -1,5 +1,4 @@
-Known Issues
-============
+# Known Issues
 
 ### React Navigation InteractionManager
 

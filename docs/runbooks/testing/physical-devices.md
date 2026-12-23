@@ -1,21 +1,21 @@
-# Build and Install on a Device
+# Physical Devices
 
-Get a development build of the app onto a Device Farm device, Android or iOS. On both platforms one Expo
+Get a development build of the app onto a physical device, Android or iOS. On both platforms one Expo
 command builds, installs, and launches the app, and connects it to the local Metro dev server. There is no
 separate build-only stage.
 
 ## Pick the device
 
-Read `.fixtures/devices.local.json` (see `docs/Device Farm/devices.example.json` for the format). Use
+Read `.fixtures/devices.local.json` (see `docs/runbooks/testing/devices.example.json` for the format). Use
 `defaults.android` or `defaults.ios` depending on the platform, unless told otherwise. If the file is
 missing, ask the user. Never write real device names or IDs into committed docs.
 
-`.fixtures/` is a gitignored, local-only directory for Device Farm data that must not be committed. The real
+`.fixtures/` is a gitignored, local-only directory for test device data that must not be committed. The real
 copy lives in the primary checkout; worktrees link to it. To create the file, copy the example into the
 primary checkout's `.fixtures/` and fill in your devices:
 
 ```
-mkdir -p .fixtures && cp "docs/Device Farm/devices.example.json" .fixtures/devices.local.json
+mkdir -p .fixtures && cp docs/runbooks/testing/devices.example.json .fixtures/devices.local.json
 ```
 
 If a worktree has no `.fixtures` (check with `ls -l .fixtures`), link it by hand from the worktree root. The
@@ -37,9 +37,9 @@ Before building, confirm `node_modules` matches `package.json` (`npm ls expo rea
 errors such as a Kotlin metadata version mismatch.
 
 - If it does not match, run `npm ci`. NEVER run `npm install`: it does not honor `package-lock.json` and
-  rewrites it. See `docs/Upgrading.md`.
+  rewrites it. See `docs/runbooks/releases/upgrading.md`.
 - iOS only: after `npm ci`, or any native dependency change, run `npx pod-install`. Do not call
-  `pod install` directly. See `docs/ios.md`. Android has no pod step.
+  `pod install` directly. See `docs/runbooks/releases/ios.md`. Android has no pod step.
 
 ## Android
 
@@ -56,7 +56,7 @@ show up as an `IP:port` pair instead. If the stored `id` is not listed, match on
 
 ### Prepare the device
 
-One-time device setup (stay awake, the Maestro input method, and so on) is in `Device Configuration.md`. Check
+One-time device setup (stay awake, the Maestro input method, and so on) is in `docs/runbooks/testing/device-settings.md`. Check
 it has been applied before running any flow that types text.
 
 - Wake it: `adb -s <id> shell input keyevent KEYCODE_WAKEUP`. Prefer this over Maestro's `pressKey: Power`,
@@ -64,7 +64,7 @@ it has been applied before running any flow that types text.
 - Dismiss the lock screen (only works when no PIN is set): `adb -s <id> shell wm dismiss-keyguard`
 - A screenshot taken immediately after waking can come back black while the display powers on. Wait a
   moment and take it again before concluding the device is not ready.
-- Keeping the screen awake for a whole run (raising the screen timeout) is in `Device Configuration.md`.
+- Keeping the screen awake for a whole run (raising the screen timeout) is in `docs/runbooks/testing/device-settings.md`.
 
 ### Build, install, and launch
 
@@ -99,7 +99,7 @@ grep -n versionCode android/app/build.gradle                              # what
 - Not installed, or installed is less than or equal to the checkout's: carry on.
 - Installed is greater than the checkout's: the install will fail. Uninstall first (below).
 
-#### Uninstalling on Device Farm devices
+#### Uninstalling
 
 Uninstalling deletes the app's data on the device. For a device listed in `.fixtures/devices.local.json`, that is
 pre-approved when it is needed to resolve a version downgrade: run
@@ -143,7 +143,7 @@ device. A device stuck on a white screen is usually trying to reach the wrong Me
 Maestro flows launch the app and connect it to Metro themselves (`SetupApp.yaml`), so they need `METRO_URL`
 set to Metro as the device sees it (see `docs/Testing.md`, "Flow environment variables"). For Android hardware
 that is `http://localhost:8081` with `adb -s <id> reverse tcp:8081 tcp:8081`. That combination is what has
-worked in the farm. It has not been checked whether `expo run:android` already sets up the reverse for Metro
+worked in testing. It has not been checked whether `expo run:android` already sets up the reverse for Metro
 by itself, so add it anyway; it is harmless. Without it the flow's fallback address (`10.0.2.2`) only exists
 inside an emulator. `adb reverse` mappings are lost when the device disconnects.
 
@@ -157,5 +157,5 @@ Installing is not verifying. Look at the app on the device:
 
 ## Cleanup
 
-Restore any device setting you changed, using the table in `Device Configuration.md`. Remove any `adb reverse`
+Restore any device setting you changed, using the table in `docs/runbooks/testing/device-settings.md`. Remove any `adb reverse`
 mapping you added (`adb -s <id> reverse --remove tcp:<port>`), and stop a Metro or ngrok process you started.

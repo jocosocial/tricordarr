@@ -4,7 +4,7 @@
 # Set NOT_NOW_POINT="43%,57%" for the iPad simulator (see StoreAssets/Login.yaml).
 # Needs: the seeded Swiftarr (start-swiftarr.sh, seed.py; its IDs in FORUM_ID, CATEGORY_ID, SEAMAIL_ID, LFG_ID),
 # Metro serving this checkout (`npx expo start --dev-client --port 8089`), and the dev client installed on the device.
-# See docs/Store Screenshots.md.
+# See docs/runbooks/releases/store-screenshots.md.
 set -euo pipefail
 export MAESTRO_DISABLE_UPDATE_CHECK=true
 PLATFORM=$1 DEVICE=$2 OUT=$3

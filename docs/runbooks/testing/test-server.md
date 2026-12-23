@@ -1,4 +1,4 @@
-# Choosing the Server
+# Test Server
 
 Which Swiftarr server the app talks to, and how to make a local instance reachable from each kind of
 device. The choices live in `src/Libraries/Network/ServerChoices.ts`; the setting is changed in the app's
@@ -15,13 +15,13 @@ server URL settings.
 | Start      | `https://start.twitarr.com`                                           |
 | Other      | Any URL typed in by hand                                              |
 
-## Servers the farm may connect to
+## Servers automated tests may use
 
 - `https://alpha.twitarr.com`
 - `https://beta.twitarr.com`
 - A local Swiftarr (see below), when the work needs one
 
-The other choices in the table exist in the app but are not farm targets. In particular, never point
+The other choices in the table exist in the app but are not for automated tests. In particular, never point
 automated runs at Production. Use a local Swiftarr only when the work needs one (unreleased API changes,
 destructive data, offline); otherwise use Alpha or Beta.
 
@@ -43,12 +43,12 @@ Use the default route for the device type. The alternatives are listed after it 
 | iOS hardware     | ngrok tunnel  | Pick Other and enter the tunnel's `https://` URL (see "ngrok tunnel").      |
 
 Alternatives, only when the user asks for them: on Android hardware, `adb -s <id> reverse tcp:3050 tcp:3050`
-with Other and `http://127.0.0.1:3050` (not exercised in the farm so far); on iOS hardware, the host's LAN
+with Other and `http://127.0.0.1:3050` (not tried so far); on iOS hardware, the host's LAN
 address (see "LAN address").
 
 Flows pick the server with `SERVER_URL`: set it to the tunnel URL for hardware, and leave it unset for
 simulators and emulators (the flow then uses the Emulator choice). Typing a URL into the Other field on
-Android hardware requires the Maestro input method; see `Device Configuration.md`.
+Android hardware requires the Maestro input method; see `docs/runbooks/testing/device-settings.md`.
 
 Notes:
 

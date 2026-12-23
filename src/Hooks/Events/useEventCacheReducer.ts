@@ -171,7 +171,7 @@ export const useEventCacheReducer = () => {
    * After an event's photographer state changes, move the already-updated event into or out of the lists whose
    * membership depends on it: `/events` caches filtered on `hasPhotographer` (the Shutternaut Calendar). See
    * PhotographerCacheReduction for the rules. The coverage report is deliberately not reduced; see
-   * "Optimistic Cache Updates" in docs/Cache and State.md.
+   * "Optimistic Cache Updates" in docs/conventions/data/cache-and-state.md.
    */
   const updatePhotographerCaches = useCallback(
     (event: EventData) => {

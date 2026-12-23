@@ -38,7 +38,7 @@ Paths are relative to the server's public directory, which is served at `/public
 - `latestVersion` prompts anyone on an older version to update. Raise it only once that version is in both stores. If
   it isn't a valid version number, the app ignores the whole file.
 - `menuContentBaseUrl` turns on dining menus. The value depends on whether the server is on the ship or on shore. See
-  [Dining Menus](<../../Dining Menus.md>).
+  [Dining Menus](../../architecture/integrations/dining-menus.md).
 
 Cruise dates and time zones don't go here. They come from Swiftarr's own settings.
 

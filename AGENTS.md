@@ -79,7 +79,7 @@
 
 ## Help Screens
 
-- ALL Help guidance (what to document and how to build it) lives in `docs/Help.md`. Read it before adding or changing a Help screen. Do not add Help entries beyond it.
+- ALL Help guidance (what to document and how to build it) lives in `docs/conventions/interface/help.md`. Read it before adding or changing a Help screen. Do not add Help entries beyond it.
 
 ## Screen Wrapping
 
@@ -119,11 +119,11 @@ LoggedInScreen
   bridges them automatically; a raw Paper `<Menu>` MUST call `useMenuContextBridge()` in the menu
   component and render `<MenuContextBridge bridged={...}>` as its only direct child (lint-enforced).
   Menu items then use the normal hooks; do not drill `navigation` in as a prop. See
-  `docs/Navigation.md`, "MenuContextBridge"
+  `docs/conventions/navigation/navigation.md`, "MenuContextBridge"
 - Mutating items: call `onClose` in mutation `onSettled`
 - An item that closes its menu before its mutation finishes (e.g. to open a sheet with the result)
   MUST `await mutateAsync(...)` and act after the `await`. Closing unmounts the item, and TanStack
-  drops callbacks passed to `mutate()` once the caller unmounts. See `docs/Cache and State.md`,
+  drops callbacks passed to `mutate()` once the caller unmounts. See `docs/conventions/data/cache-and-state.md`,
   "Callbacks passed to `mutate()` die with the component"
 - Filter items: call `onClose` on tap. Picking a filter dismisses the menu, multi-select rows
   (e.g. the Seamail chat categories) included. This may become a user preference later; until it
@@ -154,7 +154,7 @@ LoggedInScreen
 - Every control that triggers a mutation must be disabled while it is in flight. This is a
   reliability requirement, not polish: the app runs on a high-latency, lossy ship network,
   and a re-tappable button during a write produces duplicate posts/messages (see #533,
-  details in `docs/Cache and State.md` under "Mutation In-Flight State")
+  details in `docs/conventions/data/cache-and-state.md` under "Mutation In-Flight State")
   - Formik forms: submit handler MUST `await mutation.mutateAsync(...)` if it's `async`.
     An `async` handler that fires `mutation.mutate()` without awaiting it hands `isSubmitting`
     back to Formik on the wrong tick and re-enables the button mid-request
@@ -164,7 +164,7 @@ LoggedInScreen
     `setRefreshing` call (that drives the parent list's pull-to-refresh, not this control)
 - For toggle-style controls backed by a cache reducer (favorite/mute/pin/etc.), the reducer
   call goes BEFORE `mutation.mutate()`, with a rollback + invalidate in `onError` — see
-  `docs/Cache and State.md` under "Optimistic Cache Updates"
+  `docs/conventions/data/cache-and-state.md` under "Optimistic Cache Updates"
 
 ## ScrollingContentView
 
@@ -217,7 +217,7 @@ Use `createLogger` rather than `console.log`
 - Cache reducers (`src/Hooks/<Domain>/use<Domain>CacheReducer.ts`) are how a mutation's effect
   reaches the UI. Use the page helpers in `src/Libraries/CacheReduction.ts`; judge every cached
   query on its own `queryKey[1]` params before writing to it; treat a filter param like
-  `?favorite=true` as defining membership, not just a field. See `docs/Cache and State.md`
+  `?favorite=true` as defining membership, not just a field. See `docs/conventions/data/cache-and-state.md`
 - Pure rules (membership, position, counts) live in `src/Libraries/<Domain>/<Domain>CacheReduction.ts` with unit
   tests in `__tests__/unit/`; the hook only finds queries and calls them
 - Cancel in-flight queries only through `cancelQueriesWithData` (never a bare `cancelQueries`). An insert or removal
@@ -225,7 +225,7 @@ Use `createLogger` rather than `console.log`
 - The mutation hook (`onMutate` / `onSuccess` / `onError`) calls the reducer, not the component. Components call
   `mutate()` and keep only their own concerns (close menu, navigate). Add what the reducer needs to the variables
 - Invalidation is an escape hatch for rollback and desync, never a success path. Allowed on a success path only
-  for the cases in `docs/Cache and State.md`, each with a comment naming which
+  for the cases in `docs/conventions/data/cache-and-state.md`, each with a comment naming which
 
 ## Components
 
@@ -272,7 +272,7 @@ Use `createLogger` rather than `console.log`
 
 ## Navigation
 
-- Open every screen by path: `useOpenPath()` with an `AppPaths` builder (`openPath` outside a component). Never call `push`, `navigate`, `replace`, `popTo` or `dispatch` with a screen name, never pass a screen name as a prop, and never dispatch `StackActions` / `CommonActions` (lint-enforced; the navigation plumbing in `.eslintrc.js` is the only exception). A screen no link may open gets `internal: true` in the route table. See `docs/Navigation.md`, "Navigating by path"
+- Open every screen by path: `useOpenPath()` with an `AppPaths` builder (`openPath` outside a component). Never call `push`, `navigate`, `replace`, `popTo` or `dispatch` with a screen name, never pass a screen name as a prop, and never dispatch `StackActions` / `CommonActions` (lint-enforced; the navigation plumbing in `.eslintrc.js` is the only exception). A screen no link may open gets `internal: true` in the route table. See `docs/conventions/navigation/navigation.md`, "Navigating by path"
 
 ## Route Params
 

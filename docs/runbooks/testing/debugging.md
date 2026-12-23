@@ -1,5 +1,4 @@
-Debugging
-=========
+# Debugging
 
 ## Development build on physical device
 

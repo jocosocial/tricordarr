@@ -17,7 +17,7 @@ The short version:
 Reducers live at `src/Hooks/<Domain>/use<Domain>CacheReducer.ts`, one per entity family:
 `useCommunitySupportCacheReducer`, `useEventCacheReducer`, `useFezCacheReducer`, `useForumCacheReducer`,
 `usePerformerCacheReducer`, `usePhotostreamCacheReducer`, `useQuartermasterCacheReducer`, `useUserCacheReducer`.
-Why the app works this way: [The Query Cache Is the Only Store](decisions/query-cache-as-state.md).
+Why the app works this way: [The Query Cache Is the Only Store](../../decisions/query-cache-as-state.md).
 
 **Shape.** A reducer is a hook returning named actions — `updateFavorite`, `appendPost`,
 `prependImage`, `markRead`. No `useState`, no `useReducer`, no local copy of server data: each
@@ -196,7 +196,7 @@ Fez create (`POST /fez/create`) honors the key too (jocosocial/swiftarr#754), th
 
 ### Queued local mutations
 
-A write the user makes while the server is unreachable can be kept in the outbox and sent later, instead of failing. This is the only automatic re-send in the app, it is opt-in per content type, and it requires an idempotent endpoint. The sender (`useOutboxSenders`) is the outbox's counterpart of a mutation hook: the same request followed by the same cache reducer. Outbox items never enter the query cache. See [Outbox](architecture/app/outbox.md).
+A write the user makes while the server is unreachable can be kept in the outbox and sent later, instead of failing. This is the only automatic re-send in the app, it is opt-in per content type, and it requires an idempotent endpoint. The sender (`useOutboxSenders`) is the outbox's counterpart of a mutation hook: the same request followed by the same cache reducer. Outbox items never enter the query cache. See [Outbox](../../architecture/app/outbox.md).
 
 ### Callbacks passed to `mutate()` die with the component
 

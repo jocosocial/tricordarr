@@ -1,4 +1,4 @@
-# Device Configuration
+# Device Settings
 
 One-time (per device) settings that make automated runs reliable. Apply them to each device listed in
 `.fixtures/devices.local.json`, and note the original value before changing anything so it can be
@@ -81,7 +81,7 @@ step to show an "Allow" button until it is granted.
 
 ### Port forwarding
 
-Metro and a local Swiftarr reach a hardware device through `adb reverse`; see `Server Selection.md`.
+Metro and a local Swiftarr reach a hardware device through `adb reverse`; see `docs/runbooks/testing/test-server.md`.
 `adb reverse` mappings are lost when the device disconnects or adb restarts.
 
 ### Restoring everything

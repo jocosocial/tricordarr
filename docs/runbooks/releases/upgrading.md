@@ -12,7 +12,7 @@ The React Native upgrade process is miserable. Don't do it. Or if you do, at lea
 2. Check the Node requirement of the new SDK against `engines` in `package.json` and the EAS build images.
 3. `npx expo install expo@^NN.0.0`, then `npx expo install --fix`, then `npx expo-doctor@latest`. Review every dependency change. `expo.install.exclude` in `package.json` lists packages we deliberately keep off Expo's pins (async-storage 3, gesture-handler, jest 29, and so on); `--fix` also rewrites anything not listed there, and may add entries to `app.json` that should be reverted.
 4. Move the `@react-native/*` dev packages to the new React Native version by hand; `--fix` does not.
-5. Check `overrides` in `package.json` (see `docs/Dependencies.md`). Overrides pinning a tool to the previous React Native's version, such as Metro, usually need to go.
+5. Check `overrides` in `package.json` (see `docs/architecture/integrations/dependencies.md`). Overrides pinning a tool to the previous React Native's version, such as Metro, usually need to go.
 6. Every file in `patches/` is pinned to an exact package version. Anything that was bumped fails `patch-package`: check whether upstream fixed it, otherwise rebase and regenerate with `npx patch-package <package>` (see `CLAUDE.md` for the artifact cleanup).
 7. Fix TypeScript. Since React Native 0.87 the Strict TypeScript API is the default: no deep imports, and refs use `ViewInstance`, `ScrollViewInstance` and `TextInputInstance`.
 8. iOS: delete `ios/Pods` and `ios/Podfile.lock` if `pod install` complains about stale local podspecs, run `npx pod-install`, then build with Xcode.

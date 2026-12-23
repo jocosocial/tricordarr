@@ -4,9 +4,9 @@ What has to happen before each sailing, in order.
 
 ## Early in the year
 
-- Move to the next cruise year's version. See [Releasing](../../Releasing.md).
+- Move to the next cruise year's version. See [Releasing](../releases/releasing.md).
 - Upgrade Expo to a recent supported SDK. Expo decides the React Native version. See
-  [Upgrading](../../Upgrading.md).
+  [Upgrading](../releases/upgrading.md).
 - Set the ship. The app can't learn it from the server, so change the default `shipCode` in
   `src/Libraries/ServerProfile.ts`. A ship we haven't sailed on also needs a new ship code, and deck maps from
   [map-extractor](https://github.com/jocosocial/map-extractor).
@@ -15,8 +15,8 @@ What has to happen before each sailing, in order.
 
 - Submit to both stores for review. The point is to find review problems while there is time to fix them.
   - Reviewers sign in to the Beta server, so check that it is up and the accounts in the
-    [review notes](<../../App Store Review.md>) work.
-  - Retake the [screenshots](<../../Store Screenshots.md>) if the ship or the UI changed.
+    [review notes](../releases/app-store-review.md) work.
+  - Retake the [screenshots](../releases/store-screenshots.md) if the ship or the UI changed.
 
 ## When pre-registration opens
 
