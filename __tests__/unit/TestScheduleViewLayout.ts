@@ -43,7 +43,7 @@ describe('getScheduleViewLayout', () => {
 
 describe('isViewSwitchBeside', () => {
   it('flips at 1000', () => {
-    expect(isViewSwitchBeside(1000)).toBe(true);
-    expect(isViewSwitchBeside(999)).toBe(false);
+    expect(isViewSwitchBeside(1180)).toBe(true);
+    expect(isViewSwitchBeside(1179)).toBe(false);
   });
 });

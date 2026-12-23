@@ -342,6 +342,7 @@ const ScheduleDayScreenActual = ({
     }
   }, [scrollToNow]);
 
+  // On tablets the view switch replaces the Day Planner button, which would cover cards and Rooms blocks.
   const viewLayout = getScheduleViewLayout({
     // Phones and compact windows have no switch and always show the list.
     mode: isTabletLayout ? viewMode : 'list',
@@ -424,7 +425,7 @@ const ScheduleDayScreenActual = ({
         </View>
       </View>
       {/* Day Planner is personal-event based and requires an account. */}
-      {isLoggedIn && <DayPlannerFAB selectedDay={selectedCruiseDay} />}
+      {isLoggedIn && !isTabletLayout && <DayPlannerFAB selectedDay={selectedCruiseDay} />}
     </AppView>
   );
 };

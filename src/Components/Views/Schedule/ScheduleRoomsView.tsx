@@ -292,7 +292,8 @@ export const ScheduleRoomsView = ({events, cruiseDay, onRegisterScrollToNow}: Sc
   // in bounds, so rotating does not throw the reader back to now.
   const [positionedDay, setPositionedDay] = useState<number | undefined>(undefined);
   useEffect(() => {
-    if (viewportForHours <= 0 || positionedDay === cruiseDay) {
+    // Nothing to focus on until the events have arrived; opening before then would settle on the start of the day.
+    if (viewportForHours <= 0 || rooms.length === 0 || positionedDay === cruiseDay) {
       return;
     }
     translateX.set(
@@ -304,7 +305,7 @@ export const ScheduleRoomsView = ({events, cruiseDay, onRegisterScrollToNow}: Sc
       }),
     );
     setPositionedDay(cruiseDay);
-  }, [viewportForHours, positionedDay, cruiseDay, getFocusMinutes, contentWidth, translateX]);
+  }, [viewportForHours, rooms.length, positionedDay, cruiseDay, getFocusMinutes, contentWidth, translateX]);
   useEffect(() => {
     if (translateX.get() < minTranslateX) {
       translateX.set(minTranslateX);

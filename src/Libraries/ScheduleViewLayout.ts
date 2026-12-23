@@ -10,7 +10,7 @@ export const YOUR_DAY_PANEL_WIDTH = 340;
 /** The space beside the rail from which Your day is a panel beside the list. Narrower, it replaces the list. */
 export const YOUR_DAY_PANEL_MIN_SPACE = 1000;
 /** The space from which the view switch sits beside the day chips. Narrower, it sits under them. */
-export const VIEW_SWITCH_BESIDE_MIN_SPACE = 1000;
+export const VIEW_SWITCH_BESIDE_MIN_SPACE = 1180;
 
 export interface ScheduleViewLayout {
   /** The list is on screen. */

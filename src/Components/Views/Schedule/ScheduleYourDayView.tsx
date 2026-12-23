@@ -2,6 +2,7 @@ import React, {useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
+import {ScheduleNewMenu} from '#src/Components/Menus/Schedule/ScheduleNewMenu';
 import {DayPlannerPage} from '#src/Components/Views/Schedule/DayPlannerPage';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
@@ -34,10 +35,15 @@ export const ScheduleYourDayView = ({cruiseDay}: ScheduleYourDayViewProps) => {
     () =>
       StyleSheet.create({
         header: {
+          ...commonStyles.flexRow,
+          ...commonStyles.alignItemsCenter,
           ...commonStyles.paddingHorizontal,
           ...commonStyles.paddingVerticalSmall,
           borderBottomWidth: StyleSheet.hairlineWidth,
           borderBottomColor: theme.colors.outline,
+        },
+        heading: {
+          ...commonStyles.flex,
         },
         title: {
           ...commonStyles.bold,
@@ -49,10 +55,13 @@ export const ScheduleYourDayView = ({cruiseDay}: ScheduleYourDayViewProps) => {
   return (
     <View style={commonStyles.flex}>
       <View style={styles.header}>
-        <Text style={styles.title} variant={'titleMedium'}>
-          Your day
-        </Text>
-        {day && <Text variant={'bodySmall'}>{formatCruiseDay(day, portTimeZoneID, 'dddd, MMM D')}</Text>}
+        <View style={styles.heading}>
+          <Text style={styles.title} variant={'titleMedium'}>
+            Your day
+          </Text>
+          {day && <Text variant={'bodySmall'}>{formatCruiseDay(day, portTimeZoneID, 'dddd, MMM D')}</Text>}
+        </View>
+        <ScheduleNewMenu cruiseDay={cruiseDay} />
       </View>
       <DayPlannerPage
         key={cruiseDay}
