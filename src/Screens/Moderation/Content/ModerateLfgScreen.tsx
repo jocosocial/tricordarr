@@ -94,10 +94,9 @@ const ModerateLfgScreenInner = ({route}: Props) => {
   const onDelete = () => {
     alertDeleteModeratedContent(contentLabel, () => {
       deleteMutation.mutate(
-        {fezID: fez.fezID},
+        {fezID: fez.fezID, moderationKeys: actions.moderationKeys},
         {
-          onSuccess: async () => {
-            await actions.invalidate();
+          onSuccess: () => {
             setSnackbarPayload({message: `${contentLabel} deleted.`, messageType: 'info'});
           },
         },

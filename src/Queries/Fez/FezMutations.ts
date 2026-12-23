@@ -1,8 +1,11 @@
+import type {QueryKey} from '@tanstack/react-query';
+
 import {
   type SwiftarrQueryClientContextType,
   useSwiftarrQueryClient,
 } from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useOutboxSessionID} from '#src/Hooks/Outbox/useOutbox';
 import {OutboxStore} from '#src/Libraries/Outbox/OutboxStore';
 import {getFezEndpoint} from '#src/Queries/Fez/FezCacheKeys';
@@ -132,21 +135,32 @@ export const useFezCancelMutation = () => {
   });
 };
 
+interface FezDeleteProps extends WithFezID {
+  /** Set by the moderate screen: its `/mod/*` views, refetched on success along with the action log. */
+  moderationKeys?: QueryKey[];
+}
+
 /**
  * Deletes a fez. Shared by the owner's delete alert and the moderate screen; onSuccess removes it from the
  * cached lists and drops its detail cache for both. The delete is confirmed by the server, so there is no
- * optimistic write and no rollback.
+ * optimistic write and no rollback. A moderator passes `moderationKeys` so the `/mod/*` views are refetched.
  * DELETE /api/v3/fez/:id
  */
 export const useFezDeleteMutation = () => {
   const {apiDelete} = useSwiftarrQueryClient();
   const {deleteFez} = useFezCacheReducer();
+  const {invalidateModerationViews} = useModerationCacheReducer();
 
-  const deleteQueryHandler = async ({fezID}: WithFezID) => {
+  const deleteQueryHandler = async ({fezID}: FezDeleteProps) => {
     return await apiDelete(getFezEndpoint(fezID));
   };
 
   return useTokenAuthMutation(deleteQueryHandler, {
-    onSuccess: (_data, {fezID}) => deleteFez(fezID),
+    onSuccess: async (_data, {fezID, moderationKeys}) => {
+      deleteFez(fezID);
+      if (moderationKeys) {
+        await invalidateModerationViews(moderationKeys);
+      }
+    },
   });
 };

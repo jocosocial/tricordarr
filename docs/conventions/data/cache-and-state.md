@@ -43,8 +43,6 @@ Never call `cancelQueries` itself. It also cancels a list's first load, which le
 The mutation hook in `src/Queries` calls it. The component calls `mutate()` and handles only its own business, such as
 closing a menu. If the reducer needs more data, add it to the mutation's variables.
 
-Many older call sites still do this in the component. Move them when you next change them.
-
 | The write | Change the cache in | If it fails |
 |---|---|---|
 | A toggle, when you know the new value | `onMutate` | Undo, then invalidate |
@@ -120,7 +118,9 @@ message.
 
 After a success it is allowed only in these cases. Say which one in a comment. Older comments call this list "rule 7.1".
 
-- **Only the server can build the data**, such as moderation views and logs.
+- **Only the server can build the data**, such as moderation views and logs. A moderator mutation takes the `/mod/*`
+  keys as `moderationKeys` in its variables and refetches them itself with `invalidateModerationViews`, so the refetch
+  happens even if the screen has gone.
 - **The server works out a total** that the app can't.
 - **The outcome is unknown**, because the response to a write was lost.
 - **Admin screens**, which are exempt from reducers.

@@ -1,5 +1,4 @@
 import Slider from '@react-native-community/slider';
-import {useQueryClient} from '@tanstack/react-query';
 import pluralize from 'pluralize';
 import React, {useMemo, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
@@ -19,8 +18,6 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
-import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
-import {getModerationLogCacheKeys, getUserModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {
   useUserSetAccessLevelMutation,
   useUserTempQuarantineMutation,
@@ -55,7 +52,6 @@ export const ModerationUserAccessSectionView = ({
   const {theme} = useAppTheme();
   const {hasTHO} = usePrivilege();
   const {setSnackbarPayload} = useSnackbar();
-  const queryClient = useQueryClient();
   const {visible, openMenu, closeMenu} = useMenu();
   const accessMutation = useUserSetAccessLevelMutation();
   const quarantineMutation = useUserTempQuarantineMutation();
@@ -89,31 +85,15 @@ export const ModerationUserAccessSectionView = ({
   );
 
   /**
-   * Refetch the moderator action log, whose new entries are written by the server.
-   */
-  const invalidateActionLog = async () => {
-    await invalidateQueryKeys(queryClient, getModerationLogCacheKeys());
-  };
-
-  /**
-   * Refetch user moderation data and the moderator action log after a temporary quarantine change. Rule
-   * 7.1: the end time is computed by the server, and the log is server-written. No public cache shows it.
-   */
-  const invalidate = async () => {
-    await invalidateQueryKeys(queryClient, getUserModerationCacheKeys(user.userID).concat(getModerationLogCacheKeys()));
-  };
-
-  /**
-   * Apply a selected access level. The mutation writes the new level into the cache; only the
-   * action log is refetched.
+   * Apply a selected access level. The mutation writes the new level into the cache and refetches the
+   * action log.
    */
   const onSetAccessLevel = (level: UserAccessLevel) => {
     closeMenu();
     accessMutation.mutate(
       {user, accessLevel: level},
       {
-        onSuccess: async () => {
-          await invalidateActionLog();
+        onSuccess: () => {
           setSnackbarPayload({
             message: `Access level set to ${UserAccessLevelHelpers.getLabel(level)}.`,
             messageType: 'info',
@@ -130,8 +110,7 @@ export const ModerationUserAccessSectionView = ({
     quarantineMutation.mutate(
       {userID: user.userID, hours: value},
       {
-        onSuccess: async () => {
-          await invalidate();
+        onSuccess: () => {
           setHours(0);
           setSnackbarPayload({
             message: value === 0 ? 'Temporary quarantine cleared.' : `Temporary quarantine set for ${value} hours.`,

@@ -1,6 +1,9 @@
+import type {QueryKey} from '@tanstack/react-query';
+
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useIdempotencyKey} from '#src/Hooks/Util/useIdempotencyKey';
 import {getPostContentFingerprint} from '#src/Libraries/Network/IdempotencyKey';
 import {isHttpConflictError} from '#src/Libraries/Network/Retry';
@@ -66,18 +69,22 @@ export const useFezPostMutation = () => {
 /**
  * Deletes a fez post, then removes it from the cached chat and lowers the counts. Moderators can delete
  * posts they did not author; the moderate screen is the only caller. `fezID` is the chat that holds it,
- * which the server does not return.
+ * which the server does not return. `moderationKeys` are the `/mod/*` views, refetched with the action log.
  * POST /api/v3/fez/post/:id/delete
  */
 export const useFezPostDeleteMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
   const {removePost} = useFezCacheReducer();
+  const {invalidateModerationViews} = useModerationCacheReducer();
 
-  const queryHandler = async ({postID}: {postID: string; fezID: string}) => {
+  const queryHandler = async ({postID}: {postID: string; fezID: string; moderationKeys: QueryKey[]}) => {
     return await apiPost(`/fez/post/${postID}/delete`);
   };
 
   return useTokenAuthMutation(queryHandler, {
-    onSuccess: (_data, {postID, fezID}) => removePost(fezID, Number(postID)),
+    onSuccess: async (_data, {postID, fezID, moderationKeys}) => {
+      removePost(fezID, Number(postID));
+      await invalidateModerationViews(moderationKeys);
+    },
   });
 };

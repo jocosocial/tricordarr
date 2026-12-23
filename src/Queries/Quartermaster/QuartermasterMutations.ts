@@ -1,7 +1,8 @@
-import {useQueryClient} from '@tanstack/react-query';
+import {type QueryKey, useQueryClient} from '@tanstack/react-query';
 import {z} from 'zod';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useQuartermasterCacheReducer} from '#src/Hooks/Quartermaster/useQuartermasterCacheReducer';
 import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {getQuartermasterModerationEndpoint} from '#src/Queries/Quartermaster/QuartermasterCacheKeys';
@@ -61,18 +62,25 @@ export const useQuartermasterUpdateMutation = () => {
 /**
  * Soft-deletes a Quartermastarr item. Allowed for the owner (while the item is not
  * quarantined or locked) and for moderators. onSuccess removes the item from the caches; the server has
- * confirmed the delete, so there is no optimistic write.
+ * confirmed the delete, so there is no optimistic write. A moderator passes `moderationKeys` so the
+ * item's `/mod/*` view, which has to refetch for isDeleted to flip, is refetched with the action log.
  * POST /api/v3/quartermaster/:id/delete
  */
 export const useQuartermasterDeleteMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
   const {deleteItem} = useQuartermasterCacheReducer();
+  const {invalidateModerationViews} = useModerationCacheReducer();
 
-  const queryHandler = async ({itemID}: {itemID: string}) => {
+  const queryHandler = async ({itemID}: {itemID: string; moderationKeys?: QueryKey[]}) => {
     return await apiPost(`/quartermaster/${itemID}/delete`);
   };
 
   return useTokenAuthMutation(queryHandler, {
-    onSuccess: (_data, {itemID}) => deleteItem(itemID),
+    onSuccess: async (_data, {itemID, moderationKeys}) => {
+      deleteItem(itemID);
+      if (moderationKeys) {
+        await invalidateModerationViews(moderationKeys);
+      }
+    },
   });
 };

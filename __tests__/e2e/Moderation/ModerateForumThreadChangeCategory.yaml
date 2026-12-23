@@ -1,0 +1,26 @@
+# Moving a forum thread to another category from its moderate screen completes through the mutation hook.
+#
+# The mutation hook moves the thread between the cached category lists and refetches the thread's
+# `/mod/forum/:id` view and the action log, so the new category shows without a pull to refresh.
+#
+# Precondition: the app is signed in as a moderator or admin (../OOBE/Login.yaml with `admin`).
+#
+# Env (pass with `-e NAME=value`):
+#   APP_ID     Required (see ../SetupApp.yaml).
+#   FORUM_ID   Required. The ID of a thread that is not in the "Food & Drink" category.
+appId: ${APP_ID}
+---
+- openLink: "tricordarr://moderate/forum/${FORUM_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "forumModerateChangeCategory-button"
+    timeout: 30000
+- tapOn:
+    id: "forumModerateChangeCategory-button"
+- tapOn: "Food & Drink"
+# The menu closes on tap, so the only "Food & Drink" left is the category line of the refetched thread. The
+# snackbar is too short-lived to assert on.
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Food & Drink"
+    timeout: 20000

@@ -106,8 +106,8 @@ const ModerateQuartermasterScreenInner = ({route}: Props) => {
 
   const onDelete = () => {
     alertDeleteModeratedContent('Quartermastarr item', () => {
-      // The mod payload has to refetch for isDeleted to flip, along with the reports and action log.
-      deleteNow(id, {onSuccess: () => actions.invalidate()});
+      // The mutation hook refetches the mod payload (isDeleted has to flip), the reports and the action log.
+      deleteNow(id, {moderationKeys: actions.moderationKeys});
     });
   };
 

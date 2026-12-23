@@ -1,5 +1,4 @@
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
-import {useQueryClient} from '@tanstack/react-query';
 import type {FormikHelpers} from 'formik';
 import React from 'react';
 import {Text} from 'react-native-paper';
@@ -8,17 +7,12 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {
   type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {
-  getModerationLogCacheKeys,
-  getProfileModerationCacheKeys,
-  getUserModerationEndpoint,
-} from '#src/Queries/Moderation/ModerationCacheKeys';
+import {getProfileModerationCacheKeys, getUserModerationEndpoint} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {useProfileModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {useUserUsernameMutation} from '#src/Queries/User/UserMutations';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
@@ -35,29 +29,22 @@ const ModerateChangeUsernameScreenInner = ({route}: Props) => {
   const {data, error, refetch} = useProfileModerationQuery(userID);
   const navigation = useCommonStack();
   const usernameMutation = useUserUsernameMutation();
-  const queryClient = useQueryClient();
   const {setSnackbarPayload} = useSnackbar();
 
   /**
-   * Submit a moderator username change. The mutation already writes the new username to the public
-   * profile caches (updateUsername), so only the moderation views are refetched here. Rule 7.1: the
-   * profile and user moderation views, the reports list (which embeds usernames) and the action log are
-   * server-generated payloads.
+   * Submit a moderator username change. The mutation writes the new username to the public profile caches
+   * and refetches the moderation views given as `moderationKeys`: the profile and user views and the reports
+   * list (which embeds usernames).
    */
   const onSubmit = (values: ChangeUsernameFormValues, helper: FormikHelpers<ChangeUsernameFormValues>) => {
     usernameMutation.mutate(
       {
         userUsernameData: values,
         userID,
+        moderationKeys: getProfileModerationCacheKeys(userID).concat([[getUserModerationEndpoint(userID)]]),
       },
       {
-        onSuccess: async () => {
-          await invalidateQueryKeys(
-            queryClient,
-            getProfileModerationCacheKeys(userID)
-              .concat([[getUserModerationEndpoint(userID)]])
-              .concat(getModerationLogCacheKeys()),
-          );
+        onSuccess: () => {
           setSnackbarPayload({message: 'Successfully changed username!'});
           navigation.goBack();
         },

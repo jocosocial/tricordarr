@@ -1,5 +1,4 @@
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
-import {useQueryClient} from '@tanstack/react-query';
 import React, {useEffect} from 'react';
 import {Text} from 'react-native-paper';
 
@@ -21,17 +20,13 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertApproveMicroKaraokeSong, alertDeleteMicroKaraokeSnippet} from '#src/Libraries/Alerts/ModerationAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
-import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {ShareContentType} from '#src/Libraries/Sharing';
 import {
   type CommonStackComponents,
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {
-  getMicroKaraokeModerationCacheKeys,
-  getModerationLogCacheKeys,
-} from '#src/Queries/Moderation/ModerationCacheKeys';
+import {getMicroKaraokeModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {
   useMicroKaraokeApproveSongMutation,
   useMicroKaraokeSnippetDeleteMutation,
@@ -49,7 +44,6 @@ const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
   const songID = Number.parseInt(route.params.id, 10);
   const navigation = useCommonStack();
   const openPath = useOpenPath();
-  const queryClient = useQueryClient();
   const {setSnackbarPayload} = useSnackbar();
   const songQuery = useMicroKaraokeModerationSongQuery(songID);
   const snippetsQuery = useMicroKaraokeModerationSnippetsQuery(songID);
@@ -82,21 +76,15 @@ const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
     );
   }
 
-  // Rule 7.1: the moderator song list, snippets and action log are server-generated payloads.
-  const invalidate = async () => {
-    await invalidateQueryKeys(
-      queryClient,
-      getMicroKaraokeModerationCacheKeys(songID).concat(getModerationLogCacheKeys()),
-    );
-  };
+  // The mutation hooks refetch these, since the song list, snippets and action log are server-generated.
+  const moderationKeys = getMicroKaraokeModerationCacheKeys(songID);
 
   const onApprove = () => {
     alertApproveMicroKaraokeSong(() => {
       approveMutation.mutate(
-        {songID},
+        {songID, moderationKeys},
         {
-          onSuccess: async () => {
-            await invalidate();
+          onSuccess: () => {
             setSnackbarPayload({message: 'Song approved.', messageType: 'info'});
           },
         },
@@ -107,10 +95,9 @@ const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
   const onDeleteSnippet = (snippetID: string) => {
     alertDeleteMicroKaraokeSnippet(() => {
       deleteMutation.mutate(
-        {snippetID},
+        {snippetID, moderationKeys},
         {
-          onSuccess: async () => {
-            await invalidate();
+          onSuccess: () => {
             setSnackbarPayload({message: 'Clip deleted.', messageType: 'info'});
           },
         },

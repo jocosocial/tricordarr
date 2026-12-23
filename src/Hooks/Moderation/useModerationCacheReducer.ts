@@ -1,12 +1,13 @@
-import {useQueryClient} from '@tanstack/react-query';
+import {type QueryKey, useQueryClient} from '@tanstack/react-query';
 import {useCallback} from 'react';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import type {ReportContentType} from '#src/Enums/ReportContentType';
 import {applyOpenReportDelta} from '#src/Libraries/Moderation/ModerationCacheReduction';
 import type {ReportContent} from '#src/Libraries/Moderation/ReportContent';
+import {invalidateQueryKeys} from '#src/Libraries/QueryInvalidation';
 import {NOTIFICATION_GLOBAL_ENDPOINT} from '#src/Queries/Alert/NotificationCacheKeys';
-import {getReportPreviewQueryKey} from '#src/Queries/Moderation/ModerationCacheKeys';
+import {getModerationLogCacheKeys, getReportPreviewQueryKey} from '#src/Queries/Moderation/ModerationCacheKeys';
 import type {UserNotificationData} from '#src/Structs/ControllerStructs';
 
 /**
@@ -47,5 +48,17 @@ export const useModerationCacheReducer = () => {
     [queryClient, queryKeyExtraData],
   );
 
-  return {adjustOpenReportCount, primeReportPreview};
+  /**
+   * Refetch the moderation views a moderator action changed, and the action log, which the server writes
+   * an entry to for every such action. `keys` must be `/mod/*` keys only (see `ModerationCacheKeys.ts`).
+   * Rule 7.1: these are server-generated payloads (edit history, reports, log entries) the client cannot
+   * construct. Public caches are patched by the mutation's own reducer action, never invalidated here.
+   * Mutations call this from their own `onSuccess`, so it runs even if the screen has gone.
+   */
+  const invalidateModerationViews = useCallback(
+    (keys: QueryKey[]) => invalidateQueryKeys(queryClient, keys.concat(getModerationLogCacheKeys())),
+    [queryClient],
+  );
+
+  return {adjustOpenReportCount, primeReportPreview, invalidateModerationViews};
 };
