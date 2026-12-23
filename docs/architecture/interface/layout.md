@@ -46,6 +46,14 @@ they share. A phone, or any compact window, shows the same single column list as
 - **There is no swipe on a schedule card.** Every action is on its long press menu, which the compact card keeps.
 - **Scroll to now** is offered through the same `listRef` the plain list takes, in terms of the original items.
 
+### Your day
+
+Beside the day chips, a tablet has a List / Your day switch. The choice is kept while the app is open, not saved to disk.
+Your day is the Day Planner's own page (`DayPlannerPage`), so it has the same queries and the same cache as the Day
+Planner, and following an event or joining an LFG shows up in it at once. `getScheduleViewLayout` decides the layout from
+the measured space beside the rail: from 1000 it is a 340 wide panel beside the list, narrower it replaces the list. The
+switch sits beside the chips from 1000 and under them when narrower. Without an account there is no Your day.
+
 ## Sheets and menus
 
 A bottom sheet or menu is narrower than the window, so it supplies its own measured width and its content adapts to
