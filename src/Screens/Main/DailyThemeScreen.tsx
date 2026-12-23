@@ -7,7 +7,7 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {APIImage} from '#src/Components/Images/APIImage';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
@@ -86,15 +86,15 @@ const DailyThemeScreenInner = ({
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListSection>
+        <RowGroup>
           <DataFieldListItem description={dailyTheme.title} title={'Title'} />
           <DataFieldListItem description={dailyTheme.info} title={'Info'} />
-          {dailyTheme.image && (
-            <View style={styles.imageView}>
-              <APIImage path={dailyTheme.image} />
-            </View>
-          )}
-        </ListSection>
+        </RowGroup>
+        {dailyTheme.image && (
+          <View style={styles.imageView}>
+            <APIImage path={dailyTheme.image} />
+          </View>
+        )}
       </ScrollingContentView>
     </AppView>
   );

@@ -4,6 +4,7 @@ import {StyleSheet, type TextStyle, View, type ViewStyle} from 'react-native';
 import {UserChip} from '#src/Components/Chips/UserChip';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {BaseListItem} from '#src/Components/Lists/BaseListItem';
+import {useInsideRowGroup} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -29,6 +30,7 @@ export const UserChipsListItem = ({
 }: UserChipsListItemProps) => {
   const {commonStyles} = useStyles();
   const openPath = useOpenPath();
+  const inGroup = useInsideRowGroup();
 
   const styles = StyleSheet.create({
     title: {
@@ -38,6 +40,9 @@ export const UserChipsListItem = ({
     icon: {
       ...commonStyles.paddingTopSmall,
     },
+    chevron: {
+      alignSelf: 'center',
+    },
     item: {
       ...commonStyles.paddingHorizontal,
       ...itemStyle,
@@ -45,6 +50,8 @@ export const UserChipsListItem = ({
   });
 
   const getIcon = () => <AppIcon icon={icon} style={styles.icon} />;
+
+  const getChevron = () => <AppIcon icon={AppIcons.chevronRight} style={styles.chevron} />;
 
   const userChips = () => (
     <View style={commonStyles.chipContainer}>
@@ -62,6 +69,7 @@ export const UserChipsListItem = ({
       style={styles.item}
       description={userChips}
       left={() => getIcon()}
+      right={onPress && inGroup ? getChevron : undefined}
     />
   );
 };

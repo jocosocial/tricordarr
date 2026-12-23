@@ -4,10 +4,9 @@ import {DataTable, Text} from 'react-native-paper';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {FormView} from '#src/Components/Forms/FormView';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useFeature} from '#src/Context/Contexts/FeatureContext';
@@ -43,9 +42,8 @@ export const FeatureSettingsScreen = () => {
         refreshControl={
           <AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} enabled={!preRegistrationMode} />
         }>
-        <ListSection>
-          <ListSubheader>Server Features</ListSubheader>
-          <PaddedContentView padTop={true}>
+        <RowGroup title={'Server Features'}>
+          <FormView>
             <Text>Notification Data</Text>
             <DataTable>
               <DataTable.Header>
@@ -59,8 +57,8 @@ export const FeatureSettingsScreen = () => {
                 </DataTable.Row>
               ))}
             </DataTable>
-          </PaddedContentView>
-          <PaddedContentView>
+          </FormView>
+          <FormView>
             <Text>Internal State</Text>
             <DataTable>
               <DataTable.Header>
@@ -74,8 +72,8 @@ export const FeatureSettingsScreen = () => {
                 );
               })}
             </DataTable>
-          </PaddedContentView>
-        </ListSection>
+          </FormView>
+        </RowGroup>
         <FormSection title={'Experiments'}>
           <SwitchRow
             testID={'enableExperiments-switch'}

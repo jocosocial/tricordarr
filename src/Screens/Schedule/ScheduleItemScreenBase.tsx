@@ -1,5 +1,5 @@
 import pluralize from 'pluralize';
-import React from 'react';
+import React, {type ReactNode} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
@@ -9,12 +9,11 @@ import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {EventPerformerListItem} from '#src/Components/Lists/Items/Event/EventPerformerListItem';
 import {EventPhotographerListItem} from '#src/Components/Lists/Items/Event/EventPhotographerListItem';
 import {UserChipsListItem} from '#src/Components/Lists/Items/User/UserChipsListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {EventLocationActionsMenu} from '#src/Components/Menus/Events/EventLocationActionsMenu';
 import {ContentText} from '#src/Components/Text/ContentText';
 import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LFGMembershipView} from '#src/Components/Views/Schedule/LFGMembershipView';
 import {FezCanceledView} from '#src/Components/Views/Static/FezCanceledView';
@@ -117,14 +116,152 @@ export const ScheduleItemScreenBase = ({
     );
   }
 
-  const getInfoContent = () => {
-    if ('fezID' in eventData) {
-      return <ContentText text={eventData.info} />;
-    } else if ('eventID' in eventData) {
-      return <ContentText text={eventData.description} />;
-    }
-    return null;
+  /** The long text of the item: an event's description or an LFG's info. Empty when there is none. */
+  const getDescriptionText = () => {
+    const text = 'fezID' in eventData ? eventData.info : 'eventID' in eventData ? eventData.description : undefined;
+    return text?.trim() ? text : undefined;
   };
+
+  const detailRows: ReactNode[] = [];
+  const peopleRows: ReactNode[] = [];
+  const description = getDescriptionText();
+
+  detailRows.push(
+    <DataFieldListItem key={'title'} icon={AppIcons.events} description={eventData.title} title={'Title'} />,
+    <DataFieldListItem
+      key={'date'}
+      icon={AppIcons.time}
+      description={getDurationString(
+        eventData.startTime,
+        eventData.endTime,
+        eventData.timeZoneID,
+        true,
+        appConfig.schedule.timeZoneLabelMode,
+      )}
+      title={'Date'}
+    />,
+    showLocationActions && 'eventID' in eventData ? (
+      <EventLocationActionsMenu
+        key={'location'}
+        location={eventData.location}
+        cruiseDay={calcDayTime(new Date(eventData.startTime)).cruiseDay}
+        onPress={handleLocation}
+      />
+    ) : (
+      <DataFieldListItem
+        key={'location'}
+        icon={AppIcons.map}
+        description={eventData.location}
+        title={'Location'}
+        onPress={handleLocation}
+        chevron={true}
+      />
+    ),
+  );
+
+  if ('eventID' in eventData) {
+    detailRows.push(
+      <DataFieldListItem key={'type'} icon={AppIcons.type} description={eventData.eventType} title={'Type'} />,
+    );
+    if (eventData.ageRating) {
+      detailRows.push(
+        <DataFieldListItem
+          key={'ageRating'}
+          icon={AppIcons.ageRating}
+          description={AgeRatingHelpers.getLabel(eventData.ageRating)}
+          title={'Age Rating'}
+        />,
+      );
+    }
+    if (eventData.performers.length !== 0) {
+      peopleRows.push(<EventPerformerListItem key={'performers'} performers={eventData.performers} />);
+    }
+    if (eventData.shutternautData?.photographers && eventData.shutternautData.photographers.length !== 0) {
+      peopleRows.push(
+        <EventPhotographerListItem key={'photographers'} photographers={eventData.shutternautData.photographers} />,
+      );
+    }
+  }
+
+  if ('fezID' in eventData) {
+    detailRows.push(
+      <DataFieldListItem
+        key={'type'}
+        icon={AppIcons.type}
+        description={FezTypeHelpers.getLabel(eventData.fezType)}
+        title={'Type'}
+      />,
+    );
+    if (FezVisibilityHelpers.isMeaningful(eventData.fezType) && FezVisibilityHelpers.getLabel(eventData.visibility)) {
+      detailRows.push(
+        <DataFieldListItem
+          key={'visibility'}
+          icon={AppIcons.hide}
+          description={FezVisibilityHelpers.getLabel(eventData.visibility)}
+          title={'Visibility'}
+        />,
+      );
+    }
+    if (showLfgChat) {
+      detailRows.push(
+        <DataFieldListItem
+          key={'chat'}
+          icon={AppIcons.chat}
+          description={getChatDescription}
+          title={'Chat'}
+          chevron={true}
+          onPress={() =>
+            openPath(AppPaths.fezChat(eventData.fezID, eventData.fezType, {initialReadCount}), {
+              mode: 'popToOrPush',
+            })
+          }
+        />,
+      );
+    }
+    if (eventData.fezType === FezType.privateEvent) {
+      peopleRows.push(
+        <DataFieldListItem
+          key={'owner'}
+          icon={AppIcons.user}
+          description={getUserBylineString(eventData.owner, true, true)}
+          title={'Owner'}
+          chevron={true}
+          onPress={() => openPath(AppPaths.userProfile(eventData.owner.userID))}
+        />,
+        <UserChipsListItem
+          key={'participants'}
+          users={eventData.members?.participants}
+          title={'Participants'}
+          // Participant management isn't available to pre-registration users.
+          onPress={preRegistrationMode ? undefined : () => openPath(AppPaths.lfgParticipation(eventData.fezID))}
+        />,
+      );
+    }
+    if (FezTypeHelpers.isLFGType(eventData.fezType) && showLfgChat) {
+      peopleRows.push(
+        <DataFieldListItem
+          key={'participation'}
+          icon={AppIcons.group}
+          description={getParticipantLabel(eventData)}
+          title={'Participation'}
+          chevron={true}
+          onPress={() => openPath(AppPaths.lfgParticipation(eventData.fezID))}
+        />,
+      );
+    }
+    if (eventData.fezType !== FezType.personalEvent) {
+      peopleRows.push(
+        <DataFieldListItem
+          key={'hostedBy'}
+          title={'Hosted By'}
+          icon={AppIcons.user}
+          chevron={true}
+          onPress={() => openPath(AppPaths.userProfile(eventData.owner.userID))}
+          description={getUserBylineString(eventData.owner, true, true)}
+        />,
+      );
+    }
+  }
 
   return (
     <AppView>
@@ -137,122 +274,15 @@ export const ScheduleItemScreenBase = ({
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        {eventData && (
-          <PaddedContentView padSides={false}>
-            <ListSection>
-              <DataFieldListItem icon={AppIcons.events} description={eventData.title} title={'Title'} />
-              <DataFieldListItem
-                icon={AppIcons.time}
-                description={getDurationString(
-                  eventData.startTime,
-                  eventData.endTime,
-                  eventData.timeZoneID,
-                  true,
-                  appConfig.schedule.timeZoneLabelMode,
-                )}
-                title={'Date'}
-              />
-              {showLocationActions && 'eventID' in eventData ? (
-                <EventLocationActionsMenu
-                  location={eventData.location}
-                  cruiseDay={calcDayTime(new Date(eventData.startTime)).cruiseDay}
-                  onPress={handleLocation}
-                />
-              ) : (
-                <DataFieldListItem
-                  icon={AppIcons.map}
-                  description={eventData.location}
-                  title={'Location'}
-                  onPress={handleLocation}
-                />
-              )}
-              {'eventID' in eventData && (
-                <>
-                  <DataFieldListItem icon={AppIcons.type} description={eventData.eventType} title={'Type'} />
-                  {eventData.ageRating && (
-                    <DataFieldListItem
-                      icon={AppIcons.ageRating}
-                      description={AgeRatingHelpers.getLabel(eventData.ageRating)}
-                      title={'Age Rating'}
-                    />
-                  )}
-                  {eventData.description && (
-                    <DataFieldListItem icon={AppIcons.description} description={getInfoContent} title={'Description'} />
-                  )}
-                  {eventData.performers.length !== 0 && <EventPerformerListItem performers={eventData.performers} />}
-                  {eventData.shutternautData?.photographers && eventData.shutternautData.photographers.length !== 0 && (
-                    <EventPhotographerListItem photographers={eventData.shutternautData.photographers} />
-                  )}
-                </>
-              )}
-              {'fezID' in eventData && (
-                <>
-                  {FezTypeHelpers.isLFGType(eventData.fezType) ||
-                    (eventData.fezType === FezType.privateEvent && (
-                      <DataFieldListItem
-                        icon={AppIcons.user}
-                        description={getUserBylineString(eventData.owner, true, true)}
-                        title={'Owner'}
-                        onPress={() => openPath(AppPaths.userProfile(eventData.owner.userID))}
-                      />
-                    ))}
-                  {showLfgChat && (
-                    <DataFieldListItem
-                      icon={AppIcons.chat}
-                      description={getChatDescription}
-                      title={'Chat'}
-                      onPress={() =>
-                        openPath(AppPaths.fezChat(eventData.fezID, eventData.fezType, {initialReadCount}), {
-                          mode: 'popToOrPush',
-                        })
-                      }
-                    />
-                  )}
-                  <DataFieldListItem icon={AppIcons.description} description={getInfoContent} title={'Description'} />
-                  {eventData.fezType === FezType.privateEvent && (
-                    <UserChipsListItem
-                      users={eventData.members?.participants}
-                      title={'Participants'}
-                      // Participant management isn't available to pre-registration users.
-                      onPress={
-                        preRegistrationMode ? undefined : () => openPath(AppPaths.lfgParticipation(eventData.fezID))
-                      }
-                    />
-                  )}
-                  {FezTypeHelpers.isLFGType(eventData.fezType) && showLfgChat && (
-                    <DataFieldListItem
-                      icon={AppIcons.group}
-                      description={getParticipantLabel(eventData)}
-                      title={'Participation'}
-                      onPress={() => openPath(AppPaths.lfgParticipation(eventData.fezID))}
-                    />
-                  )}
-                  <DataFieldListItem
-                    icon={AppIcons.type}
-                    description={FezTypeHelpers.getLabel(eventData.fezType)}
-                    title={'Type'}
-                  />
-                  {FezVisibilityHelpers.isMeaningful(eventData.fezType) &&
-                    FezVisibilityHelpers.getLabel(eventData.visibility) && (
-                      <DataFieldListItem
-                        icon={AppIcons.hide}
-                        description={FezVisibilityHelpers.getLabel(eventData.visibility)}
-                        title={'Visibility'}
-                      />
-                    )}
-                  {eventData.fezType !== FezType.personalEvent && (
-                    <DataFieldListItem
-                      title={'Hosted By'}
-                      icon={AppIcons.user}
-                      onPress={() => openPath(AppPaths.userProfile(eventData.owner.userID))}
-                      description={getUserBylineString(eventData.owner, true, true)}
-                    />
-                  )}
-                </>
-              )}
-            </ListSection>
-          </PaddedContentView>
-        )}
+        {detailRows.length > 0 && <RowGroup>{detailRows}</RowGroup>}
+        {description ? (
+          <RowGroup title={'Description'}>
+            <GroupContentRow>
+              <ContentText text={description} />
+            </GroupContentRow>
+          </RowGroup>
+        ) : null}
+        {peopleRows.length > 0 && <RowGroup title={'People'}>{peopleRows}</RowGroup>}
       </ScrollingContentView>
       {'fezID' in eventData && <LFGMembershipView lfg={eventData} />}
     </AppView>

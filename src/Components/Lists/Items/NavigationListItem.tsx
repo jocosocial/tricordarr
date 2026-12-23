@@ -1,9 +1,12 @@
 import React, {type ReactNode, useMemo} from 'react';
-import {StyleSheet} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 
 import {ForumNewBadge} from '#src/Components/Badges/ForumNewBadge';
+import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {ListItem} from '#src/Components/Lists/ListItem';
+import {useInsideRowGroup} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 
 interface NavigationListItemBaseProps {
@@ -23,7 +26,8 @@ type NavigationListItemProps = NavigationListItemBaseProps &
 
 /**
  * List row that either opens a path (`AppPaths`) or runs a custom press handler.
- * At least one of `navPath` or `onPress` is required.
+ * At least one of `navPath` or `onPress` is required. Inside a `RowGroup` the row ends in a chevron, after any
+ * badge or custom `right`, to show that it opens a screen.
  */
 export const NavigationListItem = ({
   title,
@@ -36,6 +40,7 @@ export const NavigationListItem = ({
   onPress,
 }: NavigationListItemProps) => {
   const openPath = useOpenPath();
+  const inGroup = useInsideRowGroup();
   const {commonStyles} = useStyles();
   const isBold = bold ?? !!unreadCount;
 
@@ -45,15 +50,27 @@ export const NavigationListItem = ({
         title: {
           ...(isBold ? commonStyles.bold : undefined),
         },
+        right: {
+          ...commonStyles.flexRow,
+          ...commonStyles.alignItemsCenter,
+          ...commonStyles.gapSmall,
+          alignSelf: 'center',
+        },
       }),
     [commonStyles, isBold],
   );
 
   const getRight = () => {
-    if (right) {
-      return right();
+    const content = right ? right() : <ForumNewBadge unreadCount={unreadCount} unit={unreadUnit} />;
+    if (!inGroup) {
+      return content;
     }
-    return <ForumNewBadge unreadCount={unreadCount} unit={unreadUnit} />;
+    return (
+      <View style={styles.right}>
+        {content}
+        <AppIcon icon={AppIcons.chevronRight} />
+      </View>
+    );
   };
 
   /**
@@ -75,7 +92,7 @@ export const NavigationListItem = ({
       titleStyle={styles.title}
       description={description}
       onPress={handlePress}
-      right={right || unreadCount ? getRight : undefined}
+      right={right || unreadCount || inGroup ? getRight : undefined}
     />
   );
 };

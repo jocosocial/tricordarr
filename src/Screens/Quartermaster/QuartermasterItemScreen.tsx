@@ -11,7 +11,7 @@ import {AppChip} from '#src/Components/Chips/AppChip';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {QuartermasterItemActionsMenu} from '#src/Components/Menus/Quartermaster/QuartermasterItemActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -166,30 +166,34 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
             )}
           </PaddedContentView>
         )}
-        <DataFieldListItem title={'Name'} description={item.itemName} />
-        {item.itemDescription ? <DataFieldListItem title={'Description'} description={item.itemDescription} /> : null}
-        <DataFieldListItem
-          title={'Location'}
-          description={item.location || 'Not specified'}
-          onPress={onLocationPress}
-        />
-        <DataFieldListItem
-          title={'Updated At'}
-          description={formatDistanceToNow(new Date(item.lastModificationTime), {addSuffix: true})}
-        />
-        {item.owner ? (
-          <>
-            <DataFieldListItem title={'Posted by'} />
-            <ListSection>
-              <UserListItem
-                userHeader={item.owner}
-                onPress={() => openPath(AppPaths.userProfile(item.owner!.userID))}
-              />
-            </ListSection>
-          </>
-        ) : (
-          <DataFieldListItem title={'Posted by'} description={'Anonymous -- use the location to find them.'} />
-        )}
+        <RowGroup>
+          <DataFieldListItem title={'Name'} description={item.itemName} />
+          <DataFieldListItem
+            title={'Location'}
+            description={item.location || 'Not specified'}
+            onPress={onLocationPress}
+            chevron={!!onLocationPress}
+          />
+          <DataFieldListItem
+            inline={true}
+            title={'Updated At'}
+            description={formatDistanceToNow(new Date(item.lastModificationTime), {addSuffix: true})}
+          />
+        </RowGroup>
+        {item.itemDescription ? (
+          <RowGroup title={'Description'}>
+            <GroupContentRow>
+              <Text>{item.itemDescription}</Text>
+            </GroupContentRow>
+          </RowGroup>
+        ) : null}
+        <RowGroup title={'Posted by'}>
+          {item.owner ? (
+            <UserListItem userHeader={item.owner} onPress={() => openPath(AppPaths.userProfile(item.owner!.userID))} />
+          ) : (
+            <DataFieldListItem description={'Anonymous -- use the location to find them.'} />
+          )}
+        </RowGroup>
         {item.image && (
           <PaddedContentView padTop={true}>
             <ScaledImageCard path={item.image} />

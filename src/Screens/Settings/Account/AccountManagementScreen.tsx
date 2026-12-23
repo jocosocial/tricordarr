@@ -2,10 +2,8 @@ import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useState} from 'react';
 
 import {MinorActionListItem} from '#src/Components/Lists/Items/MinorActionListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {NotLoggedInView} from '#src/Components/Views/Static/NotLoggedInView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
@@ -48,53 +46,48 @@ export const AccountManagementScreen = ({navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <PaddedContentView padSides={false}>
-          {(currentUserID != null || isLoggingOut) && (
-            <>
-              <ListSection>
-                <ListSubheader>Manage Your Account</ListSubheader>
-                <MinorActionListItem
-                  title={'Change Username'}
-                  icon={AppIcons.edituser}
-                  onPress={() => openPath(AppPaths.changeUsername())}
-                />
-                <MinorActionListItem
-                  title={'Change Password'}
-                  icon={AppIcons.password}
-                  onPress={() => openPath(AppPaths.changePassword())}
-                />
-                <MinorActionListItem
-                  title={'Create Alt Account'}
-                  icon={AppIcons.altAccount}
-                  onPress={() => openPath(AppPaths.createAltAccount())}
-                />
-              </ListSection>
-              <ListSection>
-                <ListSubheader>User Information</ListSubheader>
-                <MinorActionListItem
-                  title={'Account Info'}
-                  icon={AppIcons.info}
-                  onPress={() => openPath(AppPaths.userInfoSettings())}
-                />
-              </ListSection>
-            </>
-          )}
-          <ListSection>
-            <ListSubheader>Log Out</ListSubheader>
-            <MinorActionListItem
-              title={'Logout this device'}
-              icon={AppIcons.logout}
-              onPress={() => confirmLogout(logoutOptions)}
-            />
-            {(currentUserID != null || isLoggingOut) && (
+        {(currentUserID != null || isLoggingOut) && (
+          <>
+            <RowGroup title={'Manage Your Account'}>
               <MinorActionListItem
-                title={'Logout all devices'}
-                icon={AppIcons.error}
-                onPress={() => confirmLogout({...logoutOptions, allDevices: true})}
+                title={'Change Username'}
+                icon={AppIcons.edituser}
+                onPress={() => openPath(AppPaths.changeUsername())}
               />
-            )}
-          </ListSection>
-        </PaddedContentView>
+              <MinorActionListItem
+                title={'Change Password'}
+                icon={AppIcons.password}
+                onPress={() => openPath(AppPaths.changePassword())}
+              />
+              <MinorActionListItem
+                title={'Create Alt Account'}
+                icon={AppIcons.altAccount}
+                onPress={() => openPath(AppPaths.createAltAccount())}
+              />
+            </RowGroup>
+            <RowGroup title={'User Information'}>
+              <MinorActionListItem
+                title={'Account Info'}
+                icon={AppIcons.info}
+                onPress={() => openPath(AppPaths.userInfoSettings())}
+              />
+            </RowGroup>
+          </>
+        )}
+        <RowGroup title={'Log Out'}>
+          <MinorActionListItem
+            title={'Logout this device'}
+            icon={AppIcons.logout}
+            onPress={() => confirmLogout(logoutOptions)}
+          />
+          {(currentUserID != null || isLoggingOut) && (
+            <MinorActionListItem
+              title={'Logout all devices'}
+              icon={AppIcons.error}
+              onPress={() => confirmLogout({...logoutOptions, allDevices: true})}
+            />
+          )}
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

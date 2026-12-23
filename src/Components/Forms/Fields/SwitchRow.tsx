@@ -3,8 +3,10 @@ import {StyleSheet, Switch, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {useGroupRowStyle} from '#src/Components/Lists/RowGroup';
 import {HelperText} from '#src/Components/Text/HelperText';
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
+import {useInsideRowGroup} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
@@ -25,6 +27,8 @@ interface SwitchRowProps {
 /**
  * A labelled switch with optional helper text. Presentational only (no Formik), so settings screens that persist
  * to app config use it directly; only the switch is tappable. BooleanField binds it to a Formik field.
+ *
+ * Inside a `RowGroup` it is a row of its own: label and help on the left, the switch on the right.
  */
 export const SwitchRow = ({
   value,
@@ -39,17 +43,21 @@ export const SwitchRow = ({
   const {theme} = useAppTheme();
   const {scale} = useTextScale();
   const {widthClass} = useFormFactor();
+  const inGroup = useInsideRowGroup();
+  const groupRowStyle = useGroupRowStyle();
   // A long label beside the switch leaves it a sliver at large text on a narrow screen, so the switch drops below it.
   const stacked = scale >= STACK_TEXT_SCALE && widthClass === 'compact';
   const textColor = disabled ? theme.colors.onSurfaceDisabled : theme.colors.onBackground;
 
+  const wrapperStyle = {
+    ...(stacked ? commonStyles.flexColumn : commonStyles.flexRow),
+    ...(stacked ? commonStyles.alignItemsStart : commonStyles.alignItemsCenter),
+    ...commonStyles.justifySpaceBetween,
+    ...(stacked ? commonStyles.gapSmall : {}),
+  };
+
   const styles = StyleSheet.create({
-    wrapper: {
-      ...(stacked ? commonStyles.flexColumn : commonStyles.flexRow),
-      ...(stacked ? commonStyles.alignItemsStart : commonStyles.alignItemsCenter),
-      ...commonStyles.justifySpaceBetween,
-      ...(stacked ? commonStyles.gapSmall : {}),
-    },
+    wrapper: wrapperStyle,
     label: {
       ...(stacked ? commonStyles.flexShrink : commonStyles.flex),
       ...(stacked ? {} : commonStyles.marginRight),
@@ -61,7 +69,39 @@ export const SwitchRow = ({
       color: textColor,
       paddingHorizontal: 0,
     },
+    groupRow: {...groupRowStyle, ...wrapperStyle},
+    groupLabel: {color: textColor},
+    groupHelp: {
+      ...commonStyles.fontSizeLabel,
+      color: disabled ? theme.colors.onSurfaceDisabled : theme.colors.onSurfaceVariant,
+    },
   });
+
+  if (inGroup) {
+    return (
+      <View style={styles.groupRow}>
+        <View style={styles.label}>
+          <Text style={styles.groupLabel}>
+            {icon && (
+              <>
+                <AppIcon size={styleDefaults.iconSizeSmall} icon={icon} color={textColor} />
+                &nbsp;
+              </>
+            )}
+            {label}
+          </Text>
+          {helperText ? <Text style={styles.groupHelp}>{helperText}</Text> : null}
+        </View>
+        <Switch
+          testID={testID}
+          accessibilityLabel={label}
+          value={value}
+          onValueChange={onValueChange}
+          disabled={disabled}
+        />
+      </View>
+    );
+  }
 
   return (
     <View>

@@ -8,9 +8,8 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {FezParticipantAddItem} from '#src/Components/Lists/Items/Fez/FezParticipantAddItem';
 import {FezParticipantListItem} from '#src/Components/Lists/Items/Fez/FezParticipantListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
@@ -170,34 +169,56 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <DataFieldListItem title={'Title'} description={lfg.title} />
-        <DataFieldListItem title={'Hosted By'} />
-        <FezParticipantListItem
-          onPress={() => openPath(AppPaths.userProfile(lfg.owner.userID))}
-          user={lfg.owner}
-          owner={lfg.owner}
-        />
-        {FezTypeHelpers.isLFGType(lfg.fezType) && (
-          <>
-            <DataFieldListItem title={'Minimum Needed'} description={lfg.minParticipants} />
-            <DataFieldListItem
-              title={'Maximum Allowed'}
-              description={lfg.maxParticipants === 0 ? 'Unlimited' : lfg.maxParticipants}
+        <RowGroup>
+          <DataFieldListItem title={'Title'} description={lfg.title} />
+          {FezTypeHelpers.isLFGType(lfg.fezType) && (
+            <>
+              <DataFieldListItem inline={true} title={'Minimum Needed'} description={lfg.minParticipants} />
+              <DataFieldListItem
+                inline={true}
+                title={'Maximum Allowed'}
+                description={lfg.maxParticipants === 0 ? 'Unlimited' : lfg.maxParticipants}
+              />
+            </>
+          )}
+        </RowGroup>
+        <RowGroup title={'Hosted By'}>
+          <FezParticipantListItem
+            onPress={() => openPath(AppPaths.userProfile(lfg.owner.userID))}
+            user={lfg.owner}
+            owner={lfg.owner}
+          />
+        </RowGroup>
+        <RowGroup title={`Participants (${lfg.participantCount})`}>
+          {manageUsers && !isFull && (
+            <FezParticipantAddItem
+              onPress={() => openPath(AppPaths.lfgAddParticipant(lfg.fezID, {fezType: lfg.fezType}))}
             />
-          </>
-        )}
-        <DataFieldListItem title={`Participants (${lfg.participantCount})`} />
-        <PaddedContentView padSides={false}>
-          <ListSection>
-            {manageUsers && !isFull && (
+          )}
+          {!isMember && !isFull && FezTypeHelpers.isLFGType(lfg.fezType) && (
+            <FezParticipantAddItem onPress={handleJoin} title={'Join this LFG'} />
+          )}
+          {lfg.members.participants.map(u => (
+            <FezParticipantListItem
+              onRemove={() => onParticipantRemove(lfg, u.userID)}
+              key={u.userID}
+              user={u}
+              owner={lfg.owner}
+              onPress={() => openPath(AppPaths.userProfile(u.userID))}
+            />
+          ))}
+        </RowGroup>
+        {isFull && !isUnlimited && (
+          <RowGroup title={`Waitlist (${lfg.members.waitingList.length})`}>
+            {manageUsers && (
               <FezParticipantAddItem
                 onPress={() => openPath(AppPaths.lfgAddParticipant(lfg.fezID, {fezType: lfg.fezType}))}
               />
             )}
-            {!isMember && !isFull && FezTypeHelpers.isLFGType(lfg.fezType) && (
+            {!isMember && !isWaitlist && isFull && FezTypeHelpers.isLFGType(lfg.fezType) && (
               <FezParticipantAddItem onPress={handleJoin} title={'Join this LFG'} />
             )}
-            {lfg.members.participants.map(u => (
+            {lfg.members.waitingList.map(u => (
               <FezParticipantListItem
                 onRemove={() => onParticipantRemove(lfg, u.userID)}
                 key={u.userID}
@@ -206,33 +227,7 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
                 onPress={() => openPath(AppPaths.userProfile(u.userID))}
               />
             ))}
-          </ListSection>
-        </PaddedContentView>
-        {isFull && !isUnlimited && (
-          <>
-            <DataFieldListItem title={`Waitlist (${lfg.members.waitingList.length})`} />
-            <PaddedContentView padSides={false}>
-              <ListSection>
-                {manageUsers && (
-                  <FezParticipantAddItem
-                    onPress={() => openPath(AppPaths.lfgAddParticipant(lfg.fezID, {fezType: lfg.fezType}))}
-                  />
-                )}
-                {!isMember && !isWaitlist && isFull && FezTypeHelpers.isLFGType(lfg.fezType) && (
-                  <FezParticipantAddItem onPress={handleJoin} title={'Join this LFG'} />
-                )}
-                {lfg.members.waitingList.map(u => (
-                  <FezParticipantListItem
-                    onRemove={() => onParticipantRemove(lfg, u.userID)}
-                    key={u.userID}
-                    user={u}
-                    owner={lfg.owner}
-                    onPress={() => openPath(AppPaths.userProfile(u.userID))}
-                  />
-                ))}
-              </ListSection>
-            </PaddedContentView>
-          </>
+          </RowGroup>
         )}
       </ScrollingContentView>
     </AppView>

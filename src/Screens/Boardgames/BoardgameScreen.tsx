@@ -2,6 +2,7 @@ import type {StackScreenProps} from '@react-navigation/stack';
 import {decode} from 'html-entities';
 import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
+import {Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {HeaderFavoriteButton} from '#src/Components/Buttons/HeaderButtons/HeaderFavoriteButton';
@@ -9,6 +10,7 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -114,25 +116,39 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <DataFieldListItem title={'Name'} description={data.gameName} />
-        {!!players && <DataFieldListItem title={'Players'} description={players} />}
-        {!!playingTime && <DataFieldListItem title={'Playing Time'} description={playingTime} />}
-        {!!data.avgRating && <DataFieldListItem title={'Rating (1-10)'} description={data.avgRating.toFixed(2)} />}
-        {!!data.yearPublished && <DataFieldListItem title={'Year'} description={data.yearPublished} />}
-        {!!data.complexity && data.complexity > 0 && (
-          <DataFieldListItem title={'Complexity (1-5)'} description={data.complexity.toFixed(0)} />
-        )}
+        <RowGroup>
+          <DataFieldListItem title={'Name'} description={data.gameName} />
+          {!!players && <DataFieldListItem inline={true} title={'Players'} description={players} />}
+          {!!playingTime && <DataFieldListItem inline={true} title={'Playing Time'} description={playingTime} />}
+          {!!data.avgRating && (
+            <DataFieldListItem inline={true} title={'Rating (1-10)'} description={data.avgRating.toFixed(2)} />
+          )}
+          {!!data.yearPublished && <DataFieldListItem inline={true} title={'Year'} description={data.yearPublished} />}
+          {!!data.complexity && data.complexity > 0 && (
+            <DataFieldListItem inline={true} title={'Complexity (1-5)'} description={data.complexity.toFixed(0)} />
+          )}
+        </RowGroup>
         {!!data.gameDescription && (
-          <DataFieldListItem title={'Description'} description={decodeHtml(data.gameDescription)} />
+          <RowGroup title={'Description'}>
+            <GroupContentRow>
+              <Text>{decodeHtml(data.gameDescription)}</Text>
+            </GroupContentRow>
+          </RowGroup>
         )}
-        {data.gameTypes.length > 0 && (
-          <DataFieldListItem title={'Game Types'} description={data.gameTypes.join(', ')} />
+        {(data.gameTypes.length > 0 || data.categories.length > 0 || data.mechanics.length > 0 || !!data.donatedBy) && (
+          <RowGroup title={'Details'}>
+            {data.gameTypes.length > 0 && (
+              <DataFieldListItem title={'Game Types'} description={data.gameTypes.join(', ')} />
+            )}
+            {data.categories.length > 0 && (
+              <DataFieldListItem title={'Categories'} description={data.categories.join(', ')} />
+            )}
+            {data.mechanics.length > 0 && (
+              <DataFieldListItem title={'Mechanics'} description={data.mechanics.join(', ')} />
+            )}
+            {!!data.donatedBy && <DataFieldListItem title={'Donated By'} description={data.donatedBy} />}
+          </RowGroup>
         )}
-        {data.categories.length > 0 && (
-          <DataFieldListItem title={'Categories'} description={data.categories.join(', ')} />
-        )}
-        {data.mechanics.length > 0 && <DataFieldListItem title={'Mechanics'} description={data.mechanics.join(', ')} />}
-        {!!data.donatedBy && <DataFieldListItem title={'Donated By'} description={data.donatedBy} />}
         {(data.isExpansion || data.hasExpansions) && (
           <PaddedContentView padTop={true}>
             <PrimaryActionButton

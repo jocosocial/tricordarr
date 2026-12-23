@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {CheckpointPreviewHelpers} from '#src/Helpers/Enums/CheckpointPreviewHelpers';
@@ -16,7 +16,7 @@ export const CheckpointSettingScreen = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ListSection>
+        <RowGroup>
           {CheckpointPreviewHelpers.getAll().map(preview => (
             <NavigationListItem
               key={preview}
@@ -25,7 +25,7 @@ export const CheckpointSettingScreen = () => {
               navPath={AppPaths.checkpointPreviewSetting(preview)}
             />
           ))}
-        </ListSection>
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

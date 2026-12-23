@@ -1,5 +1,8 @@
 // https://pictogrammers.com/library/mdi/
 export enum AppIcons {
+  // Grouped rows
+  chevronRight = 'chevron-right',
+  chevronDown = 'chevron-down',
   // Chat
   seamailCreate = 'email-plus',
   seamail = 'email-outline',

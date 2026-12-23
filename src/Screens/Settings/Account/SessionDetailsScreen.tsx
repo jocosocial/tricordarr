@@ -1,10 +1,9 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useEffect, useMemo, useState} from 'react';
-import {View} from 'react-native';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {AppScrollView} from '#src/Components/Views/Content/AppScrollView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -103,8 +102,7 @@ export const SessionDetailsScreen = ({route, navigation}: Props) => {
   return (
     <AppView>
       <AppScrollView>
-        <View>
-          <ListSubheader>Session Information</ListSubheader>
+        <RowGroup title={'Session Information'}>
           <DataFieldListItem title={'Session ID'} description={session.sessionID} />
           <DataFieldListItem title={'Server URL'} description={session.serverUrl} />
           <DataFieldListItem
@@ -115,9 +113,8 @@ export const SessionDetailsScreen = ({route, navigation}: Props) => {
           />
           <DataFieldListItem title={'Created At'} description={formatDate(session.createdAt)} />
           <DataFieldListItem title={'Last Used At'} description={formatDate(session.lastUsedAt)} />
-        </View>
-        <View>
-          <ListSubheader>Account</ListSubheader>
+        </RowGroup>
+        <RowGroup title={'Account'}>
           {account ? (
             <>
               <DataFieldListItem title={'Account ID'} description={account.accountID} />
@@ -130,7 +127,7 @@ export const SessionDetailsScreen = ({route, navigation}: Props) => {
           ) : (
             <DataFieldListItem title={'Account'} description={'Anonymous session'} />
           )}
-        </View>
+        </RowGroup>
         <PaddedContentView>
           <PrimaryActionButton
             testID={'delete-button'}

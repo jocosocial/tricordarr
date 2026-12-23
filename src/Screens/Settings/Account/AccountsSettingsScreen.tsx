@@ -5,10 +5,8 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AccountListItems} from '#src/Components/Lists/AccountListItems';
 import {MinorActionListItem} from '#src/Components/Lists/Items/MinorActionListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -47,29 +45,24 @@ export const AccountsSettingsScreen = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <PaddedContentView padSides={false}>
-          <ListSection>
-            <ListSubheader>Accounts</ListSubheader>
-            {accounts.length === 0 && sessions.length === 0 && (
-              <MinorActionListItem
-                title={'No accounts'}
-                icon={AppIcons.info}
-                onPress={() => {}}
-                description={'Add an account to log in.'}
-              />
-            )}
-            <AccountListItems />
+        <RowGroup title={'Accounts'}>
+          {accounts.length === 0 && sessions.length === 0 && (
             <MinorActionListItem
-              title={'Add Account'}
-              icon={AppIcons.new}
-              description={
-                canAddAccount ? 'Log in, create an account, or browse another server.' : MAX_ACCOUNTS_MESSAGE
-              }
-              onPress={() => navigateToAddAccount()}
-              disabled={!canAddAccount}
+              title={'No accounts'}
+              icon={AppIcons.info}
+              onPress={() => {}}
+              description={'Add an account to log in.'}
             />
-          </ListSection>
-        </PaddedContentView>
+          )}
+          <AccountListItems />
+          <MinorActionListItem
+            title={'Add Account'}
+            icon={AppIcons.new}
+            description={canAddAccount ? 'Log in, create an account, or browse another server.' : MAX_ACCOUNTS_MESSAGE}
+            onPress={() => navigateToAddAccount()}
+            disabled={!canAddAccount}
+          />
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

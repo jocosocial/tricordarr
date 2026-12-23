@@ -6,8 +6,7 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {HelperText} from '#src/Components/Text/HelperText';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {AppView} from '#src/Components/Views/AppView';
@@ -109,23 +108,19 @@ export const BackgroundConnectionSettingsAndroidView = () => {
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <NotificationPermissionWarningView />
-        <ListSection>
-          <ListSubheader>About</ListSubheader>
-        </ListSection>
-        <PaddedContentView padTop={true}>
-          <Text style={commonStyles.marginBottomSmall}>
-            The background worker (which Android calls a Foreground Service) is necessary to enable push notifications
-            in an off-grid environment. It runs on its own, so notifications keep arriving after the app is closed.
-          </Text>
-          <Text>
-            Android Law™ currently requires the app to display a notification that this worker has started. You can
-            safely dismiss the notification and the worker will continue to run.
-          </Text>
-        </PaddedContentView>
-        <ListSection>
-          <ListSubheader>Settings</ListSubheader>
-        </ListSection>
-        <FormView>
+        <RowGroup title={'About'}>
+          <FormView>
+            <Text style={commonStyles.marginBottomSmall}>
+              The background worker (which Android calls a Foreground Service) is necessary to enable push notifications
+              in an off-grid environment. It runs on its own, so notifications keep arriving after the app is closed.
+            </Text>
+            <Text>
+              Android Law™ currently requires the app to display a notification that this worker has started. You can
+              safely dismiss the notification and the worker will continue to run.
+            </Text>
+          </FormView>
+        </RowGroup>
+        <RowGroup title={'Settings'}>
           <SwitchRow
             testID={'enableBackgroundWorker-switch'}
             label={'Enable Background Worker'}
@@ -151,16 +146,14 @@ export const BackgroundConnectionSettingsAndroidView = () => {
               value={notifications?.backgroundNotifications ?? false}
             />
           )}
-        </FormView>
+        </RowGroup>
         {statuses.length === 0 && (
-          <ListSection>
-            <ListSubheader>Status</ListSubheader>
+          <RowGroup title={'Status'}>
             <DataFieldListItem title={'Socket State'} description={'Not connected for any account'} />
-          </ListSection>
+          </RowGroup>
         )}
         {statuses.map(status => (
-          <ListSection key={status.accountID}>
-            <ListSubheader>Status: {statusTitle(status)}</ListSubheader>
+          <RowGroup key={status.accountID} title={`Status: ${statusTitle(status)}`}>
             <DataFieldListItem
               title={'Previous Start'}
               description={<RelativeTimeTag date={status.startedAt ? new Date(status.startedAt) : undefined} />}
@@ -184,38 +177,34 @@ export const BackgroundConnectionSettingsAndroidView = () => {
             )}
             <DataFieldListItem title={'Failed Count'} description={String(status.failedCount ?? 0)} />
             {status.lastError && <DataFieldListItem title={'Last Error'} description={status.lastError} />}
-          </ListSection>
+          </RowGroup>
         ))}
-        <PaddedContentView padBottom={false} />
         <PaddedContentView padSides={false}>
           <HelperText type={'info'} style={{color: theme.colors.onBackground}}>
             You can pull to refresh this page if you believe the WebSocket state is out of date.
           </HelperText>
         </PaddedContentView>
-        <ListSection>
-          <ListSubheader>Control</ListSubheader>
-        </ListSection>
-        <DataFieldListItem title={'Enabled'} description={String(enableUserNotifications)} />
-        <PaddedContentView>
-          <PrimaryActionButton
-            testID={'start-button'}
-            buttonText={'Start'}
-            buttonColor={theme.colors.twitarrPositiveButton}
-            onPress={() => startPushProvider().then(() => onRefresh())}
-            style={[commonStyles.marginTopSmall]}
-          />
-          <PrimaryActionButton
-            testID={'stop-button'}
-            buttonText={'Stop'}
-            buttonColor={theme.colors.twitarrNegativeButton}
-            onPress={() =>
-              stopPushProvider()
-                .then(() => onRefresh())
-                .catch(error => logger.error('Failed to stop push provider', error))
-            }
-            style={[commonStyles.marginTopSmall]}
-          />
-        </PaddedContentView>
+        <RowGroup title={'Control'}>
+          <DataFieldListItem inline={true} title={'Enabled'} description={String(enableUserNotifications)} />
+          <FormView>
+            <PrimaryActionButton
+              testID={'start-button'}
+              buttonText={'Start'}
+              buttonColor={theme.colors.twitarrPositiveButton}
+              onPress={() => startPushProvider().then(() => onRefresh())}
+            />
+            <PrimaryActionButton
+              testID={'stop-button'}
+              buttonText={'Stop'}
+              buttonColor={theme.colors.twitarrNegativeButton}
+              onPress={() =>
+                stopPushProvider()
+                  .then(() => onRefresh())
+                  .catch(error => logger.error('Failed to stop push provider', error))
+              }
+            />
+          </FormView>
+        </RowGroup>
         <PaddedContentView padSides={false}>
           <HelperText type={'info'} style={{color: theme.colors.onBackground}}>
             Note: It may take a few seconds for the worker notification to appear on start.

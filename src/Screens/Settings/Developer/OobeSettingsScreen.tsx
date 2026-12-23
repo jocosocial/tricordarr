@@ -1,10 +1,10 @@
 import React from 'react';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
+import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
@@ -26,30 +26,33 @@ export const OobeSettingsScreen = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ListSubheader>Config</ListSubheader>
-        <DataFieldListItem title={'Expected'} description={String(AppConstants.oobeExpectedVersion)} />
-        <DataFieldListItem title={'Completed'} description={String(oobeCompletedVersion)} />
-        <PaddedContentView>
-          <PrimaryActionButton testID={'reset-button'} buttonText={'Reset'} onPress={resetOobeVersion} />
-        </PaddedContentView>
-        <ListSubheader>Welcome Card</ListSubheader>
-        <DataFieldListItem title={'Dismissed'} description={String(appConfig.dismissWelcomeAboard)} />
-        <PaddedContentView>
-          <PrimaryActionButton
-            testID={'reenableWelcomeCard-button'}
-            buttonText={'Re-enable Welcome Card'}
-            onPress={() => updateAppConfig({dismissWelcomeAboard: false})}
-          />
-        </PaddedContentView>
-        <ListSubheader>Debugging</ListSubheader>
-        <PaddedContentView padTop={true}>
-          <PrimaryActionButton
-            testID={'enterOOBE-button'}
-            buttonText={'Enter OOBE'}
-            buttonColor={theme.colors.twitarrNeutralButton}
-            onPress={() => openPath(AppPaths.oobe())}
-          />
-        </PaddedContentView>
+        <RowGroup title={'Config'}>
+          <DataFieldListItem inline={true} title={'Expected'} description={String(AppConstants.oobeExpectedVersion)} />
+          <DataFieldListItem inline={true} title={'Completed'} description={String(oobeCompletedVersion)} />
+          <FormView>
+            <PrimaryActionButton testID={'reset-button'} buttonText={'Reset'} onPress={resetOobeVersion} />
+          </FormView>
+        </RowGroup>
+        <RowGroup title={'Welcome Card'}>
+          <DataFieldListItem inline={true} title={'Dismissed'} description={String(appConfig.dismissWelcomeAboard)} />
+          <FormView>
+            <PrimaryActionButton
+              testID={'reenableWelcomeCard-button'}
+              buttonText={'Re-enable Welcome Card'}
+              onPress={() => updateAppConfig({dismissWelcomeAboard: false})}
+            />
+          </FormView>
+        </RowGroup>
+        <RowGroup title={'Debugging'}>
+          <FormView>
+            <PrimaryActionButton
+              testID={'enterOOBE-button'}
+              buttonText={'Enter OOBE'}
+              buttonColor={theme.colors.twitarrNeutralButton}
+              onPress={() => openPath(AppPaths.oobe())}
+            />
+          </FormView>
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

@@ -7,7 +7,7 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {FezParticipantAddItem} from '#src/Components/Lists/Items/Fez/FezParticipantAddItem';
 import {FezParticipantListItem} from '#src/Components/Lists/Items/Fez/FezParticipantListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {FezChatDetailsScreenActionsMenu} from '#src/Components/Menus/Fez/FezChatDetailsScreenActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -103,15 +103,16 @@ const FezChatDetailsScreenInner = ({navigation}: Props) => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <DataFieldListItem title={'Title'} description={fezData.title} />
-        <DataFieldListItem title={'Type'} description={fezData.fezType} />
-        {fezData.members && <DataFieldListItem title={'Total Posts'} description={fezData.members?.postCount} />}
-        <DataFieldListItem
-          title={'Websocket'}
-          description={fezSocket ? WebSocketState[fezSocket.readyState as keyof typeof WebSocketState] : 'undefined'}
-        />
-        <DataFieldListItem title={'Participants'} />
-        <ListSection>
+        <RowGroup>
+          <DataFieldListItem title={'Title'} description={fezData.title} />
+          <DataFieldListItem title={'Type'} description={fezData.fezType} />
+          {fezData.members && <DataFieldListItem title={'Total Posts'} description={fezData.members?.postCount} />}
+          <DataFieldListItem
+            title={'Websocket'}
+            description={fezSocket ? WebSocketState[fezSocket.readyState as keyof typeof WebSocketState] : 'undefined'}
+          />
+        </RowGroup>
+        <RowGroup title={'Participants'}>
           {manageUsers && (
             <FezParticipantAddItem
               onPress={() => {
@@ -129,7 +130,7 @@ const FezChatDetailsScreenInner = ({navigation}: Props) => {
                 onPress={() => openPath(AppPaths.userProfile(u.userID))}
               />
             ))}
-        </ListSection>
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

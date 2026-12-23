@@ -6,6 +6,7 @@ import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {SliderField} from '#src/Components/Forms/Fields/SliderField';
 import {FormView} from '#src/Components/Forms/FormView';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import type {NotificationPollingSettingsFormValues} from '#src/Types/FormValues';
 
 interface NotificationPollingSettingsFormProps {
@@ -24,7 +25,7 @@ export const NotificationPollingSettingsForm = (props: NotificationPollingSettin
   return (
     <Formik initialValues={props.initialValues} onSubmit={props.onSubmit} validationSchema={validationSchema}>
       {({values, handleSubmit, isSubmitting, isValid, dirty}) => (
-        <FormView>
+        <RowGroup>
           <BooleanField
             name={'enableNotificationPolling'}
             testID={'notificationPollingEnable-switch'}
@@ -45,14 +46,16 @@ export const NotificationPollingSettingsForm = (props: NotificationPollingSettin
             testID={'notificationPollingInterval-slider'}
             helperText={'Minutes between automatic refreshing of notification information from the server.'}
           />
-          <PrimaryActionButton
-            disabled={!isValid || isSubmitting || !dirty}
-            isLoading={isSubmitting}
-            onPress={handleSubmit}
-            buttonText={'Save'}
-            testID={'notificationPollingSave-button'}
-          />
-        </FormView>
+          <FormView>
+            <PrimaryActionButton
+              disabled={!isValid || isSubmitting || !dirty}
+              isLoading={isSubmitting}
+              onPress={handleSubmit}
+              buttonText={'Save'}
+              testID={'notificationPollingSave-button'}
+            />
+          </FormView>
+        </RowGroup>
       )}
     </Formik>
   );
