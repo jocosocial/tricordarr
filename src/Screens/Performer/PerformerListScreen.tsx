@@ -1,7 +1,7 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import type {FlashListRef} from '@shopify/flash-list';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {View} from 'react-native';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {StyleSheet, View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
@@ -10,8 +10,8 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {PerformerFlashList} from '#src/Components/Lists/Performer/PerformerFlashList';
 import {PerformerListActionsMenu} from '#src/Components/Menus/Performer/PerformerListActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
+import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
@@ -36,8 +36,27 @@ export const PerformerListScreen = (props: Props) => {
   );
 };
 
+/** Widest the Official and Shadow buttons grow on a wide grid. */
+const TYPE_BUTTONS_MAX_WIDTH = 480;
+
 const PerformerListScreenInner = ({navigation, route}: Props) => {
   const openPath = useOpenPath();
+  const {commonStyles} = useStyles();
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        // Centered and capped so the buttons do not stretch across a five column grid.
+        typeButtons: {
+          ...commonStyles.paddingTopSmall,
+          ...commonStyles.paddingBottomSmall,
+          ...commonStyles.paddingHorizontalSmall,
+          width: '100%',
+          maxWidth: TYPE_BUTTONS_MAX_WIDTH,
+          alignSelf: 'center',
+        },
+      }),
+    [commonStyles],
+  );
   const [performerType, setPerformerType] = useState<PerformerType>(route.params?.performerType || 'official');
   const {data, refetch, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading} = usePerformersQuery({
     performerType: performerType,
@@ -65,11 +84,11 @@ const PerformerListScreenInner = ({navigation, route}: Props) => {
 
   const renderListHeader = useCallback(() => {
     return (
-      <PaddedContentView padTop={true}>
+      <View style={styles.typeButtons}>
         <PerformerTypeButtons performerType={performerType} setPerformerType={setPerformerType} />
-      </PaddedContentView>
+      </View>
     );
-  }, [performerType]);
+  }, [performerType, styles.typeButtons]);
 
   const getHeaderButtons = useCallback(() => {
     return (
@@ -109,10 +128,12 @@ const PerformerListScreenInner = ({navigation, route}: Props) => {
     );
   }
 
+  // The grid fills the window beside the rail; the list scrolls from edge to edge, so a drag anywhere scrolls it.
   return (
-    <AppView>
+    <AppView contentWidth={'full'}>
       <PerformerFlashList
         ref={flashListRef}
+        width={'full'}
         items={performers}
         handleLoadNext={handleLoadNext}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}

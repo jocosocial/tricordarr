@@ -9,7 +9,6 @@ import {DailyThemeCard} from '#src/Components/Cards/MainScreen/DailyThemeCard';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DailyThemeCardList} from '#src/Components/Lists/DailyThemeCardList';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
@@ -73,10 +72,9 @@ const DailyThemesScreenInner = () => {
         isStack={true}
         // Leaves room under the last card for the FAB TwitarrTeam sees.
         overScroll={access.canManageThemes}
+        // The band spans the content area, edge to rail; the cards stay in the column.
+        fullWidthHeader={<ListTitleView title={`Today is day #${cruiseDayIndex}`} />}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <PaddedContentView padSides={false} padBottom={false}>
-          <ListTitleView title={`Today is day #${cruiseDayIndex}`} />
-        </PaddedContentView>
         <DailyThemeCardList>
           {data?.map(dt => (
             <DailyThemeCard key={dt.cruiseDay} dailyTheme={dt} cardTitle={`Theme for day #${dt.cruiseDay}:`} />

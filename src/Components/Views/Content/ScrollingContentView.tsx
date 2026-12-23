@@ -37,6 +37,11 @@ interface ScrollingContentViewProps {
    * home indicator and scrolls under it. Pass false where a composer pinned below this view already clears the inset.
    */
   clearBottomInset?: boolean;
+  /**
+   * Content that scrolls with the rest but spans the whole scroll view, such as a section band, instead of the
+   * content column. Only matters where the column is capped (a tablet); it is just the first child elsewhere.
+   */
+  fullWidthHeader?: React.ReactNode;
 }
 
 /**
@@ -69,6 +74,7 @@ export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChil
       style,
       bottomOffset,
       clearBottomInset = true,
+      fullWidthHeader,
     },
     ref,
   ) => {
@@ -84,21 +90,21 @@ export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChil
     const unlockScroll = useCallback(() => setScrollLocked(false), []);
     const scrollLock = useMemo(() => ({lockScroll, unlockScroll, canLock: true}), [lockScroll, unlockScroll]);
 
+    const hasHeader = fullWidthHeader !== undefined && fullWidthHeader !== null;
+    const columnStyle = useMemo(
+      () =>
+        claimColumn
+          ? contentWidth === 'wide'
+            ? commonStyles.scrollContentColumnWide
+            : commonStyles.scrollContentColumn
+          : undefined,
+      [claimColumn, commonStyles.scrollContentColumn, commonStyles.scrollContentColumnWide, contentWidth],
+    );
+    // With a full width header the cap moves from the content container to a column below the header.
     const contentContainerStyle = useMemo(() => {
-      const columnStyle = claimColumn
-        ? contentWidth === 'wide'
-          ? commonStyles.scrollContentColumnWide
-          : commonStyles.scrollContentColumn
-        : undefined;
-      return bottomInset ? {...columnStyle, paddingBottom: bottomInset} : columnStyle;
-    }, [
-      bottomInset,
-      claimColumn,
-      commonStyles.scrollContentColumn,
-      commonStyles.scrollContentColumnWide,
-      contentWidth,
-    ]);
-
+      const containerStyle = hasHeader ? undefined : columnStyle;
+      return bottomInset ? {...containerStyle, paddingBottom: bottomInset} : containerStyle;
+    }, [bottomInset, columnStyle, hasHeader]);
     const styles = useMemo(
       () =>
         StyleSheet.create({
@@ -128,9 +134,20 @@ export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChil
         scrollsToTop={false}>
         <ContentColumnContext.Provider value={claimColumn ? withinColumn : column}>
           <ScrollLockContext.Provider value={scrollLock}>
-            <View style={styles.scrollView} onLayout={onLayout}>
-              {children}
-            </View>
+            {hasHeader ? (
+              <>
+                {fullWidthHeader}
+                <View style={columnStyle}>
+                  <View style={styles.scrollView} onLayout={onLayout}>
+                    {children}
+                  </View>
+                </View>
+              </>
+            ) : (
+              <View style={styles.scrollView} onLayout={onLayout}>
+                {children}
+              </View>
+            )}
           </ScrollLockContext.Provider>
         </ContentColumnContext.Provider>
       </KeyboardAwareScrollView>

@@ -8,6 +8,7 @@ import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useColumnWidth} from '#src/Hooks/Layout/useColumnWidth';
 import {useGridScrollAnchor} from '#src/Hooks/List/useGridScrollAnchor';
+import {getGridColumnCount} from '#src/Libraries/Layout/GridColumns';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 interface PerformerFlashListProps {
@@ -17,32 +18,43 @@ interface PerformerFlashListProps {
   renderListHeader?: React.ComponentType<any>;
   /** Passed to each card. Should be a stable reference. */
   onPress: (header: PerformerHeaderData) => void;
+  /**
+   * 'full' fills the window beside the rail and needs its screen to use `contentWidth='full'`. 'reading' (default)
+   * fills the reading column for screens that keep the column, such as search.
+   */
+  width?: 'reading' | 'full';
 }
 
 /**
  * Grid of performer cards, shared by the performer list and search screens. Always at least two
- * columns; wider content columns on a tablet fit more, a phone always has two. A column count change remounts the list
- * and keeps the user's place (useGridScrollAnchor).
+ * columns; a tablet fits as many as `gridMinItemWidth` allows, with 16 between cards and at the edges, and a phone
+ * always has two. A column count change remounts the list and keeps the user's place (useGridScrollAnchor).
  */
 const PerformerFlashListInner = (
-  {items, refreshControl, handleLoadNext, renderListHeader, onPress}: PerformerFlashListProps,
+  {items, refreshControl, handleLoadNext, renderListHeader, onPress, width = 'reading'}: PerformerFlashListProps,
   ref: React.ForwardedRef<FlashListRef<PerformerHeaderData>>,
 ) => {
   const {commonStyles, layout} = useStyles();
-  const columnWidth = useColumnWidth('reading');
+  const columnWidth = useColumnWidth(width);
   const {isCompact} = useFormFactor();
   // Compact (every phone, at any width) keeps the two column phone grid; only wider classes fit more.
-  const numColumns = isCompact ? 2 : Math.max(2, Math.floor(columnWidth / layout.gridMinItemWidth));
+  const numColumns = isCompact
+    ? 2
+    : getGridColumnCount({width: columnWidth, minItemWidth: layout.gridMinItemWidth, minColumns: 2});
   const {listKey, initialScrollIndex, onViewableItemsChanged, viewabilityConfig} = useGridScrollAnchor(numColumns);
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
+        // Cells add 8 on every side, so the list's 8 side padding makes the 16 margin that the 16 gap matches.
         cardContainer: {
           ...commonStyles.paddingSmall,
         },
+        listContent: {
+          ...commonStyles.paddingHorizontalSmall,
+        },
       }),
-    [commonStyles.paddingSmall],
+    [commonStyles.paddingSmall, commonStyles.paddingHorizontalSmall],
   );
 
   const renderItem = useCallback(
@@ -82,6 +94,7 @@ const PerformerFlashListInner = (
       renderListHeader={renderListHeader}
       renderListFooter={renderListFooter}
       numColumns={numColumns}
+      contentContainerStyle={isCompact ? undefined : styles.listContent}
     />
   );
 };
