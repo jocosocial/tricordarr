@@ -10,7 +10,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-// Subclasses the generated base so the spec's EventEmitter members (Android-only events) are wired.
+// Subclasses the generated base so the spec's EventEmitter members (its events) are wired.
 @interface RCTNativeTricordarrModule : NativeTricordarrModuleSpecBase <NativeTricordarrModuleSpec>
 
 @end

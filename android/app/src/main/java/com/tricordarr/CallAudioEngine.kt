@@ -11,6 +11,7 @@ import android.media.AudioTrack
 import android.media.MediaRecorder
 import android.os.Build
 import android.util.Log
+import java.util.concurrent.LinkedBlockingQueue
 import kotlin.concurrent.thread
 
 /**
@@ -34,14 +35,21 @@ object CallAudioEngine {
   private const val CHANNEL_CONFIG = AudioFormat.CHANNEL_IN_MONO
   private const val AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT
   private const val AMPLIFICATION_FACTOR = 4.0f
-  private const val CAPTURE_JOIN_TIMEOUT_MS = 500L
+  private const val THREAD_JOIN_TIMEOUT_MS = 500L
 
-  // Guards the stream handles. playAudio() runs on the JS thread and stop() can run on a broadcast
-  // receiver, so writing to a track another thread has just released must be impossible.
+  // Bounds how far playback can fall behind the far end. Senders use packets of roughly 100ms.
+  private const val MAX_QUEUED_PACKETS = 5
+
+  // Guards the stream handles. start() and stop() can run on different threads, including a
+  // broadcast receiver.
   private val lock = Any()
   private var audioRecord: AudioRecord? = null
   private var audioTrack: AudioTrack? = null
   private var recordingThread: Thread? = null
+  private var playbackThread: Thread? = null
+
+  // Far-end packets waiting to be played. Only the playback thread writes to the track.
+  private val playbackQueue = LinkedBlockingQueue<ShortArray>(MAX_QUEUED_PACKETS)
   private var focusRequest: AudioFocusRequest? = null
 
   @Volatile private var isRunning = false
@@ -127,17 +135,35 @@ object CallAudioEngine {
   }
 
   /**
-   * Queues decoded far-end samples for playback. Non-blocking, because this runs on the JS thread:
-   * a blocking write would stall JS whenever the track's buffer is full.
+   * Queues decoded far-end samples for playback, dropping the oldest packet when playback has fallen
+   * behind. Never blocks, because this runs on the JS thread.
    */
   fun playAudio(samples: ShortArray) {
-    synchronized(lock) {
-      val track = audioTrack ?: return
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-        track.write(samples, 0, samples.size, AudioTrack.WRITE_NON_BLOCKING)
-      } else {
-        track.write(samples, 0, samples.size)
+    if (!isRunning) {
+      return
+    }
+    while (!playbackQueue.offer(samples)) {
+      playbackQueue.poll()
+      Log.w(TAG, "Playback queue full, dropped a packet")
+    }
+  }
+
+  /**
+   * Writes queued packets to the track until interrupted. The writes block so that a packet larger
+   * than the track's buffer is played whole: a non-blocking write discards whatever doesn't fit.
+   */
+  private fun playAudioLoop(track: AudioTrack) {
+    try {
+      while (!Thread.currentThread().isInterrupted) {
+        val samples = playbackQueue.take()
+        val written = track.write(samples, 0, samples.size)
+        if (written < 0) {
+          Log.w(TAG, "AudioTrack.write returned $written")
+          break
+        }
       }
+    } catch (e: InterruptedException) {
+      // stop() interrupts the wait for the next packet.
     }
   }
 
@@ -196,6 +222,8 @@ object CallAudioEngine {
         isRunning = true
         applyRoute(manager)
 
+        playbackQueue.clear()
+        playbackThread = thread(start = true, name = "KrakenTalkPlayback") { playAudioLoop(track) }
         recordingThread = thread(start = true, name = "KrakenTalkCapture") { captureAudioLoop(record, bufferSize) }
         Log.d(TAG, "Started successfully at ${SAMPLE_RATE}Hz")
       } catch (e: Exception) {
@@ -213,6 +241,8 @@ object CallAudioEngine {
   fun stop(context: Context) {
     val captureThread: Thread?
     val record: AudioRecord?
+    val trackThread: Thread?
+    val track: AudioTrack?
     synchronized(lock) {
       if (!isRunning) {
         return
@@ -222,17 +252,27 @@ object CallAudioEngine {
       recordingThread = null
       record = audioRecord
       audioRecord = null
-      audioTrack?.let {
-        runCatching { it.stop() }
-        it.release()
-      }
+      trackThread = playbackThread
+      playbackThread = null
+      track = audioTrack
       audioTrack = null
     }
+
+    // pause() unblocks a pending write() and interrupt() a wait for the next packet. As with capture
+    // below, release only once the thread using the stream has finished.
+    trackThread?.interrupt()
+    track?.let { runCatching { it.pause() } }
+    trackThread?.join(THREAD_JOIN_TIMEOUT_MS)
+    track?.let {
+      runCatching { it.stop() }
+      it.release()
+    }
+    playbackQueue.clear()
 
     // AudioRecord.stop() unblocks a pending read(). Release only once the capture thread has
     // finished with the record: releasing it under a read is a native crash.
     record?.let { runCatching { it.stop() } }
-    captureThread?.join(CAPTURE_JOIN_TIMEOUT_MS)
+    captureThread?.join(THREAD_JOIN_TIMEOUT_MS)
     record?.release()
 
     synchronized(lock) {

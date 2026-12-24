@@ -94,3 +94,6 @@ credentials/
 # Handbook (VitePress) build output
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+
+# Local audio for KrakenTalk call testing. Not licensed for redistribution.
+tests/fixtures/*.mp3

@@ -1,5 +1,6 @@
 import {
   CommonActions,
+  findFocusedRoute,
   getActionFromState,
   getStateFromPath,
   type NavigationAction,
@@ -242,4 +243,31 @@ export const openPath = (path: string, options: OpenPathOptions = {}): boolean =
     navigator,
     openDestination: navigateToDestinationTab,
   });
+};
+
+/** The screens a link opens on top of whatever the user is looking at, rather than in their own tab. */
+const IN_PLACE_SCREENS = ['KrakenTalkReceiveScreen'];
+
+/**
+ * How a link that arrives while the app is running moves to its state: the `getActionFromState` of the linking config.
+ * An incoming call opens in the current stack, so that ending it returns the user to where they were. A screen that
+ * can't take it, such as a setup step, leaves the link to open as usual.
+ *
+ * The action must name its `target`: a link is otherwise dispatched to the root navigator, which has no such screen.
+ *
+ * @param state The state the link resolved to.
+ * @param config The linking config.
+ */
+export const getExternalLinkAction = (
+  state: Parameters<typeof getActionFromState>[0],
+  config: Parameters<typeof getActionFromState>[1],
+): ReturnType<typeof getActionFromState> => {
+  const route = findFocusedRoute(state);
+  if (route && IN_PLACE_SCREENS.includes(route.name)) {
+    const focused = getFocusedNavigatorState();
+    if (focused?.routeNames.includes(route.name)) {
+      return {...CommonActions.navigate(route.name, route.params), target: focused.key};
+    }
+  }
+  return getActionFromState(state, config);
 };

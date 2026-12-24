@@ -28,6 +28,7 @@ interface WalkableState {
 
 /** A navigator state that has rendered, so it knows its screens: what `navigation.getState()` returns. */
 export interface WalkableStackState {
+  key?: string;
   index: number;
   routeNames: readonly string[];
   routes: readonly {name: string; params?: object}[];

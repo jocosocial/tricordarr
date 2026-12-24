@@ -1,86 +1,88 @@
 /**
- * Jitter buffer for audio packet playback smoothing.
- * Handles network latency variations by buffering incoming audio packets
- * before playing them back.
+ * Jitter buffer for incoming call audio. The ship network stalls and then delivers in bursts, so a
+ * cushion of audio is built up before playing, and a backlog is trimmed to keep the delay bounded.
  */
 
 import {createLogger} from '#src/Libraries/Logger';
 
 const logger = createLogger('AudioJitterBuffer');
 
+/** Matches the format in AudioCodec. */
+const SAMPLES_PER_MS = 16;
+
+const durationMs = (samples: Int16Array) => samples.length / SAMPLES_PER_MS;
+
+/**
+ * Holds packets until they're due. Packets are released at the rate they play, so the native queue
+ * stays short and the delay is decided here, the same way on both platforms. Sizes are measured in
+ * milliseconds of audio because packet lengths differ between senders.
+ */
 export class AudioJitterBuffer {
-  private buffer: Int16Array[] = [];
-  private readonly minBufferSize: number;
-  private readonly maxBufferSize: number;
+  private queue: Int16Array[] = [];
+  private queuedMs = 0;
+  private filling = true;
+  /** When the audio already released will finish playing. */
+  private playedUntil = 0;
 
   /**
-   * @param minBufferSize Minimum packets to buffer before starting playback (~60ms at 20ms packets)
-   * @param maxBufferSize Maximum buffer size to prevent excessive latency (~200ms)
+   * @param targetMs Audio to collect before playing, at the start and after running dry
+   * @param maxMs Most audio to hold. The oldest is dropped beyond this
+   * @param leadMs How early to release a packet, to cover a late playback timer
    */
-  constructor(minBufferSize: number = 3, maxBufferSize: number = 10) {
-    this.minBufferSize = minBufferSize;
-    this.maxBufferSize = maxBufferSize;
-  }
+  constructor(
+    private readonly targetMs: number = 200,
+    private readonly maxMs: number = 600,
+    private readonly leadMs: number = 60,
+  ) {}
 
-  /**
-   * Add an audio packet to the buffer
-   * @param samples Audio samples to enqueue
-   */
+  /** Add a received packet. */
   enqueue(samples: Int16Array): void {
-    this.buffer.push(samples);
+    this.queue.push(samples);
+    this.queuedMs += durationMs(samples);
 
-    // Drop oldest packet if buffer is full (overflow protection)
-    if (this.buffer.length > this.maxBufferSize) {
-      const dropped = this.buffer.shift();
-      logger.warn(`Buffer overflow, dropped ${dropped?.length || 0} samples. Buffer size: ${this.buffer.length}`);
+    while (this.queuedMs > this.maxMs && this.queue.length > 1) {
+      const dropped = this.queue.shift()!;
+      this.queuedMs -= durationMs(dropped);
+      logger.warn(`Backlog, dropped ${durationMs(dropped)}ms of audio`);
     }
   }
 
   /**
-   * Get the next audio packet from the buffer
-   * @returns Audio samples or null if not enough buffered
+   * The next packet to play, or null if none is due. Call this more often than every `leadMs`.
+   * @param now Monotonic time in milliseconds
    */
-  dequeue(): Int16Array | null {
-    // Wait until we have enough packets buffered
-    if (this.buffer.length >= this.minBufferSize) {
-      return this.buffer.shift() || null;
+  dequeue(now: number = performance.now()): Int16Array | null {
+    if (this.queue.length === 0) {
+      // Out of audio once the last packet has played out, not merely when the queue empties.
+      if (now >= this.playedUntil) {
+        this.filling = true;
+      }
+      return null;
     }
 
-    // Not enough packets buffered yet
-    return null;
+    if (this.filling) {
+      if (this.queuedMs < this.targetMs) {
+        return null;
+      }
+      this.filling = false;
+    }
+
+    if (this.playedUntil - now > this.leadMs) {
+      return null;
+    }
+
+    const samples = this.queue.shift()!;
+    this.queuedMs -= durationMs(samples);
+    this.playedUntil = Math.max(now, this.playedUntil) + durationMs(samples);
+    return samples;
   }
 
-  /**
-   * Check if buffer is ready for playback
-   */
-  isReady(): boolean {
-    return this.buffer.length >= this.minBufferSize;
-  }
-
-  /**
-   * Get current buffer size
-   */
-  size(): number {
-    return this.buffer.length;
-  }
-
-  /**
-   * Clear all buffered packets
-   */
+  /** Drop everything, ready for a new call. */
   clear(): void {
-    this.buffer = [];
+    this.queue = [];
+    this.queuedMs = 0;
+    this.filling = true;
+    this.playedUntil = 0;
     logger.debug('Buffer cleared');
-  }
-
-  /**
-   * Get buffer statistics for monitoring
-   */
-  getStats(): {size: number; minSize: number; maxSize: number; isReady: boolean} {
-    return {
-      size: this.buffer.length,
-      minSize: this.minBufferSize,
-      maxSize: this.maxBufferSize,
-      isReady: this.isReady(),
-    };
   }
 }

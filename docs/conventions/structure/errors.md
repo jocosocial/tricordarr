@@ -17,6 +17,15 @@ Don't make an event handler or effect `async` just to satisfy the rule.
 
 Lint misses `onPress={() => save()}`. The arrow returns the promise, and React Native drops it. Treat it the same way.
 
+## Timers
+
+Don't use `setTimeout` to wait for something to finish. The delay is a guess: too short on a slow device or network, and
+wasted time otherwise. Await its promise or subscribe to its event, and if it has neither, add one. A native module can
+declare an event in `specs/`.
+
+A timer is right when time itself is the point, such as polling, backoff, debouncing or a timeout on something that may
+never answer. Clear it when the effect that set it is cleaned up.
+
 ## Common sources
 
 - **Socket messages:** use `parseSocketMessage()`, never `JSON.parse()`. It returns `undefined` for a message it can't read.

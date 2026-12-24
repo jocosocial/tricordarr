@@ -6,6 +6,7 @@ import {IconButton, Text} from 'react-native-paper';
 import {AvatarImage} from '#src/Components/Images/AvatarImage';
 import {AppView} from '#src/Components/Views/AppView';
 import {CallState, useCall} from '#src/Context/Contexts/CallContext';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
@@ -55,6 +56,8 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
   } = useCall();
   const {theme} = useAppTheme();
   const {setSnackbarPayload} = useSnackbar();
+  // Tablets have no earpiece to switch from, so the speaker control has nothing to do.
+  const {isTabletDevice} = useFormFactor();
   const endedByUserRef = useRef(false);
   const [isEnding, setIsEnding] = useState(false);
   const remoteUsernameRef = useRef<string | undefined>(undefined);
@@ -114,7 +117,8 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
                 size={48}
                 mode={'contained'}
                 selected={isMuted}
-                containerColor={isMuted ? theme.colors.errorContainer : theme.colors.surfaceVariant}
+                containerColor={isMuted ? theme.colors.errorContainer : undefined}
+                iconColor={isMuted ? theme.colors.onErrorContainer : undefined}
                 onPress={toggleMute}
                 testID={'krakenTalkMute-button'}
                 disabled={isMutePending}
@@ -130,10 +134,9 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
                 size={48}
                 mode={'contained'}
                 selected={isSpeakerOn}
-                containerColor={isSpeakerOn ? theme.colors.primaryContainer : theme.colors.surfaceVariant}
                 onPress={toggleSpeaker}
                 testID={'krakenTalkSpeaker-button'}
-                disabled={isSpeakerPending}
+                disabled={isSpeakerPending || isTabletDevice}
               />
               <Text variant={'labelSmall'} style={styles.controlLabel}>
                 Speaker

@@ -6,7 +6,6 @@ import {z} from 'zod';
 import {getRouteStacks, type RouteSpec, type StackId} from '#src/Navigation/RouteTable/RouteSpec';
 import {ROUTES} from '#src/Navigation/RouteTable/RouteTable';
 import type {ScreenName} from '#src/Navigation/RouteTable/RouteTypes';
-import * as ChatStackComponents from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import * as CommonStackComponents from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import * as ForumStackComponents from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import * as LfgStackComponents from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
@@ -25,7 +24,6 @@ const entries = Object.entries(ROUTES) as [string, RouteSpec][];
 
 /** Every screen-name enum, by the name its stack's source uses for it. */
 const enums: Record<string, Record<string, string>> = {
-  ChatStackScreenComponents: ChatStackComponents.ChatStackScreenComponents,
   CommonStackComponents: CommonStackComponents.CommonStackComponents,
   ForumStackComponents: ForumStackComponents.ForumStackComponents,
   LfgStackComponents: LfgStackComponents.LfgStackComponents,

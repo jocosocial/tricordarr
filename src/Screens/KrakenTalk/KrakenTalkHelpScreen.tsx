@@ -81,7 +81,7 @@ export const KrakenTalkHelpScreen = () => {
           </HelpTopicView>
           <HelpTopicView title={'Speaker'} icon={'volume-high'}>
             Switch between the earpiece and the speakerphone. The button is unavailable for a moment while the switch is
-            applied.
+            applied, and always on tablets, which have no earpiece.
           </HelpTopicView>
           <HelpTopicView title={'Hang Up'} icon={'phone-hangup'}>
             End the call.

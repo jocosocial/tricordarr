@@ -225,7 +225,7 @@ export const CallProvider = ({children}: PropsWithChildren) => {
           logger.error('[CallProvider] Failed to set initial speaker state:', error);
         }
 
-        // Start playback loop - pull from jitter buffer every 20ms
+        // Start playback loop. The jitter buffer decides when each packet is due.
         playbackIntervalRef.current = setInterval(() => {
           const samples = jitterBuffer.dequeue();
           if (samples && samples.length > 0) {
@@ -374,8 +374,8 @@ export const CallProvider = ({children}: PropsWithChildren) => {
             try {
               // Try to decode as UTF-8 text (for JSON messages like PhoneSocketStartData)
               const text = bufferToString(buffer);
-              logger.debug('[CallProvider] Received ArrayBuffer message, decoded as text:', text.substring(0, 100));
               const data = JSON.parse(text);
+              logger.debug('[CallProvider] Received binary control message:', data);
               if (data.phonecallStartTime) {
                 logger.debug('[CallProvider] Call connected, starting audio');
                 dispatch({type: CallActions.CONNECT});
@@ -388,8 +388,10 @@ export const CallProvider = ({children}: PropsWithChildren) => {
               // Audio packets are typically much larger (at least 4 bytes for frame count + audio data)
               // If it's a small buffer, it might be a different message type
               if (buffer.byteLength < 100) {
-                const text = bufferToString(buffer);
-                logger.warn('[CallProvider] Small ArrayBuffer message that failed JSON parse:', text, jsonError);
+                logger.warn('[CallProvider] Small ArrayBuffer message that failed JSON parse:', {
+                  bufferSize: buffer.byteLength,
+                  jsonError,
+                });
               }
               try {
                 const samples = decodeAudioPacket(buffer);
@@ -737,8 +739,8 @@ export const CallProvider = ({children}: PropsWithChildren) => {
             try {
               // Try to decode as UTF-8 text (for JSON messages like PhoneSocketStartData)
               const text = bufferToString(buffer);
-              logger.debug('[CallProvider] Received ArrayBuffer message, decoded as text:', text.substring(0, 100));
               const data = JSON.parse(text);
+              logger.debug('[CallProvider] Received binary control message:', data);
               if (data.phonecallStartTime) {
                 logger.debug('[CallProvider] Call connected, starting audio');
                 dispatch({type: CallActions.CONNECT});
@@ -751,8 +753,10 @@ export const CallProvider = ({children}: PropsWithChildren) => {
               // Audio packets are typically much larger (at least 4 bytes for frame count + audio data)
               // If it's a small buffer, it might be a different message type
               if (buffer.byteLength < 100) {
-                const text = bufferToString(buffer);
-                logger.warn('[CallProvider] Small ArrayBuffer message that failed JSON parse:', text, jsonError);
+                logger.warn('[CallProvider] Small ArrayBuffer message that failed JSON parse:', {
+                  bufferSize: buffer.byteLength,
+                  jsonError,
+                });
               }
               try {
                 const samples = decodeAudioPacket(buffer);
@@ -1309,11 +1313,10 @@ export const CallProvider = ({children}: PropsWithChildren) => {
         return;
       }
 
-      // Navigate to ActiveCallScreen after answering
-      // When device is unlocked, iOS hands control to the app after CallKit answer
-      // Must navigate to the tab first since ActiveCallScreen is in a nested navigator
+      // Opened on top of the current screen rather than in its own tab, so that hanging up returns the user
+      // to where they were.
       logger.debug('[CallProvider] Navigating to ActiveCallScreen after CallKit answer');
-      openPath(AppPaths.krakenTalkActiveCall({callID}), {inTab: true});
+      openPath(AppPaths.krakenTalkActiveCall({callID}), {mode: 'popToOrPush'});
     },
     [answerCall, declineCall],
   );

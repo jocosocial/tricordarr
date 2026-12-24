@@ -16,6 +16,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
+import {NotificationPermissionWarningView} from '#src/Components/Views/Warnings/NotificationPermissionWarningView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
@@ -81,7 +82,6 @@ export const BackgroundConnectionSettingsIOSView = () => {
     });
     setEnable(newValue);
     setTimeout(() => {
-      void fetchManagerStatus();
       void fetchForegroundProviderStatus();
       void fetchWebsocketStatus();
     }, 1000);
@@ -106,7 +106,6 @@ export const BackgroundConnectionSettingsIOSView = () => {
           wifiNetworkNames: [data.shipWifiSSID],
         },
       });
-      void fetchManagerStatus();
     } else {
       setSnackbarPayload({
         message: 'No SSID found in server payload.',
@@ -129,7 +128,6 @@ export const BackgroundConnectionSettingsIOSView = () => {
         wifiNetworkNames: values.wifiNetworkNames,
       },
     });
-    void fetchManagerStatus();
   };
 
   const handleBackgroundNotifications = () => {
@@ -244,11 +242,20 @@ export const BackgroundConnectionSettingsIOSView = () => {
     void fetchWebsocketStatus();
   }, []);
 
+  // Native saves and starts the manager in its own time.
+  useEffect(() => {
+    const subscription = NativeTricordarrModule.onPushManagerChanged(() => {
+      void fetchManagerStatus();
+    });
+    return () => subscription.remove();
+  }, []);
+
   return (
     <AppView>
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+        <NotificationPermissionWarningView />
         <ListSection>
           <ListSubheader>About</ListSubheader>
         </ListSection>
