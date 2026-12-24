@@ -11,7 +11,7 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {createLogger} from '#src/Libraries/Logger';
-import {consumeStashedNavigationState, navigationRef} from '#src/Libraries/NavigationRef';
+import {consumeStashedNavigationState, markNavigationReady, navigationRef} from '#src/Libraries/NavigationRef';
 import {OobeStackNavigator} from '#src/Navigation/Stacks/Oobe/OobeStackNavigator';
 import {RootStackComponents, type RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
 import {BottomTabNavigator} from '#src/Navigation/Tabs/Bottom/BottomTabNavigator';
@@ -66,30 +66,17 @@ export const RootStackNavigator = () => {
   }, [navigation, footerHeight, navChrome]);
 
   // A flow that switched sessions mid-stack (Settings > Server URL) stashed
-  // its navigation state before the SessionBoundaryProvider remount reset it. Put it back once the container
-  // is ready again. The navigator has to mount first, and would flash the initial route (Today)
-  // for a frame, so it stays invisible until the state is restored.
+  // its navigation state before the SessionBoundaryProvider remount reset it. Put it back as soon as this
+  // navigator has mounted. It would flash the initial route (Today) for a frame, so it stays invisible until
+  // the state is restored. Anything waiting to navigate goes after that, or the restore would undo it.
   const [stashed] = useState(() => consumeStashedNavigationState());
   const [restoring, setRestoring] = useState(!!stashed);
   useEffect(() => {
-    if (!stashed) {
-      return;
+    if (stashed) {
+      navigationRef.resetRoot(stashed);
+      setRestoring(false);
     }
-    let attempts = 0;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const restore = () => {
-      if (navigationRef.isReady()) {
-        navigationRef.resetRoot(stashed);
-        // Let the restored state render before revealing it.
-        timer = setTimeout(() => setRestoring(false), 0);
-      } else if (attempts++ < 20) {
-        timer = setTimeout(restore, 50);
-      } else {
-        setRestoring(false);
-      }
-    };
-    restore();
-    return () => clearTimeout(timer);
+    return markNavigationReady();
   }, [stashed]);
 
   // Setup is where a session gets created, so a device with no session goes there even if it

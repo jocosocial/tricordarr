@@ -81,10 +81,6 @@ export const BackgroundConnectionSettingsIOSView = () => {
       enableBackgroundWorker: newValue,
     });
     setEnable(newValue);
-    setTimeout(() => {
-      void fetchForegroundProviderStatus();
-      void fetchWebsocketStatus();
-    }, 1000);
   };
 
   const handleHealthChange = (seconds: number) => {
@@ -147,10 +143,6 @@ export const BackgroundConnectionSettingsIOSView = () => {
   const handleSetupManager = async () => {
     try {
       await startPushProvider();
-      // Refresh status after recycling worker
-      void fetchManagerStatus();
-      void fetchForegroundProviderStatus();
-      void fetchWebsocketStatus();
     } catch (error) {
       logger.error('Error reconfiguring the push provider:', error);
     }
@@ -242,12 +234,21 @@ export const BackgroundConnectionSettingsIOSView = () => {
     void fetchWebsocketStatus();
   }, []);
 
-  // Native saves and starts the manager in its own time.
+  // Native starts and stops the manager and the sockets in its own time, after a change here has been stored and synced.
   useEffect(() => {
-    const subscription = NativeTricordarrModule.onPushManagerChanged(() => {
+    const managerSubscription = NativeTricordarrModule.onPushManagerChanged(() => {
       void fetchManagerStatus();
+      void fetchForegroundProviderStatus();
+      void fetchWebsocketStatus();
     });
-    return () => subscription.remove();
+    const socketSubscription = NativeTricordarrModule.onBackgroundStatusChanged(() => {
+      void fetchForegroundProviderStatus();
+      void fetchWebsocketStatus();
+    });
+    return () => {
+      managerSubscription.remove();
+      socketSubscription.remove();
+    };
   }, []);
 
   return (

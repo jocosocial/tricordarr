@@ -20,7 +20,7 @@ export type CallActionType =
   | {type: CallActions.ANSWER; payload: {callID: string}}
   | {type: CallActions.DECLINE}
   | {type: CallActions.CONNECT}
-  | {type: CallActions.END}
+  | {type: CallActions.END; failureMessage?: string}
   | {type: CallActions.UPDATE_DURATION; payload: number}
   | {type: CallActions.TOGGLE_MUTE}
   | {type: CallActions.TOGGLE_SPEAKER}
@@ -32,6 +32,8 @@ export interface CallStateType {
   isMuted: boolean;
   isSpeakerOn: boolean;
   duration: number;
+  /** Why the call that just ended failed. Undefined if it ended normally. */
+  failureMessage?: string;
 }
 
 export const initialCallState: CallStateType = {
@@ -56,6 +58,7 @@ export const callReducer = (state: CallStateType, action: CallActionType): CallS
         },
         state: CallState.INITIATING,
         duration: 0,
+        failureMessage: undefined,
       };
 
     case CallActions.RECEIVE:
@@ -70,6 +73,7 @@ export const callReducer = (state: CallStateType, action: CallActionType): CallS
         },
         state: CallState.RINGING,
         duration: 0,
+        failureMessage: undefined,
       };
 
     case CallActions.ANSWER:
@@ -91,10 +95,18 @@ export const callReducer = (state: CallStateType, action: CallActionType): CallS
       };
 
     case CallActions.DECLINE:
+      return {
+        ...initialCallState,
+        state: CallState.ENDED,
+      };
+
     case CallActions.END:
       return {
         ...initialCallState,
         state: CallState.ENDED,
+        // One call can be ended more than once (its socket closing, the hang-up finishing). A later END that knows no
+        // reason must not lose the one already given.
+        failureMessage: action.failureMessage ?? (state.state === CallState.ENDED ? state.failureMessage : undefined),
       };
 
     case CallActions.UPDATE_DURATION:

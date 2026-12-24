@@ -37,6 +37,8 @@ export interface CallContextType {
   isMuted: boolean;
   isSpeakerOn: boolean;
   callDuration: number;
+  /** Why the last call failed, already shown to the user. Undefined if it ended normally or has not ended. */
+  callFailureMessage?: string;
   /** True while a mute change is being applied to the native audio engine. */
   isMutePending: boolean;
   /** True while an audio route change is being applied to the native audio engine. */

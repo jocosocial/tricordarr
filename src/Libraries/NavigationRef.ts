@@ -56,6 +56,43 @@ export const consumeStashedNavigationState = (): RootState | undefined => {
   return state;
 };
 
+let isRootNavigatorMounted = false;
+const readyCallbacks = new Set<() => void>();
+
+/**
+ * Report that the root navigator has mounted, which runs everything waiting in `whenNavigationReady`. For
+ * RootStackNavigator only.
+ *
+ * @returns Function that reports it unmounted.
+ */
+export const markNavigationReady = (): (() => void) => {
+  isRootNavigatorMounted = true;
+  const callbacks = [...readyCallbacks];
+  readyCallbacks.clear();
+  callbacks.forEach(callback => callback());
+  return () => {
+    isRootNavigatorMounted = false;
+  };
+};
+
+/**
+ * Run `callback` once the root navigator can be navigated: now if it is mounted, else as soon as it is. A session switch
+ * remounts the root navigator inside a container that stays, so the container's own `ready` event, which fires once per
+ * container, does not report the second mount.
+ *
+ * @returns Function that stops waiting. Call it when the effect that started waiting is cleaned up.
+ */
+export const whenNavigationReady = (callback: () => void): (() => void) => {
+  if (isRootNavigatorMounted) {
+    callback();
+    return () => {};
+  }
+  readyCallbacks.add(callback);
+  return () => {
+    readyCallbacks.delete(callback);
+  };
+};
+
 /**
  * Check if navigation is ready.
  */

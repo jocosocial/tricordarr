@@ -9,7 +9,7 @@
 // https://github.com/jobtoday/react-native-image-viewing
 import FastImage from '@d11/react-native-fast-image';
 import {NavigationBar} from '@zoontek/react-native-navigation-bar';
-import {memo, useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {memo, useCallback, useEffect, useMemo, useState} from 'react';
 import {PixelRatio, StatusBar, StyleSheet, useWindowDimensions, View} from 'react-native';
 import {Gesture} from 'react-native-gesture-handler';
 import PagerView, {
@@ -68,9 +68,6 @@ const FAST_SPRING: WithSpringConfig = {
   damping: 150,
   stiffness: 900,
 };
-
-// How long taps are still ignored after the header actions menu closes.
-const MENU_DISMISS_TAP_GUARD_MS = 300;
 
 function canAnimate(lightbox: Lightbox, reduceMotion: boolean): boolean {
   if (reduceMotion) {
@@ -249,33 +246,18 @@ function ImageView({
   const [isInfoVisible, setIsInfoVisible] = useState(false);
   const [footerHeight, setFooterHeight] = useState(0);
   // Taps that land while the header actions menu is open must not hide the chrome the menu is anchored to.
-  // The tap that dismisses the menu also reaches the lightbox's tap gesture, after the menu has already
-  // reported closed. The guard is therefore released after a short delay so that tap is swallowed too,
-  // making hiding the chrome take a second tap.
-  const isMenuOpenRef = useRef(false);
-  const menuReleaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onMenuVisibleChange = useCallback((visible: boolean) => {
-    if (menuReleaseTimerRef.current) {
-      clearTimeout(menuReleaseTimerRef.current);
-      menuReleaseTimerRef.current = null;
-    }
-    if (visible) {
-      isMenuOpenRef.current = true;
-      setShowControls(true);
-      return;
-    }
-    menuReleaseTimerRef.current = setTimeout(() => {
-      isMenuOpenRef.current = false;
-      menuReleaseTimerRef.current = null;
-    }, MENU_DISMISS_TAP_GUARD_MS);
-  }, []);
-  useEffect(() => {
-    return () => {
-      if (menuReleaseTimerRef.current) {
-        clearTimeout(menuReleaseTimerRef.current);
+  // The tap that dismisses the menu also reaches the lightbox's tap gesture, and ends after the menu has
+  // closed, so the gesture checks this when the finger goes down. Hiding the chrome then takes a second tap.
+  const isMenuOpen = useSharedValue(false);
+  const onMenuVisibleChange = useCallback(
+    (visible: boolean) => {
+      isMenuOpen.set(visible);
+      if (visible) {
+        setShowControls(true);
       }
-    };
-  }, []);
+    },
+    [isMenuOpen],
+  );
   const dismissSwipeTranslateY = useSharedValue(0);
   const isFlyingAway = useSharedValue(false);
   const isPagerDragging = useSharedValue(false);
@@ -361,9 +343,6 @@ function ImageView({
   }, [imageIndexRef, isAnimated, images, thumbRects, onRequestClose]);
 
   const onTap = useCallback(() => {
-    if (isMenuOpenRef.current) {
-      return;
-    }
     setShowControls(show => !show);
   }, []);
 
@@ -420,6 +399,7 @@ function ImageView({
               imageSrc={imageSrc}
               onRequestClose={handleRequestClose}
               isPagerDragging={isPagerDragging}
+              isMenuOpen={isMenuOpen}
               activeIndexSV={activeIndexSV}
               isScaledSV={isScaledSV}
               safeAreaRef={safeAreaRef}
@@ -472,6 +452,7 @@ const LightboxImage = memo(function LightboxImage({
   onZoom,
   onRequestClose,
   isPagerDragging,
+  isMenuOpen,
   activeIndexSV,
   isScaledSV,
   isFlyingAway,
@@ -487,6 +468,7 @@ const LightboxImage = memo(function LightboxImage({
   onTap: () => void;
   onZoom: (scaled: boolean) => void;
   isPagerDragging: SharedValue<boolean>;
+  isMenuOpen: SharedValue<boolean>;
   activeIndexSV: SharedValue<number>;
   isScaledSV: SharedValue<boolean>;
   isFlyingAway: SharedValue<boolean>;
@@ -652,6 +634,7 @@ const LightboxImage = memo(function LightboxImage({
       onRequestClose={onRequestClose}
       onLoad={setFetchedDims}
       isPagerDragging={isPagerDragging}
+      isMenuOpen={isMenuOpen}
       measureSafeArea={measureSafeArea}
       imageAspect={imageAspect}
       imageDimensions={dims ?? undefined}

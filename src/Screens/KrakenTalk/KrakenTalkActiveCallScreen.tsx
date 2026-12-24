@@ -10,6 +10,7 @@ import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -44,6 +45,7 @@ export const KrakenTalkActiveCallScreen = (props: Props) => {
 const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
   const {
     currentCall,
+    callFailureMessage,
     callState,
     callDuration,
     isMuted,
@@ -61,6 +63,8 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
   const endedByUserRef = useRef(false);
   const [isEnding, setIsEnding] = useState(false);
   const remoteUsernameRef = useRef<string | undefined>(undefined);
+  // A ref, so that a reason arriving late does not run the effect below, and go back, a second time.
+  const callFailureMessageRef = useLatestRef(callFailureMessage);
 
   useEffect(() => {
     if (currentCall?.remoteUser.username) {
@@ -70,14 +74,15 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
 
   useEffect(() => {
     if (callState === CallState.ENDED || !currentCall) {
-      if (!endedByUserRef.current && remoteUsernameRef.current) {
+      // A failed call's reason is already in the snackbar.
+      if (!endedByUserRef.current && remoteUsernameRef.current && !callFailureMessageRef.current) {
         setSnackbarPayload({message: `Call with ${remoteUsernameRef.current} ended.`});
       }
       if (navigation.canGoBack()) {
         navigation.goBack();
       }
     }
-  }, [callState, currentCall, navigation, setSnackbarPayload]);
+  }, [callState, currentCall, navigation, setSnackbarPayload, callFailureMessageRef]);
 
   const handleEndCall = async () => {
     endedByUserRef.current = true;
