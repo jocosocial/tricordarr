@@ -131,6 +131,7 @@ import {KaraokeSearchScreen} from '#src/Screens/Karaoke/KaraokeSearchScreen';
 import {KrakenTalkActiveCallScreen} from '#src/Screens/KrakenTalk/KrakenTalkActiveCallScreen';
 import {KrakenTalkCreateScreen} from '#src/Screens/KrakenTalk/KrakenTalkCreateScreen';
 import {KrakenTalkHelpScreen} from '#src/Screens/KrakenTalk/KrakenTalkHelpScreen';
+import {KrakenTalkReceiveScreen} from '#src/Screens/KrakenTalk/KrakenTalkReceiveScreen';
 import {LfgAddParticipantScreen} from '#src/Screens/LFG/LfgAddParticipantScreen';
 import {LfgCreateHelpScreen} from '#src/Screens/LFG/LfgCreateHelpScreen';
 import {LfgCreateScreen} from '#src/Screens/LFG/LfgCreateScreen';
@@ -1153,6 +1154,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.krakenTalkCreateScreen}
         component={KrakenTalkCreateScreen}
         options={{title: 'New Call'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.krakenTalkReceiveScreen}
+        component={KrakenTalkReceiveScreen}
+        options={{title: 'Incoming Call'}}
       />
       <Stack.Screen
         name={CommonStackComponents.krakenTalkActiveCallScreen}

@@ -396,7 +396,7 @@ export const ROUTES = {
     query: {schema: ChatQuerySchema, keys: ['initialReadCount']},
     params: FezChatParamsSchema,
   }),
-  KrakenTalkReceiveScreen: tabOnly('SeamailTab', {
+  KrakenTalkReceiveScreen: shared('SeamailTab', {
     path: 'phonecall/:callID/from/:callerUserID/:callerUsername',
     query: {schema: KrakenTalkReceiveQuerySchema, keys: ['autoAnswer']},
     params: KrakenTalkReceiveParamsSchema,

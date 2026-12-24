@@ -1313,11 +1313,10 @@ export const CallProvider = ({children}: PropsWithChildren) => {
         return;
       }
 
-      // Navigate to ActiveCallScreen after answering
-      // When device is unlocked, iOS hands control to the app after CallKit answer
-      // Must navigate to the tab first since ActiveCallScreen is in a nested navigator
+      // Opened on top of the current screen rather than in its own tab, so that hanging up returns the user
+      // to where they were.
       logger.debug('[CallProvider] Navigating to ActiveCallScreen after CallKit answer');
-      openPath(AppPaths.krakenTalkActiveCall({callID}), {inTab: true});
+      openPath(AppPaths.krakenTalkActiveCall({callID}), {mode: 'popToOrPush'});
     },
     [answerCall, declineCall],
   );

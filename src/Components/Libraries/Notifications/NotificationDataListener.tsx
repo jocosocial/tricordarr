@@ -87,7 +87,6 @@ export const NotificationDataListener = () => {
                   if (isSim) {
                     openPath(
                       AppPaths.krakenTalkReceive(notificationData.contentID, String(caller.userID), caller.username),
-                      {inTab: true},
                     );
                     receiveCall(
                       notificationData.contentID,
