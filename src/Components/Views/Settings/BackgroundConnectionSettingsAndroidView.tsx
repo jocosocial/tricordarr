@@ -14,6 +14,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {BatteryOptimizationSettingsView} from '#src/Components/Views/Settings/BatteryOptimizationSettingsView';
+import {NotificationPermissionWarningView} from '#src/Components/Views/Warnings/NotificationPermissionWarningView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useEnableUserNotification} from '#src/Context/Contexts/EnableUserNotificationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
@@ -107,6 +108,7 @@ export const BackgroundConnectionSettingsAndroidView = () => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+        <NotificationPermissionWarningView />
         <ListSection>
           <ListSubheader>About</ListSubheader>
         </ListSection>

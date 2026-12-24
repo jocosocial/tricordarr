@@ -4,6 +4,9 @@ Jest tests cover rules: what belongs in a list, where a link goes, what time a f
 
 - **Move the rule into a pure function and test that.** Hooks and components should only fetch, call the rule and render.
   Test a hook or component directly when the behavior is in the wiring itself.
+- **When the app hands something to a library, test what the library does with it.** A test that checks only the object
+  the app built, such as a navigation action, repeats the code's own assumption about it. `TestExternalLinkAction`
+  delivers a link to a real navigation container and checks where the user ends up.
 - **Pass in anything that changes**, such as the current time, the zone table or the platform. A test must give the same
   result on any day and any machine.
 - **A new cache reducer rule isn't finished without a test.** A mistake there shows people wrong data, and nothing else

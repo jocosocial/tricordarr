@@ -2,6 +2,7 @@ import {useEffect} from 'react';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useEnableUserNotification} from '#src/Context/Contexts/EnableUserNotificationContext';
+import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {createLogger} from '#src/Libraries/Logger';
 import {startPushProvider} from '#src/Libraries/Notifications/Push';
@@ -22,6 +23,7 @@ export const PushNotificationService = () => {
   const {enableUserNotifications} = useEnableUserNotification();
   const {isLoading, accounts, serverProfiles, currentSession, currentToken} = useSession();
   const {appConfig} = useConfig();
+  const {notificationPermissionStatus} = usePermissions();
   // Signing out or removing an account that is not the active one remounts nothing, so watch the list.
   // An account's notification settings are part of it, so changing a toggle reaches native too.
   const accountsKey = accounts
@@ -48,6 +50,8 @@ export const PushNotificationService = () => {
   }, [
     isLoading,
     enableUserNotifications,
+    // The sync stops the provider without it, so granting it later must sync again.
+    notificationPermissionStatus,
     accountsKey,
     serverProfilesKey,
     currentSession?.sessionID,

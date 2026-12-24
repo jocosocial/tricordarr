@@ -1,5 +1,5 @@
 import React, {type PropsWithChildren, useCallback, useEffect, useState} from 'react';
-import {type Permission, PermissionsAndroid, Platform} from 'react-native';
+import {AppState, type Permission, PermissionsAndroid, Platform} from 'react-native';
 import {
   checkNotifications,
   check as checkPermission,
@@ -32,13 +32,24 @@ export const PermissionsProvider = ({children}: PropsWithChildren) => {
   const [microphonePermissionStatus, setMicrophonePermissionStatus] = useState<PermissionStatus | undefined>();
   const [localNetworkPermissionStatus, setLocalNetworkPermissionStatus] = useState<PermissionStatus | undefined>();
 
+  // Checked again on every return to the foreground, since the user can change it in system settings.
   useEffect(() => {
-    checkNotifications()
-      .then(({status}) => {
-        setHasNotificationPermission(status === RESULTS.GRANTED);
-        setNotificationPermissionStatus(status);
-      })
-      .catch(error => logger.error('Failed to check notification permission', error));
+    /** Read the notification permission into state. Never rejects. */
+    const check = () => {
+      checkNotifications()
+        .then(({status}) => {
+          setHasNotificationPermission(status === RESULTS.GRANTED);
+          setNotificationPermissionStatus(status);
+        })
+        .catch(error => logger.error('Failed to check notification permission', error));
+    };
+    check();
+    const subscription = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active') {
+        check();
+      }
+    });
+    return () => subscription.remove();
   }, []);
 
   const checkMicrophonePermission = useCallback(async () => {

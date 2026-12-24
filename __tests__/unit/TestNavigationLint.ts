@@ -1,5 +1,8 @@
 import {ESLint} from 'eslint';
 
+// With `CI=true` the TypeScript parser assumes a one-off run and lints the file on disk, not the code a case passes in.
+process.env.TSESTREE_SINGLE_RUN = 'false';
+
 /** Lint `code` as if it were the file at `filePath`, with the repo's ESLint config, and return the rule IDs reported. */
 const lint = async (code: string, filePath: string): Promise<string[]> => {
   const eslint = new ESLint({cwd: process.cwd()});

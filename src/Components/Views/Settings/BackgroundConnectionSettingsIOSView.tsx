@@ -16,6 +16,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
+import {NotificationPermissionWarningView} from '#src/Components/Views/Warnings/NotificationPermissionWarningView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
@@ -254,6 +255,7 @@ export const BackgroundConnectionSettingsIOSView = () => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+        <NotificationPermissionWarningView />
         <ListSection>
           <ListSubheader>About</ListSubheader>
         </ListSection>

@@ -24,6 +24,9 @@ jobs:
       - name: typecheck
         run: npm run typecheck
 
+      - name: test
+        run: npm test
+
       - name: Check generated notification tables
         run: npm run codegen:notifications -- --check
 
