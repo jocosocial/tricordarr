@@ -1,5 +1,5 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import React, {useCallback, useEffect, useRef} from 'react';
+import React, {type ReactElement, useCallback, useEffect, useRef} from 'react';
 import {View} from 'react-native';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
@@ -24,15 +24,22 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {TodayCardColumns, TodayCardsView} from '#src/Components/Views/Today/TodayCardsView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {TodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {useTodayCardsShown} from '#src/Hooks/Account/useTodayCardShown';
+import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
 import {useShellLayout} from '#src/Hooks/Layout/useShellLayout';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useClientConfig} from '#src/Hooks/Server/useClientConfig';
 import {navChromeHasRailFooter} from '#src/Libraries/Layout/ShellLayout';
-import {getTodayColumnsShown, shouldSplitTodayColumns} from '#src/Libraries/Layout/TodayColumns';
+import {
+  getTodayColumns,
+  TODAY_SIDE_PLANNER_MIN_WIDTH,
+  TODAY_SIDE_PLANNER_WIDTH,
+  type TodayCardSlot,
+} from '#src/Libraries/Layout/TodayColumns';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useTimeZoneChangesQuery} from '#src/Queries/Admin/TimeZoneQueries';
 import {useAnnouncementsQuery} from '#src/Queries/Alert/AnnouncementQueries';
@@ -49,16 +56,11 @@ type Props = StackScreenProps<MainStackParamList, typeof MainStackComponents.mai
  */
 export const TodayScreen = ({navigation}: Props) => {
   const {getLeftMainHeaderButtons} = useDrawer();
-  const {contentColumn, navChrome} = useShellLayout();
+  const {navChrome} = useShellLayout();
   const cardsShown = useTodayCardsShown();
-  const columnsShown = getTodayColumnsShown(cardsShown);
-  // The wide column only while the cards actually split into two columns; a single stack reads better at the reading
-  // column's width.
-  const splitColumns = shouldSplitTodayColumns({
-    isExpanded: contentColumn === 'wide',
-    showLeft: columnsShown.left,
-    showRight: columnsShown.right,
-  });
+  const {isTabletLayout} = useFormFactor();
+  const availableWidth = useAvailableWidth();
+  const columns = getTodayColumns({availableWidth, isTabletLayout, shown: cardsShown});
   // These queries are disabled to prevent bombarding the server on app launch. Some will fire anyway such as themes or
   // announcements but typically have a higher than usual stale time.
   // The rest are here for pull-to-refetch.
@@ -140,40 +142,40 @@ export const TodayScreen = ({navigation}: Props) => {
     });
   }, [getLeftMainHeaderButtons, getRightMainHeaderButtons, getTitle, navigation]);
 
-  // Expanded widths split the cards below the banners into two columns (TodayCardColumns) when both have a card.
-  // Everything else stacks, in the order listed.
+  const cards: Record<TodayCardSlot, ReactElement> = {
+    header: <TodayHeaderCard key={'header'} />,
+    timezoneWarning: <TodayTimezoneWarningCard key={'timezoneWarning'} />,
+    clockWarning: <TodayClockWarningCard key={'clockWarning'} />,
+    announcements: <TodayAnnouncementCards key={'announcements'} />,
+    preRegistration: <TodayPreRegistrationCard key={'preRegistration'} />,
+    welcomeAboard: <TodayWelcomeAboardCard key={'welcomeAboard'} />,
+    dailyTheme: <TodayDailyThemeCard key={'dailyTheme'} />,
+    planner: <TodayPlannerCard key={'planner'} refetchRef={refetchPlannerRef} />,
+    moderator: <TodayModeratorCard key={'moderator'} />,
+    twitarrTeam: <TodayTwitarrTeamCard key={'twitarrTeam'} />,
+    communitySupport: <TodayCommunitySupportCard key={'communitySupport'} />,
+    appUpdate: <TodayAppUpdateCard key={'appUpdate'} />,
+  };
+  // One column reads better at the reading width; several share the whole screen.
+  const hasColumns = columns.length > 1;
+  const lastColumn = columns[columns.length - 1];
+  const isPlannerAlone = lastColumn?.length === 1 && lastColumn[0] === 'planner';
+  const hasSidePlanner = isPlannerAlone && availableWidth >= TODAY_SIDE_PLANNER_MIN_WIDTH;
+
   return (
-    <AppView contentWidth={splitColumns ? 'wide' : 'reading'}>
+    <AppView contentWidth={hasColumns ? 'full' : 'reading'}>
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <TodayCardsShownContext.Provider value={cardsShown}>
-          <TodayCardsView>
-            <TodayHeaderCard />
-            <TodayTimezoneWarningCard />
-            <TodayClockWarningCard />
-            <TodayAnnouncementCards />
-            <TodayPreRegistrationCard />
-            <TodayWelcomeAboardCard />
+          {hasColumns ? (
             <TodayCardColumns
-              showLeft={columnsShown.left}
-              showRight={columnsShown.right}
-              left={
-                <>
-                  <TodayDailyThemeCard />
-                  <TodayPlannerCard refetchRef={refetchPlannerRef} />
-                </>
-              }
-              right={
-                <>
-                  <TodayModeratorCard />
-                  <TodayTwitarrTeamCard />
-                  <TodayCommunitySupportCard />
-                  <TodayAppUpdateCard />
-                </>
-              }
+              columns={columns.map(slots => slots.map(slot => cards[slot]))}
+              lastColumnWidth={hasSidePlanner ? TODAY_SIDE_PLANNER_WIDTH : undefined}
             />
-          </TodayCardsView>
+          ) : (
+            <TodayCardsView>{columns[0]?.map(slot => cards[slot])}</TodayCardsView>
+          )}
         </TodayCardsShownContext.Provider>
       </ScrollingContentView>
     </AppView>

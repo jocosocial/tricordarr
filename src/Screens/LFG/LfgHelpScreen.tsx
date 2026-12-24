@@ -1,18 +1,15 @@
 import React from 'react';
 
-import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
+import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {FavoriteChatHelpTopicView} from '#src/Components/Views/Help/Common/FavoriteChatHelpTopicView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {AppIcons} from '#src/Enums/Icons';
-import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 
 export const LfgHelpScreen = () => {
-  const openPath = useOpenPath();
-
   return (
     <AppView>
       <ScrollingContentView isStack={true} overScroll={true}>
@@ -53,24 +50,24 @@ export const LfgHelpScreen = () => {
             See what else on your schedule overlaps with this LFG.
           </HelpTopicView>
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Screens'} noMargin={true}>
-          <DataFieldListItem
+        <HelpChapterTitleView title={'Screens'}>
+          <NavigationListItem
             title={'List (Default)'}
             description={'Browse and manage LFG events.'}
             icon={AppIcons.lfg}
-            onPress={() => openPath(AppPaths.lfgListHelp())}
+            navPath={AppPaths.lfgListHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Create'}
             description={'Create a new LFG event.'}
             icon={AppIcons.new}
-            onPress={() => openPath(AppPaths.lfgCreateHelp())}
+            navPath={AppPaths.lfgCreateHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Participation'}
             description={'Guidelines for managing LFG participants.'}
             icon={AppIcons.lfgJoined}
-            onPress={() => openPath(AppPaths.lfgParticipationHelp())}
+            navPath={AppPaths.lfgParticipationHelp()}
           />
         </HelpChapterTitleView>
       </ScrollingContentView>

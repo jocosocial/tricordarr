@@ -2,10 +2,9 @@ import React, {type PropsWithChildren, useMemo} from 'react';
 import {View} from 'react-native';
 
 import {ContentColumnContext, useContentColumn} from '#src/Context/Contexts/ContentColumnContext';
-import {useFormFactor, useIsWithinSheet} from '#src/Context/Contexts/FormFactorContext';
+import {useFormFactor, useIsWithinContainer} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {shouldApplyContentColumn} from '#src/Libraries/Layout/ContentColumn';
-import {usePane} from '#src/Navigation/Split/Panes';
 
 interface ContentColumnViewProps {
   width?: 'reading' | 'wide';
@@ -22,14 +21,13 @@ export const ContentColumnView = ({children, width = 'reading'}: PropsWithChildr
   const {commonStyles} = useStyles();
   const {widthClass} = useFormFactor();
   const {isWithinContentColumn} = useContentColumn();
-  const isWithinSheet = useIsWithinSheet();
-  const pane = usePane();
+  const isWithinSheet = useIsWithinContainer();
 
   const apply = shouldApplyContentColumn({
     widthClass,
     isWithinContentColumn,
     isWithinSheet,
-    isWithinSplitView: pane === 'list',
+    isWithinSplitView: false,
     disabled: false,
   });
   const style = useMemo(

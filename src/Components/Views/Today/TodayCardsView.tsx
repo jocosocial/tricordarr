@@ -1,9 +1,8 @@
 import React, {type PropsWithChildren, type ReactNode, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 
-import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {shouldSplitTodayColumns} from '#src/Libraries/Layout/TodayColumns';
+import {GRID_GAP} from '#src/Libraries/Layout/GridColumns';
 
 /**
  * The single owner of Today screen card spacing: a column with one gap between cards and the same inset on all four
@@ -27,53 +26,40 @@ export const TodayCardsView = ({children}: PropsWithChildren) => {
 };
 
 interface TodayCardColumnsProps {
-  left: ReactNode;
-  right: ReactNode;
-  /** Whether any card in `left` is showing. The screen derives it from the same hooks the cards use. */
-  showLeft: boolean;
-  /** Whether any card in `right` is showing. */
-  showRight: boolean;
+  /** The cards of each column, top to bottom. Every column has at least one card showing. */
+  columns: ReactNode[];
+  /** The width of the last column. The others share the rest equally. Undefined shares the whole row equally. */
+  lastColumnWidth?: number;
 }
 
 /**
- * Splits cards into two equal columns on expanded widths, but only while both columns have a card showing. With one
- * column empty, or anywhere narrower than expanded, it renders `left` then `right` as plain children of the
- * TodayCardsView, so the cards stack full width in that order with the usual gaps; list cards in the order they should
- * stack. Each column keeps the same gap between cards. The caller passes `showLeft` / `showRight` because a hidden card
- * renders null and a column of nulls would still claim half the row.
+ * Today cards side by side, for a tablet: each column keeps the space between its cards, and the columns start level.
+ * `getTodayColumns` decides which card goes in which column.
  */
-export const TodayCardColumns = ({left, right, showLeft, showRight}: TodayCardColumnsProps) => {
+export const TodayCardColumns = ({columns, lastColumnWidth}: TodayCardColumnsProps) => {
   const {commonStyles} = useStyles();
-  const {isExpanded} = useFormFactor();
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        row: {
-          ...commonStyles.flexRow,
-          ...commonStyles.alignItemsStart,
-          ...commonStyles.gapSmall,
-        },
-        column: {
-          ...commonStyles.flex,
-          ...commonStyles.gapSmall,
-        },
-      }),
-    [commonStyles],
-  );
-
-  if (!shouldSplitTodayColumns({isExpanded, showLeft, showRight})) {
-    return (
-      <>
-        {left}
-        {right}
-      </>
-    );
-  }
+  const styles = useMemo(() => {
+    const column = {minWidth: 0, gap: GRID_GAP};
+    return StyleSheet.create({
+      row: {
+        ...commonStyles.flexRow,
+        ...commonStyles.alignItemsStart,
+        gap: GRID_GAP,
+        padding: GRID_GAP,
+      },
+      column: {...commonStyles.flex, ...column},
+      lastColumn:
+        lastColumnWidth === undefined ? {...commonStyles.flex, ...column} : {...column, width: lastColumnWidth},
+    });
+  }, [commonStyles, lastColumnWidth]);
 
   return (
     <View style={styles.row}>
-      <View style={styles.column}>{left}</View>
-      <View style={styles.column}>{right}</View>
+      {columns.map((cards, index) => (
+        <View key={index} style={index === columns.length - 1 ? styles.lastColumn : styles.column}>
+          {cards}
+        </View>
+      ))}
     </View>
   );
 };

@@ -20,15 +20,19 @@ import {
 import React, {type ComponentType, useContext, useEffect, useLayoutEffect, useMemo, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 
+import {UnsavedChangesWarningView} from '#src/Components/Views/Warnings/UnsavedChangesWarningView';
+import {useErrorHandler} from '#src/Context/Contexts/ErrorHandlerContext';
 import {FormFactorContext} from '#src/Context/Contexts/FormFactorContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {FormFactorWidthProvider} from '#src/Context/Providers/FormFactorWidthProvider';
 import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
 import {getListPaneWidth, shouldSplitView} from '#src/Libraries/Layout/ShellLayout';
+import {DetailPaneCloseButton} from '#src/Navigation/Split/DetailPaneCloseButton';
 import {EmptyPane, type EmptyPaneContent} from '#src/Navigation/Split/EmptyPane';
 import {ListPaneBackButton} from '#src/Navigation/Split/ListPaneBackButton';
 import {countListRoutes} from '#src/Navigation/Split/PaneModel';
 import {isListRoute, PaneContext, type SplitState, SplitStateContext} from '#src/Navigation/Split/Panes';
+import {SplitBanners} from '#src/Navigation/Split/SplitBanners';
 import {createSplitRouter} from '#src/Navigation/Split/SplitRouter';
 
 /** What a split stack takes besides a stack's own props. */
@@ -58,6 +62,8 @@ type Descriptors = ReturnType<
  * with its own header. Narrower, it draws the same state as the ordinary single stack, so links, Back and phones behave
  * as they do on any stack. Nothing about the state changes with the layout; only how much of it is drawn where.
  *
+ * What is about the whole app (`AppBanners`, the unsaved changes warning) is drawn here once, across both panes.
+ *
  * Crossing the threshold remounts the screens (one StackView becomes two), so a screen must keep what the user typed or
  * scrolled to somewhere that outlives it (composer drafts are written to storage).
  */
@@ -78,6 +84,7 @@ const SplitStackNavigator = ({
   const {isTabletDevice} = useContext(FormFactorContext);
   // Called here, outside the navigator, this is whether the tab holding the stack is the one on screen.
   const navigatorFocused = useIsFocused();
+  const {hasUnsavedWork} = useErrorHandler();
   const availableWidth = useAvailableWidth();
   const hasRoom = shouldSplitView({availableWidth, isTabletDevice});
   const [splitRouter] = useState(() => createSplitRouter(isListRoute));
@@ -134,15 +141,19 @@ const SplitStackNavigator = ({
   const split = hasRoom && listCount > 0;
   const listWidth = getListPaneWidth(availableWidth);
 
-  // The left pane's own Back and a left-aligned title, over whatever the screen set for itself.
-  const listPaneDescriptors = useMemo<Descriptors>(() => {
+  // Each pane's own header buttons, over whatever the screen set for itself: the left pane's Back and left-aligned title,
+  // and the X on the right pane's first screen.
+  const paneDescriptors = useMemo<Descriptors>(() => {
     if (!split) {
       return descriptors;
     }
     return Object.fromEntries(
       Object.entries(descriptors).map(([key, descriptor]) => {
         const index = state.routes.findIndex(route => route.key === key);
-        if (index === -1 || index >= listCount) {
+        if (index === listCount) {
+          return [key, {...descriptor, options: {...descriptor.options, headerLeft: () => <DetailPaneCloseButton />}}];
+        }
+        if (index === -1 || index > listCount) {
           return [key, descriptor];
         }
         return [
@@ -172,7 +183,11 @@ const SplitStackNavigator = ({
     [listWidth, theme.colors.outlineVariant],
   );
   const detailOpen = state.routes.length > listCount;
-  const splitState = useMemo<SplitState>(() => ({navigatorFocused, detailOpen}), [navigatorFocused, detailOpen]);
+  const [bannerHeight, setBannerHeight] = useState(0);
+  const splitState = useMemo<SplitState>(
+    () => ({navigatorFocused, detailOpen, bannerHeight}),
+    [navigatorFocused, detailOpen, bannerHeight],
+  );
   const common = {...rest, direction, describe, navigation};
 
   if (!split) {
@@ -194,23 +209,25 @@ const SplitStackNavigator = ({
       <View style={styles.row}>
         <View style={listPaneStyle} testID={'splitListPane'}>
           <PaneContext.Provider value={'list'}>
-            <FormFactorWidthProvider width={listWidth} isPane>
-              <StackView {...common} state={slice(listRoutes)} descriptors={listPaneDescriptors} />
+            <FormFactorWidthProvider width={listWidth}>
+              <StackView {...common} state={slice(listRoutes)} descriptors={paneDescriptors} />
             </FormFactorWidthProvider>
           </PaneContext.Provider>
         </View>
         <View style={styles.fill} testID={'splitDetailPane'}>
           <PaneContext.Provider value={'detail'}>
-            <FormFactorWidthProvider width={detailWidth} isPane>
+            <FormFactorWidthProvider width={detailWidth}>
               {detailRoutes.length > 0 ? (
-                <StackView {...common} state={slice(detailRoutes)} descriptors={descriptors} />
+                <StackView {...common} state={slice(detailRoutes)} descriptors={paneDescriptors} />
               ) : (
                 <EmptyPane {...emptyPane} width={detailWidth} />
               )}
             </FormFactorWidthProvider>
           </PaneContext.Provider>
         </View>
+        <SplitBanners width={availableWidth} onHeight={setBannerHeight} />
       </View>
+      <UnsavedChangesWarningView isVisible={hasUnsavedWork} />
     </SplitStateContext.Provider>,
   );
 };

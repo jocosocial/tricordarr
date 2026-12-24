@@ -30,19 +30,21 @@ export const EventHelpScreen = ({route}: EventHelpScreenProps) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true} overScroll={true}>
-        <HelpChapterTitleView title={'General'} />
-        {isOfficial ? (
-          <HelpTopicView>
-            Official Events are produced by the JoCo Cruise management and/or featured guests. These appear on the
-            schedule posted online and throughout the ship.
-          </HelpTopicView>
-        ) : (
-          <HelpTopicView>
-            Shadow Events are approved by the JoCo Cruise management but conducted by cruise attendees. These appear on
-            the schedule posted online and throughout the ship.
-          </HelpTopicView>
-        )}
-        {isOfficial ? <OfficialPerformersHelpTopicView /> : <ShadowPerformerProfilesHelpTopicView />}
+        <HelpChapterTitleView title={'General'}>
+          {isOfficial ? (
+            <HelpTopicView>
+              Official Events are produced by the JoCo Cruise management and/or featured guests. These appear on the
+              schedule posted online and throughout the ship.
+            </HelpTopicView>
+          ) : (
+            <HelpTopicView>
+              Shadow Events are approved by the JoCo Cruise management but conducted by cruise attendees. These appear
+              on the schedule posted online and throughout the ship.
+            </HelpTopicView>
+          )}
+          {isOfficial && <OfficialPerformersHelpTopicView />}
+        </HelpChapterTitleView>
+        {!isOfficial && <ShadowPerformerProfilesHelpTopicView />}
         {isOfficial && (
           <HelpChapterTitleView title={'Team Colors'}>
             <HelpTopicView>
@@ -51,42 +53,45 @@ export const EventHelpScreen = ({route}: EventHelpScreenProps) => {
             </HelpTopicView>
           </HelpChapterTitleView>
         )}
-        <HelpChapterTitleView title={'Actions'} />
-        <HelpTopicView title={'Location'} icon={AppIcons.map}>
-          Tap Location to open the deck map. Long press Location for additional actions.
-        </HelpTopicView>
-        <HelpTopicView title={'Favorite/Follow'} icon={AppIcons.favorite}>
-          Favoriting an event adds it to a list of all of your favorites. You can see all of your favorite events with a
-          filter. You will receive a push notification reminder before any favorite event starts.
-        </HelpTopicView>
-        <HelpTopicView title={'Forum'} icon={AppIcons.forum}>
-          Open the forum thread for this event to discuss it with other attendees. This option only appears if the event
-          has a forum.
-        </HelpTopicView>
-        <OverlappingHelpTopicView />
-        <HelpTopicView title={'Photostream'} icon={AppIcons.photostream}>
-          View photos from the Photostream associated with this event.
-        </HelpTopicView>
-        <ShareButtonHelpTopicView />
-        <DownloadButtonHelpTopicView>
-          Download this event as an ICS calendar file that you can import into your calendar app. Save it to a folder on
-          your device, or share it with another app.
-        </DownloadButtonHelpTopicView>
-        <HelpTopicView title={'Open in Sched'} icon={AppIcons.schedOpen}>
-          Tap to open this event in Sched.com in your browser. Long press to copy the Sched.com link to your clipboard.
-        </HelpTopicView>
-        {!isOfficial && (
-          <HelpTopicView title={'Set Organizer'} icon={AppIcons.performer}>
-            Create or edit a performer profile for yourself as the organizer of this Shadow Event. This can only be done
-            before sailing (or contact the TwitarrTeam for assistance while on board). All profile content is subject to
-            moderator review.
+        <HelpChapterTitleView title={'Actions'}>
+          <HelpTopicView title={'Location'} icon={AppIcons.map}>
+            Tap Location to open the deck map. Long press Location for additional actions.
           </HelpTopicView>
-        )}
-        <HelpButtonHelpTopicView />
-        <HelpChapterTitleView title={'Privileged Actions'} />
-        <PhotographingHelpTopicView />
-        <NeedsPhotographerHelpTopicView />
-        <ManagePerformersHelpTopicView />
+          <HelpTopicView title={'Favorite/Follow'} icon={AppIcons.favorite}>
+            Favoriting an event adds it to a list of all of your favorites. You can see all of your favorite events with
+            a filter. You will receive a push notification reminder before any favorite event starts.
+          </HelpTopicView>
+          <HelpTopicView title={'Forum'} icon={AppIcons.forum}>
+            Open the forum thread for this event to discuss it with other attendees. This option only appears if the
+            event has a forum.
+          </HelpTopicView>
+          <OverlappingHelpTopicView />
+          <HelpTopicView title={'Photostream'} icon={AppIcons.photostream}>
+            View photos from the Photostream associated with this event.
+          </HelpTopicView>
+          <ShareButtonHelpTopicView />
+          <DownloadButtonHelpTopicView>
+            Download this event as an ICS calendar file that you can import into your calendar app. Save it to a folder
+            on your device, or share it with another app.
+          </DownloadButtonHelpTopicView>
+          <HelpTopicView title={'Open in Sched'} icon={AppIcons.schedOpen}>
+            Tap to open this event in Sched.com in your browser. Long press to copy the Sched.com link to your
+            clipboard.
+          </HelpTopicView>
+          {!isOfficial && (
+            <HelpTopicView title={'Set Organizer'} icon={AppIcons.performer}>
+              Create or edit a performer profile for yourself as the organizer of this Shadow Event. This can only be
+              done before sailing (or contact the TwitarrTeam for assistance while on board). All profile content is
+              subject to moderator review.
+            </HelpTopicView>
+          )}
+          <HelpButtonHelpTopicView />
+        </HelpChapterTitleView>
+        <HelpChapterTitleView title={'Privileged Actions'}>
+          <PhotographingHelpTopicView />
+          <NeedsPhotographerHelpTopicView />
+          <ManagePerformersHelpTopicView />
+        </HelpChapterTitleView>
       </ScrollingContentView>
     </AppView>
   );

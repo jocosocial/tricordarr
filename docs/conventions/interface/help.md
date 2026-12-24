@@ -51,7 +51,9 @@ When reviewing a change, do not request Help entries for incidental gestures. Mi
 Mechanics
 ---------
 
-* Use `HelpTopicView` / `HelpChapterTitleView`.
+* A chapter is a `HelpChapterTitleView`, which draws the same outlined box as Settings (see [Row Groups](row-groups.md)).
+  Put its topics inside it as children. A topic outside a chapter has no box.
+* Text is a `HelpTopicView`. A row that opens another Help screen is a `NavigationListItem` with an `icon`.
 * A button that appears on many screens, such as Share, has one shared help entry. Reuse it from
   `src/Components/Views/Help/Common`.
 * Link new screens in `HelpManualScreen.tsx`.

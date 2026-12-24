@@ -26,16 +26,3 @@ export const useFormFactor = (): FormFactorContextType => {
 
 /** True inside a contained surface that provides its width. */
 export const useIsWithinContainer = (): boolean => useContext(FormFactorWidthContext) !== undefined;
-
-/**
- * True where the width in `FormFactorWidthContext` is a split view pane's, not a sheet's. A pane is part of the screen, so
- * it keeps the content column; a sheet or menu sizes itself and has none. Sheets reset it (`FormFactorWidthProvider`).
- */
-export const PaneWidthContext = createContext(false);
-
-/** True inside a bottom sheet, menu or dialog that provides its width, but not inside a split view pane. */
-export const useIsWithinSheet = (): boolean => {
-  const withinContainer = useIsWithinContainer();
-  const isPane = useContext(PaneWidthContext);
-  return withinContainer && !isPane;
-};

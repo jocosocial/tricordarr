@@ -7,6 +7,7 @@ import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
@@ -22,6 +23,8 @@ import {
   getTodayPlannerNowLineOffset,
   getTodayPlannerViewportHeight,
   getTodayPlannerWindow,
+  TODAY_PLANNER_HOURS_AFTER,
+  TODAY_PLANNER_TABLET_HOURS_AFTER,
 } from '#src/Libraries/TodayPlanner';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
@@ -41,8 +44,8 @@ interface TodayPlannerCardInnerProps extends TodayPlannerCardProps {
 }
 
 /**
- * A small, non-scrolling Day Planner of the user's own day: a fixed 3-hour window that slides with the clock, with
- * "now" a third of the way down, in a Today card. Only the header opens the full Day Planner; the card background does nothing, so stray taps between items are harmless.
+ * A small, non-scrolling Day Planner of the user's own day: a window of a few hours (longer on a tablet) that slides
+ * with the clock, with one hour above "now", in a Today card. Only the header opens the full Day Planner; the card background does nothing, so stray taps between items are harmless.
  */
 const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerProps) => {
   const {theme} = useAppTheme();
@@ -51,7 +54,9 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
   const {buildDayPlannerItems} = useDayPlanner();
   const {zones} = useTimeZone();
   const metrics = useDayPlannerMetrics();
-  const viewportHeight = getTodayPlannerViewportHeight(metrics.rowHeight);
+  const {isTabletLayout} = useFormFactor();
+  const hoursAfter = isTabletLayout ? TODAY_PLANNER_TABLET_HOURS_AFTER : TODAY_PLANNER_HOURS_AFTER;
+  const viewportHeight = getTodayPlannerViewportHeight(metrics.rowHeight, hoursAfter);
   const nowLineOffset = getTodayPlannerNowLineOffset(metrics.rowHeight);
   const {startDate, endDate, cruiseLength} = useCruise();
   const {dayBoundaryHour} = useServerProfile();
@@ -72,6 +77,7 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
     apparentNow,
     timeZoneID,
     metrics.rowHeight,
+    hoursAfter,
   );
   const timelineStartMs = timelineStart.getTime();
   const timelineEndMs = timelineEnd.getTime();

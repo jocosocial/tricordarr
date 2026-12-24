@@ -1,296 +1,293 @@
 import React from 'react';
 
-import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
+import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {AppIcons} from '#src/Enums/Icons';
-import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 
 /**
  * The index of the help manual.
  */
 export const HelpManualScreen = () => {
-  const openPath = useOpenPath();
-
   return (
     <AppView>
       <ScrollingContentView isStack={true} overScroll={true}>
-        <HelpChapterTitleView title={'General'} noMargin={true}>
-          <DataFieldListItem
+        <HelpChapterTitleView title={'General'}>
+          <NavigationListItem
             title={'General Help'}
             description={'Common buttons, content interactions, and general app features.'}
             icon={AppIcons.help}
-            onPress={() => openPath(AppPaths.mainHelp())}
+            navPath={AppPaths.mainHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Cruise Help'}
             description={'Where to get assistance with the JoCo Cruise event and/or Twitarr.'}
             icon={AppIcons.faq}
-            onPress={() => openPath(AppPaths.cruiseHelp())}
+            navPath={AppPaths.cruiseHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Report'}
             description={'Report content or users to the Twitarr Moderation Team.'}
             icon={AppIcons.report}
-            onPress={() => openPath(AppPaths.reportHelp())}
+            navPath={AppPaths.reportHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Network Troubleshooting'}
             description={'Fixing on-board connectivity issues to the Twitarr server.'}
             icon={AppIcons.help}
-            onPress={() => openPath(AppPaths.networkHelp())}
+            navPath={AppPaths.networkHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Accounts'}
             description={'Logging in to more than one account, switching between them, and signing out.'}
             icon={AppIcons.altAccount}
-            onPress={() => openPath(AppPaths.accountsHelp())}
+            navPath={AppPaths.accountsHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Notification Log'}
             description={
               'A record of every notification event this device received, even ones that did not produce a push notification.'
             }
             icon={AppIcons.logView}
-            onPress={() => openPath(AppPaths.notificationLogHelp())}
+            navPath={AppPaths.notificationLogHelp()}
           />
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Major Features'} noMargin={true}>
-          <DataFieldListItem
+        <HelpChapterTitleView title={'Major Features'}>
+          <NavigationListItem
             title={'Today'}
             description={'The main landing page of the app showing some useful information.'}
             icon={AppIcons.home}
-            onPress={() => openPath(AppPaths.todayHelp())}
+            navPath={AppPaths.todayHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Forums'}
             description={'Forums, threads, posts, and how to participate in discussions.'}
             icon={AppIcons.forum}
-            onPress={() => openPath(AppPaths.forumHelp())}
+            navPath={AppPaths.forumHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Seamail'}
             description={'Private messaging and group conversations.'}
             icon={AppIcons.seamail}
-            onPress={() => openPath(AppPaths.seamailHelp())}
+            navPath={AppPaths.seamailHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Looking For Group (LFG)'}
             description={'Self-organized activities with other cruisers.'}
             icon={AppIcons.lfg}
-            onPress={() => openPath(AppPaths.lfgHelp())}
+            navPath={AppPaths.lfgHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Schedule'}
             description={'Events, the schedule, day planner, and how to manage your cruise day.'}
             icon={AppIcons.events}
-            onPress={() => openPath(AppPaths.scheduleHelp())}
+            navPath={AppPaths.scheduleHelp()}
           />
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Community'} noMargin={true}>
-          <DataFieldListItem
+        <HelpChapterTitleView title={'Community'}>
+          <NavigationListItem
             title={'User Profile'}
             description={'Your bio and what information is visible to others.'}
             icon={AppIcons.profile}
-            onPress={() => openPath(AppPaths.userProfileHelp())}
+            navPath={AppPaths.userProfileHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'User Directory'}
             description={'Directory of users on the cruise.'}
             icon={AppIcons.user}
-            onPress={() => openPath(AppPaths.userDirectoryHelp())}
+            navPath={AppPaths.userDirectoryHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Performers'}
             description={'Official and Shadow performers.'}
             icon={AppIcons.performer}
-            onPress={() => openPath(AppPaths.performerHelp())}
+            navPath={AppPaths.performerHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Quartermastarr'}
             description={'Find and offer items with other attendees.'}
             icon={AppIcons.quartermaster}
-            onPress={() => openPath(AppPaths.quartermasterHelp())}
+            navPath={AppPaths.quartermasterHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'KrakenTalk'}
             description={'On-board WiFi calling with your friends.'}
             icon={AppIcons.krakentalk}
-            onPress={() => openPath(AppPaths.krakenTalkHelp())}
+            navPath={AppPaths.krakenTalkHelp()}
           />
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Entertainment'} noMargin={true}>
-          <DataFieldListItem
+        <HelpChapterTitleView title={'Entertainment'}>
+          <NavigationListItem
             title={'Photostream'}
             description={"It's a stream. Of photos. A photostream. Share what you're seeing on the ship."}
             icon={AppIcons.photostream}
-            onPress={() => openPath(AppPaths.photostreamHelp())}
+            navPath={AppPaths.photostreamHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Microkaraoke'}
             description={'Record yourself singing a line of a song, then see a video of everyones contributions.'}
             icon={AppIcons.microKaraoke}
-            onPress={() => openPath(AppPaths.microKaraokeHelp())}
+            navPath={AppPaths.microKaraokeHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Board Games'}
             description={'Find and play board games with other attendees.'}
             icon={AppIcons.games}
-            onPress={() => openPath(AppPaths.boardgameHelp())}
+            navPath={AppPaths.boardgameHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Karaoke'}
             description={'Sing your heart out with other attendees.'}
             icon={AppIcons.karaoke}
-            onPress={() => openPath(AppPaths.karaokeHelp())}
+            navPath={AppPaths.karaokeHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Daily Themes'}
             description={'Daily themes and what to expect for the day.'}
             icon={AppIcons.dailyTheme}
-            onPress={() => openPath(AppPaths.dailyThemeHelp())}
+            navPath={AppPaths.dailyThemeHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Puzzle Hunts'}
             description={'Challenge your brain with puzzle hunts.'}
             icon={AppIcons.hunts}
-            onPress={() => openPath(AppPaths.huntHelp())}
+            navPath={AppPaths.huntHelp()}
           />
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Documentation'} noMargin={true}>
-          <DataFieldListItem
+        <HelpChapterTitleView title={'Documentation'}>
+          <NavigationListItem
             title={'Deck Map'}
             description={'The deck map shows a visual representation of each deck on the ship.'}
             icon={AppIcons.map}
-            onPress={() => openPath(AppPaths.mapHelp())}
+            navPath={AppPaths.mapHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Time Zones'}
             description={'Time zone settings and how to manage time changes.'}
             icon={AppIcons.time}
-            onPress={() => openPath(AppPaths.timeZoneHelp())}
+            navPath={AppPaths.timeZoneHelp()}
           />
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Special Roles'} noMargin={true}>
-          <DataFieldListItem
+        <HelpChapterTitleView title={'Special Roles'}>
+          <NavigationListItem
             title={'Shutternauts'}
             description={'App-specific guidance for shutternauts.'}
             icon={AppIcons.shutternaut}
-            onPress={() => openPath(AppPaths.shutternautHelp())}
+            navPath={AppPaths.shutternautHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Moderators'}
             description={'App-specific guidance for moderators.'}
             icon={AppIcons.moderator}
-            onPress={() => openPath(AppPaths.moderatorHelp())}
+            navPath={AppPaths.moderatorHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Community Support'}
             description={'Reports, discussion, and the shared mailbox for the Community Support team.'}
             icon={AppIcons.communitySupport}
-            onPress={() => openPath(AppPaths.communitySupportHelp())}
+            navPath={AppPaths.communitySupportHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Server Admin'}
             description={'TwitarrTeam, THO, and admin tools in the app.'}
             icon={AppIcons.admin}
-            onPress={() => openPath(AppPaths.adminHelp())}
+            navPath={AppPaths.adminHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Announcements'}
             description={'Create, edit, and delete system-wide announcements.'}
             icon={AppIcons.announcement}
-            onPress={() => openPath(AppPaths.announcementHelp())}
+            navPath={AppPaths.announcementHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Event Feedback'}
             description={'View and submit reports after hosting a shadow event or workshop.'}
             icon={AppIcons.feedback}
-            onPress={() => openPath(AppPaths.eventFeedbackHelp())}
+            navPath={AppPaths.eventFeedbackHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Daily Reports'}
             description={'Draft, edit, and export the daily report for JoCo Cruise Operations.'}
             icon={AppIcons.communitySupportReport}
-            onPress={() => openPath(AppPaths.adminDailyReportsHelp())}
+            navPath={AppPaths.adminDailyReportsHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Schedule Manager'}
             description={'Update the schedule from Sched or an ICS file, and read the update log.'}
             icon={AppIcons.schedImport}
-            onPress={() => openPath(AppPaths.adminScheduleHelp())}
+            navPath={AppPaths.adminScheduleHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Audit Log'}
             description={'Settings, role, and access level changes, and other server events.'}
             icon={AppIcons.logView}
-            onPress={() => openPath(AppPaths.adminAuditLogHelp())}
+            navPath={AppPaths.adminAuditLogHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Registration Codes'}
             description={'Look up codes, unlock password recovery, and allocate Discord codes.'}
             icon={AppIcons.registrationCode}
-            onPress={() => openPath(AppPaths.registrationCodeHelp())}
+            navPath={AppPaths.registrationCodeHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Manage Puzzle Hunts'}
             description={'Create and edit puzzle hunts and their puzzles.'}
             icon={AppIcons.hunts}
-            onPress={() => openPath(AppPaths.huntManageHelp())}
+            navPath={AppPaths.huntManageHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Client Apps'}
             description={'The suggested client apps shown on the website and printed posters.'}
             icon={AppIcons.webview}
-            onPress={() => openPath(AppPaths.adminClientAppsHelp())}
+            navPath={AppPaths.adminClientAppsHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Server Settings'}
             description={'Limits, notifications, Wi-Fi, and related server options.'}
             icon={AppIcons.settings}
-            onPress={() => openPath(AppPaths.adminServerSettingsHelp())}
+            navPath={AppPaths.adminServerSettingsHelp()}
           />
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Advanced'} noMargin={true}>
-          <DataFieldListItem
+        <HelpChapterTitleView title={'Advanced'}>
+          <NavigationListItem
             title={'Webview'}
             description={'Integrated webview and how to use Twitarr features not yet in the app.'}
             icon={AppIcons.webview}
-            onPress={() => openPath(AppPaths.siteUIHelp())}
+            navPath={AppPaths.siteUIHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Pre-Registration'}
             description={'Features that are available before the cruise starts.'}
             icon={AppIcons.preregistration}
-            onPress={() => openPath(AppPaths.preRegistrationHelp())}
+            navPath={AppPaths.preRegistrationHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Disabled Features'}
             description={'Features that are administratively disabled in the app.'}
             icon={AppIcons.disabled}
-            onPress={() => openPath(AppPaths.disabledHelp())}
+            navPath={AppPaths.disabledHelp()}
           />
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'About'} noMargin={true}>
-          <DataFieldListItem
+        <HelpChapterTitleView title={'About'}>
+          <NavigationListItem
             title={'About Tricordarr'}
             description={'This particular client app.'}
             icon={AppIcons.tricordarr}
-            onPress={() => openPath(AppPaths.aboutTricordarr())}
+            navPath={AppPaths.aboutTricordarr()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'About Twitarr'}
             description={'The Twitarr service and its history with JoCo Cruise.'}
             icon={AppIcons.twitarr}
-            onPress={() => openPath(AppPaths.aboutTwitarr())}
+            navPath={AppPaths.aboutTwitarr()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Privacy Policy'}
             description={'View the service and app privacy policies.'}
             icon={AppIcons.privacy}
-            onPress={() => openPath(AppPaths.privacy())}
+            navPath={AppPaths.privacy()}
           />
         </HelpChapterTitleView>
       </ScrollingContentView>

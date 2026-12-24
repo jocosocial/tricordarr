@@ -7,6 +7,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {SplitBannerSpacer} from '#src/Navigation/Split/SplitBannerSpacer';
 
 /** What the detail pane says while nothing is open in it. */
 export interface EmptyPaneContent {
@@ -54,6 +55,7 @@ export const EmptyPane = ({icon, title, text, width}: EmptyPaneProps) => {
       testID={'emptyPane'}
       onLayout={(event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height)}>
       <View style={styles.band} />
+      <SplitBannerSpacer />
       <View style={fixedStyles.body}>
         <AppIcon icon={icon} size={48} color={theme.colors.onSurfaceVariant} />
         <Text variant={'titleMedium'} style={styles.title}>

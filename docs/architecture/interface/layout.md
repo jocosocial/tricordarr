@@ -19,8 +19,8 @@ A height change, such as the keyboard opening, never changes the class.
 
 ## The content column
 
-On a tablet, `AppView` caps content to a centered, readable column. Banners and warnings stay full width. On a phone it
-does nothing.
+On a tablet, `AppView` caps content to a centered, readable column. Banners and warnings stay full width. On a phone, and
+inside a pane of a [split view](#split-view), it does nothing.
 
 - A scroll view takes over the cap, so its scroll bar sits at the edge of the window. Its fixed siblings then lose the
   cap and must wrap themselves in `ContentColumnView`.
@@ -64,16 +64,28 @@ sideways with a pan gesture beside the native vertical scroll, as in the Day Pla
 names and hours stay in view. It opens near now on today, or near the first event on another day. Events longer than four
 hours go in the same strip as the list.
 
+## The Today screen
+
+A phone stacks the Today cards. A tablet puts them side by side, so more of them are in view. `getTodayColumns` decides
+from the space beside the rail and from which cards are showing.
+
+- **From 1000**, there are three: the day's information (date, announcements, theme), then warnings and general cards
+  (welcome, role summaries, app update), then the planner, which is narrower.
+- **Narrower**, there are two columns, with the planner at the top of the second.
+- **An empty column is never drawn.** On a day with no warnings or general cards, the theme fills the second column.
+- **The cards say the same as on a phone.** Only the planner differs: it shows five hours instead of three.
+
 ## Split view
 
-A tablet draws Seamail and Forums as a list beside a detail when there are 840 dp beside the rail. The list pane is a
-quarter of that space, kept between 320 and 400, and the detail pane is the rest. What is in each pane, and what Back does,
+A tablet draws Seamail and Forums as a list beside a detail when there are 840 dp beside the rail. The list pane is
+about a third of that space, kept to the width of a phone (375 to 430), and the detail pane is the rest. What is in each pane, and what Back does,
 is in [Tabs and Back](tabs-and-back.md#split-view).
 
-- **Each pane lays out against its own width**, as a sheet does, through `FormFactorWidthProvider`. The list pane is
-  narrow enough to be a phone layout; the detail pane keeps the reading column for messages and the composer.
-- **A pane is not a sheet.** `useIsWithinSheet` is false inside a pane, so `AppView` and `ContentColumnView` still cap the
-  detail pane's width. Anything that sets its own width inside a pane (a sheet, a menu) resets that.
+- **Each pane lays out against its own width**, as a sheet does, through `FormFactorWidthProvider`. The list pane is a
+  phone's width and shows a phone's rows and New button.
+- **A pane has no content column.** It is already narrower than the window, so its content fills it edge to edge.
+- **Banners are drawn once, across both panes.** The split view draws `AppBanners` below the two headers and the unsaved
+  changes warning below the panes. `AppView` leaves room for them inside a pane instead of drawing its own.
 - **The keyboard moves only the detail pane.** Only the chat screens have a keyboard-avoiding view, and the list pane has
   none.
 - **Both panes' headers are the same height**, so the one global header height that `AppView` publishes is right for either.

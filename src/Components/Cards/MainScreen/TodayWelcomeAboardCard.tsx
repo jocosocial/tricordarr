@@ -6,8 +6,8 @@ import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {PreRegistrationListItem} from '#src/Components/Lists/Items/PreRegistrationListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
-import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {alertDismissTodayCard} from '#src/Libraries/Alerts/SettingsAlerts';
@@ -72,10 +72,9 @@ export const TodayWelcomeAboardCardInner = ({onDismiss}: TodayWelcomeAboardCardI
  * The Today card welcoming users once pre-registration ends. Renders nothing in pre-registration or once dismissed.
  */
 export const TodayWelcomeAboardCard = () => {
-  const {preRegistrationMode} = usePreRegistration();
-  const {appConfig} = useConfig();
+  const shown = useTodayCardsShownContext()?.welcomeAboard;
 
-  if (preRegistrationMode || appConfig.dismissWelcomeAboard) {
+  if (!shown) {
     return null;
   }
 

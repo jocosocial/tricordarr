@@ -39,12 +39,13 @@ export const AdminDailyReportsHelpScreen = () => {
             Tap a section on a draft report to edit it. Each section saves on its own.
           </HelpTopicView>
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Floating Action Button'} />
-        <HelpFABView icon={AppIcons.new} label={'New Report'} />
-        <HelpTopicView>
-          Draft a new report. Leave Custom Reporting Period off for the default period, or turn it on to pick the start
-          and end.
-        </HelpTopicView>
+        <HelpChapterTitleView title={'Floating Action Button'}>
+          <HelpFABView icon={AppIcons.new} label={'New Report'} />
+          <HelpTopicView>
+            Draft a new report. Leave Custom Reporting Period off for the default period, or turn it on to pick the
+            start and end.
+          </HelpTopicView>
+        </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
           <HelpTopicView title={'Share HTML'} icon={AppIcons.share}>
             Builds a standalone web page of the report that prints cleanly. Save it to a folder, share it, or copy it.

@@ -3,7 +3,7 @@ import {Text} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useTime} from '#src/Context/Contexts/TimeContext';
+import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
 import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {getClockWarningMessage} from '#src/Libraries/Time/ClockSkew';
@@ -40,11 +40,11 @@ export const TodayClockWarningCardInner = ({clockSkewMs, onDismiss}: TodayClockW
  * clock agrees with the server to within a few minutes.
  */
 export const TodayClockWarningCard = () => {
-  const {showClockWarning, clockSkewMs} = useTime();
+  const shown = useTodayCardsShownContext()?.clockWarning;
 
-  if (!showClockWarning || clockSkewMs === undefined) {
+  if (!shown) {
     return null;
   }
 
-  return <TodayClockWarningCardInner clockSkewMs={clockSkewMs} />;
+  return <TodayClockWarningCardInner clockSkewMs={shown.clockSkewMs} />;
 };

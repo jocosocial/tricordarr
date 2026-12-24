@@ -12,6 +12,8 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 interface NavigationListItemBaseProps {
   title: string;
   description: string;
+  /** Drawn at the start of the row. */
+  icon?: string;
   right?: () => ReactNode;
   unreadCount?: number;
   unreadUnit?: string;
@@ -32,6 +34,7 @@ type NavigationListItemProps = NavigationListItemBaseProps &
 export const NavigationListItem = ({
   title,
   description,
+  icon,
   navPath,
   right,
   unreadCount,
@@ -56,6 +59,9 @@ export const NavigationListItem = ({
           ...commonStyles.gapSmall,
           alignSelf: 'center',
         },
+        // Room before the icon. Without one the row's own content padding is enough.
+        iconItem: {...commonStyles.paddingHorizontalSmall},
+        icon: {...commonStyles.paddingTopSmall},
       }),
     [commonStyles, isBold],
   );
@@ -72,6 +78,8 @@ export const NavigationListItem = ({
       </View>
     );
   };
+
+  const getLeft = () => (icon ? <AppIcon icon={icon} style={styles.icon} /> : undefined);
 
   /**
    * Invoke `onPress` when provided; otherwise open `navPath`.
@@ -92,6 +100,7 @@ export const NavigationListItem = ({
       titleStyle={styles.title}
       description={description}
       onPress={handlePress}
+      {...(icon ? {style: styles.iconItem, left: getLeft} : {})}
       right={right || unreadCount || inGroup ? getRight : undefined}
     />
   );

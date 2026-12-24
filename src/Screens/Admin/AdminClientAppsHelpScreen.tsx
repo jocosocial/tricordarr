@@ -25,9 +25,10 @@ export const AdminClientAppsHelpScreen = () => {
             there. A link that starts with / points at this server, for example / for the website itself.
           </HelpTopicView>
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Floating Action Button'} />
-        <HelpFABView icon={AppIcons.new} label={'New App'} />
-        <HelpTopicView>Adds a client app to the list.</HelpTopicView>
+        <HelpChapterTitleView title={'Floating Action Button'}>
+          <HelpFABView icon={AppIcons.new} label={'New App'} />
+          <HelpTopicView>Adds a client app to the list.</HelpTopicView>
+        </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
           <HelpButtonHelpTopicView />
         </HelpChapterTitleView>

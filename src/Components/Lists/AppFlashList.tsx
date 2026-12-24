@@ -16,9 +16,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {LIST_PANE_FAB_CLEARANCE} from '#src/Libraries/Layout/ShellLayout';
 import {getRestoredScrollOffset, rememberScrollOffset} from '#src/Libraries/ScrollRestoration';
-import {usePane} from '#src/Navigation/Split/Panes';
 import type {MaintainVisibleContentPosition} from '#src/Types/Lists';
 
 interface AppFlashListProps<TItem> {
@@ -45,8 +43,6 @@ interface AppFlashListProps<TItem> {
   scrollButtonSmall?: boolean;
   /** Anchor the scroll buttons above a bottom-right FAB. Set by screens that render one. */
   scrollButtonRaised?: boolean;
-  /** The screen floats a New button over the list: leave room below the last row for the list pane's small one. */
-  clearFab?: boolean;
   /**
    * Come back where the user left the list when the screen is mounted again (a tablet crossing between one pane and two
    * remounts it). Needs the list to be on a screen.
@@ -65,7 +61,6 @@ const AppFlashListInner = <TItem,>(
   {
     scrollButtonSmall,
     scrollButtonRaised,
-    clearFab,
     restoreScroll,
     onEndReachedThreshold = 1,
     keyExtractor,
@@ -95,15 +90,13 @@ const AppFlashListInner = <TItem,>(
   const {appConfig} = useConfig();
   // The last row rests clear of the bottom inset and scrolls under it (see ScreenBottomInsetContext).
   const bottomInset = useScreenBottomInset();
-  const pane = usePane();
-  const fabClearance = clearFab && pane === 'list' ? LIST_PANE_FAB_CLEARANCE : 0;
   const listContentStyle = useMemo(() => {
-    if (!bottomInset && !fabClearance) {
+    if (!bottomInset) {
       return contentContainerStyle;
     }
     const flattened = StyleSheet.flatten(contentContainerStyle) ?? {};
-    return {...flattened, paddingBottom: (Number(flattened.paddingBottom) || 0) + bottomInset + fabClearance};
-  }, [bottomInset, fabClearance, contentContainerStyle]);
+    return {...flattened, paddingBottom: (Number(flattened.paddingBottom) || 0) + bottomInset};
+  }, [bottomInset, contentContainerStyle]);
   /**
    * The scroll buttons need a handle on the list even when the caller passes no ref, so the list
    * always holds its own ref and mirrors it to the forwarded one (object or callback).

@@ -13,16 +13,18 @@ export const UserDirectoryHelpScreen = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true} overScroll={true}>
-        <HelpChapterTitleView title={'General'} />
-        <HelpTopicView>
-          Use the directory to find other Twitarr users. The search bar searches by username and display name. You must
-          enter at least two characters to search.
-        </HelpTopicView>
-        <HelpChapterTitleView title={'Actions'} />
-        <FavoriteUsersHelpTopicView forListScreen={true} />
-        <MutedUsersHelpTopicView forListScreen={true} />
-        <BlockedUsersHelpTopicView forListScreen={true} />
-        <HelpButtonHelpTopicView />
+        <HelpChapterTitleView title={'General'}>
+          <HelpTopicView>
+            Use the directory to find other Twitarr users. The search bar searches by username and display name. You
+            must enter at least two characters to search.
+          </HelpTopicView>
+        </HelpChapterTitleView>
+        <HelpChapterTitleView title={'Actions'}>
+          <FavoriteUsersHelpTopicView forListScreen={true} />
+          <MutedUsersHelpTopicView forListScreen={true} />
+          <BlockedUsersHelpTopicView forListScreen={true} />
+          <HelpButtonHelpTopicView />
+        </HelpChapterTitleView>
       </ScrollingContentView>
     </AppView>
   );

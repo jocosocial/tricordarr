@@ -1,6 +1,6 @@
 # Row Groups
 
-Settings and detail screens show their rows in `RowGroup`: a heading above a rounded box with a 1-point outline, a
+Settings, Help and detail screens show their rows in `RowGroup`: a heading above a rounded box with a 1-point outline, a
 divider between rows and none after the last. It looks the same on phones and tablets. Ordinary lists keep
 `ListSection`, which is shared by too many screens to change.
 
@@ -16,7 +16,7 @@ These lay themselves out differently inside a group and keep their form look ins
 
 | Row | In a group |
 |---|---|
-| `NavigationListItem` | Ends in a chevron. |
+| `NavigationListItem` | Ends in a chevron. `icon` puts an icon at the start, as in the Help manual. |
 | `DataFieldListItem` | Label above the value. `inline` puts a short value on the right of its label and drops it below at large text sizes. `chevron` marks a row that opens a screen. |
 | `SwitchRow` | Label and help text on the left, the switch on the right. |
 | `PickerField` | Label and help text on the left, the current value on the right. At large text sizes the value drops below. |

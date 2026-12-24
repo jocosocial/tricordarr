@@ -1,9 +1,9 @@
 import React from 'react';
 
 import {ScheduleItemCardBase} from '#src/Components/Cards/Schedule/ScheduleItemCardBase';
-import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
+import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
+import {GroupContentRow} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
@@ -22,15 +22,16 @@ export const ScheduleHelpScreen = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true} overScroll={true}>
-        <HelpChapterTitleView title={'General'} />
-        <HelpTopicView>Always confirm event times and locations as they are subject to change.</HelpTopicView>
-        <HelpTopicView title={'Yellow Badge'}>
-          A yellow number on the Schedule tab counts private events you made that have not reached Twitarr yet. They are
-          listed under Drafts & Pending in Settings.
-        </HelpTopicView>
+        <HelpChapterTitleView title={'General'}>
+          <HelpTopicView>Always confirm event times and locations as they are subject to change.</HelpTopicView>
+          <HelpTopicView title={'Yellow Badge'}>
+            A yellow number on the Schedule tab counts private events you made that have not reached Twitarr yet. They
+            are listed under Drafts & Pending in Settings.
+          </HelpTopicView>
+        </HelpChapterTitleView>
         <HelpChapterTitleView title={'Event Types'}>
           <HelpTopicView>Tap on a card to learn more about each event type.</HelpTopicView>
-          <PaddedContentView>
+          <GroupContentRow>
             <ScheduleItemCardBase
               title={'Official Event'}
               cardStyle={{backgroundColor: theme.colors.twitarrNeutralButton}}
@@ -39,8 +40,8 @@ export const ScheduleHelpScreen = () => {
               }
               onPress={() => openPath(AppPaths.eventHelp({mode: 'official'}))}
             />
-          </PaddedContentView>
-          <PaddedContentView>
+          </GroupContentRow>
+          <GroupContentRow>
             <ScheduleItemCardBase
               title={'Shadow Event'}
               cardStyle={{backgroundColor: theme.colors.jocoPurple}}
@@ -49,8 +50,8 @@ export const ScheduleHelpScreen = () => {
               }
               onPress={() => openPath(AppPaths.eventHelp({mode: 'shadow'}))}
             />
-          </PaddedContentView>
-          <PaddedContentView>
+          </GroupContentRow>
+          <GroupContentRow>
             <ScheduleItemCardBase
               title={'Looking For Group Event'}
               cardStyle={{backgroundColor: theme.colors.twitarrGrey}}
@@ -59,8 +60,8 @@ export const ScheduleHelpScreen = () => {
               }
               onPress={() => openPath(AppPaths.lfgHelp())}
             />
-          </PaddedContentView>
-          <PaddedContentView>
+          </GroupContentRow>
+          <GroupContentRow>
             <ScheduleItemCardBase
               title={'Personal/Private Event'}
               cardStyle={{backgroundColor: theme.colors.twitarrOrange}}
@@ -69,32 +70,32 @@ export const ScheduleHelpScreen = () => {
               }
               onPress={() => openPath(AppPaths.personalEventHelp())}
             />
-          </PaddedContentView>
+          </GroupContentRow>
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Screens'} noMargin={true}>
-          <DataFieldListItem
+        <HelpChapterTitleView title={'Screens'}>
+          <NavigationListItem
             title={'Schedule Day'}
             description={'View and navigate the schedule for a specific day.'}
             icon={AppIcons.events}
-            onPress={() => openPath(AppPaths.scheduleDayHelp())}
+            navPath={AppPaths.scheduleDayHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Day Planner'}
             description={'View your events in a calendar-style timeline view.'}
             icon={AppIcons.dayPlanner}
-            onPress={() => openPath(AppPaths.scheduleDayPlannerHelp())}
+            navPath={AppPaths.scheduleDayPlannerHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Overlapping Events'}
             description={'View events, LFGs, and private events that occur at the same time.'}
             icon={AppIcons.calendarMultiple}
-            onPress={() => openPath(AppPaths.scheduleOverlapHelp())}
+            navPath={AppPaths.scheduleOverlapHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Schedule Import'}
             description={'Import your Sched.com favorites into Twitarr.'}
             icon={AppIcons.schedImport}
-            onPress={() => openPath(AppPaths.scheduleImportHelp())}
+            navPath={AppPaths.scheduleImportHelp()}
           />
         </HelpChapterTitleView>
       </ScrollingContentView>

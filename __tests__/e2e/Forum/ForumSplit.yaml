@@ -4,6 +4,7 @@
 # Checks the rules of the split view:
 #   - a thread opens in the right pane, beside the list;
 #   - Back in the list pane goes up a level in the list and keeps the open thread;
+#   - the X in the right pane closes the thread and leaves the list alone;
 #   - tapping a category closes the open thread and the empty pane says so;
 #   - in one pane (portrait) the same thread opens full width with its own Back.
 #
@@ -31,12 +32,32 @@ env:
     id: 'splitDetailPane'
 - assertVisible:
     id: 'emptyPane'
+# scrollUntilVisible drags the middle of the screen, which is the other pane, so drag the list pane itself.
+- repeat:
+    times: 6
+    while:
+      notVisible: '(?s).*${FORUM_CATEGORY}.*'
+    commands:
+      - swipe:
+          start: '20%, 80%'
+          end: '20%, 45%'
+          duration: 800
 - tapOn: '(?s).*${FORUM_CATEGORY}.*'
 - tapOn: '(?s).*${FORUM_THREAD}.*'
 - assertVisible:
     id: 'contentPostText-input'
 - assertNotVisible:
     id: 'emptyPane'
+# The X closes the thread and the list stays where it is.
+- tapOn:
+    id: 'detailPaneClose-headerButton'
+- assertNotVisible:
+    id: 'contentPostText-input'
+- assertVisible:
+    id: 'emptyPane'
+- tapOn: '(?s).*${FORUM_THREAD}.*'
+- assertVisible:
+    id: 'contentPostText-input'
 # Back in the list pane leaves the thread where it is.
 - tapOn:
     id: 'headerBack-headerButton'

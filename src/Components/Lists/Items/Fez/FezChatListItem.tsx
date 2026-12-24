@@ -2,7 +2,6 @@ import React, {type Dispatch, memo, type SetStateAction, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Checkbox, Text} from 'react-native-paper';
 
-import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {FezAvatarImage} from '#src/Components/Images/FezAvatarImage';
 import {ListItem} from '#src/Components/Lists/ListItem';
@@ -24,7 +23,6 @@ import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
-import {usePane} from '#src/Navigation/Split/Panes';
 import {useIsOpenDetail} from '#src/Navigation/Split/useIsOpenDetail';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
@@ -40,8 +38,7 @@ interface FezChatListItemProps {
 
 /**
  * One row of a list of chats (seamail, LFG or private event), with its unread state and last activity. In the list pane
- * of a split view the row is compact (title and last activity on one line, people and the unread count on the next) and
- * the row of the chat that is open beside it is highlighted.
+ * of a split view the row of the chat open beside it is highlighted.
  */
 const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, selected}: FezChatListItemProps) => {
   const {currentUserID} = useSession();
@@ -51,7 +48,6 @@ const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, sele
   const {asPrivilegedUser} = useElevation();
   const {theme} = useAppTheme();
   const {fromFezData} = useSelectable();
-  const compact = usePane() === 'list';
   const isOpen = useIsOpenDetail(CHAT_SCREENS, 'fezID', fez.fezID);
 
   let badgeCount = 0;
@@ -101,16 +97,6 @@ const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, sele
         item: {
           ...(isOpen ? {backgroundColor: theme.colors.secondaryContainer} : commonStyles.background),
           ...commonStyles.paddingRightSmall,
-        },
-        compactRight: {
-          ...commonStyles.verticalContainer,
-          ...commonStyles.alignItemsEnd,
-          ...commonStyles.justifyCenter,
-          ...commonStyles.gapSmall,
-        },
-        compactBadge: {
-          ...commonStyles.bold,
-          ...commonStyles.paddingHorizontalSmall,
         },
         checkboxContainer: {
           ...commonStyles.flexColumn,
@@ -171,25 +157,6 @@ const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, sele
     openPath(AppPaths.fezChat(fez.fezID, fez.fezType, {initialReadCount: fez.members?.readCount, asPrivilegedUser}));
   };
 
-  /**
-   * The narrow row's right side: the last activity above the unread count, with a star or the mute icon beside it.
-   */
-  const getCompactRight = () => (
-    <View style={styles.compactRight}>
-      <View style={styles.rightRow}>
-        <RelativeTimeTag
-          date={new Date(fez.lastModificationTime)}
-          variant={'bodyMedium'}
-          style={styles.timeStyle}
-          compact
-        />
-        {fez.members?.isMuted && <AppIcon icon={AppIcons.mute} color={theme.colors.twitarrNegativeButton} small />}
-        {fez.members?.isFavorite && <AppIcon icon={AppIcons.favorite} color={theme.colors.twitarrYellow} small />}
-      </View>
-      {isUnread && <AppBadge style={styles.compactBadge}>{badgeCount}</AppBadge>}
-    </View>
-  );
-
   const getRight = () => {
     const totalPostCount = fez.members?.postCount || 0;
 
@@ -242,22 +209,14 @@ const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, sele
         style={styles.item}
         title={fez.title}
         titleStyle={styles.title}
-        titleNumberOfLines={compact ? 1 : 0}
-        description={
-          compact
-            ? showParticipation
-              ? FezTypeHelpers.getChatTypeString(fez.fezType)
-              : participantNames
-            : showParticipation
-              ? getParticipationDescription
-              : participantNames
-        }
+        titleNumberOfLines={0}
+        description={showParticipation ? getParticipationDescription : participantNames}
         descriptionStyle={styles.description}
-        descriptionNumberOfLines={compact ? 1 : showParticipation ? 2 : 1}
+        descriptionNumberOfLines={showParticipation ? 2 : 1}
         onPress={enableSelection ? handleSelection : onPress}
         onLongPress={onLongPress}
         left={enableSelection ? getLeft : getAvatar}
-        right={compact ? getCompactRight : getRight}
+        right={getRight}
       />
     </FezChatListItemSwipeable>
   );

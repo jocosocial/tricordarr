@@ -7,20 +7,17 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {AppViewColumn} from '#src/Components/Views/Content/AppViewColumn';
-import {ConnectionDisruptedWarningView} from '#src/Components/Views/Warnings/ConnectionDisruptedWarningView';
-import {MinAccessLevelWarningView} from '#src/Components/Views/Warnings/MinAccessLevelWarningView';
-import {PreRegistrationWarningView} from '#src/Components/Views/Warnings/PreRegistrationWarningView';
+import {AppBanners} from '#src/Components/Views/Warnings/AppBanners';
 import {UnsavedChangesWarningView} from '#src/Components/Views/Warnings/UnsavedChangesWarningView';
 import {useErrorHandler} from '#src/Context/Contexts/ErrorHandlerContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
-import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {ScreenBottomInsetContext} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {getScreenBottomInset} from '#src/Libraries/Layout/BottomInset';
 import {createLogger} from '#src/Libraries/Logger';
 import {useIsDetailOpen, usePane} from '#src/Navigation/Split/Panes';
+import {SplitBannerSpacer} from '#src/Navigation/Split/SplitBannerSpacer';
 
 const logger = createLogger('AppView.tsx');
 
@@ -58,7 +55,8 @@ interface AppViewProps extends PropsWithChildren {
  * and chat screens wrap ChatList and the composer in a local KeyboardAvoidingView
  * (see "The keyboard" in docs/conventions/interface/screens.md).
  *
- * Banners and warnings stay full-bleed; children are wrapped in a centered, width-capped
+ * Banners and warnings stay full-bleed. In a split view they are the split view's to draw, once across both panes, and
+ * this leaves room for them. Children are wrapped in a centered, width-capped
  * content column (see docs/architecture/interface/layout.md).
  *
  * The bottom safe-area inset: under a tab bar nothing is needed, and a phone outside the tabs gets padding painted in
@@ -74,11 +72,9 @@ export const AppView = ({
   contentWidth = 'reading',
 }: AppViewProps) => {
   const {commonStyles} = useStyles();
-  const {disruptionDetected} = useSwiftarrQueryClient();
   const {hasUnsavedWork} = useErrorHandler();
   // https://reactnavigation.org/docs/6.x/handling-safe-area
   const insets = useSafeAreaInsets();
-  const {preRegistrationMode} = usePreRegistration();
   const {headerHeight} = useLayout();
   // Raw context (not useHeaderHeight / useBottomTabBarHeight) because those hooks throw
   // when the provider is absent. Falsy/zero header height means no header above this
@@ -130,13 +126,18 @@ export const AppView = ({
   // above the keyboard instead, or an error raised while typing would render behind it.
   return (
     <View style={styles.appView}>
-      {preRegistrationMode && !disablePreRegistrationWarning && <PreRegistrationWarningView />}
-      {!disableMinAccessLevelWarning && <MinAccessLevelWarningView />}
-      {disruptionDetected && <ConnectionDisruptedWarningView />}
+      {pane ? (
+        <SplitBannerSpacer />
+      ) : (
+        <AppBanners
+          disablePreRegistrationWarning={disablePreRegistrationWarning}
+          disableMinAccessLevelWarning={disableMinAccessLevelWarning}
+        />
+      )}
       <ScreenBottomInsetContext.Provider value={bottomInset.content}>
         <AppViewColumn contentWidth={contentWidth}>{children}</AppViewColumn>
       </ScreenBottomInsetContext.Provider>
-      <UnsavedChangesWarningView isVisible={hasUnsavedWork} />
+      {!pane && <UnsavedChangesWarningView isVisible={hasUnsavedWork} />}
       {!disableSnackbar && !leavesSnackbarToDetail && (
         <AppSnackbar
           ignoreBottomInset={!!tabBarHeight}

@@ -12,29 +12,26 @@ const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 export const TODAY_PLANNER_HOURS_BEFORE = 1;
 /** Hours of the Today planner window after "now". */
 export const TODAY_PLANNER_HOURS_AFTER = 2;
-/** Length of the Today planner window. "Now" sits one third of the way down it. */
-export const TODAY_PLANNER_WINDOW_HOURS = TODAY_PLANNER_HOURS_BEFORE + TODAY_PLANNER_HOURS_AFTER;
+/** The same on a tablet, which has the height for more of the afternoon. */
+export const TODAY_PLANNER_TABLET_HOURS_AFTER = 4;
 /**
- * Hours the underlying timeline spans. The window starts less than an hour past the timeline's first hour mark, so
- * four hours always cover it.
- */
-const TODAY_PLANNER_TIMELINE_HOURS = TODAY_PLANNER_WINDOW_HOURS + 1;
-
-/**
- * Pixel height of the Today planner viewport (the 3-hour window).
+ * Pixel height of the Today planner viewport.
  *
  * @param rowHeight Height of one 15-minute row. Defaults to the base size.
+ * @param hoursAfter Hours the window shows after now.
  */
-export const getTodayPlannerViewportHeight = (rowHeight: number = DAY_PLANNER_CONFIG.ROW_HEIGHT): number =>
-  TODAY_PLANNER_WINDOW_HOURS * DAY_PLANNER_CONFIG.SLOTS_PER_HOUR * rowHeight;
+export const getTodayPlannerViewportHeight = (
+  rowHeight: number = DAY_PLANNER_CONFIG.ROW_HEIGHT,
+  hoursAfter: number = TODAY_PLANNER_HOURS_AFTER,
+): number => (TODAY_PLANNER_HOURS_BEFORE + hoursAfter) * DAY_PLANNER_CONFIG.SLOTS_PER_HOUR * rowHeight;
 
 /**
- * Pixel position of the "now" line inside the viewport: one third down.
+ * Pixel position of the "now" line inside the viewport: the hour before now is above it.
  *
  * @param rowHeight Height of one 15-minute row. Defaults to the base size.
  */
 export const getTodayPlannerNowLineOffset = (rowHeight: number = DAY_PLANNER_CONFIG.ROW_HEIGHT): number =>
-  getTodayPlannerViewportHeight(rowHeight) / TODAY_PLANNER_WINDOW_HOURS;
+  TODAY_PLANNER_HOURS_BEFORE * DAY_PLANNER_CONFIG.SLOTS_PER_HOUR * rowHeight;
 
 /** Pixel height of the Today planner viewport at the base size. */
 export const TODAY_PLANNER_VIEWPORT_HEIGHT = getTodayPlannerViewportHeight();
@@ -45,7 +42,7 @@ export const TODAY_PLANNER_NOW_LINE_OFFSET = getTodayPlannerNowLineOffset();
 export interface TodayPlannerWindow {
   /** First instant visible in the viewport: one hour before now. */
   windowStart: Date;
-  /** Instant just past the last visible one: two hours after now. */
+  /** Instant just past the last visible one. */
   windowEnd: Date;
   /** Top of the timeline that is scrolled under the viewport. On an hour mark in the given zone. */
   timelineStart: Date;
@@ -56,24 +53,28 @@ export interface TodayPlannerWindow {
 }
 
 /**
- * Compute the sliding 3-hour window of the Today planner around now, and the timeline that backs it.
- * The window itself is absolute elapsed time (now minus 1 hour to now plus 2 hours), so it does not depend on the
+ * Compute the sliding window of the Today planner around now, and the timeline that backs it.
+ * The window itself is absolute elapsed time (now minus 1 hour to now plus `hoursAfter`), so it does not depend on the
  * day flip or on the ship changing zones inside it. The zone only decides where the timeline's top hour mark is, since
  * the Day Planner labels hours from that mark.
  *
  * @param now The current instant.
  * @param timeZoneID The ship's zone at now, used to floor the timeline start to a local hour.
  * @param rowHeight Height of one 15-minute row, for the scroll offset. Defaults to the base size.
+ * @param hoursAfter Hours the window shows after now.
  */
 export const getTodayPlannerWindow = (
   now: Date,
   timeZoneID: string,
   rowHeight: number = DAY_PLANNER_CONFIG.ROW_HEIGHT,
+  hoursAfter: number = TODAY_PLANNER_HOURS_AFTER,
 ): TodayPlannerWindow => {
   const windowStart = new Date(now.getTime() - TODAY_PLANNER_HOURS_BEFORE * MS_PER_HOUR);
-  const windowEnd = new Date(now.getTime() + TODAY_PLANNER_HOURS_AFTER * MS_PER_HOUR);
+  const windowEnd = new Date(now.getTime() + hoursAfter * MS_PER_HOUR);
   const timelineStart = moment(windowStart).tz(timeZoneID).startOf('hour').toDate();
-  const timelineEnd = new Date(timelineStart.getTime() + TODAY_PLANNER_TIMELINE_HOURS * MS_PER_HOUR);
+  // The window starts less than an hour past the timeline's first hour mark, so one more hour always covers it.
+  const timelineHours = TODAY_PLANNER_HOURS_BEFORE + hoursAfter + 1;
+  const timelineEnd = new Date(timelineStart.getTime() + timelineHours * MS_PER_HOUR);
   const minutesIntoTimeline = (windowStart.getTime() - timelineStart.getTime()) / MS_PER_MINUTE;
   const scrollOffset = (minutesIntoTimeline / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * rowHeight;
   return {windowStart, windowEnd, timelineStart, timelineEnd, scrollOffset};

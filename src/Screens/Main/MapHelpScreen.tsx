@@ -34,8 +34,8 @@ export const MapHelpScreen = () => {
             Opening the map from an event, photo, or report location jumps straight to that spot and highlights it, with
             an arrow at the port or starboard edge pointing to it.
           </HelpTopicView>
+          <HelpButtonHelpTopicView />
         </HelpChapterTitleView>
-        <HelpButtonHelpTopicView />
       </ScrollingContentView>
     </AppView>
   );

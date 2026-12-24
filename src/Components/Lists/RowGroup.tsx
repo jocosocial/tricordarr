@@ -35,7 +35,7 @@ export const flattenRows = (children: ReactNode, keyPrefix = ''): ReactNode[] =>
 
 /**
  * A heading above a rounded box with a 1-point outline that holds rows, with a divider between rows and none after
- * the last. The same on phones and tablets. Settings and detail screens use it; ordinary lists keep `ListSection`.
+ * the last. The same on phones and tablets. Settings, Help and detail screens use it; ordinary lists keep `ListSection`.
  *
  * Every row is wrapped in a clipped view that carries the divider along its top edge. A row that renders nothing
  * collapses to zero height, which clips its divider away, so no row ever leaves a stray line. The first visible row's

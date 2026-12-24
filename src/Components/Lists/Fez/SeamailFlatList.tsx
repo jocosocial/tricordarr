@@ -62,7 +62,6 @@ export const SeamailFlatList = (props: SeamailFlatListProps) => {
       onScrollThreshold={props.onScrollThreshold}
       handleLoadNext={props.handleLoadNext}
       scrollButtonRaised={props.scrollButtonRaised}
-      clearFab={props.scrollButtonRaised}
       restoreScroll
       // This is because FlashListV2 uses the first item for some internal anchoring.
       maintainVisibleContentPosition={{disabled: true}}

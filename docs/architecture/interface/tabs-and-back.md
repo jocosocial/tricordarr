@@ -51,6 +51,7 @@ single stack, so links, Back and phones behave as before. Rotating or opening th
 | Tap a category | Categories > Event Forums | Event Forums, with Back | Nothing selected | Event Forums |
 | Tap a thread | Categories > Event Forums > Thread | Event Forums, with Back | The thread | The thread |
 | Back in the left pane | Categories > Thread | Categories | The thread stays open | Not possible |
+| The X in the right pane | Categories > Event Forums | Event Forums, with Back | Nothing selected | Not possible |
 | Tap a category with a thread open | Categories > General | General, with Back | Nothing selected | Not possible |
 | Open a link to a thread | Categories > Thread | Categories | The thread | The thread |
 | Android Back with a thread open | Categories > Event Forums | Event Forums, with Back | Nothing selected | Event Forums |
@@ -60,6 +61,8 @@ single stack, so links, Back and phones behave as before. Rotating or opening th
 - **Back in the left pane keeps the open thread.** The stock header Back ignores a tap when its screen is not the focused
   route, and the left pane's screen no longer is. The left pane has its own Back, which removes that screen from the middle
   of the history.
+- **The X in the right pane closes it**, back to the message that nothing is selected. It is where Back would be on the pane's
+  first screen. A screen opened on top of that one has Back as usual.
 - **Android's Back removes the last screen**, the thread first.
 - **A link shows the first list screen on the left**, whichever category you were in.
 - **A screen in the left pane is mounted but not focused** while something is open on the right. Anything that used

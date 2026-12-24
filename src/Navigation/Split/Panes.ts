@@ -18,6 +18,8 @@ export interface SplitState {
   navigatorFocused: boolean;
   /** Something is open in the detail pane. */
   detailOpen: boolean;
+  /** The height of the banners drawn across both panes, which each pane leaves empty below its header. */
+  bannerHeight: number;
 }
 
 /** The split view's shared state, or undefined where nothing is split. */

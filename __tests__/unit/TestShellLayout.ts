@@ -95,12 +95,11 @@ describe('shouldSplitView', () => {
 
 describe('getListPaneWidth', () => {
   it.each([
-    [840, 320],
-    [1200, 320],
-    [1320, 330],
-    [1400, 350],
-    [1600, 400],
-    [2200, 400],
+    [840, 375],
+    [1060, 375],
+    [1154, 404],
+    [1320, 430],
+    [2200, 430],
   ])('gives %s of space a list pane of %s', (availableWidth, expected) => {
     expect(getListPaneWidth(availableWidth)).toBe(expected);
   });
