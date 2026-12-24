@@ -67,12 +67,14 @@ hours go in the same strip as the list.
 ## The Today screen
 
 A phone stacks the Today cards. A tablet puts them side by side, so more of them are in view. `getTodayColumns` decides
-from the space beside the rail and from which cards are showing.
+from the space beside the closed rail and from which cards are showing. Opening the rail makes the columns narrower but
+never moves a card to another column.
 
 - **From 1000**, there are three: the day's information (date, announcements, theme), then warnings and general cards
-  (welcome, role summaries, app update), then the planner, which is narrower.
+  (welcome, role summaries, app update), then the planner. The planner is at most 360 wide, and never more than a third.
 - **Narrower**, there are two columns, with the planner at the top of the second.
-- **An empty column is never drawn.** On a day with no warnings or general cards, the theme fills the second column.
+- **An empty column is never drawn.** From 1000, with no warnings or general cards, the day's information and the
+  planner share the screen equally. The theme stays with the day's information.
 - **The cards say the same as on a phone.** Only the planner differs: it shows five hours instead of three.
 
 ## Split view

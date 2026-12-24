@@ -29,17 +29,12 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {TodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {useTodayCardsShown} from '#src/Hooks/Account/useTodayCardShown';
-import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
 import {useShellLayout} from '#src/Hooks/Layout/useShellLayout';
+import {useWidthBesideClosedRail} from '#src/Hooks/Layout/useWidthBesideClosedRail';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useClientConfig} from '#src/Hooks/Server/useClientConfig';
 import {navChromeHasRailFooter} from '#src/Libraries/Layout/ShellLayout';
-import {
-  getTodayColumns,
-  TODAY_SIDE_PLANNER_MIN_WIDTH,
-  TODAY_SIDE_PLANNER_WIDTH,
-  type TodayCardSlot,
-} from '#src/Libraries/Layout/TodayColumns';
+import {getTodayColumns, TODAY_SIDE_PLANNER_MAX_WIDTH, type TodayCardSlot} from '#src/Libraries/Layout/TodayColumns';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useTimeZoneChangesQuery} from '#src/Queries/Admin/TimeZoneQueries';
 import {useAnnouncementsQuery} from '#src/Queries/Alert/AnnouncementQueries';
@@ -59,8 +54,8 @@ export const TodayScreen = ({navigation}: Props) => {
   const {navChrome} = useShellLayout();
   const cardsShown = useTodayCardsShown();
   const {isTabletLayout} = useFormFactor();
-  const availableWidth = useAvailableWidth();
-  const columns = getTodayColumns({availableWidth, isTabletLayout, shown: cardsShown});
+  const widthBesideClosedRail = useWidthBesideClosedRail();
+  const columns = getTodayColumns({widthBesideClosedRail, isTabletLayout, shown: cardsShown});
   // These queries are disabled to prevent bombarding the server on app launch. Some will fire anyway such as themes or
   // announcements but typically have a higher than usual stale time.
   // The rest are here for pull-to-refetch.
@@ -158,9 +153,8 @@ export const TodayScreen = ({navigation}: Props) => {
   };
   // One column reads better at the reading width; several share the whole screen.
   const hasColumns = columns.length > 1;
-  const lastColumn = columns[columns.length - 1];
-  const isPlannerAlone = lastColumn?.length === 1 && lastColumn[0] === 'planner';
-  const hasSidePlanner = isPlannerAlone && availableWidth >= TODAY_SIDE_PLANNER_MIN_WIDTH;
+  // Only the planner makes a third column. Beside one other column it takes an equal half.
+  const hasThreeColumns = columns.length === 3;
 
   return (
     <AppView contentWidth={hasColumns ? 'full' : 'reading'}>
@@ -171,7 +165,7 @@ export const TodayScreen = ({navigation}: Props) => {
           {hasColumns ? (
             <TodayCardColumns
               columns={columns.map(slots => slots.map(slot => cards[slot]))}
-              lastColumnWidth={hasSidePlanner ? TODAY_SIDE_PLANNER_WIDTH : undefined}
+              lastColumnMaxWidth={hasThreeColumns ? TODAY_SIDE_PLANNER_MAX_WIDTH : undefined}
             />
           ) : (
             <TodayCardsView>{columns[0]?.map(slot => cards[slot])}</TodayCardsView>

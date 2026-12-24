@@ -84,6 +84,8 @@ const RailDestinationRow = React.memo(({item, expanded, onItemPress}: RailDestin
  * scenes. Its width animates to the target `useRailWidth()` also publishes through RailInsetContext. The tab navigator's
  * AppTabBar zeroes `footerHeight` (no bottom bar) and publishes the tab props the rows use.
  *
+ * Tapping the band between two sections does the same as the hamburger, closer to the thumb.
+ *
  * A horizontal swipe anywhere on the rail (header, list, footer) drags it open or closed, the width following the
  * finger on the UI thread. On release it snaps by position or fling and persists the result through the same path as
  * the hamburger. It is a Pan that waits for sideways movement and fails on vertical movement, so taps and the list's
@@ -241,14 +243,22 @@ export const AppNavigationRail = () => {
     (entry: RailEntry) => {
       switch (entry.kind) {
         case 'band':
-          return <NavigationRailSectionBand key={entry.key} title={entry.title} width={width} leftInset={leftInset} />;
+          return (
+            <NavigationRailSectionBand
+              key={entry.key}
+              title={entry.title}
+              width={width}
+              leftInset={leftInset}
+              onPress={toggleRailExpanded}
+            />
+          );
         case 'item':
           return (
             <RailDestinationRow key={entry.key} item={entry.item} expanded={railExpanded} onItemPress={onItemPress} />
           );
       }
     },
-    [leftInset, onItemPress, railExpanded, width],
+    [leftInset, onItemPress, railExpanded, toggleRailExpanded, width],
   );
 
   return (

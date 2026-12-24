@@ -28,15 +28,16 @@ export const TodayCardsView = ({children}: PropsWithChildren) => {
 interface TodayCardColumnsProps {
   /** The cards of each column, top to bottom. Every column has at least one card showing. */
   columns: ReactNode[];
-  /** The width of the last column. The others share the rest equally. Undefined shares the whole row equally. */
-  lastColumnWidth?: number;
+  /** The most the last column takes; the others share what it leaves. Undefined shares the whole row equally. */
+  lastColumnMaxWidth?: number;
 }
 
 /**
  * Today cards side by side, for a tablet: each column keeps the space between its cards, and the columns start level.
- * `getTodayColumns` decides which card goes in which column.
+ * `getTodayColumns` decides which card goes in which column. The widths are flexible, never computed, so the columns
+ * follow the rail while it moves.
  */
-export const TodayCardColumns = ({columns, lastColumnWidth}: TodayCardColumnsProps) => {
+export const TodayCardColumns = ({columns, lastColumnMaxWidth}: TodayCardColumnsProps) => {
   const {commonStyles} = useStyles();
   const styles = useMemo(() => {
     const column = {minWidth: 0, gap: GRID_GAP};
@@ -48,10 +49,9 @@ export const TodayCardColumns = ({columns, lastColumnWidth}: TodayCardColumnsPro
         padding: GRID_GAP,
       },
       column: {...commonStyles.flex, ...column},
-      lastColumn:
-        lastColumnWidth === undefined ? {...commonStyles.flex, ...column} : {...column, width: lastColumnWidth},
+      lastColumn: {...commonStyles.flex, ...column, maxWidth: lastColumnMaxWidth},
     });
-  }, [commonStyles, lastColumnWidth]);
+  }, [commonStyles, lastColumnMaxWidth]);
 
   return (
     <View style={styles.row}>

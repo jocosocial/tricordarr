@@ -31,6 +31,7 @@ Settings, Notifications and Account fixed at the bottom.
 
 - **Navigating never opens or closes it.** Whether it is open is saved on the device.
 - **It is a neighbour of the content, not a layer over it.** Opening it makes the screen narrower.
+- **Tap the space between two sections to open or close it**, the same as the hamburger.
 - **Drag the rail itself to resize it.** The edge of the content belongs to the swipe that goes back.
 - **It sits outside every screen**, so its menus open screens with `openPath`.
 
