@@ -16,6 +16,8 @@ const handleHeight = 24;
 const titleHeight = 24;
 const paperButtonHeight = 40;
 const layoutBuffer = 16;
+/** How far a touch moves before it counts as a drag of the sheet or a scroll of a row in it. */
+const dragThreshold: [number, number] = [-10, 10];
 
 /** Vertical gap between the sheet's rows. Add one per extra row in `extraHeight`. */
 export const bottomSheetItemGap = styleDefaults.marginSize / 2;
@@ -31,6 +33,8 @@ interface AppBottomSheetProps extends PropsWithChildren {
   /** Height of any other rows, including their gaps. The sheet re-snaps when this changes. */
   extraHeight?: number;
   enableOverDrag?: boolean;
+  /** Set when the sheet holds a row that scrolls sideways, so that a sideways drag goes to the row and not the sheet. */
+  scrollsSideways?: boolean;
 }
 
 /**
@@ -46,6 +50,7 @@ export const AppBottomSheet = ({
   buttonCount,
   extraHeight = 0,
   enableOverDrag,
+  scrollsSideways = false,
   children,
 }: AppBottomSheetProps) => {
   const {
@@ -122,6 +127,8 @@ export const AppBottomSheet = ({
       enableDynamicSizing={false}
       enableOverDrag={enableOverDrag}
       enablePanDownToClose={true}
+      activeOffsetY={scrollsSideways ? dragThreshold : undefined}
+      failOffsetX={scrollsSideways ? dragThreshold : undefined}
       onDismiss={handleDismiss}
       containerComponent={BottomSheetSnackbarContainer}
       backdropComponent={backdropComponent}

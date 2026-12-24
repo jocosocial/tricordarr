@@ -83,6 +83,8 @@ interface APIImageV2Props {
    * this is how another account's avatar (on its own server) can be shown.
    */
   serverUrl?: string;
+  /** Called when the image can't be loaded, instead of showing the error to the user. */
+  onLoadError?: () => void;
 }
 
 /**
@@ -104,6 +106,7 @@ export const APIImage = ({
   size,
   maxWidth,
   serverUrl: serverUrlOverride,
+  onLoadError,
 }: APIImageV2Props) => {
   const [viewerImages, setViewerImages] = useState<AppImageMetaData[]>([]);
   const hasRequestedFullPreload = React.useRef(false);
@@ -206,11 +209,16 @@ export const APIImage = ({
       const message = String(event.nativeEvent.error);
       // Native image load cancellation (e.g. scroll/cell reuse) should not surface as user error.
       const isCancellation = /cancell(ed|ation)/i.test(message) || /operation cancelled/i.test(message);
-      if (!isCancellation) {
+      if (isCancellation) {
+        return;
+      }
+      if (onLoadError) {
+        onLoadError();
+      } else {
         setSnackbarPayload({message, messageType: 'error'});
       }
     },
-    [setSnackbarPayload],
+    [onLoadError, setSnackbarPayload],
   );
 
   /**
