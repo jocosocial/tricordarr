@@ -35,6 +35,8 @@ type Props = {
   onZoom: (scaled: boolean) => void;
   onLoad: (dims: ImageDimensions) => void;
   isPagerDragging: SharedValue<boolean>;
+  /** The header actions menu is open. A single tap that starts then only dismisses the menu. */
+  isMenuOpen: SharedValue<boolean>;
   measureSafeArea: () => {
     x: number;
     y: number;
@@ -54,6 +56,7 @@ const ImageItem = ({
   onTap,
   onZoom,
   onLoad,
+  isMenuOpen,
   measureSafeArea,
   imageAspect,
   imageDimensions,
@@ -102,10 +105,17 @@ const ImageItem = ({
     });
   });
 
-  const singleTap = Gesture.Tap().onEnd(() => {
-    'worklet';
-    scheduleOnRN(onTap);
-  });
+  const singleTap = Gesture.Tap()
+    .onTouchesDown((_e, state) => {
+      'worklet';
+      if (isMenuOpen.get()) {
+        state.fail();
+      }
+    })
+    .onEnd(() => {
+      'worklet';
+      scheduleOnRN(onTap);
+    });
 
   const doubleTap = Gesture.Tap()
     .numberOfTaps(2)

@@ -7,7 +7,7 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAccountSwitcher} from '#src/Hooks/Account/useAccountSwitcher';
 import {createLogger} from '#src/Libraries/Logger';
-import {navigationRef} from '#src/Libraries/NavigationRef';
+import {whenNavigationReady} from '#src/Libraries/NavigationRef';
 import {
   clearAccountLink,
   consumeAccountLink,
@@ -24,9 +24,6 @@ const logger = createLogger('AccountLinkHandler.tsx');
 // so remember which one has been dealt with at module scope.
 let handledInitialUrl: string | null | undefined = null;
 
-const NAVIGATION_READY_ATTEMPTS = 20;
-const NAVIGATION_READY_INTERVAL_MS = 50;
-
 /**
  * High level functional component that opens a link in the session it was meant for. For a
  * notification tap, NavigationProvider's linking filter drops a link addressed to another account;
@@ -42,7 +39,7 @@ export const AccountLinkHandler = () => {
   const currentAccountID = currentAccount?.accountID ?? null;
   const currentServerUrl = currentSession?.serverUrl;
   // linkTo changes identity as navigation settles after a switch. Keeping it in a ref lets the
-  // effect below depend only on the account, so it is not re-run (and its retry timer cancelled)
+  // effect below depend only on the account, so it is not re-run (and its wait cancelled)
   // after it has already taken the held link.
   const linkToRef = useRef(linkTo);
   useEffect(() => {
@@ -99,7 +96,7 @@ export const AccountLinkHandler = () => {
 
   // Open the link that caused the switch into this session. The root navigator mounts alongside
   // this component, so wait for it before navigating. The held link is taken exactly once, so the
-  // retry timer below must survive anything but the session (or the component) changing. While the
+  // wait below must survive anything but the session (or the component) changing. While the
   // setup flow is still running (resumeMode), the link waits: opening it now would navigate
   // underneath the flow.
   useEffect(() => {
@@ -111,20 +108,10 @@ export const AccountLinkHandler = () => {
     if (path === undefined) {
       return;
     }
-    let attempts = 0;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const open = () => {
-      if (navigationRef.isReady()) {
-        logger.debug('Opening link after account switch', path);
-        linkToRef.current(`/${path}`);
-      } else if (attempts++ < NAVIGATION_READY_ATTEMPTS) {
-        timer = setTimeout(open, NAVIGATION_READY_INTERVAL_MS);
-      } else {
-        logger.warn('Navigation never became ready, dropping link', path);
-      }
-    };
-    open();
-    return () => clearTimeout(timer);
+    return whenNavigationReady(() => {
+      logger.debug('Opening link after account switch', path);
+      linkToRef.current(`/${path}`);
+    });
   }, [currentAccountID, currentServerUrl, resumeMode]);
 
   // Void is not a valid React component.

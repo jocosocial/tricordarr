@@ -1,5 +1,5 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {type ScrollViewInstance, View, type ViewInstance} from 'react-native';
 import {DataTable, Text} from 'react-native-paper';
 import {requestNotifications, RESULTS} from 'react-native-permissions';
@@ -37,7 +37,7 @@ export type Props = StackScreenProps<
   typeof SettingsStackScreenComponents.pushNotificationSettingsScreen
 >;
 
-export const PushNotificationSettingsScreen = ({route}: Props) => {
+export const PushNotificationSettingsScreen = ({route, navigation}: Props) => {
   const {appConfig, updateAppConfig} = useConfig();
   const {notifications, canEdit, isPushEnabled, togglePush, updateAccountNotifications} = useAccountNotifications();
   const {
@@ -61,11 +61,21 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
   const notificationType = route.params?.notificationType;
   const hasScrolledToCategory = useRef(false);
 
-  const {triggerPulseAnimation, pulseAnimatedStyle} = useHighlightAnimation({
-    onComplete: () => {
-      setHighlightedCategory(null);
-    },
-  });
+  const [hasTransitionEnded, setHasTransitionEnded] = useState(false);
+
+  // Stable, so that a re-render does not restart the pulse below.
+  const clearHighlight = useCallback(() => setHighlightedCategory(null), []);
+  const {triggerPulseAnimation, pulseAnimatedStyle} = useHighlightAnimation({onComplete: clearHighlight});
+
+  // The stack reports this for every screen it opens, animated or not.
+  useEffect(() => navigation.addListener('transitionEnd', () => setHasTransitionEnded(true)), [navigation]);
+
+  // Pulse once the category is in view and the screen has stopped moving, so the user sees it.
+  useEffect(() => {
+    if (highlightedCategory && hasTransitionEnded) {
+      triggerPulseAnimation();
+    }
+  }, [highlightedCategory, hasTransitionEnded, triggerPulseAnimation]);
 
   const muteButtons: SegmentedButtonType[] = [
     {value: '5', label: '5m'},
@@ -131,10 +141,10 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
       categoryRef.measureLayout(
         scrollContentRef.current,
         (x, y) => {
-          // Scroll to the category with some offset for better visibility
+          // Jump to the category with some offset for better visibility
           scrollViewRef.current?.scrollTo({
             y: Math.max(0, y - 20),
-            animated: true,
+            animated: false,
           });
 
           // Highlight the category
@@ -142,12 +152,6 @@ export const PushNotificationSettingsScreen = ({route}: Props) => {
 
           // Mark as handled to prevent re-scrolling on subsequent layout changes
           hasScrolledToCategory.current = true;
-
-          // Trigger pulse animation after scroll completes (scroll animation typically takes ~300-500ms)
-          // onScrollAnimationEnd is not reliable for programmatic scrolls, so we have to use a timeout.
-          setTimeout(() => {
-            triggerPulseAnimation();
-          }, 500);
         },
         () => {
           logger.warn('Failed to measure layout for category:', notificationType);

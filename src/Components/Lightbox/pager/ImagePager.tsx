@@ -69,9 +69,6 @@ const FAST_SPRING: WithSpringConfig = {
   stiffness: 900,
 };
 
-// How long taps are still ignored after the header actions menu closes.
-const MENU_DISMISS_TAP_GUARD_MS = 300;
-
 function canAnimate(lightbox: Lightbox, reduceMotion: boolean): boolean {
   if (reduceMotion) {
     return false;
@@ -249,33 +246,22 @@ function ImageView({
   const [isInfoVisible, setIsInfoVisible] = useState(false);
   const [footerHeight, setFooterHeight] = useState(0);
   // Taps that land while the header actions menu is open must not hide the chrome the menu is anchored to.
-  // The tap that dismisses the menu also reaches the lightbox's tap gesture, after the menu has already
-  // reported closed. The guard is therefore released after a short delay so that tap is swallowed too,
-  // making hiding the chrome take a second tap.
+  // Both the tap that opens the menu and the one that dismisses it can also reach the lightbox's tap gesture, which
+  // reports a tap late because it waits for a possible double tap. The dismissing tap starts while the menu is open,
+  // so the gesture checks the shared value when the finger goes down. The opening tap starts before that and is
+  // reported once the menu is open, so onTap checks the ref. Hiding the chrome then takes a second tap.
+  const isMenuOpen = useSharedValue(false);
   const isMenuOpenRef = useRef(false);
-  const menuReleaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onMenuVisibleChange = useCallback((visible: boolean) => {
-    if (menuReleaseTimerRef.current) {
-      clearTimeout(menuReleaseTimerRef.current);
-      menuReleaseTimerRef.current = null;
-    }
-    if (visible) {
-      isMenuOpenRef.current = true;
-      setShowControls(true);
-      return;
-    }
-    menuReleaseTimerRef.current = setTimeout(() => {
-      isMenuOpenRef.current = false;
-      menuReleaseTimerRef.current = null;
-    }, MENU_DISMISS_TAP_GUARD_MS);
-  }, []);
-  useEffect(() => {
-    return () => {
-      if (menuReleaseTimerRef.current) {
-        clearTimeout(menuReleaseTimerRef.current);
+  const onMenuVisibleChange = useCallback(
+    (visible: boolean) => {
+      isMenuOpen.set(visible);
+      isMenuOpenRef.current = visible;
+      if (visible) {
+        setShowControls(true);
       }
-    };
-  }, []);
+    },
+    [isMenuOpen],
+  );
   const dismissSwipeTranslateY = useSharedValue(0);
   const isFlyingAway = useSharedValue(false);
   const isPagerDragging = useSharedValue(false);
@@ -420,6 +406,7 @@ function ImageView({
               imageSrc={imageSrc}
               onRequestClose={handleRequestClose}
               isPagerDragging={isPagerDragging}
+              isMenuOpen={isMenuOpen}
               activeIndexSV={activeIndexSV}
               isScaledSV={isScaledSV}
               safeAreaRef={safeAreaRef}
@@ -472,6 +459,7 @@ const LightboxImage = memo(function LightboxImage({
   onZoom,
   onRequestClose,
   isPagerDragging,
+  isMenuOpen,
   activeIndexSV,
   isScaledSV,
   isFlyingAway,
@@ -487,6 +475,7 @@ const LightboxImage = memo(function LightboxImage({
   onTap: () => void;
   onZoom: (scaled: boolean) => void;
   isPagerDragging: SharedValue<boolean>;
+  isMenuOpen: SharedValue<boolean>;
   activeIndexSV: SharedValue<number>;
   isScaledSV: SharedValue<boolean>;
   isFlyingAway: SharedValue<boolean>;
@@ -652,6 +641,7 @@ const LightboxImage = memo(function LightboxImage({
       onRequestClose={onRequestClose}
       onLoad={setFetchedDims}
       isPagerDragging={isPagerDragging}
+      isMenuOpen={isMenuOpen}
       measureSafeArea={measureSafeArea}
       imageAspect={imageAspect}
       imageDimensions={dims ?? undefined}

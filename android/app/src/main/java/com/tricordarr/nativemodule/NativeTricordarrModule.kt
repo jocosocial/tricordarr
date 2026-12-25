@@ -52,10 +52,7 @@ class NativeTricordarrModule(reactContext: ReactApplicationContext) : NativeTric
     }
 
     override fun onBackgroundStatusChanged(status: AccountStatus) {
-      emitOnBackgroundStatusChanged(Arguments.createMap().apply {
-        putString("accountID", status.accountID)
-        putString("status", status.toJson().toString())
-      })
+      emitOnBackgroundStatusChanged()
     }
 
     override fun onMarkAsRead(accountID: String, contentID: String) {

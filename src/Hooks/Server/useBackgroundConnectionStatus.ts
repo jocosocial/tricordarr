@@ -30,7 +30,7 @@ const deriveStatus = (isOpen: boolean, healthStatus?: PerAccountStatus | null): 
  * or iOS native background push manager socket). Pulls `getWebsocketStatus()`, the same
  * primitive used by BackgroundConnectionSettingsAndroidView/IOSView: quickly while not yet
  * connected, at the user's configured healthcheck interval once connected, and again whenever
- * the app returns to the foreground or Android reports a status change.
+ * the app returns to the foreground or native reports a status change.
  */
 export const useBackgroundConnectionStatus = (): BackgroundConnectionStatus => {
   const {enableUserNotifications} = useEnableUserNotification();
@@ -48,7 +48,8 @@ export const useBackgroundConnectionStatus = (): BackgroundConnectionStatus => {
 
   useEffect(() => {
     let cancelled = false;
-    let timeoutId: ReturnType<typeof setTimeout>;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    let latestCheck = 0;
 
     /**
      * Check the status, publish it and schedule the next check. Never rejects: it is fired from
@@ -56,6 +57,7 @@ export const useBackgroundConnectionStatus = (): BackgroundConnectionStatus => {
      * logged and ends polling until the next foreground or status event.
      */
     const poll = async () => {
+      const thisCheck = ++latestCheck;
       let next: BackgroundConnectionStatus;
       try {
         next = await checkStatus();
@@ -63,7 +65,8 @@ export const useBackgroundConnectionStatus = (): BackgroundConnectionStatus => {
         logger.error('Failed to check background connection status', error);
         return;
       }
-      if (cancelled) {
+      // An event during the check above starts a newer one, which publishes the status and schedules the next.
+      if (cancelled || thisCheck !== latestCheck) {
         return;
       }
       setStatus(next);
@@ -80,7 +83,7 @@ export const useBackgroundConnectionStatus = (): BackgroundConnectionStatus => {
       }
     };
     const subscription = AppState.addEventListener('change', onAppStateChange);
-    // Android only (iOS never emits), so an update lands without waiting for the next poll.
+    // An update lands without waiting for the next poll.
     const statusSubscription = NativeTricordarrModule.onBackgroundStatusChanged(() => {
       clearTimeout(timeoutId);
       void poll();

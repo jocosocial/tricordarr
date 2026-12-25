@@ -1,7 +1,7 @@
 import FastImage from '@d11/react-native-fast-image';
 import type {StackScreenProps} from '@react-navigation/stack';
-import {useQueryClient} from '@tanstack/react-query';
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import {notifyManager, type QueryClient, useQueryClient} from '@tanstack/react-query';
+import React, {useCallback, useMemo, useState, useSyncExternalStore} from 'react';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
@@ -39,6 +39,16 @@ export type Props = StackScreenProps<SettingsStackParamList, typeof SettingsStac
 
 const generateNewCacheBuster = () => new Date().toString();
 
+/** When the oldest data in the query cache was fetched, in epoch milliseconds. Undefined if the cache holds no data. */
+const getOldestUpdateTime = (queryClient: QueryClient): number | undefined => {
+  const times = queryClient
+    .getQueryCache()
+    .getAll()
+    .map(query => query.state.dataUpdatedAt)
+    .filter(time => time !== 0);
+  return times.length > 0 ? Math.min(...times) : undefined;
+};
+
 export const QuerySettingsScreen = () => {
   const openPath = useOpenPath();
   const {commonStyles} = useStyles();
@@ -53,7 +63,13 @@ export const QuerySettingsScreen = () => {
   const pendingContentEnabled = usePendingContentEnabled();
   const sessionID = useOutboxSessionID();
   const {pending: pendingCount} = useOutboxCounts();
-  const [oldestCacheItem, setOldestCacheItem] = useState<Date>();
+  // Batched because the cache also reports changes while another component is rendering, when this one can't update.
+  const subscribeToCache = useCallback(
+    (onChange: () => void) => queryClient.getQueryCache().subscribe(notifyManager.batchCalls(onChange)),
+    [queryClient],
+  );
+  const cacheItemCount = useSyncExternalStore(subscribeToCache, () => queryClient.getQueryCache().getAll().length);
+  const oldestCacheTime = useSyncExternalStore(subscribeToCache, () => getOldestUpdateTime(queryClient));
   const [isClearingImageCache, setIsClearingImageCache] = useState(false);
 
   const bustQueryCache = () => {
@@ -64,7 +80,6 @@ export const QuerySettingsScreen = () => {
       },
     });
     queryClient.getQueryCache().clear();
-    refreshCacheStats();
   };
 
   const clearImageCache = async () => {
@@ -133,10 +148,6 @@ export const QuerySettingsScreen = () => {
     });
     if (bustCache) {
       queryClient.getQueryCache().clear();
-      // This needs a moment to let any queries refresh.
-      setTimeout(() => {
-        refreshCacheStats();
-      }, 1000);
     }
   };
 
@@ -146,35 +157,17 @@ export const QuerySettingsScreen = () => {
     return Number.isNaN(parsed.getTime()) ? undefined : parsed;
   }, [appConfig.apiClientConfig.cacheBuster]);
 
-  const refreshCacheStats = useCallback(() => {
-    const contents = queryClient.getQueryCache().getAll();
-    logger.debug('refreshing stats, had count', contents.length);
-    const cachedDates = contents
-      .map(c => {
-        return c.state.dataUpdatedAt;
-      })
-      .filter(v => v !== 0);
-    if (cachedDates.length > 0) {
-      const lowest = Math.min(...cachedDates);
-      setOldestCacheItem(new Date(lowest));
-    }
-  }, [queryClient]);
-
-  useEffect(() => {
-    refreshCacheStats();
-  }, [refreshCacheStats]);
-
   return (
     <AppView>
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={isFetchingHealth} enabled={false} />}>
         <ListSubheader>Query Cache</ListSubheader>
-        <DataFieldListItem title={'Oldest Item'} description={<RelativeTimeTag date={oldestCacheItem} />} />
         <DataFieldListItem
-          title={'Query Item Count'}
-          description={queryClient.getQueryCache().getAll().length.toString()}
+          title={'Oldest Item'}
+          description={oldestCacheTime === undefined ? 'None' : <RelativeTimeTag date={new Date(oldestCacheTime)} />}
         />
+        <DataFieldListItem title={'Query Item Count'} description={cacheItemCount.toString()} />
         <DataFieldListItem
           title={'Last Query Bust'}
           description={lastBustDate ? <RelativeTimeTag date={lastBustDate} /> : 'Never'}

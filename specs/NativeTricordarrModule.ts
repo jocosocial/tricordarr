@@ -72,8 +72,8 @@ export interface Spec extends TurboModule {
   cancelSecondaryNotifications(accountID: string, secondaryContentID: string): void;
   /** Android only. A raw notification socket message received by the native service. */
   readonly onNotificationSocketEvent: EventEmitter<{accountID: string; raw: string}>;
-  /** Android only. An account's background socket status changed. `status` is the JSON of one getWebsocketStatus entry. */
-  readonly onBackgroundStatusChanged: EventEmitter<{accountID: string; status: string}>;
+  /** Some account's background socket status changed. Read it again with getWebsocketStatus. */
+  readonly onBackgroundStatusChanged: EventEmitter<void>;
   /** iOS only. The background push manager was loaded, saved or removed, or became active or inactive. */
   readonly onPushManagerChanged: EventEmitter<void>;
   /** Android only. Mark as Read was tapped on a notification and the server call succeeded. */
