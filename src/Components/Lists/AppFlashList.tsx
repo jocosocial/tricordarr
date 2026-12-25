@@ -25,6 +25,7 @@ interface AppFlashListProps<TItem> {
   onStartReachedThreshold?: number;
   keyExtractor?: (item: TItem, index: number) => string;
   initialScrollIndex?: number;
+  initialScrollIndexParams?: FlashListProps<TItem>['initialScrollIndexParams'];
   renderListHeader?: React.ComponentType<any>;
   renderListFooter?: React.ComponentType<any>;
   renderItem: ListRenderItem<TItem>;
@@ -34,6 +35,8 @@ interface AppFlashListProps<TItem> {
   /** When set (e.g. { disabled: true }), forwarded to FlashList to control scroll correction on reorder. */
   maintainVisibleContentPosition?: MaintainVisibleContentPosition;
   onScrollThreshold?: (condition: boolean) => void;
+  /** Told where the list is each time it scrolls. A list starts at 0 without telling. Must not re-render the list. */
+  onScrollOffset?: (offset: number) => void;
   listStyle?: StyleProp<ViewStyle>;
   enableScrollButton?: boolean;
   numColumns?: number;
@@ -49,6 +52,10 @@ interface AppFlashListProps<TItem> {
    */
   restoreScroll?: boolean;
   masonry?: boolean;
+  /** False for a list that keeps its own place: a tap on an iPad's header, Back included, scrolls every list to the top. */
+  scrollsToTop?: boolean;
+  /** Called when the first rows are drawn and in place. */
+  onLoad?: () => void;
   /** Forwarded to FlashList; `useGridScrollAnchor` uses it to track the first visible item. */
   onViewableItemsChanged?: FlashListProps<TItem>['onViewableItemsChanged'];
   viewabilityConfig?: FlashListProps<TItem>['viewabilityConfig'];
@@ -66,6 +73,7 @@ const AppFlashListInner = <TItem,>(
     keyExtractor,
     /** 0 == first item, undefined == start, including header */
     initialScrollIndex,
+    initialScrollIndexParams,
     renderListHeader,
     renderListFooter,
     renderItem,
@@ -74,6 +82,7 @@ const AppFlashListInner = <TItem,>(
     refreshControl,
     maintainVisibleContentPosition,
     onScrollThreshold,
+    onScrollOffset,
     enableScrollButton,
     numColumns,
     handleLoadNext,
@@ -81,8 +90,10 @@ const AppFlashListInner = <TItem,>(
     style,
     contentContainerStyle,
     masonry = false,
+    scrollsToTop,
     onViewableItemsChanged,
     viewabilityConfig,
+    onLoad,
   }: AppFlashListProps<TItem>,
   ref: React.ForwardedRef<FlashListRef<TItem>>,
 ) => {
@@ -163,6 +174,16 @@ const AppFlashListInner = <TItem,>(
     [onScrollThreshold, styleDefaults.listScrollThreshold, styleDefaults.marginSize],
   );
 
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      onScrollOffset?.(event.nativeEvent.contentOffset.y);
+      if (effectiveScrollButton) {
+        onScroll(event);
+      }
+    },
+    [effectiveScrollButton, onScroll, onScrollOffset],
+  );
+
   // Only where the user's finger left the list, so a layout that moves the offset (the list rebuilt for another width,
   // out of sight) is never taken for the place they were reading.
   const ignoreScrollEndsUntil = useRef(0);
@@ -177,7 +198,8 @@ const AppFlashListInner = <TItem,>(
 
   // Back to where the list was when this screen was last mounted, once the list has laid out its first rows. The rows'
   // real heights are not known yet, so the offset is asked for again once they have been measured.
-  const onLoad = useCallback(() => {
+  const handleLoad = useCallback(() => {
+    onLoad?.();
     const offset = restoreKey ? getRestoredScrollOffset(restoreKey) : undefined;
     if (!offset) {
       return;
@@ -187,7 +209,7 @@ const AppFlashListInner = <TItem,>(
     const restore = () => internalRef.current?.scrollToOffset({offset, animated: false});
     restore();
     setTimeout(restore, RESTORE_SCROLL_SETTLE_MS);
-  }, [restoreKey]);
+  }, [onLoad, restoreKey]);
 
   // https://github.com/facebook/react-native/issues/25239
   return (
@@ -196,13 +218,14 @@ const AppFlashListInner = <TItem,>(
         ref={setRefs}
         data={data}
         renderItem={renderItem}
-        onScroll={effectiveScrollButton ? onScroll : undefined}
+        onScroll={effectiveScrollButton || onScrollOffset ? handleScroll : undefined}
         onScrollEndDrag={restoreKey ? onUserScrollEnd : undefined}
         onMomentumScrollEnd={restoreKey ? onUserScrollEnd : undefined}
-        onLoad={restoreKey ? onLoad : undefined}
+        onLoad={restoreKey || onLoad ? handleLoad : undefined}
         onEndReachedThreshold={onEndReachedThreshold}
         keyExtractor={keyExtractor}
         initialScrollIndex={initialScrollIndex}
+        initialScrollIndexParams={initialScrollIndexParams}
         ListFooterComponent={renderListFooter}
         ListHeaderComponent={renderListHeader}
         ItemSeparatorComponent={renderItemSeparator}
@@ -215,6 +238,7 @@ const AppFlashListInner = <TItem,>(
         maintainVisibleContentPosition={maintainVisibleContentPosition}
         // columnWrapperStyle is not supported in FlashList v2.
         masonry={masonry}
+        scrollsToTop={scrollsToTop}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
       />

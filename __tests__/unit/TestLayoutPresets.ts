@@ -1,10 +1,4 @@
-import {
-  getColumnWeight,
-  getPageSpace,
-  getPaneWidth,
-  ROOMY_MIN_WIDTH,
-  TWO_COLUMN_MIN_WIDTH,
-} from '#src/Libraries/Layout/LayoutPresets';
+import {getColumnWeight, getPageSpace, getPaneWidth, TWO_COLUMN_MIN_WIDTH} from '#src/Libraries/Layout/LayoutPresets';
 
 describe('getPaneWidth', () => {
   it.each([
@@ -32,11 +26,10 @@ describe('getColumnWeight', () => {
 describe('getPageSpace', () => {
   const onTablet = (containerWidth: number) => getPageSpace({isTabletLayout: true, containerWidth});
 
-  it('goes from one column to two to roomy as the page widens', () => {
+  it('has room for columns once the page is wide enough', () => {
     expect(onTablet(TWO_COLUMN_MIN_WIDTH - 1)).toBe('single');
     expect(onTablet(TWO_COLUMN_MIN_WIDTH)).toBe('columns');
-    expect(onTablet(ROOMY_MIN_WIDTH - 1)).toBe('columns');
-    expect(onTablet(ROOMY_MIN_WIDTH)).toBe('roomy');
+    expect(onTablet(2000)).toBe('columns');
   });
 
   it('fits two columns beside a list on an 11 inch iPad', () => {

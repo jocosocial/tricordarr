@@ -28,7 +28,7 @@ interface ScheduleHeaderViewProps {
 type HeaderItem = CruiseDayData | {cruiseDay: 0; isAllDays: true};
 
 /**
- * The cruise day picker above a schedule list. On tablet layouts the day chips sit still at the left when they
+ * The cruise day picker above a schedule list. On tablet layouts the day chips sit still in the center when they
  * fit, and scroll horizontally, with edge shadows, when they do not.
  */
 export const ScheduleHeaderView = (props: ScheduleHeaderViewProps) => {
@@ -51,6 +51,7 @@ export const ScheduleHeaderView = (props: ScheduleHeaderViewProps) => {
         fittedRow: {
           ...commonStyles.flex,
           ...commonStyles.flexRow,
+          ...commonStyles.justifyCenter,
         },
         fittedRowContent: {
           ...commonStyles.flexRow,

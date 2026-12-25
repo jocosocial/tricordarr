@@ -255,6 +255,7 @@ export const ROUTES = {
     params: KaraokeLogPerformanceParamsSchema,
   }),
   PerformerListScreen: destination('performers', {
+    pane: 'main',
     path: 'performers',
     params: PerformerListParamsSchema.optional(),
   }),

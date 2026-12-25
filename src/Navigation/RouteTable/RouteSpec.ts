@@ -96,7 +96,7 @@ export interface RouteSpec {
   /**
    * Which pane of a split view the screen belongs to (`docs/architecture/interface/tabs-and-back.md`, "Split view"):
    * - `list` for a screen that is a list to pick from, which stays in the narrow left pane while the pick opens beside it.
-   * - `main` for a wide screen of the Schedule and LFG stacks, which keeps the full width until a pick opens in the narrow
+   * - `main` for a wide screen, such as the schedule or the performers, which keeps the full width until a pick opens in the narrow
    *   side pane on its right.
    *
    * Absent for everything else, which is a detail and opens in the right pane. Each kind of stack reads only its own

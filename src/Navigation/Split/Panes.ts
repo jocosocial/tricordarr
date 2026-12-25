@@ -6,7 +6,7 @@ import type {IsListRoute} from '#src/Navigation/Split/PaneModel';
 
 /**
  * The pane of a split view. `list` is the pane that holds the leading run of screens: the narrow list on the left, as
- * in Seamail and Forums, or the wide main pane of the Schedule and LFGs. `detail` is the pane that a pick opens in.
+ * in Seamail and Forums, or a wide main pane such as the schedule's. `detail` is the pane that a pick opens in.
  */
 export type Pane = 'list' | 'detail';
 
@@ -95,7 +95,7 @@ export const isTimeRoute = (name: string): boolean => (ROUTES as Record<string, 
 /** Whether a screen is a list to pick from, such as the Seamail list, from `pane` in the route table. */
 export const isListRoute = (name: string): boolean => (ROUTES as Record<string, RouteSpec>)[name]?.pane === 'list';
 
-/** Whether a screen is a main screen of the Schedule or LFGs, from `pane` in the route table. */
+/** Whether a screen is a main screen with a side pane, such as the schedule, from `pane` in the route table. */
 export const isMainRoute = (name: string): boolean => (ROUTES as Record<string, RouteSpec>)[name]?.pane === 'main';
 
 /** Which screens stay in the `list` pane of the split view the caller is in. */

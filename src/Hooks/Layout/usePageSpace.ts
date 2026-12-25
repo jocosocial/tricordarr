@@ -5,7 +5,7 @@ import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {getPageSpace} from '#src/Libraries/Layout/LayoutPresets';
 
 /**
- * How much a page can put side by side. Give `onLayout` to the view that holds the page. It is measured rather than taken
+ * Whether a page has room for columns. Give `onLayout` to the view that holds the page. It is measured rather than taken
  * from the window, so it is right in a pane as well as on a whole screen.
  */
 export const usePageSpace = () => {

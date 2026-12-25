@@ -1,28 +1,19 @@
 import React from 'react';
-import {StyleSheet} from 'react-native';
-import {Card} from 'react-native-paper';
 
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {ContentText} from '#src/Components/Text/ContentText';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 interface PerformerBioCardProps {
   bio: string;
 }
 
-export const PerformerBioCard = (props: PerformerBioCardProps) => {
-  const {commonStyles} = useStyles();
-
-  const styles = StyleSheet.create({
-    bioCard: {
-      ...commonStyles.flex,
-    },
-  });
-
+/** What the performer says about themselves. */
+export const PerformerBioCard = ({bio}: PerformerBioCardProps) => {
   return (
-    <Card style={styles.bioCard}>
-      <Card.Content>
-        <ContentText text={props.bio} forceMarkdown={true} />
-      </Card.Content>
-    </Card>
+    <RowGroup title={'About'}>
+      <GroupContentRow>
+        <ContentText text={bio} forceMarkdown={true} />
+      </GroupContentRow>
+    </RowGroup>
   );
 };

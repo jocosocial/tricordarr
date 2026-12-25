@@ -15,6 +15,7 @@ The same screen has to work on a phone, a tablet and half of a split screen.
   `useGridScrollAnchor()`. That keeps the user's place when the number of columns changes. Use `getGridColumnCount()`
   with 16 between cells and at the edges. A grid that takes the whole window (performers, the photo stream) uses
   `contentWidth='full'`, so a drag anywhere scrolls it.
+- **A grid that a side pane opens beside** is drawn by `GridSwapView`, so its columns change without a jump or a blank.
 - **A band that spans the content area** (a section title above a capped column) goes in the `fullWidthHeader` prop of
   `ScrollingContentView`, not inside the column.
 - **Sheets and menus** wrap their content in `FormFactorWidthProvider` with their measured width, so the content fits the

@@ -26,7 +26,7 @@ interface UserProfileViewProps {
 /**
  * Public profile body: status message, avatar, byline, about, and profile fields. Screen chrome (mute/block, FABs) stays
  * with the caller, which also supplies the note and content links if its viewer gets them, since this decides where they
- * go. The message always spans the top. Where there is room, who the user is goes in a side column beside their fields.
+ * go. The message always spans the top. Where there is room, who the user is and their fields each take half the width.
  */
 export const UserProfileView = ({user, setRefreshing, note, contentLinks}: UserProfileViewProps) => {
   const {commonStyles, styleDefaults} = useStyles();
@@ -82,7 +82,7 @@ export const UserProfileView = ({user, setRefreshing, note, contentLinks}: UserP
   );
 
   const about = user.about && <UserAboutCard user={user} />;
-  const fields = <UserProfileCard user={user} columns={pageSpace === 'roomy' ? 2 : 1} />;
+  const fields = <UserProfileCard user={user} />;
 
   const sideColumn = (
     <>
@@ -116,7 +116,7 @@ export const UserProfileView = ({user, setRefreshing, note, contentLinks}: UserP
           {contentLinks}
         </>
       ) : (
-        <ColumnsView preset={'sidebar'} columns={[sideColumn, mainColumn]} />
+        <ColumnsView preset={'equal'} columns={[sideColumn, mainColumn]} />
       )}
     </View>
   );

@@ -10,11 +10,6 @@ interface RowGroupProps extends PropsWithChildren {
   /** Heading drawn above the box. Leave it out for a group that needs none. */
   title?: string;
   testID?: string;
-  /**
-   * How many rows sit side by side, for short fields in a wide box. A last row with no neighbour takes the full width.
-   * With 2, don't pass a row that can render nothing: it would leave a hole.
-   */
-  columns?: 1 | 2;
 }
 
 const DIVIDER_WIDTH = 1;
@@ -38,13 +33,28 @@ export const flattenRows = (children: ReactNode, keyPrefix = ''): ReactNode[] =>
   return rows;
 };
 
-/** Splits `rows` into the lines of a group, each with at most `columns` rows. */
-export const toGroupLines = <T,>(rows: T[], columns: number): T[][] => {
-  const lines: T[][] = [];
-  for (let i = 0; i < rows.length; i += columns) {
-    lines.push(rows.slice(i, i + columns));
-  }
-  return lines;
+/** The heading of a `RowGroup`. On its own only above content that has boxes of its own, such as cards. */
+export const GroupHeading = ({title}: {title: string}) => {
+  const {commonStyles, styleDefaults} = useStyles();
+  const {theme} = useAppTheme();
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        heading: {
+          ...commonStyles.fontSizeDefault,
+          ...commonStyles.bold,
+          color: theme.colors.primary,
+          paddingHorizontal: styleDefaults.marginSize / 2,
+          paddingBottom: styleDefaults.marginSize / 4,
+        },
+      }),
+    [commonStyles, styleDefaults.marginSize, theme.colors.primary],
+  );
+  return (
+    <Text style={styles.heading} accessibilityRole={'header'}>
+      {title}
+    </Text>
+  );
 };
 
 /**
@@ -55,10 +65,10 @@ export const toGroupLines = <T,>(rows: T[], columns: number): T[][] => {
  * collapses to zero height, which clips its divider away, so no row ever leaves a stray line. The first visible row's
  * divider is pushed under the box's own outline.
  */
-export const RowGroup = ({title, testID, columns = 1, children}: RowGroupProps) => {
+export const RowGroup = ({title, testID, children}: RowGroupProps) => {
   const {commonStyles, styleDefaults} = useStyles();
   const {theme} = useAppTheme();
-  const lines = toGroupLines(flattenRows(children), columns);
+  const rows = flattenRows(children);
 
   const styles = useMemo(
     () =>
@@ -66,13 +76,6 @@ export const RowGroup = ({title, testID, columns = 1, children}: RowGroupProps) 
         group: {
           ...commonStyles.marginHorizontalSmall,
           marginVertical: styleDefaults.marginSize / 2,
-        },
-        heading: {
-          ...commonStyles.fontSizeDefault,
-          ...commonStyles.bold,
-          color: theme.colors.primary,
-          paddingHorizontal: styleDefaults.marginSize / 2,
-          paddingBottom: styleDefaults.marginSize / 4,
         },
         box: {
           ...commonStyles.roundedBorderCard,
@@ -84,13 +87,6 @@ export const RowGroup = ({title, testID, columns = 1, children}: RowGroupProps) 
         // Shifts the first row's divider up under the outline; the box clips it.
         column: {marginTop: -DIVIDER_WIDTH},
         row: {overflow: 'hidden'},
-        cells: {...commonStyles.flexRow},
-        cell: {...commonStyles.flex},
-        nextCell: {
-          ...commonStyles.flex,
-          borderLeftWidth: DIVIDER_WIDTH,
-          borderLeftColor: theme.colors.outlineVariant,
-        },
         divider: {
           position: 'absolute',
           top: 0,
@@ -100,39 +96,19 @@ export const RowGroup = ({title, testID, columns = 1, children}: RowGroupProps) 
           backgroundColor: theme.colors.outlineVariant,
         },
       }),
-    [
-      commonStyles,
-      styleDefaults.marginSize,
-      theme.colors.background,
-      theme.colors.outlineVariant,
-      theme.colors.primary,
-    ],
+    [commonStyles, styleDefaults.marginSize, theme.colors.background, theme.colors.outlineVariant],
   );
 
   return (
     <View style={styles.group} testID={testID}>
-      {title ? (
-        <Text style={styles.heading} accessibilityRole={'header'}>
-          {title}
-        </Text>
-      ) : null}
+      {title ? <GroupHeading title={title} /> : null}
       <RowGroupContext.Provider value={true}>
         <View style={styles.box}>
           <View style={styles.column}>
-            {lines.map(line => (
-              <View key={(line[0] as React.ReactElement).key} style={styles.row}>
+            {rows.map(row => (
+              <View key={(row as React.ReactElement).key} style={styles.row}>
                 <View pointerEvents={'none'} style={styles.divider} />
-                {line.length === 1 ? (
-                  line[0]
-                ) : (
-                  <View style={styles.cells}>
-                    {line.map((row, index) => (
-                      <View key={(row as React.ReactElement).key} style={index === 0 ? styles.cell : styles.nextCell}>
-                        {row}
-                      </View>
-                    ))}
-                  </View>
-                )}
+                {row}
               </View>
             ))}
           </View>

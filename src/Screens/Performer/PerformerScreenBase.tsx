@@ -1,22 +1,20 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Card, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 
 import {PerformerBioCard} from '#src/Components/Cards/Performer/PerformerBioCard';
+import {PerformerEventsCard} from '#src/Components/Cards/Performer/PerformerEventsCard';
+import {PerformerLinksCard} from '#src/Components/Cards/Performer/PerformerLinksCard';
 import {PerformerYearsCard} from '#src/Components/Cards/Performer/PerformerYearsCard';
-import {EventCard} from '#src/Components/Cards/Schedule/EventCard';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {APIImage} from '#src/Components/Images/APIImage';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {PerformerLinksView} from '#src/Components/Views/Performer/PerformerLinksView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
-import {AppPaths} from '#src/Libraries/AppPaths';
 import type {PerformerData} from '#src/Structs/ControllerStructs';
 
 interface Props {
@@ -25,9 +23,12 @@ interface Props {
   isFetching?: boolean;
 }
 
+/**
+ * A performer's page: who they are in the middle, then groups for the bio, events, links and years. The events come right
+ * after the bio, because when to see them is what most people open the page for.
+ */
 export const PerformerScreenBase = ({performerData, onRefresh, isFetching = false}: Props) => {
   const {commonStyles} = useStyles();
-  const openPath = useOpenPath();
 
   const styles = StyleSheet.create({
     image: {
@@ -37,9 +38,6 @@ export const PerformerScreenBase = ({performerData, onRefresh, isFetching = fals
     listContentContainer: {
       ...commonStyles.flexRow,
       ...commonStyles.justifyCenter,
-    },
-    eventCardContainer: {
-      ...commonStyles.paddingBottomSmall,
     },
     titleContentContainer: {
       ...commonStyles.flexColumn,
@@ -76,11 +74,13 @@ export const PerformerScreenBase = ({performerData, onRefresh, isFetching = fals
             )}
           </Text>
         </PaddedContentView>
-        <PaddedContentView style={styles.listContentContainer}>
-          <Text variant={'bodyMedium'} selectable={true}>
-            {performerData.pronouns}
-          </Text>
-        </PaddedContentView>
+        {performerData.pronouns && (
+          <PaddedContentView style={styles.listContentContainer}>
+            <Text variant={'bodyMedium'} selectable={true}>
+              {performerData.pronouns}
+            </Text>
+          </PaddedContentView>
+        )}
         {(performerData.title || performerData.organization) && (
           <PaddedContentView style={styles.listContentContainer}>
             <View style={styles.titleContentContainer}>
@@ -89,29 +89,10 @@ export const PerformerScreenBase = ({performerData, onRefresh, isFetching = fals
             </View>
           </PaddedContentView>
         )}
-        {performerData.bio && (
-          <PaddedContentView style={styles.listContentContainer}>
-            <PerformerBioCard bio={performerData.bio} />
-          </PaddedContentView>
-        )}
-        <PerformerLinksView style={styles.listContentContainer} data={performerData} />
-        {performerData.yearsAttended.length !== 0 && (
-          <PaddedContentView style={styles.listContentContainer}>
-            <PerformerYearsCard years={performerData.yearsAttended} />
-          </PaddedContentView>
-        )}
-        {performerData.events.length !== 0 && (
-          <PaddedContentView>
-            <Card>
-              <Card.Title titleNumberOfLines={0} title={'Hosted Events'} />
-              {performerData.events.map((event, index) => (
-                <View key={index} style={styles.eventCardContainer}>
-                  <EventCard eventData={event} showDay={true} onPress={() => openPath(AppPaths.event(event.eventID))} />
-                </View>
-              ))}
-            </Card>
-          </PaddedContentView>
-        )}
+        {performerData.bio && <PerformerBioCard bio={performerData.bio} />}
+        <PerformerEventsCard events={performerData.events} />
+        <PerformerLinksCard data={performerData} />
+        <PerformerYearsCard years={performerData.yearsAttended} />
       </ScrollingContentView>
     </AppView>
   );

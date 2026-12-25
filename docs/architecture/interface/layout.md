@@ -39,14 +39,14 @@ start time they share. A phone, or any compact window, shows the same single col
   separators and the time labels need to stay.
 - **N comes from the width the list really has**, so an open [side pane](#the-side-pane) and rotation both
   count. It is never less than one.
-- **A new column count never shows as a jump or a blank.** The new arrangement is laid out unseen beside the old one, with
+- **A new column count never shows as a jump or a blank.** `GridSwapView` sees to it, for the performer grid too. The new arrangement is laid out unseen beside the old one, with
   the open card (or the first visible one) exactly where it was, and replaces it in one frame.
 - **The cards are the phone's cards.** Only their arrangement differs. The time column leaves out the time zone, which
   every card already shows.
 - **There is no swipe on a schedule card.** Every action is on its long press menu.
 - **Scroll to now** is offered through the same `listRef` the plain list takes, in terms of the original items.
 
-The day chips start at the left on a tablet when they all fit. Otherwise they scroll.
+The day chips are centered on a tablet when they all fit. Otherwise they scroll.
 
 ### Rooms
 
@@ -85,8 +85,7 @@ sit beside a list.
 
 - **The user's message spans the top** of every column.
 - **With room for two columns**, the picture, name, About and links are on the left, and the private note and the fields
-  are on the right, in the `sidebar` preset.
-- **Wider still**, the fields sit two across.
+  are on the right, in the `equal` preset.
 
 ## Split view
 
@@ -107,7 +106,7 @@ is the rest. What is in each pane, and what Back does, is in
 
 ### The side pane
 
-Schedule and LFG split the other way round: the list, Rooms or Day Planner takes the wide part, and what is opened from it
+Schedule, LFG and Performers split the other way round: the list, Rooms or Day Planner takes the wide part, and what is opened from it
 shows in a pane on the right, the width of a larger phone. The rules above apply, except for these:
 
 - **The pane is there only while something is open.** Closing it gives the width back. A list that has to rearrange for

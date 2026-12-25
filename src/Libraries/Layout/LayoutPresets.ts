@@ -48,8 +48,8 @@ export const getColumnWeight = (preset: ColumnsPreset, index: number): number =>
   return weights[Math.min(index, weights.length - 1)];
 };
 
-/** How much a page can put side by side: nothing, two columns, or more than that. */
-export type PageSpace = 'single' | 'columns' | 'roomy';
+/** Whether a page has room to put things side by side. */
+export type PageSpace = 'single' | 'columns';
 
 /**
  * What fits in a page's own measured width, which is 0 before it lays out. Always `single` on a phone, whatever its
@@ -62,8 +62,5 @@ export const getPageSpace = ({
   isTabletLayout: boolean;
   containerWidth: number;
 }): PageSpace => {
-  if (!isTabletLayout || containerWidth < TWO_COLUMN_MIN_WIDTH) {
-    return 'single';
-  }
-  return containerWidth < ROOMY_MIN_WIDTH ? 'columns' : 'roomy';
+  return isTabletLayout && containerWidth >= TWO_COLUMN_MIN_WIDTH ? 'columns' : 'single';
 };

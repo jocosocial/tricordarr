@@ -391,8 +391,8 @@ export const createSplitStackNavigator = <ParamList extends ParamListBase>(): Sp
 > => createNavigatorFactory(SplitStackNavigator)() as unknown as SplitStack<ParamList, SplitStackNavigatorProps>;
 
 /**
- * `createStackNavigator` for a tab whose first screens use the whole width: use it in place of it for the Schedule and LFG
- * stacks. What is opened from a `pane: 'main'` screen shows in a narrow pane on its right, and closing it gives the width
+ * `createStackNavigator` for a tab whose first screens use the whole width: use it in place of it for the Schedule, LFG
+ * and performer stacks. What is opened from a `pane: 'main'` screen shows in a narrow pane on its right, and closing it gives the width
  * back. Create it once, outside the component that renders it.
  */
 export const createSidePaneStackNavigator = <ParamList extends ParamListBase>(): SplitStack<

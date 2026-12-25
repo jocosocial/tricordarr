@@ -1,13 +1,12 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import type {FlashListRef} from '@shopify/flash-list';
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {PerformerTypeButtons} from '#src/Components/Buttons/SegmentedButtons/PerformerTypeButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
-import {PerformerFlashList} from '#src/Components/Lists/Performer/PerformerFlashList';
+import {PerformerGridList} from '#src/Components/Lists/Performer/PerformerGridList';
 import {PerformerListActionsMenu} from '#src/Components/Menus/Performer/PerformerListActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
@@ -54,7 +53,12 @@ const PerformerListScreenInner = ({navigation, route}: Props) => {
       }),
     [commonStyles],
   );
-  const [performerType, setPerformerType] = useState<PerformerType>(route.params?.performerType || 'official');
+  // Kept in the route, so the choice survives the screen being mounted again when a tablet is turned.
+  const performerType: PerformerType = route.params?.performerType ?? 'official';
+  const setPerformerType = useCallback(
+    (type: PerformerType) => navigation.setParams({performerType: type}),
+    [navigation],
+  );
   const {data, refetch, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading} = usePerformersQuery({
     performerType: performerType,
   });
@@ -64,8 +68,8 @@ const PerformerListScreenInner = ({navigation, route}: Props) => {
     hasNextPage,
     isFetchingNextPage,
   });
-  const flashListRef = useRef<FlashListRef<PerformerHeaderData>>(null);
-  const [performers, setPerformers] = useState<PerformerHeaderData[]>([]);
+  // There from the first render when cached, which the list needs to come back to its place.
+  const performers = useMemo<PerformerHeaderData[]>(() => data?.pages.flatMap(p => p.performers) ?? [], [data]);
 
   /**
    * Open the tapped performer's page.
@@ -85,7 +89,7 @@ const PerformerListScreenInner = ({navigation, route}: Props) => {
         <PerformerTypeButtons performerType={performerType} setPerformerType={setPerformerType} />
       </View>
     );
-  }, [performerType, styles.typeButtons]);
+  }, [performerType, setPerformerType, styles.typeButtons]);
 
   const getHeaderButtons = useCallback(() => {
     return (
@@ -108,15 +112,6 @@ const PerformerListScreenInner = ({navigation, route}: Props) => {
     });
   }, [navigation, getHeaderButtons]);
 
-  /**
-   * Effect to set the performers list when the data loads.
-   */
-  useEffect(() => {
-    if (data) {
-      setPerformers(data.pages.flatMap(p => p.performers));
-    }
-  }, [data]);
-
   if (isLoading) {
     return (
       <AppView>
@@ -128,9 +123,8 @@ const PerformerListScreenInner = ({navigation, route}: Props) => {
   // The grid fills the window beside the rail; the list scrolls from edge to edge, so a drag anywhere scrolls it.
   return (
     <AppView contentWidth={'full'}>
-      <PerformerFlashList
-        ref={flashListRef}
-        width={'full'}
+      <PerformerGridList
+        restoreKey={`${route.key}-${performerType}`}
         items={performers}
         handleLoadNext={handleLoadNext}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}

@@ -1,51 +1,23 @@
 import React from 'react';
-import {StyleSheet} from 'react-native';
-import {Card} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 
-import {AppChip} from '#src/Components/Chips/AppChip';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 
 interface PerformerYearsCardProps {
   years: number[];
 }
 
-export const PerformerYearsCard = ({years = []}: PerformerYearsCardProps) => {
-  const {commonStyles} = useStyles();
-
-  const styles = StyleSheet.create({
-    chipContainer: {
-      ...commonStyles.flexRow,
-      ...commonStyles.justifyCenter,
-      ...commonStyles.flexWrap,
-      ...commonStyles.paddingTopSmall,
-    },
-    chip: {
-      ...commonStyles.marginRightSmall,
-      ...commonStyles.marginBottomSmall,
-    },
-    chipCard: {
-      ...commonStyles.flex,
-    },
-    title: {
-      ...commonStyles.textCenter,
-      ...commonStyles.bold,
-    },
-  });
-
+/** The years the performer has been on the cruise. Nothing when there are none. */
+export const PerformerYearsCard = ({years}: PerformerYearsCardProps) => {
   if (years.length === 0) {
-    return <></>;
+    return null;
   }
 
   return (
-    <Card style={styles.chipCard}>
-      <Card.Title titleNumberOfLines={0} title={'Years Attended'} titleStyle={styles.title} />
-      <Card.Content style={styles.chipContainer}>
-        {years.map((year, index) => (
-          <AppChip key={index} style={styles.chip}>
-            {year}
-          </AppChip>
-        ))}
-      </Card.Content>
-    </Card>
+    <RowGroup title={'Years Attended'}>
+      <GroupContentRow>
+        <Text selectable={true}>{years.join(', ')}</Text>
+      </GroupContentRow>
+    </RowGroup>
   );
 };

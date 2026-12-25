@@ -30,3 +30,12 @@ export const getGridAnchorIndex = (firstVisibleIndex: number | undefined, numCol
   const rowStart = Math.floor(firstVisibleIndex / columns) * columns;
   return rowStart > 0 ? rowStart : undefined;
 };
+
+/**
+ * The item to keep in place while a grid is rearranged, by index: the one `isOpen` picks when it is on screen, and
+ * otherwise the first on screen. Undefined when nothing is on screen.
+ */
+export const getGridPlaceIndex = (
+  visibleIndices: readonly number[],
+  isOpen: (index: number) => boolean,
+): number | undefined => visibleIndices.find(isOpen) ?? getFirstVisibleIndex([...visibleIndices]);

@@ -20,6 +20,8 @@ interface NavigationListItemBaseProps {
   bold?: boolean;
   /** Fades the row and ignores taps, for a screen that isn't available right now. */
   disabled?: boolean;
+  onLongPress?: () => void;
+  testID?: string;
 }
 
 /**
@@ -44,6 +46,8 @@ export const NavigationListItem = ({
   bold,
   disabled = false,
   onPress,
+  onLongPress,
+  testID,
 }: NavigationListItemProps) => {
   const openPath = useOpenPath();
   const inGroup = useInsideRowGroup();
@@ -106,6 +110,8 @@ export const NavigationListItem = ({
       titleStyle={styles.title}
       description={description}
       onPress={handlePress}
+      onLongPress={onLongPress}
+      testID={testID}
       disabled={disabled}
       style={styles.item}
       {...(icon ? {left: getLeft} : {})}

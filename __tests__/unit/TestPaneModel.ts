@@ -71,17 +71,28 @@ describe('the route table marks the list screens', () => {
 });
 
 describe('the route table marks the main screens', () => {
-  it('is the schedule, its rooms, the Day Planner and the LFG list', () => {
+  it('is the schedule, its rooms, the Day Planner, the LFG list and the performers', () => {
     expect(
-      ['ScheduleDayScreen', 'ScheduleRoomsScreen', 'ScheduleDayPlannerScreen', 'LfgListScreen'].every(isMainRoute),
+      [
+        'ScheduleDayScreen',
+        'ScheduleRoomsScreen',
+        'ScheduleDayPlannerScreen',
+        'LfgListScreen',
+        'PerformerListScreen',
+      ].every(isMainRoute),
     ).toBe(true);
   });
 
   it('is not what they open', () => {
     expect(
-      ['EventScreen', 'LfgScreen', 'PersonalEventScreen', 'ScheduleOverlapScreen', 'ForumThreadScreen'].some(
-        isMainRoute,
-      ),
+      [
+        'EventScreen',
+        'LfgScreen',
+        'PersonalEventScreen',
+        'ScheduleOverlapScreen',
+        'ForumThreadScreen',
+        'PerformerScreen',
+      ].some(isMainRoute),
     ).toBe(false);
   });
 

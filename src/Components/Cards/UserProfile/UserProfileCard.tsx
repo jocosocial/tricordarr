@@ -11,12 +11,10 @@ import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserProfileCardProps {
   user: ProfilePublicData;
-  /** How many fields sit side by side. */
-  columns?: 1 | 2;
 }
 
 /** The fields of a profile the user filled in. */
-export const UserProfileCard = ({user, columns}: UserProfileCardProps) => {
+export const UserProfileCard = ({user}: UserProfileCardProps) => {
   const openUrl = useOpenExternalUrl();
   const openPath = useOpenPath();
   // roomNumber can be a lettered sub-unit ("7000A"), not just digits, so this
@@ -25,7 +23,7 @@ export const UserProfileCard = ({user, columns}: UserProfileCardProps) => {
     ? () => openPath(AppPaths.map({room: user.roomNumber}))
     : undefined;
   return (
-    <RowGroup title={'User Profile'} columns={columns}>
+    <RowGroup title={'User Profile'}>
       {user.header.displayName && <DataFieldListItem title={'Display Name'} description={user.header.displayName} />}
       {user.realName && <DataFieldListItem title={'Real Name'} description={user.realName} />}
       {user.header.username && <DataFieldListItem title={'Username'} description={user.header.username} />}

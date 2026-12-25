@@ -83,9 +83,9 @@ single stack, so links, Back and phones behave as before. Rotating changes only 
   `useIsOpenDetail`.
 - **One toast shows at a time.** Every pane draws its own snackbar, so the list pane's stays quiet while a detail is open.
 
-**Schedule and LFG are mirrored.** Their leading run of screens is marked `pane: 'main'`, takes the wide part on the left,
+**Schedule, LFG and Performers are mirrored.** Their leading run of screens is marked `pane: 'main'`, takes the wide part on the left,
 and has the whole width until something is opened. An event, its forum, photos and overlapping events all open in the
-narrow pane on the right. The table and rules above hold, except that the right pane goes away instead of saying that
+narrow pane on the right, and so do a performer and the events they host. The table and rules above hold, except that the right pane goes away instead of saying that
 nothing is selected.
 
 The rules are pure functions in `src/Navigation/Split/PaneModel.ts`, tested against every row of the table above.
