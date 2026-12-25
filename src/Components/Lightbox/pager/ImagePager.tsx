@@ -9,7 +9,7 @@
 // https://github.com/jobtoday/react-native-image-viewing
 import FastImage from '@d11/react-native-fast-image';
 import {NavigationBar} from '@zoontek/react-native-navigation-bar';
-import {memo, useCallback, useEffect, useMemo, useState} from 'react';
+import {memo, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {PixelRatio, StatusBar, StyleSheet, useWindowDimensions, View} from 'react-native';
 import {Gesture} from 'react-native-gesture-handler';
 import PagerView, {
@@ -246,12 +246,16 @@ function ImageView({
   const [isInfoVisible, setIsInfoVisible] = useState(false);
   const [footerHeight, setFooterHeight] = useState(0);
   // Taps that land while the header actions menu is open must not hide the chrome the menu is anchored to.
-  // The tap that dismisses the menu also reaches the lightbox's tap gesture, and ends after the menu has
-  // closed, so the gesture checks this when the finger goes down. Hiding the chrome then takes a second tap.
+  // Both the tap that opens the menu and the one that dismisses it can also reach the lightbox's tap gesture, which
+  // reports a tap late because it waits for a possible double tap. The dismissing tap starts while the menu is open,
+  // so the gesture checks the shared value when the finger goes down. The opening tap starts before that and is
+  // reported once the menu is open, so onTap checks the ref. Hiding the chrome then takes a second tap.
   const isMenuOpen = useSharedValue(false);
+  const isMenuOpenRef = useRef(false);
   const onMenuVisibleChange = useCallback(
     (visible: boolean) => {
       isMenuOpen.set(visible);
+      isMenuOpenRef.current = visible;
       if (visible) {
         setShowControls(true);
       }
@@ -343,6 +347,9 @@ function ImageView({
   }, [imageIndexRef, isAnimated, images, thumbRects, onRequestClose]);
 
   const onTap = useCallback(() => {
+    if (isMenuOpenRef.current) {
+      return;
+    }
     setShowControls(show => !show);
   }, []);
 
