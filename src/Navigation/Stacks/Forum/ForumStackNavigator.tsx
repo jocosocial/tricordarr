@@ -40,7 +40,7 @@ export const ForumStackNavigator = () => {
         component={ForumCategoriesScreen}
         options={{
           headerLeft: getLeftMainHeaderButtons,
-          title: 'Forum Categories',
+          title: 'Categories',
         }}
       />
       <Stack.Screen

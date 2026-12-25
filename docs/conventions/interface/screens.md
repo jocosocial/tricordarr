@@ -27,8 +27,14 @@ order:
 
 ## Titles
 
-The header names the kind of screen, such as "Venue". It never shows content, because text from users or the server can be
-any length. Put a thread's subject or a menu's name in the body with `ListTitleView`.
+The navigation header's title is constant. It names the kind of screen, such as "Venue" or "Category", and never what the
+user is looking at, because text from users or the server can be any length. This is the same on a phone, on a tablet and
+in either pane of a split view.
+
+- **`ListTitleView` says what is being viewed**, such as a thread's subject or a category's name. It is the first thing in
+  the body, centered.
+- **Use `align={'left'}` for a heading over one section of a list**, such as Personal Categories on the forum Categories screen.
+- **Set the title once, in the navigator's `options`.** Don't set it from loaded data with `setOptions`.
 
 A short title that shows the screen's state is fine, such as "Selected: 3".
 

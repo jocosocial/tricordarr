@@ -49,9 +49,12 @@ export const LIST_PANE_SHARE = 0.35;
 export const shouldSplitView = ({availableWidth, isTabletDevice}: {availableWidth: number; isTabletDevice: boolean}) =>
   isTabletDevice && availableWidth >= SPLIT_VIEW_MIN_WIDTH;
 
-/** The list pane's width: about a third of the space, kept to the width of a phone. */
-export const getListPaneWidth = (availableWidth: number): number =>
-  Math.min(LIST_PANE_MAX_WIDTH, Math.max(LIST_PANE_MIN_WIDTH, Math.round(availableWidth * LIST_PANE_SHARE)));
+/**
+ * The list pane's width: about a third of the space beside the closed rail, kept to the width of a phone. It takes the
+ * closed rail's space so that opening the rail narrows only the detail pane.
+ */
+export const getListPaneWidth = (widthBesideClosedRail: number): number =>
+  Math.min(LIST_PANE_MAX_WIDTH, Math.max(LIST_PANE_MIN_WIDTH, Math.round(widthBesideClosedRail * LIST_PANE_SHARE)));
 
 /** Whether the app renders its modal drawer (the hamburger opens it). Only the rail has none. */
 export const navChromeHasModalDrawer = (navChrome: NavChrome): boolean => navChrome !== 'rail';

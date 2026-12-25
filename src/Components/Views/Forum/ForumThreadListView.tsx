@@ -9,7 +9,6 @@ import {useSelectable} from '#src/Context/Contexts/SelectableContext';
 import {useSelection} from '#src/Context/Contexts/SelectionContext';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
-import {usePane} from '#src/Navigation/Split/Panes';
 import type {CategoryData, ForumListData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadListViewProps {
@@ -51,8 +50,6 @@ export const ForumThreadListView = ({
   scrollToTopIntent,
 }: ForumThreadListViewProps) => {
   const {enableSelection} = useSelection();
-  // The list pane's header already carries the title.
-  const inListPane = usePane() === 'list';
   const {fromForumListData} = useSelectable();
   const [showFabLabel, setShowFabLabel] = useState(true);
   const onScrollThreshold = (hasScrolled: boolean) => setShowFabLabel(!hasScrolled);
@@ -72,7 +69,7 @@ export const ForumThreadListView = ({
       {enableSelection ? (
         <SelectionButtons items={forumListData.map(fromForumListData)} />
       ) : (
-        !inListPane && <ListTitleView title={title} subtitle={subtitle} />
+        <ListTitleView title={title} subtitle={subtitle} />
       )}
       <ForumThreadList
         forumListData={forumListData}

@@ -554,7 +554,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       <Stack.Screen
         name={CommonStackComponents.forumCategoryScreen}
         component={ForumCategoryScreen}
-        options={{title: 'Forums'}}
+        options={{title: 'Category'}}
       />
       <Stack.Screen
         name={CommonStackComponents.forumThreadSearchScreen}

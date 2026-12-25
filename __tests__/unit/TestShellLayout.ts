@@ -100,8 +100,8 @@ describe('getListPaneWidth', () => {
     [1154, 404],
     [1320, 430],
     [2200, 430],
-  ])('gives %s of space a list pane of %s', (availableWidth, expected) => {
-    expect(getListPaneWidth(availableWidth)).toBe(expected);
+  ])('gives %s of space a list pane of %s', (widthBesideClosedRail, expected) => {
+    expect(getListPaneWidth(widthBesideClosedRail)).toBe(expected);
   });
 });
 

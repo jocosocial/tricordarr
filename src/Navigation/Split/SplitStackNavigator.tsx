@@ -26,6 +26,7 @@ import {FormFactorContext} from '#src/Context/Contexts/FormFactorContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {FormFactorWidthProvider} from '#src/Context/Providers/FormFactorWidthProvider';
 import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
+import {useWidthBesideClosedRail} from '#src/Hooks/Layout/useWidthBesideClosedRail';
 import {getListPaneWidth, shouldSplitView} from '#src/Libraries/Layout/ShellLayout';
 import {DetailPaneCloseButton} from '#src/Navigation/Split/DetailPaneCloseButton';
 import {EmptyPane, type EmptyPaneContent} from '#src/Navigation/Split/EmptyPane';
@@ -86,6 +87,7 @@ const SplitStackNavigator = ({
   const navigatorFocused = useIsFocused();
   const {hasUnsavedWork} = useErrorHandler();
   const availableWidth = useAvailableWidth();
+  const widthBesideClosedRail = useWidthBesideClosedRail();
   const hasRoom = shouldSplitView({availableWidth, isTabletDevice});
   const [splitRouter] = useState(() => createSplitRouter(isListRoute));
   useLayoutEffect(() => splitRouter.setSplit(hasRoom), [hasRoom, splitRouter]);
@@ -139,7 +141,8 @@ const SplitStackNavigator = ({
 
   const listCount = countListRoutes(state.routes, isListRoute);
   const split = hasRoom && listCount > 0;
-  const listWidth = getListPaneWidth(availableWidth);
+  // The same with the rail open or closed. The rail's settled width would make the pane jump when the rail stops moving.
+  const listWidth = getListPaneWidth(widthBesideClosedRail);
 
   // Each pane's own header buttons, over whatever the screen set for itself: the left pane's Back and left-aligned title,
   // and the X on the right pane's first screen.

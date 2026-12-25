@@ -10,11 +10,11 @@ import {ForumCategoryListItem} from '#src/Components/Lists/Items/Forum/ForumCate
 import {ForumCategoryListItemBase} from '#src/Components/Lists/Items/Forum/ForumCategoryListItemBase';
 import {ForumMentionsCategoryListItem} from '#src/Components/Lists/Items/Forum/ForumMentionsCategoryListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {ForumCategoriesScreenActionsMenu} from '#src/Components/Menus/Forum/ForumCategoriesScreenActionsMenu';
 import {ForumCategoriesScreenSearchMenu} from '#src/Components/Menus/Forum/ForumCategoriesScreenSearchMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
@@ -93,7 +93,7 @@ const ForumCategoriesScreenInner = ({navigation}: Props) => {
         <View>
           {data && (
             <ListSection>
-              <ListSubheader>Forum Categories</ListSubheader>
+              <ListTitleView title={'Forum Categories'} align={'left'} />
               {data.map((category, index) => {
                 return (
                   <React.Fragment key={category.categoryID}>
@@ -106,7 +106,7 @@ const ForumCategoriesScreenInner = ({navigation}: Props) => {
             </ListSection>
           )}
           <ListSection>
-            <ListSubheader>Personal Categories</ListSubheader>
+            <ListTitleView title={'Personal Categories'} align={'left'} />
             <Divider bold={true} />
             <ForumCategoryListItemBase
               title={'Favorite Forums'}
@@ -148,7 +148,7 @@ const ForumCategoriesScreenInner = ({navigation}: Props) => {
             <Divider bold={true} />
           </ListSection>
           <ListSection>
-            <ListSubheader>Alert Keywords</ListSubheader>
+            <ListTitleView title={'Alert Keywords'} align={'left'} />
             <Divider bold={true} />
             {keywordData && keywordData.keywords.length > 0 ? (
               keywordData.keywords.map(alertWord => {

@@ -28,7 +28,6 @@ import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {ForumCategoryParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
-import {usePane} from '#src/Navigation/Split/Panes';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumCategoryQuery} from '#src/Queries/Forum/ForumCategoryQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -66,7 +65,6 @@ const ForumCategoryScreenInner = ({navigation}: Props) => {
   const scrollToTopIntent = useScrollToTopSignal();
   const {forumFilter, forumSortOrder, forumSortDirection} = useForumFilter();
   const isFocused = useIsFocused();
-  const inListPane = usePane() === 'list';
   const {
     data,
     refetch,
@@ -118,14 +116,9 @@ const ForumCategoryScreenInner = ({navigation}: Props) => {
   useEffect(() => {
     navigation.setOptions({
       headerRight: getNavButtons,
+      title: enableSelection ? `Selected: ${selectedItems.length}` : 'Category',
     });
-    if (enableSelection) {
-      navigation.setOptions({title: `Selected: ${selectedItems.length}`});
-    } else {
-      // The list pane has no title bar below its header, so the header names the category.
-      navigation.setOptions({title: inListPane && category ? category.title : 'Forums'});
-    }
-  }, [isFocused, getNavButtons, navigation, enableSelection, selectedItems.length, inListPane, category]);
+  }, [isFocused, getNavButtons, navigation, enableSelection, selectedItems.length]);
 
   if (isLoading || !data || !category) {
     return (
@@ -138,7 +131,7 @@ const ForumCategoryScreenInner = ({navigation}: Props) => {
   if (category.paginator.total === 0 && forumListData.length === 0) {
     return (
       <AppView>
-        {!inListPane && <ListTitleView title={category.title} />}
+        <ListTitleView title={category.title} />
         <ForumEmptyListView onRefresh={onRefresh} refreshing={refreshing} />
         {!isUserRestricted && <ForumCategoryFAB category={category} />}
       </AppView>
