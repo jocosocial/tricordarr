@@ -30,11 +30,21 @@
              selector:@selector(pushManagerDidChange)
                  name:@"pushManagerDidChange"
                object:nil];
+  [center removeObserver:self name:@"socketStatusDidChange" object:nil];
+  [center addObserver:self
+             selector:@selector(socketStatusDidChange)
+                 name:@"socketStatusDidChange"
+               object:nil];
+  [SocketStatusRelay startObserving];
   return turboModule;
 }
 
 - (void)pushManagerDidChange {
   [self emitOnPushManagerChanged];
+}
+
+- (void)socketStatusDidChange {
+  [self emitOnBackgroundStatusChanged];
 }
 
 - (void)blurTextInImage:(nonnull NSString *)inputFilePath

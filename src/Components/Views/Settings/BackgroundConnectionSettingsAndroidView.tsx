@@ -142,7 +142,9 @@ export const BackgroundConnectionSettingsAndroidView = () => {
               testID={'backgroundNotifications-switch'}
               label={'Notify When Not Active'}
               onValueChange={handleBackgroundNotifications}
-              helperText={`Keep getting notifications for ${accountLabel(currentAccount)} while you are using another account. Each account kept connected uses a little more battery.`}
+              helperText={
+                'Keep getting notifications for this account while you are using another one. Each account kept connected uses a little more battery.'
+              }
               value={notifications?.backgroundNotifications ?? false}
             />
           )}

@@ -68,7 +68,7 @@ public class WebsocketNotifier: NSObject {
 	/// Persists the socket's connection state and/or healthcheck (ping) results to the shared App Group
 	/// `UserDefaults` suite so the main app process can read it regardless of whether the extension or the
 	/// in-app provider currently owns the socket. Only one of those runs an account's socket at a time, so
-	/// a single shared record per account is sufficient.
+	/// a single shared record per account is sufficient. Every change is announced to the app.
 	private func persistSocketStatus(
 		state: WebsocketConnectionState? = nil, healthcheckSuccess: Bool? = nil, error: String? = nil
 	) {
@@ -87,6 +87,7 @@ public class WebsocketNotifier: NSObject {
 			defaults.set(error, forKey: Self.statusKey("last_error", accountID: accountID))
 			defaults.set(now, forKey: Self.statusKey("last_error_at", accountID: accountID))
 		}
+		SocketStatusRelay.post()
 	}
 
 	/// The persisted status of one account's socket, whichever process is running it.

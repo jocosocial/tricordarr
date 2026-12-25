@@ -66,6 +66,16 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
   const pendingRef = useRef<string | null>(null);
   const [freshServerSessionID, setFreshServerSessionID] = useState<string | null>(null);
 
+  // Allow another switch once the last one has rendered. Every switch sets the pending ID in the same tick as it
+  // changes the store, so when this runs the new session's subtree has mounted. It follows the pending ID, not the
+  // session, because signing in again can keep the same session and the guard would then never lift.
+  useEffect(() => {
+    if (pendingAccountID !== null) {
+      pendingRef.current = null;
+      setPendingAccountID(null);
+    }
+  }, [pendingAccountID]);
+
   // Load from storage on mount.
   useEffect(() => {
     let cancelled = false;
@@ -143,11 +153,12 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
 
   /**
    * Shared shape of every switch: ignore if one is pending, freeze the visible screen, then
-   * dispatch. The background push provider is device-wide and keyed by account, so it is left
+   * dispatch. Synchronous, because releasing the pending guard relies on the pending ID and the store changing in one
+   * tick. The background push provider is device-wide and keyed by account, so it is left
    * running and re-synced by the new session's PushNotificationService. The keyed SessionBoundaryProvider remount does the rest.
    */
   const runSwitch = useCallback(
-    async (pendingID: string | null, options: SwitchOptions | undefined, dispatch: () => void) => {
+    (options: SwitchOptions | undefined, dispatch: () => void) => {
       options?.onSwitchStart?.();
       if (options?.preserveNavigation) {
         stashNavigationState();
@@ -155,13 +166,6 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       const before = new Set(store.getState().sessions.map(s => s.sessionID));
       dispatch();
       trackFreshSession(before);
-      if (pendingID) {
-        // Let the remount happen before another switch is allowed.
-        setTimeout(() => {
-          pendingRef.current = null;
-          setPendingAccountID(null);
-        }, 0);
-      }
     },
     [store, trackFreshSession],
   );
@@ -193,7 +197,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       }
       pendingRef.current = accountID;
       setPendingAccountID(accountID);
-      await runSwitch(accountID, options, () =>
+      runSwitch(options, () =>
         store.dispatch({type: 'switched-to-session', sessionID: target.sessionID, now: new Date().toISOString()}),
       );
       return 'switched';
@@ -218,9 +222,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       const pendingID = target.accountID ?? sessionID;
       pendingRef.current = pendingID;
       setPendingAccountID(pendingID);
-      await runSwitch(pendingID, options, () =>
-        store.dispatch({type: 'switched-to-session', sessionID, now: new Date().toISOString()}),
-      );
+      runSwitch(options, () => store.dispatch({type: 'switched-to-session', sessionID, now: new Date().toISOString()}));
     },
     [store, runSwitch],
   );
@@ -259,7 +261,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       seedServerProfile(normalized);
       pendingRef.current = normalized;
       setPendingAccountID(normalized);
-      await runSwitch(normalized, options, () =>
+      runSwitch(options, () =>
         dispatchStamped(({now, newSessionID}) => ({
           type: 'switched-to-server',
           serverUrl: normalized,
@@ -343,10 +345,6 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
         now,
       });
       trackFreshSession(before);
-      setTimeout(() => {
-        pendingRef.current = null;
-        setPendingAccountID(null);
-      }, 0);
       const stored = store.getState().accounts.find(a => a.serverUrl === normalized && a.userID === token.userID);
       return stored ?? account;
     },

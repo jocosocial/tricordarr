@@ -14,6 +14,8 @@ type Props = {
   onZoom: (scaled: boolean) => void;
   onLoad: (dims: ImageDimensions) => void;
   isPagerDragging: SharedValue<boolean>;
+  /** The header actions menu is open. A single tap that starts then only dismisses the menu. */
+  isMenuOpen: SharedValue<boolean>;
   measureSafeArea: () => {
     x: number;
     y: number;
