@@ -10,13 +10,14 @@ instruction, not an error. **Stop showing the content, including what is already
 | 451 | The feature is turned off | Fetches the list of disabled features again, and the feature's checkpoint takes over |
 | 403, signed in | Maintenance mode, or this user can't see this one thing | Fetches the client settings to find out which |
 | 401, signed out | Maintenance mode, or the endpoint needs an account | The same |
-| 401, signed in | The token is no longer good | Marks the account as signed out |
+| 401, signed in | The token is no longer good, or the account is banned | Marks the account as signed out |
 | 404 | It doesn't exist, or the server won't say that it does | Shows an error for that one thing |
 
-- **Never decide from the status alone, or from the reason text.** Maintenance mode sends the same 403 as a forum the user
-  can't see, with nearly the same words. The client settings say which it is, and the server always answers for those.
-- **The error handler in `SwiftarrQueryClientProvider` does all of this**, for reads and writes. A screen or query never
-  handles these statuses itself.
+- **Never decide from the status alone, or from the reason text.** Maintenance mode sends the same 403 as a route only
+  staff may use, with nearly the same words. The client settings say which it is, and the server always answers for
+  those.
+- **The error handler in `SwiftarrQueryClientProvider` does all of this.** A screen or query never handles these
+  statuses itself. Reads and writes are treated the same.
 - **Show no error message when a card explains it.** If the check doesn't explain the refusal, the user sees the error.
 
 ## Maintenance mode
@@ -32,8 +33,12 @@ instruction, not an error. **Stop showing the content, including what is already
 ## Disabled features
 
 - **Wrap every screen of a feature in `DisabledFeatureScreen`**, including the ones only reached from another screen.
+- **Staff tools follow Swiftarr's own site.** If the site leaves a tool open when the feature is off for the site alone, set
+  `onlyWhenOffForAll`, so staff can prepare the feature. If the server answers staff even when the feature is off for every
+  app, as it does for most moderation, don't wrap the screen.
 - **A list that mixes features leaves out the disabled ones.**
-- **The server enforces only what is off for every app.** It keeps answering when a feature is off for Tricordarr alone, so
-  the app has to enforce that itself.
+- **Enforce the whole list in the app. A 451 is never guaranteed.** The server keeps answering when a feature is off for
+  Tricordarr alone, and for some features, such as seamail, even when it is off for every app.
 - **Ask `useFeature()`, never the server's list.** It knows who is exempt, and which features go down together.
-- **In pre-registration the list isn't available.** A 451 is then shown as an error.
+- **In pre-registration the app has no list.** The server refuses it to everyone below the minimum access level, so the
+  app doesn't ask. A 451 is then shown as an error.

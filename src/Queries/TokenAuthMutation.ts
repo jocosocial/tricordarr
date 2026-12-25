@@ -6,6 +6,7 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {createLogger} from '#src/Libraries/Logger';
 import {isRateLimitError} from '#src/Libraries/Network/RateLimit';
 import {isResponseValidationError, isUnansweredError} from '#src/Libraries/Network/Retry';
+import {getRejectedToken} from '#src/Libraries/Network/ServerAccess';
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('TokenAuthMutation.ts');
@@ -59,7 +60,8 @@ function getErrorMessage(error: AxiosError<ErrorResponse>): string {
  * addition to the default snackbar/log handler rather than replacing it. A mutation with
  * `meta.inlineRateLimitNotice` skips the snackbar for a 429, because its screen shows
  * `RateLimitWarningView` instead, and one with `meta.offlinePrompt` skips it for an unanswered request,
- * because its screen asks the user what to do with the content.
+ * because its screen asks the user what to do with the content. A rejected token is left to
+ * `SwiftarrQueryClientProvider`, whose message offers to sign in again.
  * @param mutationFn
  * @param options
  */
@@ -78,10 +80,11 @@ export function useTokenAuthMutation<
     mutationFn: mutationFn,
     ...restOptions,
     onError: (error, variables, context, mutationContext) => {
-      const handledInline =
+      const handledElsewhere =
+        getRejectedToken(error) !== undefined ||
         (restOptions.meta?.inlineRateLimitNotice && isRateLimitError(error)) ||
         (restOptions.meta?.offlinePrompt && isUnansweredError(error));
-      if (!handledInline) {
+      if (!handledElsewhere) {
         setSnackbarPayload({message: getErrorMessage(error), messageType: 'error'});
       }
       logger.error('Token auth mutation failed.', error);

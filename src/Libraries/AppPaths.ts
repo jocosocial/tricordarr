@@ -261,7 +261,6 @@ export const AppPaths = {
   map: (query?: MapQuery) => buildPath('MapScreen', query),
   muteKeywords: () => buildPath('MuteKeywordsScreen'),
   privacy: () => buildPath('PrivacyScreen'),
-  searchUsers: (mode: NonNullable<ScreenParams<'SearchUsersScreen'>>['mode']) => buildPath('SearchUsersScreen', {mode}),
   userPrivateNote: (userID: string) => buildPath('UserPrivateNoteScreen', {userID}),
   userProfile: (userID: string) => buildPath('UserProfileScreen', {userID}),
   usernameProfile: (username: string) => buildPath('UsernameProfileScreen', {username}),

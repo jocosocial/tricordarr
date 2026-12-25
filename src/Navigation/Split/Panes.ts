@@ -1,12 +1,12 @@
-import {createContext, useContext} from 'react';
+import {createContext, useContext, useLayoutEffect} from 'react';
 
 import type {RouteSpec} from '#src/Navigation/RouteTable/RouteSpec';
 import {ROUTES} from '#src/Navigation/RouteTable/RouteTable';
 import type {IsListRoute} from '#src/Navigation/Split/PaneModel';
 
 /**
- * The pane of a split view. `list` is the pane that holds the leading run of screens: the narrow list on the left of
- * Seamail and Forums, or the wide main pane of the Schedule and LFGs. `detail` is the pane that a pick opens in.
+ * The pane of a split view. `list` is the pane that holds the leading run of screens: the narrow list on the left, as
+ * in Seamail and Forums, or the wide main pane of the Schedule and LFGs. `detail` is the pane that a pick opens in.
  */
 export type Pane = 'list' | 'detail';
 
@@ -38,6 +38,11 @@ export interface SplitState {
    * in place of its content.
    */
   hideMaintenanceBanner: () => () => void;
+  /**
+   * Leaves only the title in the empty detail pane until the returned function is called. For a list with nothing in it
+   * to choose.
+   */
+  hideEmptyPaneText: () => () => void;
   /**
    * Keeps a side pane that closes on screen until the returned function is called. For a main screen that needs a few
    * frames to fill the width it gets back, which would otherwise be blank until then.
@@ -74,10 +79,20 @@ export const useHoldPane = (): SplitState['holdPane'] | undefined => {
   return pane === 'list' ? split?.holdPane : undefined;
 };
 
+/** For a list screen: while `isEmpty`, the detail pane beside it doesn't say to pick something from the list. */
+export const useEmptyListPane = (isEmpty: boolean): void => {
+  const pane = usePane();
+  const hideEmptyPaneText = useContext(SplitStateContext)?.hideEmptyPaneText;
+  useLayoutEffect(
+    () => (isEmpty && pane === 'list' ? hideEmptyPaneText?.() : undefined),
+    [hideEmptyPaneText, isEmpty, pane],
+  );
+};
+
 /** Whether a screen shows times on the ship, from `showsTimes` in the route table. */
 export const isTimeRoute = (name: string): boolean => (ROUTES as Record<string, RouteSpec>)[name]?.showsTimes === true;
 
-/** Whether a screen is a list screen of Seamail or Forums, from `pane` in the route table. */
+/** Whether a screen is a list to pick from, such as the Seamail list, from `pane` in the route table. */
 export const isListRoute = (name: string): boolean => (ROUTES as Record<string, RouteSpec>)[name]?.pane === 'list';
 
 /** Whether a screen is a main screen of the Schedule or LFGs, from `pane` in the route table. */

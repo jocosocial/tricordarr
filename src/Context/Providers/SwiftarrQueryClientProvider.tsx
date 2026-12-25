@@ -23,9 +23,11 @@ import {
 } from '#src/Libraries/Network/Retry';
 import {
   getMinAccessLevel,
+  getRejectedToken,
   isAccessRefusedError,
   isBlockedByMaintenance,
   isFeatureDisabledError,
+  isRefusalExplained,
   isServerRestricted,
 } from '#src/Libraries/Network/ServerAccess';
 import {withValidatedData} from '#src/Libraries/Network/Validation';
@@ -273,27 +275,61 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
   }, [currentAccount?.accessLevel, isLoggedIn, queryClient, queryKeyExtraData]);
 
   /**
-   * Fetches the list of disabled features again after a refusal. True when something is off, in which case the feature's
+   * Fetches the list of disabled features again after a refusal. True when they explain it, in which case the feature's
    * checkpoint replaces the content.
    */
   const recheckDisabledFeatures = useCallback(async () => {
     const queryKey = [NOTIFICATION_GLOBAL_ENDPOINT, undefined, ...queryKeyExtraData];
     await queryClient.refetchQueries({queryKey}, {cancelRefetch: false});
-    return !!queryClient.getQueryData<UserNotificationData>(queryKey)?.disabledFeatures.length;
-  }, [queryClient, queryKeyExtraData]);
+    const disabledFeatures = queryClient.getQueryData<UserNotificationData>(queryKey)?.disabledFeatures ?? [];
+    return isRefusalExplained(disabledFeatures, isLoggedIn ? currentAccount?.username : undefined);
+  }, [currentAccount?.username, isLoggedIn, queryClient, queryKeyExtraData]);
 
-  // A write can be the first thing the server refuses. Its own hook tells the user.
+  /**
+   * Signs this session's account out when the server no longer honors its token, typically because a "log out all devices"
+   * from elsewhere deleted the shared token. True when it did. Only this account is revoked, and the revoke is guarded by
+   * sessionID so a late refusal can't hit another.
+   */
+  const revokeRejectedAccount = useCallback(
+    (error: unknown) => {
+      const rejectedToken = getRejectedToken(error);
+      if (!rejectedToken || !currentAccount || !currentSession || rejectedToken !== currentToken?.token) {
+        return false;
+      }
+      const label = currentAccount.username || 'your account';
+      markAccountRevoked(currentAccount.accountID, currentSession.sessionID).catch(err =>
+        logger.error('Failed to mark account revoked:', err),
+      );
+      setSnackbarPayload({
+        message: `Your session for ${label} was signed out. Tap to sign in again.`,
+        messageType: 'error',
+        action: {
+          label: 'Sign In',
+          onPress: () =>
+            openPath(AppPaths.login({serverUrl: currentAccount.serverUrl, username: currentAccount.username})),
+        },
+      });
+      return true;
+    },
+    [currentAccount, currentSession, currentToken?.token, markAccountRevoked, setSnackbarPayload],
+  );
+
+  // A write can be the first thing the server refuses. Its own hook tells the user, except about a rejected token.
   useEffect(() => {
     queryClient.getMutationCache().config = {
       onError: error => {
-        if (isFeatureDisabledError(error)) {
+        if (getRejectedToken(error)) {
+          if (!revokeRejectedAccount(error)) {
+            setSnackbarPayload({message: String(error), messageType: 'error'});
+          }
+        } else if (isFeatureDisabledError(error)) {
           recheckDisabledFeatures().catch(err => logger.error('Failed to recheck disabled features:', err));
         } else if (isAccessRefusedError(error)) {
           recheckMaintenance().catch(err => logger.error('Failed to recheck maintenance mode:', err));
         }
       },
     };
-  }, [queryClient, recheckDisabledFeatures, recheckMaintenance]);
+  }, [queryClient, recheckDisabledFeatures, recheckMaintenance, revokeRejectedAccount, setSnackbarPayload]);
 
   // Configure query cache error/success handlers
   useEffect(() => {
@@ -317,42 +353,13 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
         if (!isHttpClientError(error) && !isResponseValidationError(error) && !query.meta?.explicitServer) {
           setErrorCount(prev => prev + 1);
         }
-        // A request that was already in flight when client settings revealed maintenance mode lands
-        // here late. MaintenanceModeView already explains it, so don't also show an error.
-        const isMaintenanceResponse =
-          isAxiosError(error) && error.response?.status === 401 && /maintenance mode/i.test(errorString);
-        // A 401 on a request that carried this session's token means the server no longer honors the
-        // token (typically a "log out all devices" from elsewhere deleted the shared token). Revoke
-        // just this account; the revoke is guarded by sessionID so a late 401 can't hit another.
-        const sentToken = isAxiosError(error) ? String(error.config?.headers?.Authorization ?? '') : '';
-        const isRevokedToken =
-          isAxiosError(error) &&
-          error.response?.status === 401 &&
-          !isMaintenanceResponse &&
-          !!currentAccount &&
-          !!currentToken &&
-          !!currentSession &&
-          sentToken === `Bearer ${currentToken.token}`;
-        if (isRevokedToken) {
-          const label = currentAccount.username || 'your account';
-          markAccountRevoked(currentAccount.accountID, currentSession.sessionID).catch(err =>
-            logger.error('Failed to mark account revoked:', err),
-          );
-          setSnackbarPayload({
-            message: `Your session for ${label} was signed out. Tap to sign in again.`,
-            messageType: 'error',
-            action: {
-              label: 'Sign In',
-              onPress: () =>
-                openPath(AppPaths.login({serverUrl: currentAccount.serverUrl, username: currentAccount.username})),
-            },
-          });
+        if (revokeRejectedAccount(error)) {
           return;
         }
         // A query that marks a 404 as expected (an endpoint newer than the server) works without the data.
         const isExpectedNotFound = !!query.meta?.silentNotFound && isHttpNotFoundError(error);
         const showError = () => {
-          if (!disruptionDetected && !serverSwitchInProgress && !isMaintenanceResponse && !isExpectedNotFound) {
+          if (!disruptionDetected && !serverSwitchInProgress && !isExpectedNotFound) {
             setSnackbarPayload({message: errorString, messageType: 'error'});
           }
         };
@@ -406,12 +413,9 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
     serverSwitchInProgress,
     errorCount,
     setSnackbarPayload,
-    currentAccount,
-    currentToken,
-    currentSession,
-    markAccountRevoked,
     recheckDisabledFeatures,
     recheckMaintenance,
+    revokeRejectedAccount,
   ]);
 
   const shouldDehydrateQuery = (query: Query) => {

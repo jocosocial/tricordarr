@@ -71,17 +71,28 @@ A phone stacks the Today cards. A tablet puts them side by side, so more of them
 from the space beside the rail and from which cards are showing.
 
 - **From 1000**, there are three: the day's information (date, announcements, theme), then warnings and general cards
-  (welcome, role summaries, app update), then the planner. The planner is at most 360 wide, and never more than a third.
+  (welcome, role summaries, app update), then the planner. The planner is at most as wide as a list pane, and never more
+  than a third.
 - **Narrower**, there are two columns, with the planner at the top of the second.
 - **An empty column is never drawn.** From 1000, with no warnings or general cards, the day's information and the
   planner share the screen equally. The theme stays with the day's information.
 - **The cards say the same as on a phone.** Only the planner differs: it shows five hours instead of three.
 
+## The profile
+
+A phone stacks the profile in one column. A tablet arranges it by its own measured width, since it can fill the window or
+sit beside a list.
+
+- **The user's message spans the top** of every column.
+- **With room for two columns**, the picture, name, About and links are on the left, and the private note and the fields
+  are on the right, in the `sidebar` preset.
+- **Wider still**, the fields sit two across.
+
 ## Split view
 
-A tablet draws Seamail and Forums as a list beside a detail when there are 840 dp beside the rail. The list pane is
-about a third of the space beside the rail, kept to the width of a phone (375 to 430), and the detail pane is the
-rest. What is in each pane, and what Back does, is in
+A tablet draws Seamail, Forums, the Directory and Favorite Users as a list beside a detail when there are 840 dp beside
+the rail. The list pane is a bit under a third of that space, kept to the width of a smaller phone, and the detail pane
+is the rest. What is in each pane, and what Back does, is in
 [Tabs and Back](tabs-and-back.md#split-view).
 
 - **Each pane lays out against its own width**, as a sheet does, through `FormFactorWidthProvider`. The list pane is a
@@ -97,7 +108,7 @@ rest. What is in each pane, and what Back does, is in
 ### The side pane
 
 Schedule and LFG split the other way round: the list, Rooms or Day Planner takes the wide part, and what is opened from it
-shows in a pane on the right, as wide as the Seamail list pane. The rules above apply, except for these:
+shows in a pane on the right, the width of a larger phone. The rules above apply, except for these:
 
 - **The pane is there only while something is open.** Closing it gives the width back. A list that has to rearrange for
   that width keeps the pane on screen until it is ready (`holdPane`), so both change in one frame with no blank between.
@@ -125,11 +136,11 @@ edge still goes Back.
 
 ## The bottom inset
 
-| Where | What clears the home indicator |
-|---|---|
-| Above the bottom bar | The bar |
-| A phone screen outside the tabs | `AppView`, with padding |
-| Beside the rail | The content itself, which scrolls underneath |
+| Where                           | What clears the home indicator               |
+| ------------------------------- | -------------------------------------------- |
+| Above the bottom bar            | The bar                                      |
+| A phone screen outside the tabs | `AppView`, with padding                      |
+| Beside the rail                 | The content itself, which scrolls underneath |
 
 In the last case, anything pinned to the bottom of the screen has to clear the inset itself. The shared scroll views,
 lists, composer and floating buttons already do.

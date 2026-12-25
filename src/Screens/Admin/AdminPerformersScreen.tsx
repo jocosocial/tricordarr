@@ -5,8 +5,10 @@ import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
@@ -19,7 +21,9 @@ export const AdminPerformersScreen = () => {
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasTwitarrTeam}>
-        <AdminPerformersScreenInner />
+        <DisabledFeatureScreen feature={SwiftarrFeature.performers}>
+          <AdminPerformersScreenInner />
+        </DisabledFeatureScreen>
       </NoAccessScreen>
     </LoggedInScreen>
   );

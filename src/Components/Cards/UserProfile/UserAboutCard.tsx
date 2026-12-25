@@ -1,19 +1,20 @@
 import React from 'react';
-import {Card, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserAboutCardProps {
   user: ProfilePublicData;
 }
 
+/** What the user wrote about themselves. */
 export const UserAboutCard = ({user}: UserAboutCardProps) => {
   return (
-    <Card>
-      <Card.Title titleNumberOfLines={0} title={'About'} />
-      <Card.Content>
+    <RowGroup title={'About'}>
+      <GroupContentRow>
         <Text selectable={true}>{user.about}</Text>
-      </Card.Content>
-    </Card>
+      </GroupContentRow>
+    </RowGroup>
   );
 };

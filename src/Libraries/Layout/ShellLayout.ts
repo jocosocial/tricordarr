@@ -1,4 +1,5 @@
 import type {WidthClass} from '#src/Libraries/Layout/FormFactor';
+import {TWO_PANE_MIN_WIDTH} from '#src/Libraries/Layout/LayoutPresets';
 
 /**
  * How the five tabs are reached:
@@ -31,28 +32,12 @@ export const getShellLayout = ({widthClass, isTabletDevice}: ShellLayoutInputs):
   contentColumn: widthClass === 'compact' ? 'none' : widthClass === 'medium' ? 'reading' : 'wide',
 });
 
-/** The space in dp beside the rail that a tab needs before it draws its history as two panes. */
-export const SPLIT_VIEW_MIN_WIDTH = 840;
-/**
- * The narrowest and widest the list pane of a split view gets, and its share of the space between them. The range is the
- * width of a phone, because the pane shows the same rows a phone does.
- */
-export const LIST_PANE_MIN_WIDTH = 375;
-export const LIST_PANE_MAX_WIDTH = 430;
-export const LIST_PANE_SHARE = 0.35;
-
 /**
  * Whether a tab draws as a list pane beside a detail pane. It measures the space the tab has, which is the window less
  * the rail beside it (`useAvailableWidth`), not the window. Only a tablet splits: a phone never does, whatever its width.
  */
 export const shouldSplitView = ({availableWidth, isTabletDevice}: {availableWidth: number; isTabletDevice: boolean}) =>
-  isTabletDevice && availableWidth >= SPLIT_VIEW_MIN_WIDTH;
-
-/**
- * The list pane's width: about a third of the space beside the rail, kept to the width of a phone.
- */
-export const getListPaneWidth = (availableWidth: number): number =>
-  Math.min(LIST_PANE_MAX_WIDTH, Math.max(LIST_PANE_MIN_WIDTH, Math.round(availableWidth * LIST_PANE_SHARE)));
+  isTabletDevice && availableWidth >= TWO_PANE_MIN_WIDTH;
 
 /** Whether the app renders its modal drawer (the hamburger opens it). Only the rail has none. */
 export const navChromeHasModalDrawer = (navChrome: NavChrome): boolean => navChrome !== 'rail';

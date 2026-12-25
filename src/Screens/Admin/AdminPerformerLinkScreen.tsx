@@ -12,6 +12,7 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {usePickFile} from '#src/Hooks/UI/usePickFile';
 import {alertApplyPerformerLinks} from '#src/Libraries/Alerts/AdminAlerts';
@@ -20,6 +21,7 @@ import {createLogger} from '#src/Libraries/Logger';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerLinkApplyMutation, usePerformerLinkUploadMutation} from '#src/Queries/Admin/PerformerBulkMutations';
 import {usePerformerLinkVerifyQuery} from '#src/Queries/Admin/PerformerBulkQueries';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {EventPerformerValidationData} from '#src/Structs/AdminControllerStructs';
@@ -37,7 +39,9 @@ export const AdminPerformerLinkScreen = () => {
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasTwitarrTeam}>
-        <AdminPerformerLinkScreenInner />
+        <DisabledFeatureScreen feature={SwiftarrFeature.performers}>
+          <AdminPerformerLinkScreenInner />
+        </DisabledFeatureScreen>
       </NoAccessScreen>
     </LoggedInScreen>
   );

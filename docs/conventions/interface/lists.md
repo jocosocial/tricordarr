@@ -15,6 +15,12 @@ On an iPad, tapping the navigation header scrolls every mounted scroll view to t
 `scrollsToTop={false}` on overlays, nested scrollers and lists that keep their own position. `ScrollingContentView`
 already does.
 
+## Row padding
+
+Put a row's side padding on the row, never on a container around the list. The press highlight fills the row, so inside a
+padded container it stops short of the edges. Around a user search bar, whose results are rows, use
+`<PaddedContentView padSides={false}>`. The search bar has its own margin.
+
 ## Swipeable rows
 
 Build them on `BaseSwipeable`, not on a gesture of your own.

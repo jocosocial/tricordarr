@@ -49,6 +49,11 @@ describe('the route table marks the list screens', () => {
     ).toBe(true);
   });
 
+  it('is the lists of users, and not a profile picked from one', () => {
+    expect(['UserDirectoryScreen', 'UserFavoritesScreen', 'UsersListScreen'].every(isListRoute)).toBe(true);
+    expect(isListRoute('UserProfileScreen')).toBe(false);
+  });
+
   it('is not a chat, a thread, a form or a search, which open in the detail pane', () => {
     expect(
       [

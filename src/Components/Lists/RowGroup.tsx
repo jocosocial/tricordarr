@@ -10,6 +10,11 @@ interface RowGroupProps extends PropsWithChildren {
   /** Heading drawn above the box. Leave it out for a group that needs none. */
   title?: string;
   testID?: string;
+  /**
+   * How many rows sit side by side, for short fields in a wide box. A last row with no neighbour takes the full width.
+   * With 2, don't pass a row that can render nothing: it would leave a hole.
+   */
+  columns?: 1 | 2;
 }
 
 const DIVIDER_WIDTH = 1;
@@ -33,6 +38,15 @@ export const flattenRows = (children: ReactNode, keyPrefix = ''): ReactNode[] =>
   return rows;
 };
 
+/** Splits `rows` into the lines of a group, each with at most `columns` rows. */
+export const toGroupLines = <T,>(rows: T[], columns: number): T[][] => {
+  const lines: T[][] = [];
+  for (let i = 0; i < rows.length; i += columns) {
+    lines.push(rows.slice(i, i + columns));
+  }
+  return lines;
+};
+
 /**
  * A heading above a rounded box with a 1-point outline that holds rows, with a divider between rows and none after
  * the last. The same on phones and tablets. Settings, Help and detail screens use it; ordinary lists keep `ListSection`.
@@ -41,10 +55,10 @@ export const flattenRows = (children: ReactNode, keyPrefix = ''): ReactNode[] =>
  * collapses to zero height, which clips its divider away, so no row ever leaves a stray line. The first visible row's
  * divider is pushed under the box's own outline.
  */
-export const RowGroup = ({title, testID, children}: RowGroupProps) => {
+export const RowGroup = ({title, testID, columns = 1, children}: RowGroupProps) => {
   const {commonStyles, styleDefaults} = useStyles();
   const {theme} = useAppTheme();
-  const rows = flattenRows(children);
+  const lines = toGroupLines(flattenRows(children), columns);
 
   const styles = useMemo(
     () =>
@@ -70,6 +84,13 @@ export const RowGroup = ({title, testID, children}: RowGroupProps) => {
         // Shifts the first row's divider up under the outline; the box clips it.
         column: {marginTop: -DIVIDER_WIDTH},
         row: {overflow: 'hidden'},
+        cells: {...commonStyles.flexRow},
+        cell: {...commonStyles.flex},
+        nextCell: {
+          ...commonStyles.flex,
+          borderLeftWidth: DIVIDER_WIDTH,
+          borderLeftColor: theme.colors.outlineVariant,
+        },
         divider: {
           position: 'absolute',
           top: 0,
@@ -98,10 +119,20 @@ export const RowGroup = ({title, testID, children}: RowGroupProps) => {
       <RowGroupContext.Provider value={true}>
         <View style={styles.box}>
           <View style={styles.column}>
-            {rows.map(row => (
-              <View key={(row as React.ReactElement).key} style={styles.row}>
+            {lines.map(line => (
+              <View key={(line[0] as React.ReactElement).key} style={styles.row}>
                 <View pointerEvents={'none'} style={styles.divider} />
-                {row}
+                {line.length === 1 ? (
+                  line[0]
+                ) : (
+                  <View style={styles.cells}>
+                    {line.map((row, index) => (
+                      <View key={(row as React.ReactElement).key} style={index === 0 ? styles.cell : styles.nextCell}>
+                        {row}
+                      </View>
+                    ))}
+                  </View>
+                )}
               </View>
             ))}
           </View>

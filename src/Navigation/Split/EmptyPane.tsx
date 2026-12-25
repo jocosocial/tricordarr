@@ -20,6 +20,8 @@ export interface EmptyPaneContent {
 interface EmptyPaneProps extends EmptyPaneContent {
   /** The pane's width, which the header band is measured for. */
   width: number;
+  /** Leaves out `text`, because the list has nothing to choose. */
+  hidesText: boolean;
 }
 
 const fixedStyles = StyleSheet.create({
@@ -33,7 +35,7 @@ const fixedStyles = StyleSheet.create({
  * up, then an icon, a title and one line of text, centered in the rest. Blank while maintenance mode keeps the user out,
  * when there is nothing in the list to choose.
  */
-export const EmptyPane = ({icon, title, text, width}: EmptyPaneProps) => {
+export const EmptyPane = ({icon, title, text, width, hidesText}: EmptyPaneProps) => {
   const {theme} = useAppTheme();
   const isBlocked = useMaintenanceBlocked();
   const {commonStyles, screenOptions} = useStyles();
@@ -65,9 +67,11 @@ export const EmptyPane = ({icon, title, text, width}: EmptyPaneProps) => {
           <Text variant={'titleMedium'} style={styles.title}>
             {title}
           </Text>
-          <Text variant={'bodyMedium'} style={styles.text}>
-            {text}
-          </Text>
+          {!hidesText && (
+            <Text variant={'bodyMedium'} style={styles.text}>
+              {text}
+            </Text>
+          )}
         </View>
       )}
     </View>

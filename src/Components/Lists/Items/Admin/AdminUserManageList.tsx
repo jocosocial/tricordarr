@@ -37,7 +37,7 @@ export const AdminUserManageList = ({
   return (
     <>
       {canModify && onAdd && (
-        <PaddedContentView padTop={true}>
+        <PaddedContentView padTop={true} padSides={false}>
           <UserMatchSearchBar
             testID={searchTestID}
             label={searchLabel}

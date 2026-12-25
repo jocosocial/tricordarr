@@ -5,13 +5,10 @@ import type {SharedValue} from 'react-native-reanimated';
 
 import {SwipeableButton} from '#src/Components/Buttons/SwipeableButton';
 import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
+import {UserContactSwipeButtons} from '#src/Components/Swipeables/UserContactSwipeButtons';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
-import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
-import {AppPaths} from '#src/Libraries/AppPaths';
-import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
 import {useUserFavoriteMutation} from '#src/Queries/Users/UserFavoriteMutations';
 import {useUserMuteMutation} from '#src/Queries/Users/UserMuteMutations';
@@ -24,11 +21,10 @@ interface UserListItemSwipeableProps extends PropsWithChildren {
   enabled?: boolean;
 }
 
+/** A row of the favorites, mutes or blocks list, which removes the user from it. Favorites can also be contacted. */
 export const UserListItemSwipeable = ({userHeader, mode, children, enabled = true}: UserListItemSwipeableProps) => {
   const {theme} = useAppTheme();
   const {preRegistrationMode} = usePreRegistration();
-  const openPath = useOpenPath();
-  const {primeHeaders} = useUserCacheReducer();
   const favoriteMutation = useUserFavoriteMutation();
   const muteMutation = useUserMuteMutation();
   const blockMutation = useUserBlockMutation();
@@ -43,11 +39,6 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        // level1/3/5 rather than adjacent levels: Paper's tonal elevation steps are subtle,
-        // and adjacent levels (e.g. 3 and 4) read as the same color side by side.
-        seamail: {backgroundColor: theme.colors.elevation.level1},
-        call: {backgroundColor: theme.colors.elevation.level3},
-        event: {backgroundColor: theme.colors.elevation.level5},
         remove: {backgroundColor: theme.colors.twitarrNegativeButton},
         removeText: {color: theme.colors.onTwitarrNegativeButton},
       }),
@@ -74,46 +65,6 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
   );
 
   /**
-   * Start a Seamail with this user, then close the swipeable. Navigating first so the screen
-   * push isn't competing with the swipeable's own close animation; the row is still closed by
-   * the time the user navigates back.
-   */
-  const handleSeamail = useCallback(
-    (swipeable: SwipeableMethods) => {
-      primeHeaders([userHeader]);
-      openPath(AppPaths.seamailCreate({initialUserIDs: joinHeaderUserIDs([userHeader])}));
-      swipeable.close();
-    },
-    [primeHeaders, userHeader, openPath],
-  );
-
-  /**
-   * Start a KrakenTalk call with this user, then close the swipeable. See handleSeamail for why
-   * navigation comes first.
-   */
-  const handleCall = useCallback(
-    (swipeable: SwipeableMethods) => {
-      primeHeaders([userHeader]);
-      openPath(AppPaths.krakenTalkCreate({initialUserID: userHeader.userID}));
-      swipeable.close();
-    },
-    [primeHeaders, userHeader, openPath],
-  );
-
-  /**
-   * Create a personal event inviting this user, then close the swipeable. See handleSeamail for
-   * why navigation comes first.
-   */
-  const handleScheduleEvent = useCallback(
-    (swipeable: SwipeableMethods) => {
-      primeHeaders([userHeader]);
-      openPath(AppPaths.personalEventCreate({initialUserIDs: joinHeaderUserIDs([userHeader])}));
-      swipeable.close();
-    },
-    [primeHeaders, userHeader, openPath],
-  );
-
-  /**
    * Seamail/Call/Event, favorites list only. Undefined (rather than an empty fragment) for
    * mute/block so BaseSwipeable doesn't stand up an empty right panel.
    */
@@ -122,32 +73,8 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
       progressAnimatedValue: SharedValue<number>,
       dragAnimatedValue: SharedValue<number>,
       swipeable: SwipeableMethods,
-    ) => (
-      <>
-        <SwipeableButton
-          testID={'userListSeamail-button'}
-          text={'Seamail'}
-          iconName={AppIcons.seamail}
-          style={styles.seamail}
-          onPress={() => handleSeamail(swipeable)}
-        />
-        <SwipeableButton
-          testID={'userListCall-button'}
-          text={'Call'}
-          iconName={AppIcons.krakentalkCreate}
-          style={styles.call}
-          onPress={() => handleCall(swipeable)}
-        />
-        <SwipeableButton
-          testID={'userListEvent-button'}
-          text={'Event'}
-          iconName={AppIcons.eventCreate}
-          style={styles.event}
-          onPress={() => handleScheduleEvent(swipeable)}
-        />
-      </>
-    ),
-    [styles, handleSeamail, handleCall, handleScheduleEvent],
+    ) => <UserContactSwipeButtons userHeader={userHeader} swipeable={swipeable} />,
+    [userHeader],
   );
 
   /**

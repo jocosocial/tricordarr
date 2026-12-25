@@ -1,9 +1,5 @@
-import {
-  getTodayColumns,
-  TODAY_CARD_ORDER,
-  TODAY_SIDE_PLANNER_MIN_WIDTH,
-  type TodayCardSlot,
-} from '#src/Libraries/Layout/TodayColumns';
+import {ROOMY_MIN_WIDTH} from '#src/Libraries/Layout/LayoutPresets';
+import {getTodayColumns, TODAY_CARD_ORDER, type TodayCardSlot} from '#src/Libraries/Layout/TodayColumns';
 
 const show = (...slots: TodayCardSlot[]) =>
   Object.fromEntries(TODAY_CARD_ORDER.map(slot => [slot, slots.includes(slot)])) as Record<TodayCardSlot, boolean>;
@@ -30,8 +26,8 @@ describe('getTodayColumns', () => {
 
   it('gives the planner its own last column from the side planner width', () => {
     const at = (availableWidth: number) => getTodayColumns({availableWidth, isTabletLayout: true, shown: everything});
-    expect(at(TODAY_SIDE_PLANNER_MIN_WIDTH)[2]).toEqual(['planner']);
-    expect(at(TODAY_SIDE_PLANNER_MIN_WIDTH - 1)[1][0]).toBe('planner');
+    expect(at(ROOMY_MIN_WIDTH)[2]).toEqual(['planner']);
+    expect(at(ROOMY_MIN_WIDTH - 1)[1][0]).toBe('planner');
   });
 
   it('groups the day, then warnings and general, then the planner', () => {

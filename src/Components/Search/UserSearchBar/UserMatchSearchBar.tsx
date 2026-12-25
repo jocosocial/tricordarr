@@ -22,11 +22,14 @@ export const UserMatchSearchBar = ({
   excludeSelf = true,
   disabled = false,
   flush = false,
+  swipeable = false,
+  restoreSearch = false,
   testID,
 }: UserSearchBarProps) => {
   const {searchQuery, onChangeSearch, handlePress, onClear} = useUserSearchBar({
     onPress,
     clearOnPress,
+    restoreSearch,
   });
 
   // autoSearchLength should be undefined, but the important part is setting
@@ -56,6 +59,7 @@ export const UserMatchSearchBar = ({
       loading={isFetching}
       disabled={disabled}
       flush={flush}
+      swipeable={swipeable}
       testID={testID}
     />
   );

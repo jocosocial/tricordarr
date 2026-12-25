@@ -87,7 +87,6 @@ import {
   PerformerSearchQuerySchema,
   RecoveryKeyParamsSchema,
   RecoveryKeyQuerySchema,
-  SearchUsersParamsSchema,
   SiteUIParamsSchema,
   SiteUIQuerySchema,
   UsernameProfileParamsSchema,
@@ -235,6 +234,7 @@ export const ROUTES = {
   }),
   UserDirectoryScreen: destination('directory', {
     path: 'users',
+    pane: 'list',
     // The web UI calls this page /directory.
     aliases: ['directory'],
   }),
@@ -370,7 +370,7 @@ export const ROUTES = {
     aliases: ['profile/:username((?!edit(?:/|$))[^/]+)'],
     params: UsernameProfileParamsSchema,
   }),
-  UserFavoritesScreen: destination('favorites', {path: 'favorites'}),
+  UserFavoritesScreen: destination('favorites', {path: 'favorites', pane: 'list'}),
   MapScreen: destination('map', {
     opensInMaintenance: true,
     pushed: true,
@@ -700,11 +700,11 @@ export const ROUTES = {
   UserProfileSelfHelpScreen: shared('HomeTab', {opensInMaintenance: true, path: 'profile/self/help'}),
   UsersListScreen: child('directory', {
     linkPath: ':mode(blocks|mutes)',
+    pane: 'list',
     parse: {mode: (value: string) => (value === 'blocks' ? 'block' : value === 'mutes' ? 'mute' : value)},
     stringify: {mode: (value: string) => (value === 'block' ? 'blocks' : value === 'mute' ? 'mutes' : value)},
     params: UsersListParamsSchema.optional(),
   }),
-  SearchUsersScreen: child('directory', {path: 'directory/search/:mode', params: SearchUsersParamsSchema}),
   UserDirectoryHelpScreen: shared('HomeTab', {opensInMaintenance: true, path: 'directory/help'}),
   ForumSettingsScreen: child('settings', {opensInMaintenance: true, path: 'settings/forum'}),
   TodaySettingsScreen: child('settings', {opensInMaintenance: true, path: 'settings/today'}),

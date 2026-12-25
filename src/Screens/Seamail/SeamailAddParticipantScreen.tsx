@@ -61,7 +61,7 @@ const SeamailAddParticipantScreenInner = ({route, navigation, fez}: Props & {fez
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <PaddedContentView padTop={true}>
+        <PaddedContentView padTop={true} padSides={false}>
           <UserMatchSearchBar
             testID={'seamailAddParticipant-input'}
             excludeHeaders={fez.members?.participants || []}

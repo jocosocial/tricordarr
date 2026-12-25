@@ -74,6 +74,11 @@ single stack, so links, Back and phones behave as before. Rotating changes only 
 - **Forum lists that are list screens** are the categories, a category, and the favourite, muted, owned, recent and unread
   thread lists. Search, post lists, lists of a user's threads and the create form are details, because they are an answer
   to something, not a place to browse from.
+- **The lists of users** are the Directory, favorites, mutes and blocks. Mutes and blocks open from the Directory, so they
+  have Back to it. A profile is a detail.
+- **An empty list leaves only the title in the right pane**, since there is nothing to pick. The list's screen asks for it
+  with `useEmptyListPane`.
+- **What was typed in the Directory's search survives crossing 840**, as `restoreSearch`.
 - **A row is highlighted** when the screen first in the right pane was opened from it. The row's screen asks for it with
   `useIsOpenDetail`.
 - **One toast shows at a time.** Every pane draws its own snackbar, so the list pane's stays quiet while a detail is open.

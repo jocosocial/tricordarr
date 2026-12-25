@@ -5,10 +5,7 @@ import {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {withoutForeignDestinationRoots} from '#src/Navigation/Stacks/Destination/DestinationScreens';
-import {
-  USER_RELATION_SCREEN_TITLES,
-  USER_RELATION_SEARCH_SCREEN_TITLES,
-} from '#src/Queries/Users/UserRelationConstants';
+import {USER_RELATION_SCREEN_TITLES} from '#src/Queries/Users/UserRelationConstants';
 import {AdminAccessLevelsScreen} from '#src/Screens/Admin/AdminAccessLevelsScreen';
 import {AdminAnnouncementEditScreen} from '#src/Screens/Admin/AdminAnnouncementEditScreen';
 import {AdminAnnouncementsScreen} from '#src/Screens/Admin/AdminAnnouncementsScreen';
@@ -253,7 +250,6 @@ import {ShutternautManageScreen} from '#src/Screens/Shutternaut/ShutternautManag
 import {SiteUIHelpScreen} from '#src/Screens/SiteUI/SiteUIHelpScreen';
 import {SiteUILinkScreen} from '#src/Screens/SiteUI/SiteUILinkScreen';
 import {SiteUIScreen} from '#src/Screens/SiteUI/SiteUIScreen';
-import {SearchUsersScreen} from '#src/Screens/User/SearchUsersScreen';
 import {UserDirectoryHelpScreen} from '#src/Screens/User/UserDirectoryHelpScreen';
 import {UserDirectoryScreen} from '#src/Screens/User/UserDirectoryScreen';
 import {UsernameProfileScreen} from '#src/Screens/User/UsernameProfileScreen';
@@ -770,13 +766,6 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.userFavoritesScreen}
         component={UserFavoritesScreen}
         options={{title: USER_RELATION_SCREEN_TITLES.favorite}}
-      />
-      <Stack.Screen
-        name={CommonStackComponents.searchUsersScreen}
-        component={SearchUsersScreen}
-        options={({route}: {route: RouteProp<CommonStackParamList, 'SearchUsersScreen'>}) => ({
-          title: USER_RELATION_SEARCH_SCREEN_TITLES[route.params.mode],
-        })}
       />
       <Stack.Screen
         name={CommonStackComponents.userDirectoryHelpScreen}

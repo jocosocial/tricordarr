@@ -1,12 +1,9 @@
 import React from 'react';
-import {Card} from 'react-native-paper';
 
-import {AppIcon} from '#src/Components/Icons/AppIcon';
-import {BaseListItem} from '#src/Components/Lists/BaseListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
@@ -21,44 +18,32 @@ interface UserContentCardProps {
  * The links stay visible but disabled in pre-registration mode, where the screens aren't available.
  */
 export const UserContentCard = ({user}: UserContentCardProps) => {
-  const {commonStyles} = useStyles();
   const openUserContent = useOpenUserContent();
   const {hasModerator} = usePrivilege();
   const {preRegistrationMode} = usePreRegistration();
-  const linkStyle = preRegistrationMode ? commonStyles.disabled : undefined;
-
-  const getIcon = (icon: string) => <AppIcon style={[commonStyles.marginLeft]} icon={icon} />;
 
   return (
-    <Card>
-      <Card.Title titleNumberOfLines={0} title={`Content by @${user.header.username}`} />
-      <Card.Content style={[commonStyles.paddingHorizontalZero]}>
-        <ListSection>
-          <BaseListItem
-            title={'Forums'}
-            left={() => getIcon(AppIcons.forum)}
-            disabled={preRegistrationMode}
-            style={linkStyle}
-            onPress={() => openUserContent('forumThreads', user.header)}
-          />
-          <BaseListItem
-            title={'Photostream'}
-            left={() => getIcon(AppIcons.photostream)}
-            disabled={preRegistrationMode}
-            style={linkStyle}
-            onPress={() => openUserContent('photostream', user.header)}
-          />
-          {hasModerator && (
-            <BaseListItem
-              title={'Forum Posts'}
-              left={() => getIcon(AppIcons.moderator)}
-              disabled={preRegistrationMode}
-              style={linkStyle}
-              onPress={() => openUserContent('forumPosts', user.header)}
-            />
-          )}
-        </ListSection>
-      </Card.Content>
-    </Card>
+    <RowGroup title={`Content by @${user.header.username}`}>
+      <NavigationListItem
+        title={'Forums'}
+        icon={AppIcons.forum}
+        disabled={preRegistrationMode}
+        onPress={() => openUserContent('forumThreads', user.header)}
+      />
+      <NavigationListItem
+        title={'Photostream'}
+        icon={AppIcons.photostream}
+        disabled={preRegistrationMode}
+        onPress={() => openUserContent('photostream', user.header)}
+      />
+      {hasModerator && (
+        <NavigationListItem
+          title={'Forum Posts'}
+          icon={AppIcons.moderator}
+          disabled={preRegistrationMode}
+          onPress={() => openUserContent('forumPosts', user.header)}
+        />
+      )}
+    </RowGroup>
   );
 };

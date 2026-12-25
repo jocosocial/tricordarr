@@ -153,7 +153,7 @@ const RegCodeManageScreenInner = ({navigation}: Props) => {
         <ListSection>
           <ListSubheader>Search By User</ListSubheader>
         </ListSection>
-        <PaddedContentView padTop={true}>
+        <PaddedContentView padTop={true} padSides={false}>
           <UserMatchSearchBar
             testID={'regCodeUser-search'}
             label={'Username'}

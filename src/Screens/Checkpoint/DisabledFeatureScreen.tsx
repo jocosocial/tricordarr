@@ -10,6 +10,11 @@ import {SiteUIScreenBase} from '#src/Screens/SiteUI/SiteUIScreenBase';
 interface Props extends PropsWithChildren {
   feature: SwiftarrFeature;
   urlPath?: string;
+  /**
+   * For a staff tool that Swiftarr's own site leaves open. It closes only when the feature is off for every app, which is
+   * when the server refuses staff too.
+   */
+  onlyWhenOffForAll?: boolean;
 }
 
 /**
@@ -30,6 +35,10 @@ export const DisabledFeatureScreen = (props: Props) => {
     const isDisabledForTricordarr = getIsDisabled(props.feature, SwiftarrClientApp.tricordarr);
     const isDisabledForSwiftarr = getIsDisabled(props.feature, SwiftarrClientApp.swiftarr);
     const isDisabledForAll = getIsDisabled(props.feature, SwiftarrClientApp.all);
+
+    if (props.onlyWhenOffForAll) {
+      return isDisabledForAll ? <DisabledView /> : null;
+    }
 
     // If not disabled for tricordarr, return null (will render children)
     if (!isDisabledForTricordarr && !isDisabledForAll) {

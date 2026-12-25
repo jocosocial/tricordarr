@@ -8,6 +8,7 @@ divider between rows and none after the last. It looks the same on phones and ta
 - **Anything can be a row**, including rows inside fragments, arrays and conditionals. A row that renders nothing leaves
   no divider behind.
 - **Don't render an empty group.** A group with no rows still draws its box, so check before you render it.
+- **`columns` puts short fields side by side** in a wide box. Don't use it for rows that can render nothing.
 - **A bare group needs no wrapper.** Don't put a `RowGroup` inside `PaddedContentView` or `FormView`.
 
 ## Rows that know they are in a group

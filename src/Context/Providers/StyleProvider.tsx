@@ -51,8 +51,8 @@ export const styleDefaults = {
   highlightBorderWidth: 2,
   // Responsive layout. See docs/architecture/interface/layout.md. These are caps applied on medium/expanded
   // width classes only; compact (phones) is never constrained.
-  contentMaxWidth: 640, // reading column: chat, forum, Today (single column), profile (stacked)
-  contentMaxWidthWide: 840, // card lists (schedule, LFG) and two-column layouts (Today split, profile)
+  contentMaxWidth: 640, // reading column: chat, forum, Today (single column)
+  contentMaxWidthWide: 840, // card lists (schedule, LFG) and two-column layouts (Today split)
   gridMinItemWidth: 180, // performers / photostream cells
   imageMaxWidth: 480, // post images, photostream in single column
   messageBubbleMaxWidthRatio: 0.8, // of the reading column

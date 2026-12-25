@@ -33,6 +33,8 @@ interface UserListItemProps {
    * favorites query) rather than here, so a list queries once instead of once per row.
    */
   isFavorite?: boolean;
+  /** Highlights the row while what it opened is on screen beside the list. */
+  isOpen?: boolean;
 }
 
 /**
@@ -54,6 +56,7 @@ const UserListItemInternal = ({
   setEnableSelection,
   selected = false,
   isFavorite = false,
+  isOpen = false,
 }: UserListItemProps) => {
   const {styleDefaults, commonStyles} = useStyles();
   const {preRegistrationMode} = usePreRegistration();
@@ -67,7 +70,7 @@ const UserListItemInternal = ({
         item: {
           ...commonStyles.paddingHorizontalSmall,
           paddingVertical: 2,
-          backgroundColor: theme.colors.background,
+          backgroundColor: isOpen ? theme.colors.secondaryContainer : theme.colors.background,
         },
         avatar: {
           ...commonStyles.justifyCenter,
@@ -92,7 +95,7 @@ const UserListItemInternal = ({
           ...commonStyles.justifyCenter,
         },
       }),
-    [commonStyles, disabled, theme],
+    [commonStyles, disabled, isOpen, theme],
   );
 
   const handleSelection = () => {

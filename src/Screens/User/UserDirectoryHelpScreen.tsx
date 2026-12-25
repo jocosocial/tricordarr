@@ -18,6 +18,10 @@ export const UserDirectoryHelpScreen = () => {
             Use the directory to find other Twitarr users. The search bar searches by username and display name. You
             must enter at least two characters to search.
           </HelpTopicView>
+          <HelpTopicView>
+            Swipe right on a user to favorite, mute or block them, or to undo it. Swipe left to Seamail, Call, or
+            schedule an Event with them.
+          </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
           <FavoriteUsersHelpTopicView forListScreen={true} />

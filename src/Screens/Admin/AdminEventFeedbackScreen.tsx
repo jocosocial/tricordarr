@@ -9,6 +9,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {
   buildEventFeedbackCsv,
   EVENT_FEEDBACK_CSV_BASENAME,
@@ -17,6 +18,7 @@ import {
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackDownloadMutation} from '#src/Queries/Admin/EventFeedbackMutations';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
@@ -28,7 +30,9 @@ export const AdminEventFeedbackScreen = () => {
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasTwitarrTeam}>
-        <AdminEventFeedbackScreenInner />
+        <DisabledFeatureScreen feature={SwiftarrFeature.eventFeedback} onlyWhenOffForAll={true}>
+          <AdminEventFeedbackScreenInner />
+        </DisabledFeatureScreen>
       </NoAccessScreen>
     </LoggedInScreen>
   );

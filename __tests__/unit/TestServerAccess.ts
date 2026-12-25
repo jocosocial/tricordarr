@@ -1,13 +1,15 @@
-import {AxiosError, type AxiosResponse} from 'axios';
+import {AxiosError, type AxiosResponse, type InternalAxiosRequestConfig} from 'axios';
 
 import {SwiftarrClientApp, SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {
   getApplicableDisabledFeatures,
+  getRejectedToken,
   isAccessRefusedError,
   isBlockedByMaintenance,
   isFeatureDisabledError,
   isFeatureDisabledForApp,
+  isRefusalExplained,
   isServerRestricted,
 } from '#src/Libraries/Network/ServerAccess';
 import type {RouteSpec} from '#src/Navigation/RouteTable/RouteSpec';
@@ -31,6 +33,31 @@ describe('refusals', () => {
     expect(isAccessRefusedError(httpError(401))).toBe(true);
     expect(isAccessRefusedError(httpError(404))).toBe(false);
     expect(isAccessRefusedError(new Error('Network Error'))).toBe(false);
+  });
+});
+
+describe('a rejected token', () => {
+  const refused = (status: number, authorization?: string, reason?: string) =>
+    new AxiosError(
+      'failed',
+      undefined,
+      {headers: {Authorization: authorization}} as unknown as InternalAxiosRequestConfig,
+      undefined,
+      {status, data: {reason}} as AxiosResponse,
+    );
+
+  it('is a 401 to a request that carried one, whatever the server says about it', () => {
+    expect(getRejectedToken(refused(401, 'Bearer abc'))).toBe('abc');
+    expect(getRejectedToken(refused(401, 'Bearer abc', 'Server is in maintenance mode; authorization required.'))).toBe(
+      'abc',
+    );
+  });
+
+  it('is not a refusal of someone signed out, a wrong password or a user below the access level', () => {
+    expect(getRejectedToken(refused(401))).toBeUndefined();
+    expect(getRejectedToken(refused(401, 'Basic abc'))).toBeUndefined();
+    expect(getRejectedToken(refused(403, 'Bearer abc'))).toBeUndefined();
+    expect(getRejectedToken(new Error('Network Error'))).toBeUndefined();
   });
 });
 
@@ -83,6 +110,14 @@ describe('disabled features', () => {
     expect(isFeatureDisabledForApp([off(all, friendlyfez)], forums, tricordarr)).toBe(false);
     expect(isFeatureDisabledForApp([off(tricordarr, friendlyfez)], seamail, tricordarr)).toBe(false);
     expect(isFeatureDisabledForApp([off(all, seamail)], friendlyfez, tricordarr)).toBe(false);
+  });
+
+  it('explains a refusal only with what the server enforces for this user', () => {
+    expect(isRefusalExplained([off(all, SwiftarrFeature.forums)], 'sam')).toBe(true);
+    expect(isRefusalExplained([off(all, SwiftarrFeature.forums)])).toBe(true);
+    expect(isRefusalExplained([off(all, SwiftarrFeature.forums)], 'admin')).toBe(false);
+    expect(isRefusalExplained([off(tricordarr, SwiftarrFeature.forums), off(kraken, SwiftarrFeature.all)])).toBe(false);
+    expect(isRefusalExplained([])).toBe(false);
   });
 
   it('lets the accounts the server exempts into what is off for everyone, but not into what is off in this app', () => {

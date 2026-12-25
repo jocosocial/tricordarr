@@ -1,3 +1,5 @@
+import {ROOMY_MIN_WIDTH} from '#src/Libraries/Layout/LayoutPresets';
+
 /** A slot on the Today screen. `announcements` can hold several cards; every other slot holds one. */
 export type TodayCardSlot =
   | 'header'
@@ -28,11 +30,6 @@ export const TODAY_CARD_ORDER: readonly TodayCardSlot[] = [
   'communitySupport',
   'appUpdate',
 ];
-
-/** The space in dp beside the rail that puts the planner in a column of its own, beside two columns of cards. */
-export const TODAY_SIDE_PLANNER_MIN_WIDTH = 1000;
-/** The most that column takes beside two others. Below it, the planner has an equal share like they do. */
-export const TODAY_SIDE_PLANNER_MAX_WIDTH = 360;
 
 /** The day's information. */
 const DAILY: readonly TodayCardSlot[] = ['header', 'announcements', 'dailyTheme'];
@@ -84,7 +81,7 @@ export const getTodayColumns = ({availableWidth, isTabletLayout, shown}: TodayCo
   if (!isTabletLayout) {
     return compact([pick(TODAY_CARD_ORDER)]);
   }
-  if (shown.planner && availableWidth < TODAY_SIDE_PLANNER_MIN_WIDTH) {
+  if (shown.planner && availableWidth < ROOMY_MIN_WIDTH) {
     return compact([pick(BESIDE_PLANNER), pick(UNDER_PLANNER)]);
   }
   return compact([pick(DAILY), pick(GENERAL), pick(['planner'])]);

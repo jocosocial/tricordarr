@@ -11,9 +11,12 @@ import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserProfileCardProps {
   user: ProfilePublicData;
+  /** How many fields sit side by side. */
+  columns?: 1 | 2;
 }
 
-export const UserProfileCard = ({user}: UserProfileCardProps) => {
+/** The fields of a profile the user filled in. */
+export const UserProfileCard = ({user, columns}: UserProfileCardProps) => {
   const openUrl = useOpenExternalUrl();
   const openPath = useOpenPath();
   // roomNumber can be a lettered sub-unit ("7000A"), not just digits, so this
@@ -22,7 +25,7 @@ export const UserProfileCard = ({user}: UserProfileCardProps) => {
     ? () => openPath(AppPaths.map({room: user.roomNumber}))
     : undefined;
   return (
-    <RowGroup title={'User Profile'}>
+    <RowGroup title={'User Profile'} columns={columns}>
       {user.header.displayName && <DataFieldListItem title={'Display Name'} description={user.header.displayName} />}
       {user.realName && <DataFieldListItem title={'Real Name'} description={user.realName} />}
       {user.header.username && <DataFieldListItem title={'Username'} description={user.header.username} />}
@@ -37,7 +40,12 @@ export const UserProfileCard = ({user}: UserProfileCardProps) => {
       )}
       {user.homeLocation && <DataFieldListItem title={'Home Location'} description={user.homeLocation} />}
       {user.roomNumber && (
-        <DataFieldListItem title={'Room Number'} description={user.roomNumber} onPress={onRoomPress} />
+        <DataFieldListItem
+          title={'Room Number'}
+          description={user.roomNumber}
+          onPress={onRoomPress}
+          chevron={!!onRoomPress}
+        />
       )}
       {user.discordUsername && <DataFieldListItem title={'Discord Username'} description={user.discordUsername} />}
     </RowGroup>

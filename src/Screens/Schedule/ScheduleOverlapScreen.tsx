@@ -21,7 +21,6 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {ScheduleOverlapViewMode} from '#src/Enums/ScheduleOverlapViewMode';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
@@ -35,20 +34,30 @@ import {eventsOverlap} from '#src/Libraries/DateTime';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventQuery, useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.scheduleOverlapScreen>;
 
 /**
  * Shows what overlaps one event, LFG or private event. Loads the item by ID, from the cache the caller seeded, then
- * hands it to the timeline.
+ * hands it to the timeline. Nothing is requested when the item's feature is known to be off.
  */
 export const ScheduleOverlapScreen = (props: Props) => {
-  return props.route.params?.fezID !== undefined ? (
-    <ScheduleOverlapFezLoader {...props} fezID={props.route.params?.fezID} />
-  ) : (
-    <ScheduleOverlapEventLoader {...props} eventID={props.route.params?.eventID ?? ''} />
-  );
+  const {getIsDisabled} = useFeature();
+  const {fezID, eventID = ''} = props.route.params ?? {};
+  if (fezID === undefined) {
+    return (
+      <DisabledFeatureScreen feature={SwiftarrFeature.schedule} urlPath={`/events/${eventID}`}>
+        <ScheduleOverlapEventLoader {...props} eventID={eventID} />
+      </DisabledFeatureScreen>
+    );
+  }
+  // With only one of the two off, the loader has to find out which one the item is.
+  if (getIsDisabled(SwiftarrFeature.friendlyfez) && getIsDisabled(SwiftarrFeature.personalevents)) {
+    return <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} />;
+  }
+  return <ScheduleOverlapFezLoader {...props} fezID={fezID} />;
 };
 
 /**
@@ -56,10 +65,13 @@ export const ScheduleOverlapScreen = (props: Props) => {
  */
 const ScheduleOverlapFezLoader = ({fezID, ...props}: Props & {fezID: string}) => {
   const {fezData, error, refetch} = useFezData({fezID});
+  const isPrivateEvent = !!fezData && FezTypeHelpers.isPrivateEventType(fezData.fezType);
   return (
-    <LoadGateView data={fezData} error={error} refetch={refetch} errorMessage={'Unable to load this item.'}>
-      {eventData => <ScheduleOverlapScreenInner {...props} eventData={eventData} />}
-    </LoadGateView>
+    <DisabledFeatureScreen feature={isPrivateEvent ? SwiftarrFeature.personalevents : SwiftarrFeature.friendlyfez}>
+      <LoadGateView data={fezData} error={error} refetch={refetch} errorMessage={'Unable to load this item.'}>
+        {eventData => <ScheduleOverlapScreenInner {...props} eventData={eventData} />}
+      </LoadGateView>
+    </DisabledFeatureScreen>
   );
 };
 
@@ -87,6 +99,9 @@ const ScheduleOverlapScreenInner = ({
   const {isLoggedIn} = useSession();
   const calcDayTime = useCalcCruiseDayTime();
   const {getIsDisabled} = useFeature();
+  const eventsEnabled = !getIsDisabled(SwiftarrFeature.schedule);
+  const lfgsEnabled = !getIsDisabled(SwiftarrFeature.friendlyfez);
+  const privateEventsEnabled = !getIsDisabled(SwiftarrFeature.personalevents);
   const {preRegistrationMode} = usePreRegistration();
   // Pre-registration users can't list what they've joined, only what they own.
   const fezEndpoint = preRegistrationMode ? 'owner' : 'joined';
@@ -121,7 +136,7 @@ const ScheduleOverlapScreenInner = ({
   } = useEventsQuery({
     cruiseDay: cruiseDay,
     options: {
-      enabled: cruiseDay !== undefined,
+      enabled: cruiseDay !== undefined && eventsEnabled,
     },
   });
 
@@ -135,7 +150,7 @@ const ScheduleOverlapScreenInner = ({
     endpoint: 'open',
     hidePast: false,
     options: {
-      enabled: cruiseDay !== undefined && !preRegistrationMode && appConfig.schedule.eventsShowOpenLfgs,
+      enabled: cruiseDay !== undefined && lfgsEnabled && !preRegistrationMode && appConfig.schedule.eventsShowOpenLfgs,
     },
   });
 
@@ -149,7 +164,7 @@ const ScheduleOverlapScreenInner = ({
     endpoint: fezEndpoint,
     hidePast: false,
     options: {
-      enabled: cruiseDay !== undefined,
+      enabled: cruiseDay !== undefined && lfgsEnabled,
     },
   });
 
@@ -163,7 +178,7 @@ const ScheduleOverlapScreenInner = ({
     hidePast: false,
     endpoint: fezEndpoint,
     options: {
-      enabled: cruiseDay !== undefined,
+      enabled: cruiseDay !== undefined && privateEventsEnabled,
     },
   });
 
@@ -179,7 +194,7 @@ const ScheduleOverlapScreenInner = ({
     const allItems: (EventData | FezData)[] = [];
 
     // Add Events
-    if (eventDataQuery) {
+    if (eventsEnabled && eventDataQuery) {
       allItems.push(...eventDataQuery);
     }
 
@@ -205,7 +220,8 @@ const ScheduleOverlapScreenInner = ({
     // The opened item may be in no query result, e.g. an unjoined LFG, since the open LFG query is excluded under
     // the Only Your Events filter or by the setting. Gated on eventDataQuery so the loading spinner, which relies on
     // an empty filteredItems, still shows on first load.
-    if (eventDataQuery && !allItems.some(item => ('fezID' in item ? item.fezID : item.eventID) === routeEventId)) {
+    const isFirstLoad = eventsEnabled && !eventDataQuery;
+    if (!isFirstLoad && !allItems.some(item => ('fezID' in item ? item.fezID : item.eventID) === routeEventId)) {
       allItems.push(eventData);
     }
 
@@ -241,13 +257,13 @@ const ScheduleOverlapScreenInner = ({
       if ('fezID' in item) {
         // Exclude LFGs if feature is disabled
         if (FezTypeHelpers.isLFGType(item.fezType)) {
-          if (getIsDisabled(SwiftarrFeature.friendlyfez)) {
+          if (!lfgsEnabled) {
             return false;
           }
         }
-        // Exclude personal events if feature is disabled
-        if (item.fezType === FezType.personalEvent) {
-          if (getIsDisabled(SwiftarrFeature.personalevents)) {
+        // Exclude private events if feature is disabled
+        if (FezTypeHelpers.isPrivateEventType(item.fezType)) {
+          if (!privateEventsEnabled) {
             return false;
           }
         }
@@ -296,7 +312,9 @@ const ScheduleOverlapScreenInner = ({
     onlyYourEvents,
     appConfig.schedule.overlapExcludeDurationHours,
     appConfig.schedule.eventsShowOpenLfgs,
-    getIsDisabled,
+    eventsEnabled,
+    lfgsEnabled,
+    privateEventsEnabled,
   ]);
 
   const styles = useMemo(
@@ -318,12 +336,17 @@ const ScheduleOverlapScreenInner = ({
 
   const {refreshing, onRefresh} = useRefresh({
     refresh: useCallback(async () => {
-      const refreshes: Promise<any>[] = [refetchEvents(), refetchLfgJoined(), refetchPersonalEvents()];
-      if (!preRegistrationMode && appConfig.schedule.eventsShowOpenLfgs) {
-        refreshes.push(refetchLfgOpen());
-      }
-      await Promise.all(refreshes);
+      // A refetch ignores `enabled`, so this leaves out the queries that are off.
+      await Promise.all([
+        eventsEnabled && refetchEvents(),
+        lfgsEnabled && refetchLfgJoined(),
+        privateEventsEnabled && refetchPersonalEvents(),
+        lfgsEnabled && !preRegistrationMode && appConfig.schedule.eventsShowOpenLfgs && refetchLfgOpen(),
+      ]);
     }, [
+      eventsEnabled,
+      lfgsEnabled,
+      privateEventsEnabled,
       refetchEvents,
       refetchLfgOpen,
       refetchLfgJoined,

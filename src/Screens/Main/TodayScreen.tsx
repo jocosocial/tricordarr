@@ -34,8 +34,9 @@ import {useShellLayout} from '#src/Hooks/Layout/useShellLayout';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useClientConfig} from '#src/Hooks/Server/useClientConfig';
 import {useMaintenanceBlocked} from '#src/Hooks/Server/useMaintenanceBlocked';
+import {getPaneWidth} from '#src/Libraries/Layout/LayoutPresets';
 import {navChromeHasRailFooter} from '#src/Libraries/Layout/ShellLayout';
-import {getTodayColumns, TODAY_SIDE_PLANNER_MAX_WIDTH, type TodayCardSlot} from '#src/Libraries/Layout/TodayColumns';
+import {getTodayColumns, type TodayCardSlot} from '#src/Libraries/Layout/TodayColumns';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
 import {useTimeZoneChangesQuery} from '#src/Queries/Admin/TimeZoneQueries';
 import {useAnnouncementsQuery} from '#src/Queries/Alert/AnnouncementQueries';
@@ -169,7 +170,7 @@ export const TodayScreen = ({navigation}: Props) => {
           {hasColumns ? (
             <TodayCardColumns
               columns={columns.map(slots => slots.map(slot => cards[slot]))}
-              lastColumnMaxWidth={hasThreeColumns ? TODAY_SIDE_PLANNER_MAX_WIDTH : undefined}
+              lastColumnMaxWidth={hasThreeColumns ? getPaneWidth('list', availableWidth) : undefined}
             />
           ) : (
             <TodayCardsView>{columns[0]?.map(slot => cards[slot])}</TodayCardsView>

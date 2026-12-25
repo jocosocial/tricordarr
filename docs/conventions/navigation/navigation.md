@@ -41,10 +41,10 @@ Unit tests fail until these agree.
 Mark a screen `internal: true` if no link may open it, such as a step of the setup flow.
 
 Mark a screen `pane: 'list'` if it is a list to pick from and the pick should open beside it on a tablet: the Seamail list,
-the forum categories, a category. Mark it `pane: 'main'` if it needs the wide part of the screen and what it opens should
+the forum categories, a category, the Directory. Mark it `pane: 'main'` if it needs the wide part of the screen and what it opens should
 show in a narrow pane on its right: the schedule, the Day Planner, the LFG list. Everything else is a detail and needs
 nothing. Only two kinds of stack draw panes, and each reads only its own value: `createSplitStackNavigator` (`'list'`,
-Seamail and Forums) and `createSidePaneStackNavigator` (`'main'`, Schedule and LFG). A narrow window ignores the field. How
+Seamail, Forums and the user lists) and `createSidePaneStackNavigator` (`'main'`, Schedule and LFG). A narrow window ignores the field. How
 the panes behave is in [Tabs and Back](../../architecture/interface/tabs-and-back.md#split-view).
 
 In the left pane `openPath` replaces the right pane instead of stacking on it, so open a pick the same way as anywhere

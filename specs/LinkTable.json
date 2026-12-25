@@ -284,7 +284,6 @@
     {"url": "tricordarr://profile/help", "tab": "HomeTab", "stack": ["MainScreen", "UserProfileHelpScreen"], "screen": "UserProfileHelpScreen", "tap": "push"},
     {"url": "tricordarr://profiles/help", "tab": "HomeTab", "stack": ["MainScreen", "UserProfilesHelpScreen"], "screen": "UserProfilesHelpScreen", "tap": "push"},
     {"url": "tricordarr://profile/self/help", "tab": "HomeTab", "stack": ["MainScreen", "UserProfileSelfHelpScreen"], "screen": "UserProfileSelfHelpScreen", "tap": "push"},
-    {"url": "tricordarr://directory/search/mute", "tab": "DirectoryDestination", "stack": ["UserDirectoryScreen", "SearchUsersScreen"], "screen": "SearchUsersScreen", "params": {"mode": "mute"}, "tap": "push"},
     {"url": "tricordarr://directory/help", "tab": "HomeTab", "stack": ["MainScreen", "UserDirectoryHelpScreen"], "screen": "UserDirectoryHelpScreen", "tap": "push"},
     {"url": "tricordarr://settings/forum", "tab": "SettingsDestination", "stack": ["SettingsScreen", "ForumSettingsScreen"], "screen": "ForumSettingsScreen", "tap": "push"},
     {"url": "tricordarr://settings/today", "tab": "SettingsDestination", "stack": ["SettingsScreen", "TodaySettingsScreen"], "screen": "TodaySettingsScreen", "tap": "push"},

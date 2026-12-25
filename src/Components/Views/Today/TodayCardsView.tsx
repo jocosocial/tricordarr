@@ -1,6 +1,7 @@
 import React, {type PropsWithChildren, type ReactNode, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 
+import {ColumnsView} from '#src/Components/Views/Content/ColumnsView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {GRID_GAP} from '#src/Libraries/Layout/GridColumns';
 
@@ -25,6 +26,8 @@ export const TodayCardsView = ({children}: PropsWithChildren) => {
   return <View style={styles.cards}>{children}</View>;
 };
 
+const columnStyles = StyleSheet.create({inset: {padding: GRID_GAP}});
+
 interface TodayCardColumnsProps {
   /** The cards of each column, top to bottom. Every column has at least one card showing. */
   columns: ReactNode[];
@@ -34,32 +37,12 @@ interface TodayCardColumnsProps {
 
 /**
  * Today cards side by side, for a tablet: each column keeps the space between its cards, and the columns start level.
- * `getTodayColumns` decides which card goes in which column. The widths are flexible, never computed, so the columns
- * follow the rail while it moves.
+ * `getTodayColumns` decides which card goes in which column.
  */
 export const TodayCardColumns = ({columns, lastColumnMaxWidth}: TodayCardColumnsProps) => {
-  const {commonStyles} = useStyles();
-  const styles = useMemo(() => {
-    const column = {minWidth: 0, gap: GRID_GAP};
-    return StyleSheet.create({
-      row: {
-        ...commonStyles.flexRow,
-        ...commonStyles.alignItemsStart,
-        gap: GRID_GAP,
-        padding: GRID_GAP,
-      },
-      column: {...commonStyles.flex, ...column},
-      lastColumn: {...commonStyles.flex, ...column, maxWidth: lastColumnMaxWidth},
-    });
-  }, [commonStyles, lastColumnMaxWidth]);
-
   return (
-    <View style={styles.row}>
-      {columns.map((cards, index) => (
-        <View key={index} style={index === columns.length - 1 ? styles.lastColumn : styles.column}>
-          {cards}
-        </View>
-      ))}
+    <View style={columnStyles.inset}>
+      <ColumnsView preset={'equal'} columns={columns} gap={GRID_GAP} lastColumnMaxWidth={lastColumnMaxWidth} />
     </View>
   );
 };

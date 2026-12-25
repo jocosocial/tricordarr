@@ -11,13 +11,15 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 
 interface NavigationListItemBaseProps {
   title: string;
-  description: string;
+  description?: string;
   /** Drawn at the start of the row. */
   icon?: string;
   right?: () => ReactNode;
   unreadCount?: number;
   unreadUnit?: string;
   bold?: boolean;
+  /** Fades the row and ignores taps, for a screen that isn't available right now. */
+  disabled?: boolean;
 }
 
 /**
@@ -40,6 +42,7 @@ export const NavigationListItem = ({
   unreadCount,
   unreadUnit,
   bold,
+  disabled = false,
   onPress,
 }: NavigationListItemProps) => {
   const openPath = useOpenPath();
@@ -59,11 +62,14 @@ export const NavigationListItem = ({
           ...commonStyles.gapSmall,
           alignSelf: 'center',
         },
-        // Room before the icon. Without one the row's own content padding is enough.
-        iconItem: {...commonStyles.paddingHorizontalSmall},
+        // The icon needs room before it. Without one the row's own content padding is enough.
+        item: {
+          ...(icon ? commonStyles.paddingHorizontalSmall : commonStyles.paddingRightSmall),
+          ...(disabled ? commonStyles.disabled : undefined),
+        },
         icon: {...commonStyles.paddingTopSmall},
       }),
-    [commonStyles, isBold],
+    [commonStyles, disabled, icon, isBold],
   );
 
   const getRight = () => {
@@ -100,7 +106,9 @@ export const NavigationListItem = ({
       titleStyle={styles.title}
       description={description}
       onPress={handlePress}
-      {...(icon ? {style: styles.iconItem, left: getLeft} : {})}
+      disabled={disabled}
+      style={styles.item}
+      {...(icon ? {left: getLeft} : {})}
       right={right || unreadCount || inGroup ? getRight : undefined}
     />
   );

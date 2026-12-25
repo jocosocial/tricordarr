@@ -1,6 +1,5 @@
 import {createFormFactor, type WidthClass} from '#src/Libraries/Layout/FormFactor';
 import {
-  getListPaneWidth,
   getShellLayout,
   navChromeHasBottomBar,
   navChromeHasModalDrawer,
@@ -86,18 +85,6 @@ describe('shouldSplitView', () => {
 
   it('never splits a phone, however wide it is', () => {
     expect(shouldSplitView({availableWidth: 932, isTabletDevice: false})).toBe(false);
-  });
-});
-
-describe('getListPaneWidth', () => {
-  it.each([
-    [840, 375],
-    [1060, 375],
-    [1154, 404],
-    [1320, 430],
-    [2200, 430],
-  ])('gives %s of space a list pane of %s', (availableWidth, expected) => {
-    expect(getListPaneWidth(availableWidth)).toBe(expected);
   });
 });
 

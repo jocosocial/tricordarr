@@ -16,6 +16,7 @@ import {ModerationContentVisibilitySectionView} from '#src/Components/Views/Mode
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {ModerationDeletedWarningView} from '#src/Components/Views/Warnings/ModerationDeletedWarningView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useModerationContentActions} from '#src/Hooks/Moderation/useModerationContentActions';
 import {useOpenUserContent} from '#src/Hooks/User/useOpenUserContent';
@@ -29,6 +30,7 @@ import {
 import {getPhotostreamModerationCacheKeys} from '#src/Queries/Moderation/ModerationCacheKeys';
 import {usePhotostreamModerationDeleteMutation} from '#src/Queries/Moderation/ModerationMutations';
 import {usePhotostreamModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureScreen';
 
 type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderatePhotostreamScreen>;
@@ -114,7 +116,9 @@ const ModeratePhotostreamScreenInner = ({route}: Props) => {
 export const ModeratePhotostreamScreen = (props: Props) => {
   return (
     <ModeratorFeatureScreen>
-      <ModeratePhotostreamScreenInner {...props} />
+      <DisabledFeatureScreen feature={SwiftarrFeature.photostream} onlyWhenOffForAll={true}>
+        <ModeratePhotostreamScreenInner {...props} />
+      </DisabledFeatureScreen>
     </ModeratorFeatureScreen>
   );
 };

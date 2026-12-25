@@ -29,6 +29,18 @@ export const isAccessRefusedError = (error: unknown): boolean => {
 export const isFeatureDisabledError = (error: unknown): boolean =>
   isAxiosError(error) && error.response?.status === HttpStatusCode.UnavailableForLegalReasons;
 
+/**
+ * The account token the server turned down, or undefined when the refusal wasn't about one. A request that carried a token
+ * only gets this status when the token is revoked or its account is banned, in maintenance mode too.
+ */
+export const getRejectedToken = (error: unknown): string | undefined => {
+  if (!isAxiosError(error) || error.response?.status !== HttpStatusCode.Unauthorized) {
+    return undefined;
+  }
+  const [scheme, token] = String(error.config?.headers?.Authorization ?? '').split(' ');
+  return scheme === 'Bearer' && token ? token : undefined;
+};
+
 /** The lowest access level the server lets in. */
 export const getMinAccessLevel = (settings?: ClientSettingsData): UserAccessLevel =>
   (settings?.minAccessLevel as UserAccessLevel | undefined) ?? UserAccessLevel.banned;
@@ -60,6 +72,13 @@ export const getApplicableDisabledFeatures = (disabled: DisabledFeature[], usern
   const isExempt = username !== undefined && DISABLED_FEATURE_EXEMPT_USERNAMES.includes(username);
   return isExempt ? disabled.filter(({appName}) => appName !== SwiftarrClientApp.all) : disabled;
 };
+
+/**
+ * Whether the disabled list can account for the server refusing this user a feature. Only what is off for every app can,
+ * because the server enforces nothing else.
+ */
+export const isRefusalExplained = (disabled: DisabledFeature[], username?: string): boolean =>
+  getApplicableDisabledFeatures(disabled, username).some(({appName}) => appName === SwiftarrClientApp.all);
 
 /** Whether `disabled` turns `feature` off for `app`, by name or along with something it depends on. */
 export const isFeatureDisabledForApp = (

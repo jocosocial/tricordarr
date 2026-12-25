@@ -26,7 +26,8 @@ import {FormFactorContext} from '#src/Context/Contexts/FormFactorContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {FormFactorWidthProvider} from '#src/Context/Providers/FormFactorWidthProvider';
 import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
-import {getListPaneWidth, shouldSplitView} from '#src/Libraries/Layout/ShellLayout';
+import {getPaneWidth} from '#src/Libraries/Layout/LayoutPresets';
+import {shouldSplitView} from '#src/Libraries/Layout/ShellLayout';
 import {DetailPaneCloseButton} from '#src/Navigation/Split/DetailPaneCloseButton';
 import {EmptyPane, type EmptyPaneContent} from '#src/Navigation/Split/EmptyPane';
 import {ListPaneBackButton} from '#src/Navigation/Split/ListPaneBackButton';
@@ -159,7 +160,7 @@ const PanesNavigator = ({
   const listCount = countListRoutes(state.routes, isList);
   const split = hasRoom && listCount > 0;
   // The narrow pane: the list, or the side pane.
-  const narrowWidth = getListPaneWidth(availableWidth);
+  const narrowWidth = getPaneWidth(isSidePane ? 'side' : 'list', availableWidth);
 
   // Each pane's own header buttons, over whatever the screen set for itself: the left pane's Back, and the X on the right
   // pane's first screen. A narrow list also has its title at the left. The main pane's first screen keeps its own button.
@@ -273,6 +274,13 @@ const PanesNavigator = ({
     return () => setMaintenanceHides(count => count - 1);
   }, []);
 
+  // A count for the same reason.
+  const [emptyTextHides, setEmptyTextHides] = useState(0);
+  const hideEmptyPaneText = useCallback(() => {
+    setEmptyTextHides(count => count + 1);
+    return () => setEmptyTextHides(count => count - 1);
+  }, []);
+
   const splitState = useMemo<SplitState>(
     () => ({
       navigatorFocused,
@@ -282,9 +290,20 @@ const PanesNavigator = ({
       listWidth,
       listShowsTimes,
       hideMaintenanceBanner,
+      hideEmptyPaneText,
       holdPane,
     }),
-    [navigatorFocused, detailOpen, bannerHeight, isList, listWidth, listShowsTimes, hideMaintenanceBanner, holdPane],
+    [
+      navigatorFocused,
+      detailOpen,
+      bannerHeight,
+      isList,
+      listWidth,
+      listShowsTimes,
+      hideMaintenanceBanner,
+      hideEmptyPaneText,
+      holdPane,
+    ],
   );
   const common = {...rest, direction, describe, navigation};
 
@@ -328,7 +347,9 @@ const PanesNavigator = ({
             <PaneContext.Provider value={'detail'}>
               <FormFactorWidthProvider width={detailWidth}>
                 {showsDetail && <StackView {...common} state={slice(detailRoutes)} descriptors={detailDescriptors} />}
-                {!showsDetail && emptyPane && <EmptyPane {...emptyPane} width={detailWidth} />}
+                {!showsDetail && emptyPane && (
+                  <EmptyPane {...emptyPane} hidesText={emptyTextHides > 0} width={detailWidth} />
+                )}
               </FormFactorWidthProvider>
             </PaneContext.Provider>
           </View>
@@ -360,7 +381,7 @@ type SplitStack<ParamList extends ParamListBase, Props> = Omit<
 };
 
 /**
- * `createStackNavigator` for a tab whose first screens are lists: use it in place of it for the Seamail and Forums stacks.
+ * `createStackNavigator` for a tab whose first screens are lists: use it in place of it, as the Seamail and Forums stacks do.
  * Its `Navigator` also takes `emptyPane`, what the right pane shows while nothing is open. Create it once, outside the
  * component that renders it (a navigator made on every render remounts its screens).
  */
