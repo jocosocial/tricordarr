@@ -13,6 +13,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSocket} from '#src/Context/Contexts/SocketContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
@@ -25,6 +26,7 @@ import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.fezChatDetailsScreen>;
@@ -36,7 +38,9 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 export const FezChatDetailsScreen = (props: Props) => {
   return (
     <RouteParamsScreen schema={FezIDParamsSchema} urlPath={`/lfg/${props.route.params.fezID}`}>
-      <FezChatDetailsScreenInner {...props} />
+      <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={`/lfg/${props.route.params.fezID}`}>
+        <FezChatDetailsScreenInner {...props} />
+      </DisabledFeatureScreen>
     </RouteParamsScreen>
   );
 };

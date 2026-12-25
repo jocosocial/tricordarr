@@ -3,26 +3,33 @@ import React, {type PropsWithChildren, useEffect, useState} from 'react';
 import {FeatureContext} from '#src/Context/Contexts/FeatureContext';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
-import {SwiftarrClientApp, SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
+import {useSession} from '#src/Context/Contexts/SessionContext';
+import {SwiftarrClientApp, type SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {getApplicableDisabledFeatures, isFeatureDisabledForApp} from '#src/Libraries/Network/ServerAccess';
+import {useSignedOutNotificationDataQuery, useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import type {DisabledFeature} from '#src/Structs/ControllerStructs';
 
+/** Which features the server has turned off for this app and user. */
 export const FeatureProvider = ({children}: PropsWithChildren) => {
   const {oobeCompleted} = useOobe();
   const {preRegistrationMode} = usePreRegistration();
+  const {isLoggedIn, currentAccount} = useSession();
   const [disabledFeatures, setDisabledFeatures] = useState<SwiftarrFeature[]>([]);
   const [allDisabledFeatures, setAllDisabledFeatures] = useState<DisabledFeature[]>([]);
-  const {data: userNotificationData} = useUserNotificationDataQuery({
-    enabled: oobeCompleted && !preRegistrationMode,
-  });
+  const enabled = oobeCompleted && !preRegistrationMode;
+  const {data: userData} = useUserNotificationDataQuery({enabled});
+  const {data: signedOutData} = useSignedOutNotificationDataQuery(enabled);
+  const userNotificationData = isLoggedIn ? userData : signedOutData;
+  const username = isLoggedIn ? currentAccount?.username : undefined;
 
   useEffect(() => {
     if (userNotificationData) {
+      const applicable = getApplicableDisabledFeatures(userNotificationData.disabledFeatures, username);
       // Store all disabled features for app-specific checks
-      setAllDisabledFeatures(userNotificationData.disabledFeatures);
+      setAllDisabledFeatures(applicable);
 
       // Store filtered features for default behavior (tricordarr or all)
-      const ourFeatures = userNotificationData.disabledFeatures
+      const ourFeatures = applicable
         .filter(disabledFeature => {
           if (
             disabledFeature.appName === SwiftarrClientApp.tricordarr ||
@@ -36,20 +43,10 @@ export const FeatureProvider = ({children}: PropsWithChildren) => {
         });
       setDisabledFeatures(ourFeatures);
     }
-  }, [userNotificationData]);
+  }, [userNotificationData, username]);
 
   const getIsDisabled = (feature: SwiftarrFeature, clientApp?: SwiftarrClientApp) => {
-    // If no client app specified, use default behavior (check filtered array)
-    if (clientApp === undefined) {
-      return disabledFeatures.includes(feature) || disabledFeatures.includes(SwiftarrFeature.all);
-    }
-
-    // If client app specified, check if feature is disabled for that app or for all apps
-    return allDisabledFeatures.some(
-      disabledFeature =>
-        (disabledFeature.featureName === feature || disabledFeature.featureName === SwiftarrFeature.all) &&
-        (disabledFeature.appName === clientApp || disabledFeature.appName === SwiftarrClientApp.all),
-    );
+    return isFeatureDisabledForApp(allDisabledFeatures, feature, clientApp ?? SwiftarrClientApp.tricordarr);
   };
 
   return (

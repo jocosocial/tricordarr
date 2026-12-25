@@ -11,7 +11,6 @@ import {ScheduleFlatList} from '#src/Components/Lists/Schedule/ScheduleFlatList'
 import {AppView} from '#src/Components/Views/AppView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {ScheduleHeaderView} from '#src/Components/Views/Schedule/ScheduleHeaderView';
-import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
@@ -96,7 +95,6 @@ const EventLocationScreenInner = ({navigation, route}: Props) => {
 
   return (
     <AppView>
-      <TimezoneWarningView />
       <ListTitleView title={location} />
       <ScheduleHeaderView
         selectedCruiseDay={selectedCruiseDay}

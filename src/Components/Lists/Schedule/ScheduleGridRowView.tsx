@@ -25,6 +25,7 @@ export interface ScheduleGridRowViewProps<TItem extends ScheduleListItem> {
 
 /**
  * One line of the grid. The first row of a group is under a rule and carries the start time; the rest line up under it.
+ * The rule stops at the side padding, and there is a gap between it and the cards on both sides of it.
  * Cells share the row's width evenly, and a short row leaves its columns empty so cards keep one size down the page.
  */
 const ScheduleGridRowViewInternal = <TItem extends ScheduleListItem>({
@@ -43,10 +44,11 @@ const ScheduleGridRowViewInternal = <TItem extends ScheduleListItem>({
       StyleSheet.create({
         row: {
           ...commonStyles.flexRow,
-          paddingHorizontal: GRID_SIDE_PADDING,
-          paddingTop: GRID_CARD_GAP,
+          marginHorizontal: GRID_SIDE_PADDING,
+          paddingBottom: GRID_CARD_GAP,
         },
         groupStart: {
+          paddingTop: GRID_CARD_GAP,
           borderTopWidth: StyleSheet.hairlineWidth,
           borderTopColor: theme.colors.outline,
         },

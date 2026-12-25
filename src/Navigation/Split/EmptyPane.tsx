@@ -7,6 +7,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useMaintenanceBlocked} from '#src/Hooks/Server/useMaintenanceBlocked';
 import {SplitBannerSpacer} from '#src/Navigation/Split/SplitBannerSpacer';
 
 /** What the detail pane says while nothing is open in it. */
@@ -29,10 +30,12 @@ const fixedStyles = StyleSheet.create({
 
 /**
  * The detail pane with nothing open: an empty header band the height of a real header, so the two panes' headers line
- * up, then an icon, a title and one line of text, centered in the rest.
+ * up, then an icon, a title and one line of text, centered in the rest. Blank while maintenance mode keeps the user out,
+ * when there is nothing in the list to choose.
  */
 export const EmptyPane = ({icon, title, text, width}: EmptyPaneProps) => {
   const {theme} = useAppTheme();
+  const isBlocked = useMaintenanceBlocked();
   const {commonStyles, screenOptions} = useStyles();
   const insets = useSafeAreaInsets();
   // Only a phone's header depends on the pane's height, and a phone never splits; the measure keeps the call honest.
@@ -56,15 +59,17 @@ export const EmptyPane = ({icon, title, text, width}: EmptyPaneProps) => {
       onLayout={(event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height)}>
       <View style={styles.band} />
       <SplitBannerSpacer />
-      <View style={fixedStyles.body}>
-        <AppIcon icon={icon} size={48} color={theme.colors.onSurfaceVariant} />
-        <Text variant={'titleMedium'} style={styles.title}>
-          {title}
-        </Text>
-        <Text variant={'bodyMedium'} style={styles.text}>
-          {text}
-        </Text>
-      </View>
+      {!isBlocked && (
+        <View style={fixedStyles.body}>
+          <AppIcon icon={icon} size={48} color={theme.colors.onSurfaceVariant} />
+          <Text variant={'titleMedium'} style={styles.title}>
+            {title}
+          </Text>
+          <Text variant={'bodyMedium'} style={styles.text}>
+            {text}
+          </Text>
+        </View>
+      )}
     </View>
   );
 };

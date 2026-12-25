@@ -2,7 +2,7 @@ import {useIsFocused, useNavigationState, useRoute} from '@react-navigation/nati
 import {useContext} from 'react';
 
 import {countListRoutes} from '#src/Navigation/Split/PaneModel';
-import {isListRoute, PaneContext, SplitStateContext} from '#src/Navigation/Split/Panes';
+import {PaneContext, SplitStateContext, useIsListRoute} from '#src/Navigation/Split/Panes';
 
 /**
  * Whether the user can see and use the calling screen. It is `useIsFocused()` everywhere but the list pane of a split
@@ -17,9 +17,10 @@ export const useIsShown = (): boolean => {
   const isFocused = useIsFocused();
   const pane = useContext(PaneContext);
   const split = useContext(SplitStateContext);
+  const isList = useIsListRoute();
   const route = useRoute();
   const isLastOfListPane = useNavigationState(
-    state => pane === 'list' && state.routes[countListRoutes(state.routes, isListRoute) - 1]?.key === route.key,
+    state => pane === 'list' && state.routes[countListRoutes(state.routes, isList) - 1]?.key === route.key,
   );
   return isFocused || (isLastOfListPane && !!split?.navigatorFocused);
 };

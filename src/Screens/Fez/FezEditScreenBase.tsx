@@ -8,7 +8,6 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {FezCanceledView} from '#src/Components/Views/Static/FezCanceledView';
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
-import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
@@ -155,7 +154,6 @@ const FezEditScreenBaseInner = ({fez, renderForm, helpPath, screenTitle, intent}
 
   return (
     <AppView>
-      <TimezoneWarningView />
       <ScrollingContentView isStack={true}>
         {fez.cancelled && <FezCanceledView update={true} fezType={fez.fezType} />}
         {renderForm({fez, onSubmit, initialValues})}

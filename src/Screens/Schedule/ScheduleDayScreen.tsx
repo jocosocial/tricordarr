@@ -1,34 +1,26 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import type {FlashListRef} from '@shopify/flash-list';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {type LayoutChangeEvent, StyleSheet, View} from 'react-native';
+import {View} from 'react-native';
 import {ActivityIndicator} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {DayPlannerFAB} from '#src/Components/Buttons/FloatingActionButtons/DayPlannerFAB';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
-import {ScheduleViewSwitch} from '#src/Components/Buttons/SegmentedButtons/ScheduleViewSwitch';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {ScheduleFlatList} from '#src/Components/Lists/Schedule/ScheduleFlatList';
 import {ScheduleDayScreenActionsMenu} from '#src/Components/Menus/Schedule/ScheduleDayScreenActionsMenu';
 import {ScheduleEventFilterMenu} from '#src/Components/Menus/Schedule/ScheduleEventFilterMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScheduleHeaderView} from '#src/Components/Views/Schedule/ScheduleHeaderView';
-import {ScheduleRoomsView} from '#src/Components/Views/Schedule/ScheduleRoomsView';
-import {ScheduleYourDayView} from '#src/Components/Views/Schedule/ScheduleYourDayView';
-import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
-import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
-import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useScheduleCruiseDay} from '#src/Context/Contexts/ScheduleCruiseDayContext';
 import {useScheduleFilter} from '#src/Context/Contexts/ScheduleFilterContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useScheduleViewMode} from '#src/Hooks/Events/useScheduleViewMode';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToNow} from '#src/Hooks/List/useScrollToNow';
 import {usePendingScheduleItems} from '#src/Hooks/Outbox/usePendingScheduleItems';
@@ -38,22 +30,13 @@ import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {mergePendingScheduleItems, type ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
 import {buildScheduleList, resolveScheduleSources} from '#src/Libraries/Schedule';
-import {getScheduleViewLayout, isViewSwitchBeside, YOUR_DAY_PANEL_WIDTH} from '#src/Libraries/ScheduleViewLayout';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('ScheduleDayScreen.tsx');
-
-const styles = StyleSheet.create({
-  switchBeside: {flexDirection: 'row', alignItems: 'center'},
-  switchWrapBeside: {paddingRight: 16},
-  switchWrapBelow: {alignItems: 'center', paddingBottom: 8},
-  body: {flex: 1, flexDirection: 'row'},
-});
 
 interface ScheduleDayScreenActualProps {
   onlyNewInitial?: boolean;
@@ -77,21 +60,7 @@ const ScheduleDayScreenActual = ({
 }: ScheduleDayScreenActualProps) => {
   const openPath = useOpenPath();
   const {commonStyles} = useStyles();
-  const {theme} = useAppTheme();
-  const {isTabletLayout} = useFormFactor();
-  const {adjustedCruiseDayToday} = useCruise();
-  const [viewMode, setViewMode] = useScheduleViewMode();
-  // The space beside the rail, measured, since it decides how the views are laid out.
-  const [contentWidth, setContentWidth] = useState(0);
-  const handleContentLayout = useCallback((event: LayoutChangeEvent) => {
-    setContentWidth(event.nativeEvent.layout.width);
-  }, []);
   const listRef = useRef<FlashListRef<ScheduleListItem>>(null);
-  // The Rooms view's own scroll to now, while it is on screen.
-  const roomsScrollToNowRef = useRef<(() => void) | null>(null);
-  const registerRoomsScrollToNow = useCallback((scrollToNow: (() => void) | null) => {
-    roomsScrollToNowRef.current = scrollToNow;
-  }, []);
   const [scheduleList, setScheduleList] = useState<(EventData | FezData)[]>([]);
 
   const {selectedCruiseDay: contextCruiseDay, setSelectedCruiseDay: setContextCruiseDay} = useScheduleCruiseDay();
@@ -248,7 +217,7 @@ const ScheduleDayScreenActual = ({
         <MaterialHeaderButtons>
           <Item title={'Search'} iconName={AppIcons.search} onPress={() => openPath(AppPaths.eventSearch())} />
           <ScheduleEventFilterMenu />
-          <ScheduleDayScreenActionsMenu onRefresh={onRefresh} />
+          <ScheduleDayScreenActionsMenu onRefresh={onRefresh} showRooms={true} />
         </MaterialHeaderButtons>
       </View>
     );
@@ -333,99 +302,34 @@ const ScheduleDayScreenActual = ({
     personalHasNextPage,
   ]);
 
-  // Tapping the selected day jumps to now in whichever view is showing.
-  const handleScrollToNow = useCallback(() => {
-    if (roomsScrollToNowRef.current) {
-      roomsScrollToNowRef.current();
-    } else {
-      scrollToNow();
-    }
-  }, [scrollToNow]);
-
-  // On tablets the view switch replaces the Day Planner button, which would cover cards and Rooms blocks.
-  const viewLayout = getScheduleViewLayout({
-    // Phones and compact windows have no switch and always show the list.
-    mode: isTabletLayout ? viewMode : 'list',
-    width: contentWidth,
-    canShowYourDay: isLoggedIn,
-  });
-  const roomsEvents = useMemo(() => displayList.filter((item): item is EventData => 'eventID' in item), [displayList]);
-  const switchBeside = isTabletLayout && isViewSwitchBeside(contentWidth);
-  // All Days is not a day, so Your day and Rooms show today.
-  const yourDayCruiseDay = selectedCruiseDay === 0 ? adjustedCruiseDayToday : selectedCruiseDay;
-  const panelStyle = useMemo(
-    () => ({
-      width: YOUR_DAY_PANEL_WIDTH,
-      borderLeftWidth: StyleSheet.hairlineWidth,
-      borderLeftColor: theme.colors.outline,
-    }),
-    [theme.colors.outline],
-  );
-
   return (
     // Full width: on a tablet the list is a grid that uses all of it. Phones and compact windows are unaffected.
     <AppView contentWidth={'full'}>
-      <TimezoneWarningView />
-      <View style={commonStyles.flex} onLayout={handleContentLayout}>
-        <View style={switchBeside ? styles.switchBeside : undefined}>
-          <View style={switchBeside ? commonStyles.flex : undefined}>
-            <ScheduleHeaderView
-              selectedCruiseDay={selectedCruiseDay}
-              setCruiseDay={handleSetCruiseDay}
-              scrollToNow={handleScrollToNow}
-              enableAll={true}
-            />
+      <ScheduleHeaderView
+        selectedCruiseDay={selectedCruiseDay}
+        setCruiseDay={handleSetCruiseDay}
+        scrollToNow={scrollToNow}
+        enableAll={true}
+      />
+      <View style={commonStyles.flex}>
+        {isSwitchingDays ? (
+          <View style={commonStyles.loadingContainer}>
+            <ActivityIndicator size={'large'} />
           </View>
-          {isTabletLayout && (
-            <View style={switchBeside ? styles.switchWrapBeside : styles.switchWrapBelow}>
-              <ScheduleViewSwitch value={viewMode} onChange={setViewMode} showYourDay={isLoggedIn} showRooms={true} />
-            </View>
-          )}
-        </View>
-        <View style={styles.body}>
-          {viewLayout.showList && (
-            <View style={commonStyles.flex}>
-              {isSwitchingDays ? (
-                <View style={commonStyles.loadingContainer}>
-                  <ActivityIndicator size={'large'} />
-                </View>
-              ) : (
-                <ScheduleFlatList
-                  listRef={listRef}
-                  items={displayList}
-                  showDayInDividers={selectedCruiseDay === 0}
-                  refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} enabled={false} />}
-                  setRefreshing={setRefreshing}
-                  initialScrollIndex={scrollNowIndex}
-                  tabletGrid={true}
-                  foldLongItems={selectedCruiseDay !== 0}
-                />
-              )}
-            </View>
-          )}
-          {viewLayout.showRooms && (
-            <View style={commonStyles.flex}>
-              <ScheduleRoomsView
-                events={roomsEvents}
-                cruiseDay={yourDayCruiseDay}
-                onRegisterScrollToNow={registerRoomsScrollToNow}
-              />
-            </View>
-          )}
-          {viewLayout.yourDay === 'panel' && (
-            <View style={panelStyle}>
-              <ScheduleYourDayView cruiseDay={yourDayCruiseDay} />
-            </View>
-          )}
-          {viewLayout.yourDay === 'full' && (
-            <View style={commonStyles.flex}>
-              <ScheduleYourDayView cruiseDay={yourDayCruiseDay} />
-            </View>
-          )}
-        </View>
+        ) : (
+          <ScheduleFlatList
+            listRef={listRef}
+            items={displayList}
+            showDayInDividers={selectedCruiseDay === 0}
+            refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} enabled={false} />}
+            setRefreshing={setRefreshing}
+            initialScrollIndex={scrollNowIndex}
+            tabletGrid={true}
+          />
+        )}
       </View>
       {/* Day Planner is personal-event based and requires an account. */}
-      {isLoggedIn && !isTabletLayout && <DayPlannerFAB selectedDay={selectedCruiseDay} />}
+      {isLoggedIn && <DayPlannerFAB selectedDay={selectedCruiseDay} />}
     </AppView>
   );
 };
@@ -458,10 +362,8 @@ export const ScheduleDayScreen = (props: Props) => {
   }, [getLeftMainHeaderButtons, getLeftBackHeaderButtons, props.navigation, props.route.params?.noDrawer]);
 
   return (
-    <MaintenanceModeScreen>
-      <DisabledFeatureScreen feature={SwiftarrFeature.schedule} urlPath={'/events'}>
-        <ScheduleDayScreenInner {...props} />
-      </DisabledFeatureScreen>
-    </MaintenanceModeScreen>
+    <DisabledFeatureScreen feature={SwiftarrFeature.schedule} urlPath={'/events'}>
+      <ScheduleDayScreenInner {...props} />
+    </DisabledFeatureScreen>
   );
 };

@@ -15,7 +15,7 @@ import {
   type PaneRoute,
   splitRoutes,
 } from '#src/Navigation/Split/PaneModel';
-import {isListRoute} from '#src/Navigation/Split/Panes';
+import {isListRoute, isMainRoute, isTimeRoute} from '#src/Navigation/Split/Panes';
 import {createSplitRouter} from '#src/Navigation/Split/SplitRouter';
 
 /** A route of the given screen, with a key that says which one it is (`Thread` and `Thread#2`). */
@@ -62,6 +62,85 @@ describe('the route table marks the list screens', () => {
         'NoSuchScreen',
       ].some(isListRoute),
     ).toBe(false);
+  });
+});
+
+describe('the route table marks the main screens', () => {
+  it('is the schedule, its rooms, the Day Planner and the LFG list', () => {
+    expect(
+      ['ScheduleDayScreen', 'ScheduleRoomsScreen', 'ScheduleDayPlannerScreen', 'LfgListScreen'].every(isMainRoute),
+    ).toBe(true);
+  });
+
+  it('is not what they open', () => {
+    expect(
+      ['EventScreen', 'LfgScreen', 'PersonalEventScreen', 'ScheduleOverlapScreen', 'ForumThreadScreen'].some(
+        isMainRoute,
+      ),
+    ).toBe(false);
+  });
+
+  it('keeps the two kinds of stack apart, so a main screen opened from a forum is a detail', () => {
+    expect(isListRoute('ScheduleDayPlannerScreen')).toBe(false);
+    expect(isMainRoute('ForumCategoriesScreen')).toBe(false);
+  });
+});
+
+describe('the route table marks the screens that show times', () => {
+  it('is the main screens of the Schedule and LFGs, and what an item of theirs opens', () => {
+    expect(
+      [
+        'ScheduleDayScreen',
+        'ScheduleRoomsScreen',
+        'ScheduleDayPlannerScreen',
+        'LfgListScreen',
+        'EventScreen',
+        'LfgScreen',
+        'PersonalEventScreen',
+      ].every(isTimeRoute),
+    ).toBe(true);
+  });
+
+  it('is not a list with no times, so an event beside one keeps the time banner to its own pane', () => {
+    expect(['SeamailListScreen', 'ForumCategoryScreen', 'ForumThreadScreen', 'NoSuchScreen'].some(isTimeRoute)).toBe(
+      false,
+    );
+  });
+});
+
+describe('the side pane of the Schedule', () => {
+  const schedule = route('ScheduleDayScreen');
+  const rooms = route('ScheduleRoomsScreen');
+  const eventA = route('EventScreen', 'eventA');
+  const eventB = route('EventScreen', 'eventB');
+  const forum = route('ForumThreadScreen');
+
+  it('replaces the open event, and what was opened on top of it, with the next one', () => {
+    expect(names(openFromListPane([schedule, eventA, forum], eventB, isMainRoute))).toEqual([
+      'ScheduleDayScreen',
+      'eventB',
+    ]);
+  });
+
+  it('has Back from the forum to the event', () => {
+    expect(getPaneView([schedule, eventA, forum], isMainRoute)).toMatchObject({
+      list: 'ScheduleDayScreen',
+      detail: 'ForumThreadScreen',
+      detailHasBack: true,
+    });
+  });
+
+  it('opens Rooms in the main pane and closes the event', () => {
+    const stack = openFromListPane([schedule, eventA], rooms, isMainRoute);
+    expect(getPaneView(stack, isMainRoute)).toMatchObject({list: 'ScheduleRoomsScreen', listHasBack: true});
+    expect(getPaneView(stack, isMainRoute).detail).toBeUndefined();
+  });
+
+  it('keeps the event open on Back from Rooms', () => {
+    expect(names(closeListRoute([schedule, rooms, eventA], 'ScheduleRoomsScreen', isMainRoute))).toEqual([
+      'ScheduleDayScreen',
+      'eventA',
+    ]);
   });
 });
 

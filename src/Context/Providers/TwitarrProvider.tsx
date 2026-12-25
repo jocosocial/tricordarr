@@ -16,15 +16,16 @@ import {TimeZoneChangesProvider} from '#src/Context/Providers/TimeZoneChangesPro
 /**
  * Groups Twitarr/app-feature providers (privileges, roles, socket, linking,
  * features, client settings, cruise, timezone, schedule cruise day, custom emoji) in one place.
+ * The client settings come before everything that queries the API, because maintenance mode holds those queries back.
  */
 export const TwitarrProvider = ({children}: PropsWithChildren) => {
   return (
     <PrivilegeProvider>
       <RoleProvider>
-        <SocketProvider>
-          <LinkingProvider>
-            <FeatureProvider>
-              <ClientSettingsProvider>
+        <ClientSettingsProvider>
+          <SocketProvider>
+            <LinkingProvider>
+              <FeatureProvider>
                 <CallProvider>
                   <TimeProvider>
                     <CruiseProvider>
@@ -36,10 +37,10 @@ export const TwitarrProvider = ({children}: PropsWithChildren) => {
                     </CruiseProvider>
                   </TimeProvider>
                 </CallProvider>
-              </ClientSettingsProvider>
-            </FeatureProvider>
-          </LinkingProvider>
-        </SocketProvider>
+              </FeatureProvider>
+            </LinkingProvider>
+          </SocketProvider>
+        </ClientSettingsProvider>
       </RoleProvider>
     </PrivilegeProvider>
   );

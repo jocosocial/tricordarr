@@ -31,44 +31,44 @@ inside a pane of a [split view](#split-view), it does nothing.
 
 ## The schedule grid
 
-On a medium or expanded window the schedule and LFG lists show compact cards, several to a row, under the start time
-they share. A phone, or any compact window, shows the same single column list as before.
+On a medium or expanded window the schedule and LFG lists show the same cards as a phone, several to a row, under the
+start time they share. A phone, or any compact window, shows the same single column list as before.
 
 - **Rows are the list's items.** `buildGridRows` (`src/Libraries/ScheduleGridRows.ts`) groups neighbouring items with the
   same start time and cuts each group into rows of N. FlashList's `numColumns` is never used, because it drops
   separators and the time labels need to stay.
-- **N comes from the width the list really has**, measured, so the Your day panel, the open rail and rotation all count:
-  `floor((width - 120 + 10) / 270)`, never less than one.
-- **A new column count rebuilds the rows and scrolls back to the row the first visible card is in now.** The list does
-  not remount.
-- **Items longer than four hours fold into one strip** at the top ("13 running all day") that opens to show them. A list
-  of every day does not fold, because it would lose the day each one belongs to.
-- **There is no swipe on a schedule card.** Every action is on its long press menu, which the compact card keeps.
+- **N comes from the width the list really has**, so an open [side pane](#the-side-pane) and rotation both
+  count. It is never less than one.
+- **A new column count never shows as a jump or a blank.** The new arrangement is laid out unseen beside the old one, with
+  the open card (or the first visible one) exactly where it was, and replaces it in one frame.
+- **The cards are the phone's cards.** Only their arrangement differs. The time column leaves out the time zone, which
+  every card already shows.
+- **There is no swipe on a schedule card.** Every action is on its long press menu.
 - **Scroll to now** is offered through the same `listRef` the plain list takes, in terms of the original items.
 
-### Your day
-
-Beside the day chips, a tablet has a List / Your day switch. The choice is kept while the app is open, not saved to disk.
-Your day is the Day Planner's own page (`DayPlannerPage`), so it has the same queries and the same cache as the Day
-Planner, and following an event or joining an LFG shows up in it at once. `getScheduleViewLayout` decides the layout from
-the measured space beside the rail: from 1000 it is a 340 wide panel beside the list, narrower it replaces the list. The
-switch sits beside the chips from 1180, where the chips and all three labels fit, and on its own row under them when narrower. Your day has a + menu (private event, LFG) like the Day Planner's New button. The floating Day Planner button is a phone control: the switch replaces it at medium and expanded widths. Without an account there is no Your day.
+The day chips start at the left on a tablet when they all fit. Otherwise they scroll.
 
 ### Rooms
 
-The third choice of the switch. Rooms go down the left with their deck, hours across the top, and an event is a block as
-wide as it is long. `buildRoomRows` (`src/Libraries/ScheduleRooms.ts`) groups events by room name, and an event goes in
-the first lane of its room that is free when it starts, so overlapping events stack and the rest share a line. Positions
-are minutes of real time from the start of the cruise day, so a 23 or 25 hour day needs no special case. The hours move
-sideways with a pan gesture beside the native vertical scroll, as in the Day Planner, so one drag moves both and the room
-names and hours stay in view. It opens near now on today, or near the first event on another day. Events longer than four
-hours go in the same strip as the list.
+A screen of its own, opened from the schedule's Actions menu on a tablet. Rooms go down the left with their deck, hours
+across the top, and an event is a block as wide as it is long. It shows events only, whichever sources the schedule's
+filter has picked, because LFGs and private events don't have a room of their own.
+
+- **Overlapping events in a room stack**, and the rest share a line. `buildRoomRows` (`src/Libraries/ScheduleRooms.ts`)
+  works out the lanes.
+- **Positions are minutes of real time from the start of the cruise day**, so a 23 or 25 hour day needs no special case.
+- **The hours move sideways with a pan gesture** beside the native vertical scroll, as in the Day Planner, so one drag
+  moves both and the room names and hours stay in view.
+- **It opens near now on today, or near the first event on another day.** Events that run most of the day don't count as
+  the first.
+- **Today has a line at the current time**, behind the events, as the Day Planner has.
+- **A block's title stays in view** while any of the block is, so a long event can be read from anywhere along it.
+- **Opening an event moves the hours only if the side pane would cover it.**
 
 ## The Today screen
 
 A phone stacks the Today cards. A tablet puts them side by side, so more of them are in view. `getTodayColumns` decides
-from the space beside the closed rail and from which cards are showing. Opening the rail makes the columns narrower but
-never moves a card to another column.
+from the space beside the rail and from which cards are showing.
 
 - **From 1000**, there are three: the day's information (date, announcements, theme), then warnings and general cards
   (welcome, role summaries, app update), then the planner. The planner is at most 360 wide, and never more than a third.
@@ -80,18 +80,30 @@ never moves a card to another column.
 ## Split view
 
 A tablet draws Seamail and Forums as a list beside a detail when there are 840 dp beside the rail. The list pane is
-about a third of the space beside the closed rail, kept to the width of a phone (375 to 430), and the detail pane is the
-rest. Opening the rail narrows only the detail pane. What is in each pane, and what Back does, is in
+about a third of the space beside the rail, kept to the width of a phone (375 to 430), and the detail pane is the
+rest. What is in each pane, and what Back does, is in
 [Tabs and Back](tabs-and-back.md#split-view).
 
 - **Each pane lays out against its own width**, as a sheet does, through `FormFactorWidthProvider`. The list pane is a
   phone's width and shows a phone's rows and New button.
 - **A pane has no content column.** It is already narrower than the window, so its content fills it edge to edge.
 - **Banners are drawn once, across both panes.** The split view draws `AppBanners` below the two headers and the unsaved
-  changes warning below the panes. `AppView` leaves room for them inside a pane instead of drawing its own.
+  changes warning below the panes. `AppView` leaves room for them inside a pane instead of drawing its own. Which banner
+  goes where is in [Screens](../../conventions/interface/screens.md#banners).
 - **The keyboard moves only the detail pane.** Only the chat screens have a keyboard-avoiding view, and the list pane has
   none.
 - **Both panes' headers are the same height**, so the one global header height that `AppView` publishes is right for either.
+
+### The side pane
+
+Schedule and LFG split the other way round: the list, Rooms or Day Planner takes the wide part, and what is opened from it
+shows in a pane on the right, as wide as the Seamail list pane. The rules above apply, except for these:
+
+- **The pane is there only while something is open.** Closing it gives the width back. A list that has to rearrange for
+  that width keeps the pane on screen until it is ready (`holdPane`), so both change in one frame with no blank between.
+- **The wide pane keeps the window's width class.** If it changed as the pane came and went, the grid would turn into the
+  phone's list and lose the reader's place.
+- **Titles in the pane start at the left**, because a centered one would run under the header's buttons.
 
 ## Sheets and menus
 
@@ -100,12 +112,12 @@ that. It is classified with the 600dp cutoff, not the window's 720dp. The naviga
 
 ## Navigation chrome
 
-A phone has the bottom bar and a modal drawer. A tablet at medium or expanded width has the docked rail instead, which
-sits beside the content and never covers it. How the rail behaves is in [Tabs and Back](tabs-and-back.md).
+A phone has the bottom bar and a modal drawer. A tablet at medium or expanded width has the rail instead, which
+sits beside the content and opens over it. How the rail behaves is in [Tabs and Back](tabs-and-back.md).
 
-The width class doesn't account for the rail. It can't, because the class decides whether there is a rail. An expanded
-rail can therefore leave a screen narrower than its class suggests. Anything that computes pixels uses
-`useAvailableWidth`, which does account for it.
+The width class doesn't account for the rail. It can't, because the class decides whether there is a rail. Anything that computes pixels uses
+`useAvailableWidth`, which does account for it. Only the closed rail counts: opening it must never change the layout of
+a screen.
 
 Android reserves the left edge of the screen for its Back gesture, and the rail sits right there. The app reclaims a band
 in the middle of the rail so it can be dragged. Android limits how tall that band can be, so a swipe elsewhere on that

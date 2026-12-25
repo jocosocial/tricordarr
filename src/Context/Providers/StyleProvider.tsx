@@ -1,3 +1,4 @@
+import {HeaderBackButton, type HeaderBackButtonProps} from '@react-navigation/elements';
 import React, {type PropsWithChildren, useMemo} from 'react';
 import {Platform, StyleSheet} from 'react-native';
 
@@ -630,6 +631,15 @@ export type CommonStyles = ReturnType<typeof createCommonStyles>;
 const renderAndroidBackButton = ({canGoBack}: {canGoBack?: boolean}) =>
   canGoBack ? <DefaultHeaderBackButton /> : null;
 
+const iosBackButtonStyle = StyleSheet.create({button: {cursor: 'auto'}}).button;
+
+/**
+ * iOS default headerLeft: the stock back button without its iPad pointer hover effect. While that effect fades, iOS keeps
+ * a view of its own beside the button, and React Native's debug builds crash when going back removes the button.
+ */
+const renderIosBackButton = ({canGoBack, ...props}: HeaderBackButtonProps & {canGoBack?: boolean}) =>
+  canGoBack ? <HeaderBackButton {...props} style={iosBackButtonStyle} /> : null;
+
 /**
  * Publishes the app's styles: commonStyles and layout resolved for the theme and window width class, and the stack
  * screenOptions, which follow the navigation chrome.
@@ -686,7 +696,7 @@ export const StyleProvider = ({children}: PropsWithChildren) => {
       // The stock Android back button has hardcoded margins that leave the icon off-center in its press
       // area (react-navigation #7161, #11116). Use the drawer's back button so the title stays aligned with
       // drawer screens. Screens that set headerLeft still override this.
-      ...(isAndroid ? {headerLeft: renderAndroidBackButton} : {}),
+      headerLeft: isAndroid ? renderAndroidBackButton : renderIosBackButton,
     }),
     [commonStyles, theme.colors.onBackground, navChrome, railHeaderStyle],
   );

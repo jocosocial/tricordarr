@@ -25,20 +25,17 @@ import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useKaraokeLatestQuery} from '#src/Queries/Karaoke/KaraokeQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.karaokePerformanceListScreen>;
 
 export const KaraokePerformanceListScreen = (props: Props) => {
   return (
-    <MaintenanceModeScreen>
-      <PreRegistrationScreen helpPath={AppPaths.karaokeHelp()}>
-        <DisabledFeatureScreen feature={SwiftarrFeature.karaoke} urlPath={'/karaoke'}>
-          <KaraokePerformanceListScreenInner {...props} />
-        </DisabledFeatureScreen>
-      </PreRegistrationScreen>
-    </MaintenanceModeScreen>
+    <PreRegistrationScreen helpPath={AppPaths.karaokeHelp()}>
+      <DisabledFeatureScreen feature={SwiftarrFeature.karaoke} urlPath={'/karaoke'}>
+        <KaraokePerformanceListScreenInner {...props} />
+      </DisabledFeatureScreen>
+    </PreRegistrationScreen>
   );
 };
 

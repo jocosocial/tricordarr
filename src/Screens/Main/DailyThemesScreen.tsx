@@ -20,7 +20,6 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useDailyThemeQuery} from '#src/Queries/Alert/DailyThemeQueries';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.dailyThemesScreen>;
@@ -44,11 +43,9 @@ export const DailyThemesScreen = ({navigation}: Props) => {
   }, [getNavButtons, navigation]);
 
   return (
-    <MaintenanceModeScreen>
-      <PreRegistrationScreen>
-        <DailyThemesScreenInner />
-      </PreRegistrationScreen>
-    </MaintenanceModeScreen>
+    <PreRegistrationScreen>
+      <DailyThemesScreenInner />
+    </PreRegistrationScreen>
   );
 };
 

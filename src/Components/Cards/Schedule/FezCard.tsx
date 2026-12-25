@@ -1,11 +1,10 @@
 import pluralize from 'pluralize';
 import React, {memo, useCallback} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet} from 'react-native';
 
 import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {ScheduleItemStatusBadge} from '#src/Components/Badges/ScheduleItemStatusBadge';
 import {ScheduleItemCardBase} from '#src/Components/Cards/Schedule/ScheduleItemCardBase';
-import {ScheduleItemCompactCardBase} from '#src/Components/Cards/Schedule/ScheduleItemCompactCardBase';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {FezCardActionsMenu} from '#src/Components/Menus/Fez/FezCardActionsMenu';
 import {useSession} from '#src/Context/Contexts/SessionContext';
@@ -39,8 +38,6 @@ interface FezCardProps {
   showDescription?: boolean;
   /** When true, shows an "Added To" badge instead of the unread-post-count badge. */
   addedTo?: boolean;
-  /** The small card the tablet grid is made of, instead of the full width list card. */
-  compact?: boolean;
 }
 
 const FezCardInternal = ({
@@ -54,7 +51,6 @@ const FezCardInternal = ({
   disabled = false,
   showDescription = false,
   addedTo = false,
-  compact = false,
 }: FezCardProps) => {
   const {theme} = useAppTheme();
   const unreadCount = fez.members ? unreadPostCount(fez.members.postCount, fez.members.readCount) : 0;
@@ -79,11 +75,6 @@ const FezCardInternal = ({
     },
     card: {
       backgroundColor: FezTypeHelpers.isLFGType(fez.fezType) ? theme.colors.outline : theme.colors.twitarrOrange,
-    },
-    compactBadges: {
-      ...commonStyles.flexRow,
-      ...commonStyles.alignItemsCenter,
-      ...commonStyles.marginLeftSmall,
     },
   });
 
@@ -169,9 +160,6 @@ const FezCardInternal = ({
    */
   const showParticipation = FezTypeHelpers.isLFGType(fez.fezType) || fez.fezType === FezType.privateEvent;
 
-  /** The card's badges in a row, since the compact card has one corner for all of them. */
-  const getCompactBadge = () => <View style={styles.compactBadges}>{getBadge()}</View>;
-
   const handleLongPress = useCallback(() => {
     if (onLongPress) {
       onLongPress();
@@ -180,28 +168,7 @@ const FezCardInternal = ({
     }
   }, [onLongPress, fez.startTime, fez.endTime, openMenu]);
 
-  const compactCountLabel =
-    fez.maxParticipants === 0
-      ? `${fez.participantCount} joined`
-      : `${fez.participantCount} of ${fez.maxParticipants} joined`;
-
-  const cardContent = compact ? (
-    <ScheduleItemCompactCardBase
-      disabled={disabled}
-      onPress={enableReportOnly ? undefined : handlePress}
-      onLongPress={handleLongPress}
-      cardStyle={styles.card}
-      title={fez.title}
-      location={fez.location}
-      titleRight={getCompactBadge}
-      startTime={fez.startTime}
-      endTime={fez.endTime}
-      timeZoneID={fez.timeZoneID}
-      marker={marker}
-      footerLeft={fez.fezType === FezType.personalEvent ? '' : `@${fez.owner.username}`}
-      footerRight={showParticipation ? compactCountLabel : ''}
-    />
-  ) : (
+  const cardContent = (
     <ScheduleItemCardBase
       disabled={disabled}
       onPress={enableReportOnly ? undefined : handlePress}

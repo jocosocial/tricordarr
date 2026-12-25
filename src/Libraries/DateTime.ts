@@ -238,24 +238,6 @@ const withTimeZoneLabel = (formattedTime: string, timeZoneID: string, instant: s
 };
 
 /**
- * When something ends, for a compact card that already sits under its start time ("1:00 PM"). The clock is the one in
- * force when the item STARTS, like every time an item shows (see Ship Time), and the weekday is added when it ends on a
- * different ship day than it started, so an event that runs past midnight is not read as ending the same evening.
- * Empty when either time or the zone is missing.
- * @param startTimeStr Start ISO string.
- * @param endTimeStr End ISO string.
- * @param timeZoneID IANA timezone ID of the item at its start.
- */
-export const getEndTimeLabel = (startTimeStr?: string, endTimeStr?: string, timeZoneID?: string) => {
-  if (!startTimeStr || !endTimeStr || !timeZoneID) {
-    return '';
-  }
-  const start = moment(startTimeStr).tz(timeZoneID);
-  const end = moment(endTimeStr).tz(timeZoneID);
-  return end.format(end.isSame(start, 'day') ? 'h:mm A' : 'ddd h:mm A');
-};
-
-/**
  * Returns a formatted string with the time and time zone.
  * @param dateTimeStr ISO time string.
  * @param timeZoneID The common ID string of a timezone (such as "America/New_York")

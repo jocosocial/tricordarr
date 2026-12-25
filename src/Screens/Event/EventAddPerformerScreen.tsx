@@ -11,6 +11,7 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {PerformerProfileWarningView} from '#src/Components/Views/Warnings/PerformerProfileWarningView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteProfile} from '#src/Libraries/Alerts/PerformerAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -22,10 +23,19 @@ import {
   usePerformerUpsertMutation,
 } from '#src/Queries/Performer/PerformerMutations';
 import {usePerformerSelfQuery} from '#src/Queries/Performer/PerformerQueries';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventAddPerformerScreen>;
 
-export const EventAddPerformerScreen = ({route}: Props) => {
+export const EventAddPerformerScreen = (props: Props) => {
+  return (
+    <DisabledFeatureScreen feature={SwiftarrFeature.performers} urlPath={'/performers'}>
+      <EventAddPerformerScreenInner {...props} />
+    </DisabledFeatureScreen>
+  );
+};
+
+const EventAddPerformerScreenInner = ({route}: Props) => {
   const openPath = useOpenPath();
   const {
     data: performerData,

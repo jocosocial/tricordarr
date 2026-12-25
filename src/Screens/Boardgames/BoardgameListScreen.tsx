@@ -22,20 +22,17 @@ import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useBoardgamesQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.boardgameListScreen>;
 
 export const BoardgameListScreen = (props: Props) => {
   return (
-    <MaintenanceModeScreen>
-      <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
-        <DisabledFeatureScreen feature={SwiftarrFeature.gameslist} urlPath={'/boardgames'}>
-          <BoardgameListScreenInner {...props} />
-        </DisabledFeatureScreen>
-      </PreRegistrationScreen>
-    </MaintenanceModeScreen>
+    <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
+      <DisabledFeatureScreen feature={SwiftarrFeature.gameslist} urlPath={'/boardgames'}>
+        <BoardgameListScreenInner {...props} />
+      </DisabledFeatureScreen>
+    </PreRegistrationScreen>
   );
 };
 

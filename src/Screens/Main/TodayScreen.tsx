@@ -29,10 +29,11 @@ import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {TodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {useTodayCardsShown} from '#src/Hooks/Account/useTodayCardShown';
+import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
 import {useShellLayout} from '#src/Hooks/Layout/useShellLayout';
-import {useWidthBesideClosedRail} from '#src/Hooks/Layout/useWidthBesideClosedRail';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useClientConfig} from '#src/Hooks/Server/useClientConfig';
+import {useMaintenanceBlocked} from '#src/Hooks/Server/useMaintenanceBlocked';
 import {navChromeHasRailFooter} from '#src/Libraries/Layout/ShellLayout';
 import {getTodayColumns, TODAY_SIDE_PLANNER_MAX_WIDTH, type TodayCardSlot} from '#src/Libraries/Layout/TodayColumns';
 import type {MainStackComponents, MainStackParamList} from '#src/Navigation/Stacks/Main/MainStackComponents';
@@ -54,8 +55,8 @@ export const TodayScreen = ({navigation}: Props) => {
   const {navChrome} = useShellLayout();
   const cardsShown = useTodayCardsShown();
   const {isTabletLayout} = useFormFactor();
-  const widthBesideClosedRail = useWidthBesideClosedRail();
-  const columns = getTodayColumns({widthBesideClosedRail, isTabletLayout, shown: cardsShown});
+  const availableWidth = useAvailableWidth();
+  const columns = getTodayColumns({availableWidth, isTabletLayout, shown: cardsShown});
   // These queries are disabled to prevent bombarding the server on app launch. Some will fire anyway such as themes or
   // announcements but typically have a higher than usual stale time.
   // The rest are here for pull-to-refetch.
@@ -74,19 +75,21 @@ export const TodayScreen = ({navigation}: Props) => {
 
   const {isLoggedIn} = useSession();
   const {preRegistrationMode} = usePreRegistration();
-  const {isAccessRestricted} = useClientSettings();
+  const isBlocked = useMaintenanceBlocked();
+  const {updateClientSettings} = useClientSettings();
   const {refreshing, onRefresh} = useRefresh({
     refresh: useCallback(async () => {
       var refreshes: Promise<any>[] = [refetchClientConfig(), refetchTimeZoneChanges()];
-      // When logged out, only fire these if the server would actually allow anonymous access.
-      if (isLoggedIn || !isAccessRestricted) {
-        refreshes.push(refetchAnnouncements());
+      // Maintenance mode refuses the rest, so ask whether it is over instead.
+      if (isBlocked) {
+        refreshes.push(updateClientSettings());
+        await Promise.all(refreshes);
+        return;
       }
+      refreshes.push(refetchAnnouncements());
       // These queries not available in pre-registration mode.
       if (!preRegistrationMode) {
-        if (isLoggedIn || !isAccessRestricted) {
-          refreshes.push(refetchThemes(), refetchUserNotificationData());
-        }
+        refreshes.push(refetchThemes(), refetchUserNotificationData());
         if (isLoggedIn) {
           // useUserProfileQuery is here because the menu has the users picture.
           // useUserFavoritesQuery is here because the favorites list is sneakily used
@@ -101,7 +104,8 @@ export const TodayScreen = ({navigation}: Props) => {
     }, [
       preRegistrationMode,
       isLoggedIn,
-      isAccessRestricted,
+      isBlocked,
+      updateClientSettings,
       refetchAnnouncements,
       refetchThemes,
       refetchUserNotificationData,

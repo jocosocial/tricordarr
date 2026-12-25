@@ -475,6 +475,7 @@ describe('AppPaths builders for the screens that were opened by name', () => {
       {initialTitle: 'Hi there', initialUserIDs: 'a', asPrivilegedUser: 'moderator'},
     ],
     ['scheduleDayPlanner', AppPaths.scheduleDayPlanner({cruiseDay: 2}), 'ScheduleDayPlannerScreen', {cruiseDay: 2}],
+    ['scheduleRooms', AppPaths.scheduleRooms(), 'ScheduleRoomsScreen', undefined],
     ['scheduleOverlap', AppPaths.scheduleOverlap({fezID: FEZ_ID}), 'ScheduleOverlapScreen', {fezID: FEZ_ID}],
     ['seamailSearch', AppPaths.seamailSearch({forUser: 'moderator'}), 'SeamailSearchScreen', {forUser: 'moderator'}],
     [

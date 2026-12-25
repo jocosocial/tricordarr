@@ -62,6 +62,12 @@ const CANCEL_QUERIES_SYNTAX = {
     'See docs/conventions/data/cache-and-state.md, "cancelQueries only where there is data".',
 };
 
+// A split view has two screens in the window, so a banner a screen drew itself would show twice.
+const APP_BANNER_SYNTAX = {
+  selector: 'JSXOpeningElement[name.name=/^(PreRegistration|MinAccessLevel|ConnectionDisrupted|Timezone)WarningView$/]',
+  message: 'AppBanners draws this once per window. See docs/conventions/interface/screens.md, "Banners".',
+};
+
 const FORM_NESTING_MESSAGE =
   'FormView owns form spacing and never nests with PaddedContentView. See docs/conventions/interface/forms.md.';
 
@@ -102,6 +108,7 @@ const appSyntaxWithout = (...exceptions) => [
     ...WINDOW_SIZE_SYNTAX,
     FONT_SIZE_SYNTAX,
     CANCEL_QUERIES_SYNTAX,
+    APP_BANNER_SYNTAX,
     ...APP_SYNTAX,
   ].filter(rule => !exceptions.includes(rule)),
 ];
@@ -345,6 +352,11 @@ module.exports = {
         'src/Components/Views/Static/RootErrorFallback.tsx',
       ],
       rules: {'no-restricted-syntax': appSyntaxWithout(FONT_SIZE_SYNTAX)},
+    },
+    {
+      // Draw the banners about the app, the server and the device.
+      files: ['src/Components/Views/Warnings/AppBanners.tsx', 'src/Components/Views/AppView.tsx'],
+      rules: {'no-restricted-syntax': appSyntaxWithout(APP_BANNER_SYNTAX)},
     },
     {
       // Owns cancelQueriesWithData.

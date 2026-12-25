@@ -3,6 +3,7 @@ import React from 'react';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {renderMaintenanceLayout} from '#src/Navigation/MaintenanceLayout';
 import {createSplitStackNavigator} from '#src/Navigation/Split/SplitStackNavigator';
 import {CommonScreens} from '#src/Navigation/Stacks/Common/CommonScreens';
 import {ForumStackComponents, type ForumStackParamList} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
@@ -33,6 +34,7 @@ export const ForumStackNavigator = () => {
   return (
     <Stack.Navigator
       initialRouteName={ForumStackComponents.forumCategoriesScreen}
+      screenLayout={renderMaintenanceLayout}
       screenOptions={{...screenOptions, headerShown: true}}
       emptyPane={EMPTY_PANE}>
       <Stack.Screen

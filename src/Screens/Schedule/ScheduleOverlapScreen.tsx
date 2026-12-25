@@ -14,7 +14,6 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScheduleOverlapTimelineView} from '#src/Components/Views/Schedule/ScheduleOverlapTimelineView';
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
-import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useFeature} from '#src/Context/Contexts/FeatureContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
@@ -405,7 +404,6 @@ const ScheduleOverlapScreenInner = ({
 
   return (
     <AppView>
-      <TimezoneWarningView />
       <View style={[commonStyles.flex]}>
         {isFetching && filteredItems.length === 0 ? (
           <View style={commonStyles.loadingContainer}>

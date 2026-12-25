@@ -26,7 +26,6 @@ import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/
 import {useBoardgameFavoriteMutation} from '#src/Queries/Boardgames/BoardgameMutations';
 import {useBoardgameQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.boardgameScreen>;
@@ -39,13 +38,11 @@ const decodeHtml = (html?: string) => {
 
 export const BoardgameScreen = (props: Props) => {
   return (
-    <MaintenanceModeScreen>
-      <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
-        <DisabledFeatureScreen feature={SwiftarrFeature.gameslist} urlPath={'/boardgames'}>
-          <BoardgameScreenInner {...props} />
-        </DisabledFeatureScreen>
-      </PreRegistrationScreen>
-    </MaintenanceModeScreen>
+    <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
+      <DisabledFeatureScreen feature={SwiftarrFeature.gameslist} urlPath={'/boardgames'}>
+        <BoardgameScreenInner {...props} />
+      </DisabledFeatureScreen>
+    </PreRegistrationScreen>
   );
 };
 

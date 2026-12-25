@@ -13,7 +13,6 @@ import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/
 import {useKaraokeLogPerformanceMutation} from '#src/Queries/Karaoke/KaraokeMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {NoteCreateData} from '#src/Structs/ControllerStructs';
 
@@ -25,15 +24,13 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const KaraokeLogPerformanceScreen = (props: Props) => {
   return (
-    <MaintenanceModeScreen>
-      <LoggedInScreen>
-        <PreRegistrationScreen helpPath={AppPaths.karaokeHelp()}>
-          <DisabledFeatureScreen feature={SwiftarrFeature.karaoke} urlPath={'/karaoke/logperformance'}>
-            <KaraokeLogPerformanceScreenInner {...props} />
-          </DisabledFeatureScreen>
-        </PreRegistrationScreen>
-      </LoggedInScreen>
-    </MaintenanceModeScreen>
+    <LoggedInScreen>
+      <PreRegistrationScreen helpPath={AppPaths.karaokeHelp()}>
+        <DisabledFeatureScreen feature={SwiftarrFeature.karaoke} urlPath={'/karaoke/logperformance'}>
+          <KaraokeLogPerformanceScreenInner {...props} />
+        </DisabledFeatureScreen>
+      </PreRegistrationScreen>
+    </LoggedInScreen>
   );
 };
 

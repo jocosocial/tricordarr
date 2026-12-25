@@ -16,7 +16,6 @@ import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/
 import {useKaraokeSongsQuery} from '#src/Queries/Karaoke/KaraokeQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.karaokeFavoritesListScreen>;
@@ -27,15 +26,13 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const KaraokeFavoritesListScreen = (props: Props) => {
   return (
-    <MaintenanceModeScreen>
-      <LoggedInScreen>
-        <PreRegistrationScreen helpPath={AppPaths.karaokeHelp()}>
-          <DisabledFeatureScreen feature={SwiftarrFeature.karaoke} urlPath={'/karaoke/favorites'}>
-            <KaraokeFavoritesListScreenInner {...props} />
-          </DisabledFeatureScreen>
-        </PreRegistrationScreen>
-      </LoggedInScreen>
-    </MaintenanceModeScreen>
+    <LoggedInScreen>
+      <PreRegistrationScreen helpPath={AppPaths.karaokeHelp()}>
+        <DisabledFeatureScreen feature={SwiftarrFeature.karaoke} urlPath={'/karaoke/favorites'}>
+          <KaraokeFavoritesListScreenInner {...props} />
+        </DisabledFeatureScreen>
+      </PreRegistrationScreen>
+    </LoggedInScreen>
   );
 };
 

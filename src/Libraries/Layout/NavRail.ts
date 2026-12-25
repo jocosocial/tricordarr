@@ -5,7 +5,7 @@
 /** The collapsed rail's width, before the left safe-area inset (Home Assistant's sidebar). */
 export const RAIL_COLLAPSED_WIDTH = 56;
 
-/** The docked, expanded rail's width, before the left safe-area inset. */
+/** The open rail's width, before the left safe-area inset. */
 export const RAIL_EXPANDED_WIDTH = 256;
 
 /** The gap between the rail's edges and its rows, left and right. */
@@ -28,8 +28,11 @@ export const RAIL_EXPANDED_ROW_WIDTH = RAIL_EXPANDED_WIDTH - RAIL_ROW_INSET * 2;
 
 export const RAIL_ICON_SIZE = 24;
 
-/** How long the rail takes to dock all the way open or closed. Reduced motion skips it. */
+/** How long the rail takes to open or close all the way. Reduced motion skips it. */
 export const RAIL_ANIMATION_MS = 180;
+
+/** How dark the screens behind the open rail get. Lighter than a sheet's backdrop, so they stay readable. */
+export const RAIL_SCRIM_OPACITY = 0.32;
 
 /** The shortest snap after a drag, so a release close to the end still reads as a settle rather than a jump. */
 export const RAIL_SNAP_MIN_MS = 60;
@@ -50,8 +53,8 @@ interface RailWidthInputs {
 }
 
 /**
- * The rail's width in dp when settled: its collapsed or expanded width plus the left safe-area inset. This is what the
- * content beside it has to lay out in, so it feeds RailInsetContext (and so `useAvailableWidth`).
+ * The rail's width in dp when settled: its collapsed or expanded width plus the left safe-area inset. The
+ * content beside it is always laid out for the collapsed width (see `useRailWidth`).
  */
 export const getRailWidth = ({expanded, leftInset}: RailWidthInputs): number => {
   'worklet';
@@ -68,6 +71,12 @@ export const clampRailDragWidth = (startWidth: number, translationX: number, lef
   const min = RAIL_COLLAPSED_WIDTH + leftInset;
   const max = RAIL_EXPANDED_WIDTH + leftInset;
   return Math.min(max, Math.max(min, startWidth + translationX));
+};
+
+/** How far open the rail is at a width, from 0 (collapsed) to 1 (open). A worklet, since the drag runs on the UI thread. */
+export const getRailOpenProgress = (width: number, leftInset: number): number => {
+  'worklet';
+  return (width - leftInset - RAIL_COLLAPSED_WIDTH) / (RAIL_EXPANDED_WIDTH - RAIL_COLLAPSED_WIDTH);
 };
 
 interface RailSnapInputs {

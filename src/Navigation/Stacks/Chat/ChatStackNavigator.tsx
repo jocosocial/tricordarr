@@ -2,6 +2,7 @@ import React from 'react';
 
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {renderMaintenanceLayout} from '#src/Navigation/MaintenanceLayout';
 import {createSplitStackNavigator} from '#src/Navigation/Split/SplitStackNavigator';
 import type {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
 import {CommonScreens} from '#src/Navigation/Stacks/Common/CommonScreens';
@@ -23,6 +24,7 @@ export const ChatStackNavigator = () => {
   return (
     <ChatStack.Navigator
       initialRouteName={CommonStackComponents.seamailListScreen}
+      screenLayout={renderMaintenanceLayout}
       screenOptions={screenOptions}
       emptyPane={EMPTY_PANE}>
       {CommonScreens(ChatStack)}

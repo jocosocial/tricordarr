@@ -29,21 +29,21 @@ go. A link inside the app opens shared content on top of the current screen inst
 A tablet has a rail beside the content instead of the bottom bar and drawer. It holds every destination, with Help,
 Settings, Notifications and Account fixed at the bottom.
 
-- **Navigating never opens or closes it.** Whether it is open is saved on the device.
-- **It is a neighbour of the content, not a layer over it.** Opening it makes the screen narrower.
+- **It opens over the content**, which dims and keeps its layout. Closed, it has its own space beside the content.
+- **Going anywhere closes it**, and so does tapping the current destination, tapping the dimmed content, or Back. It
+  always starts closed.
 - **Tap the space between two sections to open or close it**, the same as the hamburger.
-- **Drag the rail itself to resize it.** The edge of the content belongs to the swipe that goes back.
+- **Drag the rail itself to open or close it.** The edge of the content belongs to the swipe that goes back.
 - **It sits outside every screen**, so its menus open screens with `openPath`.
 
 ## Split view
 
 A tablet with at least 840 dp beside the rail draws a tab as two panes: a list on the left and whatever is open on the
-right. The space is measured beside the rail, not the whole window, so opening the rail can turn two panes back into one.
-A phone never splits.
+right. The space is measured beside the rail, not the whole window. A phone never splits.
 
 **The tab still has one history.** Two panes are a way of drawing it. The leading run of list screens (`pane: 'list'` in
 the route table) is the left pane, and everything after it is the right pane. Narrower, the same history is the ordinary
-single stack, so links, Back and phones behave as before. Rotating or opening the rail changes only how much is drawn.
+single stack, so links, Back and phones behave as before. Rotating changes only how much is drawn.
 
 | What you do | The tab's history | Left pane | Right pane | One pane |
 |---|---|---|---|---|
@@ -77,6 +77,11 @@ single stack, so links, Back and phones behave as before. Rotating or opening th
 - **A row is highlighted** when the screen first in the right pane was opened from it. The row's screen asks for it with
   `useIsOpenDetail`.
 - **One toast shows at a time.** Every pane draws its own snackbar, so the list pane's stays quiet while a detail is open.
+
+**Schedule and LFG are mirrored.** Their leading run of screens is marked `pane: 'main'`, takes the wide part on the left,
+and has the whole width until something is opened. An event, its forum, photos and overlapping events all open in the
+narrow pane on the right. The table and rules above hold, except that the right pane goes away instead of saying that
+nothing is selected.
 
 The rules are pure functions in `src/Navigation/Split/PaneModel.ts`, tested against every row of the table above.
 

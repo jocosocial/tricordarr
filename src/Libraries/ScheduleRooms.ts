@@ -1,5 +1,5 @@
 /**
- * The Rooms view of the schedule: rooms down the side, hours across the top, an event as a block. Pure, so the grouping
+ * The Rooms screen of the schedule: rooms down the side, hours across the top, an event as a block. Pure, so the grouping
  * and the lanes can be tested. Positions are in minutes of real time from the start of the window (a cruise day, which
  * is 23 or 25 hours long when the clocks change), so the view never does clock arithmetic of its own.
  */
@@ -107,6 +107,20 @@ export const buildRoomRows = <T extends RoomItem>(items: T[], windowStart: Date,
     });
 };
 
+/** An event longer than this is background to the day, such as an open room. The hours do not open on one. */
+const LONG_BLOCK_MINUTES = 4 * 60;
+
+/**
+ * The minute the day gets going: the start of the first event that is not a long one, or of the first long one when
+ * there is nothing else. Undefined for no events.
+ */
+export const getFirstBlockMinutes = <T>(rooms: RoomRow<T>[]): number | undefined => {
+  const blocks = rooms.flatMap(room => room.blocks);
+  const short = blocks.filter(block => block.endMinutes - block.startMinutes <= LONG_BLOCK_MINUTES);
+  const starts = (short.length > 0 ? short : blocks).map(block => block.startMinutes);
+  return starts.length > 0 ? Math.min(...starts) : undefined;
+};
+
 /**
  * How far to scroll the hours sideways to open on a moment: `minutes` into the window sits a quarter of the way in from
  * the left of the viewport, so a little of what came before shows. Never past either end.
@@ -126,4 +140,27 @@ export const getRoomsInitialOffset = ({
   const maxOffset = Math.max(0, contentWidth - viewportWidth);
   const wanted = minutes * pixelsPerMinute - viewportWidth / 4;
   return Math.min(maxOffset, Math.max(0, wanted));
+};
+
+/**
+ * How far the hours must be scrolled for a block to be in view, moving them no more than needed: not at all when it is in
+ * view already. A block wider than the viewport only has to fill it.
+ * @param offset How far they are scrolled now, a positive distance as in `getRoomsInitialOffset`.
+ */
+export const getRoomsOffsetToShow = ({
+  offset,
+  block,
+  pixelsPerMinute,
+  viewportWidth,
+}: {
+  offset: number;
+  block: Pick<RoomBlock<unknown>, 'startMinutes' | 'endMinutes'>;
+  pixelsPerMinute: number;
+  viewportWidth: number;
+}): number => {
+  const start = block.startMinutes * pixelsPerMinute;
+  const end = block.endMinutes * pixelsPerMinute;
+  const lowest = Math.min(start, end - viewportWidth);
+  const highest = Math.max(start, end - viewportWidth);
+  return Math.max(0, Math.min(highest, Math.max(lowest, offset)));
 };

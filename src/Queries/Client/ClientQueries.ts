@@ -3,6 +3,7 @@ import {HttpStatusCode, isAxiosError} from 'axios';
 import {z} from 'zod';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {isServerRestricted} from '#src/Libraries/Network/ServerAccess';
 import {STALE} from '#src/Libraries/Time/Time';
 import {
   CLIENT_CONFIG_ENDPOINT,
@@ -103,13 +104,18 @@ export const useClientConfigQuery = (options = {}) => {
   });
 };
 
+/** How often to ask whether maintenance mode is over, in ms. */
+const MAINTENANCE_RECHECK_MS = 60_000;
+
 /**
- * Cruise settings data. Replaces the .env files.
+ * Cruise settings data. Replaces the .env files. While the server is in maintenance mode it is asked again every so
+ * often, because the app holds back the other requests that would show it is over.
  */
 export const useClientSettingsQuery = (options = {}) => {
   return useOpenQuery<ClientSettingsData>(CLIENT_SETTINGS_ENDPOINT, {
     schema: ClientSettingsDataSchema,
     staleTime: STALE.HOURS.TWENTY_FOUR,
+    refetchInterval: query => (isServerRestricted(query.state.data) ? MAINTENANCE_RECHECK_MS : false),
     ...options,
   });
 };

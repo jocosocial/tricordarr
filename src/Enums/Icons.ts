@@ -18,9 +18,6 @@ export enum AppIcons {
   chevronDown = 'chevron-down',
   chevronUp = 'chevron-up',
   // Schedule views
-  scheduleViewList = 'view-grid-outline',
-  scheduleViewYourDay = 'timeline-clock-outline',
-  scheduleViewRooms = 'chart-gantt',
   insert = 'plus-circle-outline',
   insertClose = 'close-circle-outline',
   dismissCard = 'close-circle-outline',
@@ -124,6 +121,7 @@ export enum AppIcons {
   text = 'text',
   altAccount = 'account-switch',
   decks = 'elevator',
+  rooms = 'door',
   dailyTheme = 'drama-masks',
   forumUnread = 'message-badge',
   circle = 'circle-medium',

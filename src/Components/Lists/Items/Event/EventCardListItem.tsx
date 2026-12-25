@@ -10,14 +10,10 @@ interface EventCardListItemProps {
   onPress?: () => void;
   marker?: ScheduleCardMarkerType;
   setRefreshing?: (value: boolean) => void;
-  /** The small grid card instead of the list card. */
-  compact?: boolean;
 }
 
 const EventCardListItemInternal = (props: EventCardListItemProps) => {
-  const anchorContent = (
-    <EventCard eventData={props.eventData} onPress={props.onPress} marker={props.marker} compact={props.compact} />
-  );
+  const anchorContent = <EventCard eventData={props.eventData} onPress={props.onPress} marker={props.marker} />;
 
   return (
     <EventCardActionsMenu eventData={props.eventData} setRefreshing={props.setRefreshing} anchor={anchorContent} />

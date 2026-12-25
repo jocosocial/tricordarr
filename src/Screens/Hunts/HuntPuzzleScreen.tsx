@@ -30,7 +30,6 @@ import {appUrl} from '#src/Libraries/UrlParser';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useHuntPuzzleCallInMutation} from '#src/Queries/Hunts/HuntMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 import type {HuntPuzzleCallInFormValues} from '#src/Types/FormValues';
@@ -42,13 +41,11 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const HuntPuzzleScreen = (props: Props) => {
   return (
-    <MaintenanceModeScreen>
-      <PreRegistrationScreen helpPath={AppPaths.huntHelp()}>
-        <DisabledFeatureScreen feature={SwiftarrFeature.hunts} urlPath={`/puzzle/${props.route.params.puzzleID}`}>
-          <HuntPuzzleScreenInner {...props} />
-        </DisabledFeatureScreen>
-      </PreRegistrationScreen>
-    </MaintenanceModeScreen>
+    <PreRegistrationScreen helpPath={AppPaths.huntHelp()}>
+      <DisabledFeatureScreen feature={SwiftarrFeature.hunts} urlPath={`/puzzle/${props.route.params.puzzleID}`}>
+        <HuntPuzzleScreenInner {...props} />
+      </DisabledFeatureScreen>
+    </PreRegistrationScreen>
   );
 };
 

@@ -2,8 +2,12 @@ import {createContext, useContext} from 'react';
 
 import type {RouteSpec} from '#src/Navigation/RouteTable/RouteSpec';
 import {ROUTES} from '#src/Navigation/RouteTable/RouteTable';
+import type {IsListRoute} from '#src/Navigation/Split/PaneModel';
 
-/** The pane of a split view. */
+/**
+ * The pane of a split view. `list` is the pane that holds the leading run of screens: the narrow list on the left of
+ * Seamail and Forums, or the wide main pane of the Schedule and LFGs. `detail` is the pane that a pick opens in.
+ */
 export type Pane = 'list' | 'detail';
 
 /**
@@ -20,6 +24,25 @@ export interface SplitState {
   detailOpen: boolean;
   /** The height of the banners drawn across both panes, which each pane leaves empty below its header. */
   bannerHeight: number;
+  /** Which screens this stack keeps in the `list` pane. */
+  isList: IsListRoute;
+  /**
+   * The width in dp the `list` pane is to have, known as soon as the other pane opens or closes. While the closing pane is
+   * held (`holdPane`) it is not that wide yet.
+   */
+  listWidth: number;
+  /** The screen in the `list` pane shows times, so the time banner is drawn across both panes. */
+  listShowsTimes: boolean;
+  /**
+   * Hides the maintenance banner until the returned function is called. For a screen in the `list` pane that says the same
+   * in place of its content.
+   */
+  hideMaintenanceBanner: () => () => void;
+  /**
+   * Keeps a side pane that closes on screen until the returned function is called. For a main screen that needs a few
+   * frames to fill the width it gets back, which would otherwise be blank until then.
+   */
+  holdPane: () => () => void;
 }
 
 /** The split view's shared state, or undefined where nothing is split. */
@@ -31,5 +54,34 @@ export const useIsDetailOpen = (): boolean => useContext(SplitStateContext)?.det
 /** The pane the calling screen is drawn in, or undefined where nothing is split. */
 export const usePane = (): Pane | undefined => useContext(PaneContext);
 
-/** Whether a screen is a list screen, from `pane` in the route table. */
+/**
+ * The width in dp of the `list` pane, for a screen in it, or undefined elsewhere. It changes in the same render that opens
+ * or closes the pane beside it. A measured width comes some frames later, which shows as a jump.
+ */
+export const useListPaneWidth = (): number | undefined => {
+  const pane = usePane();
+  const split = useContext(SplitStateContext);
+  return pane === 'list' ? split?.listWidth : undefined;
+};
+
+/**
+ * A function that keeps a closing side pane on screen until the main screen is ready for its width, for a screen in the
+ * `list` pane. Undefined elsewhere. See `SplitState.holdPane`.
+ */
+export const useHoldPane = (): SplitState['holdPane'] | undefined => {
+  const pane = usePane();
+  const split = useContext(SplitStateContext);
+  return pane === 'list' ? split?.holdPane : undefined;
+};
+
+/** Whether a screen shows times on the ship, from `showsTimes` in the route table. */
+export const isTimeRoute = (name: string): boolean => (ROUTES as Record<string, RouteSpec>)[name]?.showsTimes === true;
+
+/** Whether a screen is a list screen of Seamail or Forums, from `pane` in the route table. */
 export const isListRoute = (name: string): boolean => (ROUTES as Record<string, RouteSpec>)[name]?.pane === 'list';
+
+/** Whether a screen is a main screen of the Schedule or LFGs, from `pane` in the route table. */
+export const isMainRoute = (name: string): boolean => (ROUTES as Record<string, RouteSpec>)[name]?.pane === 'main';
+
+/** Which screens stay in the `list` pane of the split view the caller is in. */
+export const useIsListRoute = (): IsListRoute => useContext(SplitStateContext)?.isList ?? isListRoute;

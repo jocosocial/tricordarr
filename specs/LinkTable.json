@@ -320,6 +320,7 @@
     {"url": "tricordarr://time/help", "tab": "HomeTab", "stack": ["MainScreen", "TimeZoneHelpScreen"], "screen": "TimeZoneHelpScreen", "tap": "push"},
     {"url": "tricordarr://settings/time", "tab": "SettingsDestination", "stack": ["SettingsScreen", "TimeSettingsScreen"], "screen": "TimeSettingsScreen", "tap": "push"},
     {"url": "tricordarr://schedule/import", "tab": "ScheduleTab", "stack": ["ScheduleDayScreen", "ScheduleImportScreen"], "screen": "ScheduleImportScreen", "tap": "push"},
+    {"url": "tricordarr://schedule/rooms", "tab": "ScheduleTab", "stack": ["ScheduleDayScreen", "ScheduleRoomsScreen"], "screen": "ScheduleRoomsScreen", "tap": "push"},
     {"url": "tricordarr://settings/cruise", "tab": "SettingsDestination", "stack": ["SettingsScreen", "CruiseSettingsScreen"], "screen": "CruiseSettingsScreen", "tap": "push"},
     {"url": "tricordarr://events/search", "tab": "ScheduleTab", "stack": ["ScheduleDayScreen", "EventSearchScreen"], "screen": "EventSearchScreen", "tap": "push"},
     {"url": "tricordarr://events/location/sample", "tab": "ScheduleTab", "stack": ["ScheduleDayScreen", "EventLocationScreen"], "screen": "EventLocationScreen", "params": {"location": "sample"}, "tap": "push"},

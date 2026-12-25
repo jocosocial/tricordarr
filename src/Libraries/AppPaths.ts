@@ -412,6 +412,7 @@ export const AppPaths = {
   scheduleDayPlanner: (query?: ScheduleDayPlannerQuery) => buildPath('ScheduleDayPlannerScreen', query),
   scheduleImport: () => buildPath('ScheduleImportScreen'),
   scheduleOverlap: (query?: ScheduleOverlapQuery) => buildPath('ScheduleOverlapScreen', query),
+  scheduleRooms: () => buildPath('ScheduleRoomsScreen'),
   seamailAddParticipant: (fezID: string) => buildPath('SeamailAddParticipantScreen', {fezID}),
   seamailCreate: (query?: SeamailCreateQuery) => buildPath('SeamailCreateScreen', query),
   seamailEdit: (fezID: string, query?: ModerateIntentQuery) => buildPath('SeamailEditScreen', {fezID, ...query}),

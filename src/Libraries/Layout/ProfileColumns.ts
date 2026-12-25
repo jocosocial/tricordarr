@@ -3,7 +3,7 @@ export const PROFILE_SIDE_COLUMN_WIDTH = 300;
 
 /**
  * The narrowest container that fits the side column beside a usable cards column. Below it the profile stacks even on a
- * tablet layout, such as a medium window with the rail expanded.
+ * tablet layout, such as a medium window.
  */
 export const PROFILE_TWO_COLUMN_MIN_WIDTH = 760;
 

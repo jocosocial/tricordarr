@@ -73,13 +73,9 @@ describe('shouldSplitView', () => {
     expect(shouldSplitView({availableWidth: 839, isTabletDevice: true})).toBe(false);
   });
 
-  it('measures the space beside the rail, so an open rail can take a landscape iPad mini back to one pane', () => {
-    const window = 1133;
-    expect(shouldSplitView({availableWidth: window - 56, isTabletDevice: true})).toBe(true);
-    expect(shouldSplitView({availableWidth: window - 256, isTabletDevice: true})).toBe(true);
-    // A 7 inch Android in landscape: two panes with the rail closed, one with it open.
+  it('is two panes in landscape on the iPad mini and the 7 inch Android', () => {
+    expect(shouldSplitView({availableWidth: 1133 - 56, isTabletDevice: true})).toBe(true);
     expect(shouldSplitView({availableWidth: 960 - 56, isTabletDevice: true})).toBe(true);
-    expect(shouldSplitView({availableWidth: 960 - 256, isTabletDevice: true})).toBe(false);
   });
 
   it('is one pane in portrait on the iPad mini, the iPad and the 10 inch Android', () => {
@@ -100,8 +96,8 @@ describe('getListPaneWidth', () => {
     [1154, 404],
     [1320, 430],
     [2200, 430],
-  ])('gives %s of space a list pane of %s', (widthBesideClosedRail, expected) => {
-    expect(getListPaneWidth(widthBesideClosedRail)).toBe(expected);
+  ])('gives %s of space a list pane of %s', (availableWidth, expected) => {
+    expect(getListPaneWidth(availableWidth)).toBe(expected);
   });
 });
 

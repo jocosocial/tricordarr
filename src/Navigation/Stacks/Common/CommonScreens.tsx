@@ -217,6 +217,7 @@ import {ScheduleImportHelpScreen} from '#src/Screens/Schedule/ScheduleImportHelp
 import {ScheduleImportScreen} from '#src/Screens/Schedule/ScheduleImportScreen';
 import {ScheduleOverlapHelpScreen} from '#src/Screens/Schedule/ScheduleOverlapHelpScreen';
 import {ScheduleOverlapScreen} from '#src/Screens/Schedule/ScheduleOverlapScreen';
+import {ScheduleRoomsScreen} from '#src/Screens/Schedule/ScheduleRoomsScreen';
 import {SeamailAddParticipantScreen} from '#src/Screens/Seamail/SeamailAddParticipantScreen';
 import {SeamailCreateHelpScreen} from '#src/Screens/Seamail/SeamailCreateHelpScreen';
 import {SeamailCreateScreen} from '#src/Screens/Seamail/SeamailCreateScreen';
@@ -1048,7 +1049,12 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       <Stack.Screen
         name={CommonStackComponents.scheduleOverlapScreen}
         component={ScheduleOverlapScreen}
-        options={{title: 'Overlapping Events'}}
+        options={{title: 'Overlapping'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.scheduleRoomsScreen}
+        component={ScheduleRoomsScreen}
+        options={{title: 'Rooms'}}
       />
       <Stack.Screen
         name={CommonStackComponents.preRegistrationHelpScreen}

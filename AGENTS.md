@@ -10,6 +10,7 @@ Read the page that covers what you are about to change. Paths are under `docs/co
 |---|---|
 | The time of an event, LFG or personal event | `concepts/time.md` |
 | A query, mutation or cache reducer | `data/cache-and-state.md` |
+| How the app reacts to a 401, 403 or 451, or to maintenance mode | `data/server-access.md` |
 | A Swiftarr struct, API response or notification type | `data/generated-code.md` |
 | A screen's wrapper, title, header or keyboard handling | `interface/screens.md` |
 | A form or field | `interface/forms.md` |

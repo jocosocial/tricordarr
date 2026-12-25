@@ -4,7 +4,7 @@ import {useCallback} from 'react';
 import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {executePathPlan, type OpenPathOptions, type PathNavigator, planPath} from '#src/Libraries/OpenPath';
 import {openFromListPane} from '#src/Navigation/Split/PaneModel';
-import {isListRoute, usePane} from '#src/Navigation/Split/Panes';
+import {useIsListRoute, usePane} from '#src/Navigation/Split/Panes';
 
 /**
  * Returns a function that opens an in-app path (`AppPaths.forumThread(id)`) from a component, the one way to navigate
@@ -23,6 +23,7 @@ export const useOpenPath = () => {
   const navigation = useNavigation();
   const openDestination = useOpenDestination();
   const pane = usePane();
+  const isList = useIsListRoute();
 
   return useCallback(
     (path: string, options: OpenPathOptions = {}): boolean => {
@@ -34,13 +35,13 @@ export const useOpenPath = () => {
       if (pane === 'list' && plan.kind === 'stack' && (options.mode ?? 'push') === 'push') {
         const route = {name: plan.screen, params: plan.params};
         navigation.dispatch(state => {
-          const routes = openFromListPane(state.routes, route as (typeof state.routes)[number], isListRoute);
+          const routes = openFromListPane(state.routes, route as (typeof state.routes)[number], isList);
           return CommonActions.reset({...state, routes, index: routes.length - 1});
         });
         return true;
       }
       return executePathPlan(plan, path, options, {navigator, openDestination});
     },
-    [navigation, openDestination, pane],
+    [isList, navigation, openDestination, pane],
   );
 };

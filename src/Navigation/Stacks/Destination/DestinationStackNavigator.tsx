@@ -5,6 +5,7 @@ import React from 'react';
 import {renderRootBackButton} from '#src/Components/Buttons/HeaderButtons/DestinationRootBackButton';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {DESTINATION_SCREENS, getDestinationForTab} from '#src/Libraries/Drawer/Destinations';
+import {renderMaintenanceLayout} from '#src/Navigation/MaintenanceLayout';
 import {CommonScreens} from '#src/Navigation/Stacks/Common/CommonScreens';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {DestinationStackParamList} from '#src/Navigation/Stacks/Destination/DestinationStackComponents';
@@ -27,6 +28,7 @@ export const DestinationStackNavigator = () => {
       initialRouteName={initialRouteName}
       // A destination at the root of its tab gets a Back arrow to the tab the user came from (the bottom bar chrome;
       // the rail chrome shows none, its hamburger is in the rail). No hamburger: the drawer is reached from the main tabs.
+      screenLayout={renderMaintenanceLayout}
       screenOptions={({navigation, route}) => ({
         ...screenOptions,
         ...(navigation?.getState().routes[0]?.key === route.key ? {headerLeft: renderRootBackButton} : undefined),

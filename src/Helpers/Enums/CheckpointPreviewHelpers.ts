@@ -26,7 +26,7 @@ const getTitle = (preview: CheckpointPreview): string => {
     case CheckpointPreview.disabledFeature:
       return 'DisabledFeatureScreen';
     case CheckpointPreview.maintenanceMode:
-      return 'MaintenanceModeScreen';
+      return 'MaintenanceLayout';
     case CheckpointPreview.noAccess:
       return 'NoAccessScreen';
     case CheckpointPreview.experiments:

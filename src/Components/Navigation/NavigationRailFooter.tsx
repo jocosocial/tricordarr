@@ -11,7 +11,7 @@ import type {RailPinnedItem} from '#src/Libraries/Drawer/RailEntries';
 import {RAIL_ICON_SIZE} from '#src/Libraries/Layout/NavRail';
 
 interface NavigationRailFooterProps {
-  /** Whether the rail is docked open, which shows the labels. */
+  /** Whether the rail is open, which shows the labels. */
   expanded: boolean;
   /** The drawer items pinned in the footer (RAIL_PINNED_ITEMS, such as Settings), top to bottom. */
   pinned: RailPinnedItem[];

@@ -7,13 +7,18 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 interface ScheduleItemHighlightViewProps {
   /** Corner radius to match the card underneath. Defaults to the radius of a Paper Card. */
   borderRadius?: number;
+  /**
+   * `marked` is red, for the item a screen is about. `open` is the text color, for the item open in the pane beside the
+   * list, which is a place and not a warning.
+   */
+  variant?: 'marked' | 'open';
 }
 
 /**
- * Red border drawn over a schedule card to mark it, in the ship map location highlight's color. An overlay rather
+ * Border drawn over a schedule card to mark it, by default in the ship map location highlight's red. An overlay rather
  * than the card's own border, so it takes no space from the card's content. The parent must fit the card exactly.
  */
-export const ScheduleItemHighlightView = ({borderRadius}: ScheduleItemHighlightViewProps) => {
+export const ScheduleItemHighlightView = ({borderRadius, variant = 'marked'}: ScheduleItemHighlightViewProps) => {
   const {theme} = useAppTheme();
   const {styleDefaults} = useStyles();
 
@@ -28,10 +33,10 @@ export const ScheduleItemHighlightView = ({borderRadius}: ScheduleItemHighlightV
           bottom: 0,
           borderRadius: borderRadius ?? theme.roundness * 3,
           borderWidth: styleDefaults.highlightBorderWidth,
-          borderColor: theme.colors.twitarrNegativeButton,
+          borderColor: variant === 'open' ? theme.colors.onBackground : theme.colors.twitarrNegativeButton,
         },
       }),
-    [borderRadius, styleDefaults.highlightBorderWidth, theme.roundness, theme.colors.twitarrNegativeButton],
+    [borderRadius, styleDefaults.highlightBorderWidth, theme.roundness, theme.colors, variant],
   );
 
   return <View style={styles.highlight} pointerEvents={'none'} />;

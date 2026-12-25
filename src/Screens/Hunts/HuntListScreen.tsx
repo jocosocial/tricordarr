@@ -20,7 +20,6 @@ import {AppPaths} from '#src/Libraries/AppPaths';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useHuntsQuery} from '#src/Queries/Hunts/HuntQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
@@ -31,13 +30,11 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const HuntListScreen = (props: Props) => {
   return (
-    <MaintenanceModeScreen>
-      <PreRegistrationScreen helpPath={AppPaths.huntHelp()}>
-        <DisabledFeatureScreen feature={SwiftarrFeature.hunts} urlPath={'/hunts'}>
-          <HuntListScreenInner {...props} />
-        </DisabledFeatureScreen>
-      </PreRegistrationScreen>
-    </MaintenanceModeScreen>
+    <PreRegistrationScreen helpPath={AppPaths.huntHelp()}>
+      <DisabledFeatureScreen feature={SwiftarrFeature.hunts} urlPath={'/hunts'}>
+        <HuntListScreenInner {...props} />
+      </DisabledFeatureScreen>
+    </PreRegistrationScreen>
   );
 };
 

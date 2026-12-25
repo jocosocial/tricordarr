@@ -6,15 +6,25 @@ import {HeaderFavoriteButton} from '#src/Components/Buttons/HeaderButtons/Header
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {EventScreenActionsMenu} from '#src/Components/Menus/Events/EventScreenActionsMenu';
 import {useSession} from '#src/Context/Contexts/SessionContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFavoriteMutation} from '#src/Queries/Events/EventFavoriteMutations';
 import {useEventQuery} from '#src/Queries/Events/EventQueries';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {ScheduleItemScreenBase} from '#src/Screens/Schedule/ScheduleItemScreenBase';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventScreen>;
 
-export const EventScreen = ({navigation, route}: Props) => {
+export const EventScreen = (props: Props) => {
+  return (
+    <DisabledFeatureScreen feature={SwiftarrFeature.schedule} urlPath={`/events/${props.route.params.eventID}`}>
+      <EventScreenInner {...props} />
+    </DisabledFeatureScreen>
+  );
+};
+
+const EventScreenInner = ({navigation, route}: Props) => {
   const {data: eventData, refetch} = useEventQuery({
     eventID: route.params.eventID,
   });

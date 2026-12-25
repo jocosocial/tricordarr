@@ -73,8 +73,6 @@ export interface UserPreferences {
    * automatically. An off switch in case the feature misbehaves on board.
    */
   enablePendingContent: boolean;
-  /** The tablet navigation rail is docked open (labels visible) rather than collapsed to icons. Per device. */
-  navRailExpanded: boolean;
 }
 
 /**
@@ -250,7 +248,6 @@ export const defaultAppConfig: AppConfig = {
     seamailIncludeLfgs: true,
     seamailIncludePrivateEvents: true,
     enablePendingContent: true,
-    navRailExpanded: false,
   },
   markReadCancelPush: true,
   enableExperiments: false,

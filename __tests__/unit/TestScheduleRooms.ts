@@ -1,4 +1,11 @@
-import {buildRoomRows, getRoomsInitialOffset, NO_ROOM_NAME, parseRoomPlace} from '#src/Libraries/ScheduleRooms';
+import {
+  buildRoomRows,
+  getFirstBlockMinutes,
+  getRoomsInitialOffset,
+  getRoomsOffsetToShow,
+  NO_ROOM_NAME,
+  parseRoomPlace,
+} from '#src/Libraries/ScheduleRooms';
 
 const windowStart = new Date('2027-02-21T08:00:00Z');
 const windowEnd = new Date('2027-02-22T08:00:00Z');
@@ -157,6 +164,23 @@ describe('buildRoomRows', () => {
   });
 });
 
+describe('getFirstBlockMinutes', () => {
+  const first = (items: Parameters<typeof buildRoomRows>[0]) =>
+    getFirstBlockMinutes(buildRoomRows(items, windowStart, windowEnd));
+  const allDay = {startTime: '2027-02-21T08:00:00Z', endTime: '2027-02-22T07:00:00Z', location: 'Open Room'};
+
+  it('skips an event that runs most of the day', () => {
+    const start = '2027-02-21T14:00:00Z';
+    const panel = {startTime: start, endTime: '2027-02-21T15:00:00Z', location: 'Main Stage'};
+    expect(first([allDay, panel])).toBe((Date.parse(start) - windowStart.getTime()) / 60000);
+  });
+
+  it('takes the long one when there is nothing else, and nothing for no events', () => {
+    expect(first([allDay])).toBe((Date.parse(allDay.startTime) - windowStart.getTime()) / 60000);
+    expect(first([])).toBeUndefined();
+  });
+});
+
 describe('getRoomsInitialOffset', () => {
   const base = {pixelsPerMinute: 3, viewportWidth: 800, contentWidth: 4320};
 
@@ -171,5 +195,24 @@ describe('getRoomsInitialOffset', () => {
 
   it('stays at the start when everything fits', () => {
     expect(getRoomsInitialOffset({...base, contentWidth: 700, minutes: 100})).toBe(0);
+  });
+});
+
+describe('getRoomsOffsetToShow', () => {
+  const show = (offset: number, startMinutes: number, endMinutes: number) =>
+    getRoomsOffsetToShow({offset, block: {startMinutes, endMinutes}, pixelsPerMinute: 3, viewportWidth: 600});
+
+  it('leaves a block that is in view alone', () => {
+    expect(show(300, 120, 180)).toBe(300);
+  });
+
+  it('moves just enough to bring in a block past either edge', () => {
+    expect(show(0, 240, 300)).toBe(900 - 600);
+    expect(show(900, 240, 300)).toBe(720);
+  });
+
+  it('leaves a block wider than the viewport alone while it fills it', () => {
+    expect(show(900, 120, 720)).toBe(900);
+    expect(show(0, 120, 720)).toBe(360);
   });
 });

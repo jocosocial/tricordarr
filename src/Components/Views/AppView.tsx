@@ -1,13 +1,14 @@
 import {BottomTabBarHeightContext} from '@react-navigation/bottom-tabs';
 import {HeaderHeightContext} from '@react-navigation/elements';
-import {useFocusEffect} from '@react-navigation/native';
-import React, {type PropsWithChildren, useCallback, useMemo} from 'react';
+import {NavigationRouteContext, useFocusEffect} from '@react-navigation/native';
+import React, {type PropsWithChildren, useCallback, useLayoutEffect, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {AppViewColumn} from '#src/Components/Views/Content/AppViewColumn';
 import {AppBanners} from '#src/Components/Views/Warnings/AppBanners';
+import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {UnsavedChangesWarningView} from '#src/Components/Views/Warnings/UnsavedChangesWarningView';
 import {useErrorHandler} from '#src/Context/Contexts/ErrorHandlerContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
@@ -16,7 +17,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {getScreenBottomInset} from '#src/Libraries/Layout/BottomInset';
 import {createLogger} from '#src/Libraries/Logger';
-import {useIsDetailOpen, usePane} from '#src/Navigation/Split/Panes';
+import {isTimeRoute, SplitStateContext, useIsDetailOpen, usePane} from '#src/Navigation/Split/Panes';
 import {SplitBannerSpacer} from '#src/Navigation/Split/SplitBannerSpacer';
 
 const logger = createLogger('AppView.tsx');
@@ -85,6 +86,15 @@ export const AppView = ({
   // A split view shows one toast, in the detail pane, so the list beside an open detail leaves it to that pane.
   const pane = usePane();
   const isDetailOpen = useIsDetailOpen();
+  const showsTimes = isTimeRoute(React.useContext(NavigationRouteContext)?.name ?? '');
+  // Beside a list with no times, the time banner is this pane's alone. Across both panes it would push the list down.
+  const split = React.useContext(SplitStateContext);
+  const listShowsTimes = split?.listShowsTimes ?? false;
+  const drawsTimeBanner = pane === 'detail' && showsTimes && !listShowsTimes;
+  // The split view draws the maintenance banner, so it has to be told that this pane says it already.
+  const hideMaintenanceBanner =
+    pane === 'list' && disableMinAccessLevelWarning ? split?.hideMaintenanceBanner : undefined;
+  useLayoutEffect(() => hideMaintenanceBanner?.(), [hideMaintenanceBanner]);
   const leavesSnackbarToDetail = pane === 'list' && isDetailOpen;
   const bottomInset = getScreenBottomInset({navChrome, hasTabBar: !!tabBarHeight, safeAreaBottom: insets.bottom});
 
@@ -127,11 +137,15 @@ export const AppView = ({
   return (
     <View style={styles.appView}>
       {pane ? (
-        <SplitBannerSpacer />
+        <>
+          <SplitBannerSpacer />
+          {drawsTimeBanner && <TimezoneWarningView />}
+        </>
       ) : (
         <AppBanners
           disablePreRegistrationWarning={disablePreRegistrationWarning}
           disableMinAccessLevelWarning={disableMinAccessLevelWarning}
+          showsTimes={showsTimes}
         />
       )}
       <ScreenBottomInsetContext.Provider value={bottomInset.content}>

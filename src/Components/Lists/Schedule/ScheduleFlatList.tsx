@@ -13,6 +13,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {useOpenScheduleItemID} from '#src/Hooks/Events/useOpenScheduleItemID';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -42,12 +43,10 @@ interface ScheduleFlatListProps<TItem> {
   /** ID of an event or fez whose card gets a highlight border. */
   highlightedItemId?: string;
   /**
-   * On a medium or expanded window, lay the list out as a grid of compact cards under their start times, using the full
+   * On a medium or expanded window, lay the list out as a grid of the same cards under their start times, using the full
    * width. Off, or on a compact window, it is the one column list.
    */
   tabletGrid?: boolean;
-  /** In the grid, fold the items that run most of the day into a strip above it. Off for a list of every day. */
-  foldLongItems?: boolean;
 }
 
 /**
@@ -73,9 +72,9 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
   hasNextPage,
   highlightedItemId,
   tabletGrid = false,
-  foldLongItems = false,
 }: ScheduleFlatListProps<TItem>): React.JSX.Element => {
   const openPath = useOpenPath();
+  const openItemID = useOpenScheduleItemID();
   // Phones and compact windows keep the one column list, whatever the screen asks for.
   const {isTabletLayout} = useFormFactor();
   const {appConfig} = useConfig();
@@ -101,31 +100,23 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
    * Render the card for a schedule item.
    */
   const renderCard = useCallback(
-    (item: TItem, compact: boolean) => {
+    (item: TItem) => {
       const marker = markersShown ? getScheduleItemMarker(item, apparentNow) : undefined;
       if ('outboxID' in item) {
         // Not on the server yet. The Drafts & Pending screen is where it can be sent, changed or discarded.
         return (
-          <PendingScheduleItemCard
-            item={item}
-            onPress={() => openPath(AppPaths.draftsSettings())}
-            marker={marker}
-            compact={compact}
-          />
+          <PendingScheduleItemCard item={item} onPress={() => openPath(AppPaths.draftsSettings())} marker={marker} />
         );
       }
       if ('fezID' in item) {
         if (FezTypeHelpers.isLFGType(item.fezType)) {
-          return (
-            <FezCard fez={item} onPress={() => openPath(AppPaths.lfg(item.fezID))} marker={marker} compact={compact} />
-          );
+          return <FezCard fez={item} onPress={() => openPath(AppPaths.lfg(item.fezID))} marker={marker} />;
         } else {
           return (
             <PersonalEventCardListItem
               eventData={item}
               onPress={() => openPath(AppPaths.personalEvent(item.fezID))}
               marker={marker}
-              compact={compact}
             />
           );
         }
@@ -136,7 +127,6 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
             onPress={() => openPath(AppPaths.event(item.eventID))}
             marker={marker}
             setRefreshing={setRefreshing}
-            compact={compact}
           />
         );
       }
@@ -145,36 +135,27 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
     [apparentNow, markersShown, openPath, setRefreshing],
   );
 
-  // https://reactnative.dev/docs/optimizing-flatlist-configuration
-  const renderItem = useCallback(
-    ({item}: {item: TItem}) => {
-      if (getItemId(item) !== highlightedItemId) {
-        return renderCard(item, false);
-      }
+  /**
+   * The card for an item, with a border when it is the highlighted one or the one open beside the list. The same in the
+   * list and the grid.
+   */
+  const renderHighlightableCard = useCallback(
+    (item: TItem) => {
+      const id = getItemId(item);
+      const isOpen = id.toLowerCase() === openItemID;
+      // The same tree with and without the border, so the card is not remounted when it comes or goes.
       return (
         <View>
-          {renderCard(item, false)}
-          <ScheduleItemHighlightView />
+          {renderCard(item)}
+          {(isOpen || id === highlightedItemId) && <ScheduleItemHighlightView variant={isOpen ? 'open' : 'marked'} />}
         </View>
       );
     },
-    [renderCard, highlightedItemId],
+    [renderCard, highlightedItemId, openItemID],
   );
 
-  const renderGridCard = useCallback(
-    (item: TItem) => {
-      if (getItemId(item) !== highlightedItemId) {
-        return renderCard(item, true);
-      }
-      return (
-        <View>
-          {renderCard(item, true)}
-          <ScheduleItemHighlightView />
-        </View>
-      );
-    },
-    [renderCard, highlightedItemId],
-  );
+  // https://reactnative.dev/docs/optimizing-flatlist-configuration
+  const renderItem = useCallback(({item}: {item: TItem}) => renderHighlightableCard(item), [renderHighlightableCard]);
 
   const gridExtraData = useMemo(
     () => [minutelyUpdatingDate, appConfig.schedule.timeZoneLabelMode],
@@ -186,11 +167,13 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
       <ScheduleGridList
         listRef={listRef}
         items={items}
-        renderCard={renderGridCard}
+        renderCard={renderHighlightableCard}
         getItemKey={getItemId}
         separator={separator}
         showDayInDividers={showDayInDividers}
-        foldLongItems={foldLongItems}
+        openItemKey={openItemID}
+        // The Day Planner button sits over the last row otherwise.
+        overScroll={true}
         headerContent={headerContent}
         refreshControl={refreshControl}
         onScrollThreshold={onScrollThreshold}

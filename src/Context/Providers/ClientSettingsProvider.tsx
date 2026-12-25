@@ -11,8 +11,8 @@ import {
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {createLogger} from '#src/Libraries/Logger';
+import {getMinAccessLevel, isServerRestricted} from '#src/Libraries/Network/ServerAccess';
 import {useClientSettingsQuery} from '#src/Queries/Client/ClientQueries';
 import type {ClientSettingsData} from '#src/Structs/ControllerStructs';
 
@@ -66,9 +66,8 @@ export const ClientSettingsProvider = ({children}: PropsWithChildren) => {
   const maxImageSize = clientSettings?.maxImageSize ?? DEFAULT_MAX_IMAGE_SIZE;
   const photostreamUploadRateLimit =
     clientSettings?.photostreamUploadRateLimit ?? DEFAULT_PHOTOSTREAM_UPLOAD_RATE_LIMIT;
-  const minAccessLevel = (clientSettings?.minAccessLevel as UserAccessLevel) ?? UserAccessLevel.banned;
-  const isAccessRestricted =
-    !!clientSettings && minAccessLevel !== UserAccessLevel.banned && !clientSettings.enablePreregistration;
+  const minAccessLevel = getMinAccessLevel(clientSettings);
+  const isAccessRestricted = isServerRestricted(clientSettings);
 
   const updateClientSettings = useCallback(
     async (data?: ClientSettingsData) => {

@@ -8,6 +8,7 @@ import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {type ApiRequestConfig, SwiftarrQueryClientContext} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import {useServerUrl} from '#src/Hooks/Server/useServerUrl';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -20,12 +21,20 @@ import {
   isResponseValidationError,
   shouldRetryQuery,
 } from '#src/Libraries/Network/Retry';
+import {
+  getMinAccessLevel,
+  isAccessRefusedError,
+  isBlockedByMaintenance,
+  isFeatureDisabledError,
+  isServerRestricted,
+} from '#src/Libraries/Network/ServerAccess';
 import {withValidatedData} from '#src/Libraries/Network/Validation';
 import {openPath} from '#src/Libraries/OpenPath';
 import {joinUrl} from '#src/Libraries/UrlParser';
-import {CLIENT_HEALTH_ENDPOINT} from '#src/Queries/Client/ClientCacheKeys';
+import {NOTIFICATION_GLOBAL_ENDPOINT} from '#src/Queries/Alert/NotificationCacheKeys';
+import {CLIENT_HEALTH_ENDPOINT, CLIENT_SETTINGS_ENDPOINT} from '#src/Queries/Client/ClientCacheKeys';
 import {REPORT_PREVIEW_ENDPOINT} from '#src/Queries/Moderation/ModerationCacheKeys';
-import type {ErrorResponse} from '#src/Structs/ControllerStructs';
+import type {ClientSettingsData, ErrorResponse, UserNotificationData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('SwiftarrQueryClientProvider.tsx');
 
@@ -248,6 +257,44 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
     return () => clearTimeout(timer);
   }, [serverSwitchInProgress]);
 
+  /**
+   * Fetches the client settings again after a refusal. True when they say that maintenance mode keeps this user out,
+   * in which case the maintenance card replaces the content.
+   */
+  const recheckMaintenance = useCallback(async () => {
+    const queryKey = [CLIENT_SETTINGS_ENDPOINT, undefined, ...queryKeyExtraData];
+    await queryClient.refetchQueries({queryKey}, {cancelRefetch: false});
+    const settings = queryClient.getQueryData<ClientSettingsData>(queryKey);
+    return isBlockedByMaintenance({
+      isRestricted: isServerRestricted(settings),
+      minAccessLevel: getMinAccessLevel(settings),
+      accessLevel: isLoggedIn ? (currentAccount?.accessLevel ?? UserAccessLevel.unverified) : undefined,
+    });
+  }, [currentAccount?.accessLevel, isLoggedIn, queryClient, queryKeyExtraData]);
+
+  /**
+   * Fetches the list of disabled features again after a refusal. True when something is off, in which case the feature's
+   * checkpoint replaces the content.
+   */
+  const recheckDisabledFeatures = useCallback(async () => {
+    const queryKey = [NOTIFICATION_GLOBAL_ENDPOINT, undefined, ...queryKeyExtraData];
+    await queryClient.refetchQueries({queryKey}, {cancelRefetch: false});
+    return !!queryClient.getQueryData<UserNotificationData>(queryKey)?.disabledFeatures.length;
+  }, [queryClient, queryKeyExtraData]);
+
+  // A write can be the first thing the server refuses. Its own hook tells the user.
+  useEffect(() => {
+    queryClient.getMutationCache().config = {
+      onError: error => {
+        if (isFeatureDisabledError(error)) {
+          recheckDisabledFeatures().catch(err => logger.error('Failed to recheck disabled features:', err));
+        } else if (isAccessRefusedError(error)) {
+          recheckMaintenance().catch(err => logger.error('Failed to recheck maintenance mode:', err));
+        }
+      },
+    };
+  }, [queryClient, recheckDisabledFeatures, recheckMaintenance]);
+
   // Configure query cache error/success handlers
   useEffect(() => {
     const queryCache = queryClient.getQueryCache();
@@ -304,9 +351,36 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
         }
         // A query that marks a 404 as expected (an endpoint newer than the server) works without the data.
         const isExpectedNotFound = !!query.meta?.silentNotFound && isHttpNotFoundError(error);
-        if (!disruptionDetected && !serverSwitchInProgress && !isMaintenanceResponse && !isExpectedNotFound) {
-          setSnackbarPayload({message: errorString, messageType: 'error'});
+        const showError = () => {
+          if (!disruptionDetected && !serverSwitchInProgress && !isMaintenanceResponse && !isExpectedNotFound) {
+            setSnackbarPayload({message: errorString, messageType: 'error'});
+          }
+        };
+        // A refusal can mean the user is no longer let in at all. Find out first, because then the content goes away and
+        // the screen says why. The two endpoints that answer the question are left out, or a refusal would loop.
+        const endpoint = query.queryKey[0];
+        const recheck =
+          query.meta?.explicitServer || endpoint === CLIENT_SETTINGS_ENDPOINT
+            ? undefined
+            : isFeatureDisabledError(error) && endpoint !== NOTIFICATION_GLOBAL_ENDPOINT
+              ? recheckDisabledFeatures
+              : isAccessRefusedError(error)
+                ? recheckMaintenance
+                : undefined;
+        if (!recheck) {
+          showError();
+          return;
         }
+        recheck()
+          .then(isExplained => {
+            if (!isExplained) {
+              showError();
+            }
+          })
+          .catch(err => {
+            logger.error('Failed to recheck server access:', err);
+            showError();
+          });
       },
       onSuccess: (data, query) => {
         // Likewise, another server answering must not clear this session's disruption.
@@ -336,6 +410,8 @@ export const SwiftarrQueryClientProvider = ({children}: PropsWithChildren) => {
     currentToken,
     currentSession,
     markAccountRevoked,
+    recheckDisabledFeatures,
+    recheckMaintenance,
   ]);
 
   const shouldDehydrateQuery = (query: Query) => {

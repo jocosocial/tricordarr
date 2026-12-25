@@ -10,7 +10,6 @@ import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/
 import {useBoardgameQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {LfgCreateScreenBase} from '#src/Screens/LFG/LfgCreateScreenBase';
 import type {BoardgameData} from '#src/Structs/ControllerStructs';
@@ -23,17 +22,15 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 export const BoardgameCreateLfgScreen = (props: Props) => {
   return (
-    <MaintenanceModeScreen>
-      <LoggedInScreen>
-        <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
-          <DisabledFeatureScreen
-            feature={SwiftarrFeature.gameslist}
-            urlPath={`/boardgames/${props.route.params.boardgameID}/createfez`}>
-            <BoardgameCreateLfgScreenInner {...props} />
-          </DisabledFeatureScreen>
-        </PreRegistrationScreen>
-      </LoggedInScreen>
-    </MaintenanceModeScreen>
+    <LoggedInScreen>
+      <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
+        <DisabledFeatureScreen
+          feature={SwiftarrFeature.gameslist}
+          urlPath={`/boardgames/${props.route.params.boardgameID}/createfez`}>
+          <BoardgameCreateLfgScreenInner {...props} />
+        </DisabledFeatureScreen>
+      </PreRegistrationScreen>
+    </LoggedInScreen>
   );
 };
 
