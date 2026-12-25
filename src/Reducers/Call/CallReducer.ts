@@ -1,4 +1,5 @@
 import {type CallData, CallState} from '#src/Context/Contexts/CallContext';
+import {isSameCall} from '#src/Libraries/Call/CallID';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 export enum CallActions {
@@ -18,9 +19,9 @@ export type CallActionType =
   | {type: CallActions.INITIATE; payload: {callID: string; remoteUser: UserHeader}}
   | {type: CallActions.RECEIVE; payload: {callID: string; remoteUser: UserHeader}}
   | {type: CallActions.ANSWER; payload: {callID: string}}
-  | {type: CallActions.DECLINE}
+  | {type: CallActions.DECLINE; callID: string}
   | {type: CallActions.CONNECT}
-  | {type: CallActions.END; failureMessage?: string}
+  | {type: CallActions.END; callID?: string; failureMessage?: string}
   | {type: CallActions.UPDATE_DURATION; payload: number}
   | {type: CallActions.TOGGLE_MUTE}
   | {type: CallActions.TOGGLE_SPEAKER}
@@ -43,6 +44,13 @@ export const initialCallState: CallStateType = {
   isSpeakerOn: false,
   duration: 0,
 };
+
+/**
+ * Whether an action that ends a call is about one that another call has since replaced. Ending a call takes time on a
+ * slow network, and another may have started by the time it finishes.
+ */
+const isForReplacedCall = (state: CallStateType, callID?: string): boolean =>
+  !!callID && !!state.currentCall && !isSameCall(state.currentCall.callID, callID);
 
 export const callReducer = (state: CallStateType, action: CallActionType): CallStateType => {
   switch (action.type) {
@@ -95,12 +103,18 @@ export const callReducer = (state: CallStateType, action: CallActionType): CallS
       };
 
     case CallActions.DECLINE:
+      if (isForReplacedCall(state, action.callID)) {
+        return state;
+      }
       return {
         ...initialCallState,
         state: CallState.ENDED,
       };
 
     case CallActions.END:
+      if (isForReplacedCall(state, action.callID)) {
+        return state;
+      }
       return {
         ...initialCallState,
         state: CallState.ENDED,

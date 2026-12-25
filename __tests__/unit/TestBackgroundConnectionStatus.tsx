@@ -28,8 +28,10 @@ jest.mock('#specs/NativeTricordarrModule', () => ({
   },
 }));
 
+let shownStatus: string | undefined;
+
 const Probe = () => {
-  useBackgroundConnectionStatus();
+  shownStatus = useBackgroundConnectionStatus();
   return null;
 };
 
@@ -60,5 +62,21 @@ describe('useBackgroundConnectionStatus', () => {
       await jest.advanceTimersByTimeAsync(POLL_MS);
     });
     expect(mockGetStatus).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores an older check that finishes after a newer one', async () => {
+    let finishOlder: (status: {accountID: string; state: string}) => void = () => {};
+    mockGetStatus.mockImplementationOnce(() => new Promise(resolve => (finishOlder = resolve)));
+    await act(async () => {
+      renderer = create(<Probe />);
+    });
+    await act(async () => {
+      mockNotifyChanged();
+    });
+    expect(shownStatus).toBe('connected');
+    await act(async () => {
+      finishOlder({accountID: 'a', state: 'Closed'});
+    });
+    expect(shownStatus).toBe('connected');
   });
 });

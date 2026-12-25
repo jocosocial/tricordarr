@@ -49,6 +49,7 @@ export const useBackgroundConnectionStatus = (): BackgroundConnectionStatus => {
   useEffect(() => {
     let cancelled = false;
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    let latestCheck = 0;
 
     /**
      * Check the status, publish it and schedule the next check. Never rejects: it is fired from
@@ -56,6 +57,7 @@ export const useBackgroundConnectionStatus = (): BackgroundConnectionStatus => {
      * logged and ends polling until the next foreground or status event.
      */
     const poll = async () => {
+      const thisCheck = ++latestCheck;
       let next: BackgroundConnectionStatus;
       try {
         next = await checkStatus();
@@ -63,14 +65,13 @@ export const useBackgroundConnectionStatus = (): BackgroundConnectionStatus => {
         logger.error('Failed to check background connection status', error);
         return;
       }
-      if (cancelled) {
+      // An event during the check above starts a newer one, which publishes the status and schedules the next.
+      if (cancelled || thisCheck !== latestCheck) {
         return;
       }
       setStatus(next);
       const delay =
         next === 'connected' || next === 'disabled' ? appConfig.fgsWorkerHealthTimer : FAST_POLL_INTERVAL_MS;
-      // An event during the check above starts a second one. Only the last to finish may schedule the next.
-      clearTimeout(timeoutId);
       timeoutId = setTimeout(poll, delay);
     };
     void poll();

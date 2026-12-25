@@ -153,11 +153,12 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
 
   /**
    * Shared shape of every switch: ignore if one is pending, freeze the visible screen, then
-   * dispatch. The background push provider is device-wide and keyed by account, so it is left
+   * dispatch. Synchronous, because releasing the pending guard relies on the pending ID and the store changing in one
+   * tick. The background push provider is device-wide and keyed by account, so it is left
    * running and re-synced by the new session's PushNotificationService. The keyed SessionBoundaryProvider remount does the rest.
    */
   const runSwitch = useCallback(
-    async (options: SwitchOptions | undefined, dispatch: () => void) => {
+    (options: SwitchOptions | undefined, dispatch: () => void) => {
       options?.onSwitchStart?.();
       if (options?.preserveNavigation) {
         stashNavigationState();
@@ -196,7 +197,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       }
       pendingRef.current = accountID;
       setPendingAccountID(accountID);
-      await runSwitch(options, () =>
+      runSwitch(options, () =>
         store.dispatch({type: 'switched-to-session', sessionID: target.sessionID, now: new Date().toISOString()}),
       );
       return 'switched';
@@ -221,9 +222,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       const pendingID = target.accountID ?? sessionID;
       pendingRef.current = pendingID;
       setPendingAccountID(pendingID);
-      await runSwitch(options, () =>
-        store.dispatch({type: 'switched-to-session', sessionID, now: new Date().toISOString()}),
-      );
+      runSwitch(options, () => store.dispatch({type: 'switched-to-session', sessionID, now: new Date().toISOString()}));
     },
     [store, runSwitch],
   );
@@ -262,7 +261,7 @@ export const SessionProvider = ({children}: PropsWithChildren) => {
       seedServerProfile(normalized);
       pendingRef.current = normalized;
       setPendingAccountID(normalized);
-      await runSwitch(options, () =>
+      runSwitch(options, () =>
         dispatchStamped(({now, newSessionID}) => ({
           type: 'switched-to-server',
           serverUrl: normalized,

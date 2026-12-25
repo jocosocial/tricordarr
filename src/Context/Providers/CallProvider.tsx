@@ -18,6 +18,7 @@ import {
   dismissCallForegroundNotification,
   showCallForegroundNotification,
 } from '#src/Libraries/Call/CallForegroundService';
+import {isSameCall} from '#src/Libraries/Call/CallID';
 import {CallEndReason, CallKitService} from '#src/Libraries/Call/CallKitService';
 import {createLogger} from '#src/Libraries/Logger';
 import {buildPhoneCallWebSocket} from '#src/Libraries/Network/Websockets';
@@ -285,6 +286,66 @@ export const CallProvider = ({children}: PropsWithChildren) => {
   }, []);
 
   /**
+   * Whether another call has taken this one's place. Work that finishes late for the old call must then leave the refs,
+   * the audio and the notification alone, because they belong to the new one.
+   */
+  const isCallReplaced = useCallback((callID: string | undefined) => {
+    const currentCallID = currentCallIDRef.current;
+    return callID !== undefined && currentCallID !== undefined && !isSameCall(currentCallID, callID);
+  }, []);
+
+  /** Ends the call when its socket closes or fails, and says why if the call failed. */
+  const watchForCallEnd = useCallback(
+    (ws: ReconnectingWebSocket, callID: string) => {
+      const createdAt = Date.now();
+      let socketOpened = false;
+
+      ws.addEventListener('open', () => {
+        socketOpened = true;
+      });
+
+      ws.addEventListener('close', event => {
+        const closeInfo = {
+          code: event.code,
+          reason: event.reason,
+          socketOpened,
+          msSinceCreation: Date.now() - createdAt,
+        };
+        logger.debug('[CallProvider] Phone call socket closed', closeInfo);
+        if (isCallReplaced(callID)) {
+          return;
+        }
+
+        const failureMessage = getCallFailureMessage(closeInfo);
+        if (failureMessage) {
+          logger.error('[CallProvider] Call rejected by server:', failureMessage, closeInfo);
+          setSnackbarPayload({message: failureMessage, messageType: 'error'});
+        }
+
+        void stopAudioStreaming();
+        dispatch({type: CallActions.END, callID, failureMessage});
+      });
+
+      ws.addEventListener('error', error => {
+        // Check if socket is already closing/closed - if so, this is likely a normal close event
+        // WebSocket error events can fire during normal closures in React Native
+        if (ws.readyState === WebSocket.CLOSING || ws.readyState === WebSocket.CLOSED) {
+          logger.debug('[CallProvider] Phone call socket error during close (expected)');
+          return;
+        }
+        // Only log as error if socket is still open/connecting
+        logger.error('[CallProvider] Phone call socket error', error);
+        if (isCallReplaced(callID)) {
+          return;
+        }
+        void stopAudioStreaming();
+        dispatch({type: CallActions.END, callID});
+      });
+    },
+    [isCallReplaced, setSnackbarPayload, stopAudioStreaming],
+  );
+
+  /**
    * Asks for the microphone if it isn't granted yet. Calls need it for capture and for the Android
    * microphone foreground service, so a call is never placed or answered without it. Tells the user
    * when it was refused.
@@ -337,11 +398,8 @@ export const CallProvider = ({children}: PropsWithChildren) => {
         const ws = await buildPhoneCallWebSocket(callID, userHeader.userID);
         logger.debug('[CallProvider] initiateCall() WebSocket built successfully');
         logger.debug('[CallProvider] WebSocket created, readyState:', ws.readyState);
-        const socketOpenedRef = {current: false};
-        const socketCreatedTime = Date.now();
 
         ws.addEventListener('open', () => {
-          socketOpenedRef.current = true;
           logger.debug('[CallProvider] Phone call socket opened for caller', {
             readyState: ws.readyState,
             url: ws.url,
@@ -537,61 +595,18 @@ export const CallProvider = ({children}: PropsWithChildren) => {
           }
         });
 
-        ws.addEventListener('close', event => {
-          const closeInfo = {
-            code: event.code,
-            reason: event.reason,
-            wasClean: event.wasClean,
-            readyState: ws.readyState,
-            socketOpened: socketOpenedRef.current,
-            timeSinceCreation: Date.now() - socketCreatedTime,
-          };
-          logger.debug('[CallProvider] Phone call socket closed', closeInfo);
-
-          // The call is read before the dispatch below clears it.
-          const currentCall = state.currentCall;
-          const failureMessage = getCallFailureMessage({
-            code: event.code,
-            reason: event.reason,
-            wasClean: event.wasClean,
-            socketOpened: socketOpenedRef.current,
-            msSinceCreation: closeInfo.timeSinceCreation,
-            callDurationMs: currentCall
-              ? currentCall.startTime
-                ? Date.now() - currentCall.startTime.getTime()
-                : 0
-              : undefined,
-          });
-          if (failureMessage) {
-            logger.error('[CallProvider] Call rejected by server:', failureMessage, closeInfo);
-            setSnackbarPayload({message: failureMessage, messageType: 'error'});
-          }
-
-          void stopAudioStreaming();
-          dispatch({type: CallActions.END, failureMessage});
-        });
-
-        ws.addEventListener('error', error => {
-          // Check if socket is already closing/closed - if so, this is likely a normal close event
-          // WebSocket error events can fire during normal closures in React Native
-          if (ws.readyState === WebSocket.CLOSING || ws.readyState === WebSocket.CLOSED) {
-            logger.debug('[CallProvider] Phone call socket error during close (expected)');
-            return;
-          }
-          // Only log as error if socket is still open/connecting
-          logger.error('[CallProvider] Phone call socket error', error);
-          void stopAudioStreaming();
-          dispatch({type: CallActions.END});
-        });
+        watchForCallEnd(ws, callID);
       } catch (error) {
         logger.error('[CallProvider] Failed to initiate call', error);
         logger.debug('[CallProvider] initiateCall() dispatching END action due to error');
-        pendingAudioStartSocketRef.current = null;
-        dispatch({type: CallActions.END});
+        if (!isCallReplaced(callID)) {
+          pendingAudioStartSocketRef.current = null;
+        }
+        dispatch({type: CallActions.END, callID});
       }
       return true;
     },
-    [ensureMicrophonePermission, startAudioWhenReady, stopAudioStreaming, setSnackbarPayload, state.currentCall],
+    [ensureMicrophonePermission, startAudioWhenReady, watchForCallEnd, isCallReplaced],
   );
 
   /**
@@ -646,11 +661,8 @@ export const CallProvider = ({children}: PropsWithChildren) => {
       try {
         const ws = await buildPhoneCallWebSocket(callID);
         logger.debug('[CallProvider] WebSocket created for callee, readyState:', ws.readyState);
-        const socketOpenedRef = {current: false};
-        const socketCreatedTime = Date.now();
 
         ws.addEventListener('open', () => {
-          socketOpenedRef.current = true;
           logger.debug('[CallProvider] Phone call socket opened for callee', {
             readyState: ws.readyState,
             url: ws.url,
@@ -840,58 +852,15 @@ export const CallProvider = ({children}: PropsWithChildren) => {
           }
         });
 
-        ws.addEventListener('close', event => {
-          const closeInfo = {
-            code: event.code,
-            reason: event.reason,
-            wasClean: event.wasClean,
-            readyState: ws.readyState,
-            socketOpened: socketOpenedRef.current,
-            timeSinceCreation: Date.now() - socketCreatedTime,
-          };
-          logger.debug('[CallProvider] Phone call socket closed', closeInfo);
-
-          // The call is read before the dispatch below clears it.
-          const currentCall = state.currentCall;
-          const failureMessage = getCallFailureMessage({
-            code: event.code,
-            reason: event.reason,
-            wasClean: event.wasClean,
-            socketOpened: socketOpenedRef.current,
-            msSinceCreation: closeInfo.timeSinceCreation,
-            callDurationMs: currentCall
-              ? currentCall.startTime
-                ? Date.now() - currentCall.startTime.getTime()
-                : 0
-              : undefined,
-          });
-          if (failureMessage) {
-            logger.error('[CallProvider] Call rejected by server:', failureMessage, closeInfo);
-            setSnackbarPayload({message: failureMessage, messageType: 'error'});
-          }
-
-          void stopAudioStreaming();
-          dispatch({type: CallActions.END, failureMessage});
-        });
-
-        ws.addEventListener('error', error => {
-          // Check if socket is already closing/closed - if so, this is likely a normal close event
-          // WebSocket error events can fire during normal closures in React Native
-          if (ws.readyState === WebSocket.CLOSING || ws.readyState === WebSocket.CLOSED) {
-            logger.debug('[CallProvider] Phone call socket error during close (expected)');
-            return;
-          }
-          // Only log as error if socket is still open/connecting
-          logger.error('[CallProvider] Phone call socket error', error);
-          void stopAudioStreaming();
-          dispatch({type: CallActions.END});
-        });
+        watchForCallEnd(ws, callID);
 
         await answerMutation.mutateAsync({callID});
       } catch (error) {
         logger.error('[CallProvider] Failed to answer call', error);
-        pendingAudioStartSocketRef.current = null;
-        dispatch({type: CallActions.END});
+        if (!isCallReplaced(callID)) {
+          pendingAudioStartSocketRef.current = null;
+        }
+        dispatch({type: CallActions.END, callID});
       }
       return true;
     },
@@ -900,8 +869,8 @@ export const CallProvider = ({children}: PropsWithChildren) => {
       ensureMicrophonePermission,
       answerMutation,
       startAudioWhenReady,
-      stopAudioStreaming,
-      setSnackbarPayload,
+      watchForCallEnd,
+      isCallReplaced,
     ],
   );
 
@@ -916,7 +885,7 @@ export const CallProvider = ({children}: PropsWithChildren) => {
         if (Platform.OS === 'ios') {
           CallKitService.reportEndCallWithReason(callID, CallEndReason.DeclinedElsewhere);
         }
-        dispatch({type: CallActions.DECLINE});
+        dispatch({type: CallActions.DECLINE, callID});
       }
     },
     [declineMutation],
@@ -933,7 +902,7 @@ export const CallProvider = ({children}: PropsWithChildren) => {
         return;
       }
       // Compare UUIDs case-insensitively (CallKit returns lowercase, server returns uppercase)
-      if (call.callID.toLowerCase() !== callID.toLowerCase()) {
+      if (!isSameCall(call.callID, callID)) {
         return;
       }
       logger.debug('[CallProvider] Call answered elsewhere, ending the ringing call', callID);
@@ -955,7 +924,7 @@ export const CallProvider = ({children}: PropsWithChildren) => {
     async (callID: string) => {
       const currentCallID = currentCallIDRef.current;
       // Compare UUIDs case-insensitively (CallKit returns lowercase, server returns uppercase)
-      if (!currentCallID || currentCallID.toLowerCase() !== callID.toLowerCase()) {
+      if (!currentCallID || !isSameCall(currentCallID, callID)) {
         logger.debug('[CallProvider] Ignoring call ended event for a call that is not current:', callID);
         return;
       }
@@ -971,12 +940,12 @@ export const CallProvider = ({children}: PropsWithChildren) => {
       callKitAudioSessionActiveRef.current = false;
       pendingAudioStartSocketRef.current = null;
       await stopAudioStreaming();
-      if (Platform.OS === 'android') {
+      if (Platform.OS === 'android' && !isCallReplaced(callID)) {
         dismissCallForegroundNotification();
       }
-      dispatch({type: CallActions.END});
+      dispatch({type: CallActions.END, callID});
     },
-    [stopAudioStreaming],
+    [stopAudioStreaming, isCallReplaced],
   );
 
   const endCall = useCallback(async () => {
@@ -1017,6 +986,11 @@ export const CallProvider = ({children}: PropsWithChildren) => {
       logger.debug('[CallProvider] endCall() no callID, skipping decline mutation');
     }
 
+    if (isCallReplaced(callID)) {
+      logger.debug('[CallProvider] endCall() another call has started, leaving it alone');
+      return;
+    }
+
     // Reset CallKit flag
     callUsesCallKitRef.current = false;
     callKitAudioSessionActiveRef.current = false;
@@ -1026,16 +1000,16 @@ export const CallProvider = ({children}: PropsWithChildren) => {
     await stopAudioStreaming();
 
     // Dismiss foreground notification on Android
-    if (Platform.OS === 'android') {
+    if (Platform.OS === 'android' && !isCallReplaced(callID)) {
       dismissCallForegroundNotification();
     }
 
-    dispatch({type: CallActions.END});
+    dispatch({type: CallActions.END, callID});
     // State accessed via refs (currentCallIDRef, callStateRef, phoneSocketRef)
     // to keep endCall's identity stable. If state were a dependency, endCall would
     // recreate every second from the duration timer, propagating through CallContext
     // to NotificationDataListener and thrashing its WebSocket handler.
-  }, [declineMutation, stopAudioStreaming]);
+  }, [declineMutation, stopAudioStreaming, isCallReplaced]);
 
   // The server gives no answer for a call it could not register (for example, one side still has a
   // stale call), and a callee that never picks up is not reported either, so an outgoing call that has
@@ -1053,7 +1027,7 @@ export const CallProvider = ({children}: PropsWithChildren) => {
       void endCall();
       // endCall has read what it needs by now. The call is marked failed here because endCall's own END comes after a
       // network request, and the socket's close event may come before it.
-      dispatch({type: CallActions.END, failureMessage});
+      dispatch({type: CallActions.END, callID: outgoingCallID, failureMessage});
     }, OUTGOING_CALL_TIMEOUT_MS);
     return () => clearTimeout(timeout);
   }, [outgoingCallID, isConnectingOutgoing, endCall, setSnackbarPayload]);
@@ -1348,7 +1322,7 @@ export const CallProvider = ({children}: PropsWithChildren) => {
       return;
     }
     pendingCallKitAnswerRef.current = undefined;
-    if (pendingAnswer.toLowerCase() === call.callID.toLowerCase()) {
+    if (isSameCall(pendingAnswer, call.callID)) {
       void answerFromCallKit(call.callID);
     }
   }, [state.currentCall, state.state, currentAccountID, answerFromCallKit, setSnackbarPayload]);
