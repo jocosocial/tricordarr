@@ -6,11 +6,9 @@ import {Menu, Text} from 'react-native-paper';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
@@ -71,8 +69,6 @@ export const ModerationUserAccessSectionView = ({
         actions: {
           ...commonStyles.flexRow,
           ...commonStyles.gapSmall,
-          ...commonStyles.paddingHorizontalSmall,
-          ...commonStyles.paddingBottomSmall,
         },
         button: {
           ...commonStyles.flex,
@@ -122,12 +118,9 @@ export const ModerationUserAccessSectionView = ({
   };
 
   return (
-    <View>
-      <ListSection>
-        <ListSubheader>Access</ListSubheader>
-      </ListSection>
+    <RowGroup title={'Access'}>
       <DataFieldListItem title={'Current Access Level'} description={UserAccessLevelHelpers.getLabel(accessLevel)} />
-      <PaddedContentView>
+      <GroupContentRow>
         <AppMenu
           visible={visible}
           onDismiss={closeMenu}
@@ -151,12 +144,12 @@ export const ModerationUserAccessSectionView = ({
             />
           ))}
         </AppMenu>
-      </PaddedContentView>
+      </GroupContentRow>
       <DataFieldListItem
         title={'Temporary Quarantine'}
         description={tempQuarantineEndTime ? <RelativeTimeTag date={new Date(tempQuarantineEndTime)} /> : 'None'}
       />
-      <PaddedContentView>
+      <GroupContentRow>
         <View style={styles.slider}>
           <Text style={styles.sliderLabel}>
             Duration: {hours} {pluralize('hour', hours)}
@@ -172,28 +165,30 @@ export const ModerationUserAccessSectionView = ({
             thumbTintColor={theme.colors.onBackground}
           />
         </View>
-      </PaddedContentView>
-      <View style={styles.actions}>
-        <PrimaryActionButton
-          testID={`${testIDPrefix}StartQuarantine-button`}
-          buttonText={'Start Quarantine'}
-          buttonColor={theme.colors.twitarrNeutralButton}
-          onPress={() => applyTempQuarantine(hours)}
-          disabled={!isDirty || quarantineMutation.isPending}
-          isLoading={quarantineMutation.isPending && isDirty}
-          viewStyle={styles.button}
-          style={styles.buttonInner}
-        />
-        <PrimaryActionButton
-          testID={`${testIDPrefix}Cancel-button`}
-          buttonText={'Cancel'}
-          buttonColor={theme.colors.twitarrNegativeButton}
-          onPress={() => applyTempQuarantine(0)}
-          disabled={!tempQuarantineEndTime || quarantineMutation.isPending}
-          viewStyle={styles.button}
-          style={styles.buttonInner}
-        />
-      </View>
-    </View>
+      </GroupContentRow>
+      <GroupContentRow>
+        <View style={styles.actions}>
+          <PrimaryActionButton
+            testID={`${testIDPrefix}StartQuarantine-button`}
+            buttonText={'Start Quarantine'}
+            buttonColor={theme.colors.twitarrNeutralButton}
+            onPress={() => applyTempQuarantine(hours)}
+            disabled={!isDirty || quarantineMutation.isPending}
+            isLoading={quarantineMutation.isPending && isDirty}
+            viewStyle={styles.button}
+            style={styles.buttonInner}
+          />
+          <PrimaryActionButton
+            testID={`${testIDPrefix}Cancel-button`}
+            buttonText={'Cancel'}
+            buttonColor={theme.colors.twitarrNegativeButton}
+            onPress={() => applyTempQuarantine(0)}
+            disabled={!tempQuarantineEndTime || quarantineMutation.isPending}
+            viewStyle={styles.button}
+            style={styles.buttonInner}
+          />
+        </View>
+      </GroupContentRow>
+    </RowGroup>
   );
 };

@@ -8,6 +8,7 @@ import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import {ContentPostForm} from '#src/Components/Forms/ContentPostForm';
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {AppView} from '#src/Components/Views/AppView';
+import {ContentColumnView} from '#src/Components/Views/Content/ContentColumnView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
@@ -134,6 +135,8 @@ const ForumPostEditScreenInner = ({navigation, postDetail}: Props & {postDetail:
     postAsCommunitySupport: false,
   };
 
+  // ContentPostForm doesn't cap itself, because a chat's composer spans the screen, so this one is put in the reading
+  // column here.
   // AppView leaves the snackbar to this screen: drawn at the bottom of the content area, it sits
   // just above the composer and rides up with it when the keyboard opens instead of covering it.
   return (
@@ -143,14 +146,16 @@ const ForumPostEditScreenInner = ({navigation, postDetail}: Props & {postDetail:
           <ScrollingContentView isStack={false} clearBottomInset={false} />
           <AppSnackbar ignoreBottomInset={true} />
         </View>
-        <ContentPostForm
-          onSubmit={onSubmit}
-          enablePhotos={true}
-          enableMentions={true}
-          maxLength={2000}
-          maxPhotos={maxForumPostImages}
-          initialValues={initialValues}
-        />
+        <ContentColumnView>
+          <ContentPostForm
+            onSubmit={onSubmit}
+            enablePhotos={true}
+            enableMentions={true}
+            maxLength={2000}
+            maxPhotos={maxForumPostImages}
+            initialValues={initialValues}
+          />
+        </ContentColumnView>
       </KeyboardAvoidingView>
     </AppView>
   );

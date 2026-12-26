@@ -1,12 +1,12 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import type {AxiosError} from 'axios';
 import React, {useCallback, useEffect} from 'react';
-import {Divider, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 
 import {HuntHeaderButtons} from '#src/Components/Buttons/HeaderButtons/HuntHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {HuntListItem} from '#src/Components/Lists/Items/Hunts/HuntListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -17,6 +17,7 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {useEmptyListPane} from '#src/Navigation/Split/Panes';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useHuntsQuery} from '#src/Queries/Hunts/HuntQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -39,13 +40,15 @@ export const HuntListScreen = (props: Props) => {
 };
 
 /**
- * Hunt catalog list with pull-to-refresh.
+ * Hunt catalog list with pull-to-refresh. On a tablet it is a list pane, and a hunt replaces it there with Back.
  */
 const HuntListScreenInner = ({navigation}: Props) => {
   const openPath = useOpenPath();
   const {data, isLoading, error, refetch} = useHuntsQuery();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const {commonStyles} = useStyles();
+  // No hunts, or none that loaded: nothing to pick beside the list.
+  useEmptyListPane(!isLoading && !data?.hunts.length);
 
   const getNavButtons = useCallback(
     () => <HuntHeaderButtons onHelp={() => openPath(AppPaths.huntHelp())} />,
@@ -88,15 +91,11 @@ const HuntListScreenInner = ({navigation}: Props) => {
             <Text style={commonStyles.onBackground}>No puzzle hunts have been created.</Text>
           </PaddedContentView>
         ) : (
-          <ListSection>
-            {hunts.map((hunt, index) => (
-              <React.Fragment key={hunt.huntID}>
-                {index === 0 && <Divider bold={true} />}
-                <HuntListItem hunt={hunt} />
-                <Divider bold={true} />
-              </React.Fragment>
+          <RowGroup>
+            {hunts.map(hunt => (
+              <HuntListItem key={hunt.huntID} hunt={hunt} />
             ))}
-          </ListSection>
+          </RowGroup>
         )}
       </ScrollingContentView>
     </AppView>

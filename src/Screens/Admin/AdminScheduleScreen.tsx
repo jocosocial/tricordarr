@@ -2,7 +2,7 @@ import React, {useEffect} from 'react';
 
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
@@ -38,7 +38,7 @@ const AdminScheduleScreenInner = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ListSection>
+        <RowGroup>
           <NavigationListItem
             title={'Manage Schedule'}
             description={'Stage a schedule from Sched or an ICS file, verify the changes, and apply them.'}
@@ -49,7 +49,7 @@ const AdminScheduleScreenInner = () => {
             description={'Every automatic and manual schedule update, and what each one changed.'}
             navPath={AppPaths.adminScheduleLogList()}
           />
-        </ListSection>
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

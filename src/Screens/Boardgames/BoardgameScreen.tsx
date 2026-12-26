@@ -12,6 +12,7 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
+import {ColumnsView} from '#src/Components/Views/Content/ColumnsView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
@@ -19,6 +20,7 @@ import {useBoardgameData} from '#src/Context/Contexts/BoardgameDataContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {usePageSpace} from '#src/Hooks/Layout/usePageSpace';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -46,6 +48,10 @@ export const BoardgameScreen = (props: Props) => {
   );
 };
 
+/**
+ * A game's facts, description and details. Where the page has room, the facts sit in a sidebar beside the description
+ * and details; otherwise they stack as on a phone.
+ */
 const BoardgameScreenInner = ({navigation, route}: Props) => {
   const openPath = useOpenPath();
   const {isLoggedIn} = useSession();
@@ -53,6 +59,7 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
   const favoriteMutation = useBoardgameFavoriteMutation();
   const {getPlayers, getPlayingTime} = useBoardgameData();
+  const {pageSpace, onLayout} = usePageSpace();
 
   /** Toggle favorite. The mutation hook owns the cache update and its rollback. */
   const onFavorite = useCallback(() => {
@@ -107,54 +114,84 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
 
   const players = getPlayers(data);
   const playingTime = getPlayingTime(data);
+  const hasDetails =
+    data.gameTypes.length > 0 || data.categories.length > 0 || data.mechanics.length > 0 || !!data.donatedBy;
+
+  const summary = (
+    <RowGroup>
+      <DataFieldListItem title={'Name'} description={data.gameName} />
+      {!!players && <DataFieldListItem inline={true} title={'Players'} description={players} />}
+      {!!playingTime && <DataFieldListItem inline={true} title={'Playing Time'} description={playingTime} />}
+      {!!data.avgRating && (
+        <DataFieldListItem inline={true} title={'Rating (1-10)'} description={data.avgRating.toFixed(2)} />
+      )}
+      {!!data.yearPublished && <DataFieldListItem inline={true} title={'Year'} description={data.yearPublished} />}
+      {!!data.complexity && data.complexity > 0 && (
+        <DataFieldListItem inline={true} title={'Complexity (1-5)'} description={data.complexity.toFixed(0)} />
+      )}
+    </RowGroup>
+  );
+  const description = !!data.gameDescription && (
+    <RowGroup title={'Description'}>
+      <GroupContentRow>
+        <Text>{decodeHtml(data.gameDescription)}</Text>
+      </GroupContentRow>
+    </RowGroup>
+  );
+  const details = hasDetails && (
+    <RowGroup title={'Details'}>
+      {data.gameTypes.length > 0 && <DataFieldListItem title={'Game Types'} description={data.gameTypes.join(', ')} />}
+      {data.categories.length > 0 && (
+        <DataFieldListItem title={'Categories'} description={data.categories.join(', ')} />
+      )}
+      {data.mechanics.length > 0 && <DataFieldListItem title={'Mechanics'} description={data.mechanics.join(', ')} />}
+      {!!data.donatedBy && <DataFieldListItem title={'Donated By'} description={data.donatedBy} />}
+    </RowGroup>
+  );
+  // In a plain View: PaddedContentView is flex: 1, which would stretch it down a column beside a taller one.
+  const expansions = (data.isExpansion || data.hasExpansions) && (
+    <View>
+      <PaddedContentView padTop={true}>
+        <PrimaryActionButton
+          testID={'expansions-button'}
+          buttonText={'Expansions'}
+          onPress={() => openPath(AppPaths.boardgameExpansions(route.params.boardgameID))}
+        />
+      </PaddedContentView>
+    </View>
+  );
+  // Columns only when the wide one has something in it. Otherwise the summary would sit in two fifths of an empty row.
+  const inColumns = pageSpace === 'columns' && (!!description || !!details);
 
   return (
     <AppView>
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <RowGroup>
-          <DataFieldListItem title={'Name'} description={data.gameName} />
-          {!!players && <DataFieldListItem inline={true} title={'Players'} description={players} />}
-          {!!playingTime && <DataFieldListItem inline={true} title={'Playing Time'} description={playingTime} />}
-          {!!data.avgRating && (
-            <DataFieldListItem inline={true} title={'Rating (1-10)'} description={data.avgRating.toFixed(2)} />
-          )}
-          {!!data.yearPublished && <DataFieldListItem inline={true} title={'Year'} description={data.yearPublished} />}
-          {!!data.complexity && data.complexity > 0 && (
-            <DataFieldListItem inline={true} title={'Complexity (1-5)'} description={data.complexity.toFixed(0)} />
-          )}
-        </RowGroup>
-        {!!data.gameDescription && (
-          <RowGroup title={'Description'}>
-            <GroupContentRow>
-              <Text>{decodeHtml(data.gameDescription)}</Text>
-            </GroupContentRow>
-          </RowGroup>
-        )}
-        {(data.gameTypes.length > 0 || data.categories.length > 0 || data.mechanics.length > 0 || !!data.donatedBy) && (
-          <RowGroup title={'Details'}>
-            {data.gameTypes.length > 0 && (
-              <DataFieldListItem title={'Game Types'} description={data.gameTypes.join(', ')} />
-            )}
-            {data.categories.length > 0 && (
-              <DataFieldListItem title={'Categories'} description={data.categories.join(', ')} />
-            )}
-            {data.mechanics.length > 0 && (
-              <DataFieldListItem title={'Mechanics'} description={data.mechanics.join(', ')} />
-            )}
-            {!!data.donatedBy && <DataFieldListItem title={'Donated By'} description={data.donatedBy} />}
-          </RowGroup>
-        )}
-        {(data.isExpansion || data.hasExpansions) && (
-          <PaddedContentView padTop={true}>
-            <PrimaryActionButton
-              testID={'expansions-button'}
-              buttonText={'Expansions'}
-              onPress={() => openPath(AppPaths.boardgameExpansions(route.params.boardgameID))}
+        <View onLayout={onLayout}>
+          {inColumns ? (
+            <ColumnsView
+              preset={'sidebar'}
+              columns={[
+                <>
+                  {summary}
+                  {expansions}
+                </>,
+                <>
+                  {description}
+                  {details}
+                </>,
+              ]}
             />
-          </PaddedContentView>
-        )}
+          ) : (
+            <>
+              {summary}
+              {description}
+              {details}
+              {expansions}
+            </>
+          )}
+        </View>
       </ScrollingContentView>
     </AppView>
   );

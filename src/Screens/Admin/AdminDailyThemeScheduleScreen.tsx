@@ -10,11 +10,9 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormSection} from '#src/Components/Forms/FormSection';
-import {FormView} from '#src/Components/Forms/FormView';
 import {DailyThemeCardList} from '#src/Components/Lists/DailyThemeCardList';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {GroupHeading} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -47,9 +45,7 @@ const ThemeChangeList = ({title, changes}: {title: string; changes: ThemeChange[
   }
   return (
     <>
-      <ListSection>
-        <ListSubheader>{`${title} (${changes.length})`}</ListSubheader>
-      </ListSection>
+      <GroupHeading title={`${title} (${changes.length})`} />
       <DailyThemeCardList>
         {changes.map(change => {
           if ('proposed' in change) {
@@ -165,7 +161,7 @@ const AdminDailyThemeScheduleScreenInner = () => {
           {({handleSubmit}) => (
             <FormSection
               title={'Offset'}
-              leading={<DataFieldListItem title={"Today's Cruise Day"} description={cruiseDayIndex} />}>
+              leading={<DataFieldListItem inline={true} title={"Today's Cruise Day"} description={cruiseDayIndex} />}>
               <TextField
                 name={'cruiseDayOffset'}
                 testID={'cruiseDayOffset-field'}
@@ -199,7 +195,7 @@ const AdminDailyThemeScheduleScreenInner = () => {
           initialValues={{skipNew: false, skipDiff: false, skipDelete: false}}
           onSubmit={onApply}>
           {({handleSubmit}) => (
-            <FormView>
+            <FormSection>
               <BooleanField name={'skipNew'} testID={'skipNew-switch'} label={'Skip new themes'} />
               <BooleanField name={'skipDiff'} testID={'skipDiff-switch'} label={'Skip modified themes'} />
               <BooleanField name={'skipDelete'} testID={'skipDelete-switch'} label={'Skip deleted themes'} />
@@ -211,7 +207,7 @@ const AdminDailyThemeScheduleScreenInner = () => {
                 disabled={nothingToApply || isPlaceholderData || applyMutation.isPending}
                 isLoading={applyMutation.isPending}
               />
-            </FormView>
+            </FormSection>
           )}
         </Formik>
       </ScrollingContentView>

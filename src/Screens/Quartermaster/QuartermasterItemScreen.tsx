@@ -14,16 +14,17 @@ import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
 import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {QuartermasterItemActionsMenu} from '#src/Components/Menus/Quartermaster/QuartermasterItemActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
+import {ColumnsView} from '#src/Components/Views/Content/ColumnsView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
-import {BaseWarningView} from '#src/Components/Views/Warnings/BaseWarningView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {AppIcons} from '#src/Enums/Icons';
 import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
-import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
+import {usePageSpace} from '#src/Hooks/Layout/usePageSpace';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useQuartermasterViewer} from '#src/Hooks/Quartermaster/useQuartermasterViewer';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -32,6 +33,7 @@ import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   canInteractWithQuartermasterItem,
   canMessageQuartermasterOwner,
+  getQuartermasterItemTitle,
   getQuartermasterSeamailSubject,
   isRestrictedQuartermasterItem,
 } from '#src/Libraries/Quartermaster/QuartermasterAccess';
@@ -63,8 +65,9 @@ export const QuartermasterItemScreen = (props: Props) => {
 };
 
 /**
- * Detail view of one item: name, category, photo, description, location, and owner. A Seamail
- * button for the owner and the actions menu (Edit/Delete for your own items) are in the header.
+ * Detail view of one item: its name as the screen's title, then photo, location, description and owner, with the photo
+ * beside the rows where the page has room. A Seamail button for the owner and the actions menu (Edit/Delete for your
+ * own items) are in the header.
  */
 const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
   const openPath = useOpenPath();
@@ -74,6 +77,7 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
   const viewer = useQuartermasterViewer();
   const {data: item, refetch, isLoading} = useQuartermasterItemQuery(itemID);
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
+  const {pageSpace, onLayout} = usePageSpace();
 
   const styles = useMemo(
     () =>
@@ -141,64 +145,79 @@ const QuartermasterItemScreenInner = ({navigation, route}: Props) => {
   const restricted = isRestrictedQuartermasterItem(item);
   const locked = item.moderationStatus === ContentModerationStatus.locked;
 
+  const status = (locked || restricted) && (
+    <PaddedContentView padTop={true}>
+      {locked && (
+        <View style={styles.header}>
+          <AppChip compact={true} icon={AppIcons.locked}>
+            {ContentModerationStatusHelpers.getLabel(ContentModerationStatus.locked)}
+          </AppChip>
+        </View>
+      )}
+      {restricted && !locked && (
+        <Text variant={'labelMedium'}>{ContentModerationStatusHelpers.getLabel(item.moderationStatus)}</Text>
+      )}
+    </PaddedContentView>
+  );
+
+  const rows = (
+    <>
+      <RowGroup>
+        <DataFieldListItem
+          title={'Location'}
+          description={item.location || 'Not specified'}
+          onPress={onLocationPress}
+          chevron={!!onLocationPress}
+        />
+        <DataFieldListItem
+          inline={true}
+          title={'Updated At'}
+          description={formatDistanceToNow(new Date(item.lastModificationTime), {addSuffix: true})}
+        />
+      </RowGroup>
+      {item.itemDescription ? (
+        <RowGroup title={'Description'}>
+          <GroupContentRow>
+            <Text>{item.itemDescription}</Text>
+          </GroupContentRow>
+        </RowGroup>
+      ) : null}
+      <RowGroup title={'Posted by'}>
+        {item.owner ? (
+          <UserListItem userHeader={item.owner} onPress={() => openPath(AppPaths.userProfile(item.owner!.userID))} />
+        ) : (
+          <DataFieldListItem description={'Anonymous -- use the location to find them.'} />
+        )}
+      </RowGroup>
+    </>
+  );
+
+  const photo = item.image && (
+    <PaddedContentView padTop={true}>
+      <ScaledImageCard path={item.image} />
+    </PaddedContentView>
+  );
+
+  // The photo and the rows share the width where there is room. Without a photo there is nothing to put beside the rows,
+  // so they stay one readable column; on a phone the photo follows the rows.
   return (
     <AppView>
       <ScrollingContentView
         isStack={true}
         overScroll={true}
+        fullWidthHeader={<ListTitleView title={getQuartermasterItemTitle(item)} />}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <BaseWarningView
-          variant={'grey'}
-          message={QuartermasterCategoryHelpers.getBannerText(item.category)}
-          messageStyle={commonStyles.bold}
-        />
-        {(locked || restricted) && (
-          <PaddedContentView padTop={true}>
-            {locked && (
-              <View style={styles.header}>
-                <AppChip compact={true} icon={AppIcons.locked}>
-                  {ContentModerationStatusHelpers.getLabel(ContentModerationStatus.locked)}
-                </AppChip>
-              </View>
-            )}
-            {restricted && !locked && (
-              <Text variant={'labelMedium'}>{ContentModerationStatusHelpers.getLabel(item.moderationStatus)}</Text>
-            )}
-          </PaddedContentView>
-        )}
-        <RowGroup>
-          <DataFieldListItem title={'Name'} description={item.itemName} />
-          <DataFieldListItem
-            title={'Location'}
-            description={item.location || 'Not specified'}
-            onPress={onLocationPress}
-            chevron={!!onLocationPress}
-          />
-          <DataFieldListItem
-            inline={true}
-            title={'Updated At'}
-            description={formatDistanceToNow(new Date(item.lastModificationTime), {addSuffix: true})}
-          />
-        </RowGroup>
-        {item.itemDescription ? (
-          <RowGroup title={'Description'}>
-            <GroupContentRow>
-              <Text>{item.itemDescription}</Text>
-            </GroupContentRow>
-          </RowGroup>
-        ) : null}
-        <RowGroup title={'Posted by'}>
-          {item.owner ? (
-            <UserListItem userHeader={item.owner} onPress={() => openPath(AppPaths.userProfile(item.owner!.userID))} />
+        <View onLayout={onLayout}>
+          {status}
+          {photo && pageSpace === 'columns' ? (
+            <ColumnsView preset={'equal'} columns={[photo, rows]} />
           ) : (
-            <DataFieldListItem description={'Anonymous -- use the location to find them.'} />
+            <>
+              {rows}
+              {photo}
+            </>
           )}
-        </RowGroup>
-        {item.image && (
-          <PaddedContentView padTop={true}>
-            <ScaledImageCard path={item.image} />
-          </PaddedContentView>
-        )}
+        </View>
       </ScrollingContentView>
     </AppView>
   );

@@ -12,6 +12,7 @@ import {
   getPaneView,
   openFromLink,
   openFromListPane,
+  openMainFromSidePane,
   type PaneRoute,
   splitRoutes,
 } from '#src/Navigation/Split/PaneModel';
@@ -54,6 +55,117 @@ describe('the route table marks the list screens', () => {
     expect(isListRoute('UserProfileScreen')).toBe(false);
   });
 
+  it('is the Server Admin menu, and not the pages it opens', () => {
+    expect(isListRoute('AdminScreen')).toBe(true);
+    expect(
+      [
+        'AdminServerSettingsScreen',
+        'AdminEventFeedbackScreen',
+        'AdminEventFeedbackReportsScreen',
+        'AdminEventFeedbackReportScreen',
+        'AdminDiscordRegCodeScreen',
+      ].some(isListRoute),
+    ).toBe(false);
+  });
+
+  it('stacks event feedback in the detail pane beside the Server Admin menu', () => {
+    const feedback = route('AdminEventFeedbackScreen');
+    const reports = route('AdminEventFeedbackReportsScreen');
+    const report = route('AdminEventFeedbackReportScreen');
+    expect(view([route('AdminScreen'), feedback, reports, report])).toEqual({
+      list: 'AdminScreen',
+      listHasBack: false,
+      detail: 'AdminEventFeedbackReportScreen',
+      detailHasBack: true,
+      narrow: 'AdminEventFeedbackReportScreen',
+    });
+    expect(
+      names(openFromListPane([route('AdminScreen'), feedback, reports], route('AdminRollupScreen'), isListRoute)),
+    ).toEqual(['AdminScreen', 'AdminRollupScreen']);
+  });
+
+  it('is the Quartermastarr board, and not an item or its forms', () => {
+    expect(isListRoute('QuartermasterListScreen')).toBe(true);
+    expect(['QuartermasterItemScreen', 'QuartermasterCreateScreen', 'QuartermasterEditScreen'].some(isListRoute)).toBe(
+      false,
+    );
+  });
+
+  it('is the dining venues, and opens a menu beside them in place of the last', () => {
+    expect(isListRoute('DiningMenusScreen')).toBe(true);
+    expect(['DiningVenueScreen', 'DiningMenuScreen'].some(isListRoute)).toBe(false);
+    const venues = route('DiningMenusScreen');
+    const opened = openFromListPane([venues], route('DiningMenuScreen', 'breakfast'), isListRoute);
+    expect(view(opened)).toEqual({
+      list: 'DiningMenusScreen',
+      listHasBack: false,
+      detail: 'DiningMenuScreen',
+      detailHasBack: false,
+      narrow: 'DiningMenuScreen',
+    });
+    expect(names(openFromListPane(opened, route('DiningMenuScreen', 'dinner'), isListRoute))).toEqual([
+      'DiningMenusScreen',
+      'dinner',
+    ]);
+  });
+
+  it('is the Moderator home and the queues it opens, and not a moderate screen or the guide', () => {
+    expect(
+      ['ModeratorHomeScreen', 'ModeratorReportsScreen', 'ModeratorLogScreen', 'ModerateMicroKaraokeSongsScreen'].every(
+        isListRoute,
+      ),
+    ).toBe(true);
+    expect(
+      [
+        'ModerateForumPostScreen',
+        'ModerateForumThreadScreen',
+        'ModerateLfgScreen',
+        'ModerateProfileScreen',
+        'ModerateUserScreen',
+        'ModerateMicroKaraokeSongScreen',
+        'ModeratorGuideScreen',
+      ].some(isListRoute),
+    ).toBe(false);
+  });
+
+  it('opens a reported post beside the reports, and the next report in its place', () => {
+    const home = route('ModeratorHomeScreen');
+    const reports = route('ModeratorReportsScreen');
+    const post = route('ModerateForumPostScreen');
+    const author = route('ModerateUserScreen');
+    const opened = openFromListPane([home, reports], post, isListRoute);
+    expect(view(opened)).toEqual({
+      list: 'ModeratorReportsScreen',
+      listHasBack: true,
+      detail: 'ModerateForumPostScreen',
+      detailHasBack: false,
+      narrow: 'ModerateForumPostScreen',
+    });
+    // Moderate User from the post pushes over it in the detail pane; the next report replaces both.
+    const lfg = route('ModerateLfgScreen');
+    expect(names(openFromListPane([...opened, author], lfg, isListRoute))).toEqual([
+      'ModeratorHomeScreen',
+      'ModeratorReportsScreen',
+      'ModerateLfgScreen',
+    ]);
+    // Back in the list pane keeps the post open beside the Moderator home.
+    expect(names(closeListRoute(opened, reports.key, isListRoute))).toEqual([
+      'ModeratorHomeScreen',
+      'ModerateForumPostScreen',
+    ]);
+  });
+
+  it('pushes a moderate screen opened from a thread over it, with Back to the thread', () => {
+    const forum = [categories, eventForums, thread];
+    expect(view([...forum, route('ModerateForumPostScreen')])).toEqual({
+      list: 'ForumCategoryScreen',
+      listHasBack: true,
+      detail: 'ModerateForumPostScreen',
+      detailHasBack: true,
+      narrow: 'ModerateForumPostScreen',
+    });
+  });
+
   it('is not a chat, a thread, a form or a search, which open in the detail pane', () => {
     expect(
       [
@@ -81,6 +193,11 @@ describe('the route table marks the main screens', () => {
         'PerformerListScreen',
       ].every(isMainRoute),
     ).toBe(true);
+  });
+
+  it('is the event search and the events in a room, which show the schedule grid', () => {
+    expect(['EventSearchScreen', 'EventLocationScreen'].every(isMainRoute)).toBe(true);
+    expect(['EventSearchScreen', 'EventLocationScreen'].some(isListRoute)).toBe(false);
   });
 
   it('is not what they open', () => {
@@ -150,6 +267,48 @@ describe('the side pane of the Schedule', () => {
     const stack = openFromListPane([schedule, eventA], rooms, isMainRoute);
     expect(getPaneView(stack, isMainRoute)).toMatchObject({list: 'ScheduleRoomsScreen', listHasBack: true});
     expect(getPaneView(stack, isMainRoute).detail).toBeUndefined();
+  });
+
+  it('opens the search in the main pane with Back, and a result beside it', () => {
+    const search = route('EventSearchScreen');
+    const stack = openFromListPane(openFromListPane([schedule], search, isMainRoute), eventA, isMainRoute);
+    expect(getPaneView(stack, isMainRoute)).toMatchObject({
+      list: 'EventSearchScreen',
+      listHasBack: true,
+      detail: 'EventScreen',
+      detailHasBack: false,
+    });
+  });
+
+  it("opens an event's room in the main pane and keeps the event open beside it", () => {
+    const room = route('EventLocationScreen');
+    const stack = openMainFromSidePane([schedule, eventA], room, isMainRoute);
+    expect(names(stack)).toEqual(['ScheduleDayScreen', 'EventLocationScreen', 'eventA']);
+    expect(getPaneView(stack, isMainRoute)).toMatchObject({
+      list: 'EventLocationScreen',
+      listHasBack: true,
+      detail: 'EventScreen',
+      detailHasBack: false,
+      narrow: 'EventScreen',
+    });
+    // An event picked from the room's grid replaces the one open beside it.
+    expect(names(openFromListPane(stack, eventB, isMainRoute))).toEqual([
+      'ScheduleDayScreen',
+      'EventLocationScreen',
+      'eventB',
+    ]);
+    // Back in the main pane returns to the day, and the event stays open.
+    expect(names(closeListRoute(stack, 'EventLocationScreen', isMainRoute))).toEqual(['ScheduleDayScreen', 'eventA']);
+  });
+
+  it('keeps what is stacked in the side pane when a room opens beside it', () => {
+    const room = route('EventLocationScreen');
+    expect(names(openMainFromSidePane([schedule, eventA, forum], room, isMainRoute))).toEqual([
+      'ScheduleDayScreen',
+      'EventLocationScreen',
+      'eventA',
+      'ForumThreadScreen',
+    ]);
   });
 
   it('keeps the event open on Back from Rooms', () => {

@@ -124,6 +124,26 @@ const findLabelForLocation = (
 };
 
 /**
+ * The part of the ship a Sched-style location names after its room name, as in "Lido Pool Area, Deck 9, Midship".
+ * Only the parts after the first comma count, so a room called "Aft Lounge" says nothing about where it is.
+ */
+export const guessRegion = (location: string): ShipRegion | undefined => {
+  for (const part of location.split(',').slice(1)) {
+    const text = norm(part);
+    if (/\b(forward|fwd)\b/.test(text)) {
+      return 'forward';
+    }
+    if (/\bmid-?ships?\b/.test(text)) {
+      return 'midship';
+    }
+    if (/\baft\b/.test(text)) {
+      return 'aft';
+    }
+  }
+  return undefined;
+};
+
+/**
  * Resolve route params / a raw location string to a deck and the labels to
  * highlight on it. Tries, in order: venue slug, stateroom number, location
  * string (matches, then name/alias, then guessDeckNumber's deck-and-room-number
@@ -165,7 +185,7 @@ export const resolveTarget = (index: ShipIndex | undefined, params: MapTargetPar
     }
     const guessedDeck = guessDeckNumber(params.location);
     if (guessedDeck !== undefined && index.decks.some(d => d.number === guessedDeck)) {
-      return {deckNumber: guessedDeck, labels: []};
+      return {deckNumber: guessedDeck, region: guessRegion(params.location) ?? params.region, labels: []};
     }
     logger.debug('location string did not resolve', params.location);
   }
@@ -244,4 +264,52 @@ export const searchLabels = (index: ShipIndex | undefined, query: string, limit 
   // hits than are useful as a list; this returns nothing rather than a wall of
   // results in this case.
   return results.length > limit ? [] : results;
+};
+
+/**
+ * How far down the deck image the map scrolls for a target, as a fraction of the image's height: its highest
+ * highlighted label, else the start of its region. Undefined for a target that names only a deck, which the map shows
+ * from the very top so the deck's title shows too.
+ */
+export const getTargetScrollFraction = (target: MapTarget, deck: ShipDeck): number | undefined => {
+  if (target.labels.length > 0) {
+    return Math.min(...target.labels.map(l => l.y));
+  }
+  if (target.region) {
+    return deck.regions[target.region][0];
+  }
+  return undefined;
+};
+
+/** A deck's name as the map shows it, such as "Deck 2 - Lower Promenade". */
+export const getDeckTitle = (deck: ShipDeck): string => `Deck ${deck.number}${deck.name ? ` - ${deck.name}` : ''}`;
+
+/** The range of staterooms on a deck, or undefined for a deck without any. */
+export const getDeckRooms = (deck: ShipDeck): string | undefined =>
+  deck.roomStart ? `Staterooms ${deck.roomStart} - ${deck.roomEnd}` : undefined;
+
+/**
+ * The most a deck plan may be wide, or undefined to let it fill the width it is given. A landscape plan is held to what
+ * fits the viewport's height beside `chromeHeight` (the title and the Forward and Aft bands), so all of it shows at once.
+ * A portrait plan fills the width and scrolls. `widthCap` is any other limit, such as the reading column.
+ */
+export const getDeckPlanMaxWidth = ({
+  aspectRatio,
+  viewportHeight,
+  chromeHeight,
+  widthCap,
+}: {
+  aspectRatio: number | undefined;
+  viewportHeight: number;
+  chromeHeight: number;
+  widthCap?: number;
+}): number | undefined => {
+  const heightCap =
+    aspectRatio && aspectRatio >= 1 && viewportHeight > 0
+      ? Math.max(0, viewportHeight - chromeHeight) * aspectRatio
+      : undefined;
+  if (heightCap === undefined) {
+    return widthCap;
+  }
+  return widthCap === undefined ? heightCap : Math.min(widthCap, heightCap);
 };

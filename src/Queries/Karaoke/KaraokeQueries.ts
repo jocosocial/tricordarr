@@ -1,6 +1,7 @@
 import {z} from 'zod';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {isKaraokeSearchAllowed} from '#src/Libraries/Karaoke/KaraokeSearch';
 import {
   getKaraokeSongEndpoint,
   KARAOKE_LATEST_ENDPOINT,
@@ -75,8 +76,8 @@ async function fetchKaraokeSongsPage(
  * this is disabled only by session hydration / connectivity, not login state. `isFavorite` on
  * each result is `false` for a logged-out request. `favorite` filtering requires a token;
  * callers must hide the UI that would request it while logged out (see
- * KaraokeFavoritesListScreen, which stays behind LoggedInScreen).
- * Only run when search (≥3 chars, or single letter, or #) or favorite === true.
+ * KaraokeFavoritesListScreen, which stays behind LoggedInScreen, and the library's filter buttons).
+ * Only run when the search is one Swiftarr accepts (`isKaraokeSearchAllowed`) or favorite === true.
  */
 export const useKaraokeSongsQuery = (params: {
   search?: string;
@@ -86,7 +87,7 @@ export const useKaraokeSongsQuery = (params: {
   const {search, favorite, options} = params;
   const {apiGet} = useSwiftarrQueryClient();
   const trimmedSearch = search?.trim() ?? '';
-  const searchAllowed = trimmedSearch.length >= 3 || trimmedSearch.length === 1 || trimmedSearch === '#';
+  const searchAllowed = isKaraokeSearchAllowed(trimmedSearch);
 
   const queryParams: KaraokeSongsQuery = {
     ...(favorite && {favorite: true}),

@@ -3,8 +3,8 @@ import {useCallback} from 'react';
 
 import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {executePathPlan, type OpenPathOptions, type PathNavigator, planPath} from '#src/Libraries/OpenPath';
-import {openFromListPane} from '#src/Navigation/Split/PaneModel';
-import {useIsListRoute, usePane} from '#src/Navigation/Split/Panes';
+import {openFromListPane, openMainFromSidePane} from '#src/Navigation/Split/PaneModel';
+import {isMainRoute, useIsListRoute, usePane} from '#src/Navigation/Split/Panes';
 
 /**
  * Returns a function that opens an in-app path (`AppPaths.forumThread(id)`) from a component, the one way to navigate
@@ -18,6 +18,8 @@ import {useIsListRoute, usePane} from '#src/Navigation/Split/Panes';
  *
  * In the list pane of a split view, a pushed screen is not stacked on the history: it replaces everything in the detail
  * pane (`openFromListPane`), so a tap on a row never piles details up and a tap on a category closes the open thread.
+ * In the side pane of a schedule-like stack, a main screen (`pane: 'main'`) opens in the main pane beside it instead
+ * (`openMainFromSidePane`), so an event's room shows as the grid with the event still open.
  */
 export const useOpenPath = () => {
   const navigation = useNavigation();
@@ -36,6 +38,16 @@ export const useOpenPath = () => {
         const route = {name: plan.screen, params: plan.params};
         navigation.dispatch(state => {
           const routes = openFromListPane(state.routes, route as (typeof state.routes)[number], isList);
+          return CommonActions.reset({...state, routes, index: routes.length - 1});
+        });
+        return true;
+      }
+      // In a stack with a narrow list pane, a main screen is a detail like any other (`isList` says no).
+      const opensInMain = pane === 'detail' && plan.kind === 'stack' && isMainRoute(plan.screen) && isList(plan.screen);
+      if (opensInMain && (options.mode ?? 'push') === 'push') {
+        const route = {name: plan.screen, params: plan.params};
+        navigation.dispatch(state => {
+          const routes = openMainFromSidePane(state.routes, route as (typeof state.routes)[number], isList);
           return CommonActions.reset({...state, routes, index: routes.length - 1});
         });
         return true;

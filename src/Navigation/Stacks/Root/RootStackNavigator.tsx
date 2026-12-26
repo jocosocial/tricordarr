@@ -10,14 +10,27 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
+import {isCallScreen} from '#src/Libraries/Call/CallScreens';
 import {createLogger} from '#src/Libraries/Logger';
 import {consumeStashedNavigationState, markNavigationReady, navigationRef} from '#src/Libraries/NavigationRef';
+import {renderMaintenanceLayout} from '#src/Navigation/MaintenanceLayout';
 import {OobeStackNavigator} from '#src/Navigation/Stacks/Oobe/OobeStackNavigator';
 import {RootStackComponents, type RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
 import {BottomTabNavigator} from '#src/Navigation/Tabs/Bottom/BottomTabNavigator';
+import {KrakenTalkActiveCallScreen} from '#src/Screens/KrakenTalk/KrakenTalkActiveCallScreen';
+import {KrakenTalkCreateScreen} from '#src/Screens/KrakenTalk/KrakenTalkCreateScreen';
+import {KrakenTalkHelpScreen} from '#src/Screens/KrakenTalk/KrakenTalkHelpScreen';
+import {KrakenTalkReceiveScreen} from '#src/Screens/KrakenTalk/KrakenTalkReceiveScreen';
 import {LighterScreen} from '#src/Screens/Main/LighterScreen';
 
 const logger = createLogger('RootStackNavigator.tsx');
+
+/**
+ * Whether moving between these two root routes should clear the snackbar. Entering or leaving a call keeps it, since a
+ * call screen reports why the call ended or failed just as it goes back.
+ */
+const clearsSnackbar = (previous: string | undefined, current: string | undefined): boolean =>
+  previous !== undefined && current !== previous && !isCallScreen(previous) && !isCallScreen(current);
 
 const hiddenStyles = StyleSheet.create({
   hidden: {flex: 1, opacity: 0},
@@ -87,6 +100,8 @@ export const RootStackNavigator = () => {
     initialRouteName = RootStackComponents.rootContentScreen;
   }
 
+  // The call screens cover the tabs and the rail, so ending a call pops back to exactly where the user was. They get
+  // the maintenance card like the screens inside the tabs, and show a header the root's other screens do not.
   return (
     <View style={restoring ? hiddenStyles.hidden : hiddenStyles.visible}>
       <Stack.Navigator
@@ -100,7 +115,7 @@ export const RootStackNavigator = () => {
             // clearing the snackbar too aggressively.
             const state = navigation.getState();
             const currentRootRoute = state?.routes[state.index]?.name;
-            if (previousRootRouteRef.current !== undefined && currentRootRoute !== previousRootRouteRef.current) {
+            if (clearsSnackbar(previousRootRouteRef.current, currentRootRoute)) {
               setSnackbarPayload(undefined);
             }
             previousRootRouteRef.current = currentRootRoute;
@@ -109,6 +124,28 @@ export const RootStackNavigator = () => {
         <Stack.Screen name={RootStackComponents.oobeStackNavigator} component={OobeStackNavigator} />
         <Stack.Screen name={RootStackComponents.rootContentScreen} component={BottomTabNavigator} />
         <Stack.Screen name={RootStackComponents.lighterScreen} component={LighterScreen} />
+        <Stack.Group screenLayout={renderMaintenanceLayout} screenOptions={{headerShown: true}}>
+          <Stack.Screen
+            name={RootStackComponents.krakenTalkCreateScreen}
+            component={KrakenTalkCreateScreen}
+            options={{title: 'New Call'}}
+          />
+          <Stack.Screen
+            name={RootStackComponents.krakenTalkReceiveScreen}
+            component={KrakenTalkReceiveScreen}
+            options={{title: 'Incoming Call'}}
+          />
+          <Stack.Screen
+            name={RootStackComponents.krakenTalkActiveCallScreen}
+            component={KrakenTalkActiveCallScreen}
+            options={{title: 'Call', headerShown: false}}
+          />
+          <Stack.Screen
+            name={RootStackComponents.krakenTalkHelpScreen}
+            component={KrakenTalkHelpScreen}
+            options={{title: 'KrakenTalk Help'}}
+          />
+        </Stack.Group>
       </Stack.Navigator>
     </View>
   );

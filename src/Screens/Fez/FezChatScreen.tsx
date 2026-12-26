@@ -371,8 +371,10 @@ const FezChatScreenInner = () => {
 
   // AppView leaves the snackbar to this screen: drawn at the bottom of the content area, it sits
   // just above the composer and rides up with it when the keyboard opens instead of covering it.
+  // On a tablet the chat spans the screen or pane, with each bubble capped by commonStyles.messageBubble, so the
+  // user's own messages sit at the right edge and everyone else's at the left.
   return (
-    <AppView disableSnackbar={true}>
+    <AppView disableSnackbar={true} contentWidth={'full'}>
       <ListTitleView title={fez.title} />
       <PostAsUserWarningView />
       {fez.members?.isMuted && <FezMutedView />}

@@ -69,8 +69,9 @@ const ForumPostPinnedScreenInner = () => {
 
   const getListHeader = () => <PaddedContentView />;
 
+  // Posts span the screen or pane on a tablet, as in a thread.
   return (
-    <AppView>
+    <AppView contentWidth={'full'}>
       <View style={[commonStyles.flex]}>
         <ForumPostList
           listRef={flatListRef}

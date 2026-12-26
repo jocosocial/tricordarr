@@ -52,6 +52,9 @@ The arithmetic lives in `src/Libraries/Time`. Use it instead of writing more.
 - The cruise day comes from the ship's calendar date, counted from embarkation in the port zone.
 - Swiftarr counts days from 1 for events and from 0 for LFGs. Check which one an endpoint wants.
 - Debarkation day maps to day 1 on purpose, because nothing is normally scheduled on it.
+- A list divided by day puts an item under the day the server files it under: its start in its own zone, with the
+  hours before the day boundary counted as the night before. Use `getScheduleListDay`, on every form factor. The item
+  still shows its real clock time, so a 1:00 AM LFG reads 1:00 AM under the previous day's divider.
 
 ## Outside the cruise
 

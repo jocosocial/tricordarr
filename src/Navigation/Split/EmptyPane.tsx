@@ -22,6 +22,8 @@ interface EmptyPaneProps extends EmptyPaneContent {
   width: number;
   /** Leaves out `text`, because the list has nothing to choose. */
   hidesText: boolean;
+  /** The list still works in maintenance mode, as Settings does, so the pane still says to pick from it. */
+  listOpensInMaintenance: boolean;
 }
 
 const fixedStyles = StyleSheet.create({
@@ -33,11 +35,11 @@ const fixedStyles = StyleSheet.create({
 /**
  * The detail pane with nothing open: an empty header band the height of a real header, so the two panes' headers line
  * up, then an icon, a title and one line of text, centered in the rest. Blank while maintenance mode keeps the user out,
- * when there is nothing in the list to choose.
+ * when there is nothing in the list to choose, unless the list is one that maintenance mode leaves alone.
  */
-export const EmptyPane = ({icon, title, text, width, hidesText}: EmptyPaneProps) => {
+export const EmptyPane = ({icon, title, text, width, hidesText, listOpensInMaintenance}: EmptyPaneProps) => {
   const {theme} = useAppTheme();
-  const isBlocked = useMaintenanceBlocked();
+  const isBlocked = useMaintenanceBlocked() && !listOpensInMaintenance;
   const {commonStyles, screenOptions} = useStyles();
   const insets = useSafeAreaInsets();
   // Only a phone's header depends on the pane's height, and a phone never splits; the measure keeps the call honest.

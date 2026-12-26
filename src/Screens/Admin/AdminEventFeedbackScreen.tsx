@@ -3,8 +3,7 @@ import React, {useEffect} from 'react';
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
 import {ListItem} from '#src/Components/Lists/ListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
@@ -69,8 +68,7 @@ const AdminEventFeedbackScreenInner = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ListSection>
-          <ListSubheader>Admin Actions</ListSubheader>
+        <RowGroup title={'Admin Actions'}>
           <NavigationListItem
             title={'Print Room Signs'}
             description={'Print a sign for each room where shadow events will be held.'}
@@ -92,7 +90,7 @@ const AdminEventFeedbackScreenInner = () => {
             onPress={handleDownload}
             disabled={downloadMutation.isPending}
           />
-        </ListSection>
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

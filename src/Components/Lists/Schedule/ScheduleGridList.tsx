@@ -25,9 +25,10 @@ import {ScheduleGridRowView} from '#src/Components/Lists/Schedule/ScheduleGridRo
 import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
-import {getDayMarker, getTimeMarker} from '#src/Libraries/DateTime';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {getTimeMarker} from '#src/Libraries/DateTime';
 import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
-import {getScheduleListTimeSeparatorID} from '#src/Libraries/Schedule';
+import {getScheduleListDay, getScheduleListTimeSeparatorID} from '#src/Libraries/Schedule';
 import {
   buildGridRows,
   findGridAnchorItem,
@@ -51,7 +52,10 @@ interface ScheduleGridListProps<TItem> {
   /** The card for an item, with its actions menu. */
   renderCard: (item: TItem) => ReactElement;
   getItemKey: (item: TItem) => string;
-  /** How the start times divide the list: by time, by day, or not at all. */
+  /**
+   * How the start times divide the list: by time, by day, or not at all. A day is a band across the cards, for a list
+   * that spans the cruise; a time is a column beside them.
+   */
   separator?: ScheduleFlatListSeparator;
   /** When true, labels include the day of the week. */
   showDayInDividers?: boolean;
@@ -111,6 +115,7 @@ const ScheduleGridArrangement = <TItem extends ScheduleListItem>({
 }: ScheduleGridArrangementProps<TItem>) => {
   const {styleDefaults} = useStyles();
   const bottomInset = useScreenBottomInset();
+  const {dayBoundaryHour} = useServerProfile();
   const flashRef = useRef<FlashListRef<GridRow<TItem>>>(null);
 
   // Where the list really is. FlashList's own record is wrong after an initial scroll that had nowhere to go: it takes the
@@ -129,10 +134,10 @@ const ScheduleGridArrangement = <TItem extends ScheduleListItem>({
         return 'unknown';
       }
       return separator === 'day'
-        ? (getDayMarker(item.startTime, item.timeZoneID, showDayInDividers) ?? 'unknown')
+        ? getScheduleListDay(item.startTime, item.timeZoneID, dayBoundaryHour).key
         : getScheduleListTimeSeparatorID(item.startTime, item.timeZoneID);
     },
-    [separator, showDayInDividers],
+    [separator, dayBoundaryHour],
   );
   const groupOptions = useMemo(() => ({getGroupKey, getItemKey}), [getGroupKey, getItemKey]);
 
@@ -184,11 +189,11 @@ const ScheduleGridArrangement = <TItem extends ScheduleListItem>({
         return '';
       }
       return separator === 'day'
-        ? (getDayMarker(item.startTime, item.timeZoneID, showDayInDividers) ?? '')
+        ? getScheduleListDay(item.startTime, item.timeZoneID, dayBoundaryHour, showDayInDividers).label
         : // Every card says its time zone, and the column is too narrow to say it again.
           getTimeMarker(item.startTime, item.timeZoneID, showDayInDividers, TimeZoneLabelMode.hidden);
     },
-    [separator, showDayInDividers],
+    [separator, showDayInDividers, dayBoundaryHour],
   );
 
   const renderItem = useCallback(
@@ -197,7 +202,7 @@ const ScheduleGridArrangement = <TItem extends ScheduleListItem>({
         row={item}
         columns={columns}
         label={getLabel(item)}
-        showTimeColumn={separator !== 'none'}
+        labelPlacement={separator === 'time' ? 'column' : separator === 'day' ? 'band' : 'none'}
         renderCard={renderCard}
         getItemKey={getItemKey}
       />

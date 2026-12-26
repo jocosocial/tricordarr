@@ -1,3 +1,6 @@
+import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
+import {getTimeMarker} from '#src/Libraries/DateTime';
+import {getScheduleListDay, getScheduleListDayDivider} from '#src/Libraries/Schedule';
 import {
   buildGridRows,
   findGridAnchorItem,
@@ -127,5 +130,144 @@ describe('findGridAnchorItem', () => {
 
   it('has nothing to keep before anything has been drawn', () => {
     expect(findGridAnchorItem([], () => true)).toBeUndefined();
+  });
+});
+
+describe('day bands', () => {
+  const ny = 'America/New_York';
+  const pr = 'America/Puerto_Rico';
+
+  it("is the ship's date at the item's start, in the zone in force then", () => {
+    // 1:00 PM GMT-5 on Sunday.
+    expect(getScheduleListDay('2027-02-21T18:00:00Z', ny, 3)).toEqual({key: '2027-02-21', label: 'Sunday Feb 21st'});
+    expect(getScheduleListDay('2027-02-21T18:00:00Z', ny, 3, false).label).toBe('Feb 21st');
+  });
+
+  it('counts the hours before the day boundary as the night before, as the day picker does', () => {
+    // 1:00 AM GMT-5 on Monday belongs to Sunday.
+    expect(getScheduleListDay('2027-02-22T06:00:00Z', ny, 3).key).toBe('2027-02-21');
+    // 2:59 AM is Sunday's last minute, and 3:00 AM is Monday's first.
+    expect(getScheduleListDay('2027-02-22T07:59:00Z', ny, 3).key).toBe('2027-02-21');
+    expect(getScheduleListDay('2027-02-22T08:00:00Z', ny, 3).key).toBe('2027-02-22');
+    // With no boundary, midnight starts the day.
+    expect(getScheduleListDay('2027-02-22T06:00:00Z', ny, 0).key).toBe('2027-02-22');
+  });
+
+  it("reads the item's own zone, so one instant can be two days in two zones", () => {
+    // 2:30 AM GMT-5 is still Sunday night; 3:30 AM GMT-4 is Monday.
+    expect(getScheduleListDay('2027-02-22T07:30:00Z', ny, 3).key).toBe('2027-02-21');
+    expect(getScheduleListDay('2027-02-22T07:30:00Z', pr, 3).key).toBe('2027-02-22');
+  });
+
+  it('keeps a late night item in the group of the day before', () => {
+    const events = [
+      {id: 'a', startTime: '2027-02-21T18:00:00Z'},
+      {id: 'b', startTime: '2027-02-22T03:00:00Z'},
+      {id: 'c', startTime: '2027-02-22T06:00:00Z'},
+      {id: 'd', startTime: '2027-02-22T15:00:00Z'},
+    ];
+    const rows = buildGridRows(events, 3, {
+      getGroupKey: e => getScheduleListDay(e.startTime, ny, 3).key,
+      getItemKey: e => e.id,
+    });
+    expect(rows.map(row => row.cells.map(cell => cell.item.id))).toEqual([['a', 'b', 'c'], ['d']]);
+  });
+
+  /**
+   * A week of items in start order, in the 2027 sailing's zones (`SHIP_ZONES_2027`): EST, AST from 2:00 AM on Tue Feb 23,
+   * EST again from 2:00 AM AST on Thu Feb 25. Each is named for the day it belongs to.
+   */
+  const week = [
+    // Embarkation day, and its night.
+    {id: 'sat-afternoon', startTime: '2027-02-20T21:00:00Z', timeZoneID: ny},
+    {id: 'sat-0259', startTime: '2027-02-21T07:59:00Z', timeZoneID: ny},
+    {id: 'sun-0300', startTime: '2027-02-21T08:00:00Z', timeZoneID: ny},
+    // The clocks go forward: 1:30 AM EST is Monday night, 3:00 AM AST (an instant that is also 2:00 AM EST) is Tuesday.
+    {id: 'mon-0130', startTime: '2027-02-23T06:30:00Z', timeZoneID: ny},
+    {id: 'tue-0300', startTime: '2027-02-23T07:00:00Z', timeZoneID: pr},
+    // The clocks go back: both passes of 1:30 AM and 2:59 AM EST are Wednesday night, 3:00 AM EST is Thursday.
+    {id: 'wed-0130-ast', startTime: '2027-02-25T05:30:00Z', timeZoneID: pr},
+    {id: 'wed-0130-est', startTime: '2027-02-25T06:30:00Z', timeZoneID: ny},
+    {id: 'wed-0259', startTime: '2027-02-25T07:59:00Z', timeZoneID: ny},
+    {id: 'thu-0300', startTime: '2027-02-25T08:00:00Z', timeZoneID: ny},
+    // The last night, and debarkation morning.
+    {id: 'fri-0100', startTime: '2027-02-27T06:00:00Z', timeZoneID: ny},
+    {id: 'sat-0700', startTime: '2027-02-27T12:00:00Z', timeZoneID: ny},
+  ];
+
+  it('files every item under its day across the zone changes and on the first and last day', () => {
+    expect(week.map(e => getScheduleListDay(e.startTime, e.timeZoneID, 3).key)).toEqual([
+      '2027-02-20',
+      '2027-02-20',
+      '2027-02-21',
+      '2027-02-22',
+      '2027-02-23',
+      '2027-02-24',
+      '2027-02-24',
+      '2027-02-24',
+      '2027-02-25',
+      '2027-02-26',
+      '2027-02-27',
+    ]);
+  });
+
+  it("divides the phone's single column list where the grid starts a band, with the same labels", () => {
+    const rows = buildGridRows(week, 4, {
+      getGroupKey: e => getScheduleListDay(e.startTime, e.timeZoneID, 3).key,
+      getItemKey: e => e.id,
+    });
+    const gridBands = rows
+      .filter(row => row.isGroupStart)
+      .map(row => {
+        const first = row.cells[0].item;
+        return [first.id, getScheduleListDay(first.startTime, first.timeZoneID, 3).label];
+      });
+    const phoneDividers = week.flatMap((e, index) => {
+      const label = getScheduleListDayDivider(week[index - 1], e, 3);
+      return label ? [[e.id, label]] : [];
+    });
+    expect(phoneDividers).toEqual(gridBands);
+    expect(phoneDividers).toEqual([
+      ['sat-afternoon', 'Saturday Feb 20th'],
+      ['sun-0300', 'Sunday Feb 21st'],
+      ['mon-0130', 'Monday Feb 22nd'],
+      ['tue-0300', 'Tuesday Feb 23rd'],
+      ['wed-0130-ast', 'Wednesday Feb 24th'],
+      ['thu-0300', 'Thursday Feb 25th'],
+      ['fri-0100', 'Friday Feb 26th'],
+      ['sat-0700', 'Saturday Feb 27th'],
+    ]);
+  });
+
+  it('leaves the clock time of an item under the night before as it is', () => {
+    // Under Friday's divider, but it still starts at 1:00 AM on Saturday.
+    expect(getTimeMarker('2027-02-27T06:00:00Z', ny, true, TimeZoneLabelMode.hidden)).toBe('Saturday 01:00 AM');
+  });
+});
+
+describe('getScheduleListDayDivider', () => {
+  const ny = 'America/New_York';
+
+  it('labels the first item, and leaves out the day of the week when asked', () => {
+    expect(getScheduleListDayDivider(undefined, {startTime: '2027-02-22T06:00:00Z', timeZoneID: ny}, 3)).toBe(
+      'Sunday Feb 21st',
+    );
+    expect(getScheduleListDayDivider(undefined, {startTime: '2027-02-22T06:00:00Z', timeZoneID: ny}, 3, false)).toBe(
+      'Feb 21st',
+    );
+  });
+
+  it('needs no divider between two items of the same day, even across midnight', () => {
+    const late = {startTime: '2027-02-22T04:30:00Z', timeZoneID: ny};
+    const afterMidnight = {startTime: '2027-02-22T06:00:00Z', timeZoneID: ny};
+    expect(getScheduleListDayDivider(late, afterMidnight, 3)).toBeUndefined();
+    expect(getScheduleListDayDivider(late, afterMidnight, 0)).toBe('Monday Feb 22nd');
+  });
+
+  it('places nothing it has no start or zone for', () => {
+    const placed = {startTime: '2027-02-22T18:00:00Z', timeZoneID: ny};
+    expect(getScheduleListDayDivider(undefined, {startTime: '2027-02-22T18:00:00Z'}, 3)).toBeUndefined();
+    expect(getScheduleListDayDivider({startTime: '2027-02-21T18:00:00Z'}, placed, 3)).toBeUndefined();
+    expect(getScheduleListDayDivider(placed, {timeZoneID: ny}, 3)).toBeUndefined();
   });
 });

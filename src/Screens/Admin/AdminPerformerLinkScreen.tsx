@@ -5,8 +5,7 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -141,17 +140,14 @@ const AdminPerformerLinkScreenInner = () => {
 /** The counts and errors from checking an uploaded link spreadsheet. */
 const PerformerLinkSummary = ({data}: {data: EventPerformerValidationData}) => {
   return (
-    <>
-      <ListSection>
-        <ListSubheader>Spreadsheet Check</ListSubheader>
-      </ListSection>
-      <DataFieldListItem title={'Performers in Database'} description={data.oldPerformerCount} />
-      <DataFieldListItem title={'Performers in Spreadsheet'} description={data.newPerformerCount} />
-      <DataFieldListItem title={'Not in Database'} description={data.missingPerformerCount} />
-      <DataFieldListItem title={'Without Events'} description={data.noEventsPerformerCount} />
-      <DataFieldListItem title={'Events with Performers'} description={data.eventsWithPerformerCount} />
-      <DataFieldListItem title={'Events Not Matched'} description={data.unmatchedEventCount} />
+    <RowGroup title={'Spreadsheet Check'}>
+      <DataFieldListItem title={'Performers in Database'} description={data.oldPerformerCount} inline />
+      <DataFieldListItem title={'Performers in Spreadsheet'} description={data.newPerformerCount} inline />
+      <DataFieldListItem title={'Not in Database'} description={data.missingPerformerCount} inline />
+      <DataFieldListItem title={'Without Events'} description={data.noEventsPerformerCount} inline />
+      <DataFieldListItem title={'Events with Performers'} description={data.eventsWithPerformerCount} inline />
+      <DataFieldListItem title={'Events Not Matched'} description={data.unmatchedEventCount} inline />
       {data.errors.length > 0 && <DataFieldListItem title={'Errors'} description={data.errors.join('\n')} />}
-    </>
+    </RowGroup>
   );
 };

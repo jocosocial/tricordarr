@@ -9,17 +9,18 @@ import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {CallState, useCall} from '#src/Context/Contexts/CallContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {useLeaveCallScreen} from '#src/Hooks/Call/useLeaveCallScreen';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
-import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {RootStackComponents, RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
 import {useUsersHeaderQuery} from '#src/Queries/Users/UsersQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
-type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.krakenTalkCreateScreen>;
+type Props = StackScreenProps<RootStackParamList, typeof RootStackComponents.krakenTalkCreateScreen>;
 
 const logger = createLogger('KrakenTalkCreateScreen.tsx');
 
@@ -58,6 +59,7 @@ const KrakenTalkCreateLoader = (props: Props) => {
  */
 const KrakenTalkCreateScreenInner = ({navigation, initialUserHeader}: Props & {initialUserHeader: UserHeader}) => {
   const openPath = useOpenPath();
+  const leaveCallScreen = useLeaveCallScreen();
   const {initiateCall, currentCall, callState} = useCall();
   const initialCallMadeRef = useRef(false);
   const pushedCallIDRef = useRef<string | null>(null);
@@ -71,12 +73,12 @@ const KrakenTalkCreateScreenInner = ({navigation, initialUserHeader}: Props & {i
     initialCallMadeRef.current = true;
     initiateCall(initialUserHeader)
       .then(placed => {
-        if (!placed && navigation.canGoBack()) {
-          navigation.goBack();
+        if (!placed) {
+          leaveCallScreen();
         }
       })
       .catch(error => logger.error('Failed to initiate call:', error));
-  }, [initialUserHeader, initiateCall, navigation]);
+  }, [initialUserHeader, initiateCall, leaveCallScreen]);
 
   // Reset pushed ref when call ends so next call can push
   useEffect(() => {

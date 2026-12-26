@@ -1,4 +1,3 @@
-import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useEffect, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {IconButton, Text} from 'react-native-paper';
@@ -10,14 +9,12 @@ import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useLeaveCallScreen} from '#src/Hooks/Call/useLeaveCallScreen';
 import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
-
-type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.krakenTalkActiveCallScreen>;
 
 const formatCallDuration = (seconds: number): string => {
   const hours = Math.floor(seconds / 3600);
@@ -30,19 +27,20 @@ const formatCallDuration = (seconds: number): string => {
   return `${minutes}:${secs.toString().padStart(2, '0')}`;
 };
 
-export const KrakenTalkActiveCallScreen = (props: Props) => {
+export const KrakenTalkActiveCallScreen = () => {
   return (
     <LoggedInScreen>
       <PreRegistrationScreen helpPath={AppPaths.krakenTalkHelp()}>
         <DisabledFeatureScreen feature={SwiftarrFeature.phone}>
-          <KrakenTalkActiveCallScreenInner {...props} />
+          <KrakenTalkActiveCallScreenInner />
         </DisabledFeatureScreen>
       </PreRegistrationScreen>
     </LoggedInScreen>
   );
 };
 
-const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
+const KrakenTalkActiveCallScreenInner = () => {
+  const leaveCallScreen = useLeaveCallScreen();
   const {
     currentCall,
     callFailureMessage,
@@ -78,11 +76,9 @@ const KrakenTalkActiveCallScreenInner = ({navigation}: Props) => {
       if (!endedByUserRef.current && remoteUsernameRef.current && !callFailureMessageRef.current) {
         setSnackbarPayload({message: `Call with ${remoteUsernameRef.current} ended.`});
       }
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-      }
+      leaveCallScreen();
     }
-  }, [callState, currentCall, navigation, setSnackbarPayload, callFailureMessageRef]);
+  }, [callState, currentCall, leaveCallScreen, setSnackbarPayload, callFailureMessageRef]);
 
   const handleEndCall = async () => {
     endedByUserRef.current = true;

@@ -6,8 +6,7 @@ import {DailyReportStatusBadge} from '#src/Components/Badges/DailyReportStatusBa
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {GroupHeading, RowGroup} from '#src/Components/Lists/RowGroup';
 import {DailyReportActionsMenu} from '#src/Components/Menus/Admin/DailyReportActionsMenu';
 import {DailyReportSectionView} from '#src/Components/Views/Admin/DailyReportSectionView';
 import {AppView} from '#src/Components/Views/AppView';
@@ -63,11 +62,11 @@ const AdminDailyReportScreenInner = ({navigation, route}: Props) => {
     () =>
       StyleSheet.create({
         reportHeader: {
-          ...commonStyles.surfaceVariant,
           ...commonStyles.flexRow,
           ...commonStyles.alignItemsCenter,
           ...commonStyles.justifySpaceBetween,
-          ...commonStyles.paddingRightSmall,
+          ...commonStyles.marginHorizontalSmall,
+          ...commonStyles.marginTopSmall,
         },
       }),
     [commonStyles],
@@ -114,11 +113,11 @@ const AdminDailyReportScreenInner = ({navigation, route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListSection>
-          <View style={styles.reportHeader}>
-            <ListSubheader>Report</ListSubheader>
-            <DailyReportStatusBadge status={report.status} />
-          </View>
+        <View style={styles.reportHeader}>
+          <GroupHeading title={'Report'} />
+          <DailyReportStatusBadge status={report.status} />
+        </View>
+        <RowGroup>
           <DataFieldListItem icon={AppIcons.description} title={'Title'} description={report.title} />
           <DataFieldListItem
             icon={AppIcons.time}
@@ -140,7 +139,7 @@ const AdminDailyReportScreenInner = ({navigation, route}: Props) => {
               description={'This report is final. Reopen it from Actions to make changes.'}
             />
           )}
-        </ListSection>
+        </RowGroup>
         {DAILY_REPORT_SECTIONS.map(section => (
           <DailyReportSectionView
             key={section.key}
@@ -150,22 +149,22 @@ const AdminDailyReportScreenInner = ({navigation, route}: Props) => {
             onPress={() => openPath(AppPaths.adminDailyReportSectionEdit(report.id, section.key))}
           />
         ))}
-        <ListSection>
-          <ListSubheader>Appendix: Moderation Log</ListSubheader>
+        <RowGroup title={'Appendix: Moderation Log'}>
           <LogLinesView
             lines={report.stats.moderationLog}
             icon={AppIcons.moderator}
             emptyText={'No moderator actions.'}
             tzAtTime={tzAtTime}
           />
-          <ListSubheader>Appendix: Settings and Administrative Events</ListSubheader>
+        </RowGroup>
+        <RowGroup title={'Appendix: Settings and Administrative Events'}>
           <LogLinesView
             lines={report.stats.adminEvents}
             icon={AppIcons.settings}
             emptyText={'None.'}
             tzAtTime={tzAtTime}
           />
-        </ListSection>
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

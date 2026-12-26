@@ -6,11 +6,11 @@ import {useModerationHeaderButtons} from '#src/Components/Buttons/HeaderButtons/
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
 import {PhotostreamListItem} from '#src/Components/Lists/Items/Photostream/PhotostreamListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ModerationContentAuthorSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentAuthorSectionView';
+import {ModerationContentLayoutView} from '#src/Components/Views/Moderation/Content/ModerationContentLayoutView';
 import {ModerationContentReportsSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentReportsSectionView';
 import {ModerationContentVisibilitySectionView} from '#src/Components/Views/Moderation/Content/ModerationContentVisibilitySectionView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
@@ -83,25 +83,32 @@ const ModeratePhotostreamScreenInner = ({route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListSection>
-          <ListSubheader>Content</ListSubheader>
-        </ListSection>
-        <PhotostreamListItem item={data.photo} hideMenuButton={true} />
-        <ModerationContentVisibilitySectionView
-          canChangeState={false}
-          isDeleted={data.isDeleted}
-          testIDPrefix={'photostreamModerate'}
-          onDelete={onDelete}
-          isDeleting={deleteMutation.isPending}
+        <ModerationContentLayoutView
+          content={
+            <RowGroup title={'Content'}>
+              <PhotostreamListItem item={data.photo} hideMenuButton={true} />
+            </RowGroup>
+          }
+          actions={
+            <ModerationContentVisibilitySectionView
+              canChangeState={false}
+              isDeleted={data.isDeleted}
+              testIDPrefix={'photostreamModerate'}
+              onDelete={onDelete}
+              isDeleting={deleteMutation.isPending}
+            />
+          }
+          reports={<ModerationContentReportsSectionView reports={data.reports} />}
+          author={
+            <ModerationContentAuthorSectionView moderateUserID={data.photo.author.userID}>
+              <NavigationListItem
+                title={'All Photostream'}
+                description={'View all photostream photos by this user.'}
+                onPress={() => openUserContent('photostream', data.photo.author)}
+              />
+            </ModerationContentAuthorSectionView>
+          }
         />
-        <ModerationContentReportsSectionView reports={data.reports} />
-        <ModerationContentAuthorSectionView moderateUserID={data.photo.author.userID}>
-          <NavigationListItem
-            title={'All Photostream'}
-            description={'View all photostream photos by this user.'}
-            onPress={() => openUserContent('photostream', data.photo.author)}
-          />
-        </ModerationContentAuthorSectionView>
       </ScrollingContentView>
       <ModeratorReportFAB
         reports={data.reports}

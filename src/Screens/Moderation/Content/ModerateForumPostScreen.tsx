@@ -12,6 +12,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ModerationContentAuthorSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentAuthorSectionView';
 import {ModerationContentHistorySectionView} from '#src/Components/Views/Moderation/Content/ModerationContentHistorySectionView';
+import {ModerationContentLayoutView} from '#src/Components/Views/Moderation/Content/ModerationContentLayoutView';
 import {ModerationContentReportsSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentReportsSectionView';
 import {ModerationContentSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentSectionView';
 import {ModerationContentVisibilitySectionView} from '#src/Components/Views/Moderation/Content/ModerationContentVisibilitySectionView';
@@ -132,27 +133,35 @@ const ModerateForumPostScreenInner = ({route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ModerationContentSectionView testIDPrefix={'forumPostModerate'} onViewInContext={onViewInContext}>
-          <View style={styles.post}>
-            <ForumPostListItem postData={postData} enableShowInThread={!data.isDeleted} />
-          </View>
-        </ModerationContentSectionView>
-        <ModerationContentVisibilitySectionView
-          data={data}
-          testIDPrefix={'forumPostModerate'}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          isDeleting={deleteMutation.isPending}
+        <ModerationContentLayoutView
+          content={
+            <ModerationContentSectionView testIDPrefix={'forumPostModerate'} onViewInContext={onViewInContext}>
+              <View style={styles.post}>
+                <ForumPostListItem postData={postData} enableShowInThread={!data.isDeleted} />
+              </View>
+            </ModerationContentSectionView>
+          }
+          actions={
+            <ModerationContentVisibilitySectionView
+              data={data}
+              testIDPrefix={'forumPostModerate'}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              isDeleting={deleteMutation.isPending}
+            />
+          }
+          history={<ModerationContentHistorySectionView edits={data.edits} renderEdit={renderEdit} />}
+          reports={<ModerationContentReportsSectionView reports={data.reports} />}
+          author={
+            <ModerationContentAuthorSectionView moderateUserID={data.forumPost.author.userID}>
+              <NavigationListItem
+                title={'All Forum Posts'}
+                description={'View all forum posts by this user.'}
+                onPress={() => openUserContent('forumPosts', data.forumPost.author)}
+              />
+            </ModerationContentAuthorSectionView>
+          }
         />
-        <ModerationContentHistorySectionView edits={data.edits} renderEdit={renderEdit} />
-        <ModerationContentReportsSectionView reports={data.reports} />
-        <ModerationContentAuthorSectionView moderateUserID={data.forumPost.author.userID}>
-          <NavigationListItem
-            title={'All Forum Posts'}
-            description={'View all forum posts by this user.'}
-            onPress={() => openUserContent('forumPosts', data.forumPost.author)}
-          />
-        </ModerationContentAuthorSectionView>
       </ScrollingContentView>
       <ModeratorReportFAB
         reports={data.reports}

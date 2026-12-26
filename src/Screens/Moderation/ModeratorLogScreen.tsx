@@ -8,6 +8,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useEmptyListPane} from '#src/Navigation/Split/Panes';
 import {
   type CommonStackComponents,
   type CommonStackParamList,
@@ -18,6 +19,9 @@ import {ModeratorFeatureScreen} from '#src/Screens/Checkpoint/ModeratorFeatureSc
 
 type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComponents.moderatorLogScreen>;
 
+/**
+ * The log of moderator actions, newest first. Each action opens the moderate screen of what it was taken on.
+ */
 const ModeratorLogScreenInner = () => {
   const navigation = useCommonStack();
   const {data, refetch, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage} = useModerationLogQuery();
@@ -37,6 +41,7 @@ const ModeratorLogScreenInner = () => {
   }, [getNavButtons, navigation]);
 
   const actions = useMemo(() => data?.pages.flatMap(page => page.actions) ?? [], [data]);
+  useEmptyListPane(!!data && actions.length === 0);
 
   if (isLoading || !data) {
     return (

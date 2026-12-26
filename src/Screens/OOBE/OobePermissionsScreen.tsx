@@ -4,15 +4,12 @@ import {Text} from 'react-native-paper';
 import {requestNotifications, RESULTS} from 'react-native-permissions';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {BatteryOptimizationSettingsView} from '#src/Components/Views/Settings/BatteryOptimizationSettingsView';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
@@ -21,7 +18,6 @@ type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oob
 
 export const OobePermissionsScreen = ({navigation}: Props) => {
   const openPath = useOpenPath();
-  const {commonStyles} = useStyles();
   const {
     setHasNotificationPermission,
     notificationPermissionStatus,
@@ -59,27 +55,18 @@ export const OobePermissionsScreen = ({navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ListSection>
-          <ListSubheader>Notifications</ListSubheader>
-        </ListSection>
-        <PaddedContentView padTop={true}>
-          <Text style={commonStyles.marginBottomSmall}>
+        <FormSection title={'Notifications'}>
+          <Text>
             This app can send you certain push notifications (assuming fair WiFi conditions). Would you like to enable
             this? You can always change or make up your mind later.
           </Text>
-          <Text style={commonStyles.marginBottomSmall}>
-            Enabling this setting will make this app consume more battery.
-          </Text>
-        </PaddedContentView>
-        <PaddedContentView>
+          <Text>Enabling this setting will make this app consume more battery.</Text>
           <PrimaryActionButton
             testID={'oobeEnablePermissions-button'}
             buttonText={buttonLabel()}
             onPress={enablePermissions}
             disabled={disableButton}
           />
-        </PaddedContentView>
-        <PaddedContentView>
           {notificationPermissionStatus === RESULTS.GRANTED && (
             <Text>Cool! You can pick exactly which kinds of notifications you want in the app settings.</Text>
           )}
@@ -92,17 +79,12 @@ export const OobePermissionsScreen = ({navigation}: Props) => {
               exactly which kinds of notifications you want in the app settings.
             </Text>
           )}
-        </PaddedContentView>
-        <ListSection>
-          <ListSubheader>Audio</ListSubheader>
-        </ListSection>
-        <PaddedContentView padTop={true}>
-          <Text style={commonStyles.marginBottomSmall}>
+        </FormSection>
+        <FormSection title={'Audio'}>
+          <Text>
             This app can make WiFi voice calls to other users on the cruise. Would you like to enable this? You can
             always change or make up your mind later.
           </Text>
-        </PaddedContentView>
-        <PaddedContentView>
           {microphonePermissionStatus === RESULTS.BLOCKED ? (
             <Text>
               Microphone access has been blocked by your device. You'll need to enable it for this app manually in your
@@ -116,12 +98,10 @@ export const OobePermissionsScreen = ({navigation}: Props) => {
               disabled={microphonePermissionStatus === RESULTS.GRANTED}
             />
           )}
-        </PaddedContentView>
-        <PaddedContentView>
           {microphonePermissionStatus === RESULTS.GRANTED && (
             <Text>Cool! You can make additional changes in the app settings.</Text>
           )}
-        </PaddedContentView>
+        </FormSection>
         {notificationPermissionStatus === RESULTS.GRANTED && <BatteryOptimizationSettingsView />}
       </ScrollingContentView>
       <OobeButtonsView leftOnPress={() => navigation.goBack()} rightText={'Next'} rightOnPress={onNextPress} />

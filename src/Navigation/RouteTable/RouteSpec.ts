@@ -20,7 +20,7 @@ export type StackId = 'root' | 'oobe' | 'common' | 'main' | 'forum' | 'chat' | '
 
 /**
  * Where a screen lives, which decides how a link opens it, what Back does and which stacks hold it.
- * - `root`: directly under the root container, outside the tabs (the setup flow's welcome screen, Lighter).
+ * - `root`: directly under the root container, outside the tabs (the setup flow's welcome screen, Lighter, a call).
  * - `tabRoot`: the first screen of a main tab's stack.
  * - `tab`: a screen only one main tab's stack registers (the Forums-only lists). A link opens that tab.
  * - `shared`: a content screen every stack registers, so it is pushed in place onto whichever stack the user is in. A

@@ -6,11 +6,12 @@ import {useModerationHeaderButtons} from '#src/Components/Buttons/HeaderButtons/
 import {FezCard} from '#src/Components/Cards/Schedule/FezCard';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {ModerationEditListItem} from '#src/Components/Lists/Items/Moderation/ModerationEditListItem';
+import {GroupContentRow} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ModerationContentAuthorSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentAuthorSectionView';
 import {ModerationContentHistorySectionView} from '#src/Components/Views/Moderation/Content/ModerationContentHistorySectionView';
+import {ModerationContentLayoutView} from '#src/Components/Views/Moderation/Content/ModerationContentLayoutView';
 import {ModerationContentReportsSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentReportsSectionView';
 import {ModerationContentSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentSectionView';
 import {ModerationContentVisibilitySectionView} from '#src/Components/Views/Moderation/Content/ModerationContentVisibilitySectionView';
@@ -137,24 +138,32 @@ const ModerateLfgScreenInner = ({route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ModerationContentSectionView testIDPrefix={'fezModerate'} onViewInContext={onViewInContext}>
-          <PaddedContentView padTop={true}>
-            <FezCard fez={fez} showDay={true} disabled={true} showDescription={true} />
-          </PaddedContentView>
-        </ModerationContentSectionView>
-        <ModerationContentVisibilitySectionView
-          data={data}
-          testIDPrefix={'fezModerate'}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          isDeleting={deleteMutation.isPending}
+        <ModerationContentLayoutView
+          content={
+            <ModerationContentSectionView testIDPrefix={'fezModerate'} onViewInContext={onViewInContext}>
+              <GroupContentRow>
+                <FezCard fez={fez} showDay={true} disabled={true} showDescription={true} />
+              </GroupContentRow>
+            </ModerationContentSectionView>
+          }
+          actions={
+            <ModerationContentVisibilitySectionView
+              data={data}
+              testIDPrefix={'fezModerate'}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              isDeleting={deleteMutation.isPending}
+            />
+          }
+          history={<ModerationContentHistorySectionView edits={data.edits} renderEdit={renderEdit} />}
+          reports={
+            <ModerationContentReportsSectionView
+              reports={data.reports}
+              emptyMessage={isSeamail ? 'Seamails cannot be reported.' : undefined}
+            />
+          }
+          author={<ModerationContentAuthorSectionView moderateUserID={fez.owner.userID} />}
         />
-        <ModerationContentHistorySectionView edits={data.edits} renderEdit={renderEdit} />
-        <ModerationContentReportsSectionView
-          reports={data.reports}
-          emptyMessage={isSeamail ? 'Seamails cannot be reported.' : undefined}
-        />
-        <ModerationContentAuthorSectionView moderateUserID={fez.owner.userID} />
       </ScrollingContentView>
       <ModeratorReportFAB
         reports={data.reports}

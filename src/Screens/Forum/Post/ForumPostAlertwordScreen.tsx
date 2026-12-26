@@ -63,8 +63,9 @@ const ForumPostAlertwordScreenInner = () => {
     }
   }, [data, setForumPosts, queryClient, params.alertWord]);
 
+  // Posts span the screen or pane on a tablet, as in a thread.
   return (
-    <AppView>
+    <AppView contentWidth={'full'}>
       <ListTitleView title={params.alertWord} />
       <View style={[commonStyles.flex]}>
         <ForumPostList

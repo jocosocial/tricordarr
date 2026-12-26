@@ -14,7 +14,9 @@ export const KaraokeHelpScreen = () => {
       <ScrollingContentView isStack={true} overScroll={true}>
         <HelpChapterTitleView title={'General'}>
           <HelpTopicView>
-            Karaoke shows recent performances and lets you search the song library and manage favorites.
+            Karaoke shows recent performances and lets you search the song library and manage favorites. On a wide
+            screen the song library is beside the recent performances, with buttons to show all songs or only your
+            favorites.
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Floating Action Button'}>

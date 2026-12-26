@@ -1,11 +1,9 @@
 import React from 'react';
 
 import {OobeNoteCard} from '#src/Components/Cards/OobeNoteCard';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {MarkdownText} from '#src/Components/Text/MarkdownText';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ContributorView} from '#src/Components/Views/ContributorView';
 import {SourceCodeView} from '#src/Components/Views/SourceCodeView';
@@ -27,20 +25,14 @@ export const AboutTricordarrScreen = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ListSection>
-          <ListSubheader>Background</ListSubheader>
-        </ListSection>
-        <PaddedContentView padTop={true}>
+        <FormSection title={'Background'}>
           <ContributorView image={fromAsset(tricordarr, 'tricordarr.jpg')}>
             Tricordarr started as a proof-of-concept in the weeks before JoCo Cruise 2023 and evolved into a
             fully-featured showcase project for JoCo Cruise 2024. It is proof that any idea can become a reality with
             determination, vision, an AI co-pilot, and a seemingly unlimited supply of time.
           </ContributorView>
-        </PaddedContentView>
-        <ListSection>
-          <ListSubheader>Contributors</ListSubheader>
-        </ListSection>
-        <PaddedContentView padTop={true}>
+        </FormSection>
+        <FormSection title={'Contributors'}>
           <ContributorView image={fromAsset(grant, 'grant.jpg')}>
             Grant Cohoe (@grant) is the primary developer of this app. If you're looking for someone to shout at, it's
             him.
@@ -58,22 +50,17 @@ export const AboutTricordarrScreen = () => {
             insight on software engineering and the mobile app world has been invaluable. He made the cool lighter video
             and most of the native-side code.
           </ContributorView>
-          <PaddedContentView padTop={false} padSides={false}>
-            <MarkdownText
-              text={
-                'Additionally, much of this app was inspired and/or forked from [Bluesky](https://github.com/bluesky-social/social-app) which uses many of the same underlying technologies.'
-              }
-            />
-          </PaddedContentView>
+          <MarkdownText
+            text={
+              'Additionally, much of this app was inspired and/or forked from [Bluesky](https://github.com/bluesky-social/social-app) which uses many of the same underlying technologies.'
+            }
+          />
           <OobeNoteCard />
-        </PaddedContentView>
+        </FormSection>
 
-        <ListSection>
-          <ListSubheader>Source Code</ListSubheader>
-        </ListSection>
-        <PaddedContentView padTop={true}>
+        <FormSection title={'Source Code'}>
           <SourceCodeView />
-        </PaddedContentView>
+        </FormSection>
       </ScrollingContentView>
     </AppView>
   );

@@ -4,6 +4,7 @@ import {StyleSheet, View} from 'react-native';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {APIImage} from '#src/Components/Images/APIImage';
 import {ListItem} from '#src/Components/Lists/ListItem';
+import {useInsideRowGroup} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -26,6 +27,7 @@ const ClientAppListItemInternal = ({app}: ClientAppListItemProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
   const openPath = useOpenPath();
+  const inGroup = useInsideRowGroup();
 
   const styles = useMemo(
     () =>
@@ -54,6 +56,7 @@ const ClientAppListItemInternal = ({app}: ClientAppListItemProps) => {
           ...commonStyles.bold,
           ...commonStyles.onBackground,
         },
+        chevron: {alignSelf: 'center'},
       }),
     [commonStyles, theme.colors.background, theme.colors.surfaceVariant],
   );
@@ -78,6 +81,9 @@ const ClientAppListItemInternal = ({app}: ClientAppListItemProps) => {
     [app.image, styles.thumbnail, styles.image],
   );
 
+  // The row opens the edit screen, so in a group it ends in a chevron like the other rows there.
+  const getRight = useCallback(() => <AppIcon icon={AppIcons.chevronRight} style={styles.chevron} />, [styles.chevron]);
+
   return (
     <ListItem
       testID={`clientApp-${app.clientAppID}`}
@@ -88,6 +94,7 @@ const ClientAppListItemInternal = ({app}: ClientAppListItemProps) => {
       description={description}
       descriptionNumberOfLines={2}
       left={getLeft}
+      right={inGroup ? getRight : undefined}
       onPress={onPress}
     />
   );

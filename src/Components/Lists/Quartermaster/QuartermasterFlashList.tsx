@@ -75,6 +75,7 @@ const QuartermasterFlashListInner = (
       renderListHeader={renderListHeader}
       renderListFooter={renderListFooter}
       scrollButtonRaised={scrollButtonRaised}
+      restoreScroll
       // FlashList v2 holds the first visible row in place when rows appear above it. Switching Have/Need, My Items
       // or the search swaps the result set, so that would leave the list scrolled down by the inserted rows.
       maintainVisibleContentPosition={{disabled: true}}

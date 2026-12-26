@@ -125,10 +125,7 @@ import {KaraokeHelpScreen} from '#src/Screens/Karaoke/KaraokeHelpScreen';
 import {KaraokeLogPerformanceScreen} from '#src/Screens/Karaoke/KaraokeLogPerformanceScreen';
 import {KaraokePerformanceListScreen} from '#src/Screens/Karaoke/KaraokePerformanceListScreen';
 import {KaraokeSearchScreen} from '#src/Screens/Karaoke/KaraokeSearchScreen';
-import {KrakenTalkActiveCallScreen} from '#src/Screens/KrakenTalk/KrakenTalkActiveCallScreen';
-import {KrakenTalkCreateScreen} from '#src/Screens/KrakenTalk/KrakenTalkCreateScreen';
 import {KrakenTalkHelpScreen} from '#src/Screens/KrakenTalk/KrakenTalkHelpScreen';
-import {KrakenTalkReceiveScreen} from '#src/Screens/KrakenTalk/KrakenTalkReceiveScreen';
 import {LfgAddParticipantScreen} from '#src/Screens/LFG/LfgAddParticipantScreen';
 import {LfgCreateHelpScreen} from '#src/Screens/LFG/LfgCreateHelpScreen';
 import {LfgCreateScreen} from '#src/Screens/LFG/LfgCreateScreen';
@@ -404,13 +401,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       <Stack.Screen
         name={CommonStackComponents.moderatorReportsScreen}
         component={ModeratorReportsScreen}
-        options={({
-          route,
-        }: {
-          route: RouteProp<CommonStackParamList, typeof CommonStackComponents.moderatorReportsScreen>;
-        }) => ({
-          title: route.params?.closed ? 'Closed Reports' : 'Open Reports',
-        })}
+        options={{title: 'Reports'}}
       />
       <Stack.Screen
         name={CommonStackComponents.moderatorLogScreen}
@@ -1144,21 +1135,6 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.loggingHelpScreen}
         component={LoggingHelpScreen}
         options={{title: 'Logging Help'}}
-      />
-      <Stack.Screen
-        name={CommonStackComponents.krakenTalkCreateScreen}
-        component={KrakenTalkCreateScreen}
-        options={{title: 'New Call'}}
-      />
-      <Stack.Screen
-        name={CommonStackComponents.krakenTalkReceiveScreen}
-        component={KrakenTalkReceiveScreen}
-        options={{title: 'Incoming Call'}}
-      />
-      <Stack.Screen
-        name={CommonStackComponents.krakenTalkActiveCallScreen}
-        component={KrakenTalkActiveCallScreen}
-        options={{title: 'Call', headerShown: false}}
       />
       <Stack.Screen
         name={CommonStackComponents.krakenTalkHelpScreen}

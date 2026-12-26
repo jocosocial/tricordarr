@@ -1,6 +1,5 @@
 import {
   CommonActions,
-  findFocusedRoute,
   getActionFromState,
   getStateFromPath,
   type NavigationAction,
@@ -85,6 +84,13 @@ const getDestinationOfRoot = (screen: string): DestinationKey | undefined =>
     ? (Object.keys(DESTINATION_SCREENS) as DestinationKey[]).find(key => DESTINATION_SCREENS[key] === screen)
     : undefined;
 
+/**
+ * Whether `routeNames` are the root stack's, which holds the tabs and the screens that cover them (a call, Lighter). It
+ * registers none of the content screens, and a tab switched beneath it stays hidden.
+ */
+const isRootStack = (routeNames?: readonly string[]): boolean =>
+  routeNames?.includes(RootStackComponents.rootContentScreen) === true;
+
 /** The main tab whose stack starts at `screen`, if any. */
 const getTabOfRoot = (screen: string): string | undefined =>
   Object.keys(TAB_ROOT_SCREENS).find(tab => TAB_ROOT_SCREENS[tab] === screen);
@@ -95,7 +101,8 @@ const getTabOfRoot = (screen: string): string | undefined =>
  * 1. A drawer destination's root, with no params, opens its hidden tab (`destination`), as `useOpenDestination` does.
  * 2. A main tab's root, with no params, focuses the tab (`tab`).
  * 3. A common screen, or one registered in the current stack (a Forums-only list from the Forums tab), is a screen of
- *    that stack (`stack`): the same push the call site made on its own `navigation` before.
+ *    that stack (`stack`): the same push the call site made on its own `navigation` before. The root stack is not a
+ *    content stack: from a call screen there, only the root's own screens are pushed on it.
  * 4. Anything else, such as a Forums-only list from another tab, navigates the way a link does, through the linking
  *    config (`link`).
  * A path that matches no route is `none`. With `options.inTab` every path but that is rule 4.
@@ -122,7 +129,7 @@ export const planPath = (path: string, routeNames?: readonly string[], options: 
   if (tab && !params) {
     return {kind: 'tab', tab};
   }
-  if (resolved.pushable || routeNames?.includes(resolved.screen)) {
+  if ((resolved.pushable && !isRootStack(routeNames)) || routeNames?.includes(resolved.screen)) {
     return {
       kind: 'stack',
       screen: resolved.screen,
@@ -174,6 +181,10 @@ export const executePathPlan = (
       logger.warn('No route for path', path);
       return false;
     case 'destination':
+      // Over the tabs, a tab switch would happen out of sight. This one also closes what covers them.
+      if (isRootStack(context.navigator?.getState()?.routeNames)) {
+        return navigateToDestinationTab(plan.key);
+      }
       return context.openDestination(plan.key);
     case 'tab': {
       if (options.mode === 'replace' && context.navigator) {
@@ -184,7 +195,10 @@ export const executePathPlan = (
       if (!navigationRef.isReady()) {
         return false;
       }
-      navigationRef.dispatch(CommonActions.navigate(RootStackComponents.rootContentScreen, {screen: plan.tab}));
+      // `pop`, so a screen over the tabs (a call) is closed instead of a second set of tabs going on top of it.
+      navigationRef.dispatch(
+        CommonActions.navigate(RootStackComponents.rootContentScreen, {screen: plan.tab}, {pop: true}),
+      );
       return true;
     }
     case 'stack': {
@@ -243,31 +257,4 @@ export const openPath = (path: string, options: OpenPathOptions = {}): boolean =
     navigator,
     openDestination: navigateToDestinationTab,
   });
-};
-
-/** The screens a link opens on top of whatever the user is looking at, rather than in their own tab. */
-const IN_PLACE_SCREENS = ['KrakenTalkReceiveScreen'];
-
-/**
- * How a link that arrives while the app is running moves to its state: the `getActionFromState` of the linking config.
- * An incoming call opens in the current stack, so that ending it returns the user to where they were. A screen that
- * can't take it, such as a setup step, leaves the link to open as usual.
- *
- * The action must name its `target`: a link is otherwise dispatched to the root navigator, which has no such screen.
- *
- * @param state The state the link resolved to.
- * @param config The linking config.
- */
-export const getExternalLinkAction = (
-  state: Parameters<typeof getActionFromState>[0],
-  config: Parameters<typeof getActionFromState>[1],
-): ReturnType<typeof getActionFromState> => {
-  const route = findFocusedRoute(state);
-  if (route && IN_PLACE_SCREENS.includes(route.name)) {
-    const focused = getFocusedNavigatorState();
-    if (focused?.routeNames.includes(route.name)) {
-      return {...CommonActions.navigate(route.name, route.params), target: focused.key};
-    }
-  }
-  return getActionFromState(state, config);
 };

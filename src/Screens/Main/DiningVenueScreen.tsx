@@ -1,9 +1,8 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useMemo} from 'react';
-import {Divider} from 'react-native-paper';
 
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
-import {ListItem} from '#src/Components/Lists/ListItem';
+import {DiningVenueMenusGroup} from '#src/Components/Lists/Dining/DiningVenueMenusGroup';
 import {DiningScreenActionsMenu} from '#src/Components/Menus/Main/DiningScreenActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -12,9 +11,7 @@ import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useDiningHeader} from '#src/Hooks/UI/useDiningHeader';
-import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
-import {AppPaths} from '#src/Libraries/AppPaths';
-import {getMenuPdfPath, groupMenusByVenue} from '#src/Libraries/Dining/HalMenus';
+import {groupMenusByVenue} from '#src/Libraries/Dining/HalMenus';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useHalMenusQuery} from '#src/Queries/Dining/DiningQueries';
 import {DiningFeatureScreen} from '#src/Screens/Checkpoint/DiningFeatureScreen';
@@ -27,7 +24,8 @@ const actionsMenu = <DiningScreenActionsMenu />;
 
 /**
  * The menus of one Holland America venue for the cruise's ship, each opening in the app. The venue comes from the same
- * menu list as the venue list, so it is cached when arriving from there. Behind the dining checkpoints.
+ * menu list as the venue list, so it is cached when arriving from there. In a split view the venue list shows every
+ * venue's menus itself, so there this screen opens only from a link. Behind the dining checkpoints.
  */
 export const DiningVenueScreen = (props: Props) => (
   <DiningFeatureScreen>
@@ -37,7 +35,6 @@ export const DiningVenueScreen = (props: Props) => (
 
 const DiningVenueScreenInner = ({route}: Props) => {
   const {venueKey} = route.params;
-  const openPath = useOpenPath();
   const {data, isLoading, isError, refresh} = useHalMenusQuery();
   useDiningHeader(actionsMenu);
   const {refreshing, onRefresh} = useRefresh({refresh});
@@ -68,20 +65,7 @@ const DiningVenueScreenInner = ({route}: Props) => {
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <ListTitleView title={venue.name} />
-        {venue.menus.map(menu => {
-          const hasPdf = getMenuPdfPath(menu) !== undefined;
-          return (
-            <React.Fragment key={menu.id}>
-              <ListItem
-                title={menu.name}
-                description={menu.data.meal}
-                disabled={!hasPdf}
-                onPress={hasPdf ? () => openPath(AppPaths.diningMenu(menu.id)) : undefined}
-              />
-              <Divider bold={true} />
-            </React.Fragment>
-          );
-        })}
+        <DiningVenueMenusGroup venue={venue} />
       </ScrollingContentView>
     </AppView>
   );

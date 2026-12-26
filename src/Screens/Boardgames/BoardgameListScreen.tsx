@@ -19,6 +19,7 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
+import {useEmptyListPane} from '#src/Navigation/Split/Panes';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useBoardgamesQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -36,6 +37,7 @@ export const BoardgameListScreen = (props: Props) => {
   );
 };
 
+/** Every game, or the user's favorites. On a tablet it is a list pane, and a game opens beside it. */
 const BoardgameListScreenInner = ({navigation}: Props) => {
   const openPath = useOpenPath();
   const {isLoggedIn} = useSession();
@@ -91,14 +93,6 @@ const BoardgameListScreenInner = ({navigation}: Props) => {
     });
   }, [getNavButtons, navigation]);
 
-  if (isLoading) {
-    return (
-      <AppView>
-        <LoadingView />
-      </AppView>
-    );
-  }
-
   const items = data
     ? flattenPagesUnique(
         data,
@@ -106,6 +100,16 @@ const BoardgameListScreenInner = ({navigation}: Props) => {
         g => g.gameID,
       )
     : [];
+  // An empty list of favorites has nothing to pick beside it.
+  useEmptyListPane(!isLoading && items.length === 0);
+
+  if (isLoading) {
+    return (
+      <AppView>
+        <LoadingView />
+      </AppView>
+    );
+  }
 
   return (
     <AppView>

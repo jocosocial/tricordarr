@@ -1,6 +1,8 @@
+import type {StackNavigationState} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
-import React, {useState} from 'react';
+import React, {type ReactNode, useState} from 'react';
 
+import {OobeFrameView} from '#src/Components/Views/OobeFrameView';
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {CommonScreens} from '#src/Navigation/Stacks/Common/CommonScreens';
@@ -17,6 +19,11 @@ import {LoginScreen} from '#src/Screens/Settings/Account/LoginScreen';
 import {RegisterConductScreen} from '#src/Screens/Settings/Account/RegisterConductScreen';
 import {RegisterScreen} from '#src/Screens/Settings/Account/RegisterScreen';
 
+/** On a tablet, frames the steps with the app artwork and the list of steps (see OobeFrameView). */
+const renderOobeFrame = ({state, children}: {state: StackNavigationState<OobeStackParamList>; children: ReactNode}) => (
+  <OobeFrameView state={state}>{children}</OobeFrameView>
+);
+
 /**
  * The setup flow: first run, boarding from pre-registration, and adding an account. See
  * OnboardingMode. Entered at a specific screen for the latter two; first run starts at the welcome
@@ -32,7 +39,10 @@ export const OobeStackNavigator = () => {
   const initialRouteName = resumingMode ? OobeStackComponents.oobeSessionScreen : OobeStackComponents.oobeWelcomeScreen;
 
   return (
-    <Stack.Navigator initialRouteName={initialRouteName} screenOptions={{...screenOptions, headerShown: true}}>
+    <Stack.Navigator
+      initialRouteName={initialRouteName}
+      screenOptions={{...screenOptions, headerShown: true}}
+      layout={renderOobeFrame}>
       <Stack.Screen
         name={OobeStackComponents.oobeWelcomeScreen}
         component={OobeWelcomeScreen}

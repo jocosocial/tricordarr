@@ -35,6 +35,7 @@ import {countListRoutes} from '#src/Navigation/Split/PaneModel';
 import {
   isListRoute,
   isMainRoute,
+  isMaintenanceRoute,
   isTimeRoute,
   PaneContext,
   type SplitState,
@@ -348,7 +349,12 @@ const PanesNavigator = ({
               <FormFactorWidthProvider width={detailWidth}>
                 {showsDetail && <StackView {...common} state={slice(detailRoutes)} descriptors={detailDescriptors} />}
                 {!showsDetail && emptyPane && (
-                  <EmptyPane {...emptyPane} hidesText={emptyTextHides > 0} width={detailWidth} />
+                  <EmptyPane
+                    {...emptyPane}
+                    hidesText={emptyTextHides > 0}
+                    listOpensInMaintenance={isMaintenanceRoute(listRoutes[0]?.name ?? '')}
+                    width={detailWidth}
+                  />
                 )}
               </FormFactorWidthProvider>
             </PaneContext.Provider>

@@ -29,6 +29,8 @@ interface MarkdownScreenBaseProps {
   scrollViewStyle?: object;
   actionsMenu?: ReactElement;
   disablePreRegistrationWarning?: boolean;
+  /** How wide the text runs on a tablet. A standalone document, such as the FAQ, takes the whole page. */
+  contentWidth?: 'reading' | 'full';
 }
 
 /**
@@ -48,6 +50,7 @@ export const MarkdownScreenBase = ({
   scrollViewStyle,
   actionsMenu,
   disablePreRegistrationWarning,
+  contentWidth = 'reading',
 }: MarkdownScreenBaseProps) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [submittedSearchQuery, setSubmittedSearchQuery] = useState('');
@@ -197,14 +200,14 @@ export const MarkdownScreenBase = ({
 
   if (!data) {
     return (
-      <AppView disablePreRegistrationWarning={disablePreRegistrationWarning}>
+      <AppView disablePreRegistrationWarning={disablePreRegistrationWarning} contentWidth={contentWidth}>
         <LoadingView />
       </AppView>
     );
   }
 
   return (
-    <AppView disablePreRegistrationWarning={disablePreRegistrationWarning}>
+    <AppView disablePreRegistrationWarning={disablePreRegistrationWarning} contentWidth={contentWidth}>
       {isSearchActive && enableSearch && (
         <>
           <SearchBarBase

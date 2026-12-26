@@ -10,6 +10,7 @@ import {ContentPostForm} from '#src/Components/Forms/ContentPostForm';
 import {SeamailCreateForm} from '#src/Components/Forms/SeamailCreateForm';
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {AppView} from '#src/Components/Views/AppView';
+import {ContentColumnView} from '#src/Components/Views/Content/ContentColumnView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {FezOutboxEditGate} from '#src/Components/Views/Static/FezOutboxEditGate';
 import {InitialUsersGate} from '#src/Components/Views/Static/InitialUsersGate';
@@ -226,6 +227,8 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers, outboxItem}:
     });
   }, [getNavButtons, navigation]);
 
+  // ContentPostForm doesn't cap itself, because a chat's composer spans the screen, so this one is put in the reading
+  // column here.
   // AppView leaves the snackbar to this screen: drawn at the bottom of the content area, it sits
   // just above the composer and rides up with it when the keyboard opens instead of covering it.
   return (
@@ -244,15 +247,17 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers, outboxItem}:
           </ScrollingContentView>
           <AppSnackbar ignoreBottomInset={true} />
         </View>
-        <ContentPostForm
-          formRef={seamailPostFormRef}
-          initialValues={initialPostValues}
-          overrideSubmitting={fezMutation.isPending || offlinePrompting}
-          onPress={onSubmit}
-          onSubmit={onPostSubmit}
-          enablePhotos={false}
-          disabled={!seamailFormValid}
-        />
+        <ContentColumnView>
+          <ContentPostForm
+            formRef={seamailPostFormRef}
+            initialValues={initialPostValues}
+            overrideSubmitting={fezMutation.isPending || offlinePrompting}
+            onPress={onSubmit}
+            onSubmit={onPostSubmit}
+            enablePhotos={false}
+            disabled={!seamailFormValid}
+          />
+        </ContentColumnView>
       </KeyboardAvoidingView>
     </AppView>
   );

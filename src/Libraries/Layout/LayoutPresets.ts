@@ -9,6 +9,11 @@ export const TWO_COLUMN_MIN_WIDTH = 700;
 export const TWO_PANE_MIN_WIDTH = 840;
 /** The narrowest page with room for more than two columns' worth of content. */
 export const ROOMY_MIN_WIDTH = 1000;
+/**
+ * The narrowest cell of a grid of text cards, such as the daily themes: four across an iPad in landscape, two in
+ * portrait. Narrower than this, a card's text wraps too often to read.
+ */
+export const CARD_GRID_MIN_ITEM_WIDTH = 240;
 
 /**
  * The narrow pane of a split view:

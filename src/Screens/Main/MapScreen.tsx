@@ -11,8 +11,10 @@ import {DeckMapMenu} from '#src/Components/Menus/DeckMapMenu';
 import {MapScreenActionsMenu} from '#src/Components/Menus/Main/MapScreenActionsMenu';
 import {MapSearchBar} from '#src/Components/Search/MapSearchBar';
 import {AppView} from '#src/Components/Views/AppView';
+import {ColumnsView} from '#src/Components/Views/Content/ColumnsView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
+import {MapDeckListView} from '#src/Components/Views/MapDeckListView';
 import {MapHighlightOverlay} from '#src/Components/Views/MapHighlightOverlay';
 import {MapIndicatorView} from '#src/Components/Views/MapIndicatorView';
 import {ErrorView} from '#src/Components/Views/Static/ErrorView';
@@ -21,11 +23,21 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useCachedImageSource} from '#src/Hooks/Image/useCachedImageSource';
 import {useColumnWidth} from '#src/Hooks/Layout/useColumnWidth';
+import {usePageSpace} from '#src/Hooks/Layout/usePageSpace';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
-import {type MapTarget, resolveTarget, type ShipSearchResult} from '#src/Libraries/ShipIndex';
+import {
+  getDeckPlanMaxWidth,
+  getDeckRooms,
+  getDeckTitle,
+  getTargetScrollFraction,
+  type MapTarget,
+  resolveTarget,
+  type ShipSearchResult,
+} from '#src/Libraries/ShipIndex';
 import {joinUrl} from '#src/Libraries/UrlParser';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useShipIndexQuery} from '#src/Queries/Ship/ShipQueries';
@@ -39,13 +51,18 @@ const SCROLL_TOP_PADDING = 24;
 const MAP_CHROME_ALLOWANCE = 160;
 
 /**
- * The ship deck map, with deck switching and search. On tablet layouts the deck image is held to the reading column and
+ * The ship deck map, with deck switching and search. Where the page has room for columns, the search and the list of
+ * decks are a sidebar and the plan takes the rest of the width and all of the height, since a deck plan is tall and
+ * narrow. Otherwise search and the decks are in the header, and on a tablet the plan is held to the reading column and
  * centered instead of filling the window.
  */
 export const MapScreen = ({navigation, route}: Props) => {
   const {commonStyles, styleDefaults} = useStyles();
+  const {theme} = useAppTheme();
   const {isCompact} = useFormFactor();
   const columnWidth = useColumnWidth('reading');
+  const {pageSpace, onLayout: onPageLayout} = usePageSpace();
+  const hasColumns = pageSpace === 'columns';
   const {appConfig} = useConfig();
   const serverProfile = useServerProfile();
   const {serverUrl} = useSwiftarrQueryClient();
@@ -82,6 +99,7 @@ export const MapScreen = ({navigation, route}: Props) => {
   const lastScrolledKey = useRef<string | undefined>(undefined);
   const preloadedRef = useRef(false);
   const previousShipRef = useRef<string | undefined>(undefined);
+  const previousParamsKeyRef = useRef<string | undefined>(undefined);
 
   const params = route.params;
 
@@ -103,6 +121,22 @@ export const MapScreen = ({navigation, route}: Props) => {
       return;
     }
     previousShipRef.current = index.ship;
+
+    // New params are a new place to show, as when a link opens the map that is already open, so they take over from a
+    // deck picked by hand, and the map scrolls even when they resolve to the same spot as before. A refetched index
+    // alone leaves both alone.
+    const paramsKey = JSON.stringify([
+      params?.deckNumber,
+      params?.region,
+      params?.venue,
+      params?.room,
+      params?.location,
+    ]);
+    if (previousParamsKeyRef.current !== paramsKey) {
+      previousParamsKeyRef.current = paramsKey;
+      setManualDeckNumber(undefined);
+      lastScrolledKey.current = undefined;
+    }
 
     setActiveTarget(
       resolveTarget(index, {
@@ -145,25 +179,30 @@ export const MapScreen = ({navigation, route}: Props) => {
     setManualDeckNumber(deck.number);
   }, []);
 
+  // A pick always scrolls to its result, even the same one again after the plan was scrolled away from it.
   const onSelectSearchResult = useCallback((result: ShipSearchResult) => {
     setManualDeckNumber(undefined);
+    lastScrolledKey.current = undefined;
     setActiveTarget({deckNumber: result.deckNumber, labels: result.labels});
     setSearchVisible(false);
   }, []);
 
+  // The sidebar has the search and the decks, so their buttons go while it is on the page.
   const getNavButtons = useCallback(() => {
     return (
       <View>
         <MaterialHeaderButtons>
-          <Item title={'Search'} iconName={AppIcons.search} onPress={() => setSearchVisible(v => !v)} />
-          {index && shipDeck && (
+          {!hasColumns && (
+            <Item title={'Search'} iconName={AppIcons.search} onPress={() => setSearchVisible(v => !v)} />
+          )}
+          {!hasColumns && index && shipDeck && (
             <DeckMapMenu decks={index.decks} currentDeckNumber={shipDeck.number} onSelect={onSelectDeck} />
           )}
           <MapScreenActionsMenu />
         </MaterialHeaderButtons>
       </View>
     );
-  }, [index, shipDeck, onSelectDeck]);
+  }, [hasColumns, index, shipDeck, onSelectDeck]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -180,27 +219,39 @@ export const MapScreen = ({navigation, route}: Props) => {
     setViewportHeight(event.nativeEvent.layout.height);
   }, []);
 
+  // The plan is drawn anew when the sidebar comes or goes, at the top and another size, so it goes back to the target.
+  // Not after a deck was picked by hand, since the target is then on another deck.
+  const previousHasColumnsRef = useRef(hasColumns);
+  useEffect(() => {
+    if (previousHasColumnsRef.current === hasColumns) {
+      return;
+    }
+    previousHasColumnsRef.current = hasColumns;
+    if (manualDeckNumber === undefined) {
+      lastScrolledKey.current = undefined;
+    }
+  }, [hasColumns, manualDeckNumber]);
+
   // Scroll to the resolved target once its layout is known. Re-runs only when the
   // target itself changes (deck/region/labels), not on every layout pass.
   useEffect(() => {
-    if (!activeTarget || !shipDeck || imageLayout.height === 0) {
+    if (!shipDeck || imageLayout.height === 0) {
       return;
     }
-    const key = `${activeTarget.deckNumber}:${activeTarget.region ?? ''}:${activeTarget.labels
-      .map(l => `${l.x},${l.y}`)
-      .join(',')}`;
+    const key = activeTarget
+      ? `${activeTarget.deckNumber}:${activeTarget.region ?? ''}:${activeTarget.labels.map(l => `${l.x},${l.y}`).join(',')}`
+      : 'none';
     if (lastScrolledKey.current === key) {
       return;
     }
     lastScrolledKey.current = key;
 
-    let fraction = 0;
-    if (activeTarget.labels.length > 0) {
-      fraction = Math.min(...activeTarget.labels.map(l => l.y));
-    } else if (activeTarget.region) {
-      fraction = shipDeck.regions[activeTarget.region][0];
+    // No target, or one that names only a deck, opens at the very top, so the deck's title is not scrolled away.
+    const fraction = activeTarget ? getTargetScrollFraction(activeTarget, shipDeck) : undefined;
+    if (fraction === undefined) {
+      scrollViewRef.current?.scrollTo({y: 0, animated: true});
+      return;
     }
-
     if (!imageContainerRef.current || !scrollContentRef.current) {
       return;
     }
@@ -229,16 +280,19 @@ export const MapScreen = ({navigation, route}: Props) => {
     return () => clearTimeout(timer);
   }, [index, imageSource?.uri, imageLoading, shipDeck?.number, buildShipAssetUrl, appConfig.imagePreloadDelaySeconds]);
 
-  // On medium/expanded widths the deck is held to the reading column instead of stretching across the
-  // whole window, and centered. A landscape deck image is also fit to the viewport height when that is
-  // narrower. The cap applies from the first render: an uncapped first frame would decode the deck at
-  // window width, which for this tall image is a bitmap Android refuses to draw. Phones fill the width.
-  const maxColumnImageWidth = columnWidth - styleDefaults.marginSize * 2;
+  // On medium/expanded widths without the sidebar the deck is held to the reading column instead of stretching
+  // across the whole window, and centered. Beside the sidebar it takes its column's width. A landscape deck image is
+  // also fit to the viewport height when that is narrower. The cap applies from the first render: an uncapped first
+  // frame would decode the deck at window width, which for this tall image is a bitmap Android refuses to draw. The
+  // page measures as one column until it lays out, so the sidebar never comes first. Phones fill the width.
   const maxImageWidth = isCompact
     ? undefined
-    : aspectRatio && aspectRatio >= 1 && viewportHeight > 0
-      ? Math.min(maxColumnImageWidth, (viewportHeight - MAP_CHROME_ALLOWANCE) * aspectRatio)
-      : maxColumnImageWidth;
+    : getDeckPlanMaxWidth({
+        aspectRatio,
+        viewportHeight,
+        chromeHeight: MAP_CHROME_ALLOWANCE,
+        widthCap: hasColumns ? undefined : columnWidth - styleDefaults.marginSize * 2,
+      });
 
   const styles = useMemo(
     () =>
@@ -253,7 +307,7 @@ export const MapScreen = ({navigation, route}: Props) => {
         },
         imageWrap: {
           position: 'relative',
-          ...(maxImageWidth !== undefined ? {width: maxImageWidth, alignSelf: 'center'} : undefined),
+          ...(maxImageWidth !== undefined ? {width: '100%', maxWidth: maxImageWidth, alignSelf: 'center'} : undefined),
         },
         image: {
           flex: 1,
@@ -275,8 +329,13 @@ export const MapScreen = ({navigation, route}: Props) => {
           ...commonStyles.justifyCenter,
           ...commonStyles.alignItemsCenter,
         },
+        sidebar: {
+          ...commonStyles.flex,
+          borderRightWidth: StyleSheet.hairlineWidth,
+          borderColor: theme.colors.outlineVariant,
+        },
       }),
-    [aspectRatio, commonStyles, maxImageWidth],
+    [aspectRatio, commonStyles, maxImageWidth, theme.colors.outlineVariant],
   );
 
   if (isLoading) {
@@ -295,49 +354,79 @@ export const MapScreen = ({navigation, route}: Props) => {
     return <ErrorView refreshing={refreshing || isRefetching} onRefresh={handleRefresh} />;
   }
 
+  const loadingOverlay = imageLoading && (
+    <View style={styles.imageLoadingOverlay} pointerEvents={'none'}>
+      <ActivityIndicator />
+    </View>
+  );
+
+  // Its own view, so the plan's height is measured whether it is the whole page or the column beside the sidebar.
+  const plan = (
+    <View style={commonStyles.flex} onLayout={handleViewportLayout}>
+      <ScrollingContentView
+        isStack={true}
+        ref={scrollViewRef}
+        refreshControl={<AppRefreshControl refreshing={refreshing || isRefetching} onRefresh={handleRefresh} />}>
+        <View
+          ref={ref => {
+            scrollContentRef.current = ref;
+          }}>
+          <ListTitleView title={getDeckTitle(shipDeck)} subtitle={getDeckRooms(shipDeck)} />
+          <MapIndicatorView direction={'Forward'} />
+          <View style={styles.imagePadding}>
+            <View
+              style={styles.imageWrap}
+              ref={ref => {
+                imageContainerRef.current = ref;
+              }}
+              onLayout={handleImageLayout}>
+              {imageSource && (
+                <FastImage
+                  key={shipDeck.number}
+                  style={styles.image as FastImageStyle}
+                  source={imageSource}
+                  onLoadEnd={() => setImageLoading(false)}
+                />
+              )}
+              <MapHighlightOverlay width={imageLayout.width} height={imageLayout.height} labels={highlightLabels} />
+            </View>
+          </View>
+          <MapIndicatorView direction={'Aft'} />
+        </View>
+      </ScrollingContentView>
+      {hasColumns && loadingOverlay}
+    </View>
+  );
+
+  if (hasColumns) {
+    // The search is always on show in the sidebar, and its results push the decks down.
+    return (
+      <AppView contentWidth={'full'}>
+        <View style={commonStyles.flex} onLayout={onPageLayout}>
+          <ColumnsView
+            preset={'sidebar'}
+            fill={true}
+            columns={[
+              <View key={'sidebar'} style={styles.sidebar}>
+                <MapSearchBar visible={true} inline={true} index={index} onSelectResult={onSelectSearchResult} />
+                <ScrollingContentView isStack={true}>
+                  <MapDeckListView decks={index.decks} currentDeckNumber={shipDeck.number} onSelect={onSelectDeck} />
+                </ScrollingContentView>
+              </View>,
+              <React.Fragment key={'plan'}>{plan}</React.Fragment>,
+            ]}
+          />
+        </View>
+      </AppView>
+    );
+  }
+
   return (
     <AppView contentWidth={'full'}>
-      <View style={commonStyles.flex} onLayout={handleViewportLayout}>
-        <ScrollingContentView
-          isStack={true}
-          ref={scrollViewRef}
-          refreshControl={<AppRefreshControl refreshing={refreshing || isRefetching} onRefresh={handleRefresh} />}>
-          <View
-            ref={ref => {
-              scrollContentRef.current = ref;
-            }}>
-            <ListTitleView
-              title={`Deck ${shipDeck.number}${shipDeck.name ? ` - ${shipDeck.name}` : ''}`}
-              subtitle={shipDeck.roomStart ? `Staterooms ${shipDeck.roomStart} - ${shipDeck.roomEnd}` : undefined}
-            />
-            <MapIndicatorView direction={'Forward'} />
-            <View style={styles.imagePadding}>
-              <View
-                style={styles.imageWrap}
-                ref={ref => {
-                  imageContainerRef.current = ref;
-                }}
-                onLayout={handleImageLayout}>
-                {imageSource && (
-                  <FastImage
-                    key={shipDeck.number}
-                    style={styles.image as FastImageStyle}
-                    source={imageSource}
-                    onLoadEnd={() => setImageLoading(false)}
-                  />
-                )}
-                <MapHighlightOverlay width={imageLayout.width} height={imageLayout.height} labels={highlightLabels} />
-              </View>
-            </View>
-            <MapIndicatorView direction={'Aft'} />
-          </View>
-        </ScrollingContentView>
+      <View style={commonStyles.flex} onLayout={onPageLayout}>
+        {plan}
       </View>
-      {imageLoading && (
-        <View style={styles.imageLoadingOverlay} pointerEvents={'none'}>
-          <ActivityIndicator />
-        </View>
-      )}
+      {loadingOverlay}
       {/* Deliberately outside ScrollingContentView: this must stay visible regardless
           of scroll position, or hitting search while looking at the aft of the ship
           appears to do nothing. */}

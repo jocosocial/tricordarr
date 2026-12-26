@@ -1,5 +1,5 @@
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
-import type {QuartermasterData} from '#src/Structs/ControllerStructs';
+import type {QuartermasterData, UserHeader} from '#src/Structs/ControllerStructs';
 
 /**
  * Who is looking at a Quartermastarr item.
@@ -90,4 +90,25 @@ export const canMessageQuartermasterOwner = (item: QuartermasterData, viewer: Qu
  */
 export const getQuartermasterSeamailSubject = (item: QuartermasterData): string => {
   return `Re: Quartermastarr Item - ${item.itemName}`;
+};
+
+/**
+ * The name to show for an item. A quarantined item's name is the server's masked text, so a plain notice stands in for
+ * it, the same wherever the item is shown.
+ */
+export const getQuartermasterItemTitle = (item: QuartermasterData): string => {
+  return isQuarantinedQuartermasterItem(item) ? 'Item is under moderator review' : item.itemName;
+};
+
+/**
+ * The description lines of an item's row in the list: where it is, then who posted it ("Anonymous" when the owner's name
+ * is hidden). A quarantined item's location is masked text that would only repeat the title's notice, so it is left out,
+ * and so is an empty one. `formatOwner` names the owner as the row shows them.
+ */
+export const getQuartermasterRowLines = (
+  item: QuartermasterData,
+  formatOwner: (owner: UserHeader) => string,
+): string[] => {
+  const location = isQuarantinedQuartermasterItem(item) ? undefined : item.location;
+  return [...(location ? [location] : []), item.owner ? formatOwner(item.owner) : 'Anonymous'];
 };

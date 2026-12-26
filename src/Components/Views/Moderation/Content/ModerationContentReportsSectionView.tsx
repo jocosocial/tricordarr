@@ -1,11 +1,8 @@
 import React from 'react';
-import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {ModerationReportListItem} from '#src/Components/Lists/Items/Moderation/ModerationReportListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import type {ReportModerationData} from '#src/Structs/ControllerStructs';
 
 interface ModerationContentReportsSectionViewProps {
@@ -14,24 +11,21 @@ interface ModerationContentReportsSectionViewProps {
 }
 
 /**
- * Reports section on a content moderate screen. Renders a header, an empty message, or one row per report.
+ * Reports section on a content moderate screen. Renders a heading and an empty message, or one row per report.
  */
 export const ModerationContentReportsSectionView = ({
   reports,
   emptyMessage = 'No reports on this content.',
 }: ModerationContentReportsSectionViewProps) => {
   return (
-    <View>
-      <ListSection>
-        <ListSubheader>Reports</ListSubheader>
-      </ListSection>
+    <RowGroup title={'Reports'}>
       {reports.length === 0 ? (
-        <PaddedContentView padTop={true}>
+        <GroupContentRow>
           <Text>{emptyMessage}</Text>
-        </PaddedContentView>
+        </GroupContentRow>
       ) : (
         reports.map(report => <ModerationReportListItem key={report.id} report={report} />)
       )}
-    </View>
+    </RowGroup>
   );
 };

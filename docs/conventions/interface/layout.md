@@ -11,10 +11,13 @@ The same screen has to work on a phone, a tablet and half of a split screen.
   lists of cards, or `'full'` to opt out. Smaller pieces use a shared style such as `commonStyles.messageBubble`.
 - **Wrap anything pinned beside a `ScrollingContentView` in `ContentColumnView`**, such as a composer. The scroll view
   takes over the column, so its siblings would otherwise stretch.
-- **Grids** work out their columns from `layout.gridMinItemWidth` and take their scroll props from
-  `useGridScrollAnchor()`. That keeps the user's place when the number of columns changes. Use `getGridColumnCount()`
-  with 16 between cells and at the edges. A grid that takes the whole window (performers, the photo stream) uses
-  `contentWidth='full'`, so a drag anywhere scrolls it.
+- **A chat or a list of forum posts uses `contentWidth='full'`**, composer included. Bubbles and post photos keep
+  their own caps.
+- **Grids** work out their columns from `layout.gridMinItemWidth`, or `CARD_GRID_MIN_ITEM_WIDTH` for cards of text
+  such as the daily themes, and take their scroll props from `useGridScrollAnchor()`. That keeps the user's place when
+  the number of columns changes. A short grid drawn in a plain scroll view doesn't remount, so it needs no anchor. Use
+  `getGridColumnCount()` with 16 between cells and at the edges. A grid that takes the whole window (performers, the
+  photo stream, the daily themes) uses `contentWidth='full'`, so a drag anywhere scrolls it.
 - **A grid that a side pane opens beside** is drawn by `GridSwapView`, so its columns change without a jump or a blank.
 - **A band that spans the content area** (a section title above a capped column) goes in the `fullWidthHeader` prop of
   `ScrollingContentView`, not inside the column.
@@ -35,3 +38,6 @@ or add a preset there, so that similar screens keep looking alike.
 
 Ask `usePageSpace()` whether a page has room for columns. It measures the page and not the window, so it is right in a
 pane too. When it says `single`, stack the pieces in the order that suits a phone.
+
+Columns that each scroll on their own, such as two lists, pass `fill` to `ColumnsView` instead of measuring the page's
+height. The row then takes the height it is given, and each column's content uses `flex: 1`.

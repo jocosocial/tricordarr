@@ -2,16 +2,18 @@ import type {StackScreenProps} from '@react-navigation/stack';
 import type {AxiosError} from 'axios';
 import type {FormikHelpers} from 'formik';
 import React, {useCallback, useEffect} from 'react';
-import {Divider, Text} from 'react-native-paper';
+import {View} from 'react-native';
+import {Text} from 'react-native-paper';
 
 import {HuntHeaderButtons} from '#src/Components/Buttons/HeaderButtons/HuntHeaderButtons';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {HuntPuzzleCallInForm} from '#src/Components/Forms/HuntPuzzleCallInForm';
 import {HuntPuzzleCallInListItem} from '#src/Components/Lists/Items/Hunts/HuntPuzzleCallInListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {ContentText} from '#src/Components/Text/ContentText';
 import {AppView} from '#src/Components/Views/AppView';
+import {ColumnsView} from '#src/Components/Views/Content/ColumnsView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HuntLoadErrorView} from '#src/Components/Views/Hunts/HuntLoadErrorView';
@@ -21,6 +23,7 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useHuntPuzzleData} from '#src/Hooks/Hunt/useHuntPuzzleData';
+import {usePageSpace} from '#src/Hooks/Layout/usePageSpace';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -50,7 +53,8 @@ export const HuntPuzzleScreen = (props: Props) => {
 };
 
 /**
- * Puzzle body, call-in form, and prior submissions for one puzzle.
+ * Puzzle body, call-in form, and prior submissions for one puzzle. Where the page has room and there are submissions,
+ * they go in a narrow column after the puzzle and its form.
  */
 const HuntPuzzleScreenInner = ({navigation, route}: Props) => {
   const openPath = useOpenPath();
@@ -62,6 +66,7 @@ const HuntPuzzleScreenInner = ({navigation, route}: Props) => {
   const callInMutation = useHuntPuzzleCallInMutation();
   const {isLoggedIn} = useSession();
   const {commonStyles} = useStyles();
+  const {pageSpace, onLayout} = usePageSpace();
 
   const getNavButtons = useCallback(() => {
     const state = navigation.getState();
@@ -126,24 +131,40 @@ const HuntPuzzleScreenInner = ({navigation, route}: Props) => {
     );
   }
 
-  return (
-    <AppView>
-      <ScrollingContentView
-        isStack={true}
-        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListTitleView title={puzzle.title} subtitle={puzzle.huntTitle} />
-        {!!puzzle.body && (
-          <PaddedContentView padTop={true}>
-            <ContentText text={puzzle.body} forceMarkdown={true} />
-          </PaddedContentView>
-        )}
-        {isLoggedIn && !isSolved && (
-          <PaddedContentView padTop={!puzzle.body}>
+  const callIns = callInsNewestFirst.length > 0 && (
+    <RowGroup>
+      {callInsNewestFirst.map((callIn, index) => (
+        <HuntPuzzleCallInListItem key={`${callIn.creationTime}-${callIn.rawSubmission}-${index}`} callIn={callIn} />
+      ))}
+    </RowGroup>
+  );
+
+  const hasAnswerColumn = !isLoggedIn || !isSolved || !!callIns;
+  // Columns only when there is a puzzle to read beside the answers; the answer column is the narrow one.
+  const inColumns = pageSpace === 'columns' && !!puzzle.body && hasAnswerColumn;
+  const padAnswerTop = inColumns || !puzzle.body;
+
+  // Each piece sits in a plain View: PaddedContentView is flex: 1, which would stretch it down a column beside a
+  // taller one.
+  const body = !!puzzle.body && (
+    <View>
+      <PaddedContentView padTop={true}>
+        <ContentText text={puzzle.body} forceMarkdown={true} />
+      </PaddedContentView>
+    </View>
+  );
+  const answer = (
+    <>
+      {isLoggedIn && !isSolved && (
+        <View>
+          <PaddedContentView padTop={padAnswerTop}>
             <HuntPuzzleCallInForm onSubmit={onSubmit} />
           </PaddedContentView>
-        )}
-        {!isLoggedIn && (
-          <PaddedContentView padTop={!puzzle.body}>
+        </View>
+      )}
+      {!isLoggedIn && (
+        <View>
+          <PaddedContentView padTop={padAnswerTop}>
             <Text style={commonStyles.onBackground}>Log in to check your answers and track your progress.</Text>
             <PrimaryActionButton
               testID={'puzzleLogin-button'}
@@ -152,18 +173,36 @@ const HuntPuzzleScreenInner = ({navigation, route}: Props) => {
               style={commonStyles.marginTopSmall}
             />
           </PaddedContentView>
-        )}
-        {callInsNewestFirst.length > 0 && (
-          <ListSection>
-            {callInsNewestFirst.map((callIn, index) => (
-              <React.Fragment key={`${callIn.creationTime}-${callIn.rawSubmission}-${index}`}>
-                {index === 0 && <Divider bold={true} />}
-                <HuntPuzzleCallInListItem callIn={callIn} />
-                <Divider bold={true} />
-              </React.Fragment>
-            ))}
-          </ListSection>
-        )}
+        </View>
+      )}
+    </>
+  );
+  return (
+    <AppView>
+      <ScrollingContentView
+        isStack={true}
+        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+        <ListTitleView title={puzzle.title} subtitle={puzzle.huntTitle} />
+        <View onLayout={onLayout}>
+          {inColumns ? (
+            <ColumnsView
+              preset={'sidebar'}
+              columns={[
+                <>
+                  {answer}
+                  {callIns}
+                </>,
+                body,
+              ]}
+            />
+          ) : (
+            <>
+              {body}
+              {answer}
+              {callIns}
+            </>
+          )}
+        </View>
       </ScrollingContentView>
     </AppView>
   );

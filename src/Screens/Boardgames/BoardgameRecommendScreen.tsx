@@ -16,6 +16,7 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {useEmptyListPane} from '#src/Navigation/Split/Panes';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useBoardgameRecommendMutation} from '#src/Queries/Boardgames/BoardgameMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -57,6 +58,10 @@ export const BoardgameRecommendScreen = (props: Props) => {
   );
 };
 
+/**
+ * The guide's form above the games it recommends. On a tablet it is a list pane: a game opens beside it, and the form
+ * and results stay as they are meanwhile, because the screen stays mounted.
+ */
 const BoardgameRecommendScreenInner = ({navigation}: Props) => {
   const openPath = useOpenPath();
   const {commonStyles} = useStyles();
@@ -64,6 +69,8 @@ const BoardgameRecommendScreenInner = ({navigation}: Props) => {
   const [games, setGames] = useState<BoardgameData[]>([]);
   const [fieldValues, setFieldValues] = useState<BoardgameRecommendationData>(defaultValues);
   const listRef = useRef<FlashListRef<BoardgameData>>(null);
+  // Until the guide has recommended something there is nothing to pick.
+  useEmptyListPane(games.length === 0);
 
   const onSubmit = async (values: BoardgameRecommendationData, helpers: FormikHelpers<BoardgameRecommendationData>) => {
     setFieldValues(values);

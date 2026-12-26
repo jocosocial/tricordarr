@@ -92,6 +92,10 @@ export const useEmptyListPane = (isEmpty: boolean): void => {
 /** Whether a screen shows times on the ship, from `showsTimes` in the route table. */
 export const isTimeRoute = (name: string): boolean => (ROUTES as Record<string, RouteSpec>)[name]?.showsTimes === true;
 
+/** Whether a screen still works in maintenance mode, such as Settings, from `opensInMaintenance` in the route table. */
+export const isMaintenanceRoute = (name: string): boolean =>
+  (ROUTES as Record<string, RouteSpec>)[name]?.opensInMaintenance === true;
+
 /** Whether a screen is a list to pick from, such as the Seamail list, from `pane` in the route table. */
 export const isListRoute = (name: string): boolean => (ROUTES as Record<string, RouteSpec>)[name]?.pane === 'list';
 

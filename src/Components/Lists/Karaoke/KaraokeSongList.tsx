@@ -26,6 +26,10 @@ interface KaraokeSongListProps {
   listHeader?: React.ComponentType<any>;
   /** When true, anchor the scroll buttons above a bottom-right FAB. */
   scrollButtonRaised?: boolean;
+  /** False for a list beside another one, which keeps its own place when the header is tapped. */
+  scrollsToTop?: boolean;
+  /** Come back to the same place when the list is mounted again on the same screen. */
+  restoreScroll?: boolean;
 }
 
 const KaraokeSongListInner = (
@@ -37,6 +41,8 @@ const KaraokeSongListInner = (
     handleLoadNext,
     listHeader,
     scrollButtonRaised,
+    scrollsToTop,
+    restoreScroll,
   }: KaraokeSongListProps,
   ref: React.ForwardedRef<FlashListRef<KaraokeSongListItem>>,
 ) => {
@@ -65,6 +71,8 @@ const KaraokeSongListInner = (
       refreshControl={refreshControl}
       handleLoadNext={handleLoadNext}
       scrollButtonRaised={scrollButtonRaised}
+      scrollsToTop={scrollsToTop}
+      restoreScroll={restoreScroll}
     />
   );
 };

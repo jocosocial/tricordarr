@@ -7,7 +7,7 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {EventLocationActionsMenu} from '#src/Components/Menus/Events/EventLocationActionsMenu';
 import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {AppView} from '#src/Components/Views/AppView';
@@ -152,12 +152,13 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListSection>
+        <RowGroup>
           <DataFieldListItem
             icon={AppIcons.events}
             title={'Event'}
             description={report.eventTitle}
             onPress={eventID ? () => openPath(AppPaths.event(eventID)) : undefined}
+            chevron={!!eventID}
           />
           <EventLocationActionsMenu
             location={report.eventLocation}
@@ -171,6 +172,7 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
             title={'Reporting User'}
             description={getUserBylineString(report.reportingUser, true, true)}
             onPress={handleReportingUser}
+            chevron={true}
           />
           <DataFieldListItem icon={AppIcons.user} title={'Host Name'} description={report.hostName} />
           <DataFieldListItem icon={AppIcons.description} title={'Attendance'} description={report.attendance} />
@@ -190,9 +192,10 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
             title={'Forum Posts'}
             description={`${forumPostCount} ${forumPostCount === 1 ? 'post' : 'posts'}`}
             onPress={forumID ? () => openPath(AppPaths.forumThread(forumID)) : undefined}
+            chevron={!!forumID}
           />
           {filedAtLabel && <DataFieldListItem icon={AppIcons.time} title={'Filed At'} description={filedAtLabel} />}
-        </ListSection>
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

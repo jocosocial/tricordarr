@@ -41,7 +41,8 @@ const EventSearchScreenInner = () => {
   }, [getNavButtons, navigation]);
 
   return (
-    <AppView>
+    // Full width: on a tablet the results are a grid that uses all of it. Phones and compact windows are unaffected.
+    <AppView contentWidth={'full'}>
       <EventSearchBar />
     </AppView>
   );

@@ -27,17 +27,29 @@ interface ColumnsViewProps {
   gap?: number;
   /** The most the last column takes. The others share what it leaves. */
   lastColumnMaxWidth?: number;
+  /**
+   * Take the height the row is given and make every column that tall, for columns that scroll on their own. A column's
+   * content then needs `flex: 1` to fill it. Without it the row is as tall as its content and columns start level.
+   */
+  fill?: boolean;
 }
 
 /**
  * Columns side by side, in a preset's proportions, starting level. The widths are flexible and never computed, so they
  * follow the space while it changes. The caller decides whether there is room for columns, with `usePageSpace`.
  */
-export const ColumnsView = ({preset, columns, gap = 0, lastColumnMaxWidth}: ColumnsViewProps) => {
+export const ColumnsView = ({preset, columns, gap = 0, lastColumnMaxWidth, fill = false}: ColumnsViewProps) => {
   const {commonStyles} = useStyles();
   const styles = useMemo(
-    () => StyleSheet.create({row: {...commonStyles.flexRow, ...commonStyles.alignItemsStart, gap}}),
-    [commonStyles, gap],
+    () =>
+      StyleSheet.create({
+        row: {
+          ...commonStyles.flexRow,
+          ...(fill ? {...commonStyles.flex, alignItems: 'stretch'} : commonStyles.alignItemsStart),
+          gap,
+        },
+      }),
+    [commonStyles, fill, gap],
   );
 
   return (

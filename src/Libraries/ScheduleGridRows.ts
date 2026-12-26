@@ -1,6 +1,7 @@
 /**
  * The rows of the tablet schedule and LFG grid. Pure, so the rules can be tested without a list: how many cards fit
- * across, how items group by start time, and which row an item landed in after the column count changed.
+ * across, how items group by start time or by day, and which row an item landed in after the column count changed. The
+ * day an item is under is `getScheduleListDay`'s, the same as in the single column list.
  */
 
 /** Width in dp the start time column and the list's side padding take from the row. */

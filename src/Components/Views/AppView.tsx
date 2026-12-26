@@ -38,8 +38,8 @@ interface AppViewProps extends PropsWithChildren {
   disableSnackbar?: boolean;
   /**
    * Width of the centered content column on medium/expanded widths. 'reading' (default) suits
-   * text and chat, 'wide' suits card lists, 'full' opts out for screens that manage their own
-   * layout (map, pagers, grids). Always a no-op on compact widths.
+   * text, 'wide' suits card lists, 'full' opts out for screens that manage their own
+   * layout (map, pagers, grids, chats). Always a no-op on compact widths.
    */
   contentWidth?: 'reading' | 'wide' | 'full';
 }

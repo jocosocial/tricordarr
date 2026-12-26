@@ -7,6 +7,7 @@ import {EventType} from '#src/Enums/EventType';
 import type {ScheduleSourceKey} from '#src/Enums/ScheduleSource';
 import {AgeRatingHelpers} from '#src/Helpers/Enums/AgeRatingHelpers';
 import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
+import {addMinutesToWallClock, wallClockOfInstant} from '#src/Libraries/Time/ShipTime';
 import type {EventData, FezData, FezListData} from '#src/Structs/ControllerStructs';
 import type {ScheduleCardMarkerType, ScheduleFilterSettings} from '#src/Types';
 
@@ -242,6 +243,61 @@ export const getScheduleItemMarker = (item: ScheduleListItem, apparentNow: Date)
  */
 export const getScheduleListTimeSeparatorID = (startTime: string, timeZoneID: string) =>
   moment(startTime).tz(timeZoneID).format('YYYY-MM-DD HH:mm');
+
+/** The day of the cruise an item is listed under, in a list divided by day. */
+export interface ScheduleListDay {
+  /** The ship's calendar date of the day, such as `2027-02-21`. The same for every item of the day. */
+  key: string;
+  /** The day as a divider names it, such as "Sunday Feb 21st", or "Feb 21st" without the day of the week. */
+  label: string;
+}
+
+/**
+ * The day of the cruise an item starting at `startTime` is listed under: the ship's date in `timeZoneID`, the zone in
+ * force at its start, with the hours before `dayBoundaryHour` counted as the night before. That is the day the server
+ * files it under and the day picker shows it under. Every list divided by day uses it, on every form factor, so an
+ * item is under the same day everywhere. Never reads the device zone.
+ */
+export const getScheduleListDay = (
+  startTime: string,
+  timeZoneID: string,
+  dayBoundaryHour: number,
+  includeDayOfWeek: boolean = true,
+): ScheduleListDay => {
+  const {year, month, day} = addMinutesToWallClock(wallClockOfInstant(startTime, timeZoneID), -dayBoundaryHour * 60);
+  // A calendar date with no time, so reading it as UTC involves no zone.
+  const date = moment.utc({year, month: month - 1, date: day});
+  return {
+    key: date.format('YYYY-MM-DD'),
+    label: date.format(includeDayOfWeek ? 'dddd MMM Do' : 'MMM Do'),
+  };
+};
+
+/**
+ * The label of the day divider above `item` in a single column list divided by day, or undefined when it needs none:
+ * it is on the same day as `previous`, or either one has no start or zone to place it by. Pass no `previous` for the
+ * first item of the list, which always gets one when it can be placed.
+ */
+export const getScheduleListDayDivider = (
+  previous: Pick<ScheduleListItem, 'startTime' | 'timeZoneID'> | undefined,
+  item: Pick<ScheduleListItem, 'startTime' | 'timeZoneID'>,
+  dayBoundaryHour: number,
+  includeDayOfWeek: boolean = true,
+): string | undefined => {
+  if (!item.startTime || !item.timeZoneID) {
+    return undefined;
+  }
+  const day = getScheduleListDay(item.startTime, item.timeZoneID, dayBoundaryHour, includeDayOfWeek);
+  if (!previous) {
+    return day.label;
+  }
+  if (!previous.startTime || !previous.timeZoneID) {
+    return undefined;
+  }
+  return getScheduleListDay(previous.startTime, previous.timeZoneID, dayBoundaryHour).key === day.key
+    ? undefined
+    : day.label;
+};
 
 export const getCalFeedFromUrl = async (feedUrl: string) => {
   const icalResponse = await ical.async.fromURL(feedUrl);

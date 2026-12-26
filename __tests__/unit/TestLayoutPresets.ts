@@ -1,4 +1,22 @@
-import {getColumnWeight, getPageSpace, getPaneWidth, TWO_COLUMN_MIN_WIDTH} from '#src/Libraries/Layout/LayoutPresets';
+import {getGridColumnCount} from '#src/Libraries/Layout/GridColumns';
+import {
+  CARD_GRID_MIN_ITEM_WIDTH,
+  getColumnWeight,
+  getPageSpace,
+  getPaneWidth,
+  TWO_COLUMN_MIN_WIDTH,
+} from '#src/Libraries/Layout/LayoutPresets';
+
+describe('CARD_GRID_MIN_ITEM_WIDTH', () => {
+  // Content widths beside the closed rail: iPad landscape, iPad portrait, the narrowest medium window.
+  it.each([
+    [1154, 4],
+    [778, 2],
+    [664, 2],
+  ])('fits %d dp in %d card columns', (width, expected) => {
+    expect(getGridColumnCount({width, minItemWidth: CARD_GRID_MIN_ITEM_WIDTH})).toBe(expected);
+  });
+});
 
 describe('getPaneWidth', () => {
   it.each([

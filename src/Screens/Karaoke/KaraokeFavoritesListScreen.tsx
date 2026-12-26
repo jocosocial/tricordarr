@@ -1,19 +1,11 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import type {FlashListRef} from '@shopify/flash-list';
-import React, {useMemo, useRef} from 'react';
+import React from 'react';
 
-import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
-import {KaraokeSongList, type KaraokeSongListItem} from '#src/Components/Lists/Karaoke/KaraokeSongList';
+import {KaraokeSongLibraryView} from '#src/Components/Lists/Karaoke/KaraokeSongLibraryView';
 import {AppView} from '#src/Components/Views/AppView';
-import {ListTitleView} from '#src/Components/Views/ListTitleView';
-import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {usePagination} from '#src/Hooks/List/usePagination';
-import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {useKaraokeSongsQuery} from '#src/Queries/Karaoke/KaraokeQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -36,50 +28,11 @@ export const KaraokeFavoritesListScreen = (props: Props) => {
   );
 };
 
+/** The viewer's favorite songs, as its own page. On the two column page they are a filter of the library instead. */
 const KaraokeFavoritesListScreenInner = (_props: Props) => {
-  const listRef = useRef<FlashListRef<KaraokeSongListItem>>(null);
-  const {data, refetch, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage} = useKaraokeSongsQuery({
-    favorite: true,
-  });
-
-  const {refreshing, onRefresh} = useRefresh({refresh: refetch});
-  const {handleLoadNext} = usePagination({
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  });
-
-  const items = useMemo(
-    () =>
-      data
-        ? flattenPagesUnique(
-            data,
-            p => p.songs,
-            s => s.songID,
-          )
-        : [],
-    [data],
-  );
-
-  if (isLoading) {
-    return (
-      <AppView>
-        <LoadingView />
-      </AppView>
-    );
-  }
-
   return (
     <AppView>
-      <ListTitleView title={'Favorites'} />
-      <KaraokeSongList
-        ref={listRef}
-        items={items}
-        swipeableEnabled={true}
-        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        hasNextPage={hasNextPage}
-        handleLoadNext={handleLoadNext}
-      />
+      <KaraokeSongLibraryView favorite={true} title={'Favorites'} />
     </AppView>
   );
 };

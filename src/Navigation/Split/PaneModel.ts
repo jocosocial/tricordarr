@@ -43,6 +43,16 @@ export const openFromListPane = <R extends PaneRoute>(routes: readonly R[], rout
 ];
 
 /**
+ * The history after a screen of the main pane is opened from the side pane, such as an event's room from the event: it
+ * joins the main pane, after the screens already there, and the side pane keeps what it shows. Only for a side pane
+ * stack (`pane: 'main'`); a detail pane pushes as usual.
+ */
+export const openMainFromSidePane = <R extends PaneRoute>(routes: readonly R[], route: R, isList: IsListRoute): R[] => {
+  const count = countListRoutes(routes, isList);
+  return [...routes.slice(0, count), route, ...routes.slice(count)];
+};
+
+/**
  * The history after Back in the list pane: the list screen goes and the right pane is left alone, so the open thread
  * stays open. The first list screen has nothing to go back to, and a key that is not in the left pane is not a list
  * screen's Back; both leave the history as it is.

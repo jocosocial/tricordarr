@@ -76,11 +76,39 @@ single stack, so links, Back and phones behave as before. Rotating changes only 
   to something, not a place to browse from.
 - **The lists of users** are the Directory, favorites, mutes and blocks. Mutes and blocks open from the Directory, so they
   have Back to it. A profile is a detail.
+- **Board games and puzzle hunts** are list screens too. Search and the Game Guide replace the games list with Back to it,
+  and keep their results while a game is open beside them. A hunt replaces the hunts with Back, and its puzzles open
+  beside it. A game, its expansions and a puzzle are details.
+- **The dining venues are a list screen.** In the list pane they show every venue's menus under its name, so a menu
+  opens beside them in one tap. In one pane a venue opens its menus as before. A venue opened from a link is a detail,
+  and so is a menu.
+- **The Server Admin menu is a list screen**, and every admin page is a detail. A page opened from another one, such as
+  a feedback report from Feedback Responses, pushes over it in the right pane with Back. Daily Themes is a destination of
+  its own, so its row switches tabs. TwitarrTeam Seamail is the Seamail list, a list screen, so it takes the left pane with
+  Back to the menu.
+- **The Quartermastarr board is a list screen**, with its Have/Need buttons, search and New Item. An item is a detail, and
+  its Edit form pushes over it. The New Item form opens in the right pane and closes it when posted.
+- **Settings and the Help manual are list screens.** A settings page or a help topic picked from them is a detail, and
+  a page it opens, such as View Logs from Logging, pushes over it with Back. Their rows show only their titles in the
+  left pane, and their descriptions again in one pane (`ListPaneTitlesContext`). A settings page opened from elsewhere,
+  such as Account Management from the rail, shows the Settings list beside it.
+- **A help topic opened from another screen opens in place**, in the tab the user is in, so Back returns there. Help
+  topics are `shared` screens, which every stack registers and pushes onto itself. Only a topic picked in the manual is
+  pushed onto the Help tab's own stack, so only that one shows beside the manual.
+- **The Moderator home is a list screen**, and so are the reports, the Moderator Log and the Micro Karaoke songs, which
+  replace it with Back. Open and Closed reports are one screen with a switch at the top, whose choice is the route's
+  `closed` param, so the old links still open the right one. A reported piece of content, a logged action or a song opens
+  in the right pane, and the Moderator Guide does too. Seamail to @moderator is the Seamail list, so it takes the left
+  pane with Back, as TwitarrTeam Seamail does from Server Admin.
+- **A moderate screen opened from another screen opens in place**, as a help topic does. The moderate screens are
+  `shared`, so Moderate on a forum post pushes over the thread in the Forums tab, and Back returns to it. Only one opened
+  from the queue in the Moderator tab shows beside the queue.
 - **An empty list leaves only the title in the right pane**, since there is nothing to pick. The list's screen asks for it
   with `useEmptyListPane`.
 - **What was typed in the Directory's search survives crossing 840**, as `restoreSearch`.
 - **A row is highlighted** when the screen first in the right pane was opened from it. The row's screen asks for it with
-  `useIsOpenDetail`.
+  `useIsOpenDetail`. A `NavigationListItem` with a `navPath` does it on its own, by the screen and path params its path
+  opens (`useIsOpenPath`).
 - **One toast shows at a time.** Every pane draws its own snackbar, so the list pane's stays quiet while a detail is open.
 
 **Schedule, LFG and Performers are mirrored.** Their leading run of screens is marked `pane: 'main'`, takes the wide part on the left,
@@ -88,11 +116,34 @@ and has the whole width until something is opened. An event, its forum, photos a
 narrow pane on the right, and so do a performer and the events they host. The table and rules above hold, except that the right pane goes away instead of saying that
 nothing is selected.
 
+- **Search Events and Events by Location are main screens**, so they take the wide part with Back, and an event picked
+  from them opens beside them.
+- **A main screen opened from the side pane opens in the main pane**, after the screens already there, and the side pane
+  keeps what it shows. So "Events in this room" on an open event shows the room's events beside that event, and Back in
+  the main pane returns to the day with the event still open. In a stack with a narrow list, a main screen is a detail
+  like any other.
+
 The rules are pure functions in `src/Navigation/Split/PaneModel.ts`, tested against every row of the table above.
 
 ## Screens without tabs
 
-Setup and Lighter cover the whole window, with no bar or rail. Anything new placed beside them in the root stack does too.
+Setup, Lighter and a phone call cover the whole window, with no bar or rail. Anything new placed beside them in the root
+stack does too.
+
+**A call covers the window on phones and tablets alike.** Placing a call, an incoming call and the call itself are root
+screens, so the tabs beneath keep exactly where the user was and ending or declining pops back to it. The call content
+stays in the readable column in the middle.
+
+- **Back leaves the call screen without hanging up.** The floating call bar returns to it.
+- **Its Help opens over the call**, and Back returns to the call. The KrakenTalk help is registered in the root stack
+  for this.
+- **Anything else opened while a call screen is up closes it** and opens in its tab, the same as a tapped notification.
+  The call keeps going behind the call bar. The root stack has none of the content screens, and a tab switched beneath
+  it would happen out of sight, so `openPath` never pushes onto it or switches tabs under it. Going to the tabs pops
+  what covers them, so there is never a second set of tabs on top of a call.
+- **The call screen below is reused.** Returning to the call from its Help pops back to it instead of stacking another.
+- **An app opened by an incoming call** has nothing beneath it, so ending the call shows the tabs.
+On a tablet, setup draws its own frame around its steps instead. See [Setup](layout.md#setup) in Layout.
 
 The setup flow also handles boarding from pre-registration and adding an account. See
 [Accounts and Sessions](../app/accounts-and-sessions.md).

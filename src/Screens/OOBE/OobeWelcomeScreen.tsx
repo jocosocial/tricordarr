@@ -9,19 +9,14 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
-import {useOobe} from '#src/Context/Contexts/OobeContext';
-import {useSession} from '#src/Context/Contexts/SessionContext';
+import {useIsOobeFramed} from '#src/Context/Contexts/OobeFrameContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useSkipSetupTrigger} from '#src/Hooks/Onboarding/useSkipSetupTrigger';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
-import {useSecretTrigger} from '#src/Hooks/UI/useSecretTrigger';
-import {AppConstants} from '#src/Libraries/AppConstants';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {createLogger} from '#src/Libraries/Logger';
 
 // @ts-ignore
 import tricordarr from '#assets/PlayStore/tricordarr.jpg';
-
-const logger = createLogger('OobeWelcomeScreen.tsx');
 
 /**
  * First screen of first-run setup. No session exists yet; the account step creates it.
@@ -29,9 +24,9 @@ const logger = createLogger('OobeWelcomeScreen.tsx');
 export const OobeWelcomeScreen = () => {
   const openPath = useOpenPath();
   const {commonStyles} = useStyles();
-  const {currentSession, switchToServer} = useSession();
-  const {oobeFinish} = useOobe();
   const {fromAsset} = useAppImage();
+  // A tablet's setup frame shows the artwork and the version beside this, so they are left out here.
+  const framed = useIsOobeFramed();
 
   const styles = StyleSheet.create({
     text: commonStyles.textCenter,
@@ -42,22 +37,9 @@ export const OobeWelcomeScreen = () => {
     openPath(AppPaths.oobeLocation());
   };
 
-  // Secret escape hatch, formerly a tap-the-header-title secret (via SecretHeaderTitle) on
-  // OobeServerScreen. Relocated here onto the version/build text, via the same hook, since
-  // this screen no longer has a header to hang it on. Its own tap count is independent of
-  // versionTapCount below, so the two secrets never interfere with each other.
-  const {onPress: onVersionPress} = useSecretTrigger({
-    onTrigger: () => {
-      oobeFinish();
-      // Skipping setup still needs a session to land in. Creating one remounts the navigators,
-      // which then start in the app because setup is now complete.
-      if (!currentSession) {
-        switchToServer(AppConstants.serverUrl).catch(error => logger.error('Failed to create session:', error));
-        return;
-      }
-      openPath(AppPaths.home(), {mode: 'replace'});
-    },
-  });
+  // Secret escape hatch on the version/build text (see useSkipSetupTrigger). Its own tap count is independent of
+  // any other secret, so they never interfere with each other.
+  const {onPress: onVersionPress} = useSkipSetupTrigger(openPath);
 
   // Pre-registration mode is not set from this screen. It is the chosen server's own
   // ClientSettingsData.enablePreregistration, recorded on its ServerProfile once a session on it
@@ -75,22 +57,26 @@ export const OobeWelcomeScreen = () => {
         <PaddedContentView>
           <Text style={styles.text}>The un/semi-official on-board social media platform of the JoCo Cruise.</Text>
         </PaddedContentView>
-        <PaddedContentView>
-          <AppImage
-            mode={'scaledimage'}
-            image={fromAsset(tricordarr, 'tricordarr.jpg')}
-            style={styles.image}
-            disableTouch={true}
-          />
-        </PaddedContentView>
-        <PaddedContentView>
-          <Pressable onPress={onVersionPress}>
-            <Text style={styles.text} variant={'labelLarge'}>
-              Version {DeviceInfo.getVersion()} (Build {DeviceInfo.getBuildNumber()}){'\n'}
-              {__DEV__ ? 'Development Mode' : undefined}
-            </Text>
-          </Pressable>
-        </PaddedContentView>
+        {!framed && (
+          <>
+            <PaddedContentView>
+              <AppImage
+                mode={'scaledimage'}
+                image={fromAsset(tricordarr, 'tricordarr.jpg')}
+                style={styles.image}
+                disableTouch={true}
+              />
+            </PaddedContentView>
+            <PaddedContentView>
+              <Pressable onPress={onVersionPress}>
+                <Text style={styles.text} variant={'labelLarge'}>
+                  Version {DeviceInfo.getVersion()} (Build {DeviceInfo.getBuildNumber()}){'\n'}
+                  {__DEV__ ? 'Development Mode' : undefined}
+                </Text>
+              </Pressable>
+            </PaddedContentView>
+          </>
+        )}
       </ScrollingContentView>
       <OobeButtonsView rightOnPress={onPress} />
     </AppView>

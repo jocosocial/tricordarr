@@ -6,8 +6,7 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AdminHuntForm} from '#src/Components/Forms/Admin/AdminHuntForm';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -116,28 +115,28 @@ const HuntEditScreenInner = ({route, navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <PaddedContentView padTop={true}>
-          <AdminHuntForm
-            initialValues={initialValues}
-            onSubmit={onSubmit}
-            buttonText={huntID ? 'Save' : 'Create'}
-            showPuzzlesField={!huntID}
-          />
-        </PaddedContentView>
+        <AdminHuntForm
+          initialValues={initialValues}
+          onSubmit={onSubmit}
+          buttonText={huntID ? 'Save' : 'Create'}
+          showPuzzlesField={!huntID}
+        />
         {data && (
           <>
-            <ListSection>
-              <ListSubheader>Puzzles</ListSubheader>
-            </ListSection>
-            {data.puzzles.map(puzzle => (
-              <DataFieldListItem
-                key={puzzle.puzzleID}
-                title={puzzle.title}
-                description={puzzle.answer ?? puzzle.body}
-                onPress={() => openPath(AppPaths.huntPuzzleEdit(data.huntID, puzzle.puzzleID))}
-              />
-            ))}
-            <PaddedContentView padTop={true}>
+            {data.puzzles.length > 0 && (
+              <RowGroup title={'Puzzles'}>
+                {data.puzzles.map(puzzle => (
+                  <DataFieldListItem
+                    key={puzzle.puzzleID}
+                    title={puzzle.title}
+                    description={puzzle.answer ?? puzzle.body}
+                    chevron={true}
+                    onPress={() => openPath(AppPaths.huntPuzzleEdit(data.huntID, puzzle.puzzleID))}
+                  />
+                ))}
+              </RowGroup>
+            )}
+            <PaddedContentView>
               <PrimaryActionButton
                 testID={'huntDelete-button'}
                 buttonText={'Delete Hunt'}

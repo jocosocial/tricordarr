@@ -14,6 +14,7 @@ import {EventLocationActionsMenu} from '#src/Components/Menus/Events/EventLocati
 import {ContentText} from '#src/Components/Text/ContentText';
 import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {AppView} from '#src/Components/Views/AppView';
+import {ColumnsView} from '#src/Components/Views/Content/ColumnsView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LFGMembershipView} from '#src/Components/Views/Schedule/LFGMembershipView';
 import {FezCanceledView} from '#src/Components/Views/Static/FezCanceledView';
@@ -27,6 +28,7 @@ import {AgeRatingHelpers} from '#src/Helpers/Enums/AgeRatingHelpers';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {FezVisibilityHelpers} from '#src/Helpers/Enums/FezVisibilityHelpers';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
+import {usePageSpace} from '#src/Hooks/Layout/usePageSpace';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -47,7 +49,9 @@ interface Props {
 }
 
 /**
- * The details of an event or personal event, shared by the screens that show one.
+ * The details of an event, LFG or personal event, shared by the screens that show one. Where the page has room for
+ * columns (a whole page on a tablet, not the schedule's side pane), the details sit in a sidebar beside the description
+ * and the people.
  */
 export const ScheduleItemScreenBase = ({
   refreshing = false,
@@ -62,6 +66,7 @@ export const ScheduleItemScreenBase = ({
   const {appConfig} = useConfig();
   const {preRegistrationMode} = usePreRegistration();
   const calcDayTime = useCalcCruiseDayTime();
+  const {pageSpace, onLayout} = usePageSpace();
 
   const styles = StyleSheet.create({
     cancelContainer: {
@@ -262,17 +267,12 @@ export const ScheduleItemScreenBase = ({
     }
   }
 
-  return (
-    <AppView>
-      {'fezID' in eventData && eventData.cancelled && (
-        <View style={styles.cancelContainer}>
-          <FezCanceledView fezType={eventData.fezType} />
-        </View>
-      )}
-      <ScrollingContentView
-        isStack={true}
-        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        {detailRows.length > 0 && <RowGroup>{detailRows}</RowGroup>}
+  // The when, where and what, with the rows that act on them, which the sidebar holds.
+  const details = detailRows.length > 0 && <RowGroup>{detailRows}</RowGroup>;
+  // What it is about and who is in it, which take the wide column.
+  const about =
+    description || peopleRows.length > 0 ? (
+      <>
         {description ? (
           <RowGroup title={'Description'}>
             <GroupContentRow>
@@ -281,7 +281,35 @@ export const ScheduleItemScreenBase = ({
           </RowGroup>
         ) : null}
         {peopleRows.length > 0 && <RowGroup title={'People'}>{peopleRows}</RowGroup>}
-      </ScrollingContentView>
+      </>
+    ) : null;
+
+  // A sidebar beside an empty column would only squeeze the details.
+  const inColumns = pageSpace === 'columns' && !!about;
+
+  // The page is measured outside the scroll view, whose content column is capped, so the width that decides columns
+  // doesn't depend on the cap it then chooses. Columns use the whole page; one column keeps the reading width.
+  return (
+    <AppView contentWidth={inColumns ? 'full' : 'reading'}>
+      {'fezID' in eventData && eventData.cancelled && (
+        <View style={styles.cancelContainer}>
+          <FezCanceledView fezType={eventData.fezType} />
+        </View>
+      )}
+      <View style={commonStyles.flex} onLayout={onLayout}>
+        <ScrollingContentView
+          isStack={true}
+          refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+          {inColumns ? (
+            <ColumnsView preset={'sidebar'} columns={[details, about]} />
+          ) : (
+            <>
+              {details}
+              {about}
+            </>
+          )}
+        </ScrollingContentView>
+      </View>
       {'fezID' in eventData && <LFGMembershipView lfg={eventData} />}
     </AppView>
   );

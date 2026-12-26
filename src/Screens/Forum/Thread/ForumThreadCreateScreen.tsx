@@ -11,6 +11,7 @@ import {ContentPostForm} from '#src/Components/Forms/ContentPostForm';
 import {ForumCreateForm} from '#src/Components/Forms/Forum/ForumCreateForm';
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {AppView} from '#src/Components/Views/AppView';
+import {ContentColumnView} from '#src/Components/Views/Content/ContentColumnView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {PostAsUserWarningView} from '#src/Components/Views/Warnings/PostAsUserWarningView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
@@ -136,6 +137,8 @@ const ForumThreadCreateScreenInner = ({navigation}: Props) => {
     });
   }, [getNavButtons, navigation]);
 
+  // ContentPostForm doesn't cap itself, because a chat's composer spans the screen, so this one is put in the reading
+  // column here.
   // AppView leaves the snackbar to this screen: drawn at the bottom of the content area, it sits
   // just above the composer and rides up with it when the keyboard opens instead of covering it.
   return (
@@ -148,17 +151,19 @@ const ForumThreadCreateScreenInner = ({navigation}: Props) => {
           </ScrollingContentView>
           <AppSnackbar ignoreBottomInset={true} />
         </View>
-        <ContentPostForm
-          onSubmit={onPostSubmit}
-          formRef={postFormRef}
-          overrideSubmitting={forumCreateMutation.isPending}
-          onPress={onSubmit}
-          enablePhotos={true}
-          enableMentions={true}
-          maxLength={2000}
-          maxPhotos={maxForumPostImages}
-          disabled={!forumFormValid}
-        />
+        <ContentColumnView>
+          <ContentPostForm
+            onSubmit={onPostSubmit}
+            formRef={postFormRef}
+            overrideSubmitting={forumCreateMutation.isPending}
+            onPress={onSubmit}
+            enablePhotos={true}
+            enableMentions={true}
+            maxLength={2000}
+            maxPhotos={maxForumPostImages}
+            disabled={!forumFormValid}
+          />
+        </ContentColumnView>
       </KeyboardAvoidingView>
     </AppView>
   );

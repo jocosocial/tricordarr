@@ -200,8 +200,8 @@ export const ROUTES = {
   OobeWelcomeScreen: root({path: 'oobe', navigator: 'OobeStackNavigator'}),
   LighterScreen: root({path: 'lighter'}),
   MainScreen: tabRoot('HomeTab', {opensInMaintenance: true, path: 'home'}),
-  HelpIndexScreen: destination('help', {opensInMaintenance: true, path: 'help'}),
-  AdminScreen: destination('admin', {path: 'admin'}),
+  HelpIndexScreen: destination('help', {opensInMaintenance: true, path: 'help', pane: 'list'}),
+  AdminScreen: destination('admin', {path: 'admin', pane: 'list'}),
   RegCodeManageScreen: destination('regCodes', {path: 'admin/regcodes'}),
   UserRegCodeScreen: child('regCodes', {
     path: 'admin/regcodes/showuser/:userID',
@@ -215,7 +215,7 @@ export const ROUTES = {
   AboutTwitarrScreen: shared('HomeTab', {opensInMaintenance: true, path: 'about'}),
   PrivacyScreen: shared('HomeTab', {opensInMaintenance: true, path: 'privacy'}),
   FaqScreen: destination('faq', {opensInMaintenance: true, path: 'faq'}),
-  DiningMenusScreen: destination('diningMenus', {opensInMaintenance: true, path: 'dining'}),
+  DiningMenusScreen: destination('diningMenus', {opensInMaintenance: true, path: 'dining', pane: 'list'}),
   DiningVenueScreen: child('diningMenus', {
     opensInMaintenance: true,
     path: 'dining/:venueKey',
@@ -268,6 +268,7 @@ export const ROUTES = {
   }),
   QuartermasterListScreen: destination('quartermaster', {
     path: 'quartermaster',
+    pane: 'list',
     // The website's Need / Owned / About pages open the board; category and mine come from the query.
     aliases: ['quartermaster/need', 'quartermaster/owned', 'quartermaster/about'],
     query: {schema: QuartermasterListQuerySchema, keys: ['category', 'mine']},
@@ -292,8 +293,8 @@ export const ROUTES = {
   AlertKeywordsScreen: shared('HomeTab', {path: 'alertwords'}),
   MuteKeywordsScreen: shared('HomeTab', {path: 'mutewords'}),
   MainTimeZoneScreen: destination('time', {opensInMaintenance: true, path: 'time'}),
-  BoardgameListScreen: destination('boardgames', {path: 'boardgames'}),
-  BoardgameRecommendScreen: child('boardgames', {path: 'boardgames/guide'}),
+  BoardgameListScreen: destination('boardgames', {path: 'boardgames', pane: 'list'}),
+  BoardgameRecommendScreen: child('boardgames', {path: 'boardgames/guide', pane: 'list'}),
   BoardgameExpansionsScreen: child('boardgames', {
     path: 'boardgames/:boardgameID/expansions',
     uuid: true,
@@ -306,8 +307,8 @@ export const ROUTES = {
     params: BoardgameParamsSchema,
   }),
   NotificationLogScreen: child('settings', {path: 'notifications'}),
-  HuntListScreen: destination('hunts', {path: 'hunts'}),
-  HuntScreen: child('hunts', {path: 'hunt/:huntID', uuid: true, params: HuntParamsSchema}),
+  HuntListScreen: destination('hunts', {path: 'hunts', pane: 'list'}),
+  HuntScreen: child('hunts', {path: 'hunt/:huntID', pane: 'list', uuid: true, params: HuntParamsSchema}),
   HuntPuzzleScreen: child('hunts', {path: 'puzzle/:puzzleID', uuid: true, params: HuntPuzzleParamsSchema}),
   UserSelfProfileScreen: destination('profile', {path: 'profile'}),
   EditUserProfileScreen: child('profile', {
@@ -323,7 +324,7 @@ export const ROUTES = {
     params: ModerateChangeUsernameParamsSchema,
   }),
   ChangeUsernameScreen: child('settings', {stack: 'settings', path: 'profile/username/edit'}),
-  SettingsScreen: destination('settings', {opensInMaintenance: true, path: 'settings'}),
+  SettingsScreen: destination('settings', {opensInMaintenance: true, path: 'settings', pane: 'list'}),
   PushNotificationSettingsScreen: child('settings', {
     opensInMaintenance: true,
     stack: 'settings',
@@ -418,7 +419,7 @@ export const ROUTES = {
     query: {schema: ChatQuerySchema, keys: ['initialReadCount']},
     params: FezChatParamsSchema,
   }),
-  KrakenTalkReceiveScreen: shared('SeamailTab', {
+  KrakenTalkReceiveScreen: root({
     path: 'phonecall/:callID/from/:callerUserID/:callerUsername',
     query: {schema: KrakenTalkReceiveQuerySchema, keys: ['autoAnswer']},
     params: KrakenTalkReceiveParamsSchema,
@@ -597,7 +598,7 @@ export const ROUTES = {
     path: 'moderate/microkaraoke/song/:id',
     params: ModerateContentParamsSchema,
   }),
-  ModerateMicroKaraokeSongsScreen: shared('HomeTab', {path: 'moderate/microkaraoke'}),
+  ModerateMicroKaraokeSongsScreen: shared('HomeTab', {path: 'moderate/microkaraoke', pane: 'list'}),
   ModerateForumPostScreen: shared('HomeTab', {path: 'moderate/forumpost/:id', params: ModerateContentParamsSchema}),
   ModerateForumThreadScreen: shared('HomeTab', {path: 'moderate/forum/:id', params: ModerateContentParamsSchema}),
   ModerateFezPostScreen: shared('HomeTab', {path: 'moderate/fezpost/:id', params: ModerateContentParamsSchema}),
@@ -613,15 +614,16 @@ export const ROUTES = {
     path: 'moderate/quartermaster/:id',
     params: ModerateContentParamsSchema,
   }),
-  ModeratorLogScreen: child('moderator', {path: 'moderator/log'}),
+  ModeratorLogScreen: child('moderator', {path: 'moderator/log', pane: 'list'}),
   ModeratorGuideScreen: child('moderator', {opensInMaintenance: true, path: 'moderator/guide'}),
   ModeratorReportsScreen: child('moderator', {
+    pane: 'list',
     path: 'reports/:closed?',
     parse: {closed: (value?: string) => value === 'closed' || value === 'true'},
     stringify: {closed: (value?: boolean) => (value ? 'closed' : undefined)},
     params: ModeratorReportsParamsSchema.optional(),
   }),
-  ModeratorHomeScreen: destination('moderator', {path: 'moderator'}),
+  ModeratorHomeScreen: destination('moderator', {path: 'moderator', pane: 'list'}),
   UserPrivateNoteScreen: shared('HomeTab', {
     path: 'profile/note/:userID',
     uuid: true,
@@ -749,9 +751,10 @@ export const ROUTES = {
   ScheduleImportScreen: shared('ScheduleTab', {path: 'schedule/import'}),
   ScheduleRoomsScreen: shared('ScheduleTab', {showsTimes: true, pane: 'main', path: 'schedule/rooms'}),
   CruiseSettingsScreen: child('settings', {opensInMaintenance: true, path: 'settings/cruise'}),
-  EventSearchScreen: shared('ScheduleTab', {path: 'events/search'}),
+  EventSearchScreen: shared('ScheduleTab', {showsTimes: true, pane: 'main', path: 'events/search'}),
   EventLocationScreen: shared('ScheduleTab', {
     showsTimes: true,
+    pane: 'main',
     path: 'events/location/:location',
     query: {schema: EventLocationQuerySchema, keys: ['cruiseDay']},
     params: EventLocationParamsSchema,
@@ -806,19 +809,26 @@ export const ROUTES = {
   EasterEggHelpScreen: shared('HomeTab', {opensInMaintenance: true, path: 'easteregg/help'}),
   TodayHelpScreen: shared('HomeTab', {opensInMaintenance: true, path: 'today/help'}),
   LoggingHelpScreen: shared('HomeTab', {opensInMaintenance: true, path: 'logging/help'}),
-  KrakenTalkCreateScreen: shared('SeamailTab', {
+  KrakenTalkCreateScreen: root({
     path: 'phonecall/create',
     internal: true,
     query: {schema: KrakenTalkCreateQuerySchema, keys: ['initialUserID']},
     params: KrakenTalkCreateParamsSchema,
   }),
-  KrakenTalkActiveCallScreen: shared('SeamailTab', {
+  // A call in progress keeps its hang-up button whatever the server says.
+  KrakenTalkActiveCallScreen: root({
+    opensInMaintenance: true,
     path: 'phonecall/active',
     internal: true,
     query: {schema: KrakenTalkActiveCallQuerySchema, keys: ['callID']},
     params: KrakenTalkActiveCallParamsSchema,
   }),
-  KrakenTalkHelpScreen: shared('SeamailTab', {opensInMaintenance: true, path: 'phonecall/help'}),
+  // Also on the root stack, so a call screen's Help opens over the call and Back returns to it.
+  KrakenTalkHelpScreen: shared('SeamailTab', {
+    stack: ['common', 'root'],
+    opensInMaintenance: true,
+    path: 'phonecall/help',
+  }),
   AdminHelpScreen: shared('HomeTab', {opensInMaintenance: true, path: 'admin/help'}),
   AnnouncementHelpScreen: shared('HomeTab', {opensInMaintenance: true, path: 'announcements/help'}),
   RegistrationCodeHelpScreen: shared('HomeTab', {opensInMaintenance: true, path: 'admin/regcodes/help'}),
@@ -952,7 +962,7 @@ export const ROUTES = {
     uuid: true,
     params: BoardgameParamsSchema,
   }),
-  BoardgameSearchScreen: child('boardgames', {path: 'boardgames/search'}),
+  BoardgameSearchScreen: child('boardgames', {path: 'boardgames/search', pane: 'list'}),
   OobeLocationScreen: root({
     navigator: 'OobeStackNavigator',
     path: 'oobe/location',

@@ -3,7 +3,7 @@ import React, {useEffect} from 'react';
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
@@ -57,14 +57,14 @@ const RegCodeStatsScreenInner = () => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListSection>
-          <DataFieldListItem title={'Allocated'} description={stats?.allocatedCodes} />
-          <DataFieldListItem title={'Used'} description={stats?.usedCodes} />
-          <DataFieldListItem title={'Unused'} description={stats?.unusedCodes} />
-          <DataFieldListItem title={'Discord Allocated'} description={stats?.allocatedDiscordCodes} />
-          <DataFieldListItem title={'Discord Assigned'} description={stats?.assignedDiscordCodes} />
-          <DataFieldListItem title={'Discord Used'} description={stats?.usedDiscordCodes} />
-        </ListSection>
+        <RowGroup>
+          <DataFieldListItem title={'Allocated'} description={stats?.allocatedCodes} inline={true} />
+          <DataFieldListItem title={'Used'} description={stats?.usedCodes} inline={true} />
+          <DataFieldListItem title={'Unused'} description={stats?.unusedCodes} inline={true} />
+          <DataFieldListItem title={'Discord Allocated'} description={stats?.allocatedDiscordCodes} inline={true} />
+          <DataFieldListItem title={'Discord Assigned'} description={stats?.assignedDiscordCodes} inline={true} />
+          <DataFieldListItem title={'Discord Used'} description={stats?.usedDiscordCodes} inline={true} />
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

@@ -44,7 +44,7 @@ Mark a screen `pane: 'list'` if it is a list to pick from and the pick should op
 the forum categories, a category, the Directory. Mark it `pane: 'main'` if it needs the wide part of the screen and what it opens should
 show in a narrow pane on its right: the schedule, the Day Planner, the LFG list, the performers. Everything else is a detail and needs
 nothing. Only two kinds of stack draw panes, and each reads only its own value: `createSplitStackNavigator` (`'list'`,
-Seamail, Forums and the user lists) and `createSidePaneStackNavigator` (`'main'`, Schedule, LFG and Performers). A narrow window ignores the field. How
+Seamail, Forums, the user lists, Settings and Help) and `createSidePaneStackNavigator` (`'main'`, Schedule, LFG and Performers). A narrow window ignores the field. How
 the panes behave is in [Tabs and Back](../../architecture/interface/tabs-and-back.md#split-view).
 
 In the left pane `openPath` replaces the right pane instead of stacking on it, so open a pick the same way as anywhere

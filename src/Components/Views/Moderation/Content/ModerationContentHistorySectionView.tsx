@@ -1,10 +1,7 @@
 import React from 'react';
-import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 
 interface ModerationEdit {
   editID: string;
@@ -18,7 +15,7 @@ interface ModerationContentHistorySectionViewProps<T extends ModerationEdit> {
 }
 
 /**
- * Edit-history section on a content moderate screen. Renders a header, an empty message, or one row per edit.
+ * Edit-history section on a content moderate screen. Renders a heading and an empty message, or one row per edit.
  */
 const ModerationContentHistorySectionViewInternal = <T extends ModerationEdit>({
   edits,
@@ -27,22 +24,15 @@ const ModerationContentHistorySectionViewInternal = <T extends ModerationEdit>({
   emptyText = 'No previous edits.',
 }: ModerationContentHistorySectionViewProps<T>) => {
   return (
-    <View>
-      <ListSection>
-        <ListSubheader>{header}</ListSubheader>
-      </ListSection>
+    <RowGroup title={header}>
       {edits.length === 0 ? (
-        <PaddedContentView padTop={true}>
+        <GroupContentRow>
           <Text>{emptyText}</Text>
-        </PaddedContentView>
+        </GroupContentRow>
       ) : (
-        edits.map(edit => (
-          <PaddedContentView key={edit.editID} padTop={true}>
-            {renderEdit(edit)}
-          </PaddedContentView>
-        ))
+        edits.map(edit => <GroupContentRow key={edit.editID}>{renderEdit(edit)}</GroupContentRow>)
       )}
-    </View>
+    </RowGroup>
   );
 };
 
