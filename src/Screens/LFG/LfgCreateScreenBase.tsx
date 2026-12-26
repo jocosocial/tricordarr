@@ -11,7 +11,6 @@ import type {FezCreateOutboxItem} from '#src/Libraries/Outbox/OutboxSchema';
 import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {FezCreateScreenBase} from '#src/Screens/Fez/FezCreateScreenBase';
-import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface Props {
   title?: string;
@@ -22,7 +21,6 @@ interface Props {
   minCapacity?: number;
   maxCapacity?: number;
   cruiseDay?: number;
-  initialUserHeaders?: UserHeader[];
   /** An unsent LFG to reopen. Its content replaces the other prefill props. */
   outboxItem?: FezCreateOutboxItem;
 }
@@ -40,7 +38,6 @@ export const LfgCreateScreenBase = ({
   minCapacity = 2,
   maxCapacity = 2,
   cruiseDay,
-  initialUserHeaders = [],
   outboxItem,
 }: Props) => {
   const openPath = useOpenPath();
@@ -60,7 +57,6 @@ export const LfgCreateScreenBase = ({
     minCapacity,
     maxCapacity,
     cruiseDay,
-    initialUsers: initialUserHeaders,
   });
   const initialValues = outboxValues ?? prefillValues;
 

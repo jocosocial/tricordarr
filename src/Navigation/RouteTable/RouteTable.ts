@@ -437,7 +437,7 @@ export const ROUTES = {
   LfgCreateScreen: shared('LfgTab', {
     showsTimes: true,
     path: 'lfg/create',
-    query: {schema: LfgCreateQuerySchema, keys: ['cruiseDay', 'fezType', 'maxCapacity', 'outboxID']},
+    query: {schema: LfgCreateQuerySchema, keys: ['cruiseDay', 'outboxID']},
     params: LfgCreateParamsSchema.optional(),
   }),
   LfgChatScreen: shared('LfgTab', {
