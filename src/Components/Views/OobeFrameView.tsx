@@ -70,8 +70,8 @@ const OobeFrameHeader = ({layout, progress, width}: OobeFrameHeaderProps) => {
         identity: isSidebar
           ? {gap: styleDefaults.marginSize / 2}
           : {...commonStyles.flexRow, ...commonStyles.alignItemsCenter, gap: styleDefaults.marginSize},
-        artwork: isSidebar ? {width: '100%'} : {width: '25%'},
-        image: {...commonStyles.roundedBorderLarge, aspectRatio: 2},
+        artwork: isSidebar ? {width: '100%'} : {width: '12.5%'},
+        image: commonStyles.roundedBorderLarge,
         appName: commonStyles.bold,
         version: {color: theme.colors.onSurfaceVariant},
         steps: {gap: styleDefaults.marginSize / 2},
@@ -85,7 +85,7 @@ const OobeFrameHeader = ({layout, progress, width}: OobeFrameHeaderProps) => {
       <View style={styles.identity}>
         <View style={styles.artwork}>
           <AppImage
-            mode={'cardcover'}
+            mode={'scaledimage'}
             image={fromAsset(tricordarr, 'tricordarr.jpg')}
             style={styles.image}
             disableTouch={true}
