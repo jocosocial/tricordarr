@@ -22,9 +22,6 @@ export const ImageMetadataView = ({image}: ImageMetadataViewProps) => {
   const [cachePath, setCachePath] = React.useState<string | null>(null);
 
   const styles = StyleSheet.create({
-    textContainer: {
-      ...commonStyles.imageViewerBackgroundAlpha,
-    },
     infoText: {
       ...commonStyles.marginBottomSmall,
       ...commonStyles.onImageViewer,
@@ -68,7 +65,7 @@ export const ImageMetadataView = ({image}: ImageMetadataViewProps) => {
   }, [image, getSourceURI]);
 
   return (
-    <PaddedContentView padTop={true} style={styles.textContainer}>
+    <PaddedContentView padTop={true}>
       <Text selectable={true} style={styles.infoText} variant={'bodySmall'}>
         mimeType: {image.mimeType}
       </Text>
