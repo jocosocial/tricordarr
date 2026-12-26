@@ -34,13 +34,7 @@ export type LfgAddParticipantParams = z.infer<typeof LfgAddParticipantParamsSche
 
 /** The LFG form's prefilled fields. It has no path params, so its query is all of its params. */
 export const LfgCreateParamsSchema = z.object({
-  /** User IDs joined with `joinUserIDs`. */
-  initialUserIDs: z.string().optional(),
   cruiseDay: z.number().optional(),
-  title: z.string().optional(),
-  info: z.string().optional(),
-  fezType: z.enum(FezType).optional(),
-  maxCapacity: z.number().optional(),
   /** An outbox item to reopen: the form is prefilled from it, and sending it removes it. */
   outboxID: z.string().optional(),
 });

@@ -133,26 +133,7 @@ describe('AppPaths round trip', () => {
       {fezID: FEZ_ID},
     ],
     ['lfgHelp', AppPaths.lfgHelp(), CommonStackComponents.lfgHelpScreen, undefined],
-    [
-      'lfgCreate with a prefilled form',
-      AppPaths.lfgCreate({
-        title: 'Cards & more',
-        info: 'Created from Forum thread (tricordarr://forum/abc?x=1&y=2)',
-        fezType: FezType.meetup,
-        maxCapacity: 0,
-        cruiseDay: 3,
-        initialUserIDs: `${FORUM_ID},${FEZ_ID}`,
-      }),
-      CommonStackComponents.lfgCreateScreen,
-      {
-        title: 'Cards & more',
-        info: 'Created from Forum thread (tricordarr://forum/abc?x=1&y=2)',
-        fezType: FezType.meetup,
-        maxCapacity: 0,
-        cruiseDay: 3,
-        initialUserIDs: `${FORUM_ID},${FEZ_ID}`,
-      },
-    ],
+    ['lfgCreate on a day', AppPaths.lfgCreate({cruiseDay: 3}), CommonStackComponents.lfgCreateScreen, {cruiseDay: 3}],
     ['lfgCreate', AppPaths.lfgCreate(), CommonStackComponents.lfgCreateScreen, undefined],
     [
       'privateEventChat',

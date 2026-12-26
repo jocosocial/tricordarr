@@ -16,6 +16,7 @@ interface FooterProps {
 /**
  * Lightbox footer. Always shows the filename. When Info is toggled, also shows
  * ImageMetadataView in the same animated slot Bluesky used for alt text.
+ * The footer's own background shades everything down to the screen edge, including the bottom safe-area inset.
  * Absolutely positioned so ImageMetadataView's `flex: 1` sizes to content
  * instead of collapsing inside the chrome column.
  */
@@ -33,12 +34,14 @@ export const Footer = ({fileName, image, onLayout}: FooterProps) => {
           bottom: 0,
           pointerEvents: 'box-none',
           paddingBottom: insets.bottom + 8,
+          // Shades the whole footer, down to the screen edge and under the safe-area inset. Its children must not
+          // add their own shading or the overlap would be darker.
+          ...commonStyles.imageViewerBackgroundAlpha,
         },
         filenameWrap: {
           ...commonStyles.alignItemsCenter,
           ...commonStyles.paddingHorizontal,
           ...commonStyles.paddingVerticalSmall,
-          ...commonStyles.imageViewerBackgroundAlpha,
         },
         filenameText: {
           ...commonStyles.onImageViewer,

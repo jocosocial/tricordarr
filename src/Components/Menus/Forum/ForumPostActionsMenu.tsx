@@ -61,6 +61,12 @@ export const ForumPostActionsMenu = ({
   const composer = useForumComposer();
   const showReply = !!composer && !bySelf;
 
+  // The thread's creator pins with the usual pin icon, even when they are also a moderator. Everyone else who can pin
+  // does so only as a moderator, and that item lives in the moderator group.
+  const isThreadCreator = !!forumData && forumData.creator.userID === currentUserID;
+  const showCreatorPin = !!enablePinnedPosts && isThreadCreator;
+  const showModeratorPin = !!enablePinnedPosts && hasModerator && !isThreadCreator;
+
   /**
    * closeMenu comes from the instance established in MessageView so we need to drill
    * that through.
@@ -68,26 +74,17 @@ export const ForumPostActionsMenu = ({
   return (
     <Menu bottomInset={bottomInset} visible={visible} onDismiss={closeMenu} anchor={anchor}>
       <MenuContextBridge bridged={bridged}>
-        {(showReply || enableShowInThread) && (
-          <>
-            {showReply && <ForumPostActionsReplyItem forumPost={forumPost} closeMenu={closeMenu} />}
-            {enableShowInThread && <ForumPostActionsShowThreadItem forumPost={forumPost} closeMenu={closeMenu} />}
-            <Divider bold={true} />
-          </>
-        )}
-        <Menu.Item
-          dense={false}
-          leadingIcon={AppIcons.copy}
-          title={'Copy'}
-          onPress={() => {
-            setString(forumPost.text);
-            closeMenu();
-          }}
-        />
+        {/* Interactions. Never empty: React, Favorite and Report always show, so it is the menu's first group. */}
+        {showReply && <ForumPostActionsReplyItem forumPost={forumPost} closeMenu={closeMenu} />}
         <ReactionMenuItem target={reactionTarget} closeMenu={closeMenu} />
-        <Divider bold={true} />
+        <ForumPostActionsFavoriteItem forumPost={forumPost} forumData={forumData} closeMenu={closeMenu} />
+        {showCreatorPin && (
+          <ForumPostActionsPinItem forumPost={forumPost} forumData={forumData} closeMenu={closeMenu} />
+        )}
+        <ForumPostActionsReportItem forumPost={forumPost} closeMenu={closeMenu} />
         {bySelf && (
           <>
+            <Divider bold={true} />
             <Menu.Item
               dense={false}
               leadingIcon={AppIcons.edit}
@@ -98,18 +95,25 @@ export const ForumPostActionsMenu = ({
               }}
             />
             <ForumPostActionsDeleteItem forumPost={forumPost} forumData={forumData} closeMenu={closeMenu} />
-            <Divider bold={true} />
           </>
         )}
-        <ForumPostActionsFavoriteItem forumPost={forumPost} forumData={forumData} closeMenu={closeMenu} />
-        {enablePinnedPosts && (
-          <ForumPostActionsPinItem forumPost={forumPost} forumData={forumData} closeMenu={closeMenu} />
-        )}
-        <Divider bold={true} />
-        <ForumPostActionsReportItem forumPost={forumPost} closeMenu={closeMenu} />
-        <PrivilegedMenuGroup>
+        <PrivilegedMenuGroup trailingDivider={false}>
+          {showModeratorPin && (
+            <ForumPostActionsPinItem forumPost={forumPost} forumData={forumData} closeMenu={closeMenu} moderatorOnly />
+          )}
           {hasModerator && <ForumPostActionsModerateItem forumPost={forumPost} closeMenu={closeMenu} />}
         </PrivilegedMenuGroup>
+        <Divider bold={true} />
+        {enableShowInThread && <ForumPostActionsShowThreadItem forumPost={forumPost} closeMenu={closeMenu} />}
+        <Menu.Item
+          dense={false}
+          leadingIcon={AppIcons.copy}
+          title={'Copy'}
+          onPress={() => {
+            setString(forumPost.text);
+            closeMenu();
+          }}
+        />
         <ShareMenuItem
           contentType={ShareContentType.forumPost}
           contentID={forumPost.postID}

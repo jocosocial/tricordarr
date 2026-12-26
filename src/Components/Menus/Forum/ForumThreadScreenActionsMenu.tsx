@@ -15,8 +15,6 @@ import {ShareMenuItem} from '#src/Components/Menus/Items/ShareMenuItem';
 import {PrivilegedMenuGroup} from '#src/Components/Menus/PrivilegedMenuGroup';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
-import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
-import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
@@ -24,7 +22,7 @@ import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {getShareLink, ShareContentType} from '#src/Libraries/Sharing';
+import {ShareContentType} from '#src/Libraries/Sharing';
 import {useForumRelationMutation} from '#src/Queries/Forum/ForumThreadRelationMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
 import type {ForumData} from '#src/Structs/ControllerStructs';
@@ -43,31 +41,10 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
   const canAccessCommunitySupport = useCommunitySupportAccess();
   const {data: profilePublicData} = useUserProfileQuery();
   const {currentUserID} = useSession();
-  const {serverUrl} = useSwiftarrQueryClient();
   const openPath = useOpenPath();
   const {primeReportPreview} = useModerationCacheReducer();
   const relationMutation = useForumRelationMutation();
   const [refreshing, setRefreshing] = useState(false);
-
-  const handleCreateLfg = useCallback(() => {
-    closeMenu();
-    const threadLink = getShareLink({
-      serverUrl,
-      contentType: ShareContentType.forum,
-      contentID: forumData.forumID,
-    });
-    openPath(
-      AppPaths.lfgCreate({
-        title: forumData.title,
-        fezType: FezType.meetup,
-        maxCapacity: 0,
-        info: `Created from Forum thread (${threadLink})`,
-        // I'm deciding against passing initialUserHeaders because adding a bunch of random people
-        // to an LFG is a bit surprising and could be annoying. The expected flow is for someone to create
-        // the LFG then share the link back to the thread.
-      }),
-    );
-  }, [closeMenu, openPath, forumData.title, forumData.forumID, serverUrl]);
 
   const handleFavorite = useCallback(() => {
     if (forumData) {
@@ -138,7 +115,6 @@ export const ForumThreadScreenActionsMenu = ({forumData, onRefresh}: ForumThread
           refreshing={refreshing}
         />
       )}
-      <Menu.Item dense={false} title={'Create LFG'} leadingIcon={AppIcons.lfgCreate} onPress={handleCreateLfg} />
       {forumData.creator.userID === currentUserID && (
         <>
           <Menu.Item
