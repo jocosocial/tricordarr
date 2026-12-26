@@ -3,11 +3,12 @@ import {
   decodeFormFactorKey,
   encodeFormFactorKey,
   getWidthClass,
+  getWindowWidthClass,
   selectByWidthClass,
   withContainerWidth,
 } from '#src/Libraries/Layout/FormFactor';
 
-describe('getWidthClass', () => {
+describe('getWidthClass (containers)', () => {
   it.each([
     [0, 'compact'],
     [375, 'compact'],
@@ -19,6 +20,23 @@ describe('getWidthClass', () => {
     [1024, 'expanded'],
   ])('classifies %d as %s', (width, expected) => {
     expect(getWidthClass(width)).toBe(expected);
+  });
+});
+
+describe('getWindowWidthClass', () => {
+  it.each([
+    [0, 'compact'],
+    [600, 'compact'],
+    [605, 'compact'],
+    [688, 'compact'],
+    [719, 'compact'],
+    [720, 'medium'],
+    [744, 'medium'],
+    [839, 'medium'],
+    [840, 'expanded'],
+    [1210, 'expanded'],
+  ])('classifies a %d window as %s', (width, expected) => {
+    expect(getWindowWidthClass(width)).toBe(expected);
   });
 });
 
@@ -75,13 +93,13 @@ describe('createFormFactor', () => {
 
 describe('createFormFactor on a non-tablet', () => {
   it('is compact at any width and orientation: a phone at 932 wide', () => {
-    const phone = createFormFactor({widthClass: getWidthClass(932), isLandscape: true, isTabletDevice: false});
+    const phone = createFormFactor({widthClass: getWindowWidthClass(932), isLandscape: true, isTabletDevice: false});
     expect(phone).toMatchObject({widthClass: 'compact', isCompact: true, isExpanded: false, isTabletLayout: false});
     expect(phone.select({compact: 'phone', expanded: 'tablet'})).toBe('phone');
   });
 
   it('is expanded for an iPad at 932 wide', () => {
-    const ipad = createFormFactor({widthClass: getWidthClass(932), isLandscape: true, isTabletDevice: true});
+    const ipad = createFormFactor({widthClass: getWindowWidthClass(932), isLandscape: true, isTabletDevice: true});
     expect(ipad).toMatchObject({widthClass: 'expanded', isExpanded: true, isTabletLayout: true});
   });
 });
@@ -132,8 +150,8 @@ describe('form factor key', () => {
     );
     expect(keys.size).toBe(6);
     // Two widths in the same class are the same key, so a resize within a class is not a change.
-    expect(encodeFormFactorKey(getWidthClass(700), false, true)).toBe(
-      encodeFormFactorKey(getWidthClass(800), false, true),
+    expect(encodeFormFactorKey(getWindowWidthClass(730), false, true)).toBe(
+      encodeFormFactorKey(getWindowWidthClass(800), false, true),
     );
   });
 

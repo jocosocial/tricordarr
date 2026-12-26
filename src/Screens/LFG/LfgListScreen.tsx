@@ -1,4 +1,3 @@
-import {useIsFocused} from '@react-navigation/native';
 import type {StackScreenProps} from '@react-navigation/stack';
 import type {FlashListRef} from '@shopify/flash-list';
 import React, {type ReactElement, useCallback, useEffect, useRef, useState} from 'react';
@@ -15,7 +14,6 @@ import {LfgListActionsMenu} from '#src/Components/Menus/LFG/LfgListActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScheduleHeaderView} from '#src/Components/Views/Schedule/ScheduleHeaderView';
 import {LfgPreRegistrationEmptyView} from '#src/Components/Views/Static/LfgPreRegistrationEmptyView';
-import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useLfgFilter} from '#src/Context/Contexts/LfgFilterContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
@@ -35,6 +33,7 @@ import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
 import {LfgListParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
+import {useIsShown} from '#src/Navigation/Split/useIsShown';
 import {
   type LfgStackComponents,
   type LfgStackParamList,
@@ -115,7 +114,7 @@ const LfgListScreenInner = ({
   });
   const navigation = useLFGStackNavigation();
   const openPath = useOpenPath();
-  const isFocused = useIsFocused();
+  const isShown = useIsShown();
   const {notificationSocket} = useSocket();
   const {invalidateFez} = useFezCacheReducer();
 
@@ -166,9 +165,9 @@ const LfgListScreenInner = ({
   );
 
   useEffect(() => {
-    if (notificationSocket && isFocused) {
+    if (notificationSocket && isShown) {
       notificationSocket.addEventListener('message', notificationHandler);
-    } else if (notificationSocket && !isFocused) {
+    } else if (notificationSocket && !isShown) {
       notificationSocket.removeEventListener('message', notificationHandler);
     }
     return () => {
@@ -176,7 +175,7 @@ const LfgListScreenInner = ({
         notificationSocket.removeEventListener('message', notificationHandler);
       }
     };
-  }, [isFocused, notificationHandler, notificationSocket]);
+  }, [isShown, notificationHandler, notificationSocket]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -227,8 +226,8 @@ const LfgListScreenInner = ({
    * (see above) I think the consistency is more better with true.
    */
   return (
-    <AppView contentWidth={'wide'}>
-      <TimezoneWarningView />
+    // Full width: on a tablet the list is a grid that uses all of it. Phones and compact windows are unaffected.
+    <AppView contentWidth={'full'}>
       {endpoint !== 'former' && (
         <ScheduleHeaderView
           selectedCruiseDay={selectedCruiseDay}
@@ -255,6 +254,9 @@ const LfgListScreenInner = ({
             showDayInCard={true}
             listHeader={preRegistrationMode && fezList.length === 0 ? <LfgPreRegistrationEmptyView /> : listHeader}
             overScroll={true}
+            tabletGrid={true}
+            // The merged All list is in start order, so its grid groups by start time.
+            gridSeparator={endpoint === 'all' && selectedCruiseDay !== 0 ? 'time' : undefined}
           />
         )}
       </View>

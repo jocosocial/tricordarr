@@ -29,6 +29,8 @@ interface DayPlannerCardProps {
   onLongPress?: (event: GestureResponderEvent) => void;
   /** Draws a red border around the card, matching the ship map's location highlight. */
   highlighted?: boolean;
+  /** Draws a border around the card, for the item open in the pane beside the timeline. */
+  isOpen?: boolean;
 }
 
 // Layout constants for the day planner card
@@ -55,7 +57,7 @@ const staticStyles = StyleSheet.create({
   },
 });
 
-export const DayPlannerCard = ({item, onPress, onLongPress, highlighted}: DayPlannerCardProps) => {
+export const DayPlannerCard = ({item, onPress, onLongPress, highlighted, isOpen}: DayPlannerCardProps) => {
   const {theme} = useAppTheme();
   const {rgbToTransparent} = useStyles();
   const {hasShutternaut, hasShutternautManager} = useRoles();
@@ -214,7 +216,9 @@ export const DayPlannerCard = ({item, onPress, onLongPress, highlighted}: DayPla
               </Text>
             )}
           </View>
-          {highlighted && <ScheduleItemHighlightView borderRadius={3} />}
+          {(highlighted || isOpen) && (
+            <ScheduleItemHighlightView borderRadius={3} variant={isOpen ? 'open' : 'marked'} />
+          )}
         </View>
       </TouchableRipple>
     </View>

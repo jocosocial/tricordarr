@@ -146,8 +146,9 @@ export const ForumPostScreenBase = ({
     );
   }
 
+  // Posts span the screen or pane on a tablet, as in a thread.
   return (
-    <AppView>
+    <AppView contentWidth={'full'}>
       {header}
       {title && (
         <ListTitleView

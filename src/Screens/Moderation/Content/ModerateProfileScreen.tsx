@@ -7,11 +7,12 @@ import {useModerationHeaderButtons} from '#src/Components/Buttons/HeaderButtons/
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {APIImage} from '#src/Components/Images/APIImage';
 import {ModerationEditListItem} from '#src/Components/Lists/Items/Moderation/ModerationEditListItem';
+import {GroupContentRow} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ModerationContentAuthorSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentAuthorSectionView';
 import {ModerationContentHistorySectionView} from '#src/Components/Views/Moderation/Content/ModerationContentHistorySectionView';
+import {ModerationContentLayoutView} from '#src/Components/Views/Moderation/Content/ModerationContentLayoutView';
 import {ModerationContentReportsSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentReportsSectionView';
 import {ModerationContentSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentSectionView';
 import {ModerationContentVisibilitySectionView} from '#src/Components/Views/Moderation/Content/ModerationContentVisibilitySectionView';
@@ -116,28 +117,33 @@ const ModerateProfileScreenInner = ({route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ModerationContentSectionView testIDPrefix={'profileModerate'} onViewInContext={onViewInContext}>
-          {publicProfile ? (
-            <UserProfileView user={publicProfile} setRefreshing={setRefreshing} />
-          ) : (
-            <PaddedContentView>
-              <Text>Empty profile.</Text>
-            </PaddedContentView>
-          )}
-        </ModerationContentSectionView>
-        <ModerationContentVisibilitySectionView
-          data={data}
-          testIDPrefix={'profileModerate'}
-          onEdit={publicProfile ? onEdit : undefined}>
-          <ModeratorEditUsernameButtonView
-            userID={id}
-            username={publicProfile?.header.username}
-            disabled={!publicProfile}
-          />
-        </ModerationContentVisibilitySectionView>
-        <ModerationContentHistorySectionView edits={data.edits} renderEdit={renderEdit} />
-        <ModerationContentReportsSectionView reports={data.reports} />
-        <ModerationContentAuthorSectionView moderateUserID={id} />
+        <ModerationContentLayoutView
+          header={publicProfile ? <UserProfileView user={publicProfile} setRefreshing={setRefreshing} /> : null}
+          content={
+            <ModerationContentSectionView testIDPrefix={'profileModerate'} onViewInContext={onViewInContext}>
+              {publicProfile ? null : (
+                <GroupContentRow>
+                  <Text>Empty profile.</Text>
+                </GroupContentRow>
+              )}
+            </ModerationContentSectionView>
+          }
+          actions={
+            <ModerationContentVisibilitySectionView
+              data={data}
+              testIDPrefix={'profileModerate'}
+              onEdit={publicProfile ? onEdit : undefined}>
+              <ModeratorEditUsernameButtonView
+                userID={id}
+                username={publicProfile?.header.username}
+                disabled={!publicProfile}
+              />
+            </ModerationContentVisibilitySectionView>
+          }
+          history={<ModerationContentHistorySectionView edits={data.edits} renderEdit={renderEdit} />}
+          reports={<ModerationContentReportsSectionView reports={data.reports} />}
+          author={<ModerationContentAuthorSectionView moderateUserID={id} />}
+        />
       </ScrollingContentView>
       <ModeratorReportFAB
         reports={data.reports}

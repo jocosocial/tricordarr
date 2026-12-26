@@ -29,9 +29,10 @@ export const AnnouncementHelpScreen = () => {
           </HelpTopicView>
           <HelpTopicView>Deleted announcements stay in this list. They are no longer shown to users.</HelpTopicView>
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Floating Action Button'} />
-        <HelpFABView icon={AppIcons.new} label={'New Announcement'} />
-        <HelpTopicView>Create a new announcement.</HelpTopicView>
+        <HelpChapterTitleView title={'Floating Action Button'}>
+          <HelpFABView icon={AppIcons.new} label={'New Announcement'} />
+          <HelpTopicView>Create a new announcement.</HelpTopicView>
+        </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
           <HelpButtonHelpTopicView />
         </HelpChapterTitleView>

@@ -8,6 +8,7 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
+import {useIsOobeFramed} from '#src/Context/Contexts/OobeFrameContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {OobeLocation} from '#src/Enums/OobeLocation';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -27,6 +28,8 @@ export const OobePreregistrationScreen = () => {
   const navigation = useOobeStack();
   const openPath = useOpenPath();
   const {fromAsset} = useAppImage();
+  // A tablet's setup frame shows the artwork beside this, so it is left out here.
+  const framed = useIsOobeFramed();
 
   const styles = StyleSheet.create({
     text: commonStyles.textCenter,
@@ -58,14 +61,16 @@ export const OobePreregistrationScreen = () => {
             Welcome Aboard!
           </Text>
         </PaddedContentView>
-        <PaddedContentView>
-          <AppImage
-            mode={'scaledimage'}
-            image={fromAsset(tricordarr, 'tricordarr.jpg')}
-            style={styles.image}
-            disableTouch={true}
-          />
-        </PaddedContentView>
+        {!framed && (
+          <PaddedContentView>
+            <AppImage
+              mode={'scaledimage'}
+              image={fromAsset(tricordarr, 'tricordarr.jpg')}
+              style={styles.image}
+              disableTouch={true}
+            />
+          </PaddedContentView>
+        )}
         <PaddedContentView>
           <Text style={styles.boldText}>Do not proceed until you are physically on the ship!</Text>
         </PaddedContentView>

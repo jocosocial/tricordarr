@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {Divider, Menu} from 'react-native-paper';
+import {Menu} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {AppMenu} from '#src/Components/Menus/AppMenu';
@@ -111,8 +111,6 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
       visible={visible}
       onDismiss={closeMenu}
       anchor={<Item title={'Actions'} iconName={AppIcons.menu} onPress={openMenu} />}>
-      <UserVCardDownloadMenuItem header={profile.header} closeMenu={closeMenu} />
-      <Divider bold={true} />
       <Menu.Item
         leadingIcon={isBlocked ? AppIcons.unblock : AppIcons.block}
         title={isBlocked ? 'Unblock' : 'Block'}
@@ -137,6 +135,7 @@ export const UserProfileScreenActionsMenu = ({profile, isMuted, isBlocked}: User
           <Menu.Item leadingIcon={AppIcons.registrationCode} title={'Registration'} onPress={handleRegCode} />
         )}
       </PrivilegedMenuGroup>
+      <UserVCardDownloadMenuItem header={profile.header} closeMenu={closeMenu} />
       <ShareMenuItem contentType={ShareContentType.user} contentID={profile.header.userID} closeMenu={closeMenu} />
       <Menu.Item leadingIcon={AppIcons.help} title={'Help'} onPress={handleHelp} />
     </AppMenu>

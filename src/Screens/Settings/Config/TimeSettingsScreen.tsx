@@ -7,7 +7,7 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -115,11 +115,20 @@ export const TimeSettingsScreen = () => {
         </FormSection>
         {appConfig.enableDeveloperOptions && (
           <>
-            <ListSubheader>Date Internals</ListSubheader>
-            <DataFieldListItem title={'Cruise Day Today'} description={cruiseDayToday.toString()} />
-            <DataFieldListItem title={'Adjusted Cruise Day Today'} description={adjustedCruiseDayToday.toString()} />
-            <DataFieldListItem title={'Cruise Day Index'} description={cruiseDayIndex.toString()} />
-            <DataFieldListItem title={'Adjusted Cruise Day Index'} description={adjustedCruiseDayIndex.toString()} />
+            <RowGroup title={'Date Internals'}>
+              <DataFieldListItem inline={true} title={'Cruise Day Today'} description={cruiseDayToday.toString()} />
+              <DataFieldListItem
+                inline={true}
+                title={'Adjusted Cruise Day Today'}
+                description={adjustedCruiseDayToday.toString()}
+              />
+              <DataFieldListItem inline={true} title={'Cruise Day Index'} description={cruiseDayIndex.toString()} />
+              <DataFieldListItem
+                inline={true}
+                title={'Adjusted Cruise Day Index'}
+                description={adjustedCruiseDayIndex.toString()}
+              />
+            </RowGroup>
             <FormSection title={'Developer Options'}>
               <SwitchRow
                 testID={'forceShowTimezoneWarning-switch'}

@@ -5,10 +5,7 @@ import {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {withoutForeignDestinationRoots} from '#src/Navigation/Stacks/Destination/DestinationScreens';
-import {
-  USER_RELATION_SCREEN_TITLES,
-  USER_RELATION_SEARCH_SCREEN_TITLES,
-} from '#src/Queries/Users/UserRelationConstants';
+import {USER_RELATION_SCREEN_TITLES} from '#src/Queries/Users/UserRelationConstants';
 import {AdminAccessLevelsScreen} from '#src/Screens/Admin/AdminAccessLevelsScreen';
 import {AdminAnnouncementEditScreen} from '#src/Screens/Admin/AdminAnnouncementEditScreen';
 import {AdminAnnouncementsScreen} from '#src/Screens/Admin/AdminAnnouncementsScreen';
@@ -128,10 +125,7 @@ import {KaraokeHelpScreen} from '#src/Screens/Karaoke/KaraokeHelpScreen';
 import {KaraokeLogPerformanceScreen} from '#src/Screens/Karaoke/KaraokeLogPerformanceScreen';
 import {KaraokePerformanceListScreen} from '#src/Screens/Karaoke/KaraokePerformanceListScreen';
 import {KaraokeSearchScreen} from '#src/Screens/Karaoke/KaraokeSearchScreen';
-import {KrakenTalkActiveCallScreen} from '#src/Screens/KrakenTalk/KrakenTalkActiveCallScreen';
-import {KrakenTalkCreateScreen} from '#src/Screens/KrakenTalk/KrakenTalkCreateScreen';
 import {KrakenTalkHelpScreen} from '#src/Screens/KrakenTalk/KrakenTalkHelpScreen';
-import {KrakenTalkReceiveScreen} from '#src/Screens/KrakenTalk/KrakenTalkReceiveScreen';
 import {LfgAddParticipantScreen} from '#src/Screens/LFG/LfgAddParticipantScreen';
 import {LfgCreateHelpScreen} from '#src/Screens/LFG/LfgCreateHelpScreen';
 import {LfgCreateScreen} from '#src/Screens/LFG/LfgCreateScreen';
@@ -217,6 +211,7 @@ import {ScheduleImportHelpScreen} from '#src/Screens/Schedule/ScheduleImportHelp
 import {ScheduleImportScreen} from '#src/Screens/Schedule/ScheduleImportScreen';
 import {ScheduleOverlapHelpScreen} from '#src/Screens/Schedule/ScheduleOverlapHelpScreen';
 import {ScheduleOverlapScreen} from '#src/Screens/Schedule/ScheduleOverlapScreen';
+import {ScheduleRoomsScreen} from '#src/Screens/Schedule/ScheduleRoomsScreen';
 import {SeamailAddParticipantScreen} from '#src/Screens/Seamail/SeamailAddParticipantScreen';
 import {SeamailCreateHelpScreen} from '#src/Screens/Seamail/SeamailCreateHelpScreen';
 import {SeamailCreateScreen} from '#src/Screens/Seamail/SeamailCreateScreen';
@@ -252,7 +247,6 @@ import {ShutternautManageScreen} from '#src/Screens/Shutternaut/ShutternautManag
 import {SiteUIHelpScreen} from '#src/Screens/SiteUI/SiteUIHelpScreen';
 import {SiteUILinkScreen} from '#src/Screens/SiteUI/SiteUILinkScreen';
 import {SiteUIScreen} from '#src/Screens/SiteUI/SiteUIScreen';
-import {SearchUsersScreen} from '#src/Screens/User/SearchUsersScreen';
 import {UserDirectoryHelpScreen} from '#src/Screens/User/UserDirectoryHelpScreen';
 import {UserDirectoryScreen} from '#src/Screens/User/UserDirectoryScreen';
 import {UsernameProfileScreen} from '#src/Screens/User/UsernameProfileScreen';
@@ -407,13 +401,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       <Stack.Screen
         name={CommonStackComponents.moderatorReportsScreen}
         component={ModeratorReportsScreen}
-        options={({
-          route,
-        }: {
-          route: RouteProp<CommonStackParamList, typeof CommonStackComponents.moderatorReportsScreen>;
-        }) => ({
-          title: route.params?.closed ? 'Closed Reports' : 'Open Reports',
-        })}
+        options={{title: 'Reports'}}
       />
       <Stack.Screen
         name={CommonStackComponents.moderatorLogScreen}
@@ -554,7 +542,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       <Stack.Screen
         name={CommonStackComponents.forumCategoryScreen}
         component={ForumCategoryScreen}
-        options={{title: 'Forums'}}
+        options={{title: 'Category'}}
       />
       <Stack.Screen
         name={CommonStackComponents.forumThreadSearchScreen}
@@ -769,13 +757,6 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.userFavoritesScreen}
         component={UserFavoritesScreen}
         options={{title: USER_RELATION_SCREEN_TITLES.favorite}}
-      />
-      <Stack.Screen
-        name={CommonStackComponents.searchUsersScreen}
-        component={SearchUsersScreen}
-        options={({route}: {route: RouteProp<CommonStackParamList, 'SearchUsersScreen'>}) => ({
-          title: USER_RELATION_SEARCH_SCREEN_TITLES[route.params.mode],
-        })}
       />
       <Stack.Screen
         name={CommonStackComponents.userDirectoryHelpScreen}
@@ -1048,7 +1029,12 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       <Stack.Screen
         name={CommonStackComponents.scheduleOverlapScreen}
         component={ScheduleOverlapScreen}
-        options={{title: 'Overlapping Events'}}
+        options={{title: 'Overlapping'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.scheduleRoomsScreen}
+        component={ScheduleRoomsScreen}
+        options={{title: 'Rooms'}}
       />
       <Stack.Screen
         name={CommonStackComponents.preRegistrationHelpScreen}
@@ -1149,21 +1135,6 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.loggingHelpScreen}
         component={LoggingHelpScreen}
         options={{title: 'Logging Help'}}
-      />
-      <Stack.Screen
-        name={CommonStackComponents.krakenTalkCreateScreen}
-        component={KrakenTalkCreateScreen}
-        options={{title: 'New Call'}}
-      />
-      <Stack.Screen
-        name={CommonStackComponents.krakenTalkReceiveScreen}
-        component={KrakenTalkReceiveScreen}
-        options={{title: 'Incoming Call'}}
-      />
-      <Stack.Screen
-        name={CommonStackComponents.krakenTalkActiveCallScreen}
-        component={KrakenTalkActiveCallScreen}
-        options={{title: 'Call', headerShown: false}}
       />
       <Stack.Screen
         name={CommonStackComponents.krakenTalkHelpScreen}

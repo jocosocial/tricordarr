@@ -8,8 +8,8 @@ import {appSiteUrl} from '#src/Libraries/UrlParser';
 
 /**
  * Returns the press handler for a drawer row. A destination opens in its hidden tab on every chrome
- * (useOpenDestination), which also closes the modal drawer through the navigation state change. A Main row (a tab) uses
- * tab semantics (useRailTabPress). The docked rail stays as it is: navigating never collapses it. The Twitarr Web UI
+ * (useOpenDestination). A Main row (a tab) uses tab semantics (useRailTabPress). The navigation closes the drawer (see
+ * DrawerProvider). The Twitarr Web UI
  * opens a fresh timestamped site URL and Lighter its root-stack screen. A destination falls back to its deep link if
  * the tab navigator has not published its props yet.
  */

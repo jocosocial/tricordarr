@@ -1,25 +1,28 @@
 import React, {useEffect} from 'react';
-import {Divider} from 'react-native-paper';
 
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useAdminAccess} from '#src/Hooks/Admin/useAdminAccess';
-import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
-import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {useEmptyListPane} from '#src/Navigation/Split/Panes';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
+/**
+ * The Server Admin menu. On a tablet with room for two panes it is the list pane, and the page picked from it opens
+ * beside it.
+ */
 export const AdminScreen = () => {
   const {hasTwitarrTeam} = usePrivilege();
+  // Without access there is nothing to pick, so the pane beside it doesn't ask for a pick.
+  useEmptyListPane(!hasTwitarrTeam);
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasTwitarrTeam}>
@@ -30,11 +33,10 @@ export const AdminScreen = () => {
 };
 
 /**
- * Server Admin hub, grouped to match Swiftarr's `/admin` root: Communication, Configuration, and Data Loading.
+ * Server Admin hub, grouped to match Swiftarr's `/admin` root: Communication, Configuration, and Data Loading. Every
+ * row opens by `navPath`, so the row of the page open beside the menu can be marked.
  */
 const AdminScreenInner = () => {
-  const openPath = useOpenPath();
-  const openDestination = useOpenDestination();
   const navigation = useCommonStack();
   const access = useAdminAccess();
   const {data: userNotificationData} = useUserNotificationDataQuery();
@@ -53,165 +55,172 @@ const AdminScreenInner = () => {
     <AppView>
       <ScrollingContentView isStack={true}>
         {access.canManageAnnouncements && (
-          <>
-            <Divider bold={true} />
-            <ListSection>
-              <ListSubheader>Communication</ListSubheader>
+          <RowGroup title={'Communication'}>
+            <NavigationListItem
+              bold={true}
+              title={'Announcements'}
+              description={'Create, edit, and delete system-wide announcements.'}
+              navPath={AppPaths.adminAnnouncements()}
+            />
+            <NavigationListItem
+              bold={true}
+              title={'Daily Themes'}
+              description={'Set info for theme days, including explanatory text and pictures.'}
+              navPath={AppPaths.dailyThemes()}
+            />
+            <NavigationListItem
+              bold={true}
+              title={'TwitarrTeam Seamail'}
+              description={
+                ttSeamailCount ? `Seamail to @twitarrteam. ${ttSeamailCount} new.` : 'Seamail to @twitarrteam.'
+              }
+              navPath={AppPaths.seamailList({asPrivilegedUser: PrivilegedUserAccounts.TwitarrTeam, noDrawer: true})}
+            />
+            <NavigationListItem
+              bold={true}
+              title={'TwitarrTeam Forum Mentions'}
+              description={
+                ttMentionCount
+                  ? `Mentions of @twitarrteam in forum posts. ${ttMentionCount} new.`
+                  : 'Mentions of @twitarrteam in forum posts.'
+              }
+              navPath={AppPaths.forumPostMentions({asPrivilegedUser: PrivilegedUserAccounts.TwitarrTeam})}
+            />
+            <NavigationListItem
+              bold={true}
+              title={'Event Feedback'}
+              description={'Print room signs, view host reports, and download CSV.'}
+              navPath={AppPaths.adminEventFeedback()}
+            />
+            {access.canManageDailyReports && (
               <NavigationListItem
-                title={'Announcements'}
-                description={'Create, edit, and delete system-wide announcements.'}
-                navPath={AppPaths.adminAnnouncements()}
+                bold={true}
+                title={'Daily Reports'}
+                description={'Draft, edit, and export the daily report for JoCo Cruise Operations.'}
+                navPath={AppPaths.adminDailyReports()}
               />
-              <NavigationListItem
-                title={'Daily Themes'}
-                description={'Set info for theme days, including explanatory text and pictures.'}
-                onPress={() => openDestination('dailyThemes')}
-              />
-              <NavigationListItem
-                title={'TwitarrTeam Seamail'}
-                description={
-                  ttSeamailCount ? `Seamail to @twitarrteam. ${ttSeamailCount} new.` : 'Seamail to @twitarrteam.'
-                }
-                navPath={AppPaths.seamailList({asPrivilegedUser: PrivilegedUserAccounts.TwitarrTeam, noDrawer: true})}
-              />
-              <NavigationListItem
-                title={'TwitarrTeam Forum Mentions'}
-                description={
-                  ttMentionCount
-                    ? `Mentions of @twitarrteam in forum posts. ${ttMentionCount} new.`
-                    : 'Mentions of @twitarrteam in forum posts.'
-                }
-                onPress={() =>
-                  openPath(AppPaths.forumPostMentions({asPrivilegedUser: PrivilegedUserAccounts.TwitarrTeam}))
-                }
-              />
-              <NavigationListItem
-                title={'Event Feedback'}
-                description={'Print room signs, view host reports, and download CSV.'}
-                navPath={AppPaths.adminEventFeedback()}
-              />
-              {access.canManageDailyReports && (
-                <NavigationListItem
-                  title={'Daily Reports'}
-                  description={'Draft, edit, and export the daily report for JoCo Cruise Operations.'}
-                  navPath={AppPaths.adminDailyReports()}
-                />
-              )}
-            </ListSection>
-          </>
+            )}
+          </RowGroup>
         )}
         {access.canViewSettings && (
-          <>
-            <Divider bold={true} />
-            <ListSection>
-              <ListSubheader>Configuration</ListSubheader>
+          <RowGroup title={'Configuration'}>
+            <NavigationListItem
+              bold={true}
+              title={'Server Settings'}
+              description={
+                access.canEditSettings
+                  ? 'Limits, notifications, Wi-Fi, and related server options.'
+                  : 'View server settings. Only the admin account can change them.'
+              }
+              navPath={AppPaths.adminServerSettings()}
+            />
+            <NavigationListItem
+              bold={true}
+              title={'Disabled Features'}
+              description={'Enable or disable features per client. Disabling for All Clients turns the API off.'}
+              navPath={AppPaths.adminFeatures()}
+            />
+            {access.canManageClientApps && (
               <NavigationListItem
-                title={'Server Settings'}
+                bold={true}
+                title={'Client Apps'}
+                description={'Manage the list of suggested client apps.'}
+                navPath={AppPaths.adminClientApps()}
+              />
+            )}
+            {access.canAssignDiscordRegCodes && (
+              <NavigationListItem
+                bold={true}
+                title={'Assign Reg Code'}
+                description={'Allocate a pre-prod registration code to a Discord user. Does not work on boat.'}
+                navPath={AppPaths.adminDiscordRegCode()}
+              />
+            )}
+            {access.canManageAccessLevels && (
+              <NavigationListItem
+                bold={true}
+                title={'Access Levels'}
+                description={'Promote or demote Moderators, TwitarrTeam, and THO.'}
+                navPath={AppPaths.adminAccessLevels()}
+              />
+            )}
+            {access.canManageRoles && (
+              <NavigationListItem
+                bold={true}
+                title={'User Roles'}
+                description={'Assign roles such as Account Manager, Shutternaut, and Karaoke Manager.'}
+                navPath={AppPaths.adminUserRoles()}
+              />
+            )}
+            {access.canViewRollup && (
+              <NavigationListItem
+                bold={true}
+                title={'Show Table Counts'}
+                description={'Database row counts for users, posts, reports, and more.'}
+                navPath={AppPaths.adminRollup()}
+              />
+            )}
+            {access.canViewAuditLog && (
+              <NavigationListItem
+                bold={true}
+                title={'Audit Log'}
                 description={
-                  access.canEditSettings
-                    ? 'Limits, notifications, Wi-Fi, and related server options.'
-                    : 'View server settings. Only the admin account can change them.'
+                  'Settings changes, role and access level changes, auto-quarantines, and other server events.'
                 }
-                navPath={AppPaths.adminServerSettings()}
+                navPath={AppPaths.adminAuditLog()}
               />
-              <NavigationListItem
-                title={'Disabled Features'}
-                description={'Enable or disable features per client. Disabling for All Clients turns the API off.'}
-                navPath={AppPaths.adminFeatures()}
-              />
-              {access.canManageClientApps && (
-                <NavigationListItem
-                  title={'Client Apps'}
-                  description={'Manage the list of suggested client apps.'}
-                  navPath={AppPaths.adminClientApps()}
-                />
-              )}
-              {access.canAssignDiscordRegCodes && (
-                <NavigationListItem
-                  title={'Assign Reg Code'}
-                  description={'Allocate a pre-prod registration code to a Discord user. Does not work on boat.'}
-                  navPath={AppPaths.adminDiscordRegCode()}
-                />
-              )}
-              {access.canManageAccessLevels && (
-                <NavigationListItem
-                  title={'Access Levels'}
-                  description={'Promote or demote Moderators, TwitarrTeam, and THO.'}
-                  navPath={AppPaths.adminAccessLevels()}
-                />
-              )}
-              {access.canManageRoles && (
-                <NavigationListItem
-                  title={'User Roles'}
-                  description={'Assign roles such as Account Manager, Shutternaut, and Karaoke Manager.'}
-                  navPath={AppPaths.adminUserRoles()}
-                />
-              )}
-              {access.canViewRollup && (
-                <NavigationListItem
-                  title={'Show Table Counts'}
-                  description={'Database row counts for users, posts, reports, and more.'}
-                  navPath={AppPaths.adminRollup()}
-                />
-              )}
-              {access.canViewAuditLog && (
-                <NavigationListItem
-                  title={'Audit Log'}
-                  description={
-                    'Settings changes, role and access level changes, auto-quarantines, and other server events.'
-                  }
-                  navPath={AppPaths.adminAuditLog()}
-                />
-              )}
-            </ListSection>
-          </>
+            )}
+          </RowGroup>
         )}
         {access.canManageSchedule && (
-          <>
-            <Divider bold={true} />
-            <ListSection>
-              <ListSubheader>Data Loading</ListSubheader>
-              <NavigationListItem
-                title={'Schedule Manager'}
-                description={'Update the schedule from Sched or an ICS file, and read the update log.'}
-                navPath={AppPaths.adminSchedule()}
-              />
-              <NavigationListItem
-                title={'Locations'}
-                description={'Venues suggested for LFGs and used to filter the schedule. Sync them with Sched.'}
-                navPath={AppPaths.adminLocations()}
-              />
-              <NavigationListItem
-                title={'Performers'}
-                description={'Import performers in bulk and link them to their events.'}
-                navPath={AppPaths.adminPerformers()}
-              />
-              {access.canBulkUser && (
-                <>
-                  <NavigationListItem
-                    title={'User'}
-                    description={'Download or upload a user archive. Server should be in admin-only mode for import.'}
-                    navPath={AppPaths.adminBulkUser()}
-                  />
-                  <NavigationListItem
-                    title={'Karaoke'}
-                    description={'Reload karaoke songs from the server seed files.'}
-                    navPath={AppPaths.adminKaraoke()}
-                  />
-                  <NavigationListItem
-                    title={'Board Games'}
-                    description={'Reload board games from the server seed files.'}
-                    navPath={AppPaths.adminBoardgames()}
-                  />
-                  <NavigationListItem
-                    title={'Time Zones'}
-                    description={'Every time zone change we undergo during the cruise.'}
-                    navPath={AppPaths.adminTimeZones()}
-                  />
-                </>
-              )}
-            </ListSection>
-          </>
+          <RowGroup title={'Data Loading'}>
+            <NavigationListItem
+              bold={true}
+              title={'Schedule Manager'}
+              description={'Update the schedule from Sched or an ICS file, and read the update log.'}
+              navPath={AppPaths.adminSchedule()}
+            />
+            <NavigationListItem
+              bold={true}
+              title={'Locations'}
+              description={'Venues suggested for LFGs and used to filter the schedule. Sync them with Sched.'}
+              navPath={AppPaths.adminLocations()}
+            />
+            <NavigationListItem
+              bold={true}
+              title={'Performers'}
+              description={'Import performers in bulk and link them to their events.'}
+              navPath={AppPaths.adminPerformers()}
+            />
+            {access.canBulkUser && (
+              <>
+                <NavigationListItem
+                  bold={true}
+                  title={'User'}
+                  description={'Download or upload a user archive. Server should be in admin-only mode for import.'}
+                  navPath={AppPaths.adminBulkUser()}
+                />
+                <NavigationListItem
+                  bold={true}
+                  title={'Karaoke'}
+                  description={'Reload karaoke songs from the server seed files.'}
+                  navPath={AppPaths.adminKaraoke()}
+                />
+                <NavigationListItem
+                  bold={true}
+                  title={'Board Games'}
+                  description={'Reload board games from the server seed files.'}
+                  navPath={AppPaths.adminBoardgames()}
+                />
+                <NavigationListItem
+                  bold={true}
+                  title={'Time Zones'}
+                  description={'Every time zone change we undergo during the cruise.'}
+                  navPath={AppPaths.adminTimeZones()}
+                />
+              </>
+            )}
+          </RowGroup>
         )}
       </ScrollingContentView>
     </AppView>

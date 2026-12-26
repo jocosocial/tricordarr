@@ -1,4 +1,4 @@
-import React, {memo, useCallback} from 'react';
+import React, {memo, useCallback, useMemo} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
@@ -10,7 +10,12 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {useIsOpenDetail} from '#src/Navigation/Split/useIsOpenDetail';
+import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {BoardgameData} from '#src/Structs/ControllerStructs';
+
+/** The screen a row opens, so the row of the game open beside the list is highlighted in a split view. */
+const GAME_SCREENS = [CommonStackComponents.boardgameScreen];
 
 interface BoardgameListItemProps {
   boardgame: BoardgameData;
@@ -51,29 +56,35 @@ const ItemLeftInternal = (_: BoardgameListItemProps) => {
 const ItemLeft = memo(ItemLeftInternal);
 const ItemRight = memo(ItemRightInternal);
 
+/** A game in a list of games. In a split view the row of the game open beside the list is highlighted. */
 const BoardgameListItemInternal = ({boardgame}: BoardgameListItemProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
   const openPath = useOpenPath();
   const {getPlayers, getPlayingTime} = useBoardgameData();
+  const isOpen = useIsOpenDetail(GAME_SCREENS, 'boardgameID', boardgame.gameID);
 
-  const styles = StyleSheet.create({
-    item: {
-      backgroundColor: theme.colors.background,
-      ...commonStyles.paddingHorizontalSmall,
-    },
-    text: {
-      ...commonStyles.fontSizeNative,
-      ...commonStyles.onBackground,
-    },
-    title: {
-      ...commonStyles.onBackground,
-      fontWeight: 'bold',
-    },
-    content: {
-      ...commonStyles.paddingLeftZero,
-    },
-  });
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        item: {
+          backgroundColor: isOpen ? theme.colors.secondaryContainer : theme.colors.background,
+          ...commonStyles.paddingHorizontalSmall,
+        },
+        text: {
+          ...commonStyles.fontSizeNative,
+          ...commonStyles.onBackground,
+        },
+        title: {
+          ...commonStyles.onBackground,
+          fontWeight: 'bold',
+        },
+        content: {
+          ...commonStyles.paddingLeftZero,
+        },
+      }),
+    [commonStyles, isOpen, theme.colors.background, theme.colors.secondaryContainer],
+  );
 
   const getRight = useCallback(() => <ItemRight boardgame={boardgame} />, [boardgame]);
   const getLeft = useCallback(() => <ItemLeft boardgame={boardgame} />, [boardgame]);

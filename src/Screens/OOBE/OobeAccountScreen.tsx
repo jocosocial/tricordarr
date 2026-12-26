@@ -3,7 +3,7 @@ import React, {useState} from 'react';
 import {Text} from 'react-native-paper';
 
 import {MinorActionListItem} from '#src/Components/Lists/Items/MinorActionListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AccountChoiceView} from '#src/Components/Views/AccountChoiceView';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -77,20 +77,14 @@ export const OobeAccountScreen = ({navigation, route}: Props) => {
               account, press the Next button at the bottom of the screen.
             </Text>
           </PaddedContentView>
-          <PaddedContentView padSides={false}>
-            <ListSection>
-              <MinorActionListItem
-                title={'Logout this device'}
-                icon={AppIcons.logout}
-                onPress={() => confirmLogout()}
-              />
-              <MinorActionListItem
-                title={'Logout all devices'}
-                icon={AppIcons.error}
-                onPress={() => confirmLogout({allDevices: true})}
-              />
-            </ListSection>
-          </PaddedContentView>
+          <RowGroup>
+            <MinorActionListItem title={'Logout this device'} icon={AppIcons.logout} onPress={() => confirmLogout()} />
+            <MinorActionListItem
+              title={'Logout all devices'}
+              icon={AppIcons.error}
+              onPress={() => confirmLogout({allDevices: true})}
+            />
+          </RowGroup>
         </ScrollingContentView>
       ) : (
         <AccountChoiceView

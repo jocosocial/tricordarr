@@ -3,8 +3,7 @@ import React, {useEffect} from 'react';
 
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {UserRoleManageView} from '#src/Components/Views/UserRoles/UserRoleManageView';
@@ -54,17 +53,16 @@ const AdminUserRolesScreenInner = ({route, navigation}: Props) => {
     return (
       <AppView>
         <ScrollingContentView isStack={true}>
-          <ListSection>
-            <ListSubheader>User Roles</ListSubheader>
-          </ListSection>
-          {MANAGED_ROLES.map(managedRole => (
-            <NavigationListItem
-              key={managedRole}
-              title={UserRoleTypeHelpers.getLabel(managedRole)}
-              description={`Users with the ${UserRoleTypeHelpers.getLabel(managedRole)} role.`}
-              navPath={AppPaths.adminUserRoles(managedRole)}
-            />
-          ))}
+          <RowGroup title={'User Roles'}>
+            {MANAGED_ROLES.map(managedRole => (
+              <NavigationListItem
+                key={managedRole}
+                title={UserRoleTypeHelpers.getLabel(managedRole)}
+                description={`Users with the ${UserRoleTypeHelpers.getLabel(managedRole)} role.`}
+                navPath={AppPaths.adminUserRoles(managedRole)}
+              />
+            ))}
+          </RowGroup>
         </ScrollingContentView>
       </AppView>
     );

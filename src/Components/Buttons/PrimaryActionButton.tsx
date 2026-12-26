@@ -17,6 +17,8 @@ interface PrimaryActionButtonProps {
   viewStyle?: StyleProp<ViewStyle>;
   icon?: IconSource;
   testID: string;
+  /** Narrower padding around the text, for buttons side by side. */
+  compact?: boolean;
 }
 
 /**
@@ -34,6 +36,7 @@ export const PrimaryActionButton = ({
   viewStyle,
   icon,
   testID,
+  compact,
 }: PrimaryActionButtonProps) => {
   const {theme} = useAppTheme();
 
@@ -51,6 +54,7 @@ export const PrimaryActionButton = ({
         textColor={textColor || theme.colors.constantWhite}
         style={[buttonStyle, style]}
         mode={mode}
+        compact={compact}
         onPress={onPress}
         icon={isLoading ? getLoadingIcon : icon}
         // isLoading always implies disabled. A button that spins but still accepts taps

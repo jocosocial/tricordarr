@@ -3,12 +3,15 @@ import React, {type PropsWithChildren, useContext, useMemo} from 'react';
 
 import {ElevationContext} from '#src/Context/Contexts/ElevationContext';
 import {ForumComposerContext} from '#src/Context/Contexts/ForumComposerContext';
+import {PaneContext, SplitStateContext} from '#src/Navigation/Split/Panes';
 
 export interface BridgedMenuContexts {
   navigation: React.ContextType<typeof NavigationContext>;
   route: React.ContextType<typeof NavigationRouteContext>;
   elevation: React.ContextType<typeof ElevationContext>;
   forumComposer: React.ContextType<typeof ForumComposerContext>;
+  pane: React.ContextType<typeof PaneContext>;
+  splitState: React.ContextType<typeof SplitStateContext>;
 }
 
 /**
@@ -22,7 +25,12 @@ export const useMenuContextBridge = (): BridgedMenuContexts => {
   const route = useContext(NavigationRouteContext);
   const elevation = useContext(ElevationContext);
   const forumComposer = useContext(ForumComposerContext);
-  return useMemo(() => ({navigation, route, elevation, forumComposer}), [navigation, route, elevation, forumComposer]);
+  const pane = useContext(PaneContext);
+  const splitState = useContext(SplitStateContext);
+  return useMemo(
+    () => ({navigation, route, elevation, forumComposer, pane, splitState}),
+    [navigation, route, elevation, forumComposer, pane, splitState],
+  );
 };
 
 interface MenuContextBridgeProps {
@@ -56,7 +64,11 @@ export const MenuContextBridge = ({bridged, children}: PropsWithChildren<MenuCon
     <NavigationContext.Provider value={bridged.navigation}>
       <NavigationRouteContext.Provider value={bridged.route}>
         <ElevationContext.Provider value={bridged.elevation}>
-          <ForumComposerContext.Provider value={bridged.forumComposer}>{children}</ForumComposerContext.Provider>
+          <ForumComposerContext.Provider value={bridged.forumComposer}>
+            <SplitStateContext.Provider value={bridged.splitState}>
+              <PaneContext.Provider value={bridged.pane}>{children}</PaneContext.Provider>
+            </SplitStateContext.Provider>
+          </ForumComposerContext.Provider>
         </ElevationContext.Provider>
       </NavigationRouteContext.Provider>
     </NavigationContext.Provider>

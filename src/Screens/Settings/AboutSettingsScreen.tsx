@@ -1,11 +1,10 @@
 import React, {useEffect, useState} from 'react';
-import {View} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {AppScrollView} from '#src/Components/Views/Content/AppScrollView';
+import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {isAndroid} from '#src/Libraries/Platform/Detection';
 
@@ -41,20 +40,34 @@ export const AboutSettingsScreen = () => {
 
   return (
     <AppView>
-      <AppScrollView>
-        <View>
-          <ListSubheader>This App</ListSubheader>
-          <DataFieldListItem title={'App Name'} description={DeviceInfo.getApplicationName()} />
-          <DataFieldListItem title={'App Version'} description={DeviceInfo.getVersion()} onPress={handleBuildPress} />
-          <DataFieldListItem title={'Build'} description={DeviceInfo.getBuildNumber()} onPress={handleBuildPress} />
-          <DataFieldListItem title={'Audio Engine Enabled'} description={NativeAudioEngineModule ? 'Yes' : 'No'} />
-          <ListSubheader>Your Device</ListSubheader>
-          <DataFieldListItem title={'System Version'} description={DeviceInfo.getSystemVersion()} />
-          {isAndroid && <DataFieldListItem title={'API Level'} description={apiLevel?.toString()} />}
-          <DataFieldListItem title={'Device ID'} description={DeviceInfo.getDeviceId()} />
-          <DataFieldListItem title={'Manufacturer'} description={manufacturer} />
-        </View>
-      </AppScrollView>
+      <ScrollingContentView isStack={true}>
+        <RowGroup title={'This App'}>
+          <DataFieldListItem inline={true} title={'App Name'} description={DeviceInfo.getApplicationName()} />
+          <DataFieldListItem
+            inline={true}
+            title={'App Version'}
+            description={DeviceInfo.getVersion()}
+            onPress={handleBuildPress}
+          />
+          <DataFieldListItem
+            inline={true}
+            title={'Build'}
+            description={DeviceInfo.getBuildNumber()}
+            onPress={handleBuildPress}
+          />
+          <DataFieldListItem
+            inline={true}
+            title={'Audio Engine Enabled'}
+            description={NativeAudioEngineModule ? 'Yes' : 'No'}
+          />
+        </RowGroup>
+        <RowGroup title={'Your Device'}>
+          <DataFieldListItem inline={true} title={'System Version'} description={DeviceInfo.getSystemVersion()} />
+          {isAndroid && <DataFieldListItem inline={true} title={'API Level'} description={apiLevel?.toString()} />}
+          <DataFieldListItem inline={true} title={'Device ID'} description={DeviceInfo.getDeviceId()} />
+          <DataFieldListItem inline={true} title={'Manufacturer'} description={manufacturer} />
+        </RowGroup>
+      </ScrollingContentView>
     </AppView>
   );
 };

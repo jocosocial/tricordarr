@@ -21,6 +21,7 @@ import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getQuartermasterLinkParams} from '#src/Libraries/Quartermaster/QuartermasterLinks';
+import {useEmptyListPane} from '#src/Navigation/Split/Panes';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useQuartermasterListQuery} from '#src/Queries/Quartermaster/QuartermasterQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -47,7 +48,8 @@ export const QuartermasterListScreen = (props: Props) => {
 
 /**
  * The Quartermastarr item list, with the Have/Need buttons and search bar as its header. Category, Mine, and the
- * submitted search live in `QuartermasterFilterContext`.
+ * submitted search live in `QuartermasterFilterContext`. On a tablet with room for two panes it is the list pane, and an
+ * item opens beside it.
  */
 const QuartermasterListScreenInner = ({navigation, route}: Props) => {
   const openPath = useOpenPath();
@@ -72,6 +74,7 @@ const QuartermasterListScreenInner = ({navigation, route}: Props) => {
   const {handleLoadNext} = usePagination({fetchNextPage, hasNextPage, isFetchingNextPage});
 
   const items = useMemo(() => data?.pages.flatMap(p => p.items) ?? [], [data]);
+  useEmptyListPane(!isLoading && items.length === 0);
 
   const getNavButtons = useCallback(
     () => (
@@ -114,8 +117,19 @@ const QuartermasterListScreenInner = ({navigation, route}: Props) => {
     }
   }, [scrollToTopIntent]);
 
-  // Switching category or Mine swaps the whole result set, so start from the top.
+  // Switching category or Mine swaps the whole result set, so start from the top. Not on mount: a list remounted by
+  // crossing between one pane and two keeps the place it restores.
+  const shownResults = useRef({quartermasterCategory, quartermasterMine, quartermasterSearch});
   useEffect(() => {
+    const shown = shownResults.current;
+    if (
+      shown.quartermasterCategory === quartermasterCategory &&
+      shown.quartermasterMine === quartermasterMine &&
+      shown.quartermasterSearch === quartermasterSearch
+    ) {
+      return;
+    }
+    shownResults.current = {quartermasterCategory, quartermasterMine, quartermasterSearch};
     listRef.current?.scrollToOffset({offset: 0, animated: false});
   }, [quartermasterCategory, quartermasterMine, quartermasterSearch]);
 

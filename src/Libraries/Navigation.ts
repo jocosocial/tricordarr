@@ -17,8 +17,9 @@ export const navigateToDestinationTab = (key: DestinationKey): boolean => {
   if (!navigationRef.isReady()) {
     return false;
   }
+  // `pop`, so a screen over the tabs (a call) is closed instead of a second set of tabs going on top of it.
   navigationRef.dispatch(
-    CommonActions.navigate(RootStackComponents.rootContentScreen, {screen: getDestinationTabName(key)}),
+    CommonActions.navigate(RootStackComponents.rootContentScreen, {screen: getDestinationTabName(key)}, {pop: true}),
   );
   return true;
 };

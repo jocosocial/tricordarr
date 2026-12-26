@@ -1,12 +1,11 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useEffect} from 'react';
-import {View} from 'react-native';
 
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -82,23 +81,28 @@ const UserRegCodeScreenInner = ({route, navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <View>
-          <ListSubheader>Code</ListSubheader>
-          {data && (
-            <DataFieldListItem
-              title={'Registration Code'}
-              description={displayString(data.regCode)}
-              onLongPress={() => setString(displayString(data.regCode))}
-            />
-          )}
-          {accountCreatedAt && <DataFieldListItem title={'Account Created'} description={accountCreatedAt} />}
-          {data && (
-            <DataFieldListItem
-              title={'Used for Password Reset'}
-              description={data.hasUsedRegCodeForPasswordRecovery ? 'Yes' : 'No'}
-            />
-          )}
-        </View>
+        {!!(data || accountCreatedAt) && (
+          <RowGroup title={'Code'}>
+            {data && (
+              <DataFieldListItem
+                title={'Registration Code'}
+                description={displayString(data.regCode)}
+                inline={true}
+                onLongPress={() => setString(displayString(data.regCode))}
+              />
+            )}
+            {accountCreatedAt && (
+              <DataFieldListItem title={'Account Created'} description={accountCreatedAt} inline={true} />
+            )}
+            {data && (
+              <DataFieldListItem
+                title={'Used for Password Reset'}
+                description={data.hasUsedRegCodeForPasswordRecovery ? 'Yes' : 'No'}
+                inline={true}
+              />
+            )}
+          </RowGroup>
+        )}
         <PaddedContentView>
           <PrimaryActionButton
             testID={'unlock-button'}
@@ -108,16 +112,17 @@ const UserRegCodeScreenInner = ({route, navigation}: Props) => {
             isLoading={unlockMutation.isPending}
           />
         </PaddedContentView>
-        <View>
-          <ListSubheader>Related Accounts</ListSubheader>
-          {data?.users.map(user => (
-            <UserListItem
-              key={user.userID}
-              userHeader={user}
-              onPress={() => openPath(AppPaths.userProfile(user.userID))}
-            />
-          ))}
-        </View>
+        {!!data?.users.length && (
+          <RowGroup title={'Related Accounts'}>
+            {data.users.map(user => (
+              <UserListItem
+                key={user.userID}
+                userHeader={user}
+                onPress={() => openPath(AppPaths.userProfile(user.userID))}
+              />
+            ))}
+          </RowGroup>
+        )}
       </ScrollingContentView>
     </AppView>
   );

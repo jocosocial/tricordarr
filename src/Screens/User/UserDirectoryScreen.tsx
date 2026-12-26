@@ -1,6 +1,6 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useEffect} from 'react';
-import {View} from 'react-native';
+import {Keyboard, View} from 'react-native';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {UserDirectoryScreenActionsMenu} from '#src/Components/Menus/User/UserDirectoryScreenActionsMenu';
@@ -16,6 +16,7 @@ import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.userDirectoryScreen>;
 
@@ -49,19 +50,27 @@ const UserDirectoryScreenInner = ({navigation}: Props) => {
     });
   }, [navigation, getNavButtons]);
 
+  // Beside the list the profile opens without leaving this screen, so the keyboard would stay up and cover it.
+  const handleUserPress = (user: UserHeader) => {
+    Keyboard.dismiss();
+    openPath(AppPaths.userProfile(user.userID));
+  };
+
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
         <PaddedContentView padTop={true}>
           <UserDirectoryText />
         </PaddedContentView>
-        <PaddedContentView>
+        <PaddedContentView padSides={false}>
           <UserMatchSearchBar
             testID={'userDirectorySearch-input'}
             excludeHeaders={[]}
             excludeSelf={false}
-            onPress={user => openPath(AppPaths.userProfile(user.userID))}
+            onPress={handleUserPress}
             clearOnPress={false}
+            swipeable={true}
+            restoreSearch={true}
           />
         </PaddedContentView>
       </ScrollingContentView>

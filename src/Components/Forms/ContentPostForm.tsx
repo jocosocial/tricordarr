@@ -13,7 +13,6 @@ import {
   MentionTextFieldProvider,
   MentionTextFieldSuggestions,
 } from '#src/Components/Forms/Fields/MentionTextField';
-import {ContentColumnView} from '#src/Components/Views/Content/ContentColumnView';
 import {ContentInsertMenuView} from '#src/Components/Views/Content/ContentInsertMenuView';
 import {ContentInsertPhotosView} from '#src/Components/Views/Content/ContentInsertPhotosView';
 import {ContentPostLengthView} from '#src/Components/Views/Content/ContentPostLengthView';
@@ -111,7 +110,13 @@ interface ContentPostFormProps {
   draftTarget?: ComposerDraftTarget;
 }
 
-// https://formik.org/docs/guides/react-native
+/**
+ * The composer pinned below a chat, a thread or a new post. It spans the width it is given: chats and threads give it
+ * the whole screen or pane, as their posts have, and a screen that keeps its composer in the reading column wraps it
+ * in `ContentColumnView`.
+ *
+ * https://formik.org/docs/guides/react-native
+ */
 export const ContentPostForm = ({
   onSubmit,
   formRef,
@@ -246,57 +251,55 @@ export const ContentPostForm = ({
   // MentionTextFieldSuggestions sits above the input row, not inside it, so the suggestions get the composer's full
   // width.
   return (
-    <ContentColumnView>
-      <Formik
-        innerRef={formRef}
-        initialValues={initialValues || defaultInitialValues}
-        onSubmit={handleSubmitWithPhotoSave}
-        validationSchema={validationSchema}>
-        {({handleSubmit, values, isSubmitting, dirty, isValid}) => (
-          <View style={styles.formOuterContainer}>
-            <ElevationPrivilegeSync />
-            {draftTarget && <ContentPostDraftSync target={draftTarget} maxPhotos={maxPhotos} />}
-            <ScrollView keyboardShouldPersistTaps={'always'} bounces={false} scrollsToTop={false}>
-              <MentionTextFieldProvider name={'text'} enableMentions={enableMentions} inputRef={inputRef}>
-                <View style={styles.formContainer}>
-                  {emojiPickerVisible && <EmojiPickerField />}
-                  <ContentInsertMenuView
-                    enablePhotos={enablePhotos}
-                    visible={insertMenuVisible}
-                    setVisible={setInsertMenuVisible}
-                    setEmojiVisible={setEmojiPickerVisible}
-                    maxPhotos={maxPhotos}
-                  />
-                  <MentionTextFieldSuggestions />
-                  <View style={styles.formView}>
-                    <View style={styles.inputWrapperViewSide}>
-                      <IconButton
-                        testID={'contentPostInsert-button'}
-                        icon={emojiPickerVisible || insertMenuVisible ? AppIcons.insertClose : AppIcons.insert}
-                        onPress={handleInsertPress}
-                      />
-                    </View>
-                    <View style={styles.inputWrapperView}>
-                      <ContentPostTextField enablePhotos={enablePhotos} maxPhotos={maxPhotos} style={styles.input} />
-                      <ContentInsertPhotosView />
-                    </View>
-                    <View style={styles.inputWrapperViewSide}>
-                      <SubmitIconButton
-                        disabled={disabled || !values.text || !isValid}
-                        submitting={overrideSubmitting || isSubmitting}
-                        onPress={onPress || handleSubmit}
-                        withPrivilegeColors={true}
-                        testID={'contentPostSubmit-button'}
-                      />
-                    </View>
+    <Formik
+      innerRef={formRef}
+      initialValues={initialValues || defaultInitialValues}
+      onSubmit={handleSubmitWithPhotoSave}
+      validationSchema={validationSchema}>
+      {({handleSubmit, values, isSubmitting, dirty, isValid}) => (
+        <View style={styles.formOuterContainer}>
+          <ElevationPrivilegeSync />
+          {draftTarget && <ContentPostDraftSync target={draftTarget} maxPhotos={maxPhotos} />}
+          <ScrollView keyboardShouldPersistTaps={'always'} bounces={false} scrollsToTop={false}>
+            <MentionTextFieldProvider name={'text'} enableMentions={enableMentions} inputRef={inputRef}>
+              <View style={styles.formContainer}>
+                {emojiPickerVisible && <EmojiPickerField />}
+                <ContentInsertMenuView
+                  enablePhotos={enablePhotos}
+                  visible={insertMenuVisible}
+                  setVisible={setInsertMenuVisible}
+                  setEmojiVisible={setEmojiPickerVisible}
+                  maxPhotos={maxPhotos}
+                />
+                <MentionTextFieldSuggestions />
+                <View style={styles.formView}>
+                  <View style={styles.inputWrapperViewSide}>
+                    <IconButton
+                      testID={'contentPostInsert-button'}
+                      icon={emojiPickerVisible || insertMenuVisible ? AppIcons.insertClose : AppIcons.insert}
+                      onPress={handleInsertPress}
+                    />
                   </View>
-                  {dirty && <ContentPostLengthView content={values.text} maxChars={maxLength} />}
+                  <View style={styles.inputWrapperView}>
+                    <ContentPostTextField enablePhotos={enablePhotos} maxPhotos={maxPhotos} style={styles.input} />
+                    <ContentInsertPhotosView />
+                  </View>
+                  <View style={styles.inputWrapperViewSide}>
+                    <SubmitIconButton
+                      disabled={disabled || !values.text || !isValid}
+                      submitting={overrideSubmitting || isSubmitting}
+                      onPress={onPress || handleSubmit}
+                      withPrivilegeColors={true}
+                      testID={'contentPostSubmit-button'}
+                    />
+                  </View>
                 </View>
-              </MentionTextFieldProvider>
-            </ScrollView>
-          </View>
-        )}
-      </Formik>
-    </ContentColumnView>
+                {dirty && <ContentPostLengthView content={values.text} maxChars={maxLength} />}
+              </View>
+            </MentionTextFieldProvider>
+          </ScrollView>
+        </View>
+      )}
+    </Formik>
   );
 };

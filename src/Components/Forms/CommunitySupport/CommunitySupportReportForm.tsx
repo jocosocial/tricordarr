@@ -8,6 +8,7 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {PersonField} from '#src/Components/Forms/Fields/PersonField';
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
 import {CommunitySupportReportIntent} from '#src/Enums/CommunitySupport';
 import {CommunitySupportReportIntentHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
@@ -66,113 +67,127 @@ const validationSchema = Yup.object().shape({
 
 /**
  * Form for filing a Community Support report: who is reporting and who it is about, what the reporter
- * wants done, and what happened. Follows the website's report form.
+ * wants done, and what happened. Follows the website's report form, grouped much as the report's detail screen is.
  */
 export const CommunitySupportReportForm = ({initialValues, onSubmit}: CommunitySupportReportFormProps) => {
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, isSubmitting, isValid, dirty, values}) => (
-        <FormView>
+        <>
           <DirtyDetectionField />
-          <TextField
-            name={'memberName'}
-            testID={'communitySupportMemberName-input'}
-            label={'Your name'}
-            autoCapitalize={'words'}
-            maxLength={COMMUNITY_SUPPORT_MEMBER_NAME_MAX}
-          />
-          <PersonField
-            name={'reporter'}
-            testID={'communitySupportReporter-input'}
-            label={'Reporter (optional)'}
-            helperText={'Type @ to pick their account, or just type a name.'}
-          />
-          <TextField
-            name={'reporterCabin'}
-            testID={'communitySupportReporterCabin-input'}
-            label={'Cabin number (optional)'}
-            maxLength={COMMUNITY_SUPPORT_CABIN_MAX}
-          />
-          <PersonField
-            name={'subject'}
-            testID={'communitySupportSubject-input'}
-            label={'Who is the report about? (optional)'}
-            helperText={'Type @ to pick their account, or just type a name.'}
-          />
-          <BooleanField
-            name={'reporterExperienced'}
-            testID={'communitySupportExperienced-switch'}
-            label={'The reporter experienced this themselves'}
-          />
-          <BooleanField
-            name={'reporterWitnessed'}
-            testID={'communitySupportWitnessed-switch'}
-            label={'The reporter witnessed this happen to someone else'}
-          />
-          <PickerField<CommunitySupportReportIntent>
-            name={'intent'}
-            testID={'communitySupportIntent-picker'}
-            label={'What does the reporter want?'}
-            value={values.intent}
-            choices={intentChoices}
-            getTitle={intent => (intent ? CommunitySupportReportIntentHelpers.getLabel(intent) : 'Select')}
-          />
-          <BooleanField
-            name={'mayContact'}
-            testID={'communitySupportMayContact-switch'}
-            label={'JoCo Cruise may contact the reporter about this'}
-          />
-          <TextField
-            name={'experienceTime'}
-            testID={'communitySupportTime-input'}
-            label={'Date and time of the experience'}
-            autoCapitalize={'sentences'}
-            maxLength={COMMUNITY_SUPPORT_TIME_MAX}
-            infoText={'For example, "Tuesday night, around 10pm".'}
-          />
-          <TextField
-            name={'experienceLocation'}
-            testID={'communitySupportLocation-input'}
-            label={'Where did this happen?'}
-            autoCapitalize={'sentences'}
-            maxLength={COMMUNITY_SUPPORT_LOCATION_MAX}
-          />
-          <TextField
-            name={'experienceDescription'}
-            testID={'communitySupportDescription-input'}
-            label={'Describe the experience'}
-            autoCapitalize={'sentences'}
-            multiline={true}
-            numberOfLines={6}
-            maxLength={COMMUNITY_SUPPORT_DESCRIPTION_MAX}
-          />
-          <TextField
-            name={'preferredOutcome'}
-            testID={'communitySupportOutcome-input'}
-            label={'Preferred outcome (optional)'}
-            autoCapitalize={'sentences'}
-            multiline={true}
-            numberOfLines={3}
-            maxLength={COMMUNITY_SUPPORT_OUTCOME_MAX}
-          />
-          <TextField
-            name={'livedExperiences'}
-            testID={'communitySupportLivedExperiences-input'}
-            label={'Lived experiences (optional)'}
-            infoText={'Anything the team should know about the people involved.'}
-            autoCapitalize={'sentences'}
-            multiline={true}
-            numberOfLines={3}
-            maxLength={COMMUNITY_SUPPORT_LIVED_EXPERIENCES_MAX}
-          />
-          <PrimaryActionButton
-            disabled={isSubmitting || !isValid || !dirty}
-            isLoading={isSubmitting}
-            onPress={() => handleSubmit()}
-            buttonText={'Submit'}
-            testID={'communitySupportSubmit-button'}
-          />
-        </FormView>
+          <FormSection>
+            <TextField
+              name={'memberName'}
+              testID={'communitySupportMemberName-input'}
+              label={'Your name'}
+              autoCapitalize={'words'}
+              maxLength={COMMUNITY_SUPPORT_MEMBER_NAME_MAX}
+            />
+          </FormSection>
+          <FormSection title={'Reporter'}>
+            <PersonField
+              name={'reporter'}
+              testID={'communitySupportReporter-input'}
+              label={'Reporter (optional)'}
+              helperText={'Type @ to pick their account, or just type a name.'}
+            />
+            <TextField
+              name={'reporterCabin'}
+              testID={'communitySupportReporterCabin-input'}
+              label={'Cabin number (optional)'}
+              maxLength={COMMUNITY_SUPPORT_CABIN_MAX}
+            />
+          </FormSection>
+          <FormSection title={'About'}>
+            <PersonField
+              name={'subject'}
+              testID={'communitySupportSubject-input'}
+              label={'Who is the report about? (optional)'}
+              helperText={'Type @ to pick their account, or just type a name.'}
+            />
+          </FormSection>
+          <FormSection title={'Details'}>
+            <BooleanField
+              name={'reporterExperienced'}
+              testID={'communitySupportExperienced-switch'}
+              label={'The reporter experienced this themselves'}
+            />
+            <BooleanField
+              name={'reporterWitnessed'}
+              testID={'communitySupportWitnessed-switch'}
+              label={'The reporter witnessed this happen to someone else'}
+            />
+            <PickerField<CommunitySupportReportIntent>
+              name={'intent'}
+              testID={'communitySupportIntent-picker'}
+              label={'What does the reporter want?'}
+              value={values.intent}
+              choices={intentChoices}
+              getTitle={intent => (intent ? CommunitySupportReportIntentHelpers.getLabel(intent) : 'Select')}
+            />
+            <BooleanField
+              name={'mayContact'}
+              testID={'communitySupportMayContact-switch'}
+              label={'JoCo Cruise may contact the reporter about this'}
+            />
+          </FormSection>
+          <FormSection title={'When and where'}>
+            <TextField
+              name={'experienceTime'}
+              testID={'communitySupportTime-input'}
+              label={'Date and time of the experience'}
+              autoCapitalize={'sentences'}
+              maxLength={COMMUNITY_SUPPORT_TIME_MAX}
+              infoText={'For example, "Tuesday night, around 10pm".'}
+            />
+            <TextField
+              name={'experienceLocation'}
+              testID={'communitySupportLocation-input'}
+              label={'Where did this happen?'}
+              autoCapitalize={'sentences'}
+              maxLength={COMMUNITY_SUPPORT_LOCATION_MAX}
+            />
+          </FormSection>
+          <FormSection title={'Narrative'}>
+            <TextField
+              name={'experienceDescription'}
+              testID={'communitySupportDescription-input'}
+              label={'Describe the experience'}
+              autoCapitalize={'sentences'}
+              multiline={true}
+              numberOfLines={6}
+              maxLength={COMMUNITY_SUPPORT_DESCRIPTION_MAX}
+            />
+            <TextField
+              name={'preferredOutcome'}
+              testID={'communitySupportOutcome-input'}
+              label={'Preferred outcome (optional)'}
+              autoCapitalize={'sentences'}
+              multiline={true}
+              numberOfLines={3}
+              maxLength={COMMUNITY_SUPPORT_OUTCOME_MAX}
+            />
+            <TextField
+              name={'livedExperiences'}
+              testID={'communitySupportLivedExperiences-input'}
+              label={'Lived experiences (optional)'}
+              infoText={'Anything the team should know about the people involved.'}
+              autoCapitalize={'sentences'}
+              multiline={true}
+              numberOfLines={3}
+              maxLength={COMMUNITY_SUPPORT_LIVED_EXPERIENCES_MAX}
+            />
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              disabled={isSubmitting || !isValid || !dirty}
+              isLoading={isSubmitting}
+              onPress={() => handleSubmit()}
+              buttonText={'Submit'}
+              testID={'communitySupportSubmit-button'}
+            />
+          </FormView>
+        </>
       )}
     </Formik>
   );

@@ -17,7 +17,7 @@ interface NavigationRailRowProps {
   renderIcon: (color: string) => ReactNode;
   label: string;
   active?: boolean;
-  /** Whether the rail is docked open. Shows the label, and moves the badge from the icon's corner to the row's end. */
+  /** Whether the rail is open. Shows the label, and moves the badge from the icon's corner to the row's end. */
   expanded: boolean;
   /** Unread count. Zero or undefined shows no badge. */
   badge?: number | string;

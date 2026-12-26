@@ -1,7 +1,7 @@
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {UserAccessLevel} from '#src/Enums/UserAccessLevel';
-import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
+import {isBlockedByMaintenance} from '#src/Libraries/Network/ServerAccess';
 import {MAINTENANCE_EXEMPT_ENDPOINTS} from '#src/Queries/Client/ClientCacheKeys';
 
 /**
@@ -11,18 +11,16 @@ import {MAINTENANCE_EXEMPT_ENDPOINTS} from '#src/Queries/Client/ClientCacheKeys'
 export const useMaintenanceBlocked = () => {
   const {isAccessRestricted, minAccessLevel} = useClientSettings();
   const {isLoggedIn, currentAccount} = useSession();
-  const userAccessLevel = currentAccount?.accessLevel;
-  return (
-    isAccessRestricted &&
-    (isLoggedIn
-      ? !UserAccessLevelHelpers.hasAccess(userAccessLevel ?? UserAccessLevel.unverified, minAccessLevel)
-      : true)
-  );
+  return isBlockedByMaintenance({
+    isRestricted: isAccessRestricted,
+    minAccessLevel,
+    accessLevel: isLoggedIn ? (currentAccount?.accessLevel ?? UserAccessLevel.unverified) : undefined,
+  });
 };
 
 /**
  * Whether a query to this endpoint should be held back because the server is in maintenance mode
- * for the current user. The server 401s everything but the exempt endpoints in that state.
+ * for the current user, and would refuse it.
  */
 export const useMaintenanceGate = (endpoint: string) => {
   const blocked = useMaintenanceBlocked();

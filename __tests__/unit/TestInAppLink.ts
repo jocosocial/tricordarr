@@ -1,7 +1,12 @@
 import {findFocusedRoute, getStateFromPath} from '@react-navigation/native';
 
+import {ReportType} from '#src/Enums/ReportType';
+import {AppPaths} from '#src/Libraries/AppPaths';
 import {externalLinkPath, resolveInAppLink, stripAppOnlyParams} from '#src/Libraries/InAppLink';
 import {navigationLinking} from '#src/Libraries/Linking';
+import {isClosedReportsParam} from '#src/Libraries/Moderation/ModerationStateContext';
+import {getModerateScreenPath} from '#src/Libraries/ModerationNavigation';
+import {isRouteOfLink} from '#src/Navigation/Split/useIsOpenPath';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {ForumStackComponents} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
 import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
@@ -90,6 +95,26 @@ describe('moderator deep links', () => {
       params: {id: 'fez-1'},
     });
     expect(resolveInAppLink('moderator/guide')?.screen).toBe(CommonStackComponents.moderatorGuideScreen);
+  });
+
+  it('opens the one reports screen on Open or Closed from the old links', () => {
+    expect(resolveInAppLink(AppPaths.moderatorReports(true))).toMatchObject({
+      screen: CommonStackComponents.moderatorReportsScreen,
+      params: {closed: true},
+    });
+    expect(resolveInAppLink(AppPaths.moderatorReports(false))?.screen).toBe(
+      CommonStackComponents.moderatorReportsScreen,
+    );
+    expect(isClosedReportsParam(resolveInAppLink(AppPaths.moderatorReports(false))?.params?.closed)).toBe(false);
+    expect(isClosedReportsParam(resolveInAppLink('reports/open')?.params?.closed)).toBe(false);
+    expect(isClosedReportsParam(resolveInAppLink('reports/true')?.params?.closed)).toBe(true);
+  });
+
+  it('matches a report row to the moderate screen open beside it', () => {
+    const link = resolveInAppLink(getModerateScreenPath(ReportType.forumPost, '42'));
+    expect(isRouteOfLink({name: CommonStackComponents.moderateForumPostScreen, params: {id: '42'}}, link)).toBe(true);
+    expect(isRouteOfLink({name: CommonStackComponents.moderateForumPostScreen, params: {id: '43'}}, link)).toBe(false);
+    expect(isRouteOfLink({name: CommonStackComponents.moderateLfgScreen, params: {id: '42'}}, link)).toBe(false);
   });
 });
 

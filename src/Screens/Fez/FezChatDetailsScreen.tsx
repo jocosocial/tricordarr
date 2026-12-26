@@ -7,12 +7,13 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {FezParticipantAddItem} from '#src/Components/Lists/Items/Fez/FezParticipantAddItem';
 import {FezParticipantListItem} from '#src/Components/Lists/Items/Fez/FezParticipantListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {FezChatDetailsScreenActionsMenu} from '#src/Components/Menus/Fez/FezChatDetailsScreenActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSocket} from '#src/Context/Contexts/SocketContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
@@ -25,6 +26,7 @@ import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.fezChatDetailsScreen>;
@@ -36,7 +38,9 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 export const FezChatDetailsScreen = (props: Props) => {
   return (
     <RouteParamsScreen schema={FezIDParamsSchema} urlPath={`/lfg/${props.route.params.fezID}`}>
-      <FezChatDetailsScreenInner {...props} />
+      <DisabledFeatureScreen feature={SwiftarrFeature.friendlyfez} urlPath={`/lfg/${props.route.params.fezID}`}>
+        <FezChatDetailsScreenInner {...props} />
+      </DisabledFeatureScreen>
     </RouteParamsScreen>
   );
 };
@@ -103,15 +107,16 @@ const FezChatDetailsScreenInner = ({navigation}: Props) => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <DataFieldListItem title={'Title'} description={fezData.title} />
-        <DataFieldListItem title={'Type'} description={fezData.fezType} />
-        {fezData.members && <DataFieldListItem title={'Total Posts'} description={fezData.members?.postCount} />}
-        <DataFieldListItem
-          title={'Websocket'}
-          description={fezSocket ? WebSocketState[fezSocket.readyState as keyof typeof WebSocketState] : 'undefined'}
-        />
-        <DataFieldListItem title={'Participants'} />
-        <ListSection>
+        <RowGroup>
+          <DataFieldListItem title={'Title'} description={fezData.title} />
+          <DataFieldListItem title={'Type'} description={fezData.fezType} />
+          {fezData.members && <DataFieldListItem title={'Total Posts'} description={fezData.members?.postCount} />}
+          <DataFieldListItem
+            title={'Websocket'}
+            description={fezSocket ? WebSocketState[fezSocket.readyState as keyof typeof WebSocketState] : 'undefined'}
+          />
+        </RowGroup>
+        <RowGroup title={'Participants'}>
           {manageUsers && (
             <FezParticipantAddItem
               onPress={() => {
@@ -129,7 +134,7 @@ const FezChatDetailsScreenInner = ({navigation}: Props) => {
                 onPress={() => openPath(AppPaths.userProfile(u.userID))}
               />
             ))}
-        </ListSection>
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

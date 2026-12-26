@@ -1,16 +1,12 @@
 import {createContext, type Dispatch, type ReactNode, type SetStateAction, useContext} from 'react';
 
 interface DrawerContextType {
+  /**
+   * Whether the drawer is open over the content: the modal drawer on a phone, the widened navigation rail on a tablet.
+   * It always starts closed, and navigating closes it.
+   */
   drawerOpen: boolean;
   setDrawerOpen: Dispatch<SetStateAction<boolean>>;
-  /**
-   * Whether the tablet navigation rail is docked open. Persisted per device in the app config
-   * (`userPreferences.navRailExpanded`), collapsed by default. Only meaningful when the nav chrome is the rail.
-   */
-  railExpanded: boolean;
-  setRailExpanded: (expanded: boolean) => void;
-  /** Flips `railExpanded`: the rail hamburger. */
-  toggleRailExpanded: () => void;
   getLeftMainHeaderButtons: () => ReactNode;
   getLeftBackHeaderButtons: () => ReactNode;
 }

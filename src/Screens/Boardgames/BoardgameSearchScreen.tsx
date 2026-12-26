@@ -10,23 +10,22 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useSafePagination} from '#src/Hooks/List/useSafePagination';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {flattenPagesUnique} from '#src/Libraries/CacheReduction';
+import {useEmptyListPane} from '#src/Navigation/Split/Panes';
 import {useBoardgamesQuery} from '#src/Queries/Boardgames/BoardgameQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
 export const BoardgameSearchScreen = () => {
   return (
-    <MaintenanceModeScreen>
-      <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
-        <DisabledFeatureScreen feature={SwiftarrFeature.gameslist} urlPath={'/boardgames'}>
-          <BoardgameSearchScreenInner />
-        </DisabledFeatureScreen>
-      </PreRegistrationScreen>
-    </MaintenanceModeScreen>
+    <PreRegistrationScreen helpPath={AppPaths.boardgameHelp()}>
+      <DisabledFeatureScreen feature={SwiftarrFeature.gameslist} urlPath={'/boardgames'}>
+        <BoardgameSearchScreenInner />
+      </DisabledFeatureScreen>
+    </PreRegistrationScreen>
   );
 };
 
+/** Games whose names match what was typed. On a tablet it is a list pane, and a game opens beside it. */
 const BoardgameSearchScreenInner = () => {
   const {commonStyles} = useStyles();
   const [queryEnable, setQueryEnable] = React.useState(false);
@@ -69,6 +68,8 @@ const BoardgameSearchScreenInner = () => {
         )
       : []
     : [];
+
+  useEmptyListPane(items.length === 0);
 
   const {safeHandleLoadNext, effectiveHasNextPage} = useSafePagination({
     searchQuery,

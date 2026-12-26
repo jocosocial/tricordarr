@@ -5,12 +5,11 @@ import {Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
+import {FormView} from '#src/Components/Forms/FormView';
 import {DraftListItem} from '#src/Components/Lists/Items/DraftListItem';
 import {OutboxListItem} from '#src/Components/Lists/Items/OutboxListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {AppIcons} from '#src/Enums/Icons';
@@ -84,23 +83,21 @@ const DraftsSettingsScreenInner = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ListSection>
-          <ListSubheader>Waiting to Send</ListSubheader>
+        <RowGroup title={'Waiting to Send'}>
           {waiting.length === 0 && (
-            <PaddedContentView padTop={true}>
+            <FormView>
               <Text>Nothing is waiting to be sent.</Text>
-            </PaddedContentView>
+            </FormView>
           )}
           {waiting.map(item => (
             <OutboxListItem key={item.id} item={item} />
           ))}
-        </ListSection>
-        <ListSection>
-          <ListSubheader>Drafts</ListSubheader>
+        </RowGroup>
+        <RowGroup title={'Drafts'}>
           {drafts.length === 0 && (
-            <PaddedContentView padTop={true}>
+            <FormView>
               <Text>No drafts.</Text>
-            </PaddedContentView>
+            </FormView>
           )}
           {drafts.map(entry =>
             entry.source === 'outbox' ? (
@@ -114,7 +111,7 @@ const DraftsSettingsScreenInner = () => {
               />
             ),
           )}
-        </ListSection>
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

@@ -13,8 +13,8 @@ import {ScheduleDayScreenActionsMenu} from '#src/Components/Menus/Schedule/Sched
 import {ScheduleEventFilterMenu} from '#src/Components/Menus/Schedule/ScheduleEventFilterMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScheduleHeaderView} from '#src/Components/Views/Schedule/ScheduleHeaderView';
-import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
+import {useFeature} from '#src/Context/Contexts/FeatureContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useScheduleCruiseDay} from '#src/Context/Contexts/ScheduleCruiseDayContext';
 import {useScheduleFilter} from '#src/Context/Contexts/ScheduleFilterContext';
@@ -35,7 +35,6 @@ import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('ScheduleDayScreen.tsx');
@@ -76,7 +75,21 @@ const ScheduleDayScreenActual = ({
   const {preRegistrationMode} = usePreRegistration();
   const {isLoggedIn} = useSession();
   const {scheduleFilterSettings, setEventSources, setEventPersonalUnreadFilter} = useScheduleFilter();
-  const scheduleSources = useMemo(() => resolveScheduleSources(scheduleFilterSettings), [scheduleFilterSettings]);
+  const {getIsDisabled} = useFeature();
+  const lfgsDisabled = getIsDisabled(SwiftarrFeature.friendlyfez);
+  const privateEventsDisabled = getIsDisabled(SwiftarrFeature.personalevents);
+  const scheduleSources = useMemo(() => {
+    const sources = resolveScheduleSources(scheduleFilterSettings);
+    if (lfgsDisabled) {
+      sources.delete('lfgOpen');
+      sources.delete('lfgJoined');
+      sources.delete('lfgOwned');
+    }
+    if (privateEventsDisabled) {
+      sources.delete('privateEvents');
+    }
+    return sources;
+  }, [scheduleFilterSettings, lfgsDisabled, privateEventsDisabled]);
 
   const {
     data: eventData,
@@ -219,7 +232,7 @@ const ScheduleDayScreenActual = ({
         <MaterialHeaderButtons>
           <Item title={'Search'} iconName={AppIcons.search} onPress={() => openPath(AppPaths.eventSearch())} />
           <ScheduleEventFilterMenu />
-          <ScheduleDayScreenActionsMenu onRefresh={onRefresh} />
+          <ScheduleDayScreenActionsMenu onRefresh={onRefresh} showRooms={true} />
         </MaterialHeaderButtons>
       </View>
     );
@@ -260,16 +273,26 @@ const ScheduleDayScreenActual = ({
     logger.debug('Starting buildScheduleList useEffect.');
     const listData = buildScheduleList(
       scheduleFilterSettings,
-      lfgJoinedData,
-      lfgOwnedData,
-      lfgOpenData,
+      lfgsDisabled ? undefined : lfgJoinedData,
+      lfgsDisabled ? undefined : lfgOwnedData,
+      lfgsDisabled ? undefined : lfgOpenData,
       eventData,
-      personalEventData,
+      privateEventsDisabled ? undefined : personalEventData,
     );
     setScheduleList(listData);
     onDataLoaded();
     logger.debug('Finished buildScheduleList useEffect.');
-  }, [scheduleFilterSettings, lfgJoinedData, lfgOwnedData, lfgOpenData, eventData, personalEventData, onDataLoaded]);
+  }, [
+    scheduleFilterSettings,
+    lfgsDisabled,
+    privateEventsDisabled,
+    lfgJoinedData,
+    lfgOwnedData,
+    lfgOpenData,
+    eventData,
+    personalEventData,
+    onDataLoaded,
+  ]);
 
   // Reset switching state on error to prevent stuck loading spinner
   useEffect(() => {
@@ -283,13 +306,13 @@ const ScheduleDayScreenActual = ({
     if (scheduleSources.has('lfgOpen') && openHasNextPage) {
       void openFetchNextPage();
     }
-    if (joinedHasNextPage) {
+    if (scheduleSources.has('lfgJoined') && joinedHasNextPage) {
       void joinedFetchNextPage();
     }
-    if (ownedHasNextPage) {
+    if (scheduleSources.has('lfgOwned') && ownedHasNextPage) {
       void ownedFetchNextPage();
     }
-    if (personalHasNextPage) {
+    if (scheduleSources.has('privateEvents') && personalHasNextPage) {
       void personalFetchNextPage();
     }
   }, [
@@ -305,15 +328,15 @@ const ScheduleDayScreenActual = ({
   ]);
 
   return (
-    <AppView contentWidth={'wide'}>
-      <TimezoneWarningView />
+    // Full width: on a tablet the list is a grid that uses all of it. Phones and compact windows are unaffected.
+    <AppView contentWidth={'full'}>
       <ScheduleHeaderView
         selectedCruiseDay={selectedCruiseDay}
         setCruiseDay={handleSetCruiseDay}
         scrollToNow={scrollToNow}
         enableAll={true}
       />
-      <View style={[commonStyles.flex]}>
+      <View style={commonStyles.flex}>
         {isSwitchingDays ? (
           <View style={commonStyles.loadingContainer}>
             <ActivityIndicator size={'large'} />
@@ -326,6 +349,7 @@ const ScheduleDayScreenActual = ({
             refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} enabled={false} />}
             setRefreshing={setRefreshing}
             initialScrollIndex={scrollNowIndex}
+            tabletGrid={true}
           />
         )}
       </View>
@@ -363,10 +387,8 @@ export const ScheduleDayScreen = (props: Props) => {
   }, [getLeftMainHeaderButtons, getLeftBackHeaderButtons, props.navigation, props.route.params?.noDrawer]);
 
   return (
-    <MaintenanceModeScreen>
-      <DisabledFeatureScreen feature={SwiftarrFeature.schedule} urlPath={'/events'}>
-        <ScheduleDayScreenInner {...props} />
-      </DisabledFeatureScreen>
-    </MaintenanceModeScreen>
+    <DisabledFeatureScreen feature={SwiftarrFeature.schedule} urlPath={'/events'}>
+      <ScheduleDayScreenInner {...props} />
+    </DisabledFeatureScreen>
   );
 };

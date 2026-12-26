@@ -2,11 +2,14 @@ import React, {useEffect} from 'react';
 
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
@@ -19,7 +22,9 @@ export const AdminPerformersScreen = () => {
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasTwitarrTeam}>
-        <AdminPerformersScreenInner />
+        <DisabledFeatureScreen feature={SwiftarrFeature.performers}>
+          <AdminPerformersScreenInner />
+        </DisabledFeatureScreen>
       </NoAccessScreen>
     </LoggedInScreen>
   );
@@ -38,21 +43,23 @@ const AdminPerformersScreenInner = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <NavigationListItem
-          title={'Bulk Import'}
-          description={'Import official performers from Sched or a JSON file, review the changes, and apply them.'}
-          navPath={AppPaths.adminPerformerBulk()}
-        />
-        <NavigationListItem
-          title={'Link Spreadsheet'}
-          description={'Link official performers to their events from the Full Schedule spreadsheet.'}
-          navPath={AppPaths.adminPerformerLink()}
-        />
-        <NavigationListItem
-          title={'More on the Website'}
-          description={'Import from the JoCo Cruise guest pages, add and edit performers, and manage an event.'}
-          navPath={AppPaths.siteUI({resource: 'performer/root', admin: true})}
-        />
+        <RowGroup>
+          <NavigationListItem
+            title={'Bulk Import'}
+            description={'Import official performers from Sched or a JSON file, review the changes, and apply them.'}
+            navPath={AppPaths.adminPerformerBulk()}
+          />
+          <NavigationListItem
+            title={'Link Spreadsheet'}
+            description={'Link official performers to their events from the Full Schedule spreadsheet.'}
+            navPath={AppPaths.adminPerformerLink()}
+          />
+          <NavigationListItem
+            title={'More on the Website'}
+            description={'Import from the JoCo Cruise guest pages, add and edit performers, and manage an event.'}
+            navPath={AppPaths.siteUI({resource: 'performer/root', admin: true})}
+          />
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

@@ -1,20 +1,22 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useEffect} from 'react';
-import {View} from 'react-native';
-import {Divider} from 'react-native-paper';
 
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {SettingsHeaderTitle} from '#src/Components/Navigation/SettingsHeaderTitle';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
+import {ListPaneTitlesContext} from '#src/Context/Contexts/ListPaneTitlesContext';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 
 export type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.settingsScreen>;
 
+/**
+ * The Settings menu. On a tablet with room for two panes it is the list, the page picked opens beside it, and the rows
+ * show only their titles.
+ */
 export const SettingsScreen = ({navigation}: Props) => {
   const {appConfig} = useConfig();
   const getHeaderTitle = useCallback(() => <SettingsHeaderTitle />, []);
@@ -27,10 +29,8 @@ export const SettingsScreen = ({navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <View>
-          <Divider bold={true} />
-          <ListSection>
-            <ListSubheader>General</ListSubheader>
+        <ListPaneTitlesContext.Provider value={true}>
+          <RowGroup title={'General'}>
             <NavigationListItem
               title={'Accounts'}
               description={'Switch between, add and remove the accounts on this device.'}
@@ -46,10 +46,8 @@ export const SettingsScreen = ({navigation}: Props) => {
               description={'Theme and styling options for this app.'}
               navPath={AppPaths.appearanceSettings()}
             />
-          </ListSection>
-          <Divider bold={true} />
-          <ListSection>
-            <ListSubheader>Notifications</ListSubheader>
+          </RowGroup>
+          <RowGroup title={'Notifications'}>
             <NavigationListItem
               title={'Push Notifications'}
               description={'Configure what events you wish to trigger a push notification.'}
@@ -70,10 +68,8 @@ export const SettingsScreen = ({navigation}: Props) => {
               description={'A record of every event this device received from the Twitarr server.'}
               navPath={AppPaths.notificationLog()}
             />
-          </ListSection>
-          <Divider bold={true} />
-          <ListSection>
-            <ListSubheader>Content</ListSubheader>
+          </RowGroup>
+          <RowGroup title={'Content'}>
             <NavigationListItem
               title={'Drafts & Pending'}
               description={'Unsent content saved on this device: drafts, and anything waiting to be sent.'}
@@ -114,10 +110,8 @@ export const SettingsScreen = ({navigation}: Props) => {
               description={'Choose which cards appear on the Today screen.'}
               navPath={AppPaths.todaySettings()}
             />
-          </ListSection>
-          <Divider bold={true} />
-          <ListSection>
-            <ListSubheader>Troubleshooting</ListSubheader>
+          </RowGroup>
+          <RowGroup title={'Troubleshooting'}>
             <NavigationListItem
               title={'Logging'}
               description={'Configure app logging and export log files.'}
@@ -148,12 +142,10 @@ export const SettingsScreen = ({navigation}: Props) => {
               description={'Show version information about this app and your device.'}
               navPath={AppPaths.aboutSettings()}
             />
-          </ListSection>
+          </RowGroup>
           {appConfig.enableDeveloperOptions && (
             <>
-              <Divider bold={true} />
-              <ListSection>
-                <ListSubheader>Developers</ListSubheader>
+              <RowGroup title={'Developers'}>
                 <NavigationListItem
                   title={'Errors'}
                   description={'Generate test error messages.'}
@@ -189,10 +181,10 @@ export const SettingsScreen = ({navigation}: Props) => {
                   description={'Internal OOBE information.'}
                   navPath={AppPaths.oobeSettings()}
                 />
-              </ListSection>
+              </RowGroup>
             </>
           )}
-        </View>
+        </ListPaneTitlesContext.Provider>
       </ScrollingContentView>
     </AppView>
   );

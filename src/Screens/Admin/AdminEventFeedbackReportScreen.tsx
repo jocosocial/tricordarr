@@ -7,7 +7,7 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {EventLocationActionsMenu} from '#src/Components/Menus/Events/EventLocationActionsMenu';
 import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {AppView} from '#src/Components/Views/AppView';
@@ -17,6 +17,7 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
@@ -27,6 +28,7 @@ import {getEventTimeString} from '#src/Libraries/DateTime';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackMarkMutation} from '#src/Queries/Admin/EventFeedbackMutations';
 import {useEventFeedbackReportQuery} from '#src/Queries/Admin/EventFeedbackQueries';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
@@ -40,7 +42,9 @@ export const AdminEventFeedbackReportScreen = (props: Props) => {
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasTwitarrTeam}>
-        <AdminEventFeedbackReportScreenInner {...props} />
+        <DisabledFeatureScreen feature={SwiftarrFeature.eventFeedback} onlyWhenOffForAll={true}>
+          <AdminEventFeedbackReportScreenInner {...props} />
+        </DisabledFeatureScreen>
       </NoAccessScreen>
     </LoggedInScreen>
   );
@@ -148,12 +152,13 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListSection>
+        <RowGroup>
           <DataFieldListItem
             icon={AppIcons.events}
             title={'Event'}
             description={report.eventTitle}
             onPress={eventID ? () => openPath(AppPaths.event(eventID)) : undefined}
+            chevron={!!eventID}
           />
           <EventLocationActionsMenu
             location={report.eventLocation}
@@ -167,6 +172,7 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
             title={'Reporting User'}
             description={getUserBylineString(report.reportingUser, true, true)}
             onPress={handleReportingUser}
+            chevron={true}
           />
           <DataFieldListItem icon={AppIcons.user} title={'Host Name'} description={report.hostName} />
           <DataFieldListItem icon={AppIcons.description} title={'Attendance'} description={report.attendance} />
@@ -186,9 +192,10 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
             title={'Forum Posts'}
             description={`${forumPostCount} ${forumPostCount === 1 ? 'post' : 'posts'}`}
             onPress={forumID ? () => openPath(AppPaths.forumThread(forumID)) : undefined}
+            chevron={!!forumID}
           />
           {filedAtLabel && <DataFieldListItem icon={AppIcons.time} title={'Filed At'} description={filedAtLabel} />}
-        </ListSection>
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

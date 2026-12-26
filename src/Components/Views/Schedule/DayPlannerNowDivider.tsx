@@ -1,15 +1,10 @@
 import React, {useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 
-import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {DAY_PLANNER_CONFIG} from '#src/Context/Contexts/DayPlannerContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
-import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
-import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
-import useDateTime from '#src/Libraries/DateTime';
-import {getApparentNow} from '#src/Libraries/Time/ApparentNow';
-import {getMinutesIntoDay} from '#src/Libraries/Time/DayPlannerTime';
+import {useNowMinutesIntoDay} from '#src/Hooks/Events/useNowMinutesIntoDay';
 
 interface DayPlannerNowDividerProps {
   /** Start of the displayed day (for pixel offset calculation) */
@@ -34,49 +29,12 @@ export const DayPlannerNowDivider = ({
   selectedCruiseDay,
 }: DayPlannerNowDividerProps) => {
   const {theme} = useAppTheme();
-  const {startDate, endDate, adjustedCruiseDayToday} = useCruise();
-  const {zones} = useTimeZone();
-  const {dayBoundaryHour} = useServerProfile();
   const metrics = useDayPlannerMetrics();
+  const nowMinutes = useNowMinutesIntoDay(dayStart, dayEnd, selectedCruiseDay);
 
-  const minutelyUpdatingDate = useDateTime('minute');
-
-  const nowLineOffset = useMemo(() => {
-    if (!startDate || !endDate) {
-      return null;
-    }
-
-    if (
-      selectedCruiseDay === undefined ||
-      adjustedCruiseDayToday === undefined ||
-      selectedCruiseDay !== adjustedCruiseDayToday
-    ) {
-      return null;
-    }
-
-    // Elapsed real time since the day started, from the instant "now" is on the sailing (the mapped day off season).
-    const {instant} = getApparentNow({now: minutelyUpdatingDate, startDate, endDate, zones, dayBoundaryHour});
-    const minutesFromDayStart = getMinutesIntoDay(dayStart, dayEnd, instant);
-    if (minutesFromDayStart === null) {
-      return null;
-    }
-
-    const offset = (minutesFromDayStart / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * metrics.rowHeight;
-    // A shorter window (overlap view) must not draw the line outside the timeline.
-    return offset >= timelineHeight ? null : offset;
-  }, [
-    timelineHeight,
-    minutelyUpdatingDate,
-    selectedCruiseDay,
-    adjustedCruiseDayToday,
-    startDate,
-    endDate,
-    dayStart,
-    dayEnd,
-    zones,
-    dayBoundaryHour,
-    metrics,
-  ]);
+  const offset = nowMinutes === null ? null : (nowMinutes / DAY_PLANNER_CONFIG.MINUTES_PER_ROW) * metrics.rowHeight;
+  // A shorter window (overlap view) must not draw the line outside the timeline.
+  const nowLineOffset = offset === null || offset >= timelineHeight ? null : offset;
 
   const styles = useMemo(
     () =>

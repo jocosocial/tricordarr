@@ -5,13 +5,13 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {usePickFile} from '#src/Hooks/UI/usePickFile';
 import {alertApplyPerformerLinks} from '#src/Libraries/Alerts/AdminAlerts';
@@ -20,6 +20,7 @@ import {createLogger} from '#src/Libraries/Logger';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerLinkApplyMutation, usePerformerLinkUploadMutation} from '#src/Queries/Admin/PerformerBulkMutations';
 import {usePerformerLinkVerifyQuery} from '#src/Queries/Admin/PerformerBulkQueries';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {EventPerformerValidationData} from '#src/Structs/AdminControllerStructs';
@@ -37,7 +38,9 @@ export const AdminPerformerLinkScreen = () => {
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasTwitarrTeam}>
-        <AdminPerformerLinkScreenInner />
+        <DisabledFeatureScreen feature={SwiftarrFeature.performers}>
+          <AdminPerformerLinkScreenInner />
+        </DisabledFeatureScreen>
       </NoAccessScreen>
     </LoggedInScreen>
   );
@@ -137,17 +140,14 @@ const AdminPerformerLinkScreenInner = () => {
 /** The counts and errors from checking an uploaded link spreadsheet. */
 const PerformerLinkSummary = ({data}: {data: EventPerformerValidationData}) => {
   return (
-    <>
-      <ListSection>
-        <ListSubheader>Spreadsheet Check</ListSubheader>
-      </ListSection>
-      <DataFieldListItem title={'Performers in Database'} description={data.oldPerformerCount} />
-      <DataFieldListItem title={'Performers in Spreadsheet'} description={data.newPerformerCount} />
-      <DataFieldListItem title={'Not in Database'} description={data.missingPerformerCount} />
-      <DataFieldListItem title={'Without Events'} description={data.noEventsPerformerCount} />
-      <DataFieldListItem title={'Events with Performers'} description={data.eventsWithPerformerCount} />
-      <DataFieldListItem title={'Events Not Matched'} description={data.unmatchedEventCount} />
+    <RowGroup title={'Spreadsheet Check'}>
+      <DataFieldListItem title={'Performers in Database'} description={data.oldPerformerCount} inline />
+      <DataFieldListItem title={'Performers in Spreadsheet'} description={data.newPerformerCount} inline />
+      <DataFieldListItem title={'Not in Database'} description={data.missingPerformerCount} inline />
+      <DataFieldListItem title={'Without Events'} description={data.noEventsPerformerCount} inline />
+      <DataFieldListItem title={'Events with Performers'} description={data.eventsWithPerformerCount} inline />
+      <DataFieldListItem title={'Events Not Matched'} description={data.unmatchedEventCount} inline />
       {data.errors.length > 0 && <DataFieldListItem title={'Errors'} description={data.errors.join('\n')} />}
-    </>
+    </RowGroup>
   );
 };

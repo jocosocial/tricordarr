@@ -25,18 +25,6 @@ const getDescription = (category: QuartermasterCategory): string => {
 };
 
 /**
- * One-line statement of what an item's category means, shown as the banner on the item screen.
- */
-const getBannerText = (category: QuartermasterCategory): string => {
-  switch (category) {
-    case QuartermasterCategory.have:
-      return 'Available';
-    case QuartermasterCategory.need:
-      return 'Needed';
-  }
-};
-
-/**
  * Search bar placeholder, worded like the Swiftarr website: "Search your items" for the Mine view,
  * otherwise by category.
  */
@@ -63,7 +51,6 @@ const all: QuartermasterCategory[] = [QuartermasterCategory.have, QuartermasterC
 export const QuartermasterCategoryHelpers = {
   getLabel,
   getDescription,
-  getBannerText,
   getSearchPlaceholder,
   all,
 } as const;

@@ -1,11 +1,10 @@
 import React, {useState} from 'react';
-import {View} from 'react-native';
 
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {AppScrollView} from '#src/Components/Views/Content/AppScrollView';
+import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {UserAccessLevelHelpers} from '#src/Helpers/Enums/UserAccessLevelHelpers';
@@ -35,14 +34,14 @@ export const AccountInfoSettingsScreen = () => {
 
   return (
     <AppView>
-      <AppScrollView refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <View>
-          <ListSubheader>Profile Public Data</ListSubheader>
+      <ScrollingContentView
+        isStack={true}
+        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+        <RowGroup title={'Profile Public Data'}>
           <DataFieldListItem title={'UserID'} description={currentUserID ?? 'N/A'} />
           <DataFieldListItem title={'Username'} description={profilePublicData?.header.username} />
-        </View>
-        <View>
-          <ListSubheader>Token Auth Data</ListSubheader>
+        </RowGroup>
+        <RowGroup title={'Token Auth Data'}>
           <DataFieldListItem title={'UserID'} description={tokenData?.userID} />
           <DataFieldListItem title={'Account ID'} description={currentAccount?.accountID} />
           <DataFieldListItem
@@ -50,12 +49,11 @@ export const AccountInfoSettingsScreen = () => {
             description={UserAccessLevelHelpers.getLabel(currentAccount?.accessLevel)}
           />
           <DataFieldListItem title={'Token'} description={tokenData?.token} sensitive={true} />
-        </View>
-        <View>
-          <ListSubheader>User Roles</ListSubheader>
+        </RowGroup>
+        <RowGroup title={'User Roles'}>
           <DataFieldListItem title={'Roles'} description={rolesDescription} />
-        </View>
-      </AppScrollView>
+        </RowGroup>
+      </ScrollingContentView>
     </AppView>
   );
 };

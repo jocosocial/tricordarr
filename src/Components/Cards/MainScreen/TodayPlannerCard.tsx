@@ -7,9 +7,12 @@ import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
+import {useFeature} from '#src/Context/Contexts/FeatureContext';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
@@ -22,6 +25,8 @@ import {
   getTodayPlannerNowLineOffset,
   getTodayPlannerViewportHeight,
   getTodayPlannerWindow,
+  TODAY_PLANNER_HOURS_AFTER,
+  TODAY_PLANNER_TABLET_HOURS_AFTER,
 } from '#src/Libraries/TodayPlanner';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import {useLfgListQuery, usePersonalEventsQuery} from '#src/Queries/Fez/FezQueries';
@@ -41,8 +46,8 @@ interface TodayPlannerCardInnerProps extends TodayPlannerCardProps {
 }
 
 /**
- * A small, non-scrolling Day Planner of the user's own day: a fixed 3-hour window that slides with the clock, with
- * "now" a third of the way down, in a Today card. Only the header opens the full Day Planner; the card background does nothing, so stray taps between items are harmless.
+ * A small, non-scrolling Day Planner of the user's own day: a window of a few hours (longer on a tablet) that slides
+ * with the clock, with one hour above "now", in a Today card. Only the header opens the full Day Planner; the card background does nothing, so stray taps between items are harmless.
  */
 const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerProps) => {
   const {theme} = useAppTheme();
@@ -51,7 +56,9 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
   const {buildDayPlannerItems} = useDayPlanner();
   const {zones} = useTimeZone();
   const metrics = useDayPlannerMetrics();
-  const viewportHeight = getTodayPlannerViewportHeight(metrics.rowHeight);
+  const {isTabletLayout} = useFormFactor();
+  const hoursAfter = isTabletLayout ? TODAY_PLANNER_TABLET_HOURS_AFTER : TODAY_PLANNER_HOURS_AFTER;
+  const viewportHeight = getTodayPlannerViewportHeight(metrics.rowHeight, hoursAfter);
   const nowLineOffset = getTodayPlannerNowLineOffset(metrics.rowHeight);
   const {startDate, endDate, cruiseLength} = useCruise();
   const {dayBoundaryHour} = useServerProfile();
@@ -72,6 +79,7 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
     apparentNow,
     timeZoneID,
     metrics.rowHeight,
+    hoursAfter,
   );
   const timelineStartMs = timelineStart.getTime();
   const timelineEndMs = timelineEnd.getTime();
@@ -87,12 +95,16 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
   );
   const hasSecondDay = neighborDay !== null;
   const secondDay = neighborDay ?? cruiseDay;
+  // The card's own feature is private events, which decides whether it shows at all.
+  const {getIsDisabled} = useFeature();
+  const eventsEnabled = !getIsDisabled(SwiftarrFeature.schedule);
+  const lfgsEnabled = !getIsDisabled(SwiftarrFeature.friendlyfez);
 
   const {
     data: eventsA,
     isLoading: isEventsALoading,
     refetch: refetchEventsA,
-  } = useEventsQuery({cruiseDay, dayplanner: true});
+  } = useEventsQuery({cruiseDay, dayplanner: true, options: {enabled: eventsEnabled}});
   const {
     data: lfgA,
     isLoading: isLfgALoading,
@@ -100,7 +112,12 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
     hasNextPage: lfgAHasNext,
     fetchNextPage: fetchLfgANext,
     refetch: refetchLfgA,
-  } = useLfgListQuery({cruiseDay: cruiseDay - 1, endpoint: 'joined', hidePast: false});
+  } = useLfgListQuery({
+    cruiseDay: cruiseDay - 1,
+    endpoint: 'joined',
+    hidePast: false,
+    options: {enabled: lfgsEnabled},
+  });
   const {
     data: personalA,
     isLoading: isPersonalALoading,
@@ -114,7 +131,7 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
     data: eventsB,
     isLoading: isEventsBLoading,
     refetch: refetchEventsB,
-  } = useEventsQuery({cruiseDay: secondDay, dayplanner: true, options: {enabled: hasSecondDay}});
+  } = useEventsQuery({cruiseDay: secondDay, dayplanner: true, options: {enabled: hasSecondDay && eventsEnabled}});
   const {
     data: lfgB,
     isLoading: isLfgBLoading,
@@ -126,7 +143,7 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
     cruiseDay: secondDay - 1,
     endpoint: 'joined',
     hidePast: false,
-    options: {enabled: hasSecondDay},
+    options: {enabled: hasSecondDay && lfgsEnabled},
   });
   const {
     data: personalB,
@@ -144,19 +161,20 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
 
   // Fez lists are paginated; the planner needs all of them, same as the Day Planner page.
   useEffect(() => {
-    if (lfgAHasNext && !isLfgAFetchingNext) {
+    if (lfgsEnabled && lfgAHasNext && !isLfgAFetchingNext) {
       void fetchLfgANext();
     }
     if (personalAHasNext && !isPersonalAFetchingNext) {
       void fetchPersonalANext();
     }
-    if (lfgBHasNext && !isLfgBFetchingNext) {
+    if (lfgsEnabled && lfgBHasNext && !isLfgBFetchingNext) {
       void fetchLfgBNext();
     }
     if (personalBHasNext && !isPersonalBFetchingNext) {
       void fetchPersonalBNext();
     }
   }, [
+    lfgsEnabled,
     lfgAHasNext,
     isLfgAFetchingNext,
     fetchLfgANext,
@@ -180,17 +198,23 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
 
   useEffect(() => {
     refetchRef.current = async () => {
-      const refetches = [refetchEventsA(), refetchLfgA(), refetchPersonalA()];
-      if (hasSecondDay) {
-        refetches.push(refetchEventsB(), refetchLfgB(), refetchPersonalB());
-      }
-      await Promise.all(refetches);
+      // A refetch ignores `enabled`, so this leaves out the queries that are off.
+      await Promise.all([
+        eventsEnabled && refetchEventsA(),
+        lfgsEnabled && refetchLfgA(),
+        refetchPersonalA(),
+        hasSecondDay && eventsEnabled && refetchEventsB(),
+        hasSecondDay && lfgsEnabled && refetchLfgB(),
+        hasSecondDay && refetchPersonalB(),
+      ]);
     };
     return () => {
       refetchRef.current = null;
     };
   }, [
     refetchRef,
+    eventsEnabled,
+    lfgsEnabled,
     hasSecondDay,
     refetchEventsA,
     refetchLfgA,
@@ -202,9 +226,11 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
 
   // Items from both days, deduped by id, and trimmed to the hours the timeline spans.
   const items = useMemo(() => {
+    const buildDay = (events: typeof eventsA, lfgs: typeof lfgA, personal: typeof personalA) =>
+      buildDayPlannerItems(eventsEnabled ? events : undefined, lfgsEnabled ? lfgs : undefined, personal);
     const merged: DayPlannerItem[] = [
-      ...buildDayPlannerItems(eventsA, lfgA, personalA),
-      ...(hasSecondDay ? buildDayPlannerItems(eventsB, lfgB, personalB) : []),
+      ...buildDay(eventsA, lfgA, personalA),
+      ...(hasSecondDay ? buildDay(eventsB, lfgB, personalB) : []),
     ];
     const seenIds = new Set<string>();
     return merged
@@ -218,6 +244,8 @@ const TodayPlannerCardInner = ({refetchRef, onDismiss}: TodayPlannerCardInnerPro
       .sort((a, b) => a.startTime.getTime() - b.startTime.getTime());
   }, [
     buildDayPlannerItems,
+    eventsEnabled,
+    lfgsEnabled,
     eventsA,
     lfgA,
     personalA,

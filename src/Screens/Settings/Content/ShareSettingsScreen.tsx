@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
-import {FormView} from '#src/Components/Forms/FormView';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
@@ -29,7 +29,7 @@ export const ShareSettingsScreen = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <FormView>
+        <RowGroup>
           <SwitchRow
             testID={'shareOpensSheet-switch'}
             label={'Use Advanced Sharing by Default'}
@@ -39,7 +39,7 @@ export const ShareSettingsScreen = () => {
             }
             value={shareOpensSheet}
           />
-        </FormView>
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

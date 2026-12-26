@@ -11,6 +11,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ModerationContentAuthorSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentAuthorSectionView';
 import {ModerationContentHistorySectionView} from '#src/Components/Views/Moderation/Content/ModerationContentHistorySectionView';
+import {ModerationContentLayoutView} from '#src/Components/Views/Moderation/Content/ModerationContentLayoutView';
 import {ModerationContentReportsSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentReportsSectionView';
 import {ModerationContentSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentSectionView';
 import {ModerationContentVisibilitySectionView} from '#src/Components/Views/Moderation/Content/ModerationContentVisibilitySectionView';
@@ -117,33 +118,43 @@ const ModerateForumThreadScreenInner = ({route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ModerationContentSectionView
-          testIDPrefix={'forumModerate'}
-          onViewInContext={onViewInContext}
-          disabled={data.isDeleted}>
-          <ModerateForumThreadListItem data={data} categoryTitle={currentCategory?.title} />
-        </ModerationContentSectionView>
-        <ModerationContentVisibilitySectionView
-          data={data}
-          testIDPrefix={'forumModerate'}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          isDeleting={deleteMutation.isPending}>
-          <ModeratorForumThreadChangeCategoryButtonView
-            forumID={id}
-            currentCategoryID={data.categoryID}
-            isDeleted={data.isDeleted}
-          />
-        </ModerationContentVisibilitySectionView>
-        <ModerationContentHistorySectionView header={'Title History'} edits={data.edits} renderEdit={renderEdit} />
-        <ModerationContentReportsSectionView reports={data.reports} />
-        <ModerationContentAuthorSectionView moderateUserID={data.creator.userID}>
-          <NavigationListItem
-            title={'All Forum Threads'}
-            description={'View all forums by this user.'}
-            onPress={() => openUserContent('forumThreads', data.creator)}
-          />
-        </ModerationContentAuthorSectionView>
+        <ModerationContentLayoutView
+          content={
+            <ModerationContentSectionView
+              testIDPrefix={'forumModerate'}
+              onViewInContext={onViewInContext}
+              disabled={data.isDeleted}>
+              <ModerateForumThreadListItem data={data} categoryTitle={currentCategory?.title} />
+            </ModerationContentSectionView>
+          }
+          actions={
+            <ModerationContentVisibilitySectionView
+              data={data}
+              testIDPrefix={'forumModerate'}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              isDeleting={deleteMutation.isPending}>
+              <ModeratorForumThreadChangeCategoryButtonView
+                forumID={id}
+                currentCategoryID={data.categoryID}
+                isDeleted={data.isDeleted}
+              />
+            </ModerationContentVisibilitySectionView>
+          }
+          history={
+            <ModerationContentHistorySectionView header={'Title History'} edits={data.edits} renderEdit={renderEdit} />
+          }
+          reports={<ModerationContentReportsSectionView reports={data.reports} />}
+          author={
+            <ModerationContentAuthorSectionView moderateUserID={data.creator.userID}>
+              <NavigationListItem
+                title={'All Forum Threads'}
+                description={'View all forums by this user.'}
+                onPress={() => openUserContent('forumThreads', data.creator)}
+              />
+            </ModerationContentAuthorSectionView>
+          }
+        />
       </ScrollingContentView>
       <ModeratorReportFAB
         reports={data.reports}

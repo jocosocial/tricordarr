@@ -1,13 +1,11 @@
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect} from 'react';
-import {View} from 'react-native';
-import {Divider} from 'react-native-paper';
 
 import {CommunitySupportFAB} from '#src/Components/Buttons/FloatingActionButtons/CommunitySupportFAB';
 import {useCommunitySupportHelpHeaderButtons} from '#src/Components/Buttons/HeaderButtons/CommunitySupportHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
@@ -49,39 +47,36 @@ const CommunitySupportHomeScreenInner = () => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <View>
-          <Divider bold={true} />
-          <ListSection>
-            <NavigationListItem
-              title={'Reports'}
-              description={'Review reports, change their status, and discuss them.'}
-              navPath={AppPaths.communitySupportReports()}
-              unreadCount={communitySupportData?.openReportCount}
-            />
-            <NavigationListItem
-              title={'Log'}
-              description={'Everything the team has done with reports.'}
-              navPath={AppPaths.communitySupportActionLog()}
-            />
-            <NavigationListItem
-              title={'Seamail to @CommunitySupport'}
-              description={'Seamails where @CommunitySupport is a participant.'}
-              navPath={AppPaths.seamailList({
-                asPrivilegedUser: PrivilegedUserAccounts.CommunitySupport,
-                noDrawer: true,
-              })}
-              unreadCount={communitySupportData?.newSeamailMessageCount}
-            />
-            <NavigationListItem
-              title={'Forum Mentions of @CommunitySupport'}
-              description={'Forum posts that mention @CommunitySupport.'}
-              onPress={() =>
-                openPath(AppPaths.forumPostMentions({asPrivilegedUser: PrivilegedUserAccounts.CommunitySupport}))
-              }
-              unreadCount={communitySupportData?.newForumMentionCount}
-            />
-          </ListSection>
-        </View>
+        <RowGroup>
+          <NavigationListItem
+            title={'Reports'}
+            description={'Review reports, change their status, and discuss them.'}
+            navPath={AppPaths.communitySupportReports()}
+            unreadCount={communitySupportData?.openReportCount}
+          />
+          <NavigationListItem
+            title={'Log'}
+            description={'Everything the team has done with reports.'}
+            navPath={AppPaths.communitySupportActionLog()}
+          />
+          <NavigationListItem
+            title={'Seamail to @CommunitySupport'}
+            description={'Seamails where @CommunitySupport is a participant.'}
+            navPath={AppPaths.seamailList({
+              asPrivilegedUser: PrivilegedUserAccounts.CommunitySupport,
+              noDrawer: true,
+            })}
+            unreadCount={communitySupportData?.newSeamailMessageCount}
+          />
+          <NavigationListItem
+            title={'Forum Mentions of @CommunitySupport'}
+            description={'Forum posts that mention @CommunitySupport.'}
+            onPress={() =>
+              openPath(AppPaths.forumPostMentions({asPrivilegedUser: PrivilegedUserAccounts.CommunitySupport}))
+            }
+            unreadCount={communitySupportData?.newForumMentionCount}
+          />
+        </RowGroup>
       </ScrollingContentView>
       <CommunitySupportFAB />
     </AppView>

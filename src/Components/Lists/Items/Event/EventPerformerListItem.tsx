@@ -43,7 +43,7 @@ export const EventPerformerListItem = (props: EventPerformerListItemProps) => {
     <DataFieldListItem
       itemStyle={props.itemStyle}
       icon={AppIcons.performer}
-      title={'Featuring'}
+      title={'Performers'}
       description={getDescription}
     />
   );

@@ -50,6 +50,7 @@ export const EventLocationActionsMenu = ({
           title={'Location'}
           description={location}
           onPress={onPress}
+          chevron={!!onPress}
           onLongPress={roomName ? openMenu : undefined}
         />
       }>

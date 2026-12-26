@@ -1,25 +1,24 @@
 import {BottomTabBarHeightContext} from '@react-navigation/bottom-tabs';
 import {HeaderHeightContext} from '@react-navigation/elements';
-import {useFocusEffect} from '@react-navigation/native';
-import React, {type PropsWithChildren, useCallback, useMemo} from 'react';
+import {NavigationRouteContext, useFocusEffect} from '@react-navigation/native';
+import React, {type PropsWithChildren, useCallback, useLayoutEffect, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {AppViewColumn} from '#src/Components/Views/Content/AppViewColumn';
-import {ConnectionDisruptedWarningView} from '#src/Components/Views/Warnings/ConnectionDisruptedWarningView';
-import {MinAccessLevelWarningView} from '#src/Components/Views/Warnings/MinAccessLevelWarningView';
-import {PreRegistrationWarningView} from '#src/Components/Views/Warnings/PreRegistrationWarningView';
+import {AppBanners} from '#src/Components/Views/Warnings/AppBanners';
+import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {UnsavedChangesWarningView} from '#src/Components/Views/Warnings/UnsavedChangesWarningView';
 import {useErrorHandler} from '#src/Context/Contexts/ErrorHandlerContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
-import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {ScreenBottomInsetContext} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {getScreenBottomInset} from '#src/Libraries/Layout/BottomInset';
 import {createLogger} from '#src/Libraries/Logger';
+import {isTimeRoute, SplitStateContext, useIsDetailOpen, usePane} from '#src/Navigation/Split/Panes';
+import {SplitBannerSpacer} from '#src/Navigation/Split/SplitBannerSpacer';
 
 const logger = createLogger('AppView.tsx');
 
@@ -39,8 +38,8 @@ interface AppViewProps extends PropsWithChildren {
   disableSnackbar?: boolean;
   /**
    * Width of the centered content column on medium/expanded widths. 'reading' (default) suits
-   * text and chat, 'wide' suits card lists, 'full' opts out for screens that manage their own
-   * layout (map, pagers, grids). Always a no-op on compact widths.
+   * text, 'wide' suits card lists, 'full' opts out for screens that manage their own
+   * layout (map, pagers, grids, chats). Always a no-op on compact widths.
    */
   contentWidth?: 'reading' | 'wide' | 'full';
 }
@@ -57,7 +56,8 @@ interface AppViewProps extends PropsWithChildren {
  * and chat screens wrap ChatList and the composer in a local KeyboardAvoidingView
  * (see "The keyboard" in docs/conventions/interface/screens.md).
  *
- * Banners and warnings stay full-bleed; children are wrapped in a centered, width-capped
+ * Banners and warnings stay full-bleed. In a split view they are the split view's to draw, once across both panes, and
+ * this leaves room for them. Children are wrapped in a centered, width-capped
  * content column (see docs/architecture/interface/layout.md).
  *
  * The bottom safe-area inset: under a tab bar nothing is needed, and a phone outside the tabs gets padding painted in
@@ -73,11 +73,9 @@ export const AppView = ({
   contentWidth = 'reading',
 }: AppViewProps) => {
   const {commonStyles} = useStyles();
-  const {disruptionDetected} = useSwiftarrQueryClient();
   const {hasUnsavedWork} = useErrorHandler();
   // https://reactnavigation.org/docs/6.x/handling-safe-area
   const insets = useSafeAreaInsets();
-  const {preRegistrationMode} = usePreRegistration();
   const {headerHeight} = useLayout();
   // Raw context (not useHeaderHeight / useBottomTabBarHeight) because those hooks throw
   // when the provider is absent. Falsy/zero header height means no header above this
@@ -85,6 +83,19 @@ export const AppView = ({
   const navHeaderHeight = React.useContext(HeaderHeightContext);
   const tabBarHeight = React.useContext(BottomTabBarHeightContext);
   const navChrome = useNavChrome();
+  // A split view shows one toast, in the detail pane, so the list beside an open detail leaves it to that pane.
+  const pane = usePane();
+  const isDetailOpen = useIsDetailOpen();
+  const showsTimes = isTimeRoute(React.useContext(NavigationRouteContext)?.name ?? '');
+  // Beside a list with no times, the time banner is this pane's alone. Across both panes it would push the list down.
+  const split = React.useContext(SplitStateContext);
+  const listShowsTimes = split?.listShowsTimes ?? false;
+  const drawsTimeBanner = pane === 'detail' && showsTimes && !listShowsTimes;
+  // The split view draws the maintenance banner, so it has to be told that this pane says it already.
+  const hideMaintenanceBanner =
+    pane === 'list' && disableMinAccessLevelWarning ? split?.hideMaintenanceBanner : undefined;
+  useLayoutEffect(() => hideMaintenanceBanner?.(), [hideMaintenanceBanner]);
+  const leavesSnackbarToDetail = pane === 'list' && isDetailOpen;
   const bottomInset = getScreenBottomInset({navChrome, hasTabBar: !!tabBarHeight, safeAreaBottom: insets.bottom});
 
   const styles = useMemo(
@@ -125,14 +136,23 @@ export const AppView = ({
   // above the keyboard instead, or an error raised while typing would render behind it.
   return (
     <View style={styles.appView}>
-      {preRegistrationMode && !disablePreRegistrationWarning && <PreRegistrationWarningView />}
-      {!disableMinAccessLevelWarning && <MinAccessLevelWarningView />}
-      {disruptionDetected && <ConnectionDisruptedWarningView />}
+      {pane ? (
+        <>
+          <SplitBannerSpacer />
+          {drawsTimeBanner && <TimezoneWarningView />}
+        </>
+      ) : (
+        <AppBanners
+          disablePreRegistrationWarning={disablePreRegistrationWarning}
+          disableMinAccessLevelWarning={disableMinAccessLevelWarning}
+          showsTimes={showsTimes}
+        />
+      )}
       <ScreenBottomInsetContext.Provider value={bottomInset.content}>
         <AppViewColumn contentWidth={contentWidth}>{children}</AppViewColumn>
       </ScreenBottomInsetContext.Provider>
-      <UnsavedChangesWarningView isVisible={hasUnsavedWork} />
-      {!disableSnackbar && (
+      {!pane && <UnsavedChangesWarningView isVisible={hasUnsavedWork} />}
+      {!disableSnackbar && !leavesSnackbarToDetail && (
         <AppSnackbar
           ignoreBottomInset={!!tabBarHeight}
           bottomOffset={snackbarBottomOffset}

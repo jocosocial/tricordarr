@@ -8,12 +8,14 @@ import {ForumPostList} from '#src/Components/Lists/Forums/ForumPostList';
 import {AppView} from '#src/Components/Views/AppView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {ForumPostAlertwordParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
 import {getNotificationCacheKeys} from '#src/Queries/Alert/NotificationCacheKeys';
 import {useForumPostSearchQuery} from '#src/Queries/Forum/ForumPostSearchQueries';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
 import type {PostData} from '#src/Structs/ControllerStructs';
 
@@ -23,7 +25,9 @@ import type {PostData} from '#src/Structs/ControllerStructs';
 export const ForumPostAlertwordScreen = () => {
   return (
     <RouteParamsScreen schema={ForumPostAlertwordParamsSchema} urlPath={'/forumpost/search'}>
-      <ForumPostAlertwordScreenInner />
+      <DisabledFeatureScreen feature={SwiftarrFeature.forums} urlPath={'/forumpost/search'}>
+        <ForumPostAlertwordScreenInner />
+      </DisabledFeatureScreen>
     </RouteParamsScreen>
   );
 };
@@ -59,8 +63,9 @@ const ForumPostAlertwordScreenInner = () => {
     }
   }, [data, setForumPosts, queryClient, params.alertWord]);
 
+  // Posts span the screen or pane on a tablet, as in a thread.
   return (
-    <AppView>
+    <AppView contentWidth={'full'}>
       <ListTitleView title={params.alertWord} />
       <View style={[commonStyles.flex]}>
         <ForumPostList

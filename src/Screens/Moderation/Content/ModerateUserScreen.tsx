@@ -6,11 +6,11 @@ import {useModerationHeaderButtons} from '#src/Components/Buttons/HeaderButtons/
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ModerationContentAuthorSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentAuthorSectionView';
+import {ModerationContentLayoutView} from '#src/Components/Views/Moderation/Content/ModerationContentLayoutView';
 import {ModerationUserAccessSectionView} from '#src/Components/Views/Moderation/Content/ModerationUserAccessSectionView';
 import {ModerationUserAlternateAccountsSectionView} from '#src/Components/Views/Moderation/Content/ModerationUserAlternateAccountsSectionView';
 import {ModerationReportsSection} from '#src/Components/Views/Moderation/ModerationReportsSection';
@@ -69,35 +69,45 @@ const ModerateUserScreenInner = ({route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListSection>
-          <ListSubheader>Content</ListSubheader>
-        </ListSection>
-        <UserListItem userHeader={data.header} onPress={() => openPath(AppPaths.userProfile(data.header.userID))} />
-        <ModerationUserAccessSectionView
-          user={data.header}
-          accessLevel={data.accessLevel}
-          tempQuarantineEndTime={data.tempQuarantineEndTime}
-          testIDPrefix={'userModerate'}
+        <ModerationContentLayoutView
+          content={
+            <RowGroup title={'Content'}>
+              <UserListItem
+                userHeader={data.header}
+                onPress={() => openPath(AppPaths.userProfile(data.header.userID))}
+              />
+            </RowGroup>
+          }
+          actions={
+            <ModerationUserAccessSectionView
+              user={data.header}
+              accessLevel={data.accessLevel}
+              tempQuarantineEndTime={data.tempQuarantineEndTime}
+              testIDPrefix={'userModerate'}
+            />
+          }
+          history={<ModerationUserAlternateAccountsSectionView accounts={data.subAccounts} />}
+          reports={<ModerationReportsSection reports={data.reports} />}
+          author={
+            <ModerationContentAuthorSectionView>
+              <NavigationListItem
+                title={'All Forum Threads'}
+                description={'View all forums by this user.'}
+                onPress={() => openUserContent('forumThreads', data.header)}
+              />
+              <NavigationListItem
+                title={'All Photostream'}
+                description={'View all photostream photos by this user.'}
+                onPress={() => openUserContent('photostream', data.header)}
+              />
+              <NavigationListItem
+                title={'All Forum Posts'}
+                description={'View all forum posts by this user.'}
+                onPress={() => openUserContent('forumPosts', data.header)}
+              />
+            </ModerationContentAuthorSectionView>
+          }
         />
-        <ModerationUserAlternateAccountsSectionView accounts={data.subAccounts} />
-        <ModerationReportsSection reports={data.reports} />
-        <ModerationContentAuthorSectionView>
-          <NavigationListItem
-            title={'All Forum Threads'}
-            description={'View all forums by this user.'}
-            onPress={() => openUserContent('forumThreads', data.header)}
-          />
-          <NavigationListItem
-            title={'All Photostream'}
-            description={'View all photostream photos by this user.'}
-            onPress={() => openUserContent('photostream', data.header)}
-          />
-          <NavigationListItem
-            title={'All Forum Posts'}
-            description={'View all forum posts by this user.'}
-            onPress={() => openUserContent('forumPosts', data.header)}
-          />
-        </ModerationContentAuthorSectionView>
       </ScrollingContentView>
       <ModeratorReportFAB
         reports={data.reports}

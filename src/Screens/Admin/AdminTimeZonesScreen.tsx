@@ -4,8 +4,7 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -60,22 +59,20 @@ const AdminTimeZonesScreenInner = () => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListSection>
-          <ListSubheader>Current</ListSubheader>
-        </ListSection>
-        <DataFieldListItem title={'Abbreviation'} description={data?.currentTimeZoneAbbrev} />
-        <DataFieldListItem title={'Time Zone ID'} description={data?.currentTimeZoneID} />
-        <DataFieldListItem title={'UTC Offset (seconds)'} description={data?.currentOffsetSeconds} />
-        <ListSection>
-          <ListSubheader>Scheduled Changes</ListSubheader>
-        </ListSection>
-        {data?.records.map((record, index) => (
-          <DataFieldListItem
-            key={`${record.timeZoneID}-${index}`}
-            title={`${record.timeZoneID} (${record.timeZoneAbbrev})`}
-            description={new Date(record.activeDate).toISOString()}
-          />
-        ))}
+        <RowGroup title={'Current'}>
+          <DataFieldListItem title={'Abbreviation'} description={data?.currentTimeZoneAbbrev} inline />
+          <DataFieldListItem title={'Time Zone ID'} description={data?.currentTimeZoneID} inline />
+          <DataFieldListItem title={'UTC Offset (seconds)'} description={data?.currentOffsetSeconds} inline />
+        </RowGroup>
+        <RowGroup title={'Scheduled Changes'}>
+          {data?.records.map((record, index) => (
+            <DataFieldListItem
+              key={`${record.timeZoneID}-${index}`}
+              title={`${record.timeZoneID} (${record.timeZoneAbbrev})`}
+              description={new Date(record.activeDate).toISOString()}
+            />
+          ))}
+        </RowGroup>
         {canReloadTimeZones && (
           <PaddedContentView padTop={true}>
             <PrimaryActionButton

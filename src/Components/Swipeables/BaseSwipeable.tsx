@@ -1,6 +1,7 @@
-import React, {type PropsWithChildren} from 'react';
+import React, {type PropsWithChildren, useCallback} from 'react';
+import {StyleSheet} from 'react-native';
 import Swipeable, {type SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
-import {ReduceMotion, type SharedValue, useReducedMotion} from 'react-native-reanimated';
+import Animated, {ReduceMotion, type SharedValue, useAnimatedStyle, useReducedMotion} from 'react-native-reanimated';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 
@@ -37,6 +38,28 @@ const REDUCED_MOTION_ANIMATION_OPTIONS = {
   stiffness: 1000000,
 };
 
+const styles = StyleSheet.create({
+  left: {flexDirection: 'row'},
+  // The library lays the right side out from the edge inward.
+  right: {flexDirection: 'row-reverse'},
+});
+
+interface SwipePanelProps extends PropsWithChildren {
+  side: 'left' | 'right';
+  translation: SharedValue<number>;
+}
+
+/**
+ * One side's buttons, hidden unless the row is moved off them. The two sides are drawn on top of each other behind the
+ * row, so where both are wide the other side's buttons would cover these.
+ */
+const SwipePanel = ({side, translation, children}: SwipePanelProps) => {
+  const visibleStyle = useAnimatedStyle(() => ({
+    opacity: (side === 'left' ? translation.value > 0 : translation.value < 0) ? 1 : 0,
+  }));
+  return <Animated.View style={[styles[side], visibleStyle]}>{children}</Animated.View>;
+};
+
 /**
  * Shared wrapper around RNGH's ReanimatedSwipeable for list rows. Swaps the left and right panels
  * when the reverse swipe orientation preference is set and disables overshoot. Implementors must
@@ -46,13 +69,34 @@ const REDUCED_MOTION_ANIMATION_OPTIONS = {
 export const BaseSwipeable = ({enabled = true, children, renderRightPanel, renderLeftPanel}: BaseSwipeableProps) => {
   const {appConfig} = useConfig();
   const reducedMotion = useReducedMotion();
+  const reversed = appConfig.userPreferences.reverseSwipeOrientation;
+  const leftPanel = reversed ? renderRightPanel : renderLeftPanel;
+  const rightPanel = reversed ? renderLeftPanel : renderRightPanel;
+
+  const renderLeftActions = useCallback<RenderPanelFunction>(
+    (progress, translation, methods) => (
+      <SwipePanel side={'left'} translation={translation}>
+        {leftPanel?.(progress, translation, methods)}
+      </SwipePanel>
+    ),
+    [leftPanel],
+  );
+  const renderRightActions = useCallback<RenderPanelFunction>(
+    (progress, translation, methods) => (
+      <SwipePanel side={'right'} translation={translation}>
+        {rightPanel?.(progress, translation, methods)}
+      </SwipePanel>
+    ),
+    [rightPanel],
+  );
+
   return (
     <Swipeable
       enabled={enabled}
       dragOffsetFromLeft={20}
       dragOffsetFromRight={-20}
-      renderRightActions={appConfig.userPreferences.reverseSwipeOrientation ? renderLeftPanel : renderRightPanel}
-      renderLeftActions={appConfig.userPreferences.reverseSwipeOrientation ? renderRightPanel : renderLeftPanel}
+      renderRightActions={rightPanel && renderRightActions}
+      renderLeftActions={leftPanel && renderLeftActions}
       animationOptions={reducedMotion ? REDUCED_MOTION_ANIMATION_OPTIONS : undefined}
       overshootRight={false}
       overshootLeft={false}>

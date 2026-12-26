@@ -11,7 +11,6 @@ import {ScheduleFlatList} from '#src/Components/Lists/Schedule/ScheduleFlatList'
 import {AppView} from '#src/Components/Views/AppView';
 import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {ScheduleHeaderView} from '#src/Components/Views/Schedule/ScheduleHeaderView';
-import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
@@ -29,7 +28,8 @@ import type {EventData} from '#src/Structs/ControllerStructs';
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventLocationScreen>;
 
 /**
- * Events whose location matches a room name. Native counterpart to `/events?location=`.
+ * Events whose location matches a room name. Native counterpart to `/events?location=`. On a tablet the events are the
+ * schedule's grid, divided by day when it shows all of them, and an event opens beside it.
  */
 export const EventLocationScreen = (props: Props) => {
   return (
@@ -95,8 +95,8 @@ const EventLocationScreenInner = ({navigation, route}: Props) => {
   }, [isError, onQueryError]);
 
   return (
-    <AppView>
-      <TimezoneWarningView />
+    // Full width: on a tablet the list is a grid that uses all of it. Phones and compact windows are unaffected.
+    <AppView contentWidth={'full'}>
       <ListTitleView title={location} />
       <ScheduleHeaderView
         selectedCruiseDay={selectedCruiseDay}
@@ -116,6 +116,7 @@ const EventLocationScreenInner = ({navigation, route}: Props) => {
             showDayInDividers={selectedCruiseDay === 0}
             separator={selectedCruiseDay === 0 ? 'day' : 'time'}
             refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+            tabletGrid={true}
           />
         )}
       </View>

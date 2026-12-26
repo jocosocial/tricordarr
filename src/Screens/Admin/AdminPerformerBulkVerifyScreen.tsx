@@ -1,5 +1,6 @@
 import {Formik} from 'formik';
 import React, {useEffect, useState} from 'react';
+import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
@@ -9,20 +10,23 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
+import {ColumnsView} from '#src/Components/Views/Content/ColumnsView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {usePageSpace} from '#src/Hooks/Layout/usePageSpace';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {alertApplyPerformerBulk} from '#src/Libraries/Alerts/AdminAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerBulkApplyMutation} from '#src/Queries/Admin/PerformerBulkMutations';
 import {usePerformerBulkVerifyQuery} from '#src/Queries/Admin/PerformerBulkQueries';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {
@@ -35,19 +39,22 @@ import type {AdminPerformerBulkApplyFormValues} from '#src/Types/FormValues';
 
 /**
  * Reviews the staged bulk performer import as a diff against the database, in either Merge or Overwrite
- * mode, and applies it with the chosen options.
+ * mode, and applies it with the chosen options. With room for columns, how to apply it is beside what will change.
  */
 export const AdminPerformerBulkVerifyScreen = () => {
   const {hasTwitarrTeam} = usePrivilege();
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasTwitarrTeam}>
-        <AdminPerformerBulkVerifyScreenInner />
+        <DisabledFeatureScreen feature={SwiftarrFeature.performers}>
+          <AdminPerformerBulkVerifyScreenInner />
+        </DisabledFeatureScreen>
       </NoAccessScreen>
     </LoggedInScreen>
   );
 };
 
+/** The review itself, once access and the feature are checked. */
 const AdminPerformerBulkVerifyScreenInner = () => {
   const navigation = useCommonStack();
   const [overwrite, setOverwrite] = useState(false);
@@ -56,6 +63,7 @@ const AdminPerformerBulkVerifyScreenInner = () => {
   const applyMutation = usePerformerBulkApplyMutation();
   const {setSnackbarPayload} = useSnackbar();
   const getNavButtons = useAdminHeaderButtons(AppPaths.adminPerformersHelp());
+  const {pageSpace, onLayout} = usePageSpace();
 
   useEffect(() => {
     navigation.setOptions({
@@ -82,6 +90,58 @@ const AdminPerformerBulkVerifyScreenInner = () => {
     });
   };
 
+  // How to apply the import, and the diff it applies. Side by side when the page has room, as the sidebar preset.
+  const modeControls = (
+    <>
+      <PaddedContentView padTop={true}>
+        <PerformerImportModeButtons overwrite={overwrite} setOverwrite={setOverwrite} />
+      </PaddedContentView>
+      <PaddedContentView>
+        <Text>
+          {overwrite
+            ? 'Overwrite replaces every profile field and the years attended with the import, blanks included.'
+            : 'Merge keeps existing values where the import is blank and adds to the years attended.'}{' '}
+          Photos of existing performers are never changed.
+        </Text>
+      </PaddedContentView>
+    </>
+  );
+  const applyForm = (
+    <Formik initialValues={{linkEvents: true, processUpdates: true, processDeletes: false}} onSubmit={onApply}>
+      {({handleSubmit}) => (
+        <FormView>
+          <BooleanField name={'linkEvents'} testID={'performerLinkEvents-switch'} label={'Link performers to events'} />
+          <BooleanField
+            name={'processUpdates'}
+            testID={'performerProcessUpdates-switch'}
+            label={'Update existing performers'}
+          />
+          <BooleanField
+            name={'processDeletes'}
+            testID={'performerProcessDeletes-switch'}
+            label={'Process Deletes'}
+            helperText={'Delete official performers that are not in the import. Leave off for a partial import.'}
+          />
+          <PrimaryActionButton
+            testID={'performerApply-button'}
+            buttonText={'Apply Import'}
+            onPress={handleSubmit}
+            disabled={applyMutation.isPending}
+            isLoading={applyMutation.isPending}
+          />
+        </FormView>
+      )}
+    </Formik>
+  );
+
+  const sideColumn = (
+    <>
+      {modeControls}
+      {applyForm}
+    </>
+  );
+  const diff = data && <PerformerImportDiff data={data} />;
+
   if (isLoading && !data) {
     return (
       <AppView>
@@ -101,51 +161,17 @@ const AdminPerformerBulkVerifyScreenInner = () => {
           </PaddedContentView>
         )}
         {data && (
-          <>
-            <PaddedContentView padTop={true}>
-              <PerformerImportModeButtons overwrite={overwrite} setOverwrite={setOverwrite} />
-            </PaddedContentView>
-            <PaddedContentView>
-              <Text>
-                {overwrite
-                  ? 'Overwrite replaces every profile field and the years attended with the import, blanks included.'
-                  : 'Merge keeps existing values where the import is blank and adds to the years attended.'}{' '}
-                Photos of existing performers are never changed.
-              </Text>
-            </PaddedContentView>
-            <PerformerImportDiff data={data} />
-            <Formik initialValues={{linkEvents: true, processUpdates: true, processDeletes: false}} onSubmit={onApply}>
-              {({handleSubmit}) => (
-                <FormView>
-                  <BooleanField
-                    name={'linkEvents'}
-                    testID={'performerLinkEvents-switch'}
-                    label={'Link performers to events'}
-                  />
-                  <BooleanField
-                    name={'processUpdates'}
-                    testID={'performerProcessUpdates-switch'}
-                    label={'Update existing performers'}
-                  />
-                  <BooleanField
-                    name={'processDeletes'}
-                    testID={'performerProcessDeletes-switch'}
-                    label={'Process Deletes'}
-                    helperText={
-                      'Delete official performers that are not in the import. Leave off for a partial import.'
-                    }
-                  />
-                  <PrimaryActionButton
-                    testID={'performerApply-button'}
-                    buttonText={'Apply Import'}
-                    onPress={handleSubmit}
-                    disabled={applyMutation.isPending}
-                    isLoading={applyMutation.isPending}
-                  />
-                </FormView>
-              )}
-            </Formik>
-          </>
+          <View onLayout={onLayout}>
+            {pageSpace === 'single' ? (
+              <>
+                {modeControls}
+                {diff}
+                {applyForm}
+              </>
+            ) : (
+              <ColumnsView preset={'sidebar'} columns={[sideColumn, diff]} />
+            )}
+          </View>
         )}
       </ScrollingContentView>
     </AppView>
@@ -163,14 +189,7 @@ const PerformerImportSection = ({title, count, children}: PerformerImportSection
   if (!count) {
     return null;
   }
-  return (
-    <>
-      <ListSection>
-        <ListSubheader>{`${title} (${count})`}</ListSubheader>
-      </ListSection>
-      {children}
-    </>
-  );
+  return <RowGroup title={`${title} (${count})`}>{children}</RowGroup>;
 };
 
 /** The change groups of a staged performer import. */
@@ -212,9 +231,9 @@ const PerformerImportDiff = ({data}: {data: PerformerUpdateDifferenceData}) => {
           <DataFieldListItem key={`missing-${header.id ?? header.name}`} title={header.name} />
         ))}
       </PerformerImportSection>
-      <ListSection>
-        <DataFieldListItem title={'Unchanged'} description={`${data.unchangedCount} performers`} />
-      </ListSection>
+      <RowGroup>
+        <DataFieldListItem title={'Unchanged'} description={`${data.unchangedCount} performers`} inline />
+      </RowGroup>
     </>
   );
 };

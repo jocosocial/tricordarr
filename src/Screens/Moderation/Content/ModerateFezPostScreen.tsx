@@ -9,6 +9,7 @@ import {FezPostListItem} from '#src/Components/Lists/Items/Fez/FezPostListItem';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ModerationContentAuthorSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentAuthorSectionView';
+import {ModerationContentLayoutView} from '#src/Components/Views/Moderation/Content/ModerationContentLayoutView';
 import {ModerationContentReportsSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentReportsSectionView';
 import {ModerationContentSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentSectionView';
 import {ModerationContentVisibilitySectionView} from '#src/Components/Views/Moderation/Content/ModerationContentVisibilitySectionView';
@@ -113,19 +114,25 @@ const ModerateFezPostScreenInner = ({route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ModerationContentSectionView testIDPrefix={'fezPostModerate'} onViewInContext={onViewInContext}>
-          <View style={styles.post}>
-            <FezPostListItem fezPost={data.fezPost} fullWidth={true} />
-          </View>
-        </ModerationContentSectionView>
-        <ModerationContentVisibilitySectionView
-          data={data}
-          testIDPrefix={'fezPostModerate'}
-          onDelete={onDelete}
-          isDeleting={deleteMutation.isPending}
+        <ModerationContentLayoutView
+          content={
+            <ModerationContentSectionView testIDPrefix={'fezPostModerate'} onViewInContext={onViewInContext}>
+              <View style={styles.post}>
+                <FezPostListItem fezPost={data.fezPost} fullWidth={true} />
+              </View>
+            </ModerationContentSectionView>
+          }
+          actions={
+            <ModerationContentVisibilitySectionView
+              data={data}
+              testIDPrefix={'fezPostModerate'}
+              onDelete={onDelete}
+              isDeleting={deleteMutation.isPending}
+            />
+          }
+          reports={<ModerationContentReportsSectionView reports={data.reports} />}
+          author={<ModerationContentAuthorSectionView moderateUserID={data.fezPost.author.userID} />}
         />
-        <ModerationContentReportsSectionView reports={data.reports} />
-        <ModerationContentAuthorSectionView moderateUserID={data.fezPost.author.userID} />
       </ScrollingContentView>
       <ModeratorReportFAB
         reports={data.reports}

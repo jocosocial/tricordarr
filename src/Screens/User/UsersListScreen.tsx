@@ -3,17 +3,17 @@ import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
 
-import {UserListFAB} from '#src/Components/Buttons/FloatingActionButtons/UserListFAB';
 import {UserListSelectionHeaderButtons} from '#src/Components/Buttons/HeaderButtons/UserListSelectionHeaderButtons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {SelectionButtons} from '#src/Components/Buttons/SegmentedButtons/SelectionButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {UserFlatList} from '#src/Components/Lists/User/UserFlatList';
-import {UserListHeader} from '#src/Components/Lists/User/UserListHeader';
+import {UserRelationEmptyView} from '#src/Components/Lists/User/UserRelationEmptyView';
+import {UserFavoriteFindView} from '#src/Components/Search/UserSearchBar/UserFavoriteFindView';
 import {AppView} from '#src/Components/Views/AppView';
+import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
-import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSelectable} from '#src/Context/Contexts/SelectableContext';
 import {useSelection} from '#src/Context/Contexts/SelectionContext';
 import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
@@ -22,6 +22,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {useEmptyListPane} from '#src/Navigation/Split/Panes';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserBlocksQuery} from '#src/Queries/Users/UserBlockQueries';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
@@ -77,10 +78,10 @@ const UsersListScreenBase = ({navigation, mode}: BaseProps) => {
   );
 };
 
+/** The list, or what to do about it being empty. */
 const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
   const openPath = useOpenPath();
   const {preRegistrationMode} = usePreRegistration();
-  const {hasModerator} = usePrivilege();
   const {selectedItems, enableSelection} = useSelection();
   const {fromUserHeader} = useSelectable();
   const favoriteQuery = useUserFavoritesQuery({enabled: mode === 'favorite'});
@@ -134,8 +135,11 @@ const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
     if (enableSelection) {
       return <SelectionButtons items={activeQuery.data?.map(fromUserHeader)} />;
     }
-    return <UserListHeader mode={mode} hasModerator={hasModerator} />;
-  }, [enableSelection, activeQuery.data, mode, hasModerator, fromUserHeader]);
+    return null;
+  }, [enableSelection, activeQuery.data, fromUserHeader]);
+
+  const isEmpty = activeQuery.data?.length === 0;
+  useEmptyListPane(isEmpty);
 
   if (activeQuery.data === undefined) {
     return (
@@ -145,17 +149,25 @@ const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
     );
   }
 
+  const refreshControl = <AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />;
+
+  // The search stays outside the list, so it keeps the keyboard when the first favorite replaces the empty view.
   return (
     <AppView>
-      <UserFlatList
-        userHeaders={activeQuery.data}
-        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        renderListHeader={renderListHeader}
-        onUserPress={handleUserPress}
-        swipeableMode={mode}
-        scrollButtonRaised={!enableSelection}
-      />
-      {!enableSelection && <UserListFAB mode={mode} onPress={() => openPath(AppPaths.searchUsers(mode))} />}
+      {preRegistrationMode && mode === 'favorite' && <UserFavoriteFindView favorites={activeQuery.data} />}
+      {isEmpty ? (
+        <ScrollingContentView isStack={true} refreshControl={refreshControl}>
+          <UserRelationEmptyView mode={mode} />
+        </ScrollingContentView>
+      ) : (
+        <UserFlatList
+          userHeaders={activeQuery.data}
+          refreshControl={refreshControl}
+          renderListHeader={renderListHeader}
+          onUserPress={handleUserPress}
+          swipeableMode={mode}
+        />
+      )}
     </AppView>
   );
 };

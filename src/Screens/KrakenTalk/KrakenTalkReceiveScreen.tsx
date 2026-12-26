@@ -10,14 +10,15 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {CallState, useCall} from '#src/Context/Contexts/CallContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useLeaveCallScreen} from '#src/Hooks/Call/useLeaveCallScreen';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {RootStackComponents, RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 
-type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.krakenTalkReceiveScreen>;
+type Props = StackScreenProps<RootStackParamList, typeof RootStackComponents.krakenTalkReceiveScreen>;
 
 export const KrakenTalkReceiveScreen = (props: Props) => {
   return (
@@ -31,8 +32,9 @@ export const KrakenTalkReceiveScreen = (props: Props) => {
   );
 };
 
-const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
+const KrakenTalkReceiveScreenInner = ({route}: Props) => {
   const openPath = useOpenPath();
+  const leaveCallScreen = useLeaveCallScreen();
   const {answerCall, declineCall, receiveCall, callState, currentCall} = useCall();
   const {theme} = useAppTheme();
   // Set once Answer or Decline is pressed (or auto-answer fires), so neither can run twice and the
@@ -80,8 +82,8 @@ const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
     respondedRef.current = true;
     setResponding(true);
     await declineCall(route.params.callID);
-    navigation.goBack();
-  }, [declineCall, route.params.callID, navigation]);
+    leaveCallScreen();
+  }, [declineCall, route.params.callID, leaveCallScreen]);
 
   // Leave when the call stops ringing for any reason other than a choice made here: the caller hung
   // up, it was declined or answered on another device, or declined from the notification. Without
@@ -95,11 +97,9 @@ const KrakenTalkReceiveScreenInner = ({route, navigation}: Props) => {
       return;
     }
     if (callState === CallState.ENDED || callState === CallState.IDLE) {
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-      }
+      leaveCallScreen();
     }
-  }, [callState, isThisCall, navigation]);
+  }, [callState, isThisCall, leaveCallScreen]);
 
   // The Answer button on the Android notification opens this screen with autoAnswer, so that one
   // tap answers. It waits for RINGING, when receiveCall() has set up the call answerCall() needs.

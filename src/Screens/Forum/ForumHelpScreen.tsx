@@ -1,17 +1,14 @@
 import React from 'react';
 
-import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
+import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {AppIcons} from '#src/Enums/Icons';
-import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 
 export const ForumHelpScreen = () => {
-  const openPath = useOpenPath();
-
   return (
     <AppView>
       <ScrollingContentView isStack={true} overScroll={true}>
@@ -22,54 +19,54 @@ export const ForumHelpScreen = () => {
             or activities, or Personal categories that relate specifically to you like favorites or your own posts.
           </HelpTopicView>
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Screens'} noMargin={true}>
-          <DataFieldListItem
+        <HelpChapterTitleView title={'Screens'}>
+          <NavigationListItem
             title={'Categories (Default)'}
             description={'Browse forum categories and personal forums.'}
             icon={AppIcons.forum}
-            onPress={() => openPath(AppPaths.forumCategoriesHelp())}
+            navPath={AppPaths.forumCategoriesHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Category'}
             description={'View threads in a category.'}
             icon={AppIcons.forumActive}
-            onPress={() => openPath(AppPaths.forumCategoryHelp())}
+            navPath={AppPaths.forumCategoryHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Thread'}
             description={'View and reply to posts in a thread.'}
             icon={AppIcons.post}
-            onPress={() => openPath(AppPaths.forumThreadHelp())}
+            navPath={AppPaths.forumThreadHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Create Thread'}
             description={'Create a new forum thread.'}
             icon={AppIcons.new}
-            onPress={() => openPath(AppPaths.forumThreadCreateHelp())}
+            navPath={AppPaths.forumThreadCreateHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Thread Search'}
             description={'Search for forum threads by keyword.'}
             icon={AppIcons.search}
-            onPress={() => openPath(AppPaths.forumThreadSearchHelp())}
+            navPath={AppPaths.forumThreadSearchHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Post Search'}
             description={'Search for forum posts by keyword.'}
             icon={AppIcons.search}
-            onPress={() => openPath(AppPaths.forumPostSearchHelp())}
+            navPath={AppPaths.forumPostSearchHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Mentions'}
             description={'Posts that @mention you, including Moderator and TwitarrTeam inboxes.'}
             icon={AppIcons.user}
-            onPress={() => openPath(AppPaths.forumPostMentionHelp())}
+            navPath={AppPaths.forumPostMentionHelp()}
           />
-          <DataFieldListItem
+          <NavigationListItem
             title={'Keywords'}
             description={'Configure alert and mute keywords for notifications and filtering forum content.'}
             icon={AppIcons.alertword}
-            onPress={() => openPath(AppPaths.keywordsHelp())}
+            navPath={AppPaths.keywordsHelp()}
           />
         </HelpChapterTitleView>
       </ScrollingContentView>

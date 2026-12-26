@@ -1,13 +1,12 @@
-import {useIsFocused} from '@react-navigation/native';
 import type {StackScreenProps} from '@react-navigation/stack';
 import type {AxiosError} from 'axios';
 import React, {useCallback, useEffect} from 'react';
-import {Divider, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 
 import {HuntHeaderButtons} from '#src/Components/Buttons/HeaderButtons/HuntHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {HuntPuzzleListItem} from '#src/Components/Lists/Items/Hunts/HuntPuzzleListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {ContentText} from '#src/Components/Text/ContentText';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -24,10 +23,11 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getEventTimeString} from '#src/Libraries/DateTime';
 import {ShareContentType} from '#src/Libraries/Sharing';
+import {useEmptyListPane} from '#src/Navigation/Split/Panes';
+import {useIsShown} from '#src/Navigation/Split/useIsShown';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useHuntQuery} from '#src/Queries/Hunts/HuntQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import type {ErrorResponse} from '#src/Structs/ControllerStructs';
 
@@ -41,29 +41,29 @@ const MIN_UNLOCK_REFETCH_MS = 30_000;
  */
 export const HuntScreen = (props: Props) => {
   return (
-    <MaintenanceModeScreen>
-      <PreRegistrationScreen helpPath={AppPaths.huntHelp()}>
-        <DisabledFeatureScreen feature={SwiftarrFeature.hunts} urlPath={`/hunt/${props.route.params.huntID}`}>
-          <HuntScreenInner {...props} />
-        </DisabledFeatureScreen>
-      </PreRegistrationScreen>
-    </MaintenanceModeScreen>
+    <PreRegistrationScreen helpPath={AppPaths.huntHelp()}>
+      <DisabledFeatureScreen feature={SwiftarrFeature.hunts} urlPath={`/hunt/${props.route.params.huntID}`}>
+        <HuntScreenInner {...props} />
+      </DisabledFeatureScreen>
+    </PreRegistrationScreen>
   );
 };
 
 /**
- * Hunt detail body: description, unlocked puzzles, next unlock time.
+ * Hunt detail body: description, unlocked puzzles, next unlock time. On a tablet it is a list pane in place of the hunts,
+ * and a puzzle opens beside it.
  */
 const HuntScreenInner = ({navigation, route}: Props) => {
   const openPath = useOpenPath();
-  const isFocused = useIsFocused();
+  // Shown, not focused: in the list pane the hunt is on screen while the puzzle beside it has the focus.
+  const isShown = useIsShown();
   const {data, isLoading, error, refetch} = useHuntQuery({
     huntID: route.params.huntID,
     options: {
       // Schedule the next fetch so newly unlocked puzzles appear without pull-to-refresh.
       refetchInterval: query => {
-        // Background screens should not keep hitting the API.
-        if (!isFocused) {
+        // Screens nobody can see should not keep hitting the API.
+        if (!isShown) {
           return false;
         }
         const nextUnlockTime = query.state.data?.nextUnlockTime;
@@ -87,6 +87,8 @@ const HuntScreenInner = ({navigation, route}: Props) => {
   const {tzAtTime} = useTimeZone();
   const {appConfig} = useConfig();
   const {commonStyles} = useStyles();
+  // A hunt with no puzzles unlocked yet has nothing to pick beside it.
+  useEmptyListPane(!isLoading && !data?.puzzles.length);
 
   const getNavButtons = useCallback(
     () => (
@@ -143,15 +145,11 @@ const HuntScreenInner = ({navigation, route}: Props) => {
           </PaddedContentView>
         )}
         {data.puzzles.length > 0 && (
-          <ListSection>
-            {data.puzzles.map((puzzle, index) => (
-              <React.Fragment key={puzzle.puzzleID}>
-                {index === 0 && <Divider bold={true} />}
-                <HuntPuzzleListItem puzzle={puzzle} />
-                <Divider bold={true} />
-              </React.Fragment>
+          <RowGroup>
+            {data.puzzles.map(puzzle => (
+              <HuntPuzzleListItem key={puzzle.puzzleID} puzzle={puzzle} />
             ))}
-          </ListSection>
+          </RowGroup>
         )}
         {!!nextUnlockLabel && (
           <PaddedContentView padTop={data.puzzles.length === 0}>

@@ -1,10 +1,11 @@
 import type {WidthClass} from '#src/Libraries/Layout/FormFactor';
+import {TWO_PANE_MIN_WIDTH} from '#src/Libraries/Layout/LayoutPresets';
 
 /**
  * How the five tabs are reached:
  * - `bottomBar`: the bottom tab bar plus the modal drawer (every phone, and a tablet at a compact width).
- * - `rail`: the docked navigation rail (56pt collapsed, 256pt expanded, reflowing the content) holding every drawer
- *   destination, with no modal drawer. A tablet device at a medium or expanded width.
+ * - `rail`: the navigation rail beside the content, holding every drawer destination. It widens over the content to show
+ *   their names, so there is no modal drawer. A tablet device at a medium or expanded width.
  */
 export type NavChrome = 'bottomBar' | 'rail';
 
@@ -15,8 +16,6 @@ export interface ShellLayout {
    * widths, and the wide column once expanded.
    */
   contentColumn: 'none' | 'reading' | 'wide';
-  /** Master/detail panes (Phase 4). Nothing consumes this yet. */
-  supportsSplitView: boolean;
 }
 
 export interface ShellLayoutInputs {
@@ -31,8 +30,14 @@ export interface ShellLayoutInputs {
 export const getShellLayout = ({widthClass, isTabletDevice}: ShellLayoutInputs): ShellLayout => ({
   navChrome: isTabletDevice && widthClass !== 'compact' ? 'rail' : 'bottomBar',
   contentColumn: widthClass === 'compact' ? 'none' : widthClass === 'medium' ? 'reading' : 'wide',
-  supportsSplitView: isTabletDevice && widthClass === 'expanded',
 });
+
+/**
+ * Whether a tab draws as a list pane beside a detail pane. It measures the space the tab has, which is the window less
+ * the rail beside it (`useAvailableWidth`), not the window. Only a tablet splits: a phone never does, whatever its width.
+ */
+export const shouldSplitView = ({availableWidth, isTabletDevice}: {availableWidth: number; isTabletDevice: boolean}) =>
+  isTabletDevice && availableWidth >= TWO_PANE_MIN_WIDTH;
 
 /** Whether the app renders its modal drawer (the hamburger opens it). Only the rail has none. */
 export const navChromeHasModalDrawer = (navChrome: NavChrome): boolean => navChrome !== 'rail';
@@ -51,11 +56,3 @@ export const navChromeShowsTabsInDrawer = (navChrome: NavChrome): boolean => nav
  * footer; phones keep the menus in the header.
  */
 export const navChromeHasRailFooter = (navChrome: NavChrome): boolean => navChrome === 'rail';
-
-/**
- * `getShellLayout` plus the shell state a screen can read. `railExpanded` is the user's hamburger toggle (persisted per
- * device in the app config), not a width decision, so it is not part of the pure function.
- */
-export interface ShellLayoutState extends ShellLayout {
-  railExpanded: boolean;
-}

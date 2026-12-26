@@ -336,9 +336,10 @@ const ForumThreadScreenBaseInner = ({
 
   // AppView leaves the snackbar to this screen: drawn at the bottom of the content area, it sits
   // just above the composer and rides up with it when the keyboard opens instead of covering it.
+  // On a tablet the posts, title and composer span the screen or pane. Images in posts keep their own cap.
   return (
     <ForumComposerProvider formRef={postFormRef} inputRef={postInputRef} enabled={showForm}>
-      <AppView disableSnackbar={true}>
+      <AppView disableSnackbar={true} contentWidth={'full'}>
         <PostAsUserWarningView />
         <ListTitleView
           title={titleOverride ?? forumData?.title ?? ''}

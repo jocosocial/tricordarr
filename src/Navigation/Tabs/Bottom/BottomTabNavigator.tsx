@@ -4,6 +4,7 @@ import React, {type ComponentProps, useCallback, useRef} from 'react';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {AppTabBar} from '#src/Components/Navigation/AppTabBar';
+import {NavigationRailLayer} from '#src/Components/Navigation/NavigationRailLayer';
 import {TAB_ICONS} from '#src/Components/Navigation/TabBarItems';
 import {RailInsetContext} from '#src/Context/Contexts/RailInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
@@ -51,8 +52,8 @@ const todayFloorRouter: ComponentProps<typeof Tab.Navigator>['UNSTABLE_router'] 
 
 /**
  * The five main tabs, with their unread badges (Schedule's is the outbox's unsent count, in the warning color), plus
- * one hidden tab per drawer destination. Its tab bar draws the bottom bar or the tablet rail
- * (AppTabBar), and it publishes the rail's width to the screens beside it (RailInsetContext).
+ * one hidden tab per drawer destination. It has the bottom bar (AppTabBar) or the tablet rail (NavigationRailLayer), and
+ * publishes the width the rail takes to the screens beside it (RailInsetContext).
  */
 export const BottomTabNavigator = () => {
   const {data: userNotificationData} = useUserNotificationDataQuery({enabled: false});
@@ -107,96 +108,97 @@ export const BottomTabNavigator = () => {
   }, []);
 
   // Without a bottom bar the tab bar goes to the left (tabBarPosition 'left'), which is how React Navigation both
-  // lays the rail beside the scenes and reads BottomTabBarHeightContext as 0. A rail makes everything inside a scene
-  // that much narrower than the window, by its current (collapsed or docked) width. Screens above the tabs on the
+  // leaves room for the rail beside the scenes and reads BottomTabBarHeightContext as 0. Screens above the tabs on the
   // root stack (setup, Lighter) are outside this provider and keep the full window: they are deliberate exceptions
   // with no rail.
   return (
     <TabPressGuardContext.Provider value={tabPressGuardRef}>
       <RailInsetContext.Provider value={railWidth}>
-        <Tab.Navigator
-          initialRouteName={BottomTabComponents.homeTab}
-          // What Back does at the top of a tab is one switch, TAB_BACK_BEHAVIOR ('history': Back returns to the tab the
-          // user came from; 'firstRoute': Back goes to Today). Deeper screens pop their stack first. A destination root
-          // on a phone also has a header Back arrow that follows it (useDestinationBack). todayFloorRouter makes
-          // Today the bottom of that history, so Back from Today never goes to another tab.
-          backBehavior={TAB_BACK_BEHAVIOR}
-          UNSTABLE_router={todayFloorRouter}
-          tabBar={tabBar}
-          screenListeners={({navigation}) => ({
-            tabPress: e => {
-              const guard = tabPressGuardRef.current;
-              if (guard) {
-                e.preventDefault();
-                guard();
-                return;
-              }
-              // On the phone a main tab is home base: pressing one clears the destinations the user wandered into, so
-              // opening one from the drawer later starts at its root. Destination tabs emit tabPress too (drawer
-              // rows); only a main tab's press resets, and the rail chrome keeps every destination's history.
-              const state = navigation.getState();
-              const pressed = state.routes.find(route => route.key === e.target);
-              if (navChromeHasBottomBar(navChrome) && pressed && !getDestinationForTab(pressed.name)) {
-                const targets = getDestinationStacksToReset(state);
-                // After the tab switch, so the focused destination does not visibly pop on its way out.
-                setTimeout(
-                  () => targets.forEach(target => navigation.dispatch({...StackActions.popToTop(), target})),
-                  0,
-                );
-              }
-            },
-          })}
-          screenOptions={{headerShown: false, tabBarPosition: navChromeHasBottomBar(navChrome) ? 'bottom' : 'left'}}>
-          <Tab.Screen
-            name={BottomTabComponents.homeTab}
-            component={MainStackNavigator}
-            options={{
-              title: 'Today',
-              tabBarIcon: ({focused}) => getIcon(BottomTabComponents.homeTab, focused),
-              tabBarBadge: getBadgeDisplayValue(userNotificationData?.newAnnouncementCount),
-            }}
-          />
-          <Tab.Screen
-            name={BottomTabComponents.forumsTab}
-            component={ForumStackNavigator}
-            options={{
-              title: 'Forums',
-              tabBarIcon: ({focused}) => getIcon(BottomTabComponents.forumsTab, focused),
-              tabBarBadge: getBadgeDisplayValue(getForumBadgeCount()),
-            }}
-          />
-          <Tab.Screen
-            name={BottomTabComponents.seamailTab}
-            component={ChatStackNavigator}
-            options={{
-              title: 'Seamail',
-              tabBarIcon: ({focused}) => getIcon(BottomTabComponents.seamailTab, focused),
-              tabBarBadge: getBadgeDisplayValue(getChatBadgeCount()),
-            }}
-          />
-          <Tab.Screen
-            name={BottomTabComponents.lfgTab}
-            component={LfgStackNavigator}
-            options={{
-              title: 'LFG',
-              tabBarIcon: ({focused}) => getIcon(BottomTabComponents.lfgTab, focused),
-              tabBarBadge: getBadgeDisplayValue(userNotificationData?.newFezMessageCount),
-            }}
-          />
-          <Tab.Screen
-            name={BottomTabComponents.scheduleTab}
-            component={ScheduleStackNavigator}
-            options={{
-              title: 'Schedule',
-              tabBarIcon: ({focused}) => getIcon(BottomTabComponents.scheduleTab, focused),
-              tabBarBadge: getBadgeDisplayValue(outboxPending),
-              tabBarBadgeStyle: commonStyles.badgeWarning,
-            }}
-          />
-          {DESTINATION_KEYS.map(key => (
-            <Tab.Screen key={key} name={getDestinationTabName(key)} component={DestinationStackNavigator} />
-          ))}
-        </Tab.Navigator>
+        <NavigationRailLayer>
+          <Tab.Navigator
+            initialRouteName={BottomTabComponents.homeTab}
+            // What Back does at the top of a tab is one switch, TAB_BACK_BEHAVIOR ('history': Back returns to the tab the
+            // user came from; 'firstRoute': Back goes to Today). Deeper screens pop their stack first. A destination root
+            // on a phone also has a header Back arrow that follows it (useDestinationBack). todayFloorRouter makes
+            // Today the bottom of that history, so Back from Today never goes to another tab.
+            backBehavior={TAB_BACK_BEHAVIOR}
+            UNSTABLE_router={todayFloorRouter}
+            tabBar={tabBar}
+            screenListeners={({navigation}) => ({
+              tabPress: e => {
+                const guard = tabPressGuardRef.current;
+                if (guard) {
+                  e.preventDefault();
+                  guard();
+                  return;
+                }
+                // On the phone a main tab is home base: pressing one clears the destinations the user wandered into, so
+                // opening one from the drawer later starts at its root. Destination tabs emit tabPress too (drawer
+                // rows); only a main tab's press resets, and the rail chrome keeps every destination's history.
+                const state = navigation.getState();
+                const pressed = state.routes.find(route => route.key === e.target);
+                if (navChromeHasBottomBar(navChrome) && pressed && !getDestinationForTab(pressed.name)) {
+                  const targets = getDestinationStacksToReset(state);
+                  // After the tab switch, so the focused destination does not visibly pop on its way out.
+                  setTimeout(
+                    () => targets.forEach(target => navigation.dispatch({...StackActions.popToTop(), target})),
+                    0,
+                  );
+                }
+              },
+            })}
+            screenOptions={{headerShown: false, tabBarPosition: navChromeHasBottomBar(navChrome) ? 'bottom' : 'left'}}>
+            <Tab.Screen
+              name={BottomTabComponents.homeTab}
+              component={MainStackNavigator}
+              options={{
+                title: 'Today',
+                tabBarIcon: ({focused}) => getIcon(BottomTabComponents.homeTab, focused),
+                tabBarBadge: getBadgeDisplayValue(userNotificationData?.newAnnouncementCount),
+              }}
+            />
+            <Tab.Screen
+              name={BottomTabComponents.forumsTab}
+              component={ForumStackNavigator}
+              options={{
+                title: 'Forums',
+                tabBarIcon: ({focused}) => getIcon(BottomTabComponents.forumsTab, focused),
+                tabBarBadge: getBadgeDisplayValue(getForumBadgeCount()),
+              }}
+            />
+            <Tab.Screen
+              name={BottomTabComponents.seamailTab}
+              component={ChatStackNavigator}
+              options={{
+                title: 'Seamail',
+                tabBarIcon: ({focused}) => getIcon(BottomTabComponents.seamailTab, focused),
+                tabBarBadge: getBadgeDisplayValue(getChatBadgeCount()),
+              }}
+            />
+            <Tab.Screen
+              name={BottomTabComponents.lfgTab}
+              component={LfgStackNavigator}
+              options={{
+                title: 'LFG',
+                tabBarIcon: ({focused}) => getIcon(BottomTabComponents.lfgTab, focused),
+                tabBarBadge: getBadgeDisplayValue(userNotificationData?.newFezMessageCount),
+              }}
+            />
+            <Tab.Screen
+              name={BottomTabComponents.scheduleTab}
+              component={ScheduleStackNavigator}
+              options={{
+                title: 'Schedule',
+                tabBarIcon: ({focused}) => getIcon(BottomTabComponents.scheduleTab, focused),
+                tabBarBadge: getBadgeDisplayValue(outboxPending),
+                tabBarBadgeStyle: commonStyles.badgeWarning,
+              }}
+            />
+            {DESTINATION_KEYS.map(key => (
+              <Tab.Screen key={key} name={getDestinationTabName(key)} component={DestinationStackNavigator} />
+            ))}
+          </Tab.Navigator>
+        </NavigationRailLayer>
       </RailInsetContext.Provider>
     </TabPressGuardContext.Provider>
   );

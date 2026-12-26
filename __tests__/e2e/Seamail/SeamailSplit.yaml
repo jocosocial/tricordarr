@@ -1,0 +1,43 @@
+# On a tablet with room for two panes, the seamail list sits on the left and the open chat on the right.
+#
+# Checks that nothing selected shows the empty pane, that a chat opens beside the list without a Back button of its own,
+# and that an unsent draft survives rotating to one pane and back.
+#
+# Precondition: the app is signed in (run ../OOBE/Login.yaml first) on a tablet or an iPad simulator. Rotation is set
+# by the flow itself. SEAMAIL_TITLE must name a seamail the signed-in user can open. Run with:
+#   maestro test -e APP_ID=... -e SEAMAIL_TITLE='...' SeamailSplit.yaml
+appId: ${APP_ID}
+# The title is required and has no default: an `env:` block in the flow overrides `-e`.
+---
+- launchApp:
+    arguments:
+      '-EXDevMenuIsOnboardingFinished': true
+- setOrientation: LANDSCAPE_LEFT
+# Tab labels bundle icon glyphs in with the text, so selectors need wildcards.
+- extendedWaitUntil:
+    visible: '(?s).*Seamail.*'
+    timeout: 120000
+- tapOn: '(?s).*Seamail.*'
+- assertVisible:
+    id: 'splitListPane'
+- assertVisible:
+    id: 'emptyPane'
+- tapOn: '(?s).*${SEAMAIL_TITLE}.*'
+- assertVisible:
+    id: 'contentPostText-input'
+- assertNotVisible:
+    id: 'emptyPane'
+# The list stays on screen beside the chat.
+- assertVisible: '(?s).*${SEAMAIL_TITLE}.*'
+# A draft survives going to one pane and back.
+- tapOn:
+    id: 'contentPostText-input'
+- inputText: 'split draft'
+- setOrientation: PORTRAIT
+- assertNotVisible:
+    id: 'splitListPane'
+- assertVisible: '(?s).*split draft.*'
+- setOrientation: LANDSCAPE_LEFT
+- assertVisible:
+    id: 'splitListPane'
+- assertVisible: '(?s).*split draft.*'

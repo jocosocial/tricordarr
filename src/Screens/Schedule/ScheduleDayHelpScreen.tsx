@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useContext} from 'react';
 
 import {HelpFABView} from '#src/Components/Buttons/FloatingActionButtons/HelpFABView';
 import {AppView} from '#src/Components/Views/AppView';
@@ -12,9 +12,16 @@ import {ScheduleImportHelpTopicView} from '#src/Components/Views/Help/Common/Sch
 import {ScheduleSettingsHelpTopicView} from '#src/Components/Views/Help/Common/ScheduleSettingsHelpTopicView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
+import {FormFactorContext} from '#src/Context/Contexts/FormFactorContext';
 import {AppIcons} from '#src/Enums/Icons';
 
+/**
+ * Help for the schedule.
+ */
 export const ScheduleDayHelpScreen = () => {
+  // This screen can open in a narrow pane beside the schedule. What the menu there offers depends on the window.
+  const windowFormFactor = useContext(FormFactorContext);
+
   return (
     <AppView>
       <ScrollingContentView isStack={true} overScroll={true}>
@@ -49,6 +56,12 @@ export const ScheduleDayHelpScreen = () => {
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
           <ReloadButtonHelpTopicView />
+          {windowFormFactor.isTabletLayout && (
+            <HelpTopicView title={'Rooms'} icon={AppIcons.rooms}>
+              Shows a day's events by room, with the hours across the top. Swipe sideways to see other times. The
+              filters you picked for events apply here too, but LFGs and Private Events are not shown.
+            </HelpTopicView>
+          )}
           <ScheduleImportHelpTopicView />
           <ScheduleSettingsHelpTopicView />
           <HelpButtonHelpTopicView />

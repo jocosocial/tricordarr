@@ -6,8 +6,7 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AdminHuntForm} from '#src/Components/Forms/Admin/AdminHuntForm';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -16,6 +15,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {parseHuntPuzzlesJson} from '#src/Libraries/Admin/HuntPuzzles';
 import {alertDeleteHunt} from '#src/Libraries/Alerts/AdminAlerts';
@@ -23,6 +23,7 @@ import {AppPaths} from '#src/Libraries/AppPaths';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCreateHuntMutation, useDeleteHuntMutation, usePatchHuntMutation} from '#src/Queries/Admin/HuntMutations';
 import {useHuntAdminQuery} from '#src/Queries/Admin/HuntQueries';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {AdminHuntFormValues} from '#src/Types/FormValues';
@@ -40,7 +41,9 @@ export const HuntEditScreen = (props: Props) => {
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasHuntManager || hasTwitarrTeam}>
-        <HuntEditScreenInner {...props} />
+        <DisabledFeatureScreen feature={SwiftarrFeature.hunts} onlyWhenOffForAll={true}>
+          <HuntEditScreenInner {...props} />
+        </DisabledFeatureScreen>
       </NoAccessScreen>
     </LoggedInScreen>
   );
@@ -112,28 +115,28 @@ const HuntEditScreenInner = ({route, navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <PaddedContentView padTop={true}>
-          <AdminHuntForm
-            initialValues={initialValues}
-            onSubmit={onSubmit}
-            buttonText={huntID ? 'Save' : 'Create'}
-            showPuzzlesField={!huntID}
-          />
-        </PaddedContentView>
+        <AdminHuntForm
+          initialValues={initialValues}
+          onSubmit={onSubmit}
+          buttonText={huntID ? 'Save' : 'Create'}
+          showPuzzlesField={!huntID}
+        />
         {data && (
           <>
-            <ListSection>
-              <ListSubheader>Puzzles</ListSubheader>
-            </ListSection>
-            {data.puzzles.map(puzzle => (
-              <DataFieldListItem
-                key={puzzle.puzzleID}
-                title={puzzle.title}
-                description={puzzle.answer ?? puzzle.body}
-                onPress={() => openPath(AppPaths.huntPuzzleEdit(data.huntID, puzzle.puzzleID))}
-              />
-            ))}
-            <PaddedContentView padTop={true}>
+            {data.puzzles.length > 0 && (
+              <RowGroup title={'Puzzles'}>
+                {data.puzzles.map(puzzle => (
+                  <DataFieldListItem
+                    key={puzzle.puzzleID}
+                    title={puzzle.title}
+                    description={puzzle.answer ?? puzzle.body}
+                    chevron={true}
+                    onPress={() => openPath(AppPaths.huntPuzzleEdit(data.huntID, puzzle.puzzleID))}
+                  />
+                ))}
+              </RowGroup>
+            )}
+            <PaddedContentView>
               <PrimaryActionButton
                 testID={'huntDelete-button'}
                 buttonText={'Delete Hunt'}

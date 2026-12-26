@@ -1,7 +1,7 @@
 import {Dimensions, Platform} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 
-import {encodeFormFactorKey, getWidthClass} from '#src/Libraries/Layout/FormFactor';
+import {encodeFormFactorKey, getWindowWidthClass} from '#src/Libraries/Layout/FormFactor';
 import {isTabletDevice} from '#src/Libraries/Layout/TabletDevice';
 
 /**
@@ -42,5 +42,5 @@ export const getIsTabletDevice = (): boolean => {
  */
 export const getFormFactorKey = (): number => {
   const {width: screenWidth, height: screenHeight} = Dimensions.get('screen');
-  return encodeFormFactorKey(getWidthClass(getWindowWidth()), screenWidth > screenHeight, getIsTabletDevice());
+  return encodeFormFactorKey(getWindowWidthClass(getWindowWidth()), screenWidth > screenHeight, getIsTabletDevice());
 };

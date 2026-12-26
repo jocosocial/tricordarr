@@ -2,7 +2,7 @@ import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
 import React, {useEffect} from 'react';
 
 import {AppBottomTabBar} from '#src/Components/Navigation/AppBottomTabBar';
-import {AppNavigationRail} from '#src/Components/Navigation/AppNavigationRail';
+import {NavigationRailSpacer} from '#src/Components/Navigation/NavigationRailSpacer';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {useTabBarProps} from '#src/Context/Contexts/TabBarPropsContext';
 import {CappedTextScope} from '#src/Context/Providers/CappedTextScope';
@@ -10,8 +10,8 @@ import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {navChromeHasBottomBar} from '#src/Libraries/Layout/ShellLayout';
 
 /**
- * The tab navigator's custom tab bar. It draws the navigation chrome the window calls for (`useNavChrome`) and keeps the shell state that depends on it in step. The navigator lays the rail out beside the scenes
- * (`tabBarPosition: 'left'`), so this only chooses what to draw.
+ * The tab navigator's custom tab bar. It draws the navigation chrome the window calls for (`useNavChrome`) and keeps the shell state that depends on it in step. The rail itself is drawn over the
+ * navigator (NavigationRailLayer); here it only gets its space beside the scenes (`tabBarPosition: 'left'`).
  */
 export const AppTabBar = (props: BottomTabBarProps) => {
   const navChrome = useNavChrome();
@@ -45,10 +45,6 @@ export const AppTabBar = (props: BottomTabBarProps) => {
         </CappedTextScope>
       );
     case 'rail':
-      return (
-        <CappedTextScope>
-          <AppNavigationRail />
-        </CappedTextScope>
-      );
+      return <NavigationRailSpacer />;
   }
 };

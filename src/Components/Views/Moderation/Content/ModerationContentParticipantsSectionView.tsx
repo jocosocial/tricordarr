@@ -1,11 +1,8 @@
 import React from 'react';
-import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {FezParticipantListItem} from '#src/Components/Lists/Items/Fez/FezParticipantListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
@@ -34,14 +31,11 @@ export const ModerationContentParticipantsSectionView = ({
   const canRemove = !isDeleted && !isRemoving;
 
   return (
-    <View>
-      <ListSection>
-        <ListSubheader>Participants</ListSubheader>
-      </ListSection>
+    <RowGroup title={'Participants'}>
       {participants.length === 0 ? (
-        <PaddedContentView padTop={true}>
+        <GroupContentRow>
           <Text>No participants.</Text>
-        </PaddedContentView>
+        </GroupContentRow>
       ) : (
         participants.map(participant => (
           <FezParticipantListItem
@@ -55,6 +49,6 @@ export const ModerationContentParticipantsSectionView = ({
           />
         ))
       )}
-    </View>
+    </RowGroup>
   );
 };

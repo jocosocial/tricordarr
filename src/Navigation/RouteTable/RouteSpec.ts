@@ -20,7 +20,7 @@ export type StackId = 'root' | 'oobe' | 'common' | 'main' | 'forum' | 'chat' | '
 
 /**
  * Where a screen lives, which decides how a link opens it, what Back does and which stacks hold it.
- * - `root`: directly under the root container, outside the tabs (the setup flow's welcome screen, Lighter).
+ * - `root`: directly under the root container, outside the tabs (the setup flow's welcome screen, Lighter, a call).
  * - `tabRoot`: the first screen of a main tab's stack.
  * - `tab`: a screen only one main tab's stack registers (the Forums-only lists). A link opens that tab.
  * - `shared`: a content screen every stack registers, so it is pushed in place onto whichever stack the user is in. A
@@ -93,6 +93,28 @@ export interface RouteSpec {
    * steps, a phone call, a form that is only reached from another screen.
    */
   internal?: boolean;
+  /**
+   * Which pane of a split view the screen belongs to (`docs/architecture/interface/tabs-and-back.md`, "Split view"):
+   * - `list` for a screen that is a list to pick from, which stays in the narrow left pane while the pick opens beside it.
+   * - `main` for a wide screen, such as the schedule or the performers, which keeps the full width until a pick opens in the narrow
+   *   side pane on its right.
+   *
+   * Absent for everything else, which is a detail and opens in the right pane. Each kind of stack reads only its own
+   * value, so a `main` screen opened from Forums is a detail there. A narrow window ignores it: the same history is one
+   * stack.
+   */
+  pane?: 'list' | 'main';
+  /**
+   * The screen's subject is a time on the ship: a schedule, an event, a form that sets one. It gets the banner that warns
+   * of a wrong time zone or clock (`AppBanners`), which the screen never draws itself.
+   */
+  showsTimes?: boolean;
+  /**
+   * The screen still works while maintenance mode keeps the user out, because it needs nothing from the API: help, the
+   * app's settings, signing in, content bundled with the app or served as a public file. Every other screen is replaced
+   * by the maintenance card (`MaintenanceLayout.tsx`), so leaving this out is always safe.
+   */
+  opensInMaintenance?: boolean;
 }
 
 /** The options of a route besides where it lives. */

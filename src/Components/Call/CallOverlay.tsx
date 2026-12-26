@@ -14,7 +14,7 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import type {ChatStackParamList} from '#src/Navigation/Stacks/Chat/ChatStackComponents';
-import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {RootStackComponents} from '#src/Navigation/Stacks/Root/RootStackComponents';
 
 type NavigationProp = StackNavigationProp<ChatStackParamList>;
 
@@ -72,7 +72,7 @@ const CallOverlayInner = () => {
             return navState;
           };
           const activeRoute = findActiveRoute(state);
-          setIsOnActiveCallScreen(activeRoute?.name === CommonStackComponents.krakenTalkActiveCallScreen);
+          setIsOnActiveCallScreen(activeRoute?.name === RootStackComponents.krakenTalkActiveCallScreen);
         }
       } catch {
         // Navigation state not available - assume we're not on ActiveCallScreen

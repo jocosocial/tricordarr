@@ -2,6 +2,7 @@ import React, {type Dispatch, memo, type SetStateAction, useCallback} from 'reac
 
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
 import {UserListItemSwipeable} from '#src/Components/Swipeables/UserListItemSwipeable';
+import {useIsOpenProfile} from '#src/Hooks/User/useIsOpenProfile';
 import type {UserRelationMode} from '#src/Queries/Users/UserRelationConstants';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
@@ -26,6 +27,7 @@ const UserFlatListItemInternal = ({
   setEnableSelection,
   selected,
 }: UserFlatListItemProps) => {
+  const isOpen = useIsOpenProfile(userHeader.userID);
   const handlePress = useCallback(() => onPress(userHeader), [onPress, userHeader]);
 
   const listItem = (
@@ -35,6 +37,7 @@ const UserFlatListItemInternal = ({
       enableSelection={enableSelection}
       setEnableSelection={setEnableSelection}
       selected={selected}
+      isOpen={isOpen}
     />
   );
 

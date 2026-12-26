@@ -1,6 +1,7 @@
 import {isAxiosError} from 'axios';
 import {Formik} from 'formik';
 import React, {useEffect} from 'react';
+import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
@@ -9,14 +10,15 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
+import {ColumnsView} from '#src/Components/Views/Content/ColumnsView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {usePageSpace} from '#src/Hooks/Layout/usePageSpace';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertApplyLocationSched} from '#src/Libraries/Alerts/AdminAlerts';
@@ -51,7 +53,8 @@ const getFailureReason = (error: unknown): string => {
 
 /**
  * Reviews what loading Sched's venue list would do to the locations and applies it. The server fetches Sched for
- * both steps, and refuses with a message when it has no Sched API key; that message is shown here.
+ * both steps, and refuses with a message when it has no Sched API key; that message is shown here. With room for
+ * columns, how to apply it is beside what will change.
  */
 const AdminLocationsSchedVerifyScreenInner = () => {
   const navigation = useCommonStack();
@@ -61,6 +64,7 @@ const AdminLocationsSchedVerifyScreenInner = () => {
   const applyMutation = useLocationSchedApplyMutation();
   const {setSnackbarPayload} = useSnackbar();
   const getNavButtons = useAdminHeaderButtons(AppPaths.adminLocationsHelp());
+  const {pageSpace, onLayout} = usePageSpace();
 
   useEffect(() => {
     navigation.setOptions({
@@ -79,6 +83,42 @@ const AdminLocationsSchedVerifyScreenInner = () => {
       });
     });
   };
+
+  // How to apply the sync, and the diff it applies. Side by side when the page has room, as the sidebar preset.
+  const applyForm = (
+    <Formik initialValues={{skipNew: false, skipDiff: false, skipDelete: false}} onSubmit={onApply}>
+      {({handleSubmit}) => (
+        <FormView>
+          <BooleanField
+            name={'skipNew'}
+            testID={'locationSkipNew-switch'}
+            label={'Skip new locations'}
+            helperText={"Don't add Sched venues that have no location yet."}
+          />
+          <BooleanField
+            name={'skipDiff'}
+            testID={'locationSkipDiff-switch'}
+            label={'Skip changed locations'}
+            helperText={"Don't update locations whose name or address changed in Sched."}
+          />
+          <BooleanField
+            name={'skipDelete'}
+            testID={'locationSkipDelete-switch'}
+            label={'Skip deletes'}
+            helperText={"Don't delete Sched locations that Sched no longer lists."}
+          />
+          <PrimaryActionButton
+            testID={'locationSchedApply-button'}
+            buttonText={'Apply Update'}
+            onPress={handleSubmit}
+            disabled={applyMutation.isPending}
+            isLoading={applyMutation.isPending}
+          />
+        </FormView>
+      )}
+    </Formik>
+  );
+  const diff = data && <LocationDifferenceView data={data} />;
 
   if (isLoading && !data) {
     return (
@@ -99,40 +139,16 @@ const AdminLocationsSchedVerifyScreenInner = () => {
           </PaddedContentView>
         )}
         {data && (
-          <>
-            <LocationDifferenceView data={data} />
-            <Formik initialValues={{skipNew: false, skipDiff: false, skipDelete: false}} onSubmit={onApply}>
-              {({handleSubmit}) => (
-                <FormView>
-                  <BooleanField
-                    name={'skipNew'}
-                    testID={'locationSkipNew-switch'}
-                    label={'Skip new locations'}
-                    helperText={"Don't add Sched venues that have no location yet."}
-                  />
-                  <BooleanField
-                    name={'skipDiff'}
-                    testID={'locationSkipDiff-switch'}
-                    label={'Skip changed locations'}
-                    helperText={"Don't update locations whose name or address changed in Sched."}
-                  />
-                  <BooleanField
-                    name={'skipDelete'}
-                    testID={'locationSkipDelete-switch'}
-                    label={'Skip deletes'}
-                    helperText={"Don't delete Sched locations that Sched no longer lists."}
-                  />
-                  <PrimaryActionButton
-                    testID={'locationSchedApply-button'}
-                    buttonText={'Apply Update'}
-                    onPress={handleSubmit}
-                    disabled={applyMutation.isPending}
-                    isLoading={applyMutation.isPending}
-                  />
-                </FormView>
-              )}
-            </Formik>
-          </>
+          <View onLayout={onLayout}>
+            {pageSpace === 'single' ? (
+              <>
+                {diff}
+                {applyForm}
+              </>
+            ) : (
+              <ColumnsView preset={'sidebar'} columns={[applyForm, diff]} />
+            )}
+          </View>
         )}
       </ScrollingContentView>
     </AppView>
@@ -145,20 +161,14 @@ const LocationDifferenceView = ({data}: {data: LocationUpdateDifferenceData}) =>
   return (
     <>
       {!!data.createdLocations.length && (
-        <>
-          <ListSection>
-            <ListSubheader>{`New (${data.createdLocations.length})`}</ListSubheader>
-          </ListSection>
+        <RowGroup title={`New (${data.createdLocations.length})`}>
           {data.createdLocations.map(proposed => (
             <DataFieldListItem key={`new-${proposed.schedID}`} title={proposed.name} description={proposed.address} />
           ))}
-        </>
+        </RowGroup>
       )}
       {!!data.modifiedLocations.length && (
-        <>
-          <ListSection>
-            <ListSubheader>{`Changed (${data.modifiedLocations.length})`}</ListSubheader>
-          </ListSection>
+        <RowGroup title={`Changed (${data.modifiedLocations.length})`}>
           {data.modifiedLocations.map(({existing, proposed}) => (
             <DataFieldListItem
               key={`changed-${existing.locationID}`}
@@ -166,17 +176,14 @@ const LocationDifferenceView = ({data}: {data: LocationUpdateDifferenceData}) =>
               description={`${[proposed.name, proposed.address].filter(Boolean).join(', ')}`}
             />
           ))}
-        </>
+        </RowGroup>
       )}
       {!!data.deletedLocations.length && (
-        <>
-          <ListSection>
-            <ListSubheader>{`Removed (${data.deletedLocations.length})`}</ListSubheader>
-          </ListSection>
+        <RowGroup title={`Removed (${data.deletedLocations.length})`}>
           {data.deletedLocations.map(location => (
             <DataFieldListItem key={`removed-${location.locationID}`} title={location.displayName} />
           ))}
-        </>
+        </RowGroup>
       )}
       {noChanges && (
         <PaddedContentView padTop={true}>

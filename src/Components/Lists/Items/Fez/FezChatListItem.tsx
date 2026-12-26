@@ -23,7 +23,11 @@ import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
+import {useIsOpenDetail} from '#src/Navigation/Split/useIsOpenDetail';
 import type {FezData} from '#src/Structs/ControllerStructs';
+
+/** The screens that open a chat from a row, so the row of the open one is highlighted in a split view. */
+const CHAT_SCREENS = ['SeamailChatScreen', 'PrivateEventChatScreen'] as const;
 
 interface FezChatListItemProps {
   fez: FezData;
@@ -33,7 +37,8 @@ interface FezChatListItemProps {
 }
 
 /**
- * One row of a list of chats (seamail, LFG or private event), with its unread state and last activity.
+ * One row of a list of chats (seamail, LFG or private event), with its unread state and last activity. In the list pane
+ * of a split view the row of the chat open beside it is highlighted.
  */
 const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, selected}: FezChatListItemProps) => {
   const {currentUserID} = useSession();
@@ -43,6 +48,7 @@ const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, sele
   const {asPrivilegedUser} = useElevation();
   const {theme} = useAppTheme();
   const {fromFezData} = useSelectable();
+  const isOpen = useIsOpenDetail(CHAT_SCREENS, 'fezID', fez.fezID);
 
   let badgeCount = 0;
   if (fez.members) {
@@ -89,7 +95,7 @@ const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, sele
           ...commonStyles.alignItemsCenter,
         },
         item: {
-          ...commonStyles.background,
+          ...(isOpen ? {backgroundColor: theme.colors.secondaryContainer} : commonStyles.background),
           ...commonStyles.paddingRightSmall,
         },
         checkboxContainer: {
@@ -98,7 +104,7 @@ const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, sele
           ...commonStyles.paddingLeftSmall,
         },
       }),
-    [badgeCount, commonStyles, isUnread],
+    [badgeCount, commonStyles, isUnread, isOpen, theme.colors.secondaryContainer],
   );
 
   const otherParticipants = fez.members?.participants.filter(p => p.userID !== currentUserID) || [];

@@ -13,6 +13,10 @@ interface PhotostreamImageBodyViewProps {
   image: PhotostreamImageData;
 }
 
+/**
+ * What sits under a photo: the event it was taken at. The place is in the header row. Renders nothing for a photo
+ * with no event.
+ */
 export const PhotostreamImageBodyView = (props: PhotostreamImageBodyViewProps) => {
   const {commonStyles} = useStyles();
   const openPath = useOpenPath();
@@ -21,10 +25,6 @@ export const PhotostreamImageBodyView = (props: PhotostreamImageBodyViewProps) =
     if (props.image.event) {
       openPath(AppPaths.event(props.image.event.eventID));
     }
-  };
-
-  const onLocationPress = () => {
-    openPath(AppPaths.map({location: props.image.location}));
   };
 
   const styles = StyleSheet.create({
@@ -45,18 +45,12 @@ export const PhotostreamImageBodyView = (props: PhotostreamImageBodyViewProps) =
     },
   });
 
+  if (!props.image.event) {
+    return null;
+  }
+
   return (
     <View style={styles.viewContainer}>
-      {props.image.location && (
-        <TouchableOpacity onPress={onLocationPress}>
-          <View style={styles.rowContainer}>
-            <AppIcon icon={AppIcons.map} style={styles.icon} />
-            <Text variant={'bodyMedium'} style={styles.text}>
-              {props.image.location}
-            </Text>
-          </View>
-        </TouchableOpacity>
-      )}
       {props.image.event && (
         <TouchableOpacity onPress={onEventPress}>
           <View style={styles.rowContainer}>

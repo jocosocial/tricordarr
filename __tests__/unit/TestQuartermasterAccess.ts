@@ -4,6 +4,8 @@ import {
   canInteractWithQuartermasterItem,
   canMessageQuartermasterOwner,
   canModifyQuartermasterItem,
+  getQuartermasterItemTitle,
+  getQuartermasterRowLines,
   getQuartermasterSeamailSubject,
   isOwnQuartermasterItem,
   isQuarantinedQuartermasterItem,
@@ -97,6 +99,34 @@ describe('Quartermastarr access', () => {
     expect(canMessageQuartermasterOwner(makeItem(), user)).toBe(true);
     expect(canMessageQuartermasterOwner(makeItem(), ownerViewer)).toBe(false);
     expect(canMessageQuartermasterOwner(makeItem({owner: undefined, hideOwnerName: true}), user)).toBe(false);
+  });
+
+  it("shows a notice in place of a quarantined item's masked name, and the real name otherwise", () => {
+    const masked = {itemName: 'Masked by moderator'};
+    expect(
+      getQuartermasterItemTitle(makeItem({...masked, moderationStatus: ContentModerationStatus.quarantined})),
+    ).toBe('Item is under moderator review');
+    expect(
+      getQuartermasterItemTitle(makeItem({...masked, moderationStatus: ContentModerationStatus.autoQuarantined})),
+    ).toBe('Item is under moderator review');
+    expect(getQuartermasterItemTitle(makeItem({moderationStatus: ContentModerationStatus.locked}))).toBe('Sunscreen');
+    expect(getQuartermasterItemTitle(makeItem())).toBe('Sunscreen');
+  });
+
+  it('puts the location and the owner on separate row lines, leaving out a masked or empty location', () => {
+    const formatOwner = (header: {username: string}) => `@${header.username}`;
+    expect(getQuartermasterRowLines(makeItem({location: 'Cabin 7210'}), formatOwner)).toEqual(['Cabin 7210', '@owner']);
+    expect(getQuartermasterRowLines(makeItem({location: 'Cabin 7210', owner: undefined}), formatOwner)).toEqual([
+      'Cabin 7210',
+      'Anonymous',
+    ]);
+    expect(getQuartermasterRowLines(makeItem({location: ''}), formatOwner)).toEqual(['@owner']);
+    expect(
+      getQuartermasterRowLines(
+        makeItem({location: 'Masked', moderationStatus: ContentModerationStatus.quarantined}),
+        formatOwner,
+      ),
+    ).toEqual(['@owner']);
   });
 
   it('builds the same Seamail subject as the website', () => {

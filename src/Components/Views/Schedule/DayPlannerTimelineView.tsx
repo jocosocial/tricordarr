@@ -31,6 +31,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {CappedTextScope} from '#src/Context/Providers/CappedTextScope';
 import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
+import {useOpenScheduleItemID} from '#src/Hooks/Events/useOpenScheduleItemID';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -113,6 +114,7 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
     const {theme} = useAppTheme();
     const {commonStyles} = useStyles();
     const openPath = useOpenPath();
+    const openItemID = useOpenScheduleItemID();
     const {appConfig} = useConfig();
     const {adjustedCruiseDayToday} = useCruise();
     const {preRegistrationMode} = usePreRegistration();
@@ -410,6 +412,7 @@ export const DayPlannerTimelineView = forwardRef<ScrollViewInstance, DayPlannerT
               onPress={() => handleItemPress(item)}
               onLongPress={onItemLongPress && !item.pending ? event => onItemLongPress(item, event) : undefined}
               highlighted={item.id === pinnedItemId}
+              isOpen={item.id.toLowerCase() === openItemID}
             />
           ))}
         </View>

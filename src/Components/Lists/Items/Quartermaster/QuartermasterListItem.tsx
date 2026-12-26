@@ -1,5 +1,6 @@
 import React, {memo, useCallback, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
+import {Text} from 'react-native-paper';
 
 import {AppChip} from '#src/Components/Chips/AppChip';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
@@ -17,9 +18,13 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {
   canInteractWithQuartermasterItem,
+  getQuartermasterItemTitle,
+  getQuartermasterRowLines,
   isQuarantinedQuartermasterItem,
   isRestrictedQuartermasterItem,
 } from '#src/Libraries/Quartermaster/QuartermasterAccess';
+import {useIsOpenDetail} from '#src/Navigation/Split/useIsOpenDetail';
+import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {QuartermasterData} from '#src/Structs/ControllerStructs';
 
 interface QuartermasterListItemProps {
@@ -28,11 +33,14 @@ interface QuartermasterListItemProps {
 
 const THUMBNAIL_SIZE = 56;
 
+/** The screen that highlights the row while it is open beside the list. Its Edit form opens on top and keeps it lit. */
+const ITEM_SCREENS = [CommonStackComponents.quartermasterItemScreen];
+
 /**
- * Compact row for a Quartermastarr item: photo (or a category icon), name, and
- * "location · owner" (or "Anonymous" when the owner's name is hidden). Tapping opens the item,
- * except for quarantined and auto-quarantined items, which the viewer is not
- * allowed to open, which render the server's masked text inert.
+ * Compact row for a Quartermastarr item: photo (or a category icon), name, then the location and the owner (or
+ * "Anonymous" when the owner's name is hidden) on lines of their own. Tapping opens the item, except for quarantined and
+ * auto-quarantined items, which the viewer is not allowed to open, which render the server's masked text inert. The row
+ * is highlighted while its item is open beside the list.
  */
 const QuartermasterListItemInternal = ({item}: QuartermasterListItemProps) => {
   const {commonStyles} = useStyles();
@@ -42,12 +50,13 @@ const QuartermasterListItemInternal = ({item}: QuartermasterListItemProps) => {
   const canOpen = canInteractWithQuartermasterItem(item, viewer);
   const restricted = isRestrictedQuartermasterItem(item);
   const quarantined = isQuarantinedQuartermasterItem(item);
+  const isOpen = useIsOpenDetail(ITEM_SCREENS, 'itemID', item.itemID);
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
         item: {
-          backgroundColor: theme.colors.background,
+          backgroundColor: isOpen ? theme.colors.secondaryContainer : theme.colors.background,
           ...commonStyles.paddingHorizontalSmall,
         },
         thumbnail: {
@@ -67,18 +76,27 @@ const QuartermasterListItemInternal = ({item}: QuartermasterListItemProps) => {
           ...commonStyles.justifyCenter,
         },
       }),
-    [commonStyles, theme.colors.background, theme.colors.surfaceVariant],
+    [commonStyles, isOpen, theme.colors.background, theme.colors.secondaryContainer, theme.colors.surfaceVariant],
   );
 
-  // A quarantined item's text is masked by the server. Show one plain notice in place of the
-  // masked name, and leave out the masked location, which would only repeat it.
-  const title = quarantined ? 'Item is under moderator review' : item.itemName;
-  const description = [
-    quarantined ? undefined : item.location,
-    item.owner ? getUserBylineString(item.owner, false, true) : 'Anonymous',
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  // A quarantined item's text is masked by the server, so the title is a plain notice and the row leaves out the masked
+  // location.
+  const title = getQuartermasterItemTitle(item);
+  const lines = useMemo(() => getQuartermasterRowLines(item, owner => getUserBylineString(owner, false, true)), [item]);
+
+  // Each line is cut on its own, so a long location never pushes the owner out of the row.
+  const getDescription = useCallback(
+    () => (
+      <View>
+        {lines.map(line => (
+          <Text key={line} variant={'bodyMedium'} numberOfLines={1}>
+            {line}
+          </Text>
+        ))}
+      </View>
+    ),
+    [lines],
+  );
 
   const onPress = useCallback(() => openPath(AppPaths.quartermasterItem(item.itemID)), [openPath, item.itemID]);
 
@@ -124,8 +142,7 @@ const QuartermasterListItemInternal = ({item}: QuartermasterListItemProps) => {
         title={title}
         titleStyle={styles.title}
         titleNumberOfLines={2}
-        description={description}
-        descriptionNumberOfLines={2}
+        description={getDescription}
         left={getLeft}
         right={getRight}
         onPress={canOpen ? onPress : undefined}

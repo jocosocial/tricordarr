@@ -7,10 +7,13 @@ import {PendingScheduleItemCard} from '#src/Components/Cards/Schedule/PendingSch
 import {EventCardListItem} from '#src/Components/Lists/Items/Event/EventCardListItem';
 import {PersonalEventCardListItem} from '#src/Components/Lists/Items/PersonalEvent/PersonalEventCardListItem';
 import {ScheduleFlatListBase} from '#src/Components/Lists/Schedule/ScheduleFlatListBase';
+import {ScheduleGridList} from '#src/Components/Lists/Schedule/ScheduleGridList';
 import {ScheduleItemHighlightView} from '#src/Components/Views/Schedule/ScheduleItemHighlightView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
+import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {useOpenScheduleItemID} from '#src/Hooks/Events/useOpenScheduleItemID';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -39,6 +42,11 @@ interface ScheduleFlatListProps<TItem> {
   hasNextPage?: boolean;
   /** ID of an event or fez whose card gets a highlight border. */
   highlightedItemId?: string;
+  /**
+   * On a medium or expanded window, lay the list out as a grid of the same cards under their start times, using the full
+   * width. Off, or on a compact window, it is the one column list.
+   */
+  tabletGrid?: boolean;
 }
 
 /**
@@ -63,8 +71,12 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
   handleLoadNext,
   hasNextPage,
   highlightedItemId,
+  tabletGrid = false,
 }: ScheduleFlatListProps<TItem>): React.JSX.Element => {
   const openPath = useOpenPath();
+  const openItemID = useOpenScheduleItemID();
+  // Phones and compact windows keep the one column list, whatever the screen asks for.
+  const {isTabletLayout} = useFormFactor();
   const {appConfig} = useConfig();
   const {startDate, endDate} = useCruise();
   const {zones} = useTimeZone();
@@ -123,21 +135,54 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
     [apparentNow, markersShown, openPath, setRefreshing],
   );
 
-  // https://reactnative.dev/docs/optimizing-flatlist-configuration
-  const renderItem = useCallback(
-    ({item}: {item: TItem}) => {
-      if (getItemId(item) !== highlightedItemId) {
-        return renderCard(item);
-      }
+  /**
+   * The card for an item, with a border when it is the highlighted one or the one open beside the list. The same in the
+   * list and the grid.
+   */
+  const renderHighlightableCard = useCallback(
+    (item: TItem) => {
+      const id = getItemId(item);
+      const isOpen = id.toLowerCase() === openItemID;
+      // The same tree with and without the border, so the card is not remounted when it comes or goes.
       return (
         <View>
           {renderCard(item)}
-          <ScheduleItemHighlightView />
+          {(isOpen || id === highlightedItemId) && <ScheduleItemHighlightView variant={isOpen ? 'open' : 'marked'} />}
         </View>
       );
     },
-    [renderCard, highlightedItemId],
+    [renderCard, highlightedItemId, openItemID],
   );
+
+  // https://reactnative.dev/docs/optimizing-flatlist-configuration
+  const renderItem = useCallback(({item}: {item: TItem}) => renderHighlightableCard(item), [renderHighlightableCard]);
+
+  const gridExtraData = useMemo(
+    () => [minutelyUpdatingDate, appConfig.schedule.timeZoneLabelMode],
+    [minutelyUpdatingDate, appConfig.schedule.timeZoneLabelMode],
+  );
+
+  if (tabletGrid && isTabletLayout) {
+    return (
+      <ScheduleGridList
+        listRef={listRef}
+        items={items}
+        renderCard={renderHighlightableCard}
+        getItemKey={getItemId}
+        separator={separator}
+        showDayInDividers={showDayInDividers}
+        openItemKey={openItemID}
+        // The Day Planner button sits over the last row otherwise.
+        overScroll={true}
+        headerContent={headerContent}
+        refreshControl={refreshControl}
+        onScrollThreshold={onScrollThreshold}
+        handleLoadNext={handleLoadNext}
+        hasNextPage={hasNextPage}
+        extraData={gridExtraData}
+      />
+    );
+  }
 
   return (
     <ScheduleFlatListBase

@@ -5,6 +5,7 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
+import {getDeckTitle} from '#src/Libraries/ShipIndex';
 import type {ShipDeck} from '#src/Structs/ShipStructs';
 
 interface DeckMapMenuProps {
@@ -13,6 +14,7 @@ interface DeckMapMenuProps {
   onSelect: (deck: ShipDeck) => void;
 }
 
+/** The header menu that picks a deck, where the map has no room for its list of decks beside the plan. */
 export const DeckMapMenu = ({decks, currentDeckNumber, onSelect}: DeckMapMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
 
@@ -30,7 +32,7 @@ export const DeckMapMenu = ({decks, currentDeckNumber, onSelect}: DeckMapMenuPro
         return (
           <SelectableMenuItem
             key={deck.number}
-            title={`Deck ${deck.number}${deck.name ? ` - ${deck.name}` : ''}`}
+            title={getDeckTitle(deck)}
             onPress={() => onPress(deck)}
             selected={currentDeckNumber === deck.number}
           />

@@ -1,11 +1,10 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useEffect} from 'react';
-import {Divider} from 'react-native-paper';
 
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
@@ -73,8 +72,7 @@ const ShutternautHomeScreenInner = ({navigation}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <Divider bold={true} />
-        <ListSection>
+        <RowGroup>
           <NavigationListItem
             title={'Shared Calendar'}
             description={
@@ -103,7 +101,7 @@ const ShutternautHomeScreenInner = ({navigation}: Props) => {
               navPath={AppPaths.shutternautManage()}
             />
           )}
-        </ListSection>
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

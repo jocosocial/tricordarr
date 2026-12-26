@@ -1,11 +1,8 @@
 import React, {useMemo} from 'react';
-import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {ModerationReportGroupListItem} from '#src/Components/Lists/Items/Moderation/ModerationReportGroupListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {useModeration} from '#src/Context/Contexts/ModerationContext';
 import type {ReportModerationData} from '#src/Structs/ControllerStructs';
 
@@ -25,19 +22,16 @@ export const ModerationReportsSection = ({
   const groups = useMemo(() => groupsFromReports(reports), [reports, groupsFromReports]);
 
   return (
-    <View>
-      <ListSection>
-        <ListSubheader>Reports</ListSubheader>
-      </ListSection>
+    <RowGroup title={'Reports'}>
       {groups.length === 0 ? (
-        <PaddedContentView padTop={true}>
+        <GroupContentRow>
           <Text>{emptyMessage}</Text>
-        </PaddedContentView>
+        </GroupContentRow>
       ) : (
         groups.map(group => (
           <ModerationReportGroupListItem key={`${group.reportType}-${group.reportedID}`} group={group} />
         ))
       )}
-    </View>
+    </RowGroup>
   );
 };

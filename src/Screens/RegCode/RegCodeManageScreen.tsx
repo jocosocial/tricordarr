@@ -9,10 +9,9 @@ import * as Yup from 'yup';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {FormView} from '#src/Components/Forms/FormView';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {UserMatchSearchBar} from '#src/Components/Search/UserSearchBar/UserMatchSearchBar';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -102,12 +101,9 @@ const RegCodeManageScreenInner = ({navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ListSection>
-          <ListSubheader>Search By Code</ListSubheader>
-        </ListSection>
         <Formik initialValues={{regCode: ''}} validationSchema={validationSchema} onSubmit={handleFind}>
           {({handleSubmit, values, resetForm}) => (
-            <FormView>
+            <FormSection title={'Search By Code'}>
               <TextField
                 name={'regCode'}
                 testID={'regCodeSearch-field'}
@@ -137,30 +133,33 @@ const RegCodeManageScreenInner = ({navigation}: Props) => {
                 disabled={searching || !isWellFormed(values.regCode)}
                 isLoading={searching}
               />
-            </FormView>
+            </FormSection>
           )}
         </Formik>
         {!searching && !isError && users && users.length === 0 && (
-          <Text>Valid code with no associated account yet.</Text>
+          <PaddedContentView>
+            <Text>Valid code with no associated account yet.</Text>
+          </PaddedContentView>
         )}
-        {users?.map(user => (
-          <UserListItem
-            key={user.userID}
-            userHeader={user}
-            onPress={() => openPath(AppPaths.userRegCode(user.userID))}
-          />
-        ))}
-        <ListSection>
-          <ListSubheader>Search By User</ListSubheader>
-        </ListSection>
-        <PaddedContentView padTop={true}>
+        {!!users?.length && (
+          <RowGroup>
+            {users.map(user => (
+              <UserListItem
+                key={user.userID}
+                userHeader={user}
+                onPress={() => openPath(AppPaths.userRegCode(user.userID))}
+              />
+            ))}
+          </RowGroup>
+        )}
+        <FormSection title={'Search By User'}>
           <UserMatchSearchBar
             testID={'regCodeUser-search'}
             label={'Username'}
             excludeSelf={false}
             onPress={user => openPath(AppPaths.userRegCode(user.userID))}
           />
-        </PaddedContentView>
+        </FormSection>
       </ScrollingContentView>
     </AppView>
   );

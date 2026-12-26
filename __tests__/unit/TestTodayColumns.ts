@@ -1,48 +1,75 @@
-import {getTodayColumnsShown, shouldSplitTodayColumns} from '#src/Libraries/Layout/TodayColumns';
+import {ROOMY_MIN_WIDTH} from '#src/Libraries/Layout/LayoutPresets';
+import {getTodayColumns, TODAY_CARD_ORDER, type TodayCardSlot} from '#src/Libraries/Layout/TodayColumns';
 
-describe('shouldSplitTodayColumns', () => {
-  it('splits only on expanded with a card in both columns', () => {
-    expect(shouldSplitTodayColumns({isExpanded: true, showLeft: true, showRight: true})).toBe(true);
+const show = (...slots: TodayCardSlot[]) =>
+  Object.fromEntries(TODAY_CARD_ORDER.map(slot => [slot, slots.includes(slot)])) as Record<TodayCardSlot, boolean>;
+const everything = show(...TODAY_CARD_ORDER);
+const WIDE = 1154;
+const NARROW = 778;
+
+describe('getTodayColumns', () => {
+  it('stacks every card in one column on a phone, whatever its width', () => {
+    expect(getTodayColumns({availableWidth: 390, isTabletLayout: false, shown: everything})).toEqual([
+      [...TODAY_CARD_ORDER],
+    ]);
+    expect(getTodayColumns({availableWidth: 1200, isTabletLayout: false, shown: everything})).toHaveLength(1);
   });
 
-  it('stacks full width when the right column is empty (a normal user)', () => {
-    expect(shouldSplitTodayColumns({isExpanded: true, showLeft: true, showRight: false})).toBe(false);
+  it.each([
+    ['wide', WIDE, 3],
+    ['narrow', NARROW, 2],
+  ])('puts every showing card in exactly one column on a %s tablet', (_, availableWidth, count) => {
+    const columns = getTodayColumns({availableWidth, isTabletLayout: true, shown: everything});
+    expect(columns).toHaveLength(count);
+    expect(columns.flat().sort()).toEqual([...TODAY_CARD_ORDER].sort());
   });
 
-  it('stacks full width when the left column is empty', () => {
-    expect(shouldSplitTodayColumns({isExpanded: true, showLeft: false, showRight: true})).toBe(false);
+  it('gives the planner its own last column from the side planner width', () => {
+    const at = (availableWidth: number) => getTodayColumns({availableWidth, isTabletLayout: true, shown: everything});
+    expect(at(ROOMY_MIN_WIDTH)[2]).toEqual(['planner']);
+    expect(at(ROOMY_MIN_WIDTH - 1)[1][0]).toBe('planner');
   });
 
-  it('stacks when expanded has no cards at all', () => {
-    expect(shouldSplitTodayColumns({isExpanded: true, showLeft: false, showRight: false})).toBe(false);
+  it('groups the day, then warnings and general, then the planner', () => {
+    expect(getTodayColumns({availableWidth: WIDE, isTabletLayout: true, shown: everything})).toEqual([
+      ['header', 'announcements', 'dailyTheme'],
+      [
+        'timezoneWarning',
+        'clockWarning',
+        'preRegistration',
+        'welcomeAboard',
+        'moderator',
+        'twitarrTeam',
+        'communitySupport',
+        'appUpdate',
+      ],
+      ['planner'],
+    ]);
   });
 
-  it('never splits below expanded', () => {
-    expect(shouldSplitTodayColumns({isExpanded: false, showLeft: true, showRight: true})).toBe(false);
-  });
-});
-
-describe('getTodayColumnsShown', () => {
-  const none = {
-    dailyTheme: undefined,
-    planner: undefined,
-    moderator: undefined,
-    twitarrTeam: undefined,
-    communitySupport: undefined,
-    appUpdate: undefined,
-  };
-
-  it('reports both columns empty when no card shows', () => {
-    expect(getTodayColumnsShown(none)).toEqual({left: false, right: false});
+  it('drops to two columns when the last warning or general card goes, without moving a card', () => {
+    const shown = show('header', 'announcements', 'dailyTheme', 'planner');
+    expect(getTodayColumns({availableWidth: WIDE, isTabletLayout: true, shown})).toEqual([
+      ['header', 'announcements', 'dailyTheme'],
+      ['planner'],
+    ]);
   });
 
-  it('puts the daily theme and planner on the left', () => {
-    expect(getTodayColumnsShown({...none, planner: {}})).toEqual({left: true, right: false});
-    expect(getTodayColumnsShown({...none, dailyTheme: {}})).toEqual({left: true, right: false});
+  it('never returns an empty column', () => {
+    expect(getTodayColumns({availableWidth: WIDE, isTabletLayout: true, shown: show()})).toEqual([]);
+    expect(getTodayColumns({availableWidth: WIDE, isTabletLayout: true, shown: show('dailyTheme')})).toEqual([
+      ['dailyTheme'],
+    ]);
+    expect(getTodayColumns({availableWidth: NARROW, isTabletLayout: true, shown: show('planner')})).toEqual([
+      ['planner'],
+    ]);
   });
 
-  it('puts the privileged summaries and app update on the right', () => {
-    expect(getTodayColumnsShown({...none, moderator: {}})).toEqual({left: false, right: true});
-    expect(getTodayColumnsShown({...none, appUpdate: {}})).toEqual({left: false, right: true});
+  it('splits the day and general cards in portrait without a planner (signed out)', () => {
+    const shown = show('header', 'welcomeAboard', 'dailyTheme');
+    expect(getTodayColumns({availableWidth: NARROW, isTabletLayout: true, shown})).toEqual([
+      ['header', 'dailyTheme'],
+      ['welcomeAboard'],
+    ]);
   });
 });

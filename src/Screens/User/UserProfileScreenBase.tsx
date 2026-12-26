@@ -11,7 +11,6 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {UserProfileScreenActionsMenu} from '#src/Components/Menus/User/UserProfileScreenActionsMenu';
 import {UserProfileSelfActionsMenu} from '#src/Components/Menus/User/UserProfileSelfActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
@@ -133,31 +132,31 @@ const UserProfileScreenBaseInner = ({data, refetch, isLoading}: Props) => {
   }
 
   return (
-    <AppView contentWidth={'wide'}>
+    <AppView contentWidth={'full'}>
       <ScrollingContentView
         isStack={true}
+        overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <BlockedOrMutedWarningView muted={isMuted} blocked={isBlocked} />
-        <UserProfileView user={data} setRefreshing={setRefreshing} />
-        {data.note && (
-          <PaddedContentView>
-            <UserNoteCard
-              user={data}
-              // Notes can't be edited in pre-registration mode. Long press to copy still works.
-              onPress={preRegistrationMode ? undefined : () => openPath(AppPaths.userPrivateNote(data.header.userID))}
-              onLongPress={() => {
-                if (data.note !== undefined) {
-                  setString(data.note);
-                }
-              }}
-            />
-          </PaddedContentView>
-        )}
-        {oobeCompleted && (
-          <PaddedContentView>
-            <UserContentCard user={data} />
-          </PaddedContentView>
-        )}
+        <UserProfileView
+          user={data}
+          setRefreshing={setRefreshing}
+          note={
+            data.note && (
+              <UserNoteCard
+                user={data}
+                // Notes can't be edited in pre-registration mode. Long press to copy still works.
+                onPress={preRegistrationMode ? undefined : () => openPath(AppPaths.userPrivateNote(data.header.userID))}
+                onLongPress={() => {
+                  if (data.note !== undefined) {
+                    setString(data.note);
+                  }
+                }}
+              />
+            )
+          }
+          contentLinks={oobeCompleted && <UserContentCard user={data} />}
+        />
       </ScrollingContentView>
       {isSelf ? <UserProfileSelfFAB /> : <UserProfileFABGroup profile={data} />}
     </AppView>

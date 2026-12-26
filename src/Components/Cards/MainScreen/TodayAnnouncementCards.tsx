@@ -1,22 +1,22 @@
 import React from 'react';
 
 import {AnnouncementCard} from '#src/Components/Cards/MainScreen/AnnouncementCard';
-import {useAnnouncementsQuery} from '#src/Queries/Alert/AnnouncementQueries';
+import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 
 /**
  * A card for each announcement from the API. Returns the cards as siblings so each one is its own item in the Today
  * screen's card column. Announcements cannot be hidden.
  */
 export const TodayAnnouncementCards = () => {
-  const {data} = useAnnouncementsQuery();
+  const announcements = useTodayCardsShownContext()?.announcements;
 
-  if (!data) {
+  if (!announcements) {
     return null;
   }
 
   return (
     <>
-      {data.map(a => (
+      {announcements.map(a => (
         <AnnouncementCard key={a.id} announcement={a} />
       ))}
     </>

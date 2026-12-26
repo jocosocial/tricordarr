@@ -1,10 +1,7 @@
 import React, {type PropsWithChildren} from 'react';
-import {View} from 'react-native';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 
 interface ModerationContentSectionViewProps extends PropsWithChildren {
@@ -14,7 +11,8 @@ interface ModerationContentSectionViewProps extends PropsWithChildren {
 }
 
 /**
- * Content section on a content moderate screen: preview, then View in Context.
+ * Content section on a content moderate screen: preview rows, then View in Context. Each child is a row of the
+ * group, so a preview that is not a group-aware row should be wrapped in `GroupContentRow` by the caller.
  */
 export const ModerationContentSectionView = ({
   onViewInContext,
@@ -25,12 +23,9 @@ export const ModerationContentSectionView = ({
   const {theme} = useAppTheme();
 
   return (
-    <View>
-      <ListSection>
-        <ListSubheader>Content</ListSubheader>
-      </ListSection>
+    <RowGroup title={'Content'}>
       {children}
-      <PaddedContentView>
+      <GroupContentRow>
         <PrimaryActionButton
           testID={`${testIDPrefix}View-button`}
           buttonText={'View in Context'}
@@ -38,7 +33,7 @@ export const ModerationContentSectionView = ({
           disabled={disabled}
           onPress={onViewInContext}
         />
-      </PaddedContentView>
-    </View>
+      </GroupContentRow>
+    </RowGroup>
   );
 };

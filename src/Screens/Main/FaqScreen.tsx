@@ -17,6 +17,7 @@ export const FaqScreen = ({navigation}: Props) => {
       refetch={refetch}
       isFetching={isFetching}
       enableSearch={true}
+      contentWidth={'full'}
       navigation={navigation}
       actionsMenu={<FaqScreenActionsMenu />}
     />

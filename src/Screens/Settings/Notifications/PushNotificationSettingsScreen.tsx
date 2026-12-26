@@ -9,11 +9,10 @@ import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppSegmentedButtons';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {FormView} from '#src/Components/Forms/FormView';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
@@ -168,9 +167,8 @@ export const PushNotificationSettingsScreen = ({route, navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true} ref={scrollViewRef} onLayout={handleContentLayout}>
-        <ListSection>
-          <ListSubheader>Permissions</ListSubheader>
-          <PaddedContentView padTop={true}>
+        <RowGroup title={'Permissions'}>
+          <FormView>
             <DataTable>
               {notificationPermissionStatus === RESULTS.BLOCKED && (
                 <Text>
@@ -186,17 +184,14 @@ export const PushNotificationSettingsScreen = ({route, navigation}: Props) => {
                 />
               )}
             </DataTable>
-          </PaddedContentView>
-        </ListSection>
-        <ListSection>
-          <ListSubheader>Categories</ListSubheader>
-          <PaddedContentView padTop={true}>
+          </FormView>
+        </RowGroup>
+        <RowGroup title={'Categories'}>
+          <FormView>
             <Text variant={'bodyMedium'}>
               Pick the types of actions you want to receive as push notifications. This only controls what generates a
               notification on your device, not what to get notified for within Twitarr.
             </Text>
-          </PaddedContentView>
-          <PaddedContentView padTop={true}>
             <PrimaryActionButton
               testID={'enableAllCategories-button'}
               buttonColor={theme.colors.twitarrPositiveButton}
@@ -204,8 +199,6 @@ export const PushNotificationSettingsScreen = ({route, navigation}: Props) => {
               onPress={() => setAllValue(true)}
               disabled={!canEdit || notificationPermissionStatus !== RESULTS.GRANTED}
             />
-          </PaddedContentView>
-          <PaddedContentView>
             <PrimaryActionButton
               testID={'disableAllCategories-button'}
               buttonColor={theme.colors.twitarrNegativeButton}
@@ -213,70 +206,63 @@ export const PushNotificationSettingsScreen = ({route, navigation}: Props) => {
               onPress={() => setAllValue(false)}
               disabled={!canEdit || notificationPermissionStatus !== RESULTS.GRANTED}
             />
-          </PaddedContentView>
-          <View
-            ref={ref => {
-              scrollContentRef.current = ref;
-            }}>
-            {contentNotificationSections.map(group => {
-              return (
-                <FormSection key={group.title} title={group.title}>
-                  {group.categories.map(category => {
-                    const isHighlighted = highlightedCategory === category.configKey;
-                    return (
-                      <Animated.View
-                        key={category.configKey}
-                        ref={(ref: React.ComponentRef<typeof Animated.View> | null) => {
-                          categoryRefs.current[category.configKey] = ref as ViewInstance | null;
-                        }}
-                        style={isHighlighted ? pulseAnimatedStyle : undefined}>
-                        <SwitchRow
-                          testID={`${category.configKey}-switch`}
-                          label={category.title}
-                          value={isPushEnabled(category.configKey)}
-                          onValueChange={() => togglePush(category.configKey)}
-                          disabled={!canEdit || !hasNotificationPermission || category.disabled}
-                          helperText={category.description}
-                        />
-                      </Animated.View>
-                    );
-                  })}
-                </FormSection>
-              );
-            })}
-          </View>
-        </ListSection>
-        <ListSection>
-          <ListSubheader>Temporary Mute</ListSubheader>
-          <PaddedContentView padTop={true}>
+          </FormView>
+        </RowGroup>
+        <View
+          ref={ref => {
+            scrollContentRef.current = ref;
+          }}>
+          {contentNotificationSections.map(group => {
+            return (
+              <RowGroup key={group.title} title={group.title}>
+                {group.categories.map(category => {
+                  const isHighlighted = highlightedCategory === category.configKey;
+                  return (
+                    <Animated.View
+                      key={category.configKey}
+                      ref={(ref: React.ComponentRef<typeof Animated.View> | null) => {
+                        categoryRefs.current[category.configKey] = ref as ViewInstance | null;
+                      }}
+                      style={isHighlighted ? pulseAnimatedStyle : undefined}>
+                      <SwitchRow
+                        testID={`${category.configKey}-switch`}
+                        label={category.title}
+                        value={isPushEnabled(category.configKey)}
+                        onValueChange={() => togglePush(category.configKey)}
+                        disabled={!canEdit || !hasNotificationPermission || category.disabled}
+                        helperText={category.description}
+                      />
+                    </Animated.View>
+                  );
+                })}
+              </RowGroup>
+            );
+          })}
+        </View>
+        <RowGroup title={'Temporary Mute'}>
+          <FormView>
             <Text variant={'bodyMedium'}>
               Temporarily mute push notifications from this app. This can be useful if there is a chat that is
               particularly distracting or you do not wish to be disturbed for a bit.
             </Text>
             {muteNotifications && (
-              <PaddedContentView padTop={true}>
-                <Text>
-                  Resuming in <RelativeTimeTag date={muteNotifications} />
-                </Text>
-              </PaddedContentView>
+              <Text>
+                Resuming in <RelativeTimeTag date={muteNotifications} />
+              </Text>
             )}
-          </PaddedContentView>
-          <PaddedContentView>
             <AppSegmentedButtons
               buttons={muteButtons}
               value={muteDuration.toString()}
               onValueChange={toggleMuteDuration}
             />
-          </PaddedContentView>
-          <PaddedContentView>
             <PrimaryActionButton
               testID={'resume-button'}
               buttonText={'Resume'}
               onPress={resumeNotifications}
               disabled={!canEdit || !muteNotifications}
             />
-          </PaddedContentView>
-        </ListSection>
+          </FormView>
+        </RowGroup>
         <FormSection title={'Auto Cancel'}>
           <Text variant={'bodyMedium'}>
             Automatically dismiss push notifications for unread content when you have read the content. This can be

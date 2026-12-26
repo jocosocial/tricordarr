@@ -20,7 +20,11 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getEventTimeString} from '#src/Libraries/DateTime';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
+import {useIsOpenDetail} from '#src/Navigation/Split/useIsOpenDetail';
 import type {ForumListData} from '#src/Structs/ControllerStructs';
+
+/** The screens that open a thread from a row, so the open thread's row is highlighted in a split view. */
+const THREAD_SCREENS = ['ForumThreadScreen'] as const;
 
 interface ForumThreadListItemProps {
   forumListData: ForumListData;
@@ -31,7 +35,8 @@ interface ForumThreadListItemProps {
 }
 
 /**
- * One thread in a forum thread list, with its title, activity and unread state.
+ * One thread in a forum thread list, with its title, activity and unread state. In the list pane of a split
+ * view the row of the thread open beside it is highlighted.
  */
 const ForumThreadListInternal = ({
   forumListData,
@@ -47,10 +52,11 @@ const ForumThreadListInternal = ({
   const {dispatchSelectedItems} = useSelection();
   const {appConfig} = useConfig();
   const {fromForumListData} = useSelectable();
+  const isOpen = useIsOpenDetail(THREAD_SCREENS, 'forumID', forumListData.forumID);
 
   const styles = StyleSheet.create({
     item: {
-      backgroundColor: theme.colors.background,
+      backgroundColor: isOpen ? theme.colors.secondaryContainer : theme.colors.background,
       ...commonStyles.paddingRightSmall,
     },
     content: {

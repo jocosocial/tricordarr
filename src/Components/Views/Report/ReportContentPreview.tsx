@@ -10,8 +10,8 @@ import {ForumPostListItem} from '#src/Components/Lists/Items/Forum/ForumPostList
 import {PhotostreamListItem} from '#src/Components/Lists/Items/Photostream/PhotostreamListItem';
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
 import {ListItem} from '#src/Components/Lists/ListItem';
+import {GroupContentRow} from '#src/Components/Lists/RowGroup';
 import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
 import type {ReportContent} from '#src/Libraries/Moderation/ReportContent';
@@ -85,9 +85,9 @@ export const ReportContentPreview = ({content}: ReportContentPreviewProps) => {
       return <ForumThreadPreview forum={content.data} />;
     case 'fez':
       return (
-        <PaddedContentView padTop={true}>
+        <GroupContentRow>
           <FezCard fez={content.data} showDay={true} disabled={true} showDescription={true} />
-        </PaddedContentView>
+        </GroupContentRow>
       );
     case 'fezPost':
       return <FezPostListItem fezPost={content.data} fullWidth={true} />;

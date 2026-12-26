@@ -2,6 +2,7 @@ import React, {type PropsWithChildren, useContext, useEffect, useMemo} from 'rea
 import {StyleSheet, View} from 'react-native';
 
 import {FormLayoutContext} from '#src/Context/Contexts/FormLayoutContext';
+import {RowGroupContext} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {createLogger} from '#src/Libraries/Logger';
 
@@ -36,7 +37,9 @@ export const FormView = ({children}: PropsWithChildren) => {
 
   return (
     <FormLayoutContext.Provider value={layout}>
-      <View style={styles.form}>{children}</View>
+      <RowGroupContext.Provider value={false}>
+        <View style={styles.form}>{children}</View>
+      </RowGroupContext.Provider>
     </FormLayoutContext.Provider>
   );
 };

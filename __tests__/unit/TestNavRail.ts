@@ -3,6 +3,7 @@ import {
   clampRailDragWidth,
   GESTURE_EXCLUSION_MAX_HEIGHT,
   getRailGestureExclusionRect,
+  getRailOpenProgress,
   getRailSnapDuration,
   getRailSnapExpanded,
   getRailTapAction,
@@ -37,9 +38,17 @@ describe('getRailWidth', () => {
     expect(getRailWidth({expanded: true, leftInset: 0})).toBe(256);
   });
 
-  it('adds the left safe-area inset so the content beside it is narrowed by the live width', () => {
+  it('adds the left safe-area inset', () => {
     expect(getRailWidth({expanded: false, leftInset: 20})).toBe(76);
     expect(getRailWidth({expanded: true, leftInset: 20})).toBe(276);
+  });
+});
+
+describe('getRailOpenProgress', () => {
+  it('runs from 0 collapsed to 1 open, whatever the left inset', () => {
+    expect(getRailOpenProgress(56, 0)).toBe(0);
+    expect(getRailOpenProgress(156, 0)).toBe(0.5);
+    expect(getRailOpenProgress(276, 20)).toBe(1);
   });
 });
 

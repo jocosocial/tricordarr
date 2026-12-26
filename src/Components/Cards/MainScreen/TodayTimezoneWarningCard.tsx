@@ -3,7 +3,7 @@ import {Text} from 'react-native-paper';
 
 import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useTime} from '#src/Context/Contexts/TimeContext';
+import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {useDismissTimezoneWarning} from '#src/Hooks/Time/useDismissTimezoneWarning';
 import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 
@@ -42,9 +42,9 @@ export const TodayTimezoneWarningCardInner = ({onDismiss}: TodayTimezoneWarningC
  * The Today card warning that the device and server disagree on the time zone. Renders nothing while they agree.
  */
 export const TodayTimezoneWarningCard = () => {
-  const {showTimeZoneWarning} = useTime();
+  const shown = useTodayCardsShownContext()?.timezoneWarning;
 
-  if (!showTimeZoneWarning) {
+  if (!shown) {
     return null;
   }
 

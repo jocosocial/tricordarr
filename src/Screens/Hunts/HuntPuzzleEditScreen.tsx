@@ -12,6 +12,7 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {hintsToJson, parseHintsJson} from '#src/Libraries/Admin/HuntPuzzles';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -20,6 +21,7 @@ import {getShipTodayPickerDate, instantToPickerValues, pickerValuesToInstant} fr
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePatchHuntPuzzleMutation} from '#src/Queries/Admin/HuntMutations';
 import {useHuntAdminQuery} from '#src/Queries/Admin/HuntQueries';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {HuntPuzzlePatchData} from '#src/Structs/AdminControllerStructs';
@@ -37,7 +39,9 @@ export const HuntPuzzleEditScreen = (props: Props) => {
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasHuntManager || hasTwitarrTeam}>
-        <HuntPuzzleEditScreenInner {...props} />
+        <DisabledFeatureScreen feature={SwiftarrFeature.hunts} onlyWhenOffForAll={true}>
+          <HuntPuzzleEditScreenInner {...props} />
+        </DisabledFeatureScreen>
       </NoAccessScreen>
     </LoggedInScreen>
   );

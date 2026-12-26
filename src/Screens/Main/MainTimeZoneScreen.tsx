@@ -6,12 +6,11 @@ import {Text} from 'react-native-paper';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
+import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {MainTimeZoneScreenActionsMenu} from '#src/Components/Menus/Main/MainTimeZoneScreenActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useClockSkewMs} from '#src/Hooks/Time/useClockSkewMs';
@@ -95,51 +94,44 @@ const TimeZoneScreen = () => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={refresh} />}>
-        <ListSection>
-          <ListSubheader>Device Time</ListSubheader>
-        </ListSection>
-        <PaddedContentView padTop={true}>
-          <Text>
-            You can compare your device time to the server with the button below. Remember that if there is a
-            discrepancy between the ship clocks and Twitarr, the ship clocks are always right and Twitarr is wrong.
-          </Text>
-        </PaddedContentView>
-        <PaddedContentView>
-          <PrimaryActionButton
-            testID={'checkDeviceTime-button'}
-            buttonText={'Check Device Time'}
-            onPress={() => openUrl(appSiteUrl('time'))}
-          />
-        </PaddedContentView>
-        <ListSection>
-          <ListSubheader>Time Zone Changes</ListSubheader>
-        </ListSection>
-        {data ? (
-          <DataFieldListItem
-            title={'Last Updated'}
-            description={dataUpdatedAt ? describeZoneTableAge(dataUpdatedAt, deviceNowMs) : 'Unknown'}
-          />
-        ) : (
-          <DataFieldListItem
-            title={'Not Loaded'}
-            description={`The list of time zone changes has not been loaded, so port time (${portTimeZoneID}) is being used.`}
-          />
-        )}
-        {data?.records.map((record, index) => {
-          return <TimeZoneListItem key={index} record={record} />;
-        })}
+        <RowGroup title={'Device Time'}>
+          <FormView>
+            <Text>
+              You can compare your device time to the server with the button below. Remember that if there is a
+              discrepancy between the ship clocks and Twitarr, the ship clocks are always right and Twitarr is wrong.
+            </Text>
+            <PrimaryActionButton
+              testID={'checkDeviceTime-button'}
+              buttonText={'Check Device Time'}
+              onPress={() => openUrl(appSiteUrl('time'))}
+            />
+          </FormView>
+        </RowGroup>
+        <RowGroup title={'Time Zone Changes'}>
+          {data ? (
+            <DataFieldListItem
+              title={'Last Updated'}
+              description={dataUpdatedAt ? describeZoneTableAge(dataUpdatedAt, deviceNowMs) : 'Unknown'}
+            />
+          ) : (
+            <DataFieldListItem
+              title={'Not Loaded'}
+              description={`The list of time zone changes has not been loaded, so port time (${portTimeZoneID}) is being used.`}
+            />
+          )}
+          {data?.records.map((record, index) => {
+            return <TimeZoneListItem key={index} record={record} />;
+          })}
+        </RowGroup>
         {notificationData && (
-          <View>
-            <ListSection>
-              <ListSubheader>Server Time Information</ListSubheader>
-            </ListSection>
+          <RowGroup title={'Server Time Information'}>
             <DataFieldListItem title={'Time'} description={notificationData.serverTime} />
             <DataFieldListItem title={'Device Clock'} description={describeClockSkewStatus(clockSkewMs)} />
             <DataFieldListItem title={'Device Time Zone'} description={deviceZoneDescription} />
             <DataFieldListItem title={'Time Zone ID'} description={notificationData.serverTimeZoneID} />
             <DataFieldListItem title={'Time Zone Abbreviation'} description={notificationData.serverTimeZone} />
             <DataFieldListItem title={'UTC Offset'} description={notificationData.serverTimeOffset / 60} />
-          </View>
+          </RowGroup>
         )}
       </ScrollingContentView>
     </AppView>

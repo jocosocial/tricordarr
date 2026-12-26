@@ -9,6 +9,7 @@ import {
   getTodayPlannerViewportHeight,
   getTodayPlannerWindow,
   TODAY_PLANNER_NOW_LINE_OFFSET,
+  TODAY_PLANNER_TABLET_HOURS_AFTER,
   TODAY_PLANNER_VIEWPORT_HEIGHT,
 } from '#src/Libraries/TodayPlanner';
 
@@ -42,6 +43,19 @@ describe('getTodayPlannerWindow', () => {
     const nowLine = minutesToPixels((now.getTime() - win.timelineStart.getTime()) / 60000) - win.scrollOffset;
     expect(nowLine).toBe(TODAY_PLANNER_NOW_LINE_OFFSET);
     expect(nowLine).toBe(TODAY_PLANNER_VIEWPORT_HEIGHT / 3);
+  });
+
+  it('shows more hours after now on a tablet, from the same start', () => {
+    const now = at('2025-03-05 14:59');
+    const {rowHeight, hoursAfter} = {
+      rowHeight: DAY_PLANNER_CONFIG.ROW_HEIGHT,
+      hoursAfter: TODAY_PLANNER_TABLET_HOURS_AFTER,
+    };
+    const win = getTodayPlannerWindow(now, NY, rowHeight, hoursAfter);
+    expect(win.windowStart).toEqual(getTodayPlannerWindow(now, NY).windowStart);
+    expect(win.windowEnd).toEqual(at('2025-03-05 18:59'));
+    expect(win.timelineEnd.getTime()).toBeGreaterThanOrEqual(win.windowEnd.getTime());
+    expect(getTodayPlannerViewportHeight(rowHeight, hoursAfter)).toBe(minutesToPixels(5 * 60));
   });
 
   it('has no scroll offset on the hour and slides a row per 15 minutes', () => {

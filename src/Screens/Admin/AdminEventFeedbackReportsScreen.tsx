@@ -15,6 +15,7 @@ import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {ScheduleHeaderView} from '#src/Components/Views/Schedule/ScheduleHeaderView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useAppFlashList} from '#src/Hooks/List/useAppFlashList';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
@@ -24,6 +25,7 @@ import {AppPaths} from '#src/Libraries/AppPaths';
 import {getRoomName, getUniqueRoomNames} from '#src/Libraries/Ship';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackReportsQuery} from '#src/Queries/Admin/EventFeedbackQueries';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 import type {EventFeedbackReport} from '#src/Structs/ControllerStructs';
@@ -40,7 +42,9 @@ export const AdminEventFeedbackReportsScreen = (props: Props) => {
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasTwitarrTeam}>
-        <AdminEventFeedbackReportsScreenInner {...props} />
+        <DisabledFeatureScreen feature={SwiftarrFeature.eventFeedback} onlyWhenOffForAll={true}>
+          <AdminEventFeedbackReportsScreenInner {...props} />
+        </DisabledFeatureScreen>
       </NoAccessScreen>
     </LoggedInScreen>
   );

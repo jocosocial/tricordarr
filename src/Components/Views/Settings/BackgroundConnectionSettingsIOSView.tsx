@@ -9,11 +9,9 @@ import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormView} from '#src/Components/Forms/FormView';
 import {BackgroundConnectionSettingsForm} from '#src/Components/Forms/Settings/BackgroundConnectionSettingsForm';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {NotificationPermissionWarningView} from '#src/Components/Views/Warnings/NotificationPermissionWarningView';
@@ -257,22 +255,18 @@ export const BackgroundConnectionSettingsIOSView = () => {
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <NotificationPermissionWarningView />
-        <ListSection>
-          <ListSubheader>About</ListSubheader>
-        </ListSection>
-        <PaddedContentView padTop={true}>
-          <Text style={commonStyles.marginBottomSmall}>
-            The background worker extension is necessary to enable push notifications in an off-grid environment.
-          </Text>
-          <Text>
-            Apple Law™ allows the worker to start only when joined to certain WiFi networks. You can manage that list of
-            networks below.
-          </Text>
-        </PaddedContentView>
-        <ListSection>
-          <ListSubheader>Settings</ListSubheader>
-        </ListSection>
-        <FormView>
+        <RowGroup title={'About'}>
+          <FormView>
+            <Text style={commonStyles.marginBottomSmall}>
+              The background worker extension is necessary to enable push notifications in an off-grid environment.
+            </Text>
+            <Text>
+              Apple Law™ allows the worker to start only when joined to certain WiFi networks. You can manage that list
+              of networks below.
+            </Text>
+          </FormView>
+        </RowGroup>
+        <RowGroup title={'Settings'}>
           <SwitchRow
             testID={'enableBackgroundWorker-switch'}
             label={'Enable Background Worker'}
@@ -307,170 +301,170 @@ export const BackgroundConnectionSettingsIOSView = () => {
             onSlidingComplete={handleHealthChange}
             disabled={preRegistrationMode}
           />
-        </FormView>
-        <PaddedContentView>
           <BackgroundConnectionSettingsForm
             formikRef={formikRef}
             initialValues={{wifiNetworkNames}}
             onSubmit={handleSubmit}
             disabled={preRegistrationMode}
           />
-          <PrimaryActionButton
-            testID={'resetToDefaultNetworks-button'}
-            disabled={
-              (wifiNetworkNames.length === 1 && wifiNetworkNames[0] === data?.shipWifiSSID) || preRegistrationMode
-            }
-            onPress={resetDefaultValues}
-            buttonText={'Reset to Default Networks'}
-            style={commonStyles.marginTopSmall}
-            buttonColor={theme.colors.twitarrNegativeButton}
-          />
-        </PaddedContentView>
-        <ListSection>
-          <ListSubheader>Background Manager Status</ListSubheader>
-        </ListSection>
-        <PaddedContentView padTop={true} padSides={false} padBottom={false}>
-          <HelpTopicView>
-            The background manager handles push notifications when the app is closed and you are connected to one of the
-            configured WiFi networks above. During normal operations it is expected to be active.
-          </HelpTopicView>
-        </PaddedContentView>
-        {managerStatus && (
-          <>
-            <DataFieldListItem
-              title={'Background Manager Networks'}
-              description={managerStatus.matchSSIDs.length > 0 ? managerStatus.matchSSIDs.join(', ') : 'None'}
-            />
-            <DataFieldListItem
-              title={'Background Manager Active'}
-              description={managerStatus.isActive !== undefined ? (managerStatus.isActive ? 'Yes' : 'No') : 'Unknown'}
-            />
-            <DataFieldListItem
-              title={'Background Manager Enabled'}
-              description={managerStatus.isEnabled !== undefined ? (managerStatus.isEnabled ? 'Yes' : 'No') : 'Unknown'}
-            />
-          </>
-        )}
-        <DataFieldListItem title={'Server Default Network'} description={data?.shipWifiSSID} />
-
-        <ListSection>
-          <ListSubheader>Socket Status</ListSubheader>
-        </ListSection>
-        <PaddedContentView padTop={true} padSides={false} padBottom={false}>
-          <HelpTopicView>
-            There is one websocket connection per account. They may be run by either the background manager or the
-            foreground provider, whichever is currently active. This reflects whichever of those most recently reported
-            in.
-          </HelpTopicView>
-        </PaddedContentView>
-        {websocketStatuses.length === 0 && (
-          <DataFieldListItem title={'Socket State'} description={'Not connected for any account'} />
-        )}
-        {websocketStatuses.map(status => (
-          <React.Fragment key={status.accountID}>
-            <DataFieldListItem title={'Account'} description={statusTitle(status)} />
-            <DataFieldListItem title={'Socket State'} description={status.state ?? 'Uninitialized'} />
-            <DataFieldListItem
-              title={'Last Healthcheck'}
-              description={
-                status.lastHealthcheckAt ? (
-                  <RelativeTimeTag date={new Date(status.lastHealthcheckAt)} />
-                ) : (
-                  <Text>Unknown</Text>
-                )
+          <FormView>
+            <PrimaryActionButton
+              testID={'resetToDefaultNetworks-button'}
+              disabled={
+                (wifiNetworkNames.length === 1 && wifiNetworkNames[0] === data?.shipWifiSSID) || preRegistrationMode
               }
+              onPress={resetDefaultValues}
+              buttonText={'Reset to Default Networks'}
+              style={commonStyles.marginTopSmall}
+              buttonColor={theme.colors.twitarrNegativeButton}
             />
-            {status.lastHealthcheckAt && (
+          </FormView>
+        </RowGroup>
+        <RowGroup title={'Background Manager Status'}>
+          <FormView>
+            <HelpTopicView>
+              The background manager handles push notifications when the app is closed and you are connected to one of
+              the configured WiFi networks above. During normal operations it is expected to be active.
+            </HelpTopicView>
+          </FormView>
+          {managerStatus && (
+            <>
               <DataFieldListItem
-                title={'Last Healthcheck Result'}
-                description={status.lastHealthcheckSuccess ? 'Success' : 'Failure'}
+                title={'Background Manager Networks'}
+                description={managerStatus.matchSSIDs.length > 0 ? managerStatus.matchSSIDs.join(', ') : 'None'}
               />
-            )}
-            {status.lastError && (
-              <>
-                <DataFieldListItem title={'Last Error'} description={status.lastError} />
+              <DataFieldListItem
+                title={'Background Manager Active'}
+                description={managerStatus.isActive !== undefined ? (managerStatus.isActive ? 'Yes' : 'No') : 'Unknown'}
+              />
+              <DataFieldListItem
+                title={'Background Manager Enabled'}
+                description={
+                  managerStatus.isEnabled !== undefined ? (managerStatus.isEnabled ? 'Yes' : 'No') : 'Unknown'
+                }
+              />
+            </>
+          )}
+          <DataFieldListItem title={'Server Default Network'} description={data?.shipWifiSSID} />
+        </RowGroup>
+        <RowGroup title={'Socket Status'}>
+          <FormView>
+            <HelpTopicView>
+              There is one websocket connection per account. They may be run by either the background manager or the
+              foreground provider, whichever is currently active. This reflects whichever of those most recently
+              reported in.
+            </HelpTopicView>
+          </FormView>
+          {websocketStatuses.length === 0 && (
+            <DataFieldListItem title={'Socket State'} description={'Not connected for any account'} />
+          )}
+          {websocketStatuses.map(status => (
+            <React.Fragment key={status.accountID}>
+              <DataFieldListItem title={'Account'} description={statusTitle(status)} />
+              <DataFieldListItem title={'Socket State'} description={status.state ?? 'Uninitialized'} />
+              <DataFieldListItem
+                title={'Last Healthcheck'}
+                description={
+                  status.lastHealthcheckAt ? (
+                    <RelativeTimeTag date={new Date(status.lastHealthcheckAt)} />
+                  ) : (
+                    <Text>Unknown</Text>
+                  )
+                }
+              />
+              {status.lastHealthcheckAt && (
                 <DataFieldListItem
-                  title={'Last Error At'}
-                  description={
-                    status.lastErrorAt ? <RelativeTimeTag date={new Date(status.lastErrorAt)} /> : <Text>Unknown</Text>
-                  }
+                  title={'Last Healthcheck Result'}
+                  description={status.lastHealthcheckSuccess ? 'Success' : 'Failure'}
                 />
-              </>
-            )}
-          </React.Fragment>
-        ))}
-
-        <ListSection>
-          <ListSubheader>Background Provider Configuration</ListSubheader>
-        </ListSection>
-        {(() => {
-          const providerConfig = parseProviderConfiguration(managerStatus?.providerConfiguration);
-          return providerConfig ? (
-            [...Object.entries(providerConfig)]
-              .sort(([a], [b]) => a.localeCompare(b, undefined, {sensitivity: 'base'}))
-              .map(([key, value]) => (
-                <DataFieldListItem
-                  key={key}
-                  title={key}
-                  description={formatProviderConfigValue(value)}
-                  sensitive={key.toLowerCase().includes('token')}
-                />
-              ))
-          ) : (
-            <DataFieldListItem title={'Provider Configuration'} description={'Not available'} />
-          );
-        })()}
-        <PaddedContentView padTop={true}>
-          <PrimaryActionButton
-            testID={'reconfigureProvider-button'}
-            buttonText={'Reconfigure Provider'}
-            onPress={handleSetupManager}
-            disabled={preRegistrationMode}
-            buttonColor={theme.colors.twitarrNeutralButton}
-          />
-        </PaddedContentView>
-        <ListSection>
-          <ListSubheader>Foreground Provider Status</ListSubheader>
-        </ListSection>
-        <PaddedContentView padTop={true} padSides={false} padBottom={false}>
-          <HelpTopicView>
-            The foreground provider handles push notifications when the app is open and you are not connected to one of
-            the configured WiFi networks above. During normal operations it is not expected to be active and the ping
-            time may be quite old.
-          </HelpTopicView>
-        </PaddedContentView>
-        {foregroundProviderStatus && (
-          <>
-            <DataFieldListItem
-              title={'Last Ping'}
-              description={
-                foregroundProviderStatus.lastPing ? (
-                  <RelativeTimeTag date={new Date(foregroundProviderStatus.lastPing)} />
-                ) : (
-                  <Text>Never</Text>
-                )
-              }
+              )}
+              {status.lastError && (
+                <>
+                  <DataFieldListItem title={'Last Error'} description={status.lastError} />
+                  <DataFieldListItem
+                    title={'Last Error At'}
+                    description={
+                      status.lastErrorAt ? (
+                        <RelativeTimeTag date={new Date(status.lastErrorAt)} />
+                      ) : (
+                        <Text>Unknown</Text>
+                      )
+                    }
+                  />
+                </>
+              )}
+            </React.Fragment>
+          ))}
+        </RowGroup>
+        <RowGroup title={'Background Provider Configuration'}>
+          {(() => {
+            const providerConfig = parseProviderConfiguration(managerStatus?.providerConfiguration);
+            return providerConfig ? (
+              [...Object.entries(providerConfig)]
+                .sort(([a], [b]) => a.localeCompare(b, undefined, {sensitivity: 'base'}))
+                .map(([key, value]) => (
+                  <DataFieldListItem
+                    key={key}
+                    title={key}
+                    description={formatProviderConfigValue(value)}
+                    sensitive={key.toLowerCase().includes('token')}
+                  />
+                ))
+            ) : (
+              <DataFieldListItem title={'Provider Configuration'} description={'Not available'} />
+            );
+          })()}
+          <FormView>
+            <PrimaryActionButton
+              testID={'reconfigureProvider-button'}
+              buttonText={'Reconfigure Provider'}
+              onPress={handleSetupManager}
+              disabled={preRegistrationMode}
+              buttonColor={theme.colors.twitarrNeutralButton}
             />
-            <DataFieldListItem
-              title={'Provider Active'}
-              description={
-                foregroundProviderStatus.isActive != null
-                  ? foregroundProviderStatus.isActive
-                    ? 'Yes'
-                    : 'No'
-                  : 'Unknown'
-              }
-            />
-            <DataFieldListItem
-              title={'Ping Interval'}
-              description={
-                foregroundProviderStatus.socketPingInterval != null
-                  ? `${foregroundProviderStatus.socketPingInterval} seconds`
-                  : 'Unknown'
-              }
-            />
-          </>
-        )}
+          </FormView>
+        </RowGroup>
+        <RowGroup title={'Foreground Provider Status'}>
+          <FormView>
+            <HelpTopicView>
+              The foreground provider handles push notifications when the app is open and you are not connected to one
+              of the configured WiFi networks above. During normal operations it is not expected to be active and the
+              ping time may be quite old.
+            </HelpTopicView>
+          </FormView>
+          {foregroundProviderStatus && (
+            <>
+              <DataFieldListItem
+                title={'Last Ping'}
+                description={
+                  foregroundProviderStatus.lastPing ? (
+                    <RelativeTimeTag date={new Date(foregroundProviderStatus.lastPing)} />
+                  ) : (
+                    <Text>Never</Text>
+                  )
+                }
+              />
+              <DataFieldListItem
+                title={'Provider Active'}
+                description={
+                  foregroundProviderStatus.isActive != null
+                    ? foregroundProviderStatus.isActive
+                      ? 'Yes'
+                      : 'No'
+                    : 'Unknown'
+                }
+              />
+              <DataFieldListItem
+                title={'Ping Interval'}
+                description={
+                  foregroundProviderStatus.socketPingInterval != null
+                    ? `${foregroundProviderStatus.socketPingInterval} seconds`
+                    : 'Unknown'
+                }
+              />
+            </>
+          )}
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

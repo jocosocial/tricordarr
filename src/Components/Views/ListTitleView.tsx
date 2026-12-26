@@ -10,10 +10,22 @@ interface ListTitleViewProps {
   subtitle?: string;
   subtitleVariant?: keyof typeof MD3TypescaleKey;
   icon?: React.ReactNode;
+  /** Centered names what the whole screen shows. Left is for a heading over one of several sections, in line with its rows. */
+  align?: 'center' | 'left';
 }
 
 // @TODO dedupe with BaseWarningView
-export const ListTitleView = ({title, subtitle, subtitleVariant = 'bodySmall', icon}: ListTitleViewProps) => {
+/**
+ * The band that says what is on the screen, since the navigation header's title never does. Also the heading of a section
+ * in a list.
+ */
+export const ListTitleView = ({
+  title,
+  subtitle,
+  subtitleVariant = 'bodySmall',
+  icon,
+  align = 'center',
+}: ListTitleViewProps) => {
   const {commonStyles} = useStyles();
 
   const styles = useMemo(
@@ -22,7 +34,7 @@ export const ListTitleView = ({title, subtitle, subtitleVariant = 'bodySmall', i
         container: {
           ...commonStyles.flexRow,
           ...commonStyles.paddingVerticalSmall,
-          ...commonStyles.paddingHorizontal,
+          ...(align === 'left' ? commonStyles.paddingHorizontalSmall : commonStyles.paddingHorizontal),
           ...commonStyles.surfaceVariant,
         },
         innerContainer: {
@@ -32,7 +44,7 @@ export const ListTitleView = ({title, subtitle, subtitleVariant = 'bodySmall', i
         titleRow: {
           ...commonStyles.flexRow,
           ...commonStyles.alignItemsCenter,
-          ...commonStyles.justifyCenter,
+          justifyContent: align === 'left' ? 'flex-start' : 'center',
           ...commonStyles.fullWidth,
           ...commonStyles.gapSmall,
         },
@@ -41,16 +53,16 @@ export const ListTitleView = ({title, subtitle, subtitleVariant = 'bodySmall', i
         },
         titleText: {
           ...commonStyles.bold,
-          ...commonStyles.textCenter,
+          textAlign: align,
           ...commonStyles.fullWidth,
         },
         text: {
           ...commonStyles.onBackground,
-          ...commonStyles.textCenter,
+          textAlign: align,
           ...commonStyles.fullWidth,
         },
       }),
-    [commonStyles],
+    [align, commonStyles],
   );
 
   if (!title) {

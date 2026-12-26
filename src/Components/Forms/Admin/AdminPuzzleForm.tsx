@@ -8,6 +8,7 @@ import {DatePickerField} from '#src/Components/Forms/Fields/DatePickerField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {TimePickerField} from '#src/Components/Forms/Fields/TimePickerField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
 import type {AdminHuntPuzzleFormValues} from '#src/Types/FormValues';
 
@@ -30,39 +31,47 @@ export const AdminPuzzleForm = ({initialValues, onSubmit}: AdminPuzzleFormProps)
       validationSchema={validationSchema}
       enableReinitialize={true}>
       {({handleSubmit, isSubmitting, isValid, values}) => (
-        <FormView>
+        <>
           <DirtyDetectionField />
-          <TextField name={'title'} testID={'puzzleTitle-field'} label={'Title'} />
-          <TextField name={'body'} testID={'puzzleBody-field'} label={'Body'} multiline={true} numberOfLines={6} />
-          <TextField name={'answer'} testID={'puzzleAnswer-field'} label={'Answer'} />
-          <BooleanField
-            name={'clearUnlockTime'}
-            testID={'puzzleClearUnlock-field'}
-            label={'No unlock time'}
-            helperText={'When on, the puzzle is available immediately and any scheduled unlock is cleared.'}
-          />
-          {!values.clearUnlockTime && (
-            <>
-              <DatePickerField name={'unlockTimeDate'} testID={'puzzleUnlockDate-button'} label={'Unlock Date'} />
-              <TimePickerField name={'unlockTimeTime'} testID={'puzzleUnlockTime-button'} />
-            </>
-          )}
-          <TextField
-            name={'hintsJson'}
-            testID={'puzzleHints-field'}
-            label={'Hints JSON'}
-            multiline={true}
-            numberOfLines={4}
-            infoText={'Object of string keys to hint text. Existing hints can be updated; they cannot be deleted.'}
-          />
-          <PrimaryActionButton
-            testID={'puzzleSave-button'}
-            buttonText={'Save'}
-            onPress={handleSubmit}
-            disabled={!isValid || isSubmitting}
-            isLoading={isSubmitting}
-          />
-        </FormView>
+          <FormSection title={'Puzzle'}>
+            <TextField name={'title'} testID={'puzzleTitle-field'} label={'Title'} />
+            <TextField name={'body'} testID={'puzzleBody-field'} label={'Body'} multiline={true} numberOfLines={6} />
+            <TextField name={'answer'} testID={'puzzleAnswer-field'} label={'Answer'} />
+          </FormSection>
+          <FormSection title={'Unlock'}>
+            <BooleanField
+              name={'clearUnlockTime'}
+              testID={'puzzleClearUnlock-field'}
+              label={'No unlock time'}
+              helperText={'When on, the puzzle is available immediately and any scheduled unlock is cleared.'}
+            />
+            {!values.clearUnlockTime && (
+              <>
+                <DatePickerField name={'unlockTimeDate'} testID={'puzzleUnlockDate-button'} label={'Unlock Date'} />
+                <TimePickerField name={'unlockTimeTime'} testID={'puzzleUnlockTime-button'} />
+              </>
+            )}
+          </FormSection>
+          <FormSection title={'Hints'}>
+            <TextField
+              name={'hintsJson'}
+              testID={'puzzleHints-field'}
+              label={'Hints JSON'}
+              multiline={true}
+              numberOfLines={4}
+              infoText={'Object of string keys to hint text. Existing hints can be updated; they cannot be deleted.'}
+            />
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              testID={'puzzleSave-button'}
+              buttonText={'Save'}
+              onPress={handleSubmit}
+              disabled={!isValid || isSubmitting}
+              isLoading={isSubmitting}
+            />
+          </FormView>
+        </>
       )}
     </Formik>
   );

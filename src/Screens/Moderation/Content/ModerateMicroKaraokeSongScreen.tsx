@@ -5,12 +5,11 @@ import {Text} from 'react-native-paper';
 import {useModerationHeaderButtons} from '#src/Components/Buttons/HeaderButtons/ModerationHeaderButtons';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {ModerationContentLayoutView} from '#src/Components/Views/Moderation/Content/ModerationContentLayoutView';
 import {ModerationActionRow} from '#src/Components/Views/Moderation/ModerationActionRow';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
@@ -113,67 +112,74 @@ const ModerateMicroKaraokeSongScreenInner = ({route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListSection>
-          <ListSubheader>Content</ListSubheader>
-        </ListSection>
-        <PaddedContentView>
-          <Text variant={'titleMedium'}>
-            {song.songName} — {song.artistName}
-          </Text>
-          <Text>
-            {song.modApproved
-              ? 'Approved'
-              : song.completionTime
-                ? 'Complete, awaiting approval'
-                : `In progress (${song.totalSnippetSlots} slots)`}
-          </Text>
-        </PaddedContentView>
-        <PaddedContentView>
-          <PrimaryActionButton
-            testID={'microKaraokeSongModerateApprove-button'}
-            buttonText={'Approve'}
-            disabled={!canApprove || approveMutation.isPending}
-            isLoading={approveMutation.isPending}
-            onPress={onApprove}
-          />
-        </PaddedContentView>
-        <ListSection>
-          <ListSubheader>Clips</ListSubheader>
-        </ListSection>
-        {snippets.length === 0 ? (
-          <PaddedContentView padTop={true}>
-            <Text>No clips for this song.</Text>
-          </PaddedContentView>
-        ) : (
-          snippets.map(snippet => (
-            <PaddedContentView key={snippet.snippetID} padTop={true}>
-              <Text>Clip {snippet.snippetIndex + 1}</Text>
-              <UserBylineTag user={snippet.user} onPress={() => openPath(AppPaths.userProfile(snippet.user.userID))} />
-              <ModerationActionRow
-                buttons={[
-                  {
-                    label: 'Watch',
-                    disabled: !snippet.videoURL,
-                    onPress: () => {
-                      if (snippet.videoURL) {
-                        openUrl(snippet.videoURL);
-                      }
-                    },
-                  },
-                  {
-                    label: 'Delete Clip',
-                    disabled: !snippet.videoURL || deleteMutation.isPending,
-                    onPress: () => onDeleteSnippet(snippet.snippetID),
-                  },
-                  {
-                    label: 'Mod User',
-                    onPress: () => openPath(getModerateResourcePath('user', snippet.user.userID)),
-                  },
-                ]}
-              />
-            </PaddedContentView>
-          ))
-        )}
+        <ModerationContentLayoutView
+          content={
+            <RowGroup title={'Content'}>
+              <GroupContentRow>
+                <Text variant={'titleMedium'}>
+                  {song.songName} — {song.artistName}
+                </Text>
+                <Text>
+                  {song.modApproved
+                    ? 'Approved'
+                    : song.completionTime
+                      ? 'Complete, awaiting approval'
+                      : `In progress (${song.totalSnippetSlots} slots)`}
+                </Text>
+              </GroupContentRow>
+              <GroupContentRow>
+                <PrimaryActionButton
+                  testID={'microKaraokeSongModerateApprove-button'}
+                  buttonText={'Approve'}
+                  disabled={!canApprove || approveMutation.isPending}
+                  isLoading={approveMutation.isPending}
+                  onPress={onApprove}
+                />
+              </GroupContentRow>
+            </RowGroup>
+          }
+          actions={
+            <RowGroup title={'Clips'}>
+              {snippets.length === 0 ? (
+                <GroupContentRow>
+                  <Text>No clips for this song.</Text>
+                </GroupContentRow>
+              ) : (
+                snippets.map(snippet => (
+                  <GroupContentRow key={snippet.snippetID}>
+                    <Text>Clip {snippet.snippetIndex + 1}</Text>
+                    <UserBylineTag
+                      user={snippet.user}
+                      onPress={() => openPath(AppPaths.userProfile(snippet.user.userID))}
+                    />
+                    <ModerationActionRow
+                      buttons={[
+                        {
+                          label: 'Watch',
+                          disabled: !snippet.videoURL,
+                          onPress: () => {
+                            if (snippet.videoURL) {
+                              openUrl(snippet.videoURL);
+                            }
+                          },
+                        },
+                        {
+                          label: 'Delete Clip',
+                          disabled: !snippet.videoURL || deleteMutation.isPending,
+                          onPress: () => onDeleteSnippet(snippet.snippetID),
+                        },
+                        {
+                          label: 'Mod User',
+                          onPress: () => openPath(getModerateResourcePath('user', snippet.user.userID)),
+                        },
+                      ]}
+                    />
+                  </GroupContentRow>
+                ))
+              )}
+            </RowGroup>
+          }
+        />
       </ScrollingContentView>
     </AppView>
   );

@@ -28,8 +28,8 @@ interface ScheduleHeaderViewProps {
 type HeaderItem = CruiseDayData | {cruiseDay: 0; isAllDays: true};
 
 /**
- * The cruise day picker above a schedule list. On tablet layouts the day chips are centered when they fit and scroll
- * horizontally, with edge shadows, when they do not.
+ * The cruise day picker above a schedule list. On tablet layouts the day chips sit still in the center when they
+ * fit, and scroll horizontally, with edge shadows, when they do not.
  */
 export const ScheduleHeaderView = (props: ScheduleHeaderViewProps) => {
   const {commonStyles} = useStyles();
@@ -48,12 +48,12 @@ export const ScheduleHeaderView = (props: ScheduleHeaderViewProps) => {
           ...commonStyles.flexRow,
           ...commonStyles.paddingVerticalSmall,
         },
-        centeredRow: {
+        fittedRow: {
           ...commonStyles.flex,
           ...commonStyles.flexRow,
           ...commonStyles.justifyCenter,
         },
-        centeredRowContent: {
+        fittedRowContent: {
           ...commonStyles.flexRow,
           ...commonStyles.paddingHorizontalSmall,
         },
@@ -72,14 +72,14 @@ export const ScheduleHeaderView = (props: ScheduleHeaderViewProps) => {
     return cruiseDays;
   }, [cruiseDays, props.enableAll]);
 
-  // On wider layouts the chips usually all fit, in which case they are centered in a plain row
-  // instead of left-justified in a scroller. The row is measured once per set of chips (their
+  // On wider layouts the chips usually all fit, in which case they sit in a plain row
+  // instead of a scroller. The row is measured once per set of chips (their
   // size does not depend on which view shows them) and the scroller is the fallback when the
   // content is wider than the container. Phones always scroll, skipping the measurement.
   const [containerWidth, setContainerWidth] = useState(0);
   const [measuredContent, setMeasuredContent] = useState<{count: number; width: number} | undefined>(undefined);
   const contentWidth = measuredContent?.count === headerItems.length ? measuredContent.width : undefined;
-  const useCenteredRow =
+  const useFittedRow =
     isTabletLayout && (contentWidth === undefined || (containerWidth > 0 && contentWidth <= containerWidth));
 
   const handleContainerLayout = useCallback((event: LayoutChangeEvent) => {
@@ -185,7 +185,7 @@ export const ScheduleHeaderView = (props: ScheduleHeaderViewProps) => {
     });
 
     return () => cancelAnimationFrame(rafId);
-  }, [safeSelectedDay, cruiseDays, scrollHeaderToDay, useCenteredRow]);
+  }, [safeSelectedDay, cruiseDays, scrollHeaderToDay, useFittedRow]);
 
   const renderItem = useCallback(
     ({item}: {item: HeaderItem}) => {
@@ -206,11 +206,11 @@ export const ScheduleHeaderView = (props: ScheduleHeaderViewProps) => {
     return null;
   }
 
-  if (useCenteredRow) {
+  if (useFittedRow) {
     return (
       <View style={styles.view} onLayout={handleContainerLayout}>
-        <View style={styles.centeredRow}>
-          <View style={styles.centeredRowContent} onLayout={handleContentLayout}>
+        <View style={styles.fittedRow}>
+          <View style={styles.fittedRowContent} onLayout={handleContentLayout}>
             {headerItems.map(item => (
               <React.Fragment key={item.cruiseDay}>{renderItem({item})}</React.Fragment>
             ))}

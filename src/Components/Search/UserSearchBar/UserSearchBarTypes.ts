@@ -24,5 +24,9 @@ export interface UserSearchBarProps {
   disabled?: boolean;
   /** Drops the search bar's own outer margin, for use inside a form field that sits in a FormView. */
   flush?: boolean;
+  /** Lets the results be swiped to favorite, mute, block or contact a user. For the Directory. */
+  swipeable?: boolean;
+  /** Keeps what was typed when a tablet remounts the screen. See `SearchRestoration`. */
+  restoreSearch?: boolean;
   testID: string;
 }

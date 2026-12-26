@@ -5,10 +5,11 @@ import {ModeratorReportFAB} from '#src/Components/Buttons/FloatingActionButtons/
 import {useModerationHeaderButtons} from '#src/Components/Buttons/HeaderButtons/ModerationHeaderButtons';
 import {FezCard} from '#src/Components/Cards/Schedule/FezCard';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
+import {GroupContentRow} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ModerationContentAuthorSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentAuthorSectionView';
+import {ModerationContentLayoutView} from '#src/Components/Views/Moderation/Content/ModerationContentLayoutView';
 import {ModerationContentParticipantsSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentParticipantsSectionView';
 import {ModerationContentReportsSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentReportsSectionView';
 import {ModerationContentSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentSectionView';
@@ -123,25 +124,33 @@ const ModeratePrivateEventScreenInner = ({route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ModerationContentSectionView testIDPrefix={'privateEventModerate'} onViewInContext={onViewInContext}>
-          <PaddedContentView padTop={true}>
-            <FezCard fez={fez} showDay={true} disabled={true} showDescription={true} />
-          </PaddedContentView>
-        </ModerationContentSectionView>
-        <ModerationContentVisibilitySectionView
-          canChangeState={false}
-          isDeleted={data.isDeleted}
-          testIDPrefix={'privateEventModerate'}
+        <ModerationContentLayoutView
+          content={
+            <ModerationContentSectionView testIDPrefix={'privateEventModerate'} onViewInContext={onViewInContext}>
+              <GroupContentRow>
+                <FezCard fez={fez} showDay={true} disabled={true} showDescription={true} />
+              </GroupContentRow>
+            </ModerationContentSectionView>
+          }
+          actions={
+            <ModerationContentVisibilitySectionView
+              canChangeState={false}
+              isDeleted={data.isDeleted}
+              testIDPrefix={'privateEventModerate'}
+            />
+          }
+          history={
+            <ModerationContentParticipantsSectionView
+              participants={event.participants}
+              owner={event.owner}
+              isDeleted={data.isDeleted}
+              isRemoving={removeMutation.isPending}
+              onRemove={onRemove}
+            />
+          }
+          reports={<ModerationContentReportsSectionView reports={data.reports} />}
+          author={<ModerationContentAuthorSectionView moderateUserID={event.owner.userID} />}
         />
-        <ModerationContentParticipantsSectionView
-          participants={event.participants}
-          owner={event.owner}
-          isDeleted={data.isDeleted}
-          isRemoving={removeMutation.isPending}
-          onRemove={onRemove}
-        />
-        <ModerationContentReportsSectionView reports={data.reports} />
-        <ModerationContentAuthorSectionView moderateUserID={event.owner.userID} />
       </ScrollingContentView>
       <ModeratorReportFAB
         reports={data.reports}

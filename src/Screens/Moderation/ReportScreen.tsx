@@ -7,10 +7,8 @@ import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {ReportContentForm} from '#src/Components/Forms/ReportContentForm';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ReportContentPreview} from '#src/Components/Views/Report/ReportContentPreview';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
@@ -82,28 +80,26 @@ const ReportScreenInner = ({route, navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ListSection>
-          <ListSubheader>Form</ListSubheader>
-        </ListSection>
-        <PaddedContentView padTop={true}>
-          <Text>
-            Use this form to report content or users to the Twitarr Moderation Team. We'll review it within 24 hours,
-            and if deemed inappropriate the content will be removed and we may take actions against its author.
-          </Text>
-        </PaddedContentView>
-        <PaddedContentView>
-          <Text>
-            {content
-              ? 'The content you are reporting is attached and shown below. You can add additional information here.'
-              : 'The content you are reporting is attached. You can add additional information here.'}
-          </Text>
-        </PaddedContentView>
-        <ReportContentForm onSubmit={onSubmit} />
+        <RowGroup title={'Form'}>
+          <GroupContentRow>
+            <Text>
+              Use this form to report content or users to the Twitarr Moderation Team. We'll review it within 24 hours,
+              and if deemed inappropriate the content will be removed and we may take actions against its author.
+            </Text>
+          </GroupContentRow>
+          <GroupContentRow>
+            <Text>
+              {content
+                ? 'The content you are reporting is attached and shown below. You can add additional information here.'
+                : 'The content you are reporting is attached. You can add additional information here.'}
+            </Text>
+          </GroupContentRow>
+          <ReportContentForm onSubmit={onSubmit} />
+        </RowGroup>
         {content && (
-          <ListSection>
-            <ListSubheader>Content</ListSubheader>
+          <RowGroup title={'Content'}>
             <ReportContentPreview content={content} />
-          </ListSection>
+          </RowGroup>
         )}
       </ScrollingContentView>
     </AppView>

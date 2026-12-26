@@ -256,21 +256,6 @@ export const getTimeMarker = (
 };
 
 /**
- * Generate an arbitrary time marker for a given moment (date + timezone). This is used
- * to determine whether to show a spacer between two events in a list.
- * @param dateTimeStr String of the Date.
- * @param timeZoneID String of the Time Zone ID.
- * @param includeDay When false, omits the day of week (e.g. "Monday") for single-day views.
- */
-export const getDayMarker = (dateTimeStr?: string, timeZoneID?: string, includeDay: boolean = true) => {
-  if (!dateTimeStr || !timeZoneID) {
-    return;
-  }
-  const format = includeDay ? 'dddd MMM Do' : 'MMM Do';
-  return getBoatTimeMoment(dateTimeStr, timeZoneID).format(format);
-};
-
-/**
  * Label for a day divider in a message or post list, such as "Tuesday Feb 23rd".
  * @param adjustedMoment A moment already shifted by the day boundary hour (see TimeProvider.getAdjustedMoment).
  */

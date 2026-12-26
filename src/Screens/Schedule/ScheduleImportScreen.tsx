@@ -14,17 +14,27 @@ import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingConte
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {createLogger} from '#src/Libraries/Logger';
 import {getCalFeedFromUrl, getEventUid} from '#src/Libraries/Schedule';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFavoriteMutation} from '#src/Queries/Events/EventFavoriteMutations';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
+import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import type {SchedImportFormValues} from '#src/Types/FormValues';
 
 const logger = createLogger('ScheduleImportScreen.tsx');
 
 export const ScheduleImportScreen = () => {
+  return (
+    <DisabledFeatureScreen feature={SwiftarrFeature.schedule} urlPath={'/events'}>
+      <ScheduleImportScreenInner />
+    </DisabledFeatureScreen>
+  );
+};
+
+const ScheduleImportScreenInner = () => {
   const navigation = useCommonStack();
   const {schedBaseUrl, updateServerProfile} = useServerProfile();
   const {data: twitarrEvents, refetch} = useEventsQuery({});

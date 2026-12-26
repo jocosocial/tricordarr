@@ -9,6 +9,9 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
 import type {EventData} from '#src/Structs/ControllerStructs';
 
+/**
+ * The event search field and its results. On a tablet the results are the schedule's grid, divided by day.
+ */
 export const EventSearchBar = () => {
   const [queryEnable, setQueryEnable] = useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
@@ -51,6 +54,7 @@ export const EventSearchBar = () => {
         items={eventList}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} enabled={!!searchQuery} />}
         separator={'day'}
+        tabletGrid={true}
       />
     </>
   );

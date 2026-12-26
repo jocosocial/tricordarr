@@ -15,10 +15,9 @@ export const EditUserProfileQuerySchema = z.object({userID: z.string().optional(
 export type EditUserProfileQuery = z.infer<typeof EditUserProfileQuerySchema>;
 export const EditUserProfileParamsSchema = EditUserProfileQuerySchema.optional();
 
-/** The favorite, block or mute list a user list or search screen shows. */
+/** The favorite, block or mute list a user list screen shows. */
 export const userRelationModeParam = z.enum(['favorite', 'block', 'mute']);
 export const UsersListParamsSchema = z.object({mode: userRelationModeParam.optional()});
-export const SearchUsersParamsSchema = z.object({mode: userRelationModeParam});
 
 /** Whether a performer is an official one or a shadow event's. */
 export const performerTypeParam = z.enum(['official', 'shadow']);

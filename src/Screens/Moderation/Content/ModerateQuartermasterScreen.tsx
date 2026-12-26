@@ -11,6 +11,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {ModerationContentAuthorSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentAuthorSectionView';
 import {ModerationContentHistorySectionView} from '#src/Components/Views/Moderation/Content/ModerationContentHistorySectionView';
+import {ModerationContentLayoutView} from '#src/Components/Views/Moderation/Content/ModerationContentLayoutView';
 import {ModerationContentReportsSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentReportsSectionView';
 import {ModerationContentSectionView} from '#src/Components/Views/Moderation/Content/ModerationContentSectionView';
 import {ModerationContentVisibilitySectionView} from '#src/Components/Views/Moderation/Content/ModerationContentVisibilitySectionView';
@@ -122,32 +123,45 @@ const ModerateQuartermasterScreenInner = ({route}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ModerationContentSectionView
-          testIDPrefix={'quartermasterModerate'}
-          disabled={data.isDeleted}
-          onViewInContext={() => openPath(AppPaths.quartermasterItem(id))}>
-          <DataFieldListItem title={'Item'} description={item.itemName} />
-          <DataFieldListItem title={'Category'} description={QuartermasterCategoryHelpers.getLabel(item.category)} />
-          {item.itemDescription ? <DataFieldListItem title={'Description'} description={item.itemDescription} /> : null}
-          <DataFieldListItem title={'Location'} description={item.location || 'Not specified'} />
-          <DataFieldListItem
-            title={'Owner'}
-            description={
-              item.owner ? `@${item.owner.username}${item.hideOwnerName ? ' (name hidden from users)' : ''}` : 'Unknown'
-            }
-          />
-          {item.image ? <APIImage path={item.image} mode={'scaledimage'} /> : null}
-        </ModerationContentSectionView>
-        <ModerationContentVisibilitySectionView
-          data={data}
-          testIDPrefix={'quartermasterModerate'}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          isDeleting={isDeleting}
+        <ModerationContentLayoutView
+          content={
+            <ModerationContentSectionView
+              testIDPrefix={'quartermasterModerate'}
+              disabled={data.isDeleted}
+              onViewInContext={() => openPath(AppPaths.quartermasterItem(id))}>
+              <DataFieldListItem title={'Item'} description={item.itemName} />
+              <DataFieldListItem
+                title={'Category'}
+                description={QuartermasterCategoryHelpers.getLabel(item.category)}
+              />
+              {item.itemDescription ? (
+                <DataFieldListItem title={'Description'} description={item.itemDescription} />
+              ) : null}
+              <DataFieldListItem title={'Location'} description={item.location || 'Not specified'} />
+              <DataFieldListItem
+                title={'Owner'}
+                description={
+                  item.owner
+                    ? `@${item.owner.username}${item.hideOwnerName ? ' (name hidden from users)' : ''}`
+                    : 'Unknown'
+                }
+              />
+              {item.image ? <APIImage path={item.image} mode={'scaledimage'} /> : null}
+            </ModerationContentSectionView>
+          }
+          actions={
+            <ModerationContentVisibilitySectionView
+              data={data}
+              testIDPrefix={'quartermasterModerate'}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              isDeleting={isDeleting}
+            />
+          }
+          history={<ModerationContentHistorySectionView edits={data.edits} renderEdit={renderEdit} />}
+          reports={<ModerationContentReportsSectionView reports={data.reports} />}
+          author={<ModerationContentAuthorSectionView moderateUserID={item.owner?.userID} />}
         />
-        <ModerationContentHistorySectionView edits={data.edits} renderEdit={renderEdit} />
-        <ModerationContentReportsSectionView reports={data.reports} />
-        <ModerationContentAuthorSectionView moderateUserID={item.owner?.userID} />
       </ScrollingContentView>
       <ModeratorReportFAB
         reports={data.reports}

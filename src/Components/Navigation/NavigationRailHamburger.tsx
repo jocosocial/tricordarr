@@ -13,12 +13,12 @@ const DOT_SIZE = 10;
 
 interface NavigationRailHamburgerProps {
   onPress: () => void;
-  /** Whether the rail is docked open, for the accessibility label. */
+  /** Whether the rail is open, for the accessibility label. */
   expanded: boolean;
 }
 
 /**
- * The rail's hamburger, in the top-left corner of its header block. It docks the rail open and closed. Shows an empty
+ * The rail's hamburger, in the top-left corner of its header block. It opens and closes the rail. Shows an empty
  * alert dot (no number) while any privileged badge (Community Support, Moderator Actions, Server Admin) is non-zero;
  * those rows keep their counts in the rail.
  */

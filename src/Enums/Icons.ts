@@ -1,5 +1,7 @@
 // https://pictogrammers.com/library/mdi/
 export enum AppIcons {
+  // Grouped rows
+  chevronRight = 'chevron-right',
   // Chat
   seamailCreate = 'email-plus',
   seamail = 'email-outline',
@@ -13,6 +15,9 @@ export enum AppIcons {
   privateNoteEdit = 'note-edit',
   // Generic
   new = 'plus',
+  chevronDown = 'chevron-down',
+  chevronUp = 'chevron-up',
+  // Schedule views
   insert = 'plus-circle-outline',
   insertClose = 'close-circle-outline',
   dismissCard = 'close-circle-outline',
@@ -116,6 +121,7 @@ export enum AppIcons {
   text = 'text',
   altAccount = 'account-switch',
   decks = 'elevator',
+  rooms = 'door',
   dailyTheme = 'drama-masks',
   forumUnread = 'message-badge',
   circle = 'circle-medium',

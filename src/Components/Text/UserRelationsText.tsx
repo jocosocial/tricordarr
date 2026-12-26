@@ -8,7 +8,7 @@ import {AppIcons} from '#src/Enums/Icons';
 export const ModeratorBlockText = () => {
   const {commonStyles, styleDefaults} = useStyles();
   return (
-    <Text style={[commonStyles.marginBottomSmall]}>
+    <Text style={commonStyles.textCenter}>
       <AppIcon icon={AppIcons.moderator} size={styleDefaults.iconSizeSmall} />
       &nbsp; You're a Moderator. You'll still see their content. Blocking does hide your non-Mod alt accounts from this
       person, and vice-versa.
@@ -19,7 +19,7 @@ export const ModeratorBlockText = () => {
 export const UserBlockText = () => {
   const {commonStyles} = useStyles();
   return (
-    <Text style={[commonStyles.marginBottomSmall]}>
+    <Text style={commonStyles.textCenter}>
       Blocking a user will hide all that user's content from you, and also hide all your content from them.
     </Text>
   );
@@ -28,7 +28,7 @@ export const UserBlockText = () => {
 export const ModeratorMuteText = () => {
   const {commonStyles, styleDefaults} = useStyles();
   return (
-    <Text style={[commonStyles.marginBottomSmall]}>
+    <Text style={commonStyles.textCenter}>
       <AppIcon icon={AppIcons.moderator} size={styleDefaults.iconSizeSmall} />
       &nbsp; You're a Moderator. You'll still see their content.
     </Text>
@@ -37,26 +37,19 @@ export const ModeratorMuteText = () => {
 
 export const UserMuteText = () => {
   const {commonStyles} = useStyles();
-  return (
-    <Text style={[commonStyles.marginBottomSmall]}>Muting a user will hide all that user's content from you.</Text>
-  );
+  return <Text style={commonStyles.textCenter}>Muting a user will hide all that user's content from you.</Text>;
 };
 
 export const UserFavoriteText = () => {
   const {commonStyles} = useStyles();
-  return (
-    <Text style={[commonStyles.marginBottomSmall]}>
-      Favoriting a user allows them to call you with KrakenTalk™. You can swipe on each user to see additional actions.
-      Long-press to select multiple users.
-    </Text>
-  );
+  return <Text style={commonStyles.textCenter}>Favoriting a user allows them to call you with KrakenTalk™.</Text>;
 };
 
 export const UserDirectoryText = () => {
   const {commonStyles} = useStyles();
   return (
     <Text style={[commonStyles.marginBottomSmall]}>
-      Enter partial username above to find a user, then tap on a match to view their profile.
+      Enter part of a name to find a user, then tap a match to view their profile, or swipe it for more actions.
     </Text>
   );
 };

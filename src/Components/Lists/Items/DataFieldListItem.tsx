@@ -1,10 +1,14 @@
 import React, {type ReactNode, useCallback, useMemo, useState} from 'react';
-import {StyleSheet, type TextStyle, type ViewStyle} from 'react-native';
-import type {List} from 'react-native-paper';
+import {StyleSheet, type TextStyle, View, type ViewStyle} from 'react-native';
+import {type List, Text} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {BaseListItem} from '#src/Components/Lists/BaseListItem';
+import {useInsideRowGroup} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
+import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {AppIcons} from '#src/Enums/Icons';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {toSecureString} from '#src/Libraries/StringUtils';
 
@@ -21,7 +25,17 @@ interface DataFieldListItemProps {
   icon?: string;
   onLongPress?: () => void;
   sensitive?: boolean;
+  /**
+   * Inside a `RowGroup`, put a short value on the right of its label on one line. At large text sizes it drops
+   * below the label. Leave it off for long values such as IDs, URLs and tokens.
+   */
+  inline?: boolean;
+  /** Show a chevron on the right to mark a row that opens a screen. */
+  chevron?: boolean;
 }
+
+/** From this text scale up an inline value no longer fits beside its label, so it drops below. */
+const INLINE_MAX_TEXT_SCALE = 1.3;
 
 /**
  * List.Item wrapper for displaying information or data to the user in a consistent manner.
@@ -41,10 +55,17 @@ export const DataFieldListItem = ({
   left,
   onLongPress,
   sensitive = false,
+  inline = false,
+  chevron = false,
 }: DataFieldListItemProps) => {
   const [showSensitive, setShowSensitive] = useState(false);
   const {commonStyles} = useStyles();
   const {setString} = useClipboard();
+  const {theme} = useAppTheme();
+  // The size text actually renders at: the chosen scale, or the device's at Default.
+  const {scale: chosenScale, followsDevice, deviceScale} = useTextScale();
+  const scale = followsDevice ? deviceScale : chosenScale;
+  const inGroup = useInsideRowGroup();
   const styles = StyleSheet.create({
     title: {
       ...commonStyles.fontSizeLabel,
@@ -70,6 +91,24 @@ export const DataFieldListItem = ({
      */
     content: {
       ...commonStyles.paddingLeftSmall,
+    },
+    inlineTitle: {
+      ...commonStyles.fontSizeDefault,
+      ...titleStyle,
+      ...commonStyles.onBackground,
+    },
+    inlineValue: {
+      ...commonStyles.fontSizeDefault,
+      ...commonStyles.flexShrink,
+      color: theme.colors.onSurfaceVariant,
+      textAlign: 'right',
+    },
+    right: {
+      ...commonStyles.flexRow,
+      ...commonStyles.alignItemsCenter,
+      ...commonStyles.gapSmall,
+      ...commonStyles.flexShrink,
+      alignSelf: 'center',
     },
   });
 
@@ -104,13 +143,28 @@ export const DataFieldListItem = ({
   const copyDescription =
     typeof displayDescription === 'string' && displayDescription ? () => setString(displayDescription) : undefined;
 
+  const isInline = inline && inGroup && scale < INLINE_MAX_TEXT_SCALE && typeof displayDescription === 'string';
+  const showChevron = chevron && inGroup;
+
+  const getRight = () => (
+    <View style={styles.right}>
+      {isInline ? (
+        <Text style={styles.inlineValue} numberOfLines={1}>
+          {displayDescription as string}
+        </Text>
+      ) : null}
+      {showChevron ? <AppIcon icon={AppIcons.chevronRight} /> : null}
+    </View>
+  );
+
   return (
     <BaseListItem
+      right={isInline || showChevron ? getRight : undefined}
       left={left || getIcon}
       style={styles.item}
-      titleStyle={styles.title}
+      titleStyle={isInline ? styles.inlineTitle : styles.title}
       descriptionStyle={styles.description}
-      description={displayDescription}
+      description={isInline ? undefined : displayDescription}
       descriptionNumberOfLines={0}
       title={title}
       onPress={sensitive || onPress ? handlePress : undefined}

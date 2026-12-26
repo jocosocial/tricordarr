@@ -7,13 +7,12 @@ import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
+import {FormView} from '#src/Components/Forms/FormView';
 import {QuerySettingsForm} from '#src/Components/Forms/Settings/QuerySettingsForm';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
@@ -162,42 +161,43 @@ export const QuerySettingsScreen = () => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={isFetchingHealth} enabled={false} />}>
-        <ListSubheader>Query Cache</ListSubheader>
-        <DataFieldListItem
-          title={'Oldest Item'}
-          description={oldestCacheTime === undefined ? 'None' : <RelativeTimeTag date={new Date(oldestCacheTime)} />}
-        />
-        <DataFieldListItem title={'Query Item Count'} description={cacheItemCount.toString()} />
-        <DataFieldListItem
-          title={'Last Query Bust'}
-          description={lastBustDate ? <RelativeTimeTag date={lastBustDate} /> : 'Never'}
-        />
-        <PaddedContentView padTop={true}>
-          <PrimaryActionButton
-            testID={'clearQueryCache-button'}
-            buttonText={'Clear Query Cache'}
-            onPress={bustQueryCache}
-            buttonColor={theme.colors.twitarrNegativeButton}
-            style={commonStyles.marginBottom}
+        <RowGroup title={'Query Cache'}>
+          <DataFieldListItem
+            title={'Oldest Item'}
+            description={oldestCacheTime === undefined ? 'None' : <RelativeTimeTag date={new Date(oldestCacheTime)} />}
           />
-          <PrimaryActionButton
-            testID={'clearImageCache-button'}
-            buttonText={'Clear Image Cache'}
-            onPress={clearImageCache}
-            disabled={isClearingImageCache}
-            isLoading={isClearingImageCache}
-            buttonColor={theme.colors.twitarrNegativeButton}
-            style={commonStyles.marginBottom}
+          <DataFieldListItem title={'Query Item Count'} description={cacheItemCount.toString()} />
+          <DataFieldListItem
+            title={'Last Query Bust'}
+            description={lastBustDate ? <RelativeTimeTag date={lastBustDate} /> : 'Never'}
           />
-          {appConfig.enableDeveloperOptions && (
+          <FormView>
             <PrimaryActionButton
-              testID={'queryKeys-button'}
-              buttonText={'Query Keys'}
-              onPress={() => openPath(AppPaths.queryKeysSettings())}
-              buttonColor={theme.colors.twitarrNeutralButton}
+              testID={'clearQueryCache-button'}
+              buttonText={'Clear Query Cache'}
+              onPress={bustQueryCache}
+              buttonColor={theme.colors.twitarrNegativeButton}
+              style={commonStyles.marginBottom}
             />
-          )}
-        </PaddedContentView>
+            <PrimaryActionButton
+              testID={'clearImageCache-button'}
+              buttonText={'Clear Image Cache'}
+              onPress={clearImageCache}
+              disabled={isClearingImageCache}
+              isLoading={isClearingImageCache}
+              buttonColor={theme.colors.twitarrNegativeButton}
+              style={commonStyles.marginBottom}
+            />
+            {appConfig.enableDeveloperOptions && (
+              <PrimaryActionButton
+                testID={'queryKeys-button'}
+                buttonText={'Query Keys'}
+                onPress={() => openPath(AppPaths.queryKeysSettings())}
+                buttonColor={theme.colors.twitarrNeutralButton}
+              />
+            )}
+          </FormView>
+        </RowGroup>
         <FormSection title={'Pending Content'}>
           <SwitchRow
             testID={'pendingContentEnabled-switch'}
@@ -211,10 +211,9 @@ export const QuerySettingsScreen = () => {
         </FormSection>
         {appConfig.enableDeveloperOptions && (
           <>
-            <ListSection>
-              <ListSubheader>Connection Disruption</ListSubheader>
+            <RowGroup title={'Connection Disruption'}>
               <DataFieldListItem title={'Error Count'} description={errorCount.toString()} />
-              <PaddedContentView padTop={true}>
+              <FormView>
                 <PrimaryActionButton
                   testID={'triggerDisruption-button'}
                   buttonText={'Trigger Disruption'}
@@ -228,12 +227,11 @@ export const QuerySettingsScreen = () => {
                   onPress={refetchHealth}
                   buttonColor={theme.colors.twitarrNeutralButton}
                 />
-              </PaddedContentView>
-            </ListSection>
-            <ListSection>
-              <ListSubheader>Tuning</ListSubheader>
+              </FormView>
+            </RowGroup>
+            <RowGroup title={'Tuning'}>
               <QuerySettingsForm initialValues={initialValues} onSubmit={onSubmit} />
-            </ListSection>
+            </RowGroup>
           </>
         )}
       </ScrollingContentView>

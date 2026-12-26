@@ -1,6 +1,6 @@
 /**
  * Mode for user relation list screens (favorites, blocks, mutes).
- * Used by UsersListScreen, SearchUsersScreen, and cache reducer. Endpoints live in `UserCacheKeys.ts`.
+ * Used by UsersListScreen and the cache reducer. Endpoints live in `UserCacheKeys.ts`.
  */
 export type UserRelationMode = 'favorite' | 'block' | 'mute';
 
@@ -8,12 +8,6 @@ export const USER_RELATION_SCREEN_TITLES: Record<UserRelationMode, string> = {
   favorite: 'Favorite Users',
   block: 'Blocked Users',
   mute: 'Muted Users',
-};
-
-export const USER_RELATION_SEARCH_SCREEN_TITLES: Record<UserRelationMode, string> = {
-  favorite: 'Add Favorite',
-  block: 'Add Block',
-  mute: 'Add Mute',
 };
 
 export const USER_RELATION_ACTIONS: Record<UserRelationMode, {add: string; remove: string}> = {

@@ -1,0 +1,68 @@
+# The tablet rail opens over the content and closes again by itself: on a tap on the dimmed content, on any destination
+# (the current one included), and on Android Back, which must not also leave the screen.
+#
+# Precondition: a tablet, with the app running and signed in (run ../OOBE/Login.yaml first) and the rail closed.
+#
+# Env (pass with `-e NAME=value`): APP_ID
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: "navigationRail-view"
+    timeout: 120000
+- openLink: "tricordarr://home"
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "navigationRailScrim-button"
+
+# A tap on the dimmed content closes it. The point is over the content, right of the open rail.
+- tapOn:
+    id: "navigationRailHamburger-button"
+- assertVisible:
+    id: "navigationRailScrim-button"
+- tapOn:
+    point: "80%,50%"
+- extendedWaitUntil:
+    notVisible:
+      id: "navigationRailScrim-button"
+    timeout: 5000
+
+# A destination closes it.
+- tapOn:
+    id: "navigationRailHamburger-button"
+- assertVisible:
+    id: "navigationRailScrim-button"
+- tapOn:
+    id: "navigationRailSettings-button"
+- extendedWaitUntil:
+    notVisible:
+      id: "navigationRailScrim-button"
+    timeout: 5000
+- assertVisible: "Server URL.*"
+
+# So does the destination already showing.
+- tapOn:
+    id: "navigationRailHamburger-button"
+- tapOn:
+    id: "navigationRailSettings-button"
+- extendedWaitUntil:
+    notVisible:
+      id: "navigationRailScrim-button"
+    timeout: 5000
+- assertVisible: "Server URL.*"
+
+# Android Back closes it and nothing else.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: "navigationRailHamburger-button"
+      - assertVisible:
+          id: "navigationRailScrim-button"
+      - back
+      - extendedWaitUntil:
+          notVisible:
+            id: "navigationRailScrim-button"
+          timeout: 5000
+      - assertVisible: "Server URL.*"

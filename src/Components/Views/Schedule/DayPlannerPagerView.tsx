@@ -18,7 +18,6 @@ import {
   type DayPlannerScrollController,
 } from '#src/Components/Views/Schedule/DayPlannerPage';
 import {ScheduleHeaderView} from '#src/Components/Views/Schedule/ScheduleHeaderView';
-import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useScheduleCruiseDay} from '#src/Context/Contexts/ScheduleCruiseDayContext';
@@ -283,7 +282,6 @@ export const DayPlannerPagerView = ({variant}: DayPlannerPagerViewProps) => {
 
   return (
     <AppView contentWidth={'full'}>
-      <TimezoneWarningView />
       <ScheduleHeaderView
         selectedCruiseDay={selectedCruiseDay}
         setCruiseDay={setSelectedCruiseDay}

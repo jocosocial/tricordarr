@@ -4,11 +4,10 @@ import {Text} from 'react-native-paper';
 import {TodayCard} from '#src/Components/Cards/TodayCard';
 import {PreRegistrationListItem} from '#src/Components/Lists/Items/PreRegistrationListItem';
 import {ListSection} from '#src/Components/Lists/ListSection';
-import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useTodayCardsShownContext} from '#src/Context/Contexts/TodayCardsShownContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useTodayCard} from '#src/Hooks/Account/useTodayCard';
 import {useOpenDestination} from '#src/Hooks/UI/useOpenDestination';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -78,12 +77,11 @@ export const TodayPreRegistrationCardInner = ({onDismiss}: TodayPreRegistrationC
  * The Today card of suggested actions shown while pre-registration is on. Renders nothing otherwise, or once hidden.
  */
 export const TodayPreRegistrationCard = () => {
-  const {preRegistrationMode} = usePreRegistration();
-  const {visible, canDismiss, dismiss} = useTodayCard('preRegistration');
+  const shown = useTodayCardsShownContext()?.preRegistration;
 
-  if (!preRegistrationMode || !visible) {
+  if (!shown) {
     return null;
   }
 
-  return <TodayPreRegistrationCardInner onDismiss={canDismiss ? dismiss : undefined} />;
+  return <TodayPreRegistrationCardInner onDismiss={shown.canDismiss ? shown.dismiss : undefined} />;
 };

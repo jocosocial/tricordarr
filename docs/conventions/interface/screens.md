@@ -9,26 +9,55 @@ A checkpoint replaces a screen's content when the user can't use it yet. Wrap th
 order:
 
 ```tsx
-<MaintenanceModeScreen>
-  <LoggedInScreen>
-    <PreRegistrationScreen helpScreen={...}>
-      <DisabledFeatureScreen feature={...}>
-        <ExampleScreenInner />
-      </DisabledFeatureScreen>
-    </PreRegistrationScreen>
-  </LoggedInScreen>
-</MaintenanceModeScreen>
+<LoggedInScreen>
+  <PreRegistrationScreen helpScreen={...}>
+    <DisabledFeatureScreen feature={...}>
+      <ExampleScreenInner />
+    </DisabledFeatureScreen>
+  </PreRegistrationScreen>
+</LoggedInScreen>
 ```
+
+- Maintenance mode needs no checkpoint. The navigators replace every screen that can't work during it. See
+  [When the Server Says No](../data/server-access.md).
 
 - Leave out `LoggedInScreen` only if Swiftarr lets anyone read the data. Then hide every control that needs an account,
   such as a Favorites filter.
 - A screen about the user's own things keeps `LoggedInScreen`, even when the rest of the feature is open.
 - Add a new checkpoint to `CheckpointPreview`, so it shows up in Settings > Developers > Checkpoints.
 
+## Banners
+
+A tablet can have two screens in one window, so a banner that each screen draws shows twice. Who draws a banner depends on
+what it is about:
+
+| The banner is about | Example | Who draws it |
+|---|---|---|
+| The app, the server or the device | Connection, maintenance, pre-registration | `AppBanners` |
+| Every time on the ship | Wrong time zone or clock | `AppBanners`, for a route with `showsTimes` |
+| What the user is typing | Unsaved changes | `AppView`, or the split view |
+| This screen's own content | Moderated post, rate limit, posting as a moderator | The screen |
+
+- **To decide, ask whether the screen beside it would say the same.** If so, it goes in `AppBanners`. ESLint stops a screen
+  from drawing one of those.
+- **A screen about times sets `showsTimes` in the route table.** Don't pass it as a prop, because the split view has to
+  know it before the screen draws.
+- **A banner never moves the other pane.** The time banner spans both panes when the list shows times. Beside any other
+  list, only the pane with the times has it.
+- **A checkpoint is content, not a banner.** Each pane shows its own. Maintenance mode covers everything, so its card shows
+  once, in the list's pane, and the pane beside it is blank.
+- **A toast shows once too**, in the detail pane when one is open. `AppView` handles that.
+
 ## Titles
 
-The header names the kind of screen, such as "Venue". It never shows content, because text from users or the server can be
-any length. Put a thread's subject or a menu's name in the body with `ListTitleView`.
+The navigation header's title is constant. It names the kind of screen, such as "Venue" or "Category", and never what the
+user is looking at, because text from users or the server can be any length. This is the same on a phone, on a tablet and
+in either pane of a split view.
+
+- **`ListTitleView` says what is being viewed**, such as a thread's subject or a category's name. It is the first thing in
+  the body, centered.
+- **Use `align={'left'}` for a heading over one section of a list**, such as Personal Categories on the forum Categories screen.
+- **Set the title once, in the navigator's `options`.** Don't set it from loaded data with `setOptions`.
 
 A short title that shows the screen's state is fine, such as "Selected: 3".
 

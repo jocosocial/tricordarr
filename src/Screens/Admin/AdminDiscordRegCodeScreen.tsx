@@ -8,8 +8,7 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -58,12 +57,11 @@ const AdminDiscordRegCodeScreenInner = () => {
             codes.
           </Text>
         </PaddedContentView>
-        <ListSection>
-          <ListSubheader>Discord Codes</ListSubheader>
-        </ListSection>
-        <DataFieldListItem title={'Allocated'} description={stats?.allocatedDiscordCodes} />
-        <DataFieldListItem title={'Assigned'} description={stats?.assignedDiscordCodes} />
-        <DataFieldListItem title={'Used'} description={stats?.usedDiscordCodes} />
+        <RowGroup title={'Discord Codes'}>
+          <DataFieldListItem inline={true} title={'Allocated'} description={stats?.allocatedDiscordCodes} />
+          <DataFieldListItem inline={true} title={'Assigned'} description={stats?.assignedDiscordCodes} />
+          <DataFieldListItem inline={true} title={'Used'} description={stats?.usedDiscordCodes} />
+        </RowGroup>
         <Formik
           initialValues={{discordUsername: ''}}
           onSubmit={(values, helpers) => {
@@ -94,7 +92,11 @@ const AdminDiscordRegCodeScreenInner = () => {
             </FormView>
           )}
         </Formik>
-        {result && <DataFieldListItem title={'Assigned Code'} description={displayString(result.regCode)} />}
+        {result && (
+          <RowGroup>
+            <DataFieldListItem title={'Assigned Code'} description={displayString(result.regCode)} />
+          </RowGroup>
+        )}
       </ScrollingContentView>
     </AppView>
   );

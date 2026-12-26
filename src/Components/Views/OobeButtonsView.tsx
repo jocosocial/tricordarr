@@ -3,6 +3,8 @@ import {StyleSheet, View} from 'react-native';
 import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
+import {ContentColumnView} from '#src/Components/Views/Content/ContentColumnView';
+import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 
@@ -30,6 +32,10 @@ interface OobeButtonsViewProps {
   rightButtonTextColor?: string;
 }
 
+/**
+ * The Back and Next buttons pinned below a setup step. They sit in the content column with the step, and clear the
+ * home indicator on a tablet, where the screen runs under it.
+ */
 export const OobeButtonsView = ({
   leftText = 'Previous',
   leftOnPress,
@@ -53,6 +59,7 @@ export const OobeButtonsView = ({
 }: OobeButtonsViewProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
+  const bottomInset = useScreenBottomInset();
 
   const styles = StyleSheet.create({
     buttonContainer: {
@@ -60,6 +67,7 @@ export const OobeButtonsView = ({
       ...commonStyles.paddingHorizontal,
       ...commonStyles.paddingVertical,
       ...commonStyles.alignItemsCenter,
+      ...(bottomInset ? {marginBottom: bottomInset} : undefined),
     },
     leftButtonContainer: {
       ...commonStyles.flex0,
@@ -80,49 +88,51 @@ export const OobeButtonsView = ({
   });
 
   return (
-    <View style={styles.buttonContainer}>
-      <View style={styles.leftButtonContainer}>
-        {leftText && leftOnPress && (
-          <PrimaryActionButton
-            buttonText={leftText}
-            onPress={leftOnPress}
-            style={styles.leftButton}
-            mode={leftMode}
-            disabled={leftDisabled}
-            textColor={leftButtonTextColor || theme.colors.onBackground}
-            buttonColor={leftButtonColor}
-            testID={oobeButtonTestID(leftText)}
-          />
-        )}
+    <ContentColumnView>
+      <View style={styles.buttonContainer}>
+        <View style={styles.leftButtonContainer}>
+          {leftText && leftOnPress && (
+            <PrimaryActionButton
+              buttonText={leftText}
+              onPress={leftOnPress}
+              style={styles.leftButton}
+              mode={leftMode}
+              disabled={leftDisabled}
+              textColor={leftButtonTextColor || theme.colors.onBackground}
+              buttonColor={leftButtonColor}
+              testID={oobeButtonTestID(leftText)}
+            />
+          )}
+        </View>
+        <View style={styles.middleButtonContainer}>
+          {middleText && middleOnPress && (
+            <PrimaryActionButton
+              buttonText={middleText}
+              onPress={middleOnPress}
+              mode={middleMode}
+              disabled={middleDisabled}
+              icon={middleIcon}
+              buttonColor={middleButtonColor}
+              textColor={middleButtonTextColor}
+              testID={oobeButtonTestID(middleText)}
+            />
+          )}
+        </View>
+        <View style={styles.rightButtonContainer}>
+          {rightText && rightOnPress && (
+            <PrimaryActionButton
+              buttonText={rightText}
+              onPress={rightOnPress}
+              style={styles.rightButton}
+              mode={rightMode}
+              disabled={rightDisabled}
+              buttonColor={rightButtonColor}
+              textColor={rightButtonTextColor || theme.colors.onTwitarrPositiveButton}
+              testID={oobeButtonTestID(rightText)}
+            />
+          )}
+        </View>
       </View>
-      <View style={styles.middleButtonContainer}>
-        {middleText && middleOnPress && (
-          <PrimaryActionButton
-            buttonText={middleText}
-            onPress={middleOnPress}
-            mode={middleMode}
-            disabled={middleDisabled}
-            icon={middleIcon}
-            buttonColor={middleButtonColor}
-            textColor={middleButtonTextColor}
-            testID={oobeButtonTestID(middleText)}
-          />
-        )}
-      </View>
-      <View style={styles.rightButtonContainer}>
-        {rightText && rightOnPress && (
-          <PrimaryActionButton
-            buttonText={rightText}
-            onPress={rightOnPress}
-            style={styles.rightButton}
-            mode={rightMode}
-            disabled={rightDisabled}
-            buttonColor={rightButtonColor}
-            textColor={rightButtonTextColor || theme.colors.onTwitarrPositiveButton}
-            testID={oobeButtonTestID(rightText)}
-          />
-        )}
-      </View>
-    </View>
+    </ContentColumnView>
   );
 };

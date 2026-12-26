@@ -5,8 +5,13 @@
 
 export type WidthClass = 'compact' | 'medium' | 'expanded';
 
-/** Window width (dp) at which `medium` begins. Material window size classes. */
+/** Container width (dp) at which `medium` begins. Material window size classes. Used for sheets and menus. */
 export const MEDIUM_MIN_WIDTH = 600;
+/**
+ * Window width (dp) at which the window's `medium` begins. Higher than a container's, so a 7 inch tablet in portrait
+ * and a half-screen iPad get the phone layout rather than a rail squeezed beside a narrow column.
+ */
+export const WINDOW_MEDIUM_MIN_WIDTH = 720;
 /** Window width (dp) at which `expanded` begins. Material window size classes. */
 export const EXPANDED_MIN_WIDTH = 840;
 
@@ -17,19 +22,28 @@ export interface WidthClassOptions<T> {
   default?: T;
 }
 
-/**
- * Classify a window width into a Material width class.
- * compact < 600, medium 600-839, expanded >= 840.
- */
-export const getWidthClass = (width: number): WidthClass => {
+/** Classify a width given where `medium` begins. Expanded is 840 for both windows and containers. */
+const classifyWidth = (width: number, mediumMinWidth: number): WidthClass => {
   if (width >= EXPANDED_MIN_WIDTH) {
     return 'expanded';
   }
-  if (width >= MEDIUM_MIN_WIDTH) {
+  if (width >= mediumMinWidth) {
     return 'medium';
   }
   return 'compact';
 };
+
+/**
+ * Classify the width of a container (a sheet, menu or dialog) inside the window.
+ * compact < 600, medium 600-839, expanded >= 840. The window uses `getWindowWidthClass` instead.
+ */
+export const getWidthClass = (width: number): WidthClass => classifyWidth(width, MEDIUM_MIN_WIDTH);
+
+/**
+ * Classify the width of the app's window.
+ * compact < 720, medium 720-839, expanded >= 840. This is what decides the bottom bar or the rail.
+ */
+export const getWindowWidthClass = (width: number): WidthClass => classifyWidth(width, WINDOW_MEDIUM_MIN_WIDTH);
 
 /**
  * Pick a value for a width class. Resolution is mobile-first: a class with no value of its own

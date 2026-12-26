@@ -1,9 +1,7 @@
-import type {PropsWithChildren} from 'react';
-import {View} from 'react-native';
+import {Children, type PropsWithChildren} from 'react';
 
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {getModerateResourcePath} from '#src/Libraries/ModerationNavigation';
 
@@ -16,27 +14,28 @@ interface ModerationContentAuthorSectionViewProps extends PropsWithChildren {
 
 /**
  * Section of Moderation content screens showing actions available against the author.
+ * Draws nothing when there is neither a Moderate User row nor any children, so no empty group is shown.
  * @param moderateUserID - The user ID of the content author. Omit when already on that user's screen.
- * @param children - Additional screen-specific actions or content.
+ * @param children - Additional screen-specific actions or content, each one a row.
  */
 export const ModerationContentAuthorSectionView = ({
   moderateUserID,
   children,
 }: ModerationContentAuthorSectionViewProps) => {
   const openPath = useOpenPath();
+  if (!moderateUserID && Children.toArray(children).length === 0) {
+    return null;
+  }
   return (
-    <View>
-      <ListSection>
-        <ListSubheader>Author</ListSubheader>
-      </ListSection>
-      {moderateUserID && (
+    <RowGroup title={'Author'}>
+      {moderateUserID ? (
         <NavigationListItem
           title={'Moderate User'}
           description={'Open the moderation screen for the content author.'}
           onPress={() => openPath(getModerateResourcePath('user', moderateUserID))}
         />
-      )}
+      ) : null}
       {children}
-    </View>
+    </RowGroup>
   );
 };

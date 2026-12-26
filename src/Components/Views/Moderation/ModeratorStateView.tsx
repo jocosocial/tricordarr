@@ -1,11 +1,10 @@
 import React, {useMemo} from 'react';
-import {View} from 'react-native';
 import {Menu} from 'react-native-paper';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
+import {GroupContentRow} from '#src/Components/Lists/RowGroup';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useModeration} from '#src/Context/Contexts/ModerationContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {ContentModerationStatusHelpers} from '#src/Helpers/Enums/ContentModerationStatusHelpers';
@@ -18,7 +17,7 @@ interface ModeratorStateViewProps {
 }
 
 /**
- * Current moderation status and Set State menu for a piece of content.
+ * Current moderation status and Set State menu for a piece of content, as two rows of the enclosing `RowGroup`.
  */
 export const ModeratorStateView = ({data}: ModeratorStateViewProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
@@ -28,12 +27,12 @@ export const ModeratorStateView = ({data}: ModeratorStateViewProps) => {
   const actions = useModerationContentActions(context.cacheKeys);
 
   return (
-    <View>
+    <>
       <DataFieldListItem
         title={'Current State'}
         description={ContentModerationStatusHelpers.getLabel(data.moderationStatus)}
       />
-      <PaddedContentView>
+      <GroupContentRow>
         <AppMenu
           visible={visible}
           onDismiss={closeMenu}
@@ -60,7 +59,7 @@ export const ModeratorStateView = ({data}: ModeratorStateViewProps) => {
             />
           ))}
         </AppMenu>
-      </PaddedContentView>
-    </View>
+      </GroupContentRow>
+    </>
   );
 };

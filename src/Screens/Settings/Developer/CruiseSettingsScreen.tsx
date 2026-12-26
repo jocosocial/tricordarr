@@ -5,10 +5,10 @@ import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
+import {FormView} from '#src/Components/Forms/FormView';
 import {CruiseSettingsForm} from '#src/Components/Forms/Settings/CruiseSettingsForm';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
@@ -111,25 +111,27 @@ export const CruiseSettingsScreen = () => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} enabled={false} />}>
-        <ListSubheader>Voyage</ListSubheader>
-        <PaddedContentView padTop={true} padBottom={false}>
-          <PrimaryActionButton
-            testID={'reloadFromServer-button'}
-            buttonText={'Reload From Server'}
-            onPress={reloadClientConfig}
-            buttonColor={theme.colors.twitarrNeutralButton}
-          />
-        </PaddedContentView>
-        <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} schedApiKeyDisabled={!hasAccount} />
-        <ListSubheader>Pre-Registration</ListSubheader>
-        <PaddedContentView padTop={true}>
-          <PrimaryActionButton
-            testID={'cruisePreRegistration-button'}
-            buttonText={preRegistrationMode ? 'Disable' : 'Enable'}
-            onPress={togglePreRegistrationMode}
-            buttonColor={theme.colors.twitarrNeutralButton}
-          />
-        </PaddedContentView>
+        <RowGroup title={'Voyage'}>
+          <FormView>
+            <PrimaryActionButton
+              testID={'reloadFromServer-button'}
+              buttonText={'Reload From Server'}
+              onPress={reloadClientConfig}
+              buttonColor={theme.colors.twitarrNeutralButton}
+            />
+          </FormView>
+          <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} schedApiKeyDisabled={!hasAccount} />
+        </RowGroup>
+        <RowGroup title={'Pre-Registration'}>
+          <FormView>
+            <PrimaryActionButton
+              testID={'cruisePreRegistration-button'}
+              buttonText={preRegistrationMode ? 'Disable' : 'Enable'}
+              onPress={togglePreRegistrationMode}
+              buttonColor={theme.colors.twitarrNeutralButton}
+            />
+          </FormView>
+        </RowGroup>
         <FormSection title={'Client'}>
           <SwitchRow
             testID={'dismissMinAccessWarning-switch'}

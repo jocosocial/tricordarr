@@ -7,8 +7,7 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -189,10 +188,7 @@ interface BulkUserVerifySummaryProps {
 
 const BulkUserVerifySummary = ({data}: BulkUserVerifySummaryProps) => {
   return (
-    <>
-      <ListSection>
-        <ListSubheader>{data.changesApplied ? 'Applied Result' : 'Verification Preview'}</ListSubheader>
-      </ListSection>
+    <RowGroup title={data.changesApplied ? 'Applied Result' : 'Verification Preview'}>
       <CountItems title={'Users'} counts={data.userCounts} />
       <CountItems title={'Performers'} counts={data.performerCounts} />
       <CountItems title={'Needs Photographer'} counts={data.needsPhotographerCounts} />
@@ -208,7 +204,7 @@ const BulkUserVerifySummary = ({data}: BulkUserVerifySummaryProps) => {
       {data.otherErrors.length > 0 && (
         <DataFieldListItem title={'Other Errors'} description={data.otherErrors.join('\n')} />
       )}
-    </>
+    </RowGroup>
   );
 };
 

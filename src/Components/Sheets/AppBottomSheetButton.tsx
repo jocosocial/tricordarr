@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet} from 'react-native';
+import {StyleSheet, type ViewStyle} from 'react-native';
 import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -24,6 +24,10 @@ interface AppBottomSheetButtonProps {
   buttonColor?: string;
   /** Overrides the text and icon color; pair with `buttonColor`. */
   textColor?: string;
+  /** Replaces the full-row width, for buttons side by side. */
+  viewStyle?: ViewStyle;
+  /** Narrower padding around the text, for buttons side by side. */
+  compact?: boolean;
 }
 
 /**
@@ -38,6 +42,8 @@ export const AppBottomSheetButton = ({
   isLoading,
   buttonColor,
   textColor,
+  viewStyle = styles.button,
+  compact,
 }: AppBottomSheetButtonProps) => {
   const {theme} = useAppTheme();
 
@@ -49,7 +55,8 @@ export const AppBottomSheetButton = ({
       textColor={textColor}
       icon={icon}
       testID={testID}
-      viewStyle={styles.button}
+      viewStyle={viewStyle}
+      compact={compact}
       disabled={disabled}
       isLoading={isLoading}
     />

@@ -1,33 +1,15 @@
 import React, {type PropsWithChildren} from 'react';
-import {StyleSheet, View} from 'react-native';
 
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 
 interface HelpChapterTitleViewProps extends PropsWithChildren {
   title: string;
-  // Useful for views that contain DataFieldListItems that have their own margins.
-  noMargin?: boolean;
 }
 
 /**
- * Help Chapters are broad chunks of content. This gives a common header for them.
+ * Help Chapters are broad chunks of content. A chapter is a group of rows like the ones in Settings: its title above an
+ * outlined box, with each topic or link inside it as a row. Topics must be children of the chapter to be in the box.
  */
-export const HelpChapterTitleView = (props: HelpChapterTitleViewProps) => {
-  const {commonStyles} = useStyles();
-
-  const styles = StyleSheet.create({
-    container: props.noMargin ? commonStyles.marginBottomZero : commonStyles.marginBottomSmall,
-    // I actually like this less.
-    // text: commonStyles.bold,
-  });
-
-  return (
-    <>
-      <View style={styles.container}>
-        <ListSubheader>{props.title}</ListSubheader>
-      </View>
-      {props.children}
-    </>
-  );
+export const HelpChapterTitleView = ({title, children}: HelpChapterTitleViewProps) => {
+  return <RowGroup title={title}>{children}</RowGroup>;
 };

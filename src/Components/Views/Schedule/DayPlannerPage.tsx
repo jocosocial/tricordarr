@@ -15,8 +15,10 @@ import {
 import {DayPlannerTimelineView} from '#src/Components/Views/Schedule/DayPlannerTimelineView';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
 import {useDayPlanner} from '#src/Context/Contexts/DayPlannerContext';
+import {useFeature} from '#src/Context/Contexts/FeatureContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useDayPlannerMetrics} from '#src/Hooks/Events/useDayPlannerMetrics';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {usePendingScheduleItems} from '#src/Hooks/Outbox/usePendingScheduleItems';
@@ -119,6 +121,10 @@ const DayPlannerPageComponent = ({
   // Pre-registration users can't list what they've joined, only what they own.
   const fezEndpoint = preRegistrationMode ? 'owner' : 'joined';
   const isShutternaut = variant === 'shutternaut';
+  // The planner's own feature is private events, which its screen checks.
+  const {getIsDisabled} = useFeature();
+  const eventsDisabled = getIsDisabled(SwiftarrFeature.schedule);
+  const lfgsDisabled = getIsDisabled(SwiftarrFeature.friendlyfez);
   const {
     buildDayPlannerItems,
     buildShutternautCalendarItems,
@@ -154,7 +160,7 @@ const DayPlannerPageComponent = ({
     dayplanner: !isShutternaut,
     hasPhotographer: isShutternaut ? true : undefined,
     options: {
-      enabled,
+      enabled: enabled && !eventsDisabled,
     },
   });
 
@@ -170,7 +176,7 @@ const DayPlannerPageComponent = ({
     endpoint: fezEndpoint,
     hidePast: false,
     options: {
-      enabled: enabled && !isShutternaut,
+      enabled: enabled && !isShutternaut && !lfgsDisabled,
     },
   });
 
@@ -191,13 +197,14 @@ const DayPlannerPageComponent = ({
   });
 
   useEffect(() => {
-    if (joinedHasNextPage && !isLfgJoinedFetchingNextPage) {
+    if (!lfgsDisabled && joinedHasNextPage && !isLfgJoinedFetchingNextPage) {
       void joinedFetchNextPage();
     }
     if (personalHasNextPage && !isPersonalEventFetchingNextPage) {
       void personalFetchNextPage();
     }
   }, [
+    lfgsDisabled,
     joinedFetchNextPage,
     joinedHasNextPage,
     isLfgJoinedFetchingNextPage,
@@ -224,12 +231,16 @@ const DayPlannerPageComponent = ({
   );
 
   const dayPlannerItems = useMemo(() => {
+    const shownEvents = eventsDisabled ? undefined : eventData;
     if (isShutternaut) {
-      return buildShutternautCalendarItems(eventData);
+      return buildShutternautCalendarItems(shownEvents);
     }
-    return [...buildDayPlannerItems(eventData, lfgJoinedData, personalEventData), ...pendingPlannerItems];
+    const shownLfgs = lfgsDisabled ? undefined : lfgJoinedData;
+    return [...buildDayPlannerItems(shownEvents, shownLfgs, personalEventData), ...pendingPlannerItems];
   }, [
     isShutternaut,
+    eventsDisabled,
+    lfgsDisabled,
     eventData,
     lfgJoinedData,
     personalEventData,
@@ -288,14 +299,14 @@ const DayPlannerPageComponent = ({
     scrollTo(getScrollOffsetForFirstItem(dayPlannerItems, dayStart, metrics), true);
   }, [dayPlannerItems, dayStart, getScrollOffsetForFirstItem, metrics, scrollTo]);
 
-  // The Shutternaut Calendar's fez queries are disabled, so only its events are refetched.
+  // A refetch ignores `enabled`, so this leaves out the queries that are off.
   const refresh = useCallback(async () => {
-    if (isShutternaut) {
-      await refetchEvents();
-      return;
-    }
-    await Promise.all([refetchEvents(), refetchLfgJoined(), refetchPersonalEvents()]);
-  }, [isShutternaut, refetchEvents, refetchLfgJoined, refetchPersonalEvents]);
+    await Promise.all([
+      !eventsDisabled && refetchEvents(),
+      !isShutternaut && !lfgsDisabled && refetchLfgJoined(),
+      !isShutternaut && refetchPersonalEvents(),
+    ]);
+  }, [eventsDisabled, isShutternaut, lfgsDisabled, refetchEvents, refetchLfgJoined, refetchPersonalEvents]);
 
   /**
    * Position this page once, the first time it actually has a timeline to position: carry over

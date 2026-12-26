@@ -3,8 +3,7 @@ import React, {useEffect} from 'react';
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
@@ -52,19 +51,19 @@ const AdminRollupScreenInner = () => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListSection>
-          <ListSubheader>Server Counts</ListSubheader>
-        </ListSection>
-        {ServerRollupCountTypeHelpers.all.map(countType => {
-          const value = data?.counts[countType] ?? 0;
-          return (
-            <DataFieldListItem
-              key={countType}
-              title={ServerRollupCountTypeHelpers.getLabel(countType)}
-              description={value}
-            />
-          );
-        })}
+        <RowGroup title={'Server Counts'}>
+          {ServerRollupCountTypeHelpers.all.map(countType => {
+            const value = data?.counts[countType] ?? 0;
+            return (
+              <DataFieldListItem
+                key={countType}
+                title={ServerRollupCountTypeHelpers.getLabel(countType)}
+                description={value}
+                inline
+              />
+            );
+          })}
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

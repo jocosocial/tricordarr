@@ -51,6 +51,9 @@ export const MaterialHeaderButton: HeaderButtonsComponentType = props => {
         pressTarget: {
           minWidth: AppConstants.minTouchTarget,
           minHeight: AppConstants.minTouchTarget,
+          // No iPad pointer hover effect, which the library turns on. iOS puts a view of its own beside the button
+          // while the effect fades, and React Native's debug builds crash if the button is removed meanwhile, as Back is.
+          cursor: 'auto',
           ...(StyleSheet.flatten(itemStyle) as ViewStyle | undefined),
         },
         // Follows the icon's color, so an Item given an explicit color keeps its label legible too.

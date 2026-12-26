@@ -80,6 +80,7 @@ export const ForumThreadList = ({
       handleLoadNext={handleLoadNext}
       renderItemSeparator={getListSeparator}
       scrollButtonRaised={scrollButtonRaised}
+      restoreScroll
     />
   );
 };

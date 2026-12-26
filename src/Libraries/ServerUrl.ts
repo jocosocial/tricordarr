@@ -18,3 +18,13 @@ export const normalizeServerUrl = (url: string): string => {
  * Compact "host" form of a server URL for list rows (no scheme).
  */
 export const serverUrlHost = (url: string): string => url.replace(/^https?:\/\//, '');
+
+/** An invisible character that text may wrap at. */
+const ZERO_WIDTH_SPACE = '\u200B';
+
+/**
+ * `serverUrlHost` for a narrow space: it can wrap after each dot, where text otherwise breaks a long name in the middle
+ * of a word. Only for display, since the result is not the same string as the host.
+ */
+export const wrappableServerUrlHost = (url: string): string =>
+  serverUrlHost(url).split('.').join(`.${ZERO_WIDTH_SPACE}`);

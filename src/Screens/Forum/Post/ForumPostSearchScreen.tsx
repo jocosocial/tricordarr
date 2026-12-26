@@ -58,8 +58,9 @@ const ForumPostSearchScreenInner = () => {
     );
   }
 
+  // Results span the screen or pane on a tablet, as the posts in a thread do.
   return (
-    <AppView>
+    <AppView contentWidth={'full'}>
       {category && <ListTitleView title={category.title} />}
       {forum && <ListTitleView title={forum.title} />}
       <ForumPostSearchBar categoryID={categoryID} forumID={forumID} />

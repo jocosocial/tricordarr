@@ -5,6 +5,7 @@ import * as Yup from 'yup';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
 import type {AdminHuntFormValues} from '#src/Types/FormValues';
 
@@ -28,36 +29,40 @@ export const AdminHuntForm = ({initialValues, onSubmit, buttonText, showPuzzlesF
       validationSchema={validationSchema}
       enableReinitialize={true}>
       {({handleSubmit, isSubmitting, isValid}) => (
-        <FormView>
+        <>
           <DirtyDetectionField />
-          <TextField name={'title'} testID={'huntTitle-field'} label={'Title'} />
-          <TextField
-            name={'description'}
-            testID={'huntDescription-field'}
-            label={'Description'}
-            multiline={true}
-            numberOfLines={4}
-          />
-          {showPuzzlesField && (
+          <FormSection title={'Hunt'}>
+            <TextField name={'title'} testID={'huntTitle-field'} label={'Title'} />
             <TextField
-              name={'puzzlesJson'}
-              testID={'huntPuzzles-field'}
-              label={'Puzzles JSON'}
+              name={'description'}
+              testID={'huntDescription-field'}
+              label={'Description'}
               multiline={true}
-              numberOfLines={8}
-              infoText={
-                'JSON array of puzzles. Each object needs title, body, and answer. Optional unlockTime (ISO8601) and hints (object of strings). Puzzles cannot be added after the hunt is created.'
-              }
+              numberOfLines={4}
             />
-          )}
-          <PrimaryActionButton
-            testID={'huntSave-button'}
-            buttonText={buttonText}
-            onPress={handleSubmit}
-            disabled={!isValid || isSubmitting}
-            isLoading={isSubmitting}
-          />
-        </FormView>
+            {showPuzzlesField && (
+              <TextField
+                name={'puzzlesJson'}
+                testID={'huntPuzzles-field'}
+                label={'Puzzles JSON'}
+                multiline={true}
+                numberOfLines={8}
+                infoText={
+                  'JSON array of puzzles. Each object needs title, body, and answer. Optional unlockTime (ISO8601) and hints (object of strings). Puzzles cannot be added after the hunt is created.'
+                }
+              />
+            )}
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              testID={'huntSave-button'}
+              buttonText={buttonText}
+              onPress={handleSubmit}
+              disabled={!isValid || isSubmitting}
+              isLoading={isSubmitting}
+            />
+          </FormView>
+        </>
       )}
     </Formik>
   );

@@ -116,12 +116,8 @@ const ForumCategoryScreenInner = ({navigation}: Props) => {
   useEffect(() => {
     navigation.setOptions({
       headerRight: getNavButtons,
+      title: enableSelection ? `Selected: ${selectedItems.length}` : 'Category',
     });
-    if (enableSelection) {
-      navigation.setOptions({title: `Selected: ${selectedItems.length}`});
-    } else {
-      navigation.setOptions({title: 'Forums'});
-    }
   }, [isFocused, getNavButtons, navigation, enableSelection, selectedItems.length]);
 
   if (isLoading || !data || !category) {

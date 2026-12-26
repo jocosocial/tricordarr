@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
+import {GroupContentRow} from '#src/Components/Lists/RowGroup';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -31,7 +31,7 @@ export const ModeratorEditUsernameButtonView = ({userID, username, disabled}: Mo
   };
 
   return (
-    <PaddedContentView>
+    <GroupContentRow>
       <PrimaryActionButton
         testID={'profileModerateEditUsername-button'}
         buttonText={'Edit Username'}
@@ -40,6 +40,6 @@ export const ModeratorEditUsernameButtonView = ({userID, username, disabled}: Mo
         disabled={disabled || !username}
         onPress={onPress}
       />
-    </PaddedContentView>
+    </GroupContentRow>
   );
 };

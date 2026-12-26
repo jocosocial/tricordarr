@@ -1,41 +1,53 @@
-import React, {useCallback, useMemo, useState} from 'react';
-import {type LayoutChangeEvent, StyleSheet, View} from 'react-native';
+import React, {type ReactNode, useMemo} from 'react';
+import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {UserAboutCard} from '#src/Components/Cards/UserProfile/UserAboutCard';
 import {UserProfileCard} from '#src/Components/Cards/UserProfile/UserProfileCard';
 import {UserBylineTag} from '#src/Components/Text/Tags/UserBylineTag';
+import {ColumnsView} from '#src/Components/Views/Content/ColumnsView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {UserProfileAvatar} from '#src/Components/Views/UserProfileAvatar';
-import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {usePageSpace} from '#src/Hooks/Layout/usePageSpace';
 import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
-import {PROFILE_SIDE_COLUMN_WIDTH, shouldSplitProfileColumns} from '#src/Libraries/Layout/ProfileColumns';
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserProfileViewProps {
   user: ProfilePublicData;
   setRefreshing: SetRefreshing;
+  /** The viewer's private note about the user. */
+  note?: ReactNode;
+  /** Links to what the user has posted. */
+  contentLinks?: ReactNode;
 }
 
 /**
- * Public profile body: status message, avatar, byline, profile fields, and about. Screen chrome (notes, content links,
- * mute/block, FABs) stays with the caller. Where there is room it puts the avatar and byline in a side column beside
- * the cards (shouldSplitProfileColumns).
+ * Public profile body: status message, avatar, byline, about, and profile fields. Screen chrome (mute/block, FABs) stays
+ * with the caller, which also supplies the note and content links if its viewer gets them, since this decides where they
+ * go. The message always spans the top. Where there is room, who the user is and their fields each take half the width.
  */
-export const UserProfileView = ({user, setRefreshing}: UserProfileViewProps) => {
-  const {commonStyles} = useStyles();
-  const {isTabletLayout} = useFormFactor();
-  // Measured rather than derived from the window so this follows whatever column the screen gives it.
-  const [containerWidth, setContainerWidth] = useState(0);
-  const handleLayout = useCallback((event: LayoutChangeEvent) => {
-    setContainerWidth(event.nativeEvent.layout.width);
-  }, []);
-  const twoColumn = shouldSplitProfileColumns({isTabletLayout, containerWidth});
+export const UserProfileView = ({user, setRefreshing, note, contentLinks}: UserProfileViewProps) => {
+  const {commonStyles, styleDefaults} = useStyles();
+  const {theme} = useAppTheme();
+  const {pageSpace, onLayout} = usePageSpace();
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
+        message: {
+          ...commonStyles.roundedBorderCard,
+          ...commonStyles.marginHorizontalSmall,
+          marginTop: styleDefaults.marginSize / 2,
+          paddingHorizontal: styleDefaults.marginSize,
+          paddingVertical: styleDefaults.marginSize / 2,
+          backgroundColor: theme.colors.surfaceVariant,
+        },
+        messageText: {
+          ...commonStyles.textCenter,
+          color: theme.colors.onSurfaceVariant,
+        },
         listContentCenter: {
           ...commonStyles.flexRow,
           ...commonStyles.justifyCenter,
@@ -43,32 +55,14 @@ export const UserProfileView = ({user, setRefreshing}: UserProfileViewProps) => 
         titleText: {
           ...commonStyles.textCenter,
         },
-        columns: {
-          ...commonStyles.flexRow,
-          ...commonStyles.alignItemsStart,
-        },
-        sideColumn: {
-          width: PROFILE_SIDE_COLUMN_WIDTH,
-          flexShrink: 0,
-        },
-        mainColumn: {
-          ...commonStyles.flex,
-        },
       }),
-    [commonStyles],
+    [commonStyles, styleDefaults.marginSize, theme.colors],
   );
 
   // Each piece sits in a plain View: PaddedContentView is flex: 1, which spreads its siblings apart when the
   // side column is stretched alongside the taller cards column.
   const identity = (
     <>
-      {user.message && (
-        <View>
-          <PaddedContentView padTop={true} padBottom={false} style={styles.listContentCenter}>
-            <Text selectable={true}>{user.message}</Text>
-          </PaddedContentView>
-        </View>
-      )}
       <View>
         <PaddedContentView padTop={true} style={styles.listContentCenter}>
           <UserProfileAvatar user={user} setRefreshing={setRefreshing} />
@@ -87,31 +81,42 @@ export const UserProfileView = ({user, setRefreshing}: UserProfileViewProps) => 
     </>
   );
 
-  const cards = (
+  const about = user.about && <UserAboutCard user={user} />;
+  const fields = <UserProfileCard user={user} />;
+
+  const sideColumn = (
     <>
-      <PaddedContentView padTop={twoColumn}>
-        <UserProfileCard user={user} />
-      </PaddedContentView>
-      {user.about && (
-        <PaddedContentView>
-          <UserAboutCard user={user} />
-        </PaddedContentView>
-      )}
+      {identity}
+      {about}
+      {contentLinks}
+    </>
+  );
+  const mainColumn = (
+    <>
+      {note}
+      {fields}
     </>
   );
 
   return (
-    <View onLayout={handleLayout}>
-      {twoColumn ? (
-        <View style={styles.columns}>
-          <View style={styles.sideColumn}>{identity}</View>
-          <View style={styles.mainColumn}>{cards}</View>
+    <View onLayout={onLayout}>
+      {user.message && (
+        <View style={styles.message}>
+          <Text selectable={true} style={styles.messageText}>
+            {user.message}
+          </Text>
         </View>
-      ) : (
+      )}
+      {pageSpace === 'single' ? (
         <>
           {identity}
-          {cards}
+          {note}
+          {about}
+          {fields}
+          {contentLinks}
         </>
+      ) : (
+        <ColumnsView preset={'equal'} columns={[sideColumn, mainColumn]} />
       )}
     </View>
   );

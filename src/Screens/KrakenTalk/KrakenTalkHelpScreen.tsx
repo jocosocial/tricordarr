@@ -1,8 +1,8 @@
 import React from 'react';
 import {Card, Text} from 'react-native-paper';
 
+import {GroupContentRow} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
@@ -21,7 +21,7 @@ export const KrakenTalkHelpScreen = () => {
     <AppView>
       <ScrollingContentView isStack={true} overScroll={true}>
         <HelpChapterTitleView title={'General'}>
-          <PaddedContentView padTop={false}>
+          <GroupContentRow>
             <Card style={commonStyles.twitarrNegative}>
               <Card.Title
                 titleNumberOfLines={0}
@@ -38,7 +38,7 @@ export const KrakenTalkHelpScreen = () => {
                 </Text>
               </Card.Content>
             </Card>
-          </PaddedContentView>
+          </GroupContentRow>
           <HelpTopicView>
             It's kind of like Twitch.com, except audio-only and you can talk with the streamer in real time. Oh, and the
             streamer can only stream to one person at a time, which makes them sort of like a 'caller'.

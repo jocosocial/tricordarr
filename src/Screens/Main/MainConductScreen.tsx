@@ -15,6 +15,7 @@ export const MainConductScreen = () => {
       refetch={refetch}
       isFetching={isFetching}
       enableSearch={true}
+      contentWidth={'full'}
       searchPlaceholder={'Search Code of Conduct...'}
       navigation={navigation}
       actionsMenu={<MainConductScreenActionsMenu />}

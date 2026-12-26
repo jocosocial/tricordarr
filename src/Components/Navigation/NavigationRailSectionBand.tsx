@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 import Animated, {interpolate, type SharedValue, useAnimatedStyle} from 'react-native-reanimated';
 
@@ -18,21 +18,24 @@ interface NavigationRailSectionBandProps {
   width: SharedValue<number>;
   /** The left safe-area inset, which the width includes. */
   leftInset: number;
+  /** Called when the band is tapped, its title included. */
+  onPress: () => void;
 }
 
 /**
  * The break between two sections of the rail's list: a fixed-height band holding a hairline. The title sits on the line
  * at the row text inset, and fades in with the rail's width so it is coherent mid-drag. The band is the same height in
- * every state, so no row moves when the rail opens or closes.
+ * every state, so no row moves when the rail opens or closes. It is hidden from screen readers, which have the hamburger
+ * for the same action.
  */
-export const NavigationRailSectionBand = ({title, width, leftInset}: NavigationRailSectionBandProps) => {
+export const NavigationRailSectionBand = ({title, width, leftInset, onPress}: NavigationRailSectionBandProps) => {
   const {theme} = useAppTheme();
   const styles = useMemo(
     () =>
       StyleSheet.create({
         band: {
           height: RAIL_SECTION_BAND_HEIGHT,
-          marginHorizontal: RAIL_ROW_INSET * 2,
+          paddingHorizontal: RAIL_ROW_INSET * 2,
           justifyContent: 'center',
         },
         line: {
@@ -41,7 +44,7 @@ export const NavigationRailSectionBand = ({title, width, leftInset}: NavigationR
         },
         labelPosition: {
           position: 'absolute',
-          left: RAIL_ROW_INSET,
+          left: RAIL_ROW_INSET * 3,
         },
         label: {
           paddingHorizontal: RAIL_ROW_INSET * 2,
@@ -67,7 +70,11 @@ export const NavigationRailSectionBand = ({title, width, leftInset}: NavigationR
   }));
 
   return (
-    <View style={styles.band} accessibilityElementsHidden={true} importantForAccessibility={'no-hide-descendants'}>
+    <Pressable
+      style={styles.band}
+      onPress={onPress}
+      accessibilityElementsHidden={true}
+      importantForAccessibility={'no-hide-descendants'}>
       <View style={styles.line} />
       <View style={styles.labelPosition}>
         <Animated.View style={labelStyle}>
@@ -78,6 +85,6 @@ export const NavigationRailSectionBand = ({title, width, leftInset}: NavigationR
           </View>
         </Animated.View>
       </View>
-    </View>
+    </Pressable>
   );
 };

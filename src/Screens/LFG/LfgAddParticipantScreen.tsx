@@ -82,7 +82,7 @@ const LfgAddParticipantScreenInner = ({navigation}: Props) => {
             Anyone you add should already expect to be added or know you.
           </Text>
         </PaddedContentView>
-        <PaddedContentView>
+        <PaddedContentView padSides={false}>
           <UserMatchSearchBar
             testID={'lfgAddParticipant-input'}
             excludeHeaders={lfg.members.participants || []}

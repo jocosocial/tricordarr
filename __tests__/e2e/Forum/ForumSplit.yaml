@@ -1,0 +1,86 @@
+# On a tablet with room for two panes, the forum categories (and a category's threads) sit on the left and the open
+# thread on the right.
+#
+# Checks the rules of the split view:
+#   - a thread opens in the right pane, beside the list;
+#   - Back in the list pane goes up a level in the list and keeps the open thread;
+#   - the X in the right pane closes the thread and leaves the list alone;
+#   - tapping a category closes the open thread and the empty pane says so;
+#   - in one pane (portrait) the same thread opens full width with its own Back.
+#
+# Precondition: the app is signed in (run ../OOBE/Login.yaml first) on a tablet or an iPad simulator. Rotation is set
+# by the flow itself. FORUM_THREAD must name a thread in FORUM_CATEGORY that the user can open. Run with:
+#   maestro test -e APP_ID=... ForumSplit.yaml
+appId: ${APP_ID}
+env:
+  FORUM_CATEGORY: 'General'
+  FORUM_THREAD: 'Say Hello Here'
+---
+- launchApp:
+    arguments:
+      '-EXDevMenuIsOnboardingFinished': true
+- setOrientation: LANDSCAPE_LEFT
+# Tab labels bundle icon glyphs in with the text, so selectors need wildcards.
+- extendedWaitUntil:
+    visible: '(?s).*Forums.*'
+    timeout: 120000
+- tapOn: '(?s).*Forums.*'
+# Both panes: the categories, and the empty pane beside them.
+- assertVisible:
+    id: 'splitListPane'
+- assertVisible:
+    id: 'splitDetailPane'
+- assertVisible:
+    id: 'emptyPane'
+# scrollUntilVisible drags the middle of the screen, which is the other pane, so drag the list pane itself.
+- repeat:
+    times: 6
+    while:
+      notVisible: '(?s).*${FORUM_CATEGORY}.*'
+    commands:
+      - swipe:
+          start: '20%, 80%'
+          end: '20%, 45%'
+          duration: 800
+- tapOn: '(?s).*${FORUM_CATEGORY}.*'
+- tapOn: '(?s).*${FORUM_THREAD}.*'
+- assertVisible:
+    id: 'contentPostText-input'
+- assertNotVisible:
+    id: 'emptyPane'
+# The X closes the thread and the list stays where it is.
+- tapOn:
+    id: 'detailPaneClose-headerButton'
+- assertNotVisible:
+    id: 'contentPostText-input'
+- assertVisible:
+    id: 'emptyPane'
+- tapOn: '(?s).*${FORUM_THREAD}.*'
+- assertVisible:
+    id: 'contentPostText-input'
+# Back in the list pane leaves the thread where it is.
+- tapOn:
+    id: 'headerBack-headerButton'
+- assertVisible:
+    id: 'contentPostText-input'
+- assertVisible: '(?s).*Forum Categories.*'
+# A category closes the thread.
+- tapOn: '(?s).*${FORUM_CATEGORY}.*'
+- assertNotVisible:
+    id: 'contentPostText-input'
+- assertVisible:
+    id: 'emptyPane'
+# One pane: the thread takes the screen and the stock Back returns to the list.
+- tapOn: '(?s).*${FORUM_THREAD}.*'
+- assertVisible:
+    id: 'contentPostText-input'
+- setOrientation: PORTRAIT
+- assertVisible:
+    id: 'contentPostText-input'
+- assertNotVisible:
+    id: 'splitListPane'
+# The stock header's Back, which iOS names "Go back".
+- tapOn: 'Go back'
+- assertNotVisible:
+    id: 'contentPostText-input'
+- assertVisible: '(?s).*${FORUM_THREAD}.*'

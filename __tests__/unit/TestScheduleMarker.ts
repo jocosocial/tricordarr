@@ -4,6 +4,7 @@
 import {
   areScheduleMarkersShown,
   getScheduleItemMarker,
+  getScheduleListDay,
   getScheduleListTimeSeparatorID,
   getScheduleScrollIndex,
 } from '#src/Libraries/Schedule';
@@ -178,5 +179,20 @@ describe('getScheduleListTimeSeparatorID', () => {
   it('tells the two passes of the repeated hour apart by their zone', () => {
     expect(getScheduleListTimeSeparatorID('2027-02-25T05:30:00.000Z', PR)).toBe('2027-02-25 01:30');
     expect(getScheduleListTimeSeparatorID('2027-02-25T06:30:00.000Z', NY)).toBe('2027-02-25 01:30');
+  });
+});
+
+describe('getScheduleListDay', () => {
+  it('reads the item zone, not the device zone', () => {
+    for (const zone of DEVICE_ZONES) {
+      withDeviceZone(zone, () => {
+        // 1:00 AM EST on Saturday Feb 27 is Friday night; 3:00 AM AST on Tuesday Feb 23 is Tuesday.
+        expect(getScheduleListDay('2027-02-27T06:00:00Z', NY, 3)).toEqual({
+          key: '2027-02-26',
+          label: 'Friday Feb 26th',
+        });
+        expect(getScheduleListDay('2027-02-23T07:00:00Z', PR, 3).key).toBe('2027-02-23');
+      });
+    }
   });
 });

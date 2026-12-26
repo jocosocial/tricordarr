@@ -26,7 +26,7 @@ interface ListWindowRect {
 export const useRailGestureExclusion = (railWidth: number) => {
   const listRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [listRect, setListRect] = useState<ListWindowRect>();
-  // The rail is the tab navigator's tab bar, so this is whether the tabs' root-stack screen is the one showing.
+  // The rail is drawn over the tab navigator, so this is whether the tabs' root-stack screen is the one showing.
   const isFocused = useIsFocused();
 
   // Window coordinates (dp) of the list, re-measured whenever it lays out (rotation, header height, insets).

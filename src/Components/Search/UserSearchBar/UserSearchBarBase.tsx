@@ -53,6 +53,8 @@ interface UserSearchBarBaseProps {
   disabled?: boolean;
   /** Drops the search bar's own outer margin, for use inside a form field that sits in a FormView. */
   flush?: boolean;
+  /** Lets the results be swiped. See `UserSearchBarProps`. */
+  swipeable?: boolean;
   testID: string;
 }
 
@@ -74,6 +76,7 @@ export const UserSearchBarBaseComponent = ({
   loading = false,
   disabled = false,
   flush = false,
+  swipeable = false,
   testID,
 }: UserSearchBarBaseProps) => {
   return (
@@ -99,6 +102,7 @@ export const UserSearchBarBaseComponent = ({
         excludeHeaders={excludeHeaders}
         handlePress={handlePress}
         excludeSelf={excludeSelf}
+        swipeable={swipeable}
       />
     </View>
   );

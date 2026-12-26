@@ -1,11 +1,8 @@
 import React from 'react';
-import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
@@ -23,14 +20,11 @@ export const ModerationUserAlternateAccountsSectionView = ({
   const openPath = useOpenPath();
 
   return (
-    <View>
-      <ListSection>
-        <ListSubheader>Alternate Accounts</ListSubheader>
-      </ListSection>
+    <RowGroup title={'Alternate Accounts'}>
       {accounts.length === 0 ? (
-        <PaddedContentView padTop={true}>
+        <GroupContentRow>
           <Text>No alternate accounts.</Text>
-        </PaddedContentView>
+        </GroupContentRow>
       ) : (
         accounts.map(account => (
           <UserListItem
@@ -40,6 +34,6 @@ export const ModerationUserAlternateAccountsSectionView = ({
           />
         ))
       )}
-    </View>
+    </RowGroup>
   );
 };

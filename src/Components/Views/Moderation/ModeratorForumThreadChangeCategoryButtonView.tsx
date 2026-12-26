@@ -2,8 +2,8 @@ import React from 'react';
 import {Menu} from 'react-native-paper';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
+import {GroupContentRow} from '#src/Components/Lists/RowGroup';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
@@ -45,7 +45,7 @@ export const ModeratorForumThreadChangeCategoryButtonView = ({
   };
 
   return (
-    <PaddedContentView>
+    <GroupContentRow>
       <AppMenu
         visible={visible}
         onDismiss={closeMenu}
@@ -69,6 +69,6 @@ export const ModeratorForumThreadChangeCategoryButtonView = ({
           />
         ))}
       </AppMenu>
-    </PaddedContentView>
+    </GroupContentRow>
   );
 };

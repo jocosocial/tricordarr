@@ -7,11 +7,10 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppSegmentedButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
+import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
@@ -137,9 +136,8 @@ export const LoggingSettingsScreen = ({navigation}: Props) => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListSection>
-          <ListSubheader>Actions</ListSubheader>
-          <PaddedContentView padTop={true}>
+        <RowGroup title={'Actions'}>
+          <FormView>
             <PrimaryActionButton
               testID={'viewLogs-button'}
               icon={AppIcons.logView}
@@ -147,8 +145,8 @@ export const LoggingSettingsScreen = ({navigation}: Props) => {
               onPress={() => openPath(AppPaths.logViewer(), {mode: 'popToOrPush'})}
               buttonColor={theme.colors.twitarrNeutralButton}
             />
-          </PaddedContentView>
-          <PaddedContentView>
+          </FormView>
+          <FormView>
             <PrimaryActionButton
               testID={'downloadLogs-button'}
               icon={AppIcons.download}
@@ -157,8 +155,8 @@ export const LoggingSettingsScreen = ({navigation}: Props) => {
               disabled={!logFileInfo || isDownloading}
               isLoading={isDownloading}
             />
-          </PaddedContentView>
-          <PaddedContentView>
+          </FormView>
+          <FormView>
             <PrimaryActionButton
               testID={'clearAllLogs-button'}
               icon={AppIcons.delete}
@@ -168,12 +166,11 @@ export const LoggingSettingsScreen = ({navigation}: Props) => {
               isLoading={isClearing}
               buttonColor={theme.colors.twitarrNegativeButton}
             />
-          </PaddedContentView>
-        </ListSection>
+          </FormView>
+        </RowGroup>
 
-        <ListSection>
-          <ListSubheader>Log Level</ListSubheader>
-          <PaddedContentView padTop={true}>
+        <RowGroup title={'Log Level'}>
+          <FormView>
             <AppSegmentedButtons
               value={appConfig.logLevel}
               onValueChange={handleLogLevelChange}
@@ -196,15 +193,20 @@ export const LoggingSettingsScreen = ({navigation}: Props) => {
                 },
               ]}
             />
-          </PaddedContentView>
-        </ListSection>
+          </FormView>
+        </RowGroup>
 
-        <ListSection>
-          <ListSubheader>Log Files</ListSubheader>
-          <DataFieldListItem title={'Current Log File'} description={logFileInfo ? logFileInfo.size : 'No logs yet'} />
-          {logFileInfo && <DataFieldListItem title={'Last Modified'} description={logFileInfo.lastModified} />}
-          <DataFieldListItem title={'Retention'} description={'7 days'} />
-        </ListSection>
+        <RowGroup title={'Log Files'}>
+          <DataFieldListItem
+            inline={true}
+            title={'Current Log File'}
+            description={logFileInfo ? logFileInfo.size : 'No logs yet'}
+          />
+          {logFileInfo && (
+            <DataFieldListItem inline={true} title={'Last Modified'} description={logFileInfo.lastModified} />
+          )}
+          <DataFieldListItem inline={true} title={'Retention'} description={'7 days'} />
+        </RowGroup>
       </ScrollingContentView>
     </AppView>
   );

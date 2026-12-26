@@ -15,18 +15,15 @@ import {AppPaths} from '#src/Libraries/AppPaths';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerQuery} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import {MaintenanceModeScreen} from '#src/Screens/Checkpoint/MaintenanceModeScreen';
 import {PerformerScreenBase} from '#src/Screens/Performer/PerformerScreenBase';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.performerScreen>;
 
 export const PerformerScreen = (props: Props) => {
   return (
-    <MaintenanceModeScreen>
-      <DisabledFeatureScreen feature={SwiftarrFeature.performers} urlPath={`/performer/${props.route.params.id}`}>
-        <PerformerScreenInner {...props} />
-      </DisabledFeatureScreen>
-    </MaintenanceModeScreen>
+    <DisabledFeatureScreen feature={SwiftarrFeature.performers} urlPath={`/performer/${props.route.params.id}`}>
+      <PerformerScreenInner {...props} />
+    </DisabledFeatureScreen>
   );
 };
 

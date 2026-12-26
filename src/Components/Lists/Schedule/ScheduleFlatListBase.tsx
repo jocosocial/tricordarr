@@ -8,9 +8,10 @@ import {LoadingNextFooter} from '#src/Components/Lists/Footers/LoadingNextFooter
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {getDayMarker, getTimeMarker} from '#src/Libraries/DateTime';
+import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
+import {getTimeMarker} from '#src/Libraries/DateTime';
 import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
-import {getScheduleListTimeSeparatorID} from '#src/Libraries/Schedule';
+import {getScheduleListDayDivider, getScheduleListTimeSeparatorID} from '#src/Libraries/Schedule';
 import type {MaintainVisibleContentPosition} from '#src/Types/Lists';
 
 interface ScheduleFlatListBaseProps<TItem> {
@@ -58,6 +59,8 @@ export const ScheduleFlatListBase = <TItem extends ScheduleListItem>({
   const {commonStyles, styleDefaults} = useStyles();
   const {appConfig} = useConfig();
   const timeZoneLabelMode = appConfig.schedule.timeZoneLabelMode;
+  // The same boundary the grid and the day picker use, so an item is under the same day in all three.
+  const {dayBoundaryHour} = useServerProfile();
 
   const bottomInset = useScreenBottomInset();
   const contentStyle = {
@@ -81,15 +84,10 @@ export const ScheduleFlatListBase = <TItem extends ScheduleListItem>({
         return <SpaceDivider />;
       }
 
-      let label: string | undefined = getTimeMarker(
-        firstItem.startTime,
-        firstItem.timeZoneID,
-        showDayInDividers,
-        timeZoneLabelMode,
-      );
-      if (separator === 'day') {
-        label = getDayMarker(firstItem.startTime, firstItem.timeZoneID, showDayInDividers);
-      }
+      const label =
+        separator === 'day'
+          ? getScheduleListDayDivider(undefined, firstItem, dayBoundaryHour, showDayInDividers)
+          : getTimeMarker(firstItem.startTime, firstItem.timeZoneID, showDayInDividers, timeZoneLabelMode);
       return <TimeDivider label={label} />;
     };
     return (
@@ -98,7 +96,7 @@ export const ScheduleFlatListBase = <TItem extends ScheduleListItem>({
         {getDivider()}
       </>
     );
-  }, [items, separator, showDayInDividers, timeZoneLabelMode, headerContent]);
+  }, [items, separator, showDayInDividers, timeZoneLabelMode, headerContent, dayBoundaryHour]);
 
   const renderListFooter = useCallback(() => {
     let footer: ReactElement = <></>;
@@ -152,19 +150,11 @@ export const ScheduleFlatListBase = <TItem extends ScheduleListItem>({
     }
     const trailingIndex = leadingIndex + 1;
     const trailingItem = items[trailingIndex];
-    if (!leadingItem.startTime || !trailingItem.startTime || !trailingItem.timeZoneID) {
+    if (!trailingItem) {
       return <SpaceDivider />;
     }
-    // The timeZoneIDs are required to accurately calculate the marker.
-    if (!leadingItem.timeZoneID || !trailingItem.timeZoneID) {
-      return <SpaceDivider />;
-    }
-    const leadingTimeMarker = getDayMarker(leadingItem.startTime, leadingItem.timeZoneID, showDayInDividers);
-    const trailingTimeMarker = getDayMarker(trailingItem.startTime, trailingItem.timeZoneID, showDayInDividers);
-    if (leadingTimeMarker === trailingTimeMarker) {
-      return <SpaceDivider />;
-    }
-    return <TimeDivider label={getDayMarker(trailingItem.startTime, trailingItem.timeZoneID, showDayInDividers)} />;
+    const label = getScheduleListDayDivider(leadingItem, trailingItem, dayBoundaryHour, showDayInDividers);
+    return label ? <TimeDivider label={label} /> : <SpaceDivider />;
   };
 
   const renderSeparatorNone = () => <SpaceDivider />;

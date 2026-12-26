@@ -6,8 +6,7 @@ import {BaseFAB} from '#src/Components/Buttons/FloatingActionButtons/BaseFAB';
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {ClientAppListItem} from '#src/Components/Lists/Items/Admin/ClientAppListItem';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -64,17 +63,17 @@ const AdminClientAppsScreenInner = ({navigation}: Props) => {
         isStack={true}
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ListSection>
-          <ListSubheader>Client Apps</ListSubheader>
-        </ListSection>
-        {!data?.length && (
+        {data?.length ? (
+          <RowGroup title={'Client Apps'}>
+            {data.map(app => (
+              <ClientAppListItem key={app.clientAppID} app={app} />
+            ))}
+          </RowGroup>
+        ) : (
           <PaddedContentView padTop={true}>
             <Text>No client apps.</Text>
           </PaddedContentView>
         )}
-        {data?.map(app => (
-          <ClientAppListItem key={app.clientAppID} app={app} />
-        ))}
       </ScrollingContentView>
       <BaseFAB
         testID={'clientAppCreate-fab'}
