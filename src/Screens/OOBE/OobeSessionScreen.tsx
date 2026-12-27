@@ -10,27 +10,23 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {OobeButtonsView} from '#src/Components/Views/OobeButtonsView';
 import {SignedInAccountView} from '#src/Components/Views/SignedInAccountView';
-import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {OobeStackComponents, OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
-import {useRootStack} from '#src/Navigation/Stacks/Root/RootStackComponents';
 
 type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oobeSessionScreen>;
 
 /**
- * The step after every setup flow's commit: shows the session it ended up in, signed in or not,
- * before carrying on. Account changes are left to Settings > Accounts.
+ * The end of the account step, for a flow that has steps after it: shows the session the commit
+ * produced, signed in or not, before carrying on. Account changes are left to Settings > Accounts.
+ * Its route keeps the flow's mode, which is how a resumed flow knows which one it is.
  */
-export const OobeSessionScreen = ({navigation, route}: Props) => {
+export const OobeSessionScreen = ({navigation}: Props) => {
   const openPath = useOpenPath();
-  const {mode} = route.params;
   const {currentAccount, currentSession} = useSession();
-  const {setResumeMode} = useOobe();
   const {commonStyles} = useStyles();
-  const rootNavigation = useRootStack();
   const serverUrl = currentSession?.serverUrl ?? '';
 
   // This is the first screen when setup resumes after creating its session; that step cannot be
@@ -53,23 +49,6 @@ export const OobeSessionScreen = ({navigation, route}: Props) => {
     }
   }, [canGoBack, navigation, getDisabledBackButton]);
 
-  /**
-   * Adding an account ends here; the other modes go on to permissions and finish.
-   */
-  const onNextPress = () => {
-    if (mode === 'addAccount') {
-      setResumeMode(null);
-      // Nothing remounted (the session was already the one chosen), so the app is still underneath.
-      if (rootNavigation.canGoBack()) {
-        rootNavigation.goBack();
-        return;
-      }
-      openPath(AppPaths.home(), {mode: 'replace'});
-      return;
-    }
-    openPath(AppPaths.oobePermissions());
-  };
-
   return (
     <AppView disablePreRegistrationWarning={true}>
       <ScrollingContentView isStack={true}>
@@ -87,8 +66,7 @@ export const OobeSessionScreen = ({navigation, route}: Props) => {
       <OobeButtonsView
         leftOnPress={() => navigation.goBack()}
         leftDisabled={!canGoBack}
-        rightText={mode === 'addAccount' ? 'Done' : 'Next'}
-        rightOnPress={onNextPress}
+        rightOnPress={() => openPath(AppPaths.oobePermissions())}
       />
     </AppView>
   );

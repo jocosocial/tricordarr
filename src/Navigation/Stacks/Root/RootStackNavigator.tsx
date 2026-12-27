@@ -94,7 +94,7 @@ export const RootStackNavigator = () => {
 
   // Setup is where a session gets created, so a device with no session goes there even if it
   // completed setup before (every session was removed, or storage was reset). A setup flow that
-  // just changed the session (any mode) also comes back here to finish its last steps.
+  // just changed the session and has steps left also comes back here to finish them.
   let initialRouteName: RootStackComponents = RootStackComponents.oobeStackNavigator;
   if (oobeCompleted && currentSession && !resumeMode) {
     initialRouteName = RootStackComponents.rootContentScreen;

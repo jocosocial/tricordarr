@@ -13,9 +13,8 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useOnboardingCommit} from '#src/Hooks/Onboarding/useOnboardingCommit';
-import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useOnboardingContinue} from '#src/Hooks/Onboarding/useOnboardingContinue';
 import {useTwitarrWebview} from '#src/Hooks/UI/useTwitarrWebview';
-import {AppPaths} from '#src/Libraries/AppPaths';
 import {normalizeServerUrl} from '#src/Libraries/ServerUrl';
 import type {OobeStackParamList} from '#src/Navigation/Stacks/Oobe/OobeStackComponents';
 import {useLoginMutation} from '#src/Queries/Auth/LoginMutations';
@@ -31,12 +30,12 @@ export const LoginScreen = () => {
   // Hooks rather than screen props: the setup stack renders this screen too. Its params are a
   // superset of the Settings stack's.
   const navigation = useNavigation();
-  const openPath = useOpenPath();
   const route = useRoute<RouteProp<OobeStackParamList, 'LoginScreen'>>();
   const mode = route.params?.mode;
   const {commonStyles} = useStyles();
   const loginMutation = useLoginMutation();
   const {commitSignIn} = useOnboardingCommit(mode);
+  const continueSetup = useOnboardingContinue(mode);
   const {serverUrl: sessionServerUrl} = useSwiftarrQueryClient();
   const {siteLogin} = useTwitarrWebview();
   const {setSnackbarPayload} = useSnackbar();
@@ -59,7 +58,7 @@ export const LoginScreen = () => {
         const account = await commitSignIn(serverUrl, response.data, siteCookie);
         // The account switch lands on the new session's home (or the next setup step). Client
         // settings and roles re-key on the new session and fetch on their own.
-        // The setup flow's session step confirms the sign-in, so only a login outside it toasts.
+        // Inside the setup flow the commit or the next screen says who signed in, so only a login outside it toasts.
         if (!mode) {
           setSnackbarPayload({
             message: `Signed in as ${account.username || formValues.username}`,
@@ -67,10 +66,10 @@ export const LoginScreen = () => {
           });
         }
         // Signing in to the account that is already active keeps the same scope and this screen.
-        // Inside the setup flow that still moves on to the session step.
+        // Inside the setup flow that still moves on.
         if (mounted.current) {
           if (mode) {
-            openPath(AppPaths.oobeSession({mode}), {mode: 'replace'});
+            continueSetup({replace: true});
           } else {
             navigation.goBack();
           }
@@ -81,7 +80,7 @@ export const LoginScreen = () => {
         formikHelpers.setSubmitting(false);
       }
     },
-    [loginMutation, serverUrl, siteLogin, commitSignIn, navigation, openPath, setSnackbarPayload, mode],
+    [loginMutation, serverUrl, siteLogin, commitSignIn, navigation, continueSetup, setSnackbarPayload, mode],
   );
 
   return (

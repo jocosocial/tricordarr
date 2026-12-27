@@ -1,4 +1,5 @@
 import {
+  continuesAfterCommit,
   getOobeFlowSteps,
   getOobeFrame,
   getOobeMode,
@@ -22,7 +23,6 @@ describe('getOobeFlowSteps', () => {
       'location',
       'server',
       'account',
-      'session',
       'permissions',
       'finish',
     ]);
@@ -33,14 +33,13 @@ describe('getOobeFlowSteps', () => {
       'aboard',
       'server',
       'account',
-      'session',
       'permissions',
       'finish',
     ]);
   });
 
-  it('ends adding an account at the session', () => {
-    expect(getOobeFlowSteps('addAccount').map(step => step.key)).toEqual(['server', 'account', 'session']);
+  it('ends adding an account at the account', () => {
+    expect(getOobeFlowSteps('addAccount').map(step => step.key)).toEqual(['server', 'account']);
   });
 
   it('gives every screen at most one step', () => {
@@ -49,11 +48,26 @@ describe('getOobeFlowSteps', () => {
   });
 });
 
+describe('continuesAfterCommit', () => {
+  it('comes back into setup when permissions and finish are still to come', () => {
+    expect(continuesAfterCommit('firstRun')).toBe(true);
+    expect(continuesAfterCommit('boarding')).toBe(true);
+  });
+
+  it('is over once an added account has committed', () => {
+    expect(continuesAfterCommit('addAccount')).toBe(false);
+  });
+});
+
 describe('getOobeStepKey', () => {
   it('puts logging in and registering in the account step', () => {
     expect(getOobeStepKey('LoginScreen')).toBe('account');
     expect(getOobeStepKey('RegisterConductScreen')).toBe('account');
     expect(getOobeStepKey('RegisterScreen')).toBe('account');
+  });
+
+  it('keeps the account step current while the new session is shown', () => {
+    expect(getOobeStepKey('OobeSessionScreen')).toBe('account');
   });
 
   it('has no step for a help page', () => {
@@ -78,7 +92,7 @@ describe('getOobeMode', () => {
     expect(getOobeMode(routes, 1)).toBe('addAccount');
   });
 
-  it('keeps the mode of a resumed flow after the session step', () => {
+  it('keeps the mode of a resumed flow on the steps after it', () => {
     const routes = [
       {name: 'OobeSessionScreen', params: {mode: 'boarding'}},
       {name: 'OobePermissionsScreen'},
@@ -101,7 +115,7 @@ describe('getOobeProgress', () => {
       {name: 'OobeLocationScreen'},
       {name: 'OobeServerScreen', params: {mode: 'firstRun', location: 'land', serverUrl: 'https://start.twitarr.com'}},
     ];
-    expect(titlesOf(routes)).toEqual(['Welcome', 'Location', 'Server', 'Account', 'Session', 'Permissions', 'Finish']);
+    expect(titlesOf(routes)).toEqual(['Welcome', 'Location', 'Server', 'Account', 'Permissions', 'Finish']);
     expect(currentOf(routes)).toBe('server');
   });
 
@@ -119,13 +133,17 @@ describe('getOobeProgress', () => {
     expect(currentOf(routes)).toBe('server');
   });
 
-  it('counts the steps before a resumed session as done', () => {
+  it('shows a resumed flow as still on the account step', () => {
+    expect(currentOf([{name: 'OobeSessionScreen', params: {mode: 'boarding'}}])).toBe('account');
+  });
+
+  it('counts the steps before a resumed flow as done', () => {
     const progress = getOobeProgress(
       [{name: 'OobeSessionScreen', params: {mode: 'firstRun'}}, {name: 'OobePermissionsScreen'}],
       1,
     );
-    expect(progress.currentIndex).toBe(5);
-    expect(getOobeStepState(4, progress.currentIndex)).toBe('done');
+    expect(progress.currentIndex).toBe(4);
+    expect(getOobeStepState(3, progress.currentIndex)).toBe('done');
   });
 
   it('reads the focused route, not routes above it', () => {

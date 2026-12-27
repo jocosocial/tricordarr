@@ -14,6 +14,7 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSignOut} from '#src/Context/Contexts/SignOutContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOnboardingCommit} from '#src/Hooks/Onboarding/useOnboardingCommit';
+import {useOnboardingContinue} from '#src/Hooks/Onboarding/useOnboardingContinue';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppConstants} from '#src/Libraries/AppConstants';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -30,7 +31,8 @@ type Props = StackScreenProps<OobeStackParamList, typeof OobeStackComponents.oob
  * the chosen server. Log in and create (by way of the code of conduct) run their own screens and
  * commit there; proceeding commits here. Boarding passes the pre-registration username on to the
  * login form. When setup is re-run on a server the user is already signed in to, there is nothing to
- * choose and it confirms the account instead.
+ * choose and it confirms the account instead. That is the same confirmation the flow shows after a
+ * commit, so Next skips that screen.
  */
 export const OobeAccountScreen = ({navigation, route}: Props) => {
   const openPath = useOpenPath();
@@ -39,6 +41,7 @@ export const OobeAccountScreen = ({navigation, route}: Props) => {
   const {isLoggedIn, currentAccount, currentSession} = useSession();
   const {confirmLogout} = useSignOut();
   const {commitAnonymous} = useOnboardingCommit(mode);
+  const continueSetup = useOnboardingContinue(mode);
   const [busy, setBusy] = useState(false);
 
   const onThisServer = currentSession?.serverUrl === serverUrl;
@@ -53,7 +56,7 @@ export const OobeAccountScreen = ({navigation, route}: Props) => {
   const onProceed = async () => {
     // Already browsing this server without an account: there is no session to change.
     if (onThisServer && !isLoggedIn) {
-      openPath(AppPaths.oobeSession({mode}));
+      continueSetup();
       return;
     }
     setBusy(true);
@@ -98,7 +101,7 @@ export const OobeAccountScreen = ({navigation, route}: Props) => {
       )}
       <OobeButtonsView
         leftOnPress={() => navigation.goBack()}
-        rightOnPress={() => openPath(AppPaths.oobeSession({mode}))}
+        rightOnPress={() => openPath(AppPaths.oobePermissions())}
         rightDisabled={!confirmAccount}
       />
     </AppView>

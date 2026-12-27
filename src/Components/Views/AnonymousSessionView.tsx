@@ -17,7 +17,7 @@ export const AnonymousSessionView = ({serverUrl}: AnonymousSessionViewProps) => 
   return (
     <>
       <PaddedContentView>
-        <Text>
+        <Text testID={'oobeSession-text'}>
           Using <Text style={commonStyles.bold}>{serverUrl}</Text> without an account.
         </Text>
       </PaddedContentView>

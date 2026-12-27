@@ -7,8 +7,7 @@ import type {OnboardingMode} from '#src/Types/RouteParams';
  * See "Setup" in docs/architecture/interface/layout.md.
  */
 
-export type OobeStepKey =
-  'welcome' | 'aboard' | 'location' | 'server' | 'account' | 'session' | 'permissions' | 'finish';
+export type OobeStepKey = 'welcome' | 'aboard' | 'location' | 'server' | 'account' | 'permissions' | 'finish';
 
 export interface OobeStep {
   key: OobeStepKey;
@@ -23,31 +22,37 @@ export const OOBE_STEPS: Record<OobeStepKey, OobeStep> = {
   aboard: {key: 'aboard', title: 'Welcome Aboard', screens: ['OobePreregistrationScreen']},
   location: {key: 'location', title: 'Location', screens: ['OobeLocationScreen']},
   server: {key: 'server', title: 'Server', screens: ['OobeServerScreen']},
-  // Logging in and creating an account are part of the account step: they commit, and setup resumes at the session.
+  // Logging in and creating an account are part of the account step: they commit, and setup resumes at the screen
+  // that shows who is signed in, which ends the step.
   account: {
     key: 'account',
     title: 'Account',
-    screens: ['OobeAccountScreen', 'LoginScreen', 'RegisterConductScreen', 'RegisterScreen'],
+    screens: ['OobeAccountScreen', 'LoginScreen', 'RegisterConductScreen', 'RegisterScreen', 'OobeSessionScreen'],
   },
-  session: {key: 'session', title: 'Session', screens: ['OobeSessionScreen']},
   permissions: {key: 'permissions', title: 'Permissions', screens: ['OobePermissionsScreen']},
   finish: {key: 'finish', title: 'Finish', screens: ['OobeFinishScreen']},
 };
 
 /**
  * The steps of each flow, in the order the screens open them. On Land and On Ship are the same first-run flow; only
- * the server they start on differs. Boarding starts at "Welcome Aboard", and adding an account ends at the session.
+ * the server they start on differs. Boarding starts at "Welcome Aboard", and adding an account ends at the account.
  */
 const FLOW_STEPS: Record<OnboardingMode, readonly OobeStepKey[]> = {
-  firstRun: ['welcome', 'location', 'server', 'account', 'session', 'permissions', 'finish'],
-  boarding: ['aboard', 'server', 'account', 'session', 'permissions', 'finish'],
-  addAccount: ['server', 'account', 'session'],
+  firstRun: ['welcome', 'location', 'server', 'account', 'permissions', 'finish'],
+  boarding: ['aboard', 'server', 'account', 'permissions', 'finish'],
+  addAccount: ['server', 'account'],
 };
 
 const ONBOARDING_MODES: readonly string[] = Object.keys(FLOW_STEPS);
 
 /** The steps of a flow, in order. */
 export const getOobeFlowSteps = (mode: OnboardingMode): OobeStep[] => FLOW_STEPS[mode].map(key => OOBE_STEPS[key]);
+
+/**
+ * Whether a flow has steps left once its account step has committed. One that does comes back into setup after the
+ * commit; one that does not is over, and the app opens.
+ */
+export const continuesAfterCommit = (mode: OnboardingMode): boolean => FLOW_STEPS[mode].at(-1) !== 'account';
 
 /** The step a setup screen belongs to, or undefined for a screen that is not a step (a help page, say). */
 export const getOobeStepKey = (screen: string): OobeStepKey | undefined =>
@@ -66,7 +71,7 @@ const routeMode = (route: OobeRoute): OnboardingMode | undefined => {
 
 /**
  * Which flow the setup stack is running. Every step from the server on carries the mode in its params, and a resumed
- * flow starts at the session step with it, so the nearest route that has one decides. Before the server step only the
+ * flow starts at a screen that has it, so the nearest route that has one decides. Before the server step only the
  * first screen tells: "Welcome Aboard" starts boarding, anything else is first run.
  */
 export const getOobeMode = (routes: readonly OobeRoute[], index: number): OnboardingMode => {

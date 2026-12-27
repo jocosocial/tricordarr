@@ -1,9 +1,10 @@
-# Shared OOBE steps from the session screen to the end: skip the permission prompts and finish.
+# Shared OOBE steps from the screen that shows who is signed in to the end: skip the permission prompts and finish.
 # Each Next repeats until the following screen shows (see ServerSetup.yaml).
 appId: ${APP_ID}
 ---
 - extendedWaitUntil:
-    visible: "Session"
+    visible:
+      id: "oobeSession-text"
     timeout: 30000
 - repeat:
     times: 5

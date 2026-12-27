@@ -35,7 +35,8 @@ appId: ${APP_ID}
       true: ${typeof NOT_NOW_POINT !== 'undefined' && NOT_NOW_POINT != ''}
     commands:
       - extendedWaitUntil:
-          notVisible: "Session"
+          notVisible:
+            id: "oobeSession-text"
           timeout: 4000
           optional: true
       - tapOn:

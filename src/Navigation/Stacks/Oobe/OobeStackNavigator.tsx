@@ -27,8 +27,8 @@ const renderOobeFrame = ({state, children}: {state: StackNavigationState<OobeSta
 /**
  * The setup flow: first run, boarding from pre-registration, and adding an account. See
  * OnboardingMode. Entered at a specific screen for the latter two; first run starts at the welcome
- * screen. Every mode comes back in at the session step once its commit has changed the session and
- * remounted the navigators.
+ * screen. A flow with steps after the account comes back in at the screen that shows the new session,
+ * once its commit has changed the session and remounted the navigators.
  */
 export const OobeStackNavigator = () => {
   const {screenOptions} = useStyles();
@@ -78,7 +78,7 @@ export const OobeStackNavigator = () => {
         name={OobeStackComponents.oobeSessionScreen}
         component={OobeSessionScreen}
         initialParams={resumingMode ? {mode: resumingMode} : undefined}
-        options={{title: 'Session'}}
+        options={{title: 'Account'}}
       />
       <Stack.Screen
         name={OobeStackComponents.oobePermissionsScreen}

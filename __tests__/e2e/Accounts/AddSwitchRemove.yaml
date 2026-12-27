@@ -16,7 +16,8 @@ appId: ${APP_ID}
 # Add the second account. Add Account reopens the server step with the current server filled in.
 - runFlow:
     file: subflows/OpenAccounts.yaml
-- tapOn: "Add Account"
+# iOS reads the row as one label: its icon, title and description.
+- tapOn: ".*Add Account.*"
 - waitForAnimationToEnd
 - tapOn:
     id: "oobeNext-button"
@@ -39,9 +40,11 @@ appId: ${APP_ID}
 - tapOn:
     text: "Not Now"
     optional: true
-- tapOn:
-    id: "oobeDone-button"
-- waitForAnimationToEnd
+# Signing in ends the flow and opens the app on the new account.
+- extendedWaitUntil:
+    visible:
+      id: "drawerToggle-button"
+    timeout: 30000
 - tapOn:
     id: "drawerToggle-button"
 - assertVisible: "Your Profile \\(${TWITARR_USER2}\\)"

@@ -61,7 +61,7 @@ const OobeStepMarker = ({state, number}: OobeStepMarkerProps) => {
  * not navigation: a step can't be tapped, because the steps before a commit can't be returned to once it has happened.
  *
  * Screen readers and UI tests get it as one element that names the current step, so the step titles do not read as
- * the screen's own text (an end-to-end flow waits for "Session" to show, say).
+ * the screen's own text (an end-to-end flow waits for "Permissions" to show, say).
  */
 export const OobeStepsView = ({progress, direction}: OobeStepsViewProps) => {
   const {commonStyles, styleDefaults} = useStyles();
