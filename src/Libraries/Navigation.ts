@@ -42,6 +42,23 @@ export const navigateToAddAccount = (serverUrl?: string): void => {
 };
 
 /**
+ * Close a setup flow that was pushed on top of the app, returning to where the user was.
+ *
+ * @returns Whether it closed one. False when setup is all there is, with no app underneath to return to.
+ */
+export const closeSetup = (): boolean => {
+  if (!navigationRef.isReady()) {
+    return false;
+  }
+  const state = navigationRef.getRootState();
+  if (!state?.index || state.routes[state.index].name !== RootStackComponents.oobeStackNavigator) {
+    return false;
+  }
+  navigationRef.dispatch({...StackActions.pop(), target: state.key});
+  return true;
+};
+
+/**
  * Open the setup flow to leave pre-registration for the ship, starting at its "Welcome Aboard"
  * screen. Pushed on top of the app, so backing out returns to where the user was.
  */

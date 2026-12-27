@@ -21,7 +21,7 @@ export const SignedInAccountView = ({account, serverUrl}: SignedInAccountViewPro
   return (
     <View>
       <View style={commonStyles.paddingBottomSmall}>
-        <Text>
+        <Text testID={'oobeSession-text'}>
           Signed in as <Text style={commonStyles.bold}>{account.username || account.userID}</Text> on {serverUrl}.
         </Text>
       </View>

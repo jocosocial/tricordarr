@@ -38,8 +38,9 @@ First-time setup, boarding and adding an account are one flow with different ste
 
 - **Nothing changes until the account step is finished.** Earlier steps read the chosen server directly, with no session.
   Backing out leaves the app as it was.
-- **Then everything changes at once**, through `useOnboardingCommit`. That rebuilds the navigators, so the flow picks up again
-  at the step that shows who is signed in.
+- **Then everything changes at once**, through `useOnboardingCommit`. That rebuilds the navigators. First-time setup and
+  boarding pick up again at the screen that shows who is signed in, which still belongs to the account step.
+- **Adding an account ends at that commit.** The app opens on the new session with a message saying who signed in.
 - **A new account's recovery key is shown before signing in.** Signing in first would rebuild the screen, and the user would
   never see the key.
 - **Every new account agrees to the server's code of conduct first**, wherever it was started from.
