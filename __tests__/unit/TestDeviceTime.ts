@@ -2,7 +2,7 @@ import {getTimeZone} from 'react-native-localize';
 
 import {
   deviceOffsetDiffersFromServer,
-  formatUtcOffset,
+  formatGmtOffset,
   getDeviceTimeZoneID,
   getDeviceUtcOffsetSeconds,
 } from '#src/Libraries/Time/DeviceTime';
@@ -81,11 +81,11 @@ describe('deviceOffsetDiffersFromServer', () => {
   });
 });
 
-describe('formatUtcOffset', () => {
+describe('formatGmtOffset', () => {
   it('shows whole hours without minutes and half hours with them', () => {
-    expect(formatUtcOffset(-5 * 3600)).toBe('UTC-5');
-    expect(formatUtcOffset(5.5 * 3600)).toBe('UTC+5:30');
-    expect(formatUtcOffset(-3.5 * 3600)).toBe('UTC-3:30');
-    expect(formatUtcOffset(0)).toBe('UTC+0');
+    expect(formatGmtOffset(-5 * 3600)).toBe('GMT-5');
+    expect(formatGmtOffset(5.5 * 3600)).toBe('GMT+5:30');
+    expect(formatGmtOffset(-3.5 * 3600)).toBe('GMT-3:30');
+    expect(formatGmtOffset(0)).toBe('GMT+0');
   });
 });

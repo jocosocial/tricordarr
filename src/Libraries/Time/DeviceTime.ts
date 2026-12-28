@@ -59,14 +59,14 @@ export const deviceOffsetDiffersFromServer = (serverTimeOffsetSeconds: number, i
   getDeviceUtcOffsetSeconds(instant) !== serverTimeOffsetSeconds;
 
 /**
- * A UTC offset in words: `UTC-5`, `UTC+5:30`, `UTC+0`. Minutes are shown only when the offset is not whole hours.
+ * A UTC offset in words: `GMT-5`, `GMT+5:30`, `GMT+0`. Minutes are shown only when the offset is not whole hours.
  *
  * @param offsetSeconds Seconds east of UTC.
  */
-export const formatUtcOffset = (offsetSeconds: number): string => {
+export const formatGmtOffset = (offsetSeconds: number): string => {
   const totalMinutes = Math.round(Math.abs(offsetSeconds) / 60);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   const sign = offsetSeconds < 0 ? '-' : '+';
-  return `UTC${sign}${hours}${minutes ? `:${String(minutes).padStart(2, '0')}` : ''}`;
+  return `GMT${sign}${hours}${minutes ? `:${String(minutes).padStart(2, '0')}` : ''}`;
 };
