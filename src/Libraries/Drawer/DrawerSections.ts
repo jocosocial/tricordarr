@@ -82,8 +82,6 @@ export interface DrawerSectionInputs {
   canAccessCommunitySupport: boolean;
   /** Dining menus are available: experiments are on and the server provides a menu content base URL. */
   enableDiningMenus: boolean;
-  /** The signed-in user's username, shown on the profile row. */
-  username?: string;
   communitySupportBadge: number;
   moderatorBadge: number;
   serverAdminBadge: number;
@@ -152,10 +150,7 @@ export const buildDrawerSections = (inputs: DrawerSectionInputs): DrawerSection[
     {
       title: 'Community',
       items: [
-        ...gated(
-          hasVerified,
-          destination('profile', `Your Profile (${inputs.username ?? ''})`, AppIcons.profile, ['profile']),
-        ),
+        ...gated(hasVerified, destination('photostream', 'Photo Stream', AppIcons.photostream, ['photostream'])),
         ...gated(hasVerified, destination('directory', 'Directory', AppIcons.group, ['users'])),
         ...gated(hasVerified, destination('favorites', 'Favorite Users', AppIcons.userFavorite, ['favorites'])),
         destination('performers', 'Performers', AppIcons.performer, ['performers']),
@@ -165,8 +160,7 @@ export const buildDrawerSections = (inputs: DrawerSectionInputs): DrawerSection[
     {
       title: 'Entertainment',
       items: [
-        ...gated(hasVerified, destination('photostream', 'Photo Stream', AppIcons.photostream, ['photostream'])),
-        ...gated(hasVerified, destination('microkaraoke', 'Micro Karaoke', AppIcons.microKaraoke, ['microkaraoke'])),
+        destination('hunts', 'Puzzle Hunts', AppIcons.hunts, ['hunts']),
         destination('boardgames', 'Board Games', AppIcons.games, ['boardgames']),
         destination('karaoke', 'Karaoke', AppIcons.karaoke, ['karaoke']),
         {
@@ -177,7 +171,7 @@ export const buildDrawerSections = (inputs: DrawerSectionInputs): DrawerSection[
           url: appUrl('lighter'),
         },
         destination('dailyThemes', 'Daily Themes', AppIcons.dailyTheme, ['dailyThemes']),
-        destination('hunts', 'Puzzle Hunts', AppIcons.hunts, ['hunts']),
+        ...gated(hasVerified, destination('microkaraoke', 'Micro Karaoke', AppIcons.microKaraoke, ['microkaraoke'])),
       ],
     },
     {

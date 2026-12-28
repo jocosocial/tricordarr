@@ -55,10 +55,11 @@ appId: ${APP_ID}
     optional: true
 - waitForAnimationToEnd:
     timeout: 8000
-- tapOn:
-    id: "drawerToggle-button"
-- assertVisible: "Your Profile \\(${TWITARR_ALT_USER}\\)"
 - runFlow: subflows/GoToToday.yaml
+- runFlow:
+    file: subflows/AssertSignedInAs.yaml
+    env:
+      EXPECTED_USER: ${TWITARR_ALT_USER}
 
 # Both accounts are listed (each row reads "username, server"); switch back to the parent.
 - runFlow:
@@ -69,6 +70,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 8000
 - runFlow: subflows/GoToToday.yaml
-- tapOn:
-    id: "drawerToggle-button"
-- assertVisible: "Your Profile \\(${TWITARR_USER}\\)"
+- runFlow:
+    file: subflows/AssertSignedInAs.yaml
+    env:
+      EXPECTED_USER: ${TWITARR_USER}

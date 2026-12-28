@@ -6,11 +6,11 @@ appId: ${APP_ID}
 ---
 - runFlow:
     file: ../OOBE/Login.yaml
-# Signed in: the drawer names the account.
-- tapOn:
-    id: "drawerToggle-button"
-- assertVisible: "Your Profile \\(${TWITARR_USER}\\)"
-- back
+# Signed in: the account menu names the account.
+- runFlow:
+    file: subflows/AssertSignedInAs.yaml
+    env:
+      EXPECTED_USER: ${TWITARR_USER}
 - runFlow:
     file: subflows/OpenAccounts.yaml
 - tapOn:
@@ -23,7 +23,8 @@ appId: ${APP_ID}
     index: 1
 - waitForAnimationToEnd:
     timeout: 5000
-# Signed out: the app is back on Today and the drawer no longer names an account.
+# Signed out: the app is back on Today and the account menu offers Login instead of naming an account.
 - tapOn:
-    id: "drawerToggle-button"
-- assertNotVisible: "Your Profile \\(.*\\)"
+    id: "mainAccountMenu-button"
+- assertVisible: ".*Login"
+- assertNotVisible: "(?s).*Current User: .*"
