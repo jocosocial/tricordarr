@@ -11,6 +11,7 @@ import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {RateLimitWarningView} from '#src/Components/Views/Warnings/RateLimitWarningView';
+import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useImage} from '#src/Context/Contexts/ImageContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
@@ -19,9 +20,10 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {assertPhotostreamCaptureDateAllowed} from '#src/Libraries/ImageCaptureDate';
+import {assertPhotostreamCaptureDateAllowed, getPhotostreamCreatedAt} from '#src/Libraries/ImageCaptureDate';
 import {createLogger} from '#src/Libraries/Logger';
 import {saveImageQueryToLocal} from '#src/Libraries/Storage/ImageStorage';
+import {clockSkewStore} from '#src/Libraries/Time/ClockSkew';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePhotostreamImageUploadMutation} from '#src/Queries/Photostream/PhotostreamMutations';
 import {usePhotostreamLocationDataQuery} from '#src/Queries/Photostream/PhotostreamQueries';
@@ -50,6 +52,7 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
   const {refreshing, onRefresh} = useRefresh({refresh: refetchLocationData, isRefreshing: isFetching});
   const uploadMutation = usePhotostreamImageUploadMutation();
   const {appConfig} = useConfig();
+  const {photostreamMaxCaptureAge} = useClientSettings();
   const {fromData} = useImage();
   const {setSnackbarPayload} = useSnackbar();
 
@@ -61,7 +64,7 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
     // Re-check at submit time since the photo may have aged out while the form was open.
     const capturedAt = values.capturedAt ? new Date(values.capturedAt) : undefined;
     try {
-      assertPhotostreamCaptureDateAllowed(capturedAt);
+      assertPhotostreamCaptureDateAllowed(capturedAt, photostreamMaxCaptureAge);
     } catch (err) {
       if (err instanceof Error) {
         setSnackbarPayload({message: err.message, messageType: 'error'});
@@ -70,7 +73,7 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
       return;
     }
     const payload: PhotostreamUploadData = {
-      createdAt: capturedAt.toISOString(),
+      createdAt: getPhotostreamCreatedAt(capturedAt, clockSkewStore.getCorrectionMs()),
       ...(values.locationName ? {locationName: values.locationName} : undefined),
       ...(values.eventData ? {eventID: values.eventData.eventID} : undefined),
       image: values.image,

@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jocosocial/swiftarr",
-    "ref": "9a61b8d5c55d511d4ff211ac53ad3245dd9c95fb"
+    "ref": "915f4c346bdc36d2f04ba1da355156560376669b"
   },
   "outputs": [
     {
@@ -88,6 +88,18 @@
     "UserRoleType": {"import": "#src/Enums/UserRoleType", "swift": "Sources/swiftarr/Enumerations/UserRoleType.swift"}
   },
   "overrides": {
+    "ClientSettingsData.photostreamMaxCaptureAge": {
+      "ts": "number",
+      "zod": "z.number()",
+      "optional": true,
+      "doc": "Servers that predate this field do not send it, so it is optional here. Read it from `useClientSettings`, which falls back to 7200."
+    },
+    "SettingsAdminData.photostreamMaxCaptureAge": {
+      "ts": "number",
+      "zod": "z.number()",
+      "optional": true,
+      "doc": "Servers that predate this field do not send it, so it is optional here."
+    },
     "ClientSettingsData.dayBoundaryHour": {
       "ts": "number",
       "zod": "z.number()",
