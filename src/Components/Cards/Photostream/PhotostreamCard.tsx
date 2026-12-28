@@ -14,9 +14,9 @@ interface PhotostreamCardProps {
 
 /**
  * One photo of the stream as an outlined card: the author row, then the photo in a square frame as wide as the card,
- * then the event if there is one. The app crops uploads to squares but the server does not enforce it, so any photo
- * is cropped to fill the frame; tapping it opens the whole photo in the lightbox. The frame is square before the
- * photo loads, so nothing moves when it does.
+ * then the event if there is one. Photos are square and must never be shown cropped. The server does not enforce the
+ * shape, so one that isn't square is fitted whole inside the frame. The frame is square before the photo loads, so
+ * nothing moves when it does.
  */
 const PhotostreamCardInternal = ({item}: PhotostreamCardProps) => {
   const {commonStyles} = useStyles();
@@ -43,7 +43,7 @@ const PhotostreamCardInternal = ({item}: PhotostreamCardProps) => {
     <View style={styles.card}>
       <PhotostreamImageHeaderView image={item} />
       <View style={styles.photoFrame}>
-        <APIImage mode={'framedimage'} fit={'cover'} path={item.image} />
+        <APIImage mode={'framedimage'} path={item.image} />
       </View>
       <PhotostreamImageBodyView image={item} />
     </View>

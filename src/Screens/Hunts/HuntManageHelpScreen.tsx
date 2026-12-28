@@ -7,6 +7,7 @@ import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpBut
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {AppIcons} from '#src/Enums/Icons';
+import {MAX_HUNT_STICKERS} from '#src/Libraries/Admin/HuntPuzzles';
 
 /**
  * Help for managing puzzle hunts: creating hunts, editing puzzles, and who can do it.
@@ -32,6 +33,11 @@ export const HuntManageHelpScreen = () => {
             title, body, and answer strings, and may also carry a hints object and an ISO8601 unlockTime. Invalid JSON
             is reported on the field and nothing is sent to the server.
           </HelpTopicView>
+          <HelpTopicView title={'Load from File'}>
+            Loads the puzzles from a JSON file instead. The file can hold just the puzzles, or a whole hunt with title,
+            description, and puzzles. A title or description you already entered is kept, and removing the file takes
+            out the ones it filled in.
+          </HelpTopicView>
           <HelpTopicView title={'Editing'}>
             Editing an existing hunt changes only its title and description. Puzzles are edited one at a time from the
             list below the form; the Puzzles JSON field is offered on creation only.
@@ -49,6 +55,11 @@ export const HuntManageHelpScreen = () => {
           <HelpTopicView title={'Hints'}>
             Hints are a JSON object mapping a wrong-but-close guess to the nudge players see instead of "Incorrect". Use
             an empty object for none.
+          </HelpTopicView>
+          <HelpTopicView title={'Stickers'}>
+            A puzzle can award a sticker to players who solve it. Give the puzzle a sticker, a base64 encoded image, in
+            the JSON when you create the hunt. A hunt can have up to {MAX_HUNT_STICKERS} stickers, and they cannot be
+            added or changed later.
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Floating Action Button'}>

@@ -6,6 +6,7 @@ import type {FezVisibility} from '#src/Enums/FezVisibility';
 import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import type {ShipCode} from '#src/Enums/ShipCode';
 import type {ServerUrlChoice} from '#src/Libraries/Network/ServerChoices';
+import type {HuntPuzzleCreateData} from '#src/Structs/AdminControllerStructs';
 import type {EventData, ImageUploadData, UserHeader} from '#src/Structs/ControllerStructs';
 
 export interface SettingFormValues {
@@ -218,6 +219,14 @@ export interface AdminHuntFormValues {
   title: string;
   description: string;
   puzzlesJson: string;
+  /** Puzzles loaded from a file, used in place of `puzzlesJson`. */
+  puzzlesFile?: {
+    name: string;
+    puzzles: HuntPuzzleCreateData[];
+    /** The title and description this file filled in, so that removing it can take them out again. */
+    filledTitle?: string;
+    filledDescription?: string;
+  };
 }
 
 export interface AdminHuntPuzzleFormValues {

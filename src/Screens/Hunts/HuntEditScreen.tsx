@@ -11,13 +11,14 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
+import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
-import {parseHuntPuzzlesJson} from '#src/Libraries/Admin/HuntPuzzles';
+import {assertStickersWithinLimits, parseHuntPuzzlesJson} from '#src/Libraries/Admin/HuntPuzzles';
 import {alertDeleteHunt} from '#src/Libraries/Alerts/AdminAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -58,6 +59,7 @@ const HuntEditScreenInner = ({route, navigation}: Props) => {
   const deleteMutation = useDeleteHuntMutation();
   const {setSnackbarPayload} = useSnackbar();
   const {theme} = useAppTheme();
+  const {maxImageSize} = useClientSettings();
   const getNavButtons = useAdminHeaderButtons(AppPaths.huntManageHelp());
 
   useEffect(() => {
@@ -87,7 +89,8 @@ const HuntEditScreenInner = ({route, navigation}: Props) => {
       return;
     }
     try {
-      const puzzles = parseHuntPuzzlesJson(values.puzzlesJson);
+      const puzzles = values.puzzlesFile?.puzzles ?? parseHuntPuzzlesJson(values.puzzlesJson);
+      assertStickersWithinLimits(puzzles, maxImageSize);
       createMutation.mutate(
         {title: values.title, description: values.description, puzzles},
         {
