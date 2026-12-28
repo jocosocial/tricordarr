@@ -10,10 +10,12 @@ import {
   closeListRoute,
   countListRoutes,
   getPaneView,
+  getShownDetail,
   openFromLink,
   openFromListPane,
   openMainFromSidePane,
   type PaneRoute,
+  routeHasID,
   splitRoutes,
 } from '#src/Navigation/Split/PaneModel';
 import {isListRoute, isMainRoute, isTimeRoute} from '#src/Navigation/Split/Panes';
@@ -577,5 +579,33 @@ describe('createSplitRouter', () => {
   it('leaves a push inside the tab alone', () => {
     const push = StackActions.push('ForumThreadScreen', {forumID: 'pushed'});
     expect(run([categories, eventForums, thread], push, true)).toHaveLength(4);
+  });
+});
+
+describe('getShownDetail', () => {
+  it('is the last detail, so a chat under its details is not shown', () => {
+    expect(getShownDetail([seamail, chatA], isListRoute)).toBe(chatA);
+    expect(getShownDetail([seamail, chatA, details], isListRoute)).toBe(details);
+    expect(getShownDetail([seamail, chatA, chatB], isListRoute)).toBe(chatB);
+  });
+
+  it('is nothing while only lists are open', () => {
+    expect(getShownDetail([seamail], isListRoute)).toBeUndefined();
+    expect(getShownDetail([categories, general], isListRoute)).toBeUndefined();
+  });
+});
+
+describe('routeHasID', () => {
+  const has = (r: Parameters<typeof routeHasID>[0]) => routeHasID(r, ['SeamailChatScreen'], 'fezID', 'ABC');
+
+  it('matches the screen and the ID in any letter case', () => {
+    expect(has({name: 'SeamailChatScreen', params: {fezID: 'abc'}})).toBe(true);
+  });
+
+  it('does not match another ID, another screen, or no params or route', () => {
+    expect(has({name: 'SeamailChatScreen', params: {fezID: 'DEF'}})).toBe(false);
+    expect(has({name: 'FezChatDetailsScreen', params: {fezID: 'ABC'}})).toBe(false);
+    expect(has({name: 'SeamailChatScreen'})).toBe(false);
+    expect(has(undefined)).toBe(false);
   });
 });

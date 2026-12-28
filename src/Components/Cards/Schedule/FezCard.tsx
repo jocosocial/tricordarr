@@ -16,6 +16,7 @@ import {ReportContentType} from '#src/Enums/ReportContentType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
+import {useIsFezChatShown} from '#src/Hooks/Fez/useIsFezChatOpen';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -53,7 +54,8 @@ const FezCardInternal = ({
   addedTo = false,
 }: FezCardProps) => {
   const {theme} = useAppTheme();
-  const unreadCount = fez.members ? unreadPostCount(fez.members.postCount, fez.members.readCount) : 0;
+  const isChatShown = useIsFezChatShown(fez.fezID);
+  const unreadCount = fez.members && !isChatShown ? unreadPostCount(fez.members.postCount, fez.members.readCount) : 0;
   const {commonStyles} = useStyles();
   const {currentUserID} = useSession();
   const isMember = isUserInFez(fez, currentUserID);

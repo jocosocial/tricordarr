@@ -140,6 +140,11 @@ const WRAPPED_IMPORTS = [
     message: 'Use useClipboard(), which tells iOS users that something was copied.',
   },
   {
+    name: '@react-native-community/hooks',
+    importNames: ['useAppState'],
+    message: 'Use our useAppState(). The library one can miss the app becoming active at launch.',
+  },
+  {
     name: 'react-native-keyboard-controller',
     importNames: ['KeyboardStickyView', 'useKeyboardChatComposerInset'],
     message: 'These hide a composer behind the keyboard. See docs/conventions/interface/screens.md, "The keyboard".',

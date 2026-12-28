@@ -1,4 +1,3 @@
-import {useAppState} from '@react-native-community/hooks';
 import {useCallback, useEffect} from 'react';
 
 import {useCall} from '#src/Context/Contexts/CallContext';
@@ -9,6 +8,7 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {SocketNotificationDataHelpers} from '#src/Helpers/Structs/SocketStructsHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
+import {useAppState} from '#src/Hooks/Util/useAppState';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {parseSocketMessage} from '#src/Libraries/Network/Websockets';
