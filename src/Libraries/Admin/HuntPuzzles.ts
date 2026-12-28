@@ -1,4 +1,15 @@
+import {assertBase64WithinSizeLimit, getBase64FromDataURI} from '#src/Libraries/ImageSize';
 import type {HuntPuzzleCreateData} from '#src/Structs/AdminControllerStructs';
+
+/** The most stickers Swiftarr takes in one hunt. It has no client setting for this. */
+export const MAX_HUNT_STICKERS = 20;
+
+/** What a hunt file holds. The title and description are only there when the file is a whole hunt. */
+export interface HuntFileContents {
+  title?: string;
+  description?: string;
+  puzzles: HuntPuzzleCreateData[];
+}
 
 /**
  * Parse the hunt-create puzzles JSON field into API payloads.
@@ -15,10 +26,55 @@ export const parseHuntPuzzlesJson = (raw: string): HuntPuzzleCreateData[] => {
   } catch {
     throw new Error('Puzzles must be valid JSON.');
   }
-  if (!Array.isArray(parsed)) {
-    throw new Error('Puzzles must be a JSON array.');
+  return parsePuzzleArray(parsed);
+};
+
+/**
+ * Parse a hunt file: either an array of puzzles, or the whole hunt object that the website takes.
+ * @throws Error when the JSON is invalid or has no valid puzzles.
+ */
+export const parseHuntFileJson = (raw: string): HuntFileContents => {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error('The file must be valid JSON.');
   }
-  return parsed.map((item, index) => parseOnePuzzle(item, index));
+  const hunt =
+    parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
+  const puzzles = parsePuzzleArray(Array.isArray(parsed) ? parsed : hunt.puzzles);
+  if (puzzles.length === 0) {
+    throw new Error('The file has no puzzles.');
+  }
+  return {
+    title: typeof hunt.title === 'string' ? hunt.title : undefined,
+    description: typeof hunt.description === 'string' ? hunt.description : undefined,
+    puzzles,
+  };
+};
+
+/** How many of these puzzles award a sticker. */
+export const countStickers = (puzzles: HuntPuzzleCreateData[]): number =>
+  puzzles.filter(puzzle => !!puzzle.sticker).length;
+
+/**
+ * Check stickers against the server's limits, so that a hunt it would refuse isn't uploaded first.
+ * @throws Error when there are too many stickers or one is too large.
+ */
+export const assertStickersWithinLimits = (puzzles: HuntPuzzleCreateData[], maxImageSize: number): void => {
+  if (countStickers(puzzles) > MAX_HUNT_STICKERS) {
+    throw new Error(`A hunt can have at most ${MAX_HUNT_STICKERS} stickers.`);
+  }
+  puzzles.forEach((puzzle, index) => {
+    if (!puzzle.sticker) {
+      return;
+    }
+    try {
+      assertBase64WithinSizeLimit(puzzle.sticker, maxImageSize);
+    } catch (error) {
+      throw new Error(`Puzzle ${index + 1} sticker: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  });
 };
 
 /**
@@ -59,6 +115,13 @@ export const hintsToJson = (hints?: Record<string, string>): string => {
   return JSON.stringify(hints, null, 2);
 };
 
+const parsePuzzleArray = (parsed: unknown): HuntPuzzleCreateData[] => {
+  if (!Array.isArray(parsed)) {
+    throw new Error('Puzzles must be a JSON array.');
+  }
+  return parsed.map((item, index) => parseOnePuzzle(item, index));
+};
+
 const parseOnePuzzle = (item: unknown, index: number): HuntPuzzleCreateData => {
   if (!item || typeof item !== 'object') {
     throw new Error(`Puzzle ${index + 1} must be an object.`);
@@ -86,6 +149,16 @@ const parseOnePuzzle = (item: unknown, index: number): HuntPuzzleCreateData => {
   };
   if (typeof puzzle.unlockTime === 'string' && puzzle.unlockTime.length > 0) {
     data.unlockTime = puzzle.unlockTime;
+  }
+  if (puzzle.sticker !== undefined && puzzle.sticker !== null) {
+    if (typeof puzzle.sticker !== 'string') {
+      throw new Error(`Puzzle ${index + 1} sticker must be a base64 string.`);
+    }
+    // The server only decodes bare base64. An empty sticker is left out, because the server miscounts those.
+    const sticker = getBase64FromDataURI(puzzle.sticker);
+    if (sticker) {
+      data.sticker = sticker;
+    }
   }
   return data;
 };

@@ -9,6 +9,7 @@ import {HuntHeaderButtons} from '#src/Components/Buttons/HeaderButtons/HuntHeade
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {HuntPuzzleCallInForm} from '#src/Components/Forms/HuntPuzzleCallInForm';
+import {APIImage} from '#src/Components/Images/APIImage';
 import {HuntPuzzleCallInListItem} from '#src/Components/Lists/Items/Hunts/HuntPuzzleCallInListItem';
 import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {ContentText} from '#src/Components/Text/ContentText';
@@ -40,7 +41,7 @@ import type {HuntPuzzleCallInFormValues} from '#src/Types/FormValues';
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.huntPuzzleScreen>;
 
 /**
- * Puzzle detail: markdown body, answer form if unsolved, and call-in history.
+ * Puzzle detail: markdown body, answer form if unsolved or its sticker if solved, and call-in history.
  */
 export const HuntPuzzleScreen = (props: Props) => {
   return (
@@ -65,7 +66,7 @@ const HuntPuzzleScreenInner = ({navigation, route}: Props) => {
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const callInMutation = useHuntPuzzleCallInMutation();
   const {isLoggedIn} = useSession();
-  const {commonStyles} = useStyles();
+  const {commonStyles, layout} = useStyles();
   const {pageSpace, onLayout} = usePageSpace();
 
   const getNavButtons = useCallback(() => {
@@ -159,6 +160,13 @@ const HuntPuzzleScreenInner = ({navigation, route}: Props) => {
         <View>
           <PaddedContentView padTop={padAnswerTop}>
             <HuntPuzzleCallInForm onSubmit={onSubmit} />
+          </PaddedContentView>
+        </View>
+      )}
+      {!!puzzle.stickerFilename && (
+        <View>
+          <PaddedContentView padTop={padAnswerTop}>
+            <APIImage path={puzzle.stickerFilename} maxWidth={layout.imageMaxWidth} />
           </PaddedContentView>
         </View>
       )}
