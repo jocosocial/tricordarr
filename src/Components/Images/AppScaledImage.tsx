@@ -111,8 +111,13 @@ export const AppScaledImage = ({
           height: undefined,
           width: undefined,
           aspectRatio,
-          // An explicit 100% width is needed for alignSelf center to have something to center.
-          ...(Number.isFinite(widthCap) ? {width: '100%', maxWidth: widthCap, alignSelf: 'center'} : undefined),
+        },
+        // The cap goes around the image, never on it. An image that caps its own width keeps the height of the full
+        // width, which crops its sides. The explicit 100% width gives alignSelf center something to center.
+        cap: {
+          width: '100%',
+          maxWidth: widthCap,
+          alignSelf: 'center',
         },
       }),
     [aspectRatio, commonStyles, theme.colors.surfaceVariant, widthCap],
@@ -134,7 +139,7 @@ export const AppScaledImage = ({
     );
   }
 
-  return (
+  const scaledImage = (
     <FastImage
       style={[styles.image, style]}
       source={{uri: image.uri}}
@@ -143,6 +148,8 @@ export const AppScaledImage = ({
       onProgress={onProgress}
     />
   );
+
+  return Number.isFinite(widthCap) ? <View style={styles.cap}>{scaledImage}</View> : scaledImage;
 };
 
 const placeholderHiddenImageStyle = StyleSheet.create({

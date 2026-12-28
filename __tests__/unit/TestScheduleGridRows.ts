@@ -1,10 +1,12 @@
 import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
 import {getTimeMarker} from '#src/Libraries/DateTime';
+import {getPaneWidth, TWO_PANE_MIN_WIDTH} from '#src/Libraries/Layout/LayoutPresets';
 import {getScheduleListDay, getScheduleListDayDivider} from '#src/Libraries/Schedule';
 import {
   buildGridRows,
   findGridAnchorItem,
   findRowForItemIndex,
+  getGridCardWidth,
   getGridColumnCount,
 } from '#src/Libraries/ScheduleGridRows';
 
@@ -24,22 +26,57 @@ const item = (id: string, group: string, startTime?: string, endTime?: string): 
 
 const options = {getGroupKey: (i: TestItem) => i.group, getItemKey: (i: TestItem) => i.id};
 
-describe('getGridColumnCount', () => {
-  it('fits floor((width - 120 + 10) / 270) cards', () => {
-    expect(getGridColumnCount(1210 - 56)).toBe(3); // The wireframe's landscape iPad beside the rail.
-    expect(getGridColumnCount(830)).toBe(2);
-    expect(getGridColumnCount(1400)).toBe(4);
+describe('getGridCardWidth', () => {
+  /** The grid with and without a side pane, in a window `windowWidth` dp wide with the rail closed. */
+  const gridsFor = (windowWidth: number, hasTimeColumn: boolean) => {
+    const fullWidth = windowWidth - 56;
+    const besideWidth = fullWidth - getPaneWidth('side', fullWidth);
+    const cardWidth = getGridCardWidth({fullWidth, besideWidth, hasTimeColumn});
+    const columns = (width: number) => getGridColumnCount(width, cardWidth, hasTimeColumn);
+    return {cardWidth, fullWidth, besideWidth, closed: columns(fullWidth), open: columns(besideWidth)};
+  };
+
+  // 10.2 inch, mini, 11 inch and 13 inch iPads in landscape, then a window where one card fits beside the pane.
+  it.each([
+    [1080, true, 260, 3, 2],
+    [1133, true, 285, 3, 2],
+    [1210, true, 310, 3, 2],
+    [1376, true, 380, 3, 2],
+    [1210, false, 354, 3, 2],
+    [1376, false, 279, 4, 3],
+    [1024, true, 276, 3, 1],
+  ])('in a %d dp window (time column: %s) has %d dp cards, %d across and %d beside a pane', (window, ...expected) => {
+    const [hasTimeColumn, cardWidth, closed, open] = expected;
+    const grid = gridsFor(window, hasTimeColumn);
+    expect(Math.round(grid.cardWidth)).toBe(cardWidth);
+    expect([grid.closed, grid.open]).toEqual([closed, open]);
   });
 
-  it('flips exactly at the boundary', () => {
-    expect(getGridColumnCount(110 + 270 * 2)).toBe(2);
-    expect(getGridColumnCount(110 + 270 * 2 - 1)).toBe(1);
+  it('never overflows the list, and leaves less than a card empty without a pane, at any width that splits', () => {
+    for (const hasTimeColumn of [true, false]) {
+      const gutter = hasTimeColumn ? 120 : 32;
+      for (let window = TWO_PANE_MIN_WIDTH + 56; window <= 1600; window++) {
+        const {cardWidth, fullWidth, besideWidth, closed, open} = gridsFor(window, hasTimeColumn);
+        const empty = (width: number, columns: number) => width - gutter - columns * (cardWidth + 10) + 10;
+        expect(empty(besideWidth, open)).toBeGreaterThan(-1);
+        expect(empty(fullWidth, closed)).toBeGreaterThan(-1);
+        expect(empty(fullWidth, closed)).toBeLessThan(cardWidth + 10);
+      }
+    }
   });
 
-  it('is never less than one', () => {
-    expect(getGridColumnCount(0)).toBe(1);
-    expect(getGridColumnCount(200)).toBe(1);
-    expect(getGridColumnCount(-50)).toBe(1);
+  it('fills a list that no pane opens beside', () => {
+    const cardWidth = getGridCardWidth({fullWidth: 778, hasTimeColumn: true});
+    expect(cardWidth).toBe((778 - 120 - 10) / 2);
+    expect(getGridColumnCount(778, cardWidth, true)).toBe(2);
+  });
+
+  it('always has a column, even before the list is measured', () => {
+    for (const width of [0, 200]) {
+      const cardWidth = getGridCardWidth({fullWidth: width, hasTimeColumn: true});
+      expect(cardWidth).toBeGreaterThanOrEqual(0);
+      expect(getGridColumnCount(width, cardWidth, true)).toBeGreaterThanOrEqual(1);
+    }
   });
 });
 

@@ -3,6 +3,7 @@ import React from 'react';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
+import {HuntPuzzlesFields} from '#src/Components/Forms/Admin/HuntPuzzlesFields';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormSection} from '#src/Components/Forms/FormSection';
@@ -21,6 +22,9 @@ const validationSchema = Yup.object().shape({
   description: Yup.string().required('Description is required'),
 });
 
+/**
+ * Form for a hunt's title and description, and when creating one, its puzzles.
+ */
 export const AdminHuntForm = ({initialValues, onSubmit, buttonText, showPuzzlesField}: AdminHuntFormProps) => {
   return (
     <Formik
@@ -40,19 +44,8 @@ export const AdminHuntForm = ({initialValues, onSubmit, buttonText, showPuzzlesF
               multiline={true}
               numberOfLines={4}
             />
-            {showPuzzlesField && (
-              <TextField
-                name={'puzzlesJson'}
-                testID={'huntPuzzles-field'}
-                label={'Puzzles JSON'}
-                multiline={true}
-                numberOfLines={8}
-                infoText={
-                  'JSON array of puzzles. Each object needs title, body, and answer. Optional unlockTime (ISO8601) and hints (object of strings). Puzzles cannot be added after the hunt is created.'
-                }
-              />
-            )}
           </FormSection>
+          {showPuzzlesField && <HuntPuzzlesFields />}
           <FormView>
             <PrimaryActionButton
               testID={'huntSave-button'}

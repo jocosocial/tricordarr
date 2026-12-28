@@ -29,6 +29,9 @@ export const HuntHelpScreen = () => {
             answer) shows a nudge instead of "Incorrect". Once you solve a puzzle you cannot submit more guesses, and
             the hunt list shows the canonical answer.
           </HelpTopicView>
+          <HelpTopicView title={'Stickers'}>
+            Some puzzles award a sticker when you solve them. It appears on the puzzle and next to it in the hunt.
+          </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
           <HelpTopicView icon={AppIcons.submit} title={'Submit'}>

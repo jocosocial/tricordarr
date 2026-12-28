@@ -31,6 +31,8 @@ export interface SplitState {
    * held (`holdPane`) it is not that wide yet.
    */
   listWidth: number;
+  /** The width in dp the `list` pane has while something is open beside it, whether or not anything is now. */
+  listWidthBesideDetail: number;
   /** The screen in the `list` pane shows times, so the time banner is drawn across both panes. */
   listShowsTimes: boolean;
   /**
@@ -67,6 +69,16 @@ export const useListPaneWidth = (): number | undefined => {
   const pane = usePane();
   const split = useContext(SplitStateContext);
   return pane === 'list' ? split?.listWidth : undefined;
+};
+
+/**
+ * The width in dp the `list` pane has while something is open beside it, for a screen in it, or undefined elsewhere. It
+ * is the same whether or not anything is open, so a grid can pick a card size that fits both.
+ */
+export const useListPaneWidthBesideDetail = (): number | undefined => {
+  const pane = usePane();
+  const split = useContext(SplitStateContext);
+  return pane === 'list' ? split?.listWidthBesideDetail : undefined;
 };
 
 /**

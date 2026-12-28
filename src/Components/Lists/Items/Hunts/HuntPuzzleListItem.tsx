@@ -1,7 +1,8 @@
 import React, {memo, useCallback, useMemo} from 'react';
-import {StyleSheet} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {APIImage} from '#src/Components/Images/APIImage';
 import {ListItem} from '#src/Components/Lists/ListItem';
 import {useInsideRowGroup} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
@@ -9,9 +10,15 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {createLogger} from '#src/Libraries/Logger';
 import {useIsOpenDetail} from '#src/Navigation/Split/useIsOpenDetail';
 import {CommonStackComponents} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import type {HuntPuzzleData} from '#src/Structs/ControllerStructs';
+
+const logger = createLogger('HuntPuzzleListItem.tsx');
+
+/** Width and height of the sticker on a solved puzzle's row. */
+const STICKER_SIZE = 48;
 
 /** The screen a row opens, so the row of the puzzle open beside the hunt is highlighted in a split view. */
 const PUZZLE_SCREENS = [CommonStackComponents.huntPuzzleScreen];
@@ -21,8 +28,8 @@ interface HuntPuzzleListItemProps {
 }
 
 /**
- * Row for an unlocked puzzle within a hunt. Solved puzzles show the canonical answer. In a split view the row of the
- * puzzle open beside the hunt is highlighted.
+ * Row for an unlocked puzzle within a hunt. Solved puzzles show the canonical answer and the sticker, if they have
+ * one. In a split view the row of the puzzle open beside the hunt is highlighted.
  */
 const HuntPuzzleListItemInternal = ({puzzle}: HuntPuzzleListItemProps) => {
   const {commonStyles} = useStyles();
@@ -47,7 +54,13 @@ const HuntPuzzleListItemInternal = ({puzzle}: HuntPuzzleListItemProps) => {
           ...commonStyles.paddingTopSmall,
           ...commonStyles.paddingLeftSmall,
         },
-        chevron: {alignSelf: 'center'},
+        right: {
+          ...commonStyles.flexRow,
+          ...commonStyles.alignItemsCenter,
+          ...commonStyles.gapSmall,
+          alignSelf: 'center',
+        },
+        sticker: {width: STICKER_SIZE, height: STICKER_SIZE},
         // ListItem's own padding is replaced by a style passed to it, so it is repeated here.
         item: {
           ...commonStyles.paddingRightSmall,
@@ -58,7 +71,10 @@ const HuntPuzzleListItemInternal = ({puzzle}: HuntPuzzleListItemProps) => {
       isOpen,
       theme.colors.background,
       theme.colors.secondaryContainer,
+      commonStyles.alignItemsCenter,
       commonStyles.bold,
+      commonStyles.flexRow,
+      commonStyles.gapSmall,
       commonStyles.paddingLeftSmall,
       commonStyles.paddingRightSmall,
       commonStyles.paddingTopSmall,
@@ -79,7 +95,26 @@ const HuntPuzzleListItemInternal = ({puzzle}: HuntPuzzleListItemProps) => {
   );
 
   // The row opens a screen, so in a group it ends in a chevron like the other rows there.
-  const getRight = useCallback(() => <AppIcon icon={AppIcons.chevronRight} style={styles.chevron} />, [styles.chevron]);
+  const {stickerFilename} = puzzle;
+  const getRight = useCallback(
+    () => (
+      <View style={styles.right}>
+        {!!stickerFilename && (
+          <View style={styles.sticker}>
+            <APIImage
+              path={stickerFilename}
+              mode={'framedimage'}
+              staticSize={'thumb'}
+              disableTouch={true}
+              onLoadError={() => logger.warn('Could not load sticker', stickerFilename)}
+            />
+          </View>
+        )}
+        {inGroup && <AppIcon icon={AppIcons.chevronRight} />}
+      </View>
+    ),
+    [inGroup, stickerFilename, styles.right, styles.sticker],
+  );
 
   return (
     <ListItem
@@ -90,7 +125,7 @@ const HuntPuzzleListItemInternal = ({puzzle}: HuntPuzzleListItemProps) => {
       descriptionStyle={solved ? styles.answer : undefined}
       onPress={onPress}
       left={solved ? getLeft : undefined}
-      right={inGroup ? getRight : undefined}
+      right={inGroup || stickerFilename ? getRight : undefined}
     />
   );
 };

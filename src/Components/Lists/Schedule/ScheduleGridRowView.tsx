@@ -5,16 +5,12 @@ import {Text} from 'react-native-paper';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
-import {GRID_CARD_GAP, GRID_GUTTER_WIDTH, type GridRow} from '#src/Libraries/ScheduleGridRows';
-
-/** The side padding of the list, which the start time column and the cards sit inside. */
-const GRID_SIDE_PADDING = 16;
-/** The start time column. Together with the side padding on both sides, this is GRID_GUTTER_WIDTH. */
-const GRID_TIME_COLUMN_WIDTH = GRID_GUTTER_WIDTH - 2 * GRID_SIDE_PADDING;
+import {GRID_CARD_GAP, GRID_SIDE_PADDING, GRID_TIME_COLUMN_WIDTH, type GridRow} from '#src/Libraries/ScheduleGridRows';
 
 export interface ScheduleGridRowViewProps<TItem extends ScheduleListItem> {
   row: GridRow<TItem>;
-  columns: number;
+  /** The width of every card in dp, from `getGridCardWidth`. */
+  cardWidth: number;
   /** What the row's group is, such as its start time or its day, shown on the first row of it. Empty for none. */
   label: string;
   /**
@@ -30,11 +26,11 @@ export interface ScheduleGridRowViewProps<TItem extends ScheduleListItem> {
  * One line of the grid. The first row of a group is under a rule and carries its label, beside the cards or above them;
  * the rest line up under it.
  * The rule stops at the side padding, and there is a gap between it and the cards on both sides of it.
- * Cells share the row's width evenly, and a short row leaves its columns empty so cards keep one size down the page.
+ * Every card has the same width, packed to the left, so a card in a column that stays never moves or resizes.
  */
 const ScheduleGridRowViewInternal = <TItem extends ScheduleListItem>({
   row,
-  columns,
+  cardWidth,
   label,
   labelPlacement = 'column',
   renderCard,
@@ -79,14 +75,12 @@ const ScheduleGridRowViewInternal = <TItem extends ScheduleListItem>({
           gap: GRID_CARD_GAP,
         },
         cell: {
-          ...commonStyles.flex,
-          minWidth: 0,
+          width: cardWidth,
         },
       }),
-    [commonStyles, theme.colors.outline],
+    [commonStyles, theme.colors.outline, cardWidth],
   );
 
-  const fillers = Array.from({length: Math.max(0, columns - row.cells.length)}, (_, i) => i);
   const isBand = labelPlacement === 'band';
   const rowStyle = useMemo(() => {
     const base = isBand ? {...styles.row, ...styles.banded} : styles.row;
@@ -105,9 +99,6 @@ const ScheduleGridRowViewInternal = <TItem extends ScheduleListItem>({
         <View key={getItemKey(cell.item)} style={styles.cell}>
           {renderCard(cell.item)}
         </View>
-      ))}
-      {fillers.map(i => (
-        <View key={`filler-${i}`} style={styles.cell} />
       ))}
     </View>
   );

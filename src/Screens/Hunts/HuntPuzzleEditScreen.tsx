@@ -131,7 +131,7 @@ const HuntPuzzleEditScreenInner = ({route, navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <AdminPuzzleForm initialValues={initialValues} onSubmit={onSubmit} />
+        <AdminPuzzleForm initialValues={initialValues} stickerFilename={puzzle.stickerFilename} onSubmit={onSubmit} />
       </ScrollingContentView>
     </AppView>
   );

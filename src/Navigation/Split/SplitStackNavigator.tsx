@@ -222,8 +222,8 @@ const PanesNavigator = ({
   );
   const detailOpen = state.routes.length > listCount;
   const [bannerHeight, setBannerHeight] = useState(0);
-  const mainWidth = detailOpen ? availableWidth - narrowWidth : availableWidth;
-  const listWidth = isSidePane ? mainWidth : narrowWidth;
+  const listWidthBesideDetail = isSidePane ? availableWidth - narrowWidth : narrowWidth;
+  const listWidth = isSidePane && !detailOpen ? availableWidth : listWidthBesideDetail;
   const listShowsTimes = isTimeRoute(state.routes[listCount - 1]?.name ?? '');
 
   // Closing the side pane. The main screen can ask for the pane to stay, as it last was, until it has laid itself out for
@@ -289,6 +289,7 @@ const PanesNavigator = ({
       bannerHeight,
       isList,
       listWidth,
+      listWidthBesideDetail,
       listShowsTimes,
       hideMaintenanceBanner,
       hideEmptyPaneText,
@@ -300,6 +301,7 @@ const PanesNavigator = ({
       bannerHeight,
       isList,
       listWidth,
+      listWidthBesideDetail,
       listShowsTimes,
       hideMaintenanceBanner,
       hideEmptyPaneText,
