@@ -23,6 +23,7 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {SocketNotificationDataHelpers} from '#src/Helpers/Structs/SocketStructsHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
+import {useHeldOrder} from '#src/Hooks/List/useHeldOrder';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToNow} from '#src/Hooks/List/useScrollToNow';
@@ -57,6 +58,9 @@ interface LfgListScreenInnerProps {
   cruiseDayInitial?: number;
   scrollToTopIntent?: number;
 }
+
+/** Outside the component, because a list that holds its order needs the same function on every render. */
+const fezKey = (fez: FezData) => fez.fezID;
 
 /**
  * Inner component containing the actual LFG list logic.
@@ -106,8 +110,30 @@ const LfgListScreenInner = ({
     hasNextPage,
     isFetchingNextPage,
   });
+  // Everything that makes this another list. Kept beside the rows it produced, because the rows arrive in state one
+  // render after the filters change and the held order must change with the rows.
+  const orderKey = JSON.stringify([
+    endpoint,
+    selectedCruiseDay,
+    lfgTypeFilter,
+    lfgHidePastFilter,
+    lfgCancelledFilter,
+    lfgOnlyNew,
+    lfgFavoriteFilter,
+  ]);
+  const [shownOrderKey, setShownOrderKey] = useState(orderKey);
+  const refreshedSinceShown = useRef(false);
+  // Joined and Owned are in order of activity, which every message changes, so they hold the order they were shown
+  // in. All and Former are in start order under day and time dividers, where a held row would sit under the wrong one.
+  const {rows: shownFezList, releaseOrder} = useHeldOrder({
+    data: fezList,
+    getKey: fezKey,
+    enabled: endpoint === 'joined' || endpoint === 'owner',
+    following: refreshing,
+    orderKey: shownOrderKey,
+  });
   const {scrollToNow} = useScrollToNow({
-    items: fezList,
+    items: shownFezList,
     listRef,
     // The list is filtered to the selected day, so "now" must be placed on that day, not the real one.
     selectedCruiseDay,
@@ -186,9 +212,21 @@ const LfgListScreenInner = ({
   useEffect(() => {
     if (!isLoading) {
       setFezList(fezzes);
+      setShownOrderKey(orderKey);
+      // The rows of a refresh reach the list here, a render after the refresh may have ended, so its order is
+      // released with them.
+      if (refreshedSinceShown.current) {
+        refreshedSinceShown.current = false;
+        releaseOrder();
+      }
       onDataLoaded();
     }
-  }, [fezzes, isLoading, onDataLoaded]);
+  }, [fezzes, isLoading, onDataLoaded, orderKey, releaseOrder]);
+
+  // Must stay below the effect above: a refresh that ends in the same render as its rows arrive is seen there first.
+  useEffect(() => {
+    refreshedSinceShown.current = refreshing;
+  }, [refreshing]);
 
   /**
    * This operates more like an intent than a state.
@@ -211,8 +249,10 @@ const LfgListScreenInner = ({
   useEffect(() => {
     if (scrollToTopIntent) {
       listRef.current?.scrollToOffset({offset: 0, animated: false});
+      // Going to the top and taking the cache's order are one request.
+      releaseOrder();
     }
-  }, [scrollToTopIntent]);
+  }, [releaseOrder, scrollToTopIntent]);
 
   /**
    * Scroll to top when the endpoint changes.
@@ -244,7 +284,7 @@ const LfgListScreenInner = ({
         ) : (
           <LFGFlatList
             listRef={listRef}
-            items={fezList}
+            items={shownFezList}
             showDayInDividers={showDayInDividers}
             refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             separator={listSeparator}

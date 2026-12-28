@@ -42,6 +42,10 @@ the rows are.
 - **Give the list its rows while rendering**, with `useMemo`. Rows copied into state in an effect arrive one render
   after the sort or refresh that produced them, and the list holds the old order.
 - **Search results don't hold.** Every search is a new list.
+- **A list in time order under day or time dividers doesn't hold.** A row whose time changed would stay under the wrong
+  divider. The cache moves a row there only when its time is edited.
+- **A list that isn't an `AppFlashList` calls `useHeldOrder` itself**, and releases the order where it scrolls to the
+  top.
 
 On a tablet the list is on screen beside what it opened, so anything that moves it is a jump the user sees. Check list
 changes in a split view as well as on a phone.

@@ -4,7 +4,7 @@ import {applyHeldOrder, getRememberedHeldOrder, rememberHeldOrder} from '#src/Li
 
 interface UseHeldOrderProps<TItem> {
   /** The list in the cache's order. */
-  data: readonly TItem[];
+  data: TItem[];
   /** Must be the same function on every render, or the rows are rebuilt on every render. */
   getKey?: (item: TItem, index: number) => string;
   /** False for a list that always shows the cache's order. */
@@ -19,7 +19,7 @@ interface UseHeldOrderProps<TItem> {
 
 interface UseHeldOrderReturn<TItem> {
   /** The rows to show. */
-  rows: readonly TItem[];
+  rows: TItem[];
   /** Take the cache's order now, and hold that. */
   releaseOrder: () => void;
 }

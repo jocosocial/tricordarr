@@ -47,9 +47,9 @@ const longestRisingRun = (values: readonly number[]): Set<number> => {
  */
 export const applyHeldOrder = <TItem>(
   heldKeys: readonly string[],
-  data: readonly TItem[],
+  data: TItem[],
   getKey: (item: TItem, index: number) => string,
-): readonly TItem[] => {
+): TItem[] => {
   const dataKeys = data.map(getKey);
   const cachePosition = new Map<string, number>();
   dataKeys.forEach((key, position) => cachePosition.set(key, position));
