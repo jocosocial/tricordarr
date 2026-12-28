@@ -1,4 +1,3 @@
-import {useAppState} from '@react-native-community/hooks';
 import React, {type PropsWithChildren, useCallback, useEffect, useReducer, useRef, useState} from 'react';
 import {Platform} from 'react-native';
 import {RESULTS} from 'react-native-permissions';
@@ -9,6 +8,7 @@ import {CallContext, CallState, type ReceiveCallOptions} from '#src/Context/Cont
 import {usePermissions} from '#src/Context/Contexts/PermissionsContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {useAppState} from '#src/Hooks/Util/useAppState';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {decodeAudioPacket, encodeAudioPacket} from '#src/Libraries/Audio/AudioCodec';
 import {AudioJitterBuffer} from '#src/Libraries/Audio/AudioJitterBuffer';

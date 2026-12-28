@@ -32,6 +32,24 @@ export const splitRoutes = <R extends PaneRoute>(routes: readonly R[], isList: I
   return {list: routes.slice(0, count), detail: routes.slice(count)};
 };
 
+/** Whether a route is one of `screens` with the ID `id` in its param `param`, in any letter case. */
+export const routeHasID = (
+  route: {name: string; params?: object} | undefined,
+  screens: readonly string[],
+  param: string,
+  id: string,
+): boolean => {
+  if (!route || !screens.includes(route.name)) {
+    return false;
+  }
+  const value = (route.params as Record<string, unknown> | undefined)?.[param];
+  return typeof value === 'string' && value.toLowerCase() === id.toLowerCase();
+};
+
+/** The screen the right pane shows: the last detail, with nothing on top of it. Undefined while nothing is open. */
+export const getShownDetail = <R extends PaneRoute>(routes: readonly R[], isList: IsListRoute): R | undefined =>
+  routes.slice(countListRoutes(routes, isList)).at(-1);
+
 /**
  * The history after a tap in the list pane. Whatever the right pane held is replaced by the tapped screen, so a second
  * tap never stacks details and tapping a category closes the open thread. A list screen joins the left pane; a detail

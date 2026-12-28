@@ -1,6 +1,6 @@
 import {useNavigationState} from '@react-navigation/native';
 
-import {countListRoutes} from '#src/Navigation/Split/PaneModel';
+import {countListRoutes, routeHasID} from '#src/Navigation/Split/PaneModel';
 import {useIsListRoute, usePane} from '#src/Navigation/Split/Panes';
 
 /**
@@ -13,15 +13,7 @@ import {useIsListRoute, usePane} from '#src/Navigation/Split/Panes';
 export const useIsOpenDetail = (screens: readonly string[], param: string, id: string): boolean => {
   const pane = usePane();
   const isList = useIsListRoute();
-  return useNavigationState(state => {
-    if (pane !== 'list') {
-      return false;
-    }
-    const open = state.routes[countListRoutes(state.routes, isList)];
-    if (!open || !screens.includes(open.name)) {
-      return false;
-    }
-    const value = (open.params as Record<string, unknown> | undefined)?.[param];
-    return typeof value === 'string' && value.toLowerCase() === id.toLowerCase();
-  });
+  return useNavigationState(
+    state => pane === 'list' && routeHasID(state.routes[countListRoutes(state.routes, isList)], screens, param, id),
+  );
 };

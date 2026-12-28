@@ -20,14 +20,11 @@ import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
+import {useIsFezChatOpen, useIsFezChatShown} from '#src/Hooks/Fez/useIsFezChatOpen';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
-import {useIsOpenDetail} from '#src/Navigation/Split/useIsOpenDetail';
 import type {FezData} from '#src/Structs/ControllerStructs';
-
-/** The screens that open a chat from a row, so the row of the open one is highlighted in a split view. */
-const CHAT_SCREENS = ['SeamailChatScreen', 'PrivateEventChatScreen'] as const;
 
 interface FezChatListItemProps {
   fez: FezData;
@@ -38,7 +35,7 @@ interface FezChatListItemProps {
 
 /**
  * One row of a list of chats (seamail, LFG or private event), with its unread state and last activity. In the list pane
- * of a split view the row of the chat open beside it is highlighted.
+ * of a split view the row of the chat open beside it is highlighted, and is never unread while the chat is in view.
  */
 const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, selected}: FezChatListItemProps) => {
   const {currentUserID} = useSession();
@@ -48,10 +45,11 @@ const FezChatListItemInternal = ({fez, enableSelection, setEnableSelection, sele
   const {asPrivilegedUser} = useElevation();
   const {theme} = useAppTheme();
   const {fromFezData} = useSelectable();
-  const isOpen = useIsOpenDetail(CHAT_SCREENS, 'fezID', fez.fezID);
+  const isOpen = useIsFezChatOpen(fez.fezID);
+  const isShown = useIsFezChatShown(fez.fezID);
 
   let badgeCount = 0;
-  if (fez.members) {
+  if (fez.members && !isShown) {
     badgeCount = unreadPostCount(fez.members.postCount, fez.members.readCount);
   }
 
