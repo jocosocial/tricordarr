@@ -24,7 +24,7 @@ export type PanePreset = 'list' | 'side';
 
 /** A pane's share of the space beside the rail, and the limits it is kept within. They are phone widths. */
 const PANES: Record<PanePreset, {min: number; max: number; share: number}> = {
-  list: {min: 340, max: 390, share: 0.3},
+  list: {min: 340, max: 400, share: 0.35},
   side: {min: 375, max: 430, share: 0.35},
 };
 

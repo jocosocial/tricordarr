@@ -154,8 +154,8 @@ of the flow's steps, drawn by `OobeFrameView` as the setup navigator's `layout`.
 ## Split view
 
 A tablet draws Seamail, Forums, the Directory, Favorite Users, Server Admin, Quartermastarr, Board Games, Puzzle Hunts, Dining Menus, Settings,
-the Help manual and the Moderator tools as a list beside a detail when there are 840 dp beside the rail. The list pane is a bit under a third of that space, kept to the width of
-a smaller phone, and the detail pane is the rest. What is in each pane, and what Back does, is in
+the Help manual and the Moderator tools as a list beside a detail when there are 840 dp beside the rail. The list pane is about a third of that space, kept to the width of
+a phone, and the detail pane is the rest. What is in each pane, and what Back does, is in
 [Tabs and Back](tabs-and-back.md#split-view).
 
 - **Each pane lays out against its own width**, as a sheet does, through `FormFactorWidthProvider`. The list pane is a

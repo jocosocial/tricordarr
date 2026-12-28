@@ -21,9 +21,10 @@ describe('CARD_GRID_MIN_ITEM_WIDTH', () => {
 describe('getPaneWidth', () => {
   it.each([
     [840, 340, 375],
-    [1154, 346, 404],
-    [1320, 390, 430],
-    [2200, 390, 430],
+    [1124, 393, 393],
+    [1154, 400, 404],
+    [1320, 400, 430],
+    [2200, 400, 430],
   ])('gives %s of space a list pane of %s and a side pane of %s', (availableWidth, list, side) => {
     expect(getPaneWidth('list', availableWidth)).toBe(list);
     expect(getPaneWidth('side', availableWidth)).toBe(side);
@@ -50,8 +51,8 @@ describe('getPageSpace', () => {
     expect(onTablet(2000)).toBe('columns');
   });
 
-  it('fits two columns beside a list on an 11 inch iPad', () => {
-    const besideRail = 1194 - 80;
+  it.each([1180, 1194, 1210])('fits two columns beside a list on an 11 inch iPad %d dp wide', windowWidth => {
+    const besideRail = windowWidth - 56;
     expect(onTablet(besideRail - getPaneWidth('list', besideRail))).toBe('columns');
   });
 
