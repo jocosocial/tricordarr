@@ -19,8 +19,8 @@ export const getGridColumnCount = ({
 
 /**
  * A grid whose cells keep the width they have when it is `fullWidth` wide and holds `fullColumns`, however much
- * narrower it is: how many of those columns fit in `width`, and the padding at each side that centers them.
- * `edgePadding` is the list's own side padding at the full width.
+ * narrower it is: how many of those columns fit in `width`, and the padding after the last one. The first column always
+ * starts at `edgePadding`, which is the list's own side padding, so a column that stays does not move.
  */
 export const getFixedGridLayout = ({
   width,
@@ -32,9 +32,9 @@ export const getFixedGridLayout = ({
   fullWidth: number;
   fullColumns: number;
   edgePadding: number;
-}): {columns: number; sidePadding: number} => {
+}): {columns: number; endPadding: number} => {
   const cellWidth = (fullWidth - 2 * edgePadding) / fullColumns;
   // The tolerance keeps the last column when the division lands a hair under a whole number.
   const columns = Math.max(1, Math.floor((width - 2 * edgePadding) / cellWidth + 0.001));
-  return {columns, sidePadding: Math.max(0, (width - columns * cellWidth) / 2)};
+  return {columns, endPadding: Math.max(0, width - edgePadding - columns * cellWidth)};
 };

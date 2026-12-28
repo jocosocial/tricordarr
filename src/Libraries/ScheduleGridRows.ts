@@ -1,20 +1,61 @@
 /**
- * The rows of the tablet schedule and LFG grid. Pure, so the rules can be tested without a list: how many cards fit
- * across, how items group by start time or by day, and which row an item landed in after the column count changed. The
+ * The rows of the tablet schedule and LFG grid. Pure, so the rules can be tested without a list: how wide a
+ * card is and how many fit across, how items group by start time or by day, and which row an item landed in after the column count changed. The
  * day an item is under is `getScheduleListDay`'s, the same as in the single column list.
  */
 
-/** Width in dp the start time column and the list's side padding take from the row. */
-export const GRID_GUTTER_WIDTH = 120;
-/** Width in dp a card needs, with the gap that follows it. */
-export const GRID_CARD_PITCH = 270;
+/** The side padding of the list in dp, which the start time column and the cards sit inside. */
+export const GRID_SIDE_PADDING = 16;
+/** Width in dp of the start time column, with the gap that follows it. */
+export const GRID_TIME_COLUMN_WIDTH = 88;
+/** The narrowest a card may be in dp. Two fit beside the side pane of a 10.2 inch iPad in landscape. */
+export const GRID_CARD_MIN_WIDTH = 255;
 /** The gap between cards in dp, which the last card in a row does not need. */
 export const GRID_CARD_GAP = 10;
+/** Width in dp the cards have to share in a list `width` dp wide. */
+const getCardsWidth = (width: number, hasTimeColumn: boolean): number =>
+  width - 2 * GRID_SIDE_PADDING - (hasTimeColumn ? GRID_TIME_COLUMN_WIDTH : 0);
+
 /**
- * How many cards fit across a list `width` dp wide, never fewer than one.
+ * How many cards `cardWidth` dp wide fit across a list `width` dp wide, never fewer than one.
+ * @param hasTimeColumn The start times are in a column beside the cards.
  */
-export const getGridColumnCount = (width: number): number =>
-  Math.max(1, Math.floor((width - GRID_GUTTER_WIDTH + GRID_CARD_GAP) / GRID_CARD_PITCH));
+export const getGridColumnCount = (width: number, cardWidth: number, hasTimeColumn: boolean): number =>
+  // The tolerance keeps the last card when its width, from a division, lands a hair over.
+  Math.max(1, Math.floor((getCardsWidth(width, hasTimeColumn) + GRID_CARD_GAP) / (cardWidth + GRID_CARD_GAP) + 0.001));
+
+/** The width in dp of a card when as many as may fit fill a list `width` dp wide. */
+const getFillingCardWidth = (width: number, hasTimeColumn: boolean): number => {
+  const columns = getGridColumnCount(width, GRID_CARD_MIN_WIDTH, hasTimeColumn);
+  return Math.max(0, (getCardsWidth(width, hasTimeColumn) - (columns - 1) * GRID_CARD_GAP) / columns);
+};
+
+/**
+ * The one width in dp a card has whether or not a pane is open beside the list, so that opening one never resizes it.
+ *
+ * The cards fill the list beside the pane. Without the pane, what is too narrow for another card is left empty. When only
+ * one card fits beside the pane it would be far too wide for the full list, so there the cards fill the full list instead.
+ * @param fullWidth The width of the list with no pane beside it.
+ * @param besideWidth Its width with one, or undefined where no pane opens beside it.
+ */
+export const getGridCardWidth = ({
+  fullWidth,
+  besideWidth,
+  hasTimeColumn,
+}: {
+  fullWidth: number;
+  besideWidth?: number;
+  hasTimeColumn: boolean;
+}): number => {
+  const filling = getFillingCardWidth(fullWidth, hasTimeColumn);
+  if (besideWidth === undefined) {
+    return filling;
+  }
+  const fillingBeside = getFillingCardWidth(besideWidth, hasTimeColumn);
+  return getGridColumnCount(besideWidth, GRID_CARD_MIN_WIDTH, hasTimeColumn) > 1
+    ? fillingBeside
+    : Math.min(filling, fillingBeside);
+};
 
 /** An item with its position in the list it came from. */
 export interface GridCell<T> {

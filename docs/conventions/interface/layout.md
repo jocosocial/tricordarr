@@ -19,6 +19,9 @@ The same screen has to work on a phone, a tablet and half of a split screen.
   `getGridColumnCount()` with 16 between cells and at the edges. A grid that takes the whole window (performers, the
   photo stream, the daily themes) uses `contentWidth='full'`, so a drag anywhere scrolls it.
 - **A grid that a side pane opens beside** is drawn by `GridSwapView`, so its columns change without a jump or a blank.
+- **Opening a pane never resizes or shifts a grid's cards.** Pick one card width that suits the grid with the pane and
+  without it. The left edge stays put, cards that no longer fit wrap to new rows, and spare width is left at the right.
+  Never stretch or center the columns to use it up. A control above the grid, such as a switch, may center itself again.
 - **A band that spans the content area** (a section title above a capped column) goes in the `fullWidthHeader` prop of
   `ScrollingContentView`, not inside the column.
 - **Sheets and menus** wrap their content in `FormFactorWidthProvider` with their measured width, so the content fits the

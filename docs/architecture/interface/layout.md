@@ -46,6 +46,9 @@ schedule does. A phone, or any compact window, shows the same single column list
   separators and the time labels need to stay.
 - **N comes from the width the list really has**, so an open [side pane](#the-side-pane) and rotation both
   count. It is never less than one.
+- **A card's width doesn't depend on whether the side pane is open.** The cards fill the space beside the pane, so with
+  nothing open there can be an empty strip at the right. Filling the full width instead would leave room for only one
+  card beside the pane on most tablets. Where only one fits anyway, they do fill the full width (`getGridCardWidth`).
 - **A new column count never shows as a jump or a blank.** `GridSwapView` sees to it, for the performer grid too. The new arrangement is laid out unseen beside the old one, with
   the open card (or the first visible one) exactly where it was, and replaces it in one frame.
 - **A list that spans the cruise is divided by day**, such as all days of a room, search results or the LFGs. The day is
@@ -175,8 +178,9 @@ shows in a pane on the right, the width of a larger phone. The rules above apply
 
 - **The pane is there only while something is open.** Closing it gives the width back. A list that has to rearrange for
   that width keeps the pane on screen until it is ready (`holdPane`), so both change in one frame with no blank between.
-- **Performer cards keep their size.** The pane leaves room for fewer columns, and those are centered in what is left.
-  The cards are sized from the width with no pane (`getFixedGridLayout`).
+- **Cards keep their size and their left edge.** The pane leaves room for fewer columns, and the rest wrap. Performer
+  cards are small enough to be sized from the width with no pane (`getFixedGridLayout`). The schedule's are sized from
+  the width beside it. See [The schedule grid](#the-schedule-grid).
 - **The wide pane keeps the window's width class.** If it changed as the pane came and went, the grid would turn into the
   phone's list and lose the reader's place.
 - **Titles in the pane start at the left**, because a centered one would run under the header's buttons.
