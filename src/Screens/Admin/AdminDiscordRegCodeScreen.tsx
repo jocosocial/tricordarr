@@ -84,6 +84,7 @@ const AdminDiscordRegCodeScreenInner = () => {
               />
               <PrimaryActionButton
                 testID={'allocateDiscord-button'}
+                keyboardSubmit={true}
                 buttonText={'Allocate'}
                 onPress={handleSubmit}
                 disabled={isSubmitting}

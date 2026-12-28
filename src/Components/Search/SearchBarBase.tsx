@@ -6,6 +6,7 @@ import {Searchbar} from 'react-native-paper';
 import {HelperText} from '#src/Components/Text/HelperText';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useKeyboardSubmit} from '#src/Hooks/Keyboard/useKeyboardSubmit';
 import {createLogger} from '#src/Libraries/Logger';
 import {isUserSearchEndpoint} from '#src/Queries/User/UserCacheKeys';
 
@@ -96,6 +97,12 @@ export const SearchBarBase = ({
     }
   };
 
+  const keyboardSubmitProps = useKeyboardSubmit(() => {
+    if (!disabled) {
+      attemptSearch();
+    }
+  });
+
   const onIconPress = () => {
     attemptSearch();
   };
@@ -185,6 +192,7 @@ export const SearchBarBase = ({
           attemptSearch();
         }}
         onClearIconPress={handleClear}
+        {...keyboardSubmitProps}
         style={styles.searchBar}
         autoCapitalize={autoCapitalize}
         autoCorrect={autoCorrect}

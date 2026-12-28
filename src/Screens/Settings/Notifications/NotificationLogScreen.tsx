@@ -20,6 +20,7 @@ import {useFeature} from '#src/Context/Contexts/FeatureContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useKeyboardSubmit} from '#src/Hooks/Keyboard/useKeyboardSubmit';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -63,6 +64,7 @@ const NotificationLogSearchHeader = ({onSearch}: NotificationLogSearchHeaderProp
   const [text, setText] = useState('');
 
   const handleSubmit = () => onSearch(text.trim());
+  const keyboardSubmitProps = useKeyboardSubmit(handleSubmit);
   const handleClear = () => {
     setText('');
     onSearch('');
@@ -78,6 +80,7 @@ const NotificationLogSearchHeader = ({onSearch}: NotificationLogSearchHeaderProp
         onIconPress={handleSubmit}
         onSubmitEditing={handleSubmit}
         onClearIconPress={handleClear}
+        {...keyboardSubmitProps}
       />
     </PaddedContentView>
   );

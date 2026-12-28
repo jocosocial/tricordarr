@@ -79,6 +79,10 @@ export interface Spec extends TurboModule {
   /** Android only. Mark as Read was tapped on a notification and the server call succeeded. */
   readonly onMarkAsRead: EventEmitter<{accountID: string; contentID: string}>;
   /**
+   * iOS only. Cmd+Return was pressed on a hardware keyboard. Android has no equivalent yet.
+   */
+  readonly onKeyboardSubmit: EventEmitter<void>;
+  /**
    * Reads the native-side notification log (iOS only; see NotificationLog.swift). On Android the
    * native service appends to the same file JS reads, so this stays a no-op there. Returns
    * the raw JSONL contents, one entry per line, newest-last. Empty string if there is none.

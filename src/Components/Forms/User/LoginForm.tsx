@@ -65,6 +65,7 @@ export const LoginForm = ({onSubmit, initialUsername = '', recoveryParams}: Logi
             onPress={handleSubmit}
             buttonText={'Login'}
             testID={'loginSubmit-button'}
+            keyboardSubmit={true}
           />
           <PrimaryActionButton
             testID={'loginForgotPassword-button'}

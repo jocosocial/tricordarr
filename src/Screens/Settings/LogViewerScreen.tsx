@@ -18,6 +18,7 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useKeyboardSubmit} from '#src/Hooks/Keyboard/useKeyboardSubmit';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -48,6 +49,7 @@ const LogSearchHeader = ({onSearch}: LogSearchHeaderProps) => {
   const [text, setText] = useState('');
 
   const handleSubmit = () => onSearch(text.trim());
+  const keyboardSubmitProps = useKeyboardSubmit(handleSubmit);
   const handleClear = () => {
     setText('');
     onSearch('');
@@ -63,6 +65,7 @@ const LogSearchHeader = ({onSearch}: LogSearchHeaderProps) => {
         onIconPress={handleSubmit}
         onSubmitEditing={handleSubmit}
         onClearIconPress={handleClear}
+        {...keyboardSubmitProps}
       />
     </PaddedContentView>
   );

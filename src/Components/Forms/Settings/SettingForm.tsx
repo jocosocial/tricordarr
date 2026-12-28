@@ -29,6 +29,7 @@ export const SettingForm = ({value, onSave, validationSchema, inputMode}: Settin
             disabled={values.settingValue === initialFormValues.settingValue || isSubmitting}
             isLoading={isSubmitting}
             testID={'settingSave-button'}
+            keyboardSubmit={true}
           />
         </FormView>
       )}

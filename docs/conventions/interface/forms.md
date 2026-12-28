@@ -15,6 +15,16 @@
 
 A post composer (`ContentPostForm`) isn't a form column and keeps its own layout.
 
+## Cmd+Return
+
+On an iPad or iPhone with a hardware keyboard, Cmd+Return finishes the focused field. Android doesn't do this.
+
+- **By default it only commits the value**, by dismissing the field. A form with several fields needs nothing.
+- **Set `keyboardSubmit` on the submit button** when submitting is the obvious meaning of the key, such as a form with one
+  field, a post composer or signing in. When in doubt, leave it off.
+- **Leave it off a send that can't be taken back**, such as a report, even when the form has one field.
+- **An input that saves or searches without a form** spreads `useKeyboardSubmit(action)` on itself.
+
 Check changes in Settings > Developers > Form Gallery.
 
 What a submit handler has to do on a slow network is in

@@ -2,8 +2,10 @@ import React, {type PropsWithChildren, useContext, useEffect, useMemo} from 'rea
 import {StyleSheet, View} from 'react-native';
 
 import {FormLayoutContext} from '#src/Context/Contexts/FormLayoutContext';
+import {KeyboardSubmitContext} from '#src/Context/Contexts/KeyboardSubmitContext';
 import {RowGroupContext} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useKeyboardSubmitScope} from '#src/Hooks/Keyboard/useKeyboardSubmit';
 import {createLogger} from '#src/Libraries/Logger';
 
 const logger = createLogger('FormView.tsx');
@@ -17,6 +19,7 @@ const logger = createLogger('FormView.tsx');
 export const FormView = ({children}: PropsWithChildren) => {
   const {commonStyles} = useStyles();
   const {insidePaddedContentView} = useContext(FormLayoutContext);
+  const {actionRef, focusProps} = useKeyboardSubmitScope();
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -38,7 +41,11 @@ export const FormView = ({children}: PropsWithChildren) => {
   return (
     <FormLayoutContext.Provider value={layout}>
       <RowGroupContext.Provider value={false}>
-        <View style={styles.form}>{children}</View>
+        <KeyboardSubmitContext.Provider value={actionRef}>
+          <View style={styles.form} {...focusProps}>
+            {children}
+          </View>
+        </KeyboardSubmitContext.Provider>
       </RowGroupContext.Provider>
     </FormLayoutContext.Provider>
   );
