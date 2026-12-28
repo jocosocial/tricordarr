@@ -1,4 +1,4 @@
-import {getGridColumnCount} from '#src/Libraries/Layout/GridColumns';
+import {getFixedGridLayout, getGridColumnCount} from '#src/Libraries/Layout/GridColumns';
 
 describe('getGridColumnCount', () => {
   // Content widths from the window table in the tablet design, rail closed and open, 180 minimum per column.
@@ -23,5 +23,28 @@ describe('getGridColumnCount', () => {
     expect(getGridColumnCount({width: 778, minItemWidth: 320})).toBe(2);
     expect(getGridColumnCount({width: 688, minItemWidth: 320})).toBe(2);
     expect(getGridColumnCount({width: 564, minItemWidth: 320})).toBe(1);
+  });
+});
+
+describe('getFixedGridLayout', () => {
+  const edgePadding = 10;
+
+  // The width beside the rail on iPad mini, 11 inch and 13 inch in landscape, and on the narrowest split, each with
+  // its full width columns and what its side pane leaves.
+  it.each([
+    [1077, 5, 377, 3],
+    [1154, 5, 404, 3],
+    [1310, 6, 430, 4],
+    [840, 4, 375, 2],
+  ])('keeps the cells of %d dp in %d columns beside a %d dp pane', (fullWidth, fullColumns, paneWidth, columns) => {
+    const full = getFixedGridLayout({width: fullWidth, fullWidth, fullColumns, edgePadding});
+    const width = fullWidth - paneWidth;
+    const narrowed = getFixedGridLayout({width, fullWidth, fullColumns, edgePadding});
+    const cellWidth = (size: number, grid: typeof full) => (size - 2 * grid.sidePadding) / grid.columns;
+
+    expect(full).toEqual({columns: fullColumns, sidePadding: edgePadding});
+    expect(narrowed.columns).toBe(columns);
+    expect(cellWidth(width, narrowed)).toBeCloseTo(cellWidth(fullWidth, full));
+    expect(narrowed.sidePadding).toBeGreaterThanOrEqual(edgePadding);
   });
 });

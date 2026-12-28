@@ -175,6 +175,8 @@ shows in a pane on the right, the width of a larger phone. The rules above apply
 
 - **The pane is there only while something is open.** Closing it gives the width back. A list that has to rearrange for
   that width keeps the pane on screen until it is ready (`holdPane`), so both change in one frame with no blank between.
+- **Performer cards keep their size.** The pane leaves room for fewer columns, and those are centered in what is left.
+  The cards are sized from the width with no pane (`getFixedGridLayout`).
 - **The wide pane keeps the window's width class.** If it changed as the pane came and went, the grid would turn into the
   phone's list and lose the reader's place.
 - **Titles in the pane start at the left**, because a centered one would run under the header's buttons.

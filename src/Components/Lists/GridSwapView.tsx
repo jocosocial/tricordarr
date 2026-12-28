@@ -29,6 +29,8 @@ export interface GridPlaceHandle {
 export interface GridArrangement<THandle extends GridPlaceHandle> {
   ref: Ref<THandle> | null;
   columns: number;
+  /** The width in dp this grid is drawn at. */
+  width: number;
   /** Where to start, instead of at the top. Only its first value counts. */
   start?: GridStart;
   /** To be called when the cells are drawn and in place. Only given to a grid that is being prepared unseen. */
@@ -130,13 +132,13 @@ export const GridSwapView = <THandle extends GridPlaceHandle>({
   if (shown && measuredWidth !== undefined) {
     arrangements.push(
       <View key={shown.columns} style={styles.shown}>
-        {renderGrid({ref: shownRef, columns: shown.columns})}
+        {renderGrid({ref: shownRef, columns: shown.columns, width: shown.width})}
       </View>,
     );
-    if (isChanging && next && next.columns === columns) {
+    if (isChanging && next && next.columns === columns && width !== undefined) {
       arrangements.push(
         <View key={next.columns} style={styles.next} pointerEvents={'none'}>
-          {renderGrid({ref: null, columns: next.columns, start: next.start, onReady: handleReady})}
+          {renderGrid({ref: null, columns: next.columns, width, start: next.start, onReady: handleReady})}
         </View>,
       );
     }
