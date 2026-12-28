@@ -49,8 +49,8 @@ const AdminAuditLogScreenInner = ({navigation}: Props) => {
   const [eventType, setEventType] = useState<AuditEventType | undefined>(undefined);
   const queryParams = useMemo(() => (eventType ? {type: [eventType]} : {}), [eventType]);
   const {data, refetch, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage} = useAuditLogQuery(queryParams);
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({refresh: refetch});
-  const {handleLoadNext} = usePagination({fetchNextPage, hasNextPage, isFetchingNextPage, setRefreshing});
+  const {refreshing, onRefresh} = useRefresh({refresh: refetch});
+  const {handleLoadNext} = usePagination({fetchNextPage, hasNextPage, isFetchingNextPage});
 
   const entries = useMemo(() => data?.pages.flatMap(page => page.items) ?? [], [data]);
 

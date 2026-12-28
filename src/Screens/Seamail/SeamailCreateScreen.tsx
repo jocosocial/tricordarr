@@ -32,8 +32,7 @@ import {createLogger} from '#src/Libraries/Logger';
 import {getFezContentFingerprint} from '#src/Libraries/Network/IdempotencyKey';
 import {isHttpConflictError, isUnansweredError} from '#src/Libraries/Network/Retry';
 import type {FezCreateOutboxItem} from '#src/Libraries/Outbox/OutboxSchema';
-import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezCreateMutation} from '#src/Queries/Fez/FezMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
@@ -172,7 +171,6 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers, outboxItem}:
           outboxID: outboxItem?.id,
         });
         clearIdempotencyKey();
-        requestScrollToTop(CommonStackComponents.seamailListScreen);
         openPath(AppPaths.seamailChat(response.data.fezID, {asPrivilegedUser}), {mode: 'replace'});
       } catch (error) {
         // useTokenAuthMutation raises the error snackbar at the hook level, unless the outbox prompt takes

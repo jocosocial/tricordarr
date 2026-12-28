@@ -25,12 +25,11 @@ type Props = NativeStackScreenProps<CommonStackParamList, typeof CommonStackComp
 const ModeratorLogScreenInner = () => {
   const navigation = useCommonStack();
   const {data, refetch, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage} = useModerationLogQuery();
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({refresh: refetch});
+  const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const {handleLoadNext} = usePagination({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    setRefreshing,
   });
   const getNavButtons = useModerationHeaderButtons();
 

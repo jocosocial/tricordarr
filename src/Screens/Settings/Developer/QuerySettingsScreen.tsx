@@ -4,7 +4,6 @@ import {notifyManager, type QueryClient, useQueryClient} from '@tanstack/react-q
 import React, {useCallback, useMemo, useState, useSyncExternalStore} from 'react';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
-import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
@@ -158,9 +157,7 @@ export const QuerySettingsScreen = () => {
 
   return (
     <AppView>
-      <ScrollingContentView
-        isStack={true}
-        refreshControl={<AppRefreshControl refreshing={isFetchingHealth} enabled={false} />}>
+      <ScrollingContentView isStack={true}>
         <RowGroup title={'Query Cache'}>
           <DataFieldListItem
             title={'Oldest Item'}
@@ -225,6 +222,8 @@ export const QuerySettingsScreen = () => {
                   testID={'serverHealthCheck-button'}
                   buttonText={'Server Health Check'}
                   onPress={refetchHealth}
+                  isLoading={isFetchingHealth}
+                  disabled={isFetchingHealth}
                   buttonColor={theme.colors.twitarrNeutralButton}
                 />
               </FormView>

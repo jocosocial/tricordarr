@@ -1,5 +1,4 @@
-import type {FlashListRef} from '@shopify/flash-list';
-import React, {useCallback, useEffect, useRef} from 'react';
+import React, {useCallback} from 'react';
 import type {RefreshControlProps} from 'react-native';
 
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
@@ -16,26 +15,29 @@ interface SeamailFlatListProps {
   hasNextPage?: boolean;
   handleLoadNext?: () => void;
   scrollToTopIntent?: number;
+  /** The filters the list shows. See `AppFlashList`. */
+  orderKey?: string;
+  /** False for search results, which are a new list on every search. */
+  holdOrder?: boolean;
   /** When true, anchor the scroll buttons above a bottom-right FAB. */
   scrollButtonRaised?: boolean;
 }
+
+/** Outside the component, because a list that holds its order needs the same function on every render. */
+const keyExtractor = (item: FezData) => item.fezID;
+
+const positionHoldingOff = {disabled: true};
 
 /**
  * A list of joined Fez chats (Seamail, private events, and LFGs). There are no previous pages.
  */
 export const SeamailFlatList = (props: SeamailFlatListProps) => {
-  const flatListRef = useRef<FlashListRef<FezData>>(null);
   const {enableSelection, setEnableSelection, selectedItems} = useSelection();
+  const holdOrder = props.holdOrder ?? true;
   const {getListSeparator, getListHeader, getListFooter} = useAppFlashList({
     data: props.fezList,
     hasNextPage: props.hasNextPage,
   });
-
-  useEffect(() => {
-    if (props.scrollToTopIntent) {
-      flatListRef.current?.scrollToOffset({offset: 0, animated: false});
-    }
-  }, [props.scrollToTopIntent]);
 
   const renderItem = useCallback(
     ({item}: {item: FezData}) => (
@@ -52,11 +54,10 @@ export const SeamailFlatList = (props: SeamailFlatListProps) => {
   // While selecting, the buttons are in the header, and on an iPad a tap there scrolls the list below to the top.
   return (
     <AppFlashList<FezData>
-      ref={flatListRef}
       refreshControl={props.refreshControl}
       renderItem={renderItem}
       data={props.fezList}
-      keyExtractor={(item: FezData) => item.fezID}
+      keyExtractor={keyExtractor}
       renderItemSeparator={getListSeparator}
       renderListHeader={getListHeader}
       renderListFooter={getListFooter}
@@ -65,8 +66,11 @@ export const SeamailFlatList = (props: SeamailFlatListProps) => {
       scrollButtonRaised={props.scrollButtonRaised}
       restoreScroll
       scrollsToTop={!enableSelection}
+      holdOrder={holdOrder}
+      orderKey={props.orderKey}
       // This is because FlashListV2 uses the first item for some internal anchoring.
-      maintainVisibleContentPosition={{disabled: true}}
+      maintainVisibleContentPosition={holdOrder ? undefined : positionHoldingOff}
+      scrollToTopIntent={props.scrollToTopIntent}
     />
   );
 };

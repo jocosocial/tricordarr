@@ -8,7 +8,6 @@ import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {useSelectable} from '#src/Context/Contexts/SelectableContext';
 import {useSelection} from '#src/Context/Contexts/SelectionContext';
 import {usePagination} from '#src/Hooks/List/usePagination';
-import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
 import type {CategoryData, ForumListData} from '#src/Structs/ControllerStructs';
 
 interface ForumThreadListViewProps {
@@ -18,7 +17,6 @@ interface ForumThreadListViewProps {
   /** Raise the scroll buttons above a bottom-right FAB. Defaults to `enableFAB`, which says whether this view renders its own FAB. */
   scrollButtonRaised?: boolean;
   category?: CategoryData;
-  setRefreshing: SetRefreshing;
   fetchNextPage: () => Promise<unknown>;
   fetchPreviousPage: () => Promise<unknown>;
   isFetchingNextPage: boolean;
@@ -29,6 +27,8 @@ interface ForumThreadListViewProps {
   forumListData: ForumListData[];
   subtitle?: string;
   scrollToTopIntent?: number;
+  /** The sort the list shows. See `AppFlashList`. */
+  orderKey?: string;
 }
 
 export const ForumThreadListView = ({
@@ -37,7 +37,6 @@ export const ForumThreadListView = ({
   enableFAB = false,
   scrollButtonRaised = enableFAB,
   category,
-  setRefreshing,
   fetchNextPage,
   fetchPreviousPage,
   isFetchingNextPage,
@@ -48,6 +47,7 @@ export const ForumThreadListView = ({
   forumListData,
   subtitle,
   scrollToTopIntent,
+  orderKey,
 }: ForumThreadListViewProps) => {
   const {enableSelection} = useSelection();
   const {fromForumListData} = useSelectable();
@@ -61,7 +61,6 @@ export const ForumThreadListView = ({
     hasPreviousPage,
     isFetchingNextPage,
     isFetchingPreviousPage,
-    setRefreshing,
   });
 
   return (
@@ -81,6 +80,7 @@ export const ForumThreadListView = ({
         categoryID={category?.categoryID}
         onScrollThreshold={onScrollThreshold}
         scrollToTopIntent={scrollToTopIntent}
+        orderKey={orderKey}
         scrollButtonRaised={scrollButtonRaised}
       />
       {enableFAB && category && <ForumCategoryFAB category={category} showLabel={showFabLabel} />}

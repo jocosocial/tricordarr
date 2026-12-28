@@ -11,12 +11,10 @@ import {UserProfileAvatar} from '#src/Components/Views/UserProfileAvatar';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {usePageSpace} from '#src/Hooks/Layout/usePageSpace';
-import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
 import type {ProfilePublicData} from '#src/Structs/ControllerStructs';
 
 interface UserProfileViewProps {
   user: ProfilePublicData;
-  setRefreshing: SetRefreshing;
   /** The viewer's private note about the user. */
   note?: ReactNode;
   /** Links to what the user has posted. */
@@ -28,7 +26,7 @@ interface UserProfileViewProps {
  * with the caller, which also supplies the note and content links if its viewer gets them, since this decides where they
  * go. The message always spans the top. Where there is room, who the user is and their fields each take half the width.
  */
-export const UserProfileView = ({user, setRefreshing, note, contentLinks}: UserProfileViewProps) => {
+export const UserProfileView = ({user, note, contentLinks}: UserProfileViewProps) => {
   const {commonStyles, styleDefaults} = useStyles();
   const {theme} = useAppTheme();
   const {pageSpace, onLayout} = usePageSpace();
@@ -65,7 +63,7 @@ export const UserProfileView = ({user, setRefreshing, note, contentLinks}: UserP
     <>
       <View>
         <PaddedContentView padTop={true} style={styles.listContentCenter}>
-          <UserProfileAvatar user={user} setRefreshing={setRefreshing} />
+          <UserProfileAvatar user={user} />
         </PaddedContentView>
       </View>
       <View>

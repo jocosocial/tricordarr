@@ -2,7 +2,6 @@ import type {FormikHelpers} from 'formik';
 import React, {useState} from 'react';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
-import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
@@ -108,15 +107,15 @@ export const CruiseSettingsScreen = () => {
 
   return (
     <AppView>
-      <ScrollingContentView
-        isStack={true}
-        refreshControl={<AppRefreshControl refreshing={refreshing} enabled={false} />}>
+      <ScrollingContentView isStack={true}>
         <RowGroup title={'Voyage'}>
           <FormView>
             <PrimaryActionButton
               testID={'reloadFromServer-button'}
               buttonText={'Reload From Server'}
               onPress={reloadClientConfig}
+              isLoading={refreshing}
+              disabled={refreshing}
               buttonColor={theme.colors.twitarrNeutralButton}
             />
           </FormView>

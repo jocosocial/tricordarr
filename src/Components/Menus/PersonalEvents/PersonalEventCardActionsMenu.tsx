@@ -1,4 +1,4 @@
-import React, {type Dispatch, type SetStateAction} from 'react';
+import React from 'react';
 import {Divider, Menu} from 'react-native-paper';
 
 import {MenuContextBridge, useMenuContextBridge} from '#src/Components/Menus/MenuContextBridge';
@@ -80,7 +80,6 @@ export const PersonalEventCardActionsMenuItems = ({eventData, closeMenu}: Person
 interface PersonalEventCardActionsMenuProps {
   anchor: React.JSX.Element;
   eventData: FezData;
-  setRefreshing?: Dispatch<SetStateAction<boolean>>;
 }
 
 /**

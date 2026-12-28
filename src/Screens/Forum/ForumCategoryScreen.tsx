@@ -82,7 +82,7 @@ const ForumCategoryScreenInner = ({navigation}: Props) => {
   });
   const {forumListData, isUserRestricted} = useForumListData(data);
   const {selectedItems, enableSelection} = useSelection();
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
   });
@@ -164,11 +164,11 @@ const ForumCategoryScreenInner = ({navigation}: Props) => {
         isFetchingNextPage={isFetchingNextPage}
         refreshing={refreshing}
         onRefresh={onRefresh}
-        setRefreshing={setRefreshing}
         enableFAB={!isUserRestricted}
         title={category.title}
         subtitle={`${category.paginator.total} ${pluralize('forum', category.paginator.total)}`}
         scrollToTopIntent={scrollToTopIntent}
+        orderKey={`${forumSortOrder}/${forumSortDirection}`}
       />
     </AppView>
   );

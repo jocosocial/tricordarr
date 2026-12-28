@@ -275,9 +275,8 @@ interface LfgListScreenWithEndpointProps extends StackScreenProps<
  *
  * The All/Joined/Owned source now lives in `LfgFilterContext` (it's a filter, selected from the
  * LfgFilterMenu), not local state. The route param is kept in sync in both directions so deep
- * links (`lfg/:endpoint?`), the navigator's title, and `requestScrollToTop`'s
- * `{key: 'endpoint', value: 'joined'}` route-param matching all keep working unchanged. 'former'
- * is a separate pushed screen and never writes into the context.
+ * links (`lfg/:endpoint?`) and the navigator's title keep working unchanged. 'former' is a separate
+ * pushed screen and never writes into the context.
  */
 const LfgListScreenWithEndpoint = ({navigation}: LfgListScreenWithEndpointProps) => {
   const params = useRouteParamsValue(LfgListParamsSchema);

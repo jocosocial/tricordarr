@@ -28,7 +28,7 @@ export const LFGSearchBar = ({endpoint}: LFGSearchBarProps) => {
   });
   const listRef = useRef<FlashListRef<FezData>>(null);
   const [lfgList, setLfgList] = useState<FezData[]>([]);
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
   });
@@ -51,8 +51,7 @@ export const LFGSearchBar = ({endpoint}: LFGSearchBarProps) => {
     itemsLength: lfgList.length,
     fetchNextPage: () => {
       if (!isFetchingNextPage && queryEnable) {
-        setRefreshing(true);
-        void fetchNextPage().finally(() => setRefreshing(false));
+        void fetchNextPage();
       }
     },
   });

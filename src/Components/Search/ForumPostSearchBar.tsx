@@ -42,7 +42,7 @@ export const ForumPostSearchBar = (props: ForumPostSearchBarProps) => {
   const commonNavigation = useCommonStack();
   const openPath = useOpenPath();
   const flatListRef = useRef<FlashListRef<PostData>>(null);
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
   });
@@ -70,8 +70,7 @@ export const ForumPostSearchBar = (props: ForumPostSearchBarProps) => {
     itemsLength: forumPosts.length,
     fetchNextPage: () => {
       if (!isFetchingNextPage && queryEnable) {
-        setRefreshing(true);
-        void fetchNextPage().finally(() => setRefreshing(false));
+        void fetchNextPage();
       }
     },
   });

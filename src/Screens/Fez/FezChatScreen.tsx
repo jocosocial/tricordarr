@@ -40,7 +40,6 @@ import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getFezInitialScrollIndex} from '#src/Libraries/ChatList/InitialScroll';
 import {createLogger} from '#src/Libraries/Logger';
-import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
 import {FezChatParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {
@@ -48,7 +47,6 @@ import {
   type CommonStackParamList,
   useCommonStack,
 } from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
 import {useFezPostMutation} from '#src/Queries/Fez/FezPostMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -161,7 +159,7 @@ const FezChatScreenInner = () => {
         return true;
       });
   }, [fezPages]);
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: useCallback(async () => {
       await Promise.all([refetchUserNotificationData(), refetch()]);
     }, [refetch, refetchUserNotificationData]),
@@ -224,7 +222,6 @@ const FezChatScreenInner = () => {
     hasPreviousPage,
     isFetchingNextPage,
     isFetchingPreviousPage,
-    setRefreshing,
   });
 
   // Proactively fetch the next page when it exists. In a real-time chat, new
@@ -262,7 +259,6 @@ const FezChatScreenInner = () => {
           },
         });
         resetInitialReadCount();
-        requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
       } catch (error) {
         // The error snackbar is raised by useTokenAuthMutation's onError. Swallow here so the
         // rejection doesn't escape into Formik's submit handling.

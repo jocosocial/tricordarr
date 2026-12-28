@@ -10,6 +10,7 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -29,7 +30,8 @@ export const PerformerScreen = (props: Props) => {
 
 const PerformerScreenInner = ({route, navigation}: Props) => {
   const openPath = useOpenPath();
-  const {data, refetch, isFetching} = usePerformerQuery(route.params.id);
+  const {data, refetch} = usePerformerQuery(route.params.id);
+  const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const {currentUserID} = useSession();
 
   const getHeaderButtons = useCallback(() => {
@@ -50,10 +52,6 @@ const PerformerScreenInner = ({route, navigation}: Props) => {
     );
   }, [route.params.eventID, route.params.id, data, currentUserID, openPath]);
 
-  const onRefresh = async () => {
-    await refetch();
-  };
-
   useEffect(() => {
     navigation.setOptions({
       headerRight: getHeaderButtons,
@@ -68,5 +66,5 @@ const PerformerScreenInner = ({route, navigation}: Props) => {
     );
   }
 
-  return <PerformerScreenBase performerData={data} onRefresh={onRefresh} isFetching={isFetching} />;
+  return <PerformerScreenBase performerData={data} onRefresh={onRefresh} refreshing={refreshing} />;
 };

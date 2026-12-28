@@ -43,7 +43,7 @@ const ModerateProfileScreenInner = ({route}: Props) => {
   const navigation = useCommonStack();
   const openPath = useOpenPath();
   const {data, refetch, isLoading} = useProfileModerationQuery(id);
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({refresh: refetch});
+  const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const actions = useModerationContentActions(getProfileModerationCacheKeys(id));
   const getNavButtons = useModerationHeaderButtons({
     contentType: ShareContentType.user,
@@ -118,7 +118,7 @@ const ModerateProfileScreenInner = ({route}: Props) => {
         overScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <ModerationContentLayoutView
-          header={publicProfile ? <UserProfileView user={publicProfile} setRefreshing={setRefreshing} /> : null}
+          header={publicProfile ? <UserProfileView user={publicProfile} /> : null}
           content={
             <ModerationContentSectionView testIDPrefix={'profileModerate'} onViewInContext={onViewInContext}>
               {publicProfile ? null : (

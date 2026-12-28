@@ -3,7 +3,6 @@ import type {FormikHelpers} from 'formik';
 import React, {useCallback, useState} from 'react';
 import {Text} from 'react-native-paper';
 
-import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {UserCreateForm} from '#src/Components/Forms/User/UserCreateForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -88,9 +87,7 @@ export const RegisterScreen = () => {
     <AppView disablePreRegistrationWarning={!!mode}>
       <RateLimitWarningView error={createMutation.error} submittedAt={createMutation.submittedAt} />
       <RateLimitWarningView error={loginMutation.error} submittedAt={loginMutation.submittedAt} />
-      <ScrollingContentView
-        isStack={true}
-        refreshControl={<AppRefreshControl enabled={false} refreshing={refreshing} />}>
+      <ScrollingContentView isStack={true}>
         <PaddedContentView padTop={true}>
           <Text>
             Your Twitarr registration code was sent to you via e-mail. If you did not receive your registration code or

@@ -66,14 +66,13 @@ export const MapScreen = ({navigation, route}: Props) => {
   const {appConfig} = useConfig();
   const serverProfile = useServerProfile();
   const {serverUrl} = useSwiftarrQueryClient();
-  const {data: index, isLoading, isError, refetch, isRefetching} = useShipIndexQuery();
+  const {data: index, isLoading, isError, refetch} = useShipIndexQuery();
 
   // Drive the pull-to-refresh spinner from local state set synchronously inside
-  // the gesture handler, rather than isRefetching alone: isRefetching only flips
-  // true once React Query's fetch actually starts, one render tick after the
-  // native gesture already released and closed its own spinner — which reads as
-  // a spin/stop/spin flicker. Setting this immediately keeps the spinner up
-  // continuously through that gap.
+  // the gesture handler, never from isRefetching: that is also true for a
+  // background refetch nobody asked for, and it only flips true one render tick
+  // after the native gesture already released and closed its own spinner —
+  // which reads as a spin/stop/spin flicker.
   const [refreshing, setRefreshing] = useState(false);
   const handleRefresh = useCallback(() => {
     setRefreshing(true);
@@ -347,11 +346,11 @@ export const MapScreen = ({navigation, route}: Props) => {
   }
 
   if (isError || !index || index.decks.length === 0) {
-    return <ErrorView refreshing={refreshing || isRefetching} onRefresh={handleRefresh} />;
+    return <ErrorView refreshing={refreshing} onRefresh={handleRefresh} />;
   }
 
   if (!shipDeck) {
-    return <ErrorView refreshing={refreshing || isRefetching} onRefresh={handleRefresh} />;
+    return <ErrorView refreshing={refreshing} onRefresh={handleRefresh} />;
   }
 
   const loadingOverlay = imageLoading && (
@@ -366,7 +365,7 @@ export const MapScreen = ({navigation, route}: Props) => {
       <ScrollingContentView
         isStack={true}
         ref={scrollViewRef}
-        refreshControl={<AppRefreshControl refreshing={refreshing || isRefetching} onRefresh={handleRefresh} />}>
+        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}>
         <View
           ref={ref => {
             scrollContentRef.current = ref;
