@@ -1,4 +1,3 @@
-import {useAppState} from '@react-native-community/hooks';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {StyleSheet} from 'react-native';
 // @ts-ignore
@@ -9,6 +8,7 @@ import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {FormSection} from '#src/Components/Forms/FormSection';
 import {HelperText} from '#src/Components/Text/HelperText';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useAppState} from '#src/Hooks/Util/useAppState';
 import {createLogger} from '#src/Libraries/Logger';
 import {isAndroid} from '#src/Libraries/Platform/Detection';
 

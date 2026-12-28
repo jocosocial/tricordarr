@@ -1,4 +1,3 @@
-import {useAppState} from '@react-native-community/hooks';
 import {useIsFocused} from '@react-navigation/native';
 import {type InfiniteData, type QueryClient, useQueryClient} from '@tanstack/react-query';
 import type {AxiosError} from 'axios';
@@ -11,6 +10,7 @@ import {useTime} from '#src/Context/Contexts/TimeContext';
 import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDataContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
+import {useAppState} from '#src/Hooks/Util/useAppState';
 import {findInPages, type PageItemAccessor} from '#src/Libraries/CacheReduction';
 import {cancelContentNotification} from '#src/Libraries/Notifications/Content';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
