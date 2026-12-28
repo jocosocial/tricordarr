@@ -20,14 +20,15 @@ import type {PerformerData} from '#src/Structs/ControllerStructs';
 interface Props {
   performerData: PerformerData;
   onRefresh?: () => Promise<void>;
-  isFetching?: boolean;
+  /** True only while a refresh the user pulled for is running. */
+  refreshing?: boolean;
 }
 
 /**
  * A performer's page: who they are in the middle, then groups for the bio, events, links and years. The events come right
  * after the bio, because when to see them is what most people open the page for.
  */
-export const PerformerScreenBase = ({performerData, onRefresh, isFetching = false}: Props) => {
+export const PerformerScreenBase = ({performerData, onRefresh, refreshing = false}: Props) => {
   const {commonStyles} = useStyles();
 
   const styles = StyleSheet.create({
@@ -56,7 +57,7 @@ export const PerformerScreenBase = ({performerData, onRefresh, isFetching = fals
   return (
     <AppView>
       <ScrollingContentView
-        refreshControl={<AppRefreshControl refreshing={isFetching} onRefresh={onRefresh} />}
+        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         isStack={true}>
         <PaddedContentView style={styles.listContentContainer} padTop={true}>
           {performerData.header.photo && (

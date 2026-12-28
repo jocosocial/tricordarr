@@ -26,14 +26,13 @@ export const RegisterConductScreen = () => {
   // Opened from the register form's consent checkbox: just read it and go back.
   const viewOnly = route.params?.viewOnly;
   const serverUrl = normalizeServerUrl(route.params?.serverUrl ?? sessionServerUrl);
-  const {data, refetch, isFetching} = useExplicitServerConductQuery(serverUrl);
+  const {data, refetch} = useExplicitServerConductQuery(serverUrl);
   const {commonStyles} = useStyles();
 
   return (
     <MarkdownScreenBase
       data={data}
       refetch={refetch}
-      isFetching={isFetching}
       scrollViewStyle={commonStyles.marginBottomZero}
       disablePreRegistrationWarning={!!mode}
       footer={

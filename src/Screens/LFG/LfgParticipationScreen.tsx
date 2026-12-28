@@ -23,10 +23,8 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezMembershipMutation} from '#src/Queries/Fez/FezMembershipQueries';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -69,7 +67,7 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
   } = useFezData({
     fezID: params.fezID,
   });
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
   });
@@ -84,21 +82,16 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
       confirmLeave();
       return;
     }
-    // Call the add/remove if you are working on others.
-    setRefreshing(true);
-    participantMutation.mutate(
-      {
-        action: 'remove',
-        fezID: fezData.fezID,
-        userID: userID,
-      },
-      {
-        onSuccess: () => {
-          requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
-        },
-        onSettled: () => setRefreshing(false),
-      },
-    );
+    // Call the add/remove if you are working on others. The rows have no disabled state, so a tap while a removal
+    // is in flight is dropped here.
+    if (participantMutation.isPending) {
+      return;
+    }
+    participantMutation.mutate({
+      action: 'remove',
+      fezID: fezData.fezID,
+      userID: userID,
+    });
   };
 
   const getNavButtons = useCallback(
@@ -118,22 +111,13 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
     }
     if (isParticipant) {
       confirmLeave();
-    } else {
-      setRefreshing(true);
-      membershipMutation.mutate(
-        {
-          fezID: lfg.fezID,
-          action: 'join',
-        },
-        {
-          onSuccess: () => {
-            requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
-          },
-          onSettled: () => setRefreshing(false),
-        },
-      );
+    } else if (!membershipMutation.isPending) {
+      membershipMutation.mutate({
+        fezID: lfg.fezID,
+        action: 'join',
+      });
     }
-  }, [lfg, membershipMutation, isParticipant, confirmLeave, setRefreshing, currentUserID]);
+  }, [lfg, membershipMutation, isParticipant, confirmLeave, currentUserID]);
 
   useEffect(() => {
     navigation.setOptions({

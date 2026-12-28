@@ -22,10 +22,9 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {assertPhotostreamCaptureDateAllowed, getPhotostreamCreatedAt} from '#src/Libraries/ImageCaptureDate';
 import {createLogger} from '#src/Libraries/Logger';
-import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {saveImageQueryToLocal} from '#src/Libraries/Storage/ImageStorage';
 import {clockSkewStore} from '#src/Libraries/Time/ClockSkew';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePhotostreamImageUploadMutation} from '#src/Queries/Photostream/PhotostreamMutations';
 import {usePhotostreamLocationDataQuery} from '#src/Queries/Photostream/PhotostreamQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -90,13 +89,6 @@ const PhotostreamImageCreateScreenInner = ({navigation}: Props) => {
       await uploadMutation.mutateAsync({
         imageUploadData: payload,
       });
-
-      // Signal photostream screens to scroll to top when user navigates back
-      requestScrollToTop(
-        CommonStackComponents.photostreamScreen,
-        CommonStackComponents.photostreamEventScreen,
-        CommonStackComponents.photostreamUserScreen,
-      );
 
       navigation.goBack();
     } catch (error) {

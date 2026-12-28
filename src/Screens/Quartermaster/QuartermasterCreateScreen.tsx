@@ -18,8 +18,7 @@ import {
   getEmptyQuartermasterFormValues,
   toQuartermasterCreateData,
 } from '#src/Libraries/Quartermaster/QuartermasterForm';
-import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useQuartermasterCreateMutation} from '#src/Queries/Quartermaster/QuartermasterMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
@@ -73,11 +72,10 @@ const QuartermasterCreateScreenInner = ({navigation, route}: Props) => {
   );
 
   /**
-   * Save: create the item, then return to the list scrolled to the top.
+   * Save: create the item, then return to the list.
    */
   const onSave = async (values: QuartermasterFormValues) => {
     if (await create(values)) {
-      requestScrollToTop(CommonStackComponents.quartermasterListScreen);
       navigation.goBack();
     }
   };

@@ -64,12 +64,11 @@ const ShutternautReportScreenInner = ({navigation}: Props) => {
 
   const {data, refetch, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage} =
     useEventPhotographerReportQuery(selectedCruiseDay === 0 ? undefined : {cruiseday: selectedCruiseDay});
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({refresh: refetch});
+  const {refreshing, onRefresh} = useRefresh({refresh: refetch});
   const {handleLoadNext} = usePagination({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    setRefreshing,
   });
 
   const getNavButtons = useCallback(() => {

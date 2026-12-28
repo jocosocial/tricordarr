@@ -9,15 +9,12 @@ interface EventCardListItemProps {
   eventData: EventData;
   onPress?: () => void;
   marker?: ScheduleCardMarkerType;
-  setRefreshing?: (value: boolean) => void;
 }
 
 const EventCardListItemInternal = (props: EventCardListItemProps) => {
   const anchorContent = <EventCard eventData={props.eventData} onPress={props.onPress} marker={props.marker} />;
 
-  return (
-    <EventCardActionsMenu eventData={props.eventData} setRefreshing={props.setRefreshing} anchor={anchorContent} />
-  );
+  return <EventCardActionsMenu eventData={props.eventData} anchor={anchorContent} />;
 };
 
 export const EventCardListItem = memo(EventCardListItemInternal);

@@ -9,8 +9,7 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {createLogger} from '#src/Libraries/Logger';
 import {toQuartermasterContentData, toQuartermasterFormValues} from '#src/Libraries/Quartermaster/QuartermasterForm';
-import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
-import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useQuartermasterModerationQuery} from '#src/Queries/Moderation/ModerationQueries';
 import {useQuartermasterUpdateMutation} from '#src/Queries/Quartermaster/QuartermasterMutations';
 import {useQuartermasterItemQuery} from '#src/Queries/Quartermaster/QuartermasterQueries';
@@ -75,8 +74,7 @@ const QuartermasterEditScreenInner = ({navigation, item}: Props & {item: Quarter
   const updateMutation = useQuartermasterUpdateMutation();
 
   /**
-   * Saves the edit (the mutation hook patches the caches from the response). An edit bumps the item to the top
-   * of its list, so the list is told to scroll up when the user returns to it.
+   * Saves the edit (the mutation hook patches the caches from the response).
    */
   const onSubmit = async (values: QuartermasterFormValues) => {
     try {
@@ -84,7 +82,6 @@ const QuartermasterEditScreenInner = ({navigation, item}: Props & {item: Quarter
         itemID: item.itemID,
         contentData: toQuartermasterContentData(values),
       });
-      requestScrollToTop(CommonStackComponents.quartermasterListScreen);
       navigation.goBack();
     } catch (error) {
       // The error snackbar is raised by useTokenAuthMutation. Swallow so the rejection doesn't

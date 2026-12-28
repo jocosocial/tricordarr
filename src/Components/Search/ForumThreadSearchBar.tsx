@@ -52,7 +52,7 @@ export const ForumThreadSearchBar = (props: Props) => {
   const [forumList, setForumList] = useState<ForumListData[]>([]);
   const commonNavigation = useCommonStack();
   const openPath = useOpenPath();
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
   });
@@ -79,16 +79,14 @@ export const ForumThreadSearchBar = (props: Props) => {
     itemsLength: forumList.length,
     fetchNextPage: () => {
       if (!isFetchingNextPage) {
-        setRefreshing(true);
-        void fetchNextPage().finally(() => setRefreshing(false));
+        void fetchNextPage();
       }
     },
   });
 
   const handleLoadPrevious = () => {
     if (!isFetchingPreviousPage && hasPreviousPage) {
-      setRefreshing(true);
-      void fetchPreviousPage().finally(() => setRefreshing(false));
+      void fetchPreviousPage();
     }
   };
 
@@ -139,6 +137,7 @@ export const ForumThreadSearchBar = (props: Props) => {
           handleLoadPrevious={handleLoadPrevious}
           hasNextPage={effectiveHasNextPage}
           hasPreviousPage={hasPreviousPage}
+          holdOrder={false}
         />
       </View>
     </>

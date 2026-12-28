@@ -79,7 +79,6 @@ export const EventCardActionsMenuItems = ({eventData, closeMenu}: EventCardActio
 interface EventCardActionsMenuProps {
   anchor: React.JSX.Element;
   eventData: EventData;
-  setRefreshing?: (value: boolean) => void;
 }
 
 /**

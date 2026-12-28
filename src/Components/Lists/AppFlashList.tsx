@@ -1,6 +1,6 @@
 import {NavigationRouteContext} from '@react-navigation/native';
 import {FlashList, type FlashListProps, type FlashListRef, type ListRenderItem} from '@shopify/flash-list';
-import React, {forwardRef, useCallback, useContext, useMemo, useRef, useState} from 'react';
+import React, {forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -16,6 +16,8 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useHeldOrder} from '#src/Hooks/List/useHeldOrder';
+import {wasHeldUnderAnotherOrder} from '#src/Libraries/List/HeldOrder';
 import {getRestoredScrollOffset, rememberScrollOffset} from '#src/Libraries/ScrollRestoration';
 import type {MaintainVisibleContentPosition} from '#src/Types/Lists';
 
@@ -56,6 +58,16 @@ interface AppFlashListProps<TItem> {
   scrollsToTop?: boolean;
   /** Called when the first rows are drawn and in place. */
   onLoad?: () => void;
+  /**
+   * Keep the rows in the order they were shown in while the cache moves them, until the user refreshes or goes to the
+   * top by anything but dragging. Needs a `keyExtractor` that is the same function on every render. See the Lists page
+   * of the handbook.
+   */
+  holdOrder?: boolean;
+  /** The sort and filter the list shows. When it changes, a list that holds its order starts again from its top. */
+  orderKey?: string;
+  /** Changes when something asks the list to go to its top, as `useScrollToTopSignal` does. */
+  scrollToTopIntent?: number;
   /** Forwarded to FlashList; `useGridScrollAnchor` uses it to track the first visible item. */
   onViewableItemsChanged?: FlashListProps<TItem>['onViewableItemsChanged'];
   viewabilityConfig?: FlashListProps<TItem>['viewabilityConfig'];
@@ -63,6 +75,9 @@ interface AppFlashListProps<TItem> {
 
 /** How long a restored list waits for its rows to be measured before it asks for its offset again. */
 const RESTORE_SCROLL_SETTLE_MS = 150;
+
+/** How far from its top a list still counts as resting there. Less than a row, so a new first row is seen. */
+const AT_TOP_OFFSET = 40;
 
 const AppFlashListInner = <TItem,>(
   {
@@ -94,6 +109,9 @@ const AppFlashListInner = <TItem,>(
     onViewableItemsChanged,
     viewabilityConfig,
     onLoad,
+    holdOrder = false,
+    orderKey,
+    scrollToTopIntent,
   }: AppFlashListProps<TItem>,
   ref: React.ForwardedRef<FlashListRef<TItem>>,
 ) => {
@@ -130,14 +148,106 @@ const AppFlashListInner = <TItem,>(
   const [showScrollButtons, setShowScrollButtons] = useState(false);
   const [atBottom, setAtBottom] = useState(false);
 
+  // Read before the hook below remembers this mount's order. The sort or filter changed while the list was away
+  // (a new one shows a loading view first), so this is a new list and not one coming back to its place.
+  const [startsOver] = useState(() => holdOrder && !!restoreKey && wasHeldUnderAnotherOrder(restoreKey, orderKey));
+  const {rows, releaseOrder} = useHeldOrder({
+    data,
+    getKey: keyExtractor,
+    enabled: holdOrder,
+    // The spinner only shows for a refresh the user asked for, so the list follows the cache until it stops.
+    following: refreshControl?.props.refreshing === true,
+    orderKey,
+    rememberKey: restoreKey,
+  });
+  // Whether the list rests at its top, as state for what is drawn and as a ref for the scroll handlers.
+  const [atTop, setAtTop] = useState(true);
+  const atTopRef = useRef(true);
+  // Set while the list is on its way to the top because the user asked, so the order is released when it arrives. The
+  // rows then change places at the top, not under a scroll that is still moving.
+  const releaseOnArrival = useRef(false);
+
+  /**
+   * Go to the top because the user asked to, and take the cache's order there. Going to the top and refreshing the
+   * order are one thing to the user, so everything that does the first goes through here.
+   */
+  const scrollToTop = useCallback(
+    (animated: boolean) => {
+      if (atTopRef.current) {
+        releaseOrder();
+      } else {
+        releaseOnArrival.current = true;
+      }
+      internalRef.current?.scrollToOffset({offset: 0, animated});
+      if (restoreKey) {
+        rememberScrollOffset(restoreKey, 0);
+      }
+    },
+    [releaseOrder, restoreKey],
+  );
+
   /**
    * Callback handler for when the scroll button is pressed.
    * Used to track some state for the list contentHeight and would do
    * ref.current?.scrollToOffset({offset: contentHeight, animated: true});
    */
-  const handleScrollButtonPress = useCallback(() => {
-    internalRef.current?.scrollToOffset({offset: 0, animated: true});
+  const handleScrollButtonPress = useCallback(() => scrollToTop(true), [scrollToTop]);
+
+  useEffect(() => {
+    if (scrollToTopIntent) {
+      scrollToTop(false);
+    }
+  }, [scrollToTop, scrollToTopIntent]);
+
+  // A new sort or filter is a new list, which starts at its top. The hook has already taken the cache's order.
+  const shownOrderKey = useRef(orderKey);
+  useEffect(() => {
+    if (shownOrderKey.current !== orderKey) {
+      shownOrderKey.current = orderKey;
+      internalRef.current?.scrollToOffset({offset: 0, animated: false});
+      if (restoreKey) {
+        rememberScrollOffset(restoreKey, 0);
+      }
+    }
+  }, [orderKey, restoreKey]);
+
+  /** Tracks whether the list rests at its top, and releases the order when a scroll the user asked for arrives. */
+  const trackTop = useCallback(
+    (offset: number) => {
+      const nowAtTop = offset <= AT_TOP_OFFSET;
+      if (nowAtTop !== atTopRef.current) {
+        atTopRef.current = nowAtTop;
+        setAtTop(nowAtTop);
+      }
+      if (nowAtTop && releaseOnArrival.current) {
+        releaseOnArrival.current = false;
+        releaseOrder();
+      }
+    },
+    [releaseOrder],
+  );
+
+  // A drag takes over from a scroll to the top, and dragging to the top is not asking for a new order.
+  const onScrollBeginDrag = useCallback(() => {
+    releaseOnArrival.current = false;
   }, []);
+
+  // iOS scrolled the list to its top after a tap on the status bar or an iPad's header. No finger left the list, so
+  // the place to come back to is noted here.
+  const onScrollToTop = useCallback(() => {
+    releaseOnArrival.current = false;
+    releaseOrder();
+    if (restoreKey) {
+      rememberScrollOffset(restoreKey, 0);
+    }
+  }, [releaseOrder, restoreKey]);
+
+  // A row that arrives above the rows on screen must not move them, which FlashList sees to. At the top it would hide
+  // a new first row above the screen, so there the list lets the rows move down instead.
+  const positionHolding = useMemo(
+    () => (holdOrder && atTop ? {...maintainVisibleContentPosition, disabled: true} : maintainVisibleContentPosition),
+    [atTop, holdOrder, maintainVisibleContentPosition],
+  );
 
   /** Scroll to the final item in the list. */
   const handleScrollToEnd = useCallback(() => {
@@ -177,11 +287,14 @@ const AppFlashListInner = <TItem,>(
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       onScrollOffset?.(event.nativeEvent.contentOffset.y);
+      if (holdOrder) {
+        trackTop(event.nativeEvent.contentOffset.y);
+      }
       if (effectiveScrollButton) {
         onScroll(event);
       }
     },
-    [effectiveScrollButton, onScroll, onScrollOffset],
+    [effectiveScrollButton, holdOrder, onScroll, onScrollOffset, trackTop],
   );
 
   // Only where the user's finger left the list, so a layout that moves the offset (the list rebuilt for another width,
@@ -200,6 +313,9 @@ const AppFlashListInner = <TItem,>(
   // real heights are not known yet, so the offset is asked for again once they have been measured.
   const handleLoad = useCallback(() => {
     onLoad?.();
+    if (restoreKey && startsOver) {
+      rememberScrollOffset(restoreKey, 0);
+    }
     const offset = restoreKey ? getRestoredScrollOffset(restoreKey) : undefined;
     if (!offset) {
       return;
@@ -209,16 +325,18 @@ const AppFlashListInner = <TItem,>(
     const restore = () => internalRef.current?.scrollToOffset({offset, animated: false});
     restore();
     setTimeout(restore, RESTORE_SCROLL_SETTLE_MS);
-  }, [onLoad, restoreKey]);
+  }, [onLoad, restoreKey, startsOver]);
 
   // https://github.com/facebook/react-native/issues/25239
   return (
     <View style={commonStyles.flex}>
       <FlashList
         ref={setRefs}
-        data={data}
+        data={rows}
         renderItem={renderItem}
-        onScroll={effectiveScrollButton || onScrollOffset ? handleScroll : undefined}
+        onScroll={effectiveScrollButton || onScrollOffset || holdOrder ? handleScroll : undefined}
+        onScrollBeginDrag={holdOrder ? onScrollBeginDrag : undefined}
+        onScrollToTop={holdOrder || restoreKey ? onScrollToTop : undefined}
         onScrollEndDrag={restoreKey ? onUserScrollEnd : undefined}
         onMomentumScrollEnd={restoreKey ? onUserScrollEnd : undefined}
         onLoad={restoreKey || onLoad ? handleLoad : undefined}
@@ -235,7 +353,7 @@ const AppFlashListInner = <TItem,>(
         extraData={extraData}
         style={style}
         contentContainerStyle={listContentStyle}
-        maintainVisibleContentPosition={maintainVisibleContentPosition}
+        maintainVisibleContentPosition={positionHolding}
         // columnWrapperStyle is not supported in FlashList v2.
         masonry={masonry}
         scrollsToTop={scrollsToTop}

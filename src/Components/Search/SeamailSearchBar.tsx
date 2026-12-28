@@ -25,7 +25,7 @@ export const SeamailSearchBar = () => {
   });
   const {commonStyles} = useStyles();
   const [fezList, setFezList] = useState<FezData[]>([]);
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
   });
@@ -51,8 +51,7 @@ export const SeamailSearchBar = () => {
     itemsLength: fezList.length,
     fetchNextPage: () => {
       if (!isFetchingNextPage && queryEnable) {
-        setRefreshing(true);
-        void fetchNextPage().finally(() => setRefreshing(false));
+        void fetchNextPage();
       }
     },
   });
@@ -83,6 +82,7 @@ export const SeamailSearchBar = () => {
         fezList={fezList}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         onEndReached={safeHandleLoadNext}
+        holdOrder={false}
       />
     </>
   );

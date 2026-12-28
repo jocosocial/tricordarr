@@ -63,7 +63,7 @@ const UserProfileScreenBaseInner = ({data, refetch, isLoading}: Props) => {
   const {data: blocks, refetch: refetchBlocks} = useUserBlocksQuery({enabled: !preRegistrationMode});
   const {oobeCompleted} = useOobe();
   const isSelf = data?.header.userID === currentUserID;
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: useCallback(async () => {
       const refreshes = [
         refetch(),
@@ -140,7 +140,6 @@ const UserProfileScreenBaseInner = ({data, refetch, isLoading}: Props) => {
         <BlockedOrMutedWarningView muted={isMuted} blocked={isBlocked} />
         <UserProfileView
           user={data}
-          setRefreshing={setRefreshing}
           note={
             data.note && (
               <UserNoteCard

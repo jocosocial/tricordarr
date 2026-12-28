@@ -130,8 +130,8 @@ export const NotificationLogScreen = () => {
     await Promise.all([loadLocal(), serverLogEnabled ? refetchServer() : Promise.resolve()]);
   }, [loadLocal, refetchServer, serverLogEnabled]);
 
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({refresh});
-  const {handleLoadNext} = usePagination({fetchNextPage, hasNextPage, isFetchingNextPage, setRefreshing});
+  const {refreshing, onRefresh} = useRefresh({refresh});
+  const {handleLoadNext} = usePagination({fetchNextPage, hasNextPage, isFetchingNextPage});
 
   useEffect(() => {
     void loadLocal();

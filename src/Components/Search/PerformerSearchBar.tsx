@@ -31,7 +31,7 @@ export const PerformerSearchBar = ({performerType, onPress}: PerformerSearchBarP
     },
   });
   const listRef = useRef<FlashListRef<PerformerHeaderData>>(null);
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
   });
@@ -68,8 +68,7 @@ export const PerformerSearchBar = ({performerType, onPress}: PerformerSearchBarP
     itemsLength: performers.length,
     fetchNextPage: () => {
       if (!isFetchingNextPage && queryEnable) {
-        setRefreshing(true);
-        void fetchNextPage().finally(() => setRefreshing(false));
+        void fetchNextPage();
       }
     },
   });

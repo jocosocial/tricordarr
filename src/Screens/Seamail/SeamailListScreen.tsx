@@ -1,6 +1,6 @@
 import {useIsFocused} from '@react-navigation/native';
 import type {StackScreenProps} from '@react-navigation/stack';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
 
@@ -105,7 +105,19 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
   const {commonStyles} = useStyles();
   const {currentUserID} = useSession();
   const [showFabLabel, setShowFabLabel] = useState(true);
-  const [fezList, setFezList] = useState<FezData[]>([]);
+  // Derived while rendering, so the list never has a new sort, filter or refresh state with the rows of the last one.
+  const fezList = useMemo<FezData[]>(
+    () =>
+      data
+        ? flattenPagesUnique(
+            data,
+            p => p.fezzes,
+            fez => fez.fezID,
+          )
+        : [],
+    [data],
+  );
+  const orderKey = JSON.stringify([fezType, asPrivilegedUser, seamailOnlyNew, seamailFavorite]);
   const scrollToTopSignal = useScrollToTopSignal();
   const [userSwitchScrollToTopIntent, setUserSwitchScrollToTopIntent] = useState<number | undefined>(undefined);
   const prevAsPrivilegedUserRef = useRef(asPrivilegedUser);
@@ -123,18 +135,6 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
     }, [refetch, refetchUserNotificationData]),
     isRefreshing: isFetching,
   });
-
-  useEffect(() => {
-    if (data && data.pages) {
-      setFezList(
-        flattenPagesUnique(
-          data,
-          p => p.fezzes,
-          fez => fez.fezID,
-        ),
-      );
-    }
-  }, [data]);
 
   useEffect(() => {
     if (prevAsPrivilegedUserRef.current !== asPrivilegedUser) {
@@ -230,6 +230,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
         handleLoadNext={handleLoadNext}
         scrollButtonRaised
         scrollToTopIntent={scrollToTopSignal ?? userSwitchScrollToTopIntent}
+        orderKey={orderKey}
       />
       <SeamailFAB showLabel={showFabLabel} />
     </AppView>

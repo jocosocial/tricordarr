@@ -1,4 +1,4 @@
-import React, {type Dispatch, memo, type SetStateAction} from 'react';
+import React, {memo} from 'react';
 
 import {FezCard} from '#src/Components/Cards/Schedule/FezCard';
 import {PersonalEventCardActionsMenu} from '#src/Components/Menus/PersonalEvents/PersonalEventCardActionsMenu';
@@ -11,7 +11,6 @@ interface PersonalEventCardListItemProps {
   eventData: FezData;
   onPress?: () => void;
   marker?: ScheduleCardMarkerType;
-  setRefreshing?: Dispatch<SetStateAction<boolean>>;
 }
 
 const PersonalEventCardListItemInternal = (props: PersonalEventCardListItemProps) => {
@@ -22,13 +21,7 @@ const PersonalEventCardListItemInternal = (props: PersonalEventCardListItemProps
     <FezCard fez={props.eventData} onPress={props.onPress} marker={props.marker} addedTo={addedTo} />
   );
 
-  return (
-    <PersonalEventCardActionsMenu
-      eventData={props.eventData}
-      setRefreshing={props.setRefreshing}
-      anchor={anchorContent}
-    />
-  );
+  return <PersonalEventCardActionsMenu eventData={props.eventData} anchor={anchorContent} />;
 };
 
 export const PersonalEventCardListItem = memo(PersonalEventCardListItemInternal);

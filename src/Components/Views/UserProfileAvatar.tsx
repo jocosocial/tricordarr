@@ -12,7 +12,6 @@ import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
 import {assertImageWithinSizeLimit, getImageCompressPickerOptions} from '#src/Libraries/ImageSize';
 import {createLogger} from '#src/Libraries/Logger';
 import {isIOS} from '#src/Libraries/Platform/Detection';
@@ -23,7 +22,6 @@ const logger = createLogger('UserProfileAvatar.tsx');
 
 interface UserProfileAvatarProps {
   user: ProfilePublicData;
-  setRefreshing: SetRefreshing;
 }
 
 const UserProfileAvatarImage = ({user}: {user: ProfilePublicData}) => {
@@ -56,7 +54,7 @@ const UserProfileAvatarImage = ({user}: {user: ProfilePublicData}) => {
   // return <APIImageV2 path={imagePath} mode={'image'} style={styles.image} />;
 };
 
-export const UserProfileAvatar = ({user, setRefreshing}: UserProfileAvatarProps) => {
+export const UserProfileAvatar = ({user}: UserProfileAvatarProps) => {
   const {commonStyles, styleDefaults} = useStyles();
   const avatarDeleteMutation = useUserImageDeleteMutation();
   const avatarMutation = useUserAvatarMutation();
@@ -110,15 +108,9 @@ export const UserProfileAvatar = ({user, setRefreshing}: UserProfileAvatarProps)
   const processImage = (image: Image) => {
     assertImageWithinSizeLimit(image, maxImageSize);
     if (image.data) {
-      setRefreshing(true);
-      avatarMutation.mutate(
-        {
-          image: image.data,
-        },
-        {
-          onSettled: () => setRefreshing(false),
-        },
-      );
+      avatarMutation.mutate({
+        image: image.data,
+      });
     }
   };
 
@@ -127,6 +119,8 @@ export const UserProfileAvatar = ({user, setRefreshing}: UserProfileAvatarProps)
   };
 
   const isSelf = currentUserID === user.header.userID;
+  // The buttons are off while either write is in flight, so a second tap can't upload or delete twice.
+  const avatarBusy = avatarMutation.isPending || avatarDeleteMutation.isPending;
 
   return (
     <View>
@@ -138,7 +132,9 @@ export const UserProfileAvatar = ({user, setRefreshing}: UserProfileAvatarProps)
           clearImage={clearImage}
           pickImage={pickImage}
           style={commonStyles.justifyCenter}
-          disableDelete={!user.header.userImage}
+          disableAttach={avatarBusy}
+          disableTake={avatarBusy}
+          disableDelete={!user.header.userImage || avatarBusy}
         />
       )}
     </View>

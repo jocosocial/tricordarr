@@ -1,5 +1,5 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import React from 'react';
+import React, {useCallback} from 'react';
 import {Text} from 'react-native-paper';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -12,6 +12,7 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {PerformerProfileWarningView} from '#src/Components/Views/Warnings/PerformerProfileWarningView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteProfile} from '#src/Libraries/Alerts/PerformerAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -37,16 +38,10 @@ export const EventAddPerformerScreen = (props: Props) => {
 
 const EventAddPerformerScreenInner = ({route}: Props) => {
   const openPath = useOpenPath();
-  const {
-    data: performerData,
-    refetch: refetchPerformer,
-    isLoading: isLoadingPerformer,
-    isFetching: isFetchingSelf,
-  } = usePerformerSelfQuery();
+  const {data: performerData, refetch: refetchPerformer, isLoading: isLoadingPerformer} = usePerformerSelfQuery();
   const {
     data: eventData,
     refetch: refetchEvent,
-    isFetching: isFetchingEvent,
     isLoading: isLoadingEvent,
   } = useEventQuery({eventID: route.params.eventID});
 
@@ -55,9 +50,11 @@ const EventAddPerformerScreenInner = ({route}: Props) => {
   const performerDeleteMutation = usePerformerDeleteMutation();
   const {theme} = useAppTheme();
 
-  const onRefresh = async () => {
-    await Promise.all([refetchEvent(), refetchPerformer()]);
-  };
+  const {refreshing, onRefresh} = useRefresh({
+    refresh: useCallback(async () => {
+      await Promise.all([refetchEvent(), refetchPerformer()]);
+    }, [refetchEvent, refetchPerformer]),
+  });
 
   // const onRemove = () => {
   //   if (!performerData) {
@@ -114,7 +111,6 @@ const EventAddPerformerScreenInner = ({route}: Props) => {
   const alreadyAttached = eventData?.performers.some(p => p.id === performerData?.header.id);
   const isMutating =
     performerCreateMutation.isPending || performerRemoveMutation.isPending || performerDeleteMutation.isPending;
-  const isRefreshing = isFetchingSelf || isFetchingEvent || isMutating;
 
   // Makes JSX+TypeScript happy
   const performerID = performerData?.header?.id;
@@ -124,7 +120,7 @@ const EventAddPerformerScreenInner = ({route}: Props) => {
       <PerformerProfileWarningView />
       <ScrollingContentView
         isStack={true}
-        refreshControl={<AppRefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}>
+        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <PaddedContentView padTop={true}>
           <Text>
             This self-service form allows you, the organizer of a Shadow Event, to create a Bio page for yourself,

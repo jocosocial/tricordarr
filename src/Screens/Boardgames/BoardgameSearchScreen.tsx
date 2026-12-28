@@ -37,14 +37,13 @@ const BoardgameSearchScreenInner = () => {
     },
   });
 
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
   });
 
   const onSearch = () => {
     setQueryEnable(true);
-    setRefreshing(true);
   };
 
   const onClear = () => {

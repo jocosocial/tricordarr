@@ -1,5 +1,5 @@
 import pluralize from 'pluralize';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useMemo} from 'react';
 
 import {ForumEmptyListView} from '#src/Components/Views/Forum/ForumEmptyListView';
 import {ForumThreadListView} from '#src/Components/Views/Forum/ForumThreadListView';
@@ -54,25 +54,24 @@ export const ForumThreadsRelationsView = ({
     ...(listSort ? {sort: listSort} : undefined),
     ...(forumSortDirection ? {order: forumSortDirection} : undefined),
   });
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
   });
-  const [forumListData, setForumListData] = useState<ForumListData[]>([]);
+  // Derived while rendering, so the list never has a new sort or refresh state with the rows of the last one.
+  const forumListData = useMemo<ForumListData[]>(() => data?.pages.flatMap(p => p.forumThreads || []) ?? [], [data]);
 
   useEffect(() => {
-    if (data && data.pages) {
-      const list = data.pages.flatMap(p => p.forumThreads || []);
-      setForumListData(list);
-      onDataChange?.(list);
+    if (data) {
+      onDataChange?.(forumListData);
     }
-  }, [data, onDataChange]);
+  }, [data, forumListData, onDataChange]);
 
   if (isLoading || !data) {
     return <LoadingView />;
   }
 
-  // Don't use the state list because it renders too quickly.
+  // Read from the first page, which says the list is empty before any rows are derived.
   if (data && data.pages[0].forumThreads.length === 0) {
     // Keep the category's title, as the populated list does, so an empty list still says what it is limited to.
     return (
@@ -96,10 +95,10 @@ export const ForumThreadsRelationsView = ({
       isFetchingNextPage={isFetchingNextPage}
       refreshing={refreshing}
       onRefresh={onRefresh}
-      setRefreshing={setRefreshing}
       enableFAB={false}
       subtitle={`${data.pages[0].paginator.total} ${pluralize('forum', data.pages[0].paginator.total)}`}
       scrollToTopIntent={scrollToTopIntent}
+      orderKey={`${listSort}/${forumSortDirection}`}
       scrollButtonRaised={scrollButtonRaised}
     />
   );
