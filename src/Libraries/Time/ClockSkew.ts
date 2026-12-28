@@ -48,10 +48,10 @@ export const isFreshMeasurement = (receivedAtMs: number, deviceNowMs: number): b
   receivedAtMs > 0 && Math.abs(deviceNowMs - receivedAtMs) <= CLOCK_SKEW_FRESH_MS;
 
 /**
- * The size of a skew in words for a warning: "about 1 hour", "about 3 hours 30 minutes", "about 12 minutes".
+ * The size of a time difference in words, to the minute and whatever its sign: "1 hour", "3 hours 30 minutes".
  */
-export const describeClockSkew = (skewMs: number): string => {
-  const totalMinutes = Math.round(Math.abs(skewMs) / 60000);
+export const describeDuration = (durationMs: number): string => {
+  const totalMinutes = Math.round(Math.abs(durationMs) / 60000);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   const parts: string[] = [];
@@ -61,8 +61,13 @@ export const describeClockSkew = (skewMs: number): string => {
   if (minutes > 0 && hours < 24) {
     parts.push(`${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`);
   }
-  return `about ${parts.join(' ')}`;
+  return parts.join(' ');
 };
+
+/**
+ * The size of a skew in words for a warning: "about 1 hour", "about 3 hours 30 minutes", "about 12 minutes".
+ */
+export const describeClockSkew = (skewMs: number): string => `about ${describeDuration(skewMs)}`;
 
 /**
  * The measured clock skew and the "now" it corrects. See `createClockSkewStore`.
@@ -135,7 +140,7 @@ export const describeClockSkewStatus = (skewMs: number | undefined): string => {
     return 'Not measured yet';
   }
   const seconds = Math.round(Math.abs(skewMs) / 1000);
-  const size = seconds < 90 ? `${seconds} ${seconds === 1 ? 'second' : 'seconds'}` : describeClockSkew(skewMs).slice(6);
+  const size = seconds < 90 ? `${seconds} ${seconds === 1 ? 'second' : 'seconds'}` : describeDuration(skewMs);
   const direction = skewMs > 0 ? 'behind' : 'ahead of';
   if (isClockSkewed(skewMs)) {
     return `${size} ${direction} the server. The app is correcting for it.`;

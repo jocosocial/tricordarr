@@ -1,27 +1,25 @@
-import moment from 'moment-timezone';
 import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
-import {Text} from 'react-native-paper';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
-import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
-import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {MainTimeZoneScreenActionsMenu} from '#src/Components/Menus/Main/MainTimeZoneScreenActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
+import {ColumnsView} from '#src/Components/Views/Content/ColumnsView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
+import {TimeComparisonView} from '#src/Components/Views/Time/TimeComparisonView';
+import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {usePageSpace} from '#src/Hooks/Layout/usePageSpace';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {useClockSkewMs} from '#src/Hooks/Time/useClockSkewMs';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
-import {useOpenExternalUrl} from '#src/Hooks/UI/useOpenExternalUrl';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import useDateTime from '#src/Libraries/DateTime';
+import useDateTime, {getTimeZoneLabel} from '#src/Libraries/DateTime';
 import {describeClockSkewStatus, getClockCorrectionMs} from '#src/Libraries/Time/ClockSkew';
-import {formatUtcOffset, getDeviceTimeZoneID, getDeviceUtcOffsetSeconds} from '#src/Libraries/Time/DeviceTime';
+import {formatGmtOffset, getDeviceTimeZoneID, getDeviceUtcOffsetSeconds} from '#src/Libraries/Time/DeviceTime';
 import {describeZoneTableAge} from '#src/Libraries/Time/ZoneTable';
-import {appSiteUrl} from '#src/Libraries/UrlParser';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useTimeZoneChangesQuery} from '#src/Queries/Admin/TimeZoneQueries';
 import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueries';
@@ -36,7 +34,7 @@ const TimeZoneListItem = ({record}: {record: TimeZoneChangeRecord}) => {
   const {setString} = useClipboard();
   return (
     <DataFieldListItem
-      title={`${record.timeZoneID} (${record.timeZoneAbbrev}, UTC${moment.tz(record.timeZoneID).utcOffset()})`}
+      title={`${record.timeZoneID} (${record.timeZoneAbbrev}, ${getTimeZoneLabel(record.timeZoneID, record.activeDate)})`}
       description={`Effective at ${getCleanISOString(record.activeDate)}`}
       onLongPress={() => setString(record.timeZoneID)}
     />
@@ -51,8 +49,13 @@ export const MainTimeZoneScreen = () => {
   );
 };
 
+/**
+ * The ship's clock beside the device's, with the facts behind them. On a tablet the clocks take one half and the facts
+ * the other.
+ */
 const TimeZoneScreen = () => {
-  const openUrl = useOpenExternalUrl();
+  const {commonStyles} = useStyles();
+  const {pageSpace, onLayout} = usePageSpace();
   const {data, refetch, dataUpdatedAt} = useTimeZoneChangesQuery();
   const {portTimeZoneID} = useServerProfile();
   const clockSkewMs = useClockSkewMs();
@@ -61,7 +64,7 @@ const TimeZoneScreen = () => {
   // The device clock, for the table's fetch time, which was read from it: the corrected now with the correction taken off.
   const deviceNowMs = now.getTime() - getClockCorrectionMs(clockSkewMs);
   const deviceZoneID = getDeviceTimeZoneID();
-  const deviceZoneDescription = `${deviceZoneID || 'Unknown'} (${formatUtcOffset(getDeviceUtcOffsetSeconds(now))})`;
+  const deviceZoneDescription = `${deviceZoneID || 'Unknown'} (${formatGmtOffset(getDeviceUtcOffsetSeconds(now))})`;
   const navigation = useCommonStack();
   const {data: notificationData, refetch: refetchNotificationData} = useUserNotificationDataQuery();
   const [refreshing, setRefreshing] = useState(false);
@@ -89,51 +92,72 @@ const TimeZoneScreen = () => {
     });
   }, [getNavBarIcons, navigation]);
 
+  const deviceInformation = (
+    <RowGroup title={'Device Time Information'}>
+      <DataFieldListItem title={'Time Zone'} description={deviceZoneDescription} />
+      <DataFieldListItem title={'Clock'} description={describeClockSkewStatus(clockSkewMs)} />
+    </RowGroup>
+  );
+  const serverInformation = notificationData && (
+    <RowGroup title={'Server Time Information'}>
+      <DataFieldListItem title={'Time'} description={notificationData.serverTime} />
+      <DataFieldListItem
+        title={'Time Zone'}
+        description={`${notificationData.serverTimeZoneID} (${notificationData.serverTimeZone}, ${formatGmtOffset(notificationData.serverTimeOffset)})`}
+      />
+    </RowGroup>
+  );
+  const timeZoneChanges = (
+    <RowGroup title={'Time Zone Changes'}>
+      {data ? (
+        <DataFieldListItem
+          title={'Last Updated'}
+          description={dataUpdatedAt ? describeZoneTableAge(dataUpdatedAt, deviceNowMs) : 'Unknown'}
+        />
+      ) : (
+        <DataFieldListItem
+          title={'Not Loaded'}
+          description={`The list of time zone changes has not been loaded, so port time (${portTimeZoneID}) is being used.`}
+        />
+      )}
+      {data?.records.map((record, index) => {
+        return <TimeZoneListItem key={index} record={record} />;
+      })}
+    </RowGroup>
+  );
+
+  // Measured outside the scroll view, whose content column is capped, so the width that decides columns doesn't depend
+  // on the cap it then chooses.
+  const inColumns = pageSpace === 'columns';
+
   return (
-    <AppView>
-      <ScrollingContentView
-        isStack={true}
-        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={refresh} />}>
-        <RowGroup title={'Device Time'}>
-          <FormView>
-            <Text>
-              You can compare your device time to the server with the button below. Remember that if there is a
-              discrepancy between the ship clocks and Twitarr, the ship clocks are always right and Twitarr is wrong.
-            </Text>
-            <PrimaryActionButton
-              testID={'checkDeviceTime-button'}
-              buttonText={'Check Device Time'}
-              onPress={() => openUrl(appSiteUrl('time'))}
-            />
-          </FormView>
-        </RowGroup>
-        <RowGroup title={'Time Zone Changes'}>
-          {data ? (
-            <DataFieldListItem
-              title={'Last Updated'}
-              description={dataUpdatedAt ? describeZoneTableAge(dataUpdatedAt, deviceNowMs) : 'Unknown'}
+    <AppView contentWidth={inColumns ? 'full' : 'reading'}>
+      <View style={commonStyles.flex} onLayout={onLayout}>
+        <ScrollingContentView
+          isStack={true}
+          refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={refresh} />}>
+          {inColumns ? (
+            <ColumnsView
+              preset={'equal'}
+              columns={[
+                <TimeComparisonView key={'clocks'} />,
+                <React.Fragment key={'information'}>
+                  {serverInformation}
+                  {deviceInformation}
+                  {timeZoneChanges}
+                </React.Fragment>,
+              ]}
             />
           ) : (
-            <DataFieldListItem
-              title={'Not Loaded'}
-              description={`The list of time zone changes has not been loaded, so port time (${portTimeZoneID}) is being used.`}
-            />
+            <>
+              <TimeComparisonView />
+              {deviceInformation}
+              {serverInformation}
+              {timeZoneChanges}
+            </>
           )}
-          {data?.records.map((record, index) => {
-            return <TimeZoneListItem key={index} record={record} />;
-          })}
-        </RowGroup>
-        {notificationData && (
-          <RowGroup title={'Server Time Information'}>
-            <DataFieldListItem title={'Time'} description={notificationData.serverTime} />
-            <DataFieldListItem title={'Device Clock'} description={describeClockSkewStatus(clockSkewMs)} />
-            <DataFieldListItem title={'Device Time Zone'} description={deviceZoneDescription} />
-            <DataFieldListItem title={'Time Zone ID'} description={notificationData.serverTimeZoneID} />
-            <DataFieldListItem title={'Time Zone Abbreviation'} description={notificationData.serverTimeZone} />
-            <DataFieldListItem title={'UTC Offset'} description={notificationData.serverTimeOffset / 60} />
-          </RowGroup>
-        )}
-      </ScrollingContentView>
+        </ScrollingContentView>
+      </View>
     </AppView>
   );
 };
