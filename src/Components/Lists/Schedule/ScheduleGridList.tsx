@@ -25,6 +25,7 @@ import {ScheduleGridRowView} from '#src/Components/Lists/Schedule/ScheduleGridRo
 import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {TimeZoneLabelMode} from '#src/Enums/TimeZoneLabelMode';
+import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {getTimeMarker} from '#src/Libraries/DateTime';
 import type {ScheduleListItem} from '#src/Libraries/Outbox/OutboxSchedule';
@@ -33,9 +34,11 @@ import {
   buildGridRows,
   findGridAnchorItem,
   findRowForItemIndex,
+  getGridCardWidth,
   getGridColumnCount,
   type GridRow,
 } from '#src/Libraries/ScheduleGridRows';
+import {useListPaneWidthBesideDetail} from '#src/Navigation/Split/Panes';
 import type {ScheduleFlatListSeparator} from '#src/Types';
 
 /** Stable, so FlashList does not re-register the viewability tracker every render. */
@@ -84,6 +87,8 @@ type GridArrangementHandle = ScheduleScrollHandle & GridPlaceHandle;
 interface ScheduleGridArrangementProps<TItem> extends Omit<ScheduleGridListProps<TItem>, 'listRef' | 'openItemKey'> {
   ref: Ref<GridArrangementHandle> | null;
   columns: number;
+  /** The width of every card in dp. */
+  cardWidth: number;
   /** Where to start, instead of at the top. Read once. */
   start?: GridStart;
   /** Called when the rows are drawn and in place. */
@@ -97,6 +102,7 @@ interface ScheduleGridArrangementProps<TItem> extends Omit<ScheduleGridListProps
 const ScheduleGridArrangement = <TItem extends ScheduleListItem>({
   ref,
   columns,
+  cardWidth,
   start,
   onReady,
   items,
@@ -200,14 +206,14 @@ const ScheduleGridArrangement = <TItem extends ScheduleListItem>({
     ({item}: {item: GridRow<TItem>}) => (
       <ScheduleGridRowView
         row={item}
-        columns={columns}
+        cardWidth={cardWidth}
         label={getLabel(item)}
         labelPlacement={separator === 'time' ? 'column' : separator === 'day' ? 'band' : 'none'}
         renderCard={renderCard}
         getItemKey={getItemKey}
       />
     ),
-    [columns, getLabel, separator, renderCard, getItemKey],
+    [cardWidth, getLabel, separator, renderCard, getItemKey],
   );
 
   const keyExtractor = useCallback((row: GridRow<TItem>) => row.key, []);
@@ -277,7 +283,8 @@ const ScheduleGridArrangement = <TItem extends ScheduleListItem>({
 
 /**
  * The schedule and LFG lists on a tablet: the phone's cards several to a row, under the start time they share.
- * `GridSwapView` changes the number of columns without a jump or a blank.
+ * `GridSwapView` changes the number of columns without a jump or a blank, and the cards are the same size with a pane open
+ * beside the list as without one.
  *
  * Scroll-to-now is offered through `listRef` in terms of the items it was given.
  */
@@ -300,12 +307,27 @@ export const ScheduleGridList = <TItem extends ScheduleListItem>({
     [],
   );
 
+  const besideWidth = useListPaneWidthBesideDetail();
+  const availableWidth = useAvailableWidth();
+  const hasTimeColumn = (listProps.separator ?? 'time') === 'time';
+  // Where no pane opens beside the list, its own width is all there is to fill.
+  const getCardWidth = useCallback(
+    (width: number) =>
+      getGridCardWidth({fullWidth: besideWidth === undefined ? width : availableWidth, besideWidth, hasTimeColumn}),
+    [availableWidth, besideWidth, hasTimeColumn],
+  );
+  const getColumns = useCallback(
+    (width: number) => getGridColumnCount(width, getCardWidth(width), hasTimeColumn),
+    [getCardWidth, hasTimeColumn],
+  );
+
   // Only the grid on screen reports its scrolling and loads more.
-  const renderGrid = ({ref, columns, start, onReady}: GridArrangement<GridArrangementHandle>) => (
+  const renderGrid = ({ref, columns, width, start, onReady}: GridArrangement<GridArrangementHandle>) => (
     <ScheduleGridArrangement<TItem>
       {...listProps}
       ref={ref}
       columns={columns}
+      cardWidth={getCardWidth(width)}
       start={start}
       refreshControl={refreshControl}
       onReady={onReady}
@@ -314,12 +336,5 @@ export const ScheduleGridList = <TItem extends ScheduleListItem>({
     />
   );
 
-  return (
-    <GridSwapView
-      shownRef={shownRef}
-      getColumns={getGridColumnCount}
-      openItemKey={openItemKey}
-      renderGrid={renderGrid}
-    />
-  );
+  return <GridSwapView shownRef={shownRef} getColumns={getColumns} openItemKey={openItemKey} renderGrid={renderGrid} />;
 };

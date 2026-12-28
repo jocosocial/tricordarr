@@ -40,11 +40,12 @@ describe('getFixedGridLayout', () => {
     const full = getFixedGridLayout({width: fullWidth, fullWidth, fullColumns, edgePadding});
     const width = fullWidth - paneWidth;
     const narrowed = getFixedGridLayout({width, fullWidth, fullColumns, edgePadding});
-    const cellWidth = (size: number, grid: typeof full) => (size - 2 * grid.sidePadding) / grid.columns;
+    const cellWidth = (size: number, grid: typeof full) => (size - edgePadding - grid.endPadding) / grid.columns;
 
-    expect(full).toEqual({columns: fullColumns, sidePadding: edgePadding});
+    expect(full.columns).toBe(fullColumns);
+    expect(full.endPadding).toBeCloseTo(edgePadding);
     expect(narrowed.columns).toBe(columns);
     expect(cellWidth(width, narrowed)).toBeCloseTo(cellWidth(fullWidth, full));
-    expect(narrowed.sidePadding).toBeGreaterThanOrEqual(edgePadding);
+    expect(narrowed.endPadding).toBeGreaterThanOrEqual(edgePadding - 0.001);
   });
 });

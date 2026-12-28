@@ -19,7 +19,7 @@ type PerformerGridListProps = Pick<
 /**
  * The performers across the whole width of their screen, which needs `contentWidth='full'`. On a tablet the performer
  * open in the pane beside the grid is marked, and the grid makes room for that pane through `GridSwapView`. The cards
- * are the same size with the pane as without it: fewer fit, and they are centered. A phone or compact window gets the
+ * are the same size with the pane as without it: fewer fit, and the left edge stays where it was. A phone or compact window gets the
  * plain two column grid.
  */
 export const PerformerGridList = ({handleLoadNext, ...listProps}: PerformerGridListProps) => {
@@ -50,7 +50,7 @@ export const PerformerGridList = ({handleLoadNext, ...listProps}: PerformerGridL
       {...listProps}
       placeRef={ref}
       columns={columns}
-      sidePadding={getLayout(width).sidePadding}
+      endPadding={getLayout(width).endPadding}
       start={start}
       onReady={onReady}
       openPerformerID={openPerformerID}

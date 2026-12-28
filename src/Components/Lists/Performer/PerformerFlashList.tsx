@@ -31,8 +31,8 @@ interface PerformerFlashListProps {
   onPress: (header: PerformerHeaderData) => void;
   /** The number of columns, for a caller that works it out. Otherwise as many as fit the reading column. */
   columns?: number;
-  /** The padding at each side of a tablet's grid, to center columns that do not fill it. */
-  sidePadding?: number;
+  /** The padding after the last column of a tablet's grid, for columns that do not fill it. */
+  endPadding?: number;
   /** Where to start, instead of at the top. Read once. */
   start?: GridStart;
   /** Called when the cards are drawn and in place. */
@@ -57,7 +57,7 @@ const PerformerFlashListInner = (
     renderListHeader,
     onPress,
     columns,
-    sidePadding,
+    endPadding,
     start,
     onReady,
     placeRef,
@@ -131,10 +131,14 @@ const PerformerFlashListInner = (
         },
         listContent: {
           ...commonStyles.paddingHorizontalSmall,
-          ...(sidePadding !== undefined && {paddingLeft: sidePadding, paddingRight: sidePadding}),
+          ...(endPadding !== undefined && {paddingRight: endPadding}),
+        },
+        // The header spans the list and not just the columns, so what it centers is centered on the screen.
+        header: {
+          marginRight: endPadding === undefined ? 0 : commonStyles.paddingHorizontalSmall.paddingRight - endPadding,
         },
       }),
-    [commonStyles.paddingSmall, commonStyles.paddingHorizontalSmall, sidePadding],
+    [commonStyles.paddingSmall, commonStyles.paddingHorizontalSmall, endPadding],
   );
 
   const renderItem = useCallback(
@@ -151,6 +155,16 @@ const PerformerFlashListInner = (
     },
     [styles.cardContainer, onPress, openPerformerID],
   );
+
+  /** The caller's header, as wide as the list. */
+  const renderHeader = useCallback(() => {
+    const Header = renderListHeader;
+    return Header ? (
+      <View style={styles.header}>
+        <Header />
+      </View>
+    ) : null;
+  }, [renderListHeader, styles.header]);
 
   /**
    * Bottom spacer so the last row of cards can scroll fully into view.
@@ -179,7 +193,7 @@ const PerformerFlashListInner = (
       keyExtractor={keyExtractor}
       handleLoadNext={handleLoadNext}
       refreshControl={refreshControl}
-      renderListHeader={renderListHeader}
+      renderListHeader={renderHeader}
       renderListFooter={renderListFooter}
       numColumns={numColumns}
       scrollsToTop={false}
