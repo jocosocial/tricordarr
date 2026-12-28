@@ -48,7 +48,6 @@ interface FezCardActionsMenuProps {
   fezData: FezData;
   menuVisible: boolean;
   closeMenu: () => void;
-  setRefreshing?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 /**

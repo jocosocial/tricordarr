@@ -8,8 +8,6 @@ import {usePendingContentEnabled} from '#src/Hooks/Outbox/useOutbox';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {FezCreateOutboxItem} from '#src/Libraries/Outbox/OutboxSchema';
-import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
-import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {FezCreateScreenBase} from '#src/Screens/Fez/FezCreateScreenBase';
 
 interface Props {
@@ -75,7 +73,6 @@ export const LfgCreateScreenBase = ({
         initialUsers: values.initialUsers.map(u => u.userID),
       })}
       onSuccess={response => {
-        requestScrollToTop(LfgStackComponents.lfgListScreen);
         openPath(AppPaths.lfg(response.fezID), {mode: 'replace'});
       }}
       onOfflineSubmit={

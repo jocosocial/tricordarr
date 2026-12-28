@@ -2,7 +2,6 @@ import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 import {Text} from 'react-native-paper';
 
-import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {UserMatchSearchBar} from '#src/Components/Search/UserSearchBar/UserMatchSearchBar';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -73,9 +72,7 @@ const LfgAddParticipantScreenInner = ({navigation}: Props) => {
 
   return (
     <AppView>
-      <ScrollingContentView
-        isStack={true}
-        refreshControl={<AppRefreshControl refreshing={participantMutation.isPending} />}>
+      <ScrollingContentView isStack={true}>
         <PaddedContentView padTop={true}>
           <Text>
             Don't just add random people to your {FezTypeHelpers.getChatTypeString(params.fezType)}. It's not nice.
@@ -87,6 +84,7 @@ const LfgAddParticipantScreenInner = ({navigation}: Props) => {
             testID={'lfgAddParticipant-input'}
             excludeHeaders={lfg.members.participants || []}
             onPress={onPress}
+            disabled={participantMutation.isPending}
           />
         </PaddedContentView>
       </ScrollingContentView>

@@ -3,9 +3,7 @@ import {useCallback} from 'react';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {alertCancel, alertDelete, alertLeave} from '#src/Libraries/Alerts/FezAlerts';
-import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezMembershipMutation} from '#src/Queries/Fez/FezMembershipQueries';
 import {useFezCancelMutation, useFezDeleteMutation} from '#src/Queries/Fez/FezMutations';
 import type {FezData} from '#src/Structs/ControllerStructs';
@@ -29,7 +27,6 @@ export const useFezAlert = (fezData?: FezData) => {
         {
           onSuccess: () => {
             setSnackbarPayload({message: 'Successfully canceled this event.', messageType: 'info'});
-            requestScrollToTop(LfgStackComponents.lfgListScreen, {key: 'endpoint', value: 'joined'});
           },
         },
       );
@@ -84,8 +81,6 @@ export const useFezAlert = (fezData?: FezData) => {
               } else {
                 navigation.goBack();
               }
-            } else {
-              requestScrollToTop(LfgStackComponents.lfgListScreen, {key: 'endpoint', value: 'joined'});
             }
           },
         },

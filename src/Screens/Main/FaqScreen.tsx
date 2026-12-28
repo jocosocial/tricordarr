@@ -9,13 +9,12 @@ import {useFaqQuery} from '#src/Queries/PublicQueries';
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.faqScreen>;
 
 export const FaqScreen = ({navigation}: Props) => {
-  const {data, refetch, isFetching} = useFaqQuery();
+  const {data, refetch} = useFaqQuery();
 
   return (
     <MarkdownScreenBase
       data={data}
       refetch={refetch}
-      isFetching={isFetching}
       enableSearch={true}
       contentWidth={'full'}
       navigation={navigation}

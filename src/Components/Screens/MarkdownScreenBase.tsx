@@ -15,11 +15,11 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useRefresh} from '#src/Hooks/List/useRefresh';
 
 interface MarkdownScreenBaseProps {
   data: string | undefined;
-  refetch: () => void;
-  isFetching: boolean;
+  refetch: () => unknown;
   enableSearch?: boolean;
   searchPlaceholder?: string;
   footer?: ReactElement;
@@ -42,7 +42,6 @@ interface MarkdownScreenBaseProps {
 export const MarkdownScreenBase = ({
   data,
   refetch,
-  isFetching,
   enableSearch = false,
   searchPlaceholder = 'Search',
   footer,
@@ -59,6 +58,12 @@ export const MarkdownScreenBase = ({
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
+  // The spinner follows the pull, not the query, so a background refetch never shows it.
+  const {refreshing, onRefresh} = useRefresh({
+    refresh: useCallback(async () => {
+      await refetch();
+    }, [refetch]),
+  });
 
   // Filter search query to only allow 2+ characters - only use submitted query
   const effectiveSearchQuery = React.useMemo(() => {
@@ -257,7 +262,7 @@ export const MarkdownScreenBase = ({
       )}
       <ScrollingContentView
         ref={scrollViewRef}
-        refreshControl={<AppRefreshControl refreshing={isFetching} onRefresh={refetch} />}
+        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         isStack={true}
         style={styles.scrollView}>
         <PaddedContentView>

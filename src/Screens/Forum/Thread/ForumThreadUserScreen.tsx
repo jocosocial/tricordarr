@@ -72,7 +72,7 @@ const ForumThreadUserScreenInner = ({navigation}: Props) => {
     creatorid: [params.userID],
   });
   const [forumListData, setForumListData] = useState<ForumListData[]>([]);
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
   });
@@ -100,7 +100,6 @@ const ForumThreadUserScreenInner = ({navigation}: Props) => {
     hasPreviousPage,
     isFetchingNextPage,
     isFetchingPreviousPage,
-    setRefreshing,
   });
 
   useEffect(() => {

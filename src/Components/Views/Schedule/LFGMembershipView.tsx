@@ -9,8 +9,6 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
-import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
-import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezMembershipMutation} from '#src/Queries/Fez/FezMembershipQueries';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
@@ -41,9 +39,6 @@ export const LFGMembershipView = ({lfg}: LFGMembershipViewProps) => {
           action: 'join',
         },
         {
-          onSuccess: () => {
-            requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
-          },
           onSettled: () => {
             setRefreshing(false);
           },

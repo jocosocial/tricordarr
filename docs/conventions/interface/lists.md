@@ -19,21 +19,33 @@ the rows are.
 
 - **The cache keeps the server's order.** A reducer puts a changed row where the server's sort for that query would put
   it, as soon as the write lands. See [Cache and State](../data/cache-and-state.md).
-- **A mounted list holds its order until a refresh.** Rows keep the order they were shown in, and their contents still
-  come from the cache, so a reply updates the count without moving the row. This covers a list that is out of sight
-  under another screen, so Back finds it as it was left. The held order is display only. It never goes into the cache.
-- **Only the user refreshes the order.** Pulling to refresh, a screen's reload button, changing the sort or filter,
-  tapping the focused tab, and opening the screen again all take the cache's order. A background refetch never does: it
-  updates the rows and leaves the order held. A list remounted because a tablet crossed between one pane and two keeps
-  its held order, as it keeps its place.
-- **A new row goes where it sorts**, never to the top by default. Place it by its neighbors in the cache's order, ignoring
-  rows that are being held out of place. A removed row goes at once.
-- **The rows on screen stay still when a row arrives above them**, which is FlashList's `maintainVisibleContentPosition`.
-  A list that is already at its top stays at its top, so a new first row shows.
-- **Only the user scrolls a list to the top**: pulling to refresh, the scroll button, a tap on the focused tab or on the
-  list's own header, or a new sort or filter. Nothing else does, including creating something from that list. Don't call
+- **A mounted list holds its order.** Set `holdOrder` on `AppFlashList`. Rows keep the order they were shown in, and
+  their contents still come from the cache, so a reply updates the count without moving the row. The hold lasts as long
+  as the list is mounted: under another screen, in another tab, and while the app is in the background. A background
+  refetch updates the rows and leaves the order held. The held order is display only. It never goes into the cache.
+- **Going to the top takes the cache's order.** To the user, "take me to the top" and "show me what is new" are one
+  request. Pulling to refresh, a screen's reload button, the scroll button, a tap on the focused tab or on the list's
+  own header, and a new sort or filter all do both. Dragging to the top does not: the rows would change places under
+  the finger. Pass the sort and filter as `orderKey`, and the scroll-to-top signal as `scrollToTopIntent`, so the list
+  does the two together.
+- **Opening the screen again takes the cache's order.** A list remounted because a tablet crossed between one pane and
+  two is the exception. It keeps its held order, as it keeps its place.
+- **A new row goes where it sorts**, never to the top by default. It goes before the row that follows it in the cache,
+  skipping rows that are being held out of place. A newly loaded page goes at the end. A removed row goes at once.
+- **A new first row shows at once on a list that rests at its top.** The rows move down to make room. Anywhere else the
+  rows on screen stay still when a row arrives above them, which is FlashList's `maintainVisibleContentPosition`.
+  Leave it on for a list that holds its order. On a list that doesn't, it follows the first row on screen when the
+  cache moves that row, which is why those lists turn it off.
+- **Nothing else scrolls a list to the top**, including creating something from that list. Don't call
   `requestScrollToTop` after a write. The list can be on screen in another pane, or the user can be on their way back to
   their place in it. If the user needs to know that a write worked, open what they made or show a snackbar.
+- **Give the list its rows while rendering**, with `useMemo`. Rows copied into state in an effect arrive one render
+  after the sort or refresh that produced them, and the list holds the old order.
+- **Search results don't hold.** Every search is a new list.
+- **A list in time order under day or time dividers doesn't hold.** A row whose time changed would stay under the wrong
+  divider. The cache moves a row there only when its time is edited.
+- **A list that isn't an `AppFlashList` calls `useHeldOrder` itself**, and releases the order where it scrolls to the
+  top.
 
 On a tablet the list is on screen beside what it opened, so anything that moves it is a jump the user sees. Check list
 changes in a split view as well as on a phone.
@@ -41,15 +53,18 @@ changes in a split view as well as on a phone.
 ## Tapping the header on an iPad
 
 On an iPad, a tap on a header scrolls the scroll views below it to the top, including hidden ones such as a closed
-drawer. In a split view only the pane that was tapped scrolls. A tap on a header button counts too, because React Native
-passes the touch on to iOS ([react-native#56061](https://github.com/facebook/react-native/issues/56061)).
+drawer. In a split view only the pane that was tapped scrolls. This is expected iOS behaviour, the same gesture as
+tapping the status bar on an iPhone, so leave it on for a screen's main list.
+
+A tap on a header button scrolls too, which a native app would not do. React Native's `Pressable` handles the tap and
+still passes the touch on to iOS ([react-native#56061](https://github.com/facebook/react-native/issues/56061)).
 
 - **Set `scrollsToTop={false}`** on overlays, nested scrollers and lists that keep their own position.
   `ScrollingContentView` already does.
 - **Turn it off on a list while its header holds actions on its rows**, such as the buttons of selection mode. Marking
   rows read must not send the list to the top.
-- **Sort, search and menu buttons are accepted.** Tapping one in a list's own header also scrolls that list to the top.
-  Don't work around it.
+- **Sort, search and menu buttons are accepted.** Tapping one in a list's own header also scrolls that list to the top,
+  and a list that holds its order takes the cache's order as it would for a tap on the header. Don't work around it.
 
 ## Row padding
 

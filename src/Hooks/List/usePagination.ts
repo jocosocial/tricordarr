@@ -7,7 +7,6 @@ export interface UsePaginationProps {
   hasPreviousPage?: boolean;
   isFetchingNextPage?: boolean;
   isFetchingPreviousPage?: boolean;
-  setRefreshing?: (value: boolean) => void;
 }
 
 export interface UsePaginationReturn {
@@ -19,7 +18,8 @@ export interface UsePaginationReturn {
  * Hook to manage pagination for React Query infinite queries.
  *
  * Encapsulates the common pattern of handling next/previous page loading with proper
- * guards against duplicate calls and optional refreshing state management. In addition to the
+ * guards against duplicate calls. It never shows the pull-to-refresh spinner, which is only for a
+ * refresh the user asked for; the list's own header and footer show that a page is loading. In addition to the
  * `isFetching*` flags (which only update on the next render), each direction keeps an in-flight ref
  * so rapid calls between renders, e.g. from scroll events, cannot start a second fetch.
  *
@@ -30,7 +30,6 @@ export interface UsePaginationReturn {
  * @param props.hasPreviousPage - Whether there is a previous page available
  * @param props.isFetchingNextPage - Whether the next page is currently being fetched
  * @param props.isFetchingPreviousPage - Whether the previous page is currently being fetched
- * @param props.setRefreshing - Optional callback to manage refreshing state during pagination
  *
  * @returns An object with handleLoadNext and optionally handleLoadPrevious async functions
  *
@@ -43,7 +42,6 @@ export interface UsePaginationReturn {
  *   hasPreviousPage,
  *   isFetchingNextPage,
  *   isFetchingPreviousPage,
- *   setRefreshing, // optional
  * });
  *
  * // Use with list components
@@ -57,7 +55,6 @@ export function usePagination({
   hasPreviousPage,
   isFetchingNextPage,
   isFetchingPreviousPage,
-  setRefreshing,
 }: UsePaginationProps): UsePaginationReturn {
   const loadingNextRef = useRef(false);
   const loadingPreviousRef = useRef(false);
@@ -66,41 +63,23 @@ export function usePagination({
     if (!isFetchingNextPage && hasNextPage && !loadingNextRef.current) {
       loadingNextRef.current = true;
       try {
-        if (setRefreshing) {
-          setRefreshing(true);
-          try {
-            await fetchNextPage();
-          } finally {
-            setRefreshing(false);
-          }
-        } else {
-          await fetchNextPage();
-        }
+        await fetchNextPage();
       } finally {
         loadingNextRef.current = false;
       }
     }
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage, setRefreshing]);
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   const handleLoadPrevious = useCallback(async () => {
     if (fetchPreviousPage && !isFetchingPreviousPage && hasPreviousPage && !loadingPreviousRef.current) {
       loadingPreviousRef.current = true;
       try {
-        if (setRefreshing) {
-          setRefreshing(true);
-          try {
-            await fetchPreviousPage();
-          } finally {
-            setRefreshing(false);
-          }
-        } else {
-          await fetchPreviousPage();
-        }
+        await fetchPreviousPage();
       } finally {
         loadingPreviousRef.current = false;
       }
     }
-  }, [fetchPreviousPage, hasPreviousPage, isFetchingPreviousPage, setRefreshing]);
+  }, [fetchPreviousPage, hasPreviousPage, isFetchingPreviousPage]);
 
   return {
     handleLoadNext,

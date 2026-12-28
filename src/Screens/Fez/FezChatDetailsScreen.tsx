@@ -21,10 +21,8 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {WebSocketState} from '#src/Libraries/Network/Websockets';
-import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
@@ -57,18 +55,11 @@ const FezChatDetailsScreenInner = ({navigation}: Props) => {
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
 
   const onParticipantRemove = (fezID: string, userID: string) => {
-    participantMutation.mutate(
-      {
-        action: 'remove',
-        fezID: fezID,
-        userID: userID,
-      },
-      {
-        onSuccess: () => {
-          requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
-        },
-      },
-    );
+    participantMutation.mutate({
+      action: 'remove',
+      fezID: fezID,
+      userID: userID,
+    });
   };
 
   const getHeaderRight = useCallback(() => {

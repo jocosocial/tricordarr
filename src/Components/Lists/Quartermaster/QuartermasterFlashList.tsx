@@ -22,7 +22,13 @@ interface QuartermasterFlashListProps {
   renderListHeader?: React.ComponentType<any>;
   /** Anchor the scroll buttons above a bottom-right FAB. */
   scrollButtonRaised?: boolean;
+  /** The category, search and "mine" filter the list shows. See `AppFlashList`. */
+  orderKey?: string;
+  scrollToTopIntent?: number;
 }
+
+/** Outside the component, because a list that holds its order needs the same function on every render. */
+const keyExtractor = (item: QuartermasterData) => item.itemID;
 
 /**
  * List of Quartermastarr item rows with the standard loading, empty and end-of-list footers.
@@ -37,12 +43,12 @@ const QuartermasterFlashListInner = (
     isFetchingNextPage,
     renderListHeader,
     scrollButtonRaised,
+    orderKey,
+    scrollToTopIntent,
   }: QuartermasterFlashListProps,
   ref: React.ForwardedRef<FlashListRef<QuartermasterData>>,
 ) => {
   const renderItem = useCallback(({item}: {item: QuartermasterData}) => <QuartermasterListItem item={item} />, []);
-
-  const keyExtractor = useCallback((item: QuartermasterData) => item.itemID, []);
 
   const renderListFooter = useCallback(() => {
     if (isLoading) {
@@ -76,9 +82,10 @@ const QuartermasterFlashListInner = (
       renderListFooter={renderListFooter}
       scrollButtonRaised={scrollButtonRaised}
       restoreScroll
-      // FlashList v2 holds the first visible row in place when rows appear above it. Switching Have/Need, My Items
-      // or the search swaps the result set, so that would leave the list scrolled down by the inserted rows.
-      maintainVisibleContentPosition={{disabled: true}}
+      // An edit moves an item to the top of the cache. The list keeps it where the user left it.
+      holdOrder
+      orderKey={orderKey}
+      scrollToTopIntent={scrollToTopIntent}
     />
   );
 };

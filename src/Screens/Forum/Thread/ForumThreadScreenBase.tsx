@@ -44,9 +44,7 @@ import {paginatedHighWaterMark} from '#src/Libraries/CacheReduction';
 import {type ForumReadState, getForumInitialScrollIndex} from '#src/Libraries/ChatList/InitialScroll';
 import {createLogger} from '#src/Libraries/Logger';
 import {cancelSecondaryNotifications} from '#src/Libraries/Notifications/Content';
-import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
-import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {ForumStackComponents} from '#src/Navigation/Stacks/Forum/ForumStackComponents';
+import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useForumPostCreateMutation} from '#src/Queries/Forum/ForumPostMutations';
 import {useForumMarkReadMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
 import {useForumThreadPinnedPostsQuery} from '#src/Queries/Forum/ForumThreadQueries';
@@ -189,7 +187,7 @@ const ForumThreadScreenBaseInner = ({
     // fetchNextPage is a no-op when getNextPageParam returns undefined.
     await fetchNextPage();
   }, [refetch, refetchPinnedPosts, fetchNextPage]);
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: fullRefresh,
   });
 
@@ -200,7 +198,6 @@ const ForumThreadScreenBaseInner = ({
     hasPreviousPage,
     isFetchingNextPage,
     isFetchingPreviousPage,
-    setRefreshing,
   });
 
   const getNavButtons = useCallback(() => {
@@ -259,16 +256,6 @@ const ForumThreadScreenBaseInner = ({
           postAsCommunitySupport: asCommunitySupport,
         },
       });
-
-      // Signal screens to scroll to the top when the user navigates back.
-      requestScrollToTop(
-        CommonStackComponents.forumCategoryScreen,
-        ForumStackComponents.forumPostSelfScreen,
-        ForumStackComponents.forumFavoritesScreen,
-        ForumStackComponents.forumMutesScreen,
-        ForumStackComponents.forumOwnedScreen,
-        ForumStackComponents.forumRecentScreen,
-      );
 
       // Clear server unread status (fire-and-forget).
       markReadMutation.mutate({forumID: forumData.forumID, categoryID: forumData.categoryID});

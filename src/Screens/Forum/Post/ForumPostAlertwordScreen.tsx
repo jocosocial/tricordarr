@@ -42,7 +42,7 @@ const ForumPostAlertwordScreenInner = () => {
   const [forumPosts, setForumPosts] = useState<PostData[]>([]);
   const flatListRef = useRef<FlashListRef<PostData>>(null);
   const queryClient = useQueryClient();
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
   });
@@ -51,7 +51,6 @@ const ForumPostAlertwordScreenInner = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    setRefreshing,
   });
 
   useEffect(() => {

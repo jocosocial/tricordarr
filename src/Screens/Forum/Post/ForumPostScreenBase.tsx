@@ -64,7 +64,7 @@ export const ForumPostScreenBase = ({
   // This is used deep in the FlatList to star posts by favorite users.
   // Will trigger an initial load if the data is empty else a background refetch on staleTime.
   const {isLoading: isLoadingFavorites} = useUserFavoritesQuery();
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
   });
@@ -102,7 +102,6 @@ export const ForumPostScreenBase = ({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    setRefreshing,
   });
 
   useEffect(() => {

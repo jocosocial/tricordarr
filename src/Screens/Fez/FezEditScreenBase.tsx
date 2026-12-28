@@ -15,10 +15,8 @@ import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useFezForm} from '#src/Hooks/Fez/useFezForm';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
-import {requestScrollToTop} from '#src/Libraries/ScrollToTop';
 import {getContentTimesFromForm, getEditTimeZoneID} from '#src/Libraries/Time/ScheduleFormTime';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {lfgJoinedListScrollFilter, LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 import {useFezUpdateMutation} from '#src/Queries/Fez/FezMutations';
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {useUserProfileQuery} from '#src/Queries/User/UserQueries';
@@ -148,7 +146,6 @@ const FezEditScreenBaseInner = ({fez, renderForm, helpPath, screenTitle, intent}
       }
     }
 
-    requestScrollToTop(LfgStackComponents.lfgListScreen, lfgJoinedListScrollFilter);
     navigation.goBack();
   };
 

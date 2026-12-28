@@ -36,7 +36,6 @@ interface ScheduleFlatListProps<TItem> {
   /** Content above the first time divider that scrolls and refreshes with the list. */
   headerContent?: ReactElement;
   initialScrollIndex?: number;
-  setRefreshing?: (value: boolean) => void;
   onScrollThreshold?: (condition: boolean) => void;
   handleLoadNext?: () => void;
   hasNextPage?: boolean;
@@ -66,7 +65,6 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
   showDayInDividers = true,
   listRef,
   headerContent,
-  setRefreshing,
   onScrollThreshold,
   handleLoadNext,
   hasNextPage,
@@ -122,17 +120,12 @@ export const ScheduleFlatList = <TItem extends ScheduleListItem>({
         }
       } else if ('eventID' in item) {
         return (
-          <EventCardListItem
-            eventData={item}
-            onPress={() => openPath(AppPaths.event(item.eventID))}
-            marker={marker}
-            setRefreshing={setRefreshing}
-          />
+          <EventCardListItem eventData={item} onPress={() => openPath(AppPaths.event(item.eventID))} marker={marker} />
         );
       }
       return <></>;
     },
-    [apparentNow, markersShown, openPath, setRefreshing],
+    [apparentNow, markersShown, openPath],
   );
 
   /**

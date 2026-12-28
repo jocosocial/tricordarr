@@ -173,7 +173,7 @@ const ScheduleDayScreenActual = ({
   const isFetching =
     isEventFetching || isLfgOpenFetching || isLfgJoinedFetching || isLfgOwnedFetching || isPersonalEventFetching;
 
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: useCallback(async () => {
       let refreshes: Promise<any>[] = [refetchEvents()];
       // LFGs and personal events require an account; skip refetching a source entirely while
@@ -347,7 +347,6 @@ const ScheduleDayScreenActual = ({
             items={displayList}
             showDayInDividers={selectedCruiseDay === 0}
             refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} enabled={false} />}
-            setRefreshing={setRefreshing}
             initialScrollIndex={scrollNowIndex}
             tabletGrid={true}
           />

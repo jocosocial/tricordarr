@@ -1,5 +1,4 @@
-import type {FlashListRef} from '@shopify/flash-list';
-import React, {useCallback, useEffect, useRef} from 'react';
+import React, {useCallback} from 'react';
 import type {RefreshControlProps} from 'react-native';
 
 import {AppFlashList} from '#src/Components/Lists/AppFlashList';
@@ -19,9 +18,16 @@ interface ForumThreadListProps {
   keyExtractor?: (item: ForumListData) => string;
   onScrollThreshold?: (value: boolean) => void;
   scrollToTopIntent?: number;
+  /** The sort and filter the list shows. See `AppFlashList`. */
+  orderKey?: string;
+  /** False for search results, which are a new list on every search. */
+  holdOrder?: boolean;
   /** When true, anchor the scroll buttons above a bottom-right FAB. */
   scrollButtonRaised?: boolean;
 }
+
+/** Outside the component, because a list that holds its order needs the same function on every render. */
+const forumKeyExtractor = (item: ForumListData) => item.forumID;
 
 /**
  * A list of forum threads.
@@ -33,24 +39,19 @@ export const ForumThreadList = ({
   hasNextPage,
   hasPreviousPage,
   categoryID,
-  keyExtractor = (item: ForumListData) => item.forumID,
+  keyExtractor = forumKeyExtractor,
   onScrollThreshold,
   scrollToTopIntent,
+  orderKey,
+  holdOrder = true,
   scrollButtonRaised,
 }: ForumThreadListProps) => {
-  const listRef = useRef<FlashListRef<ForumListData>>(null);
   const {enableSelection, setEnableSelection, selectedItems} = useSelection();
   const {getListSeparator, getListHeader, getListFooter} = useAppFlashList({
     data: forumListData,
     hasNextPage,
     hasPreviousPage,
   });
-
-  useEffect(() => {
-    if (scrollToTopIntent) {
-      listRef.current?.scrollToOffset({offset: 0, animated: false});
-    }
-  }, [scrollToTopIntent]);
 
   const renderItem = useCallback(
     ({item}: {item: ForumListData}) => {
@@ -70,7 +71,6 @@ export const ForumThreadList = ({
   // While selecting, the buttons are in the header, and on an iPad a tap there scrolls the list below to the top.
   return (
     <AppFlashList<ForumListData>
-      ref={listRef}
       renderListHeader={getListHeader}
       renderListFooter={getListFooter}
       renderItem={renderItem}
@@ -83,6 +83,9 @@ export const ForumThreadList = ({
       scrollButtonRaised={scrollButtonRaised}
       restoreScroll
       scrollsToTop={!enableSelection}
+      holdOrder={holdOrder}
+      orderKey={orderKey}
+      scrollToTopIntent={scrollToTopIntent}
     />
   );
 };

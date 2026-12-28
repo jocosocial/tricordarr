@@ -1,9 +1,8 @@
 import {useNavigation} from '@react-navigation/native';
 import type {FormikHelpers} from 'formik';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef} from 'react';
 import {Text} from 'react-native-paper';
 
-import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {AltAccountCreateForm} from '#src/Components/Forms/User/AltAccountCreateForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -47,7 +46,6 @@ const CreateAltAccountScreenInner = () => {
   const loginMutation = useLoginMutation();
   const {fetchSiteCookie} = useTwitarrWebview();
   const {setSnackbarPayload} = useSnackbar();
-  const [busy, setBusy] = useState(false);
   // Switching accounts remounts the session scope, taking this screen with it.
   const mounted = useRef(true);
   useEffect(() => {
@@ -63,7 +61,6 @@ const CreateAltAccountScreenInner = () => {
   const addToDevice = useCallback(
     async (values: AltAccountCreateFormValues, activate: boolean) => {
       const loginValues = {username: values.username, password: values.password};
-      setBusy(true);
       try {
         const response = await loginMutation.mutateAsync({serverUrl, ...loginValues});
         // Not installed in the webview: that would replace the active user's web session. Switching
@@ -87,10 +84,6 @@ const CreateAltAccountScreenInner = () => {
         alertAltAccountLoginFailed(values.username, () =>
           openPath(AppPaths.login({serverUrl, username: values.username})),
         );
-      } finally {
-        if (mounted.current) {
-          setBusy(false);
-        }
       }
     },
     [loginMutation, serverUrl, fetchSiteCookie, signIn, setSnackbarPayload, addAccount, navigation, openPath],
@@ -123,7 +116,7 @@ const CreateAltAccountScreenInner = () => {
   return (
     <AppView>
       <RateLimitWarningView error={loginMutation.error} submittedAt={loginMutation.submittedAt} />
-      <ScrollingContentView isStack={true} refreshControl={<AppRefreshControl enabled={false} refreshing={busy} />}>
+      <ScrollingContentView isStack={true}>
         <PaddedContentView padTop={true} padBottom={false}>
           <Text>
             An alt account is a second account that belongs to you, for example to post as a persona. It shares this
