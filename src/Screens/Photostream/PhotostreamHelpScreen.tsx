@@ -7,11 +7,13 @@ import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpBut
 import {ReportButtonHelpTopicView} from '#src/Components/Views/Help/Common/ReportButtonHelpTopicView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
+import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {formatSecondsToHumanReadable} from '#src/Libraries/DateTime';
-import {PHOTOSTREAM_MAX_CAPTURE_AGE_SECONDS} from '#src/Libraries/ImageCaptureDate';
 
 export const PhotostreamHelpScreen = () => {
+  const {photostreamMaxCaptureAge} = useClientSettings();
+
   return (
     <AppView>
       <ScrollingContentView isStack={true} overScroll={true}>
@@ -26,14 +28,15 @@ export const PhotostreamHelpScreen = () => {
             Typically you can only post one image every five minutes. This limit may be adjusted by the TwitarrTeam.
           </HelpTopicView>
           <HelpTopicView title={'Photo Age'}>
-            Photos must have been taken within the last{' '}
-            {formatSecondsToHumanReadable(PHOTOSTREAM_MAX_CAPTURE_AGE_SECONDS)}. This is checked using the date stored
-            in the photo by the camera. Photos without a capture date (such as screenshots or edited images) cannot be
-            posted.
+            {photostreamMaxCaptureAge > 0
+              ? `Photos must have been taken within the last ${formatSecondsToHumanReadable(photostreamMaxCaptureAge)}. `
+              : 'There is currently no limit on how old a photo may be. '}
+            The date stored in the photo by the camera is used. Photos without a capture date (such as screenshots or
+            edited images) cannot be posted.
           </HelpTopicView>
           <HelpTopicView title={'Image Source'}>
             You can take a photo with the camera button, or attach one from your photo library with the attach button.
-            Photos from other camera apps or a paired camera work too, as long as they meet the age requirement.
+            Photos from other camera apps or a paired camera work too, as long as they meet the restrictions above.
           </HelpTopicView>
           <HelpTopicView title={'No Deletion'}>Posted images cannot be deleted other than by moderators.</HelpTopicView>
           <HelpTopicView title={'No Text'}>

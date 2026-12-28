@@ -56,6 +56,8 @@ interface SettingsFormValues {
   maxImageSize: string;
   maxForumPostImages: string;
   photostreamUploadRateLimit: string;
+  /** Undefined when the server predates the setting, which hides the field. */
+  photostreamMaxCaptureAge?: string;
   dailyReportEndHour: string;
   dailyReportEndMinute: string;
   authRateLimitEnabled: boolean;
@@ -82,6 +84,7 @@ const validationSchema = Yup.object().shape({
   maxImageSize: IntegerValidation,
   maxForumPostImages: IntegerValidation,
   photostreamUploadRateLimit: IntegerValidation,
+  photostreamMaxCaptureAge: IntegerValidation.optional(),
   dailyReportEndHour: IntegerValidation.test('hour-range', 'Must be between 0 and 23.', value => Number(value) <= 23),
   dailyReportEndMinute: IntegerValidation.test(
     'minute-range',
@@ -108,6 +111,7 @@ const toFormValues = (data: SettingsAdminData): SettingsFormValues => ({
   maxImageSize: String(data.maxImageSize),
   maxForumPostImages: String(data.maxForumPostImages),
   photostreamUploadRateLimit: String(data.photostreamUploadRateLimit),
+  photostreamMaxCaptureAge: data.photostreamMaxCaptureAge?.toString(),
   dailyReportEndHour: String(data.dailyReportEndHour),
   dailyReportEndMinute: String(data.dailyReportEndMinute),
   authRateLimitEnabled: data.authRateLimitEnabled,
@@ -166,6 +170,9 @@ const AdminServerSettingsScreenInner = () => {
       maxImageSize: Number(values.maxImageSize),
       maxForumPostImages: Number(values.maxForumPostImages),
       photostreamUploadRateLimit: Number(values.photostreamUploadRateLimit),
+      ...(values.photostreamMaxCaptureAge === undefined
+        ? undefined
+        : {photostreamMaxCaptureAge: Number(values.photostreamMaxCaptureAge)}),
       dailyReportEndHour: Number(values.dailyReportEndHour),
       dailyReportEndMinute: Number(values.dailyReportEndMinute),
       authRateLimitEnabled: values.authRateLimitEnabled,
@@ -323,6 +330,16 @@ const AdminServerSettingsScreenInner = () => {
                   infoText={'0 disables the limit.'}
                   disabled={!canEditSettings}
                 />
+                {values.photostreamMaxCaptureAge !== undefined && (
+                  <TextField
+                    name={'photostreamMaxCaptureAge'}
+                    testID={'photostreamMaxAge-field'}
+                    label={'Photostream Max Photo Age (seconds)'}
+                    keyboardType={'number-pad'}
+                    infoText={'0 disables the limit.'}
+                    disabled={!canEditSettings}
+                  />
+                )}
                 <BooleanField
                   name={'authRateLimitEnabled'}
                   testID={'authRateLimitEnabled-switch'}

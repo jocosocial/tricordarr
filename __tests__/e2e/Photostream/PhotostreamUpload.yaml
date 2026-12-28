@@ -1,0 +1,70 @@
+# Adds a photo to the library, crops it, and posts it to the Photostream. This also proves the cropped image passes
+# the server's square check.
+#
+# Preconditions: the app is signed in (run ../OOBE/Login.yaml first), and the account has not posted a Photostream
+# photo within the server's upload rate limit. Verified on an iOS simulator only.
+#
+# The photo carries no capture date of its own, so the library takes the file's creation time, and the app refuses it
+# once that is older than the server's photo age limit. Make the file new first (`touch` is not enough):
+#   cp __tests__/e2e/Photostream/photo.png /tmp/photo.png && rm __tests__/e2e/Photostream/photo.png &&
+#     cp /tmp/photo.png __tests__/e2e/Photostream/photo.png
+#
+# Env (pass with `-e NAME=value`): APP_ID, METRO_URL (see ../SetupApp.yaml)
+#   PHOTO_POINT   Required. Where the newest photo sits in the Recents grid, e.g. "62%,31%". The grid's cells have
+#                 nothing to select them by, and the newest is last, so it moves with the size of the library. On an
+#                 iPhone 17 Pro with its six stock photos, the first run puts it at "62%,31%".
+#                 Each run adds two: the one it adds, and the copy the app saves.
+appId: ${APP_ID}
+---
+- addMedia:
+    - photo.png
+- launchApp:
+    permissions:
+      photos: allow
+    arguments:
+      '-EXDevMenuIsOnboardingFinished': true
+# Reconnect to Metro with the dev menu and its floating button off, as ../SetupApp.yaml does. Either can otherwise
+# cover the app.
+- openLink: "tricordarr://expo-development-client/?url=${encodeURIComponent((typeof METRO_URL !== 'undefined' && METRO_URL) || 'http://localhost:8081')}&__expo_disable_onboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1"
+- repeat:
+    times: 3
+    while:
+      visible: 'Open'
+    commands:
+      - tapOn: 'Open'
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: '(?s).*Today.*'
+    timeout: 120000
+- openLink: tricordarr://photostream
+- tapOn:
+    text: 'Open'
+    optional: true
+- tapOn: '(?s).*New Post.*'
+- tapOn:
+    id: 'photostreamAttach-button'
+- tapOn:
+    text: 'Recents'
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    point: ${PHOTO_POINT}
+- tapOn: 'Choose'
+- waitForAnimationToEnd
+- tapOn:
+    id: 'photostreamLocation-button'
+- tapOn: 'On Boat'
+- waitForAnimationToEnd
+# Centred, because a button that is only just "visible" is still under the tab bar.
+- scrollUntilVisible:
+    element:
+      id: 'photostreamPost-button'
+    centerElement: true
+- tapOn:
+    id: 'photostreamPost-button'
+# Posting returns to the stream.
+- extendedWaitUntil:
+    visible: '(?s).*New Post.*'
+    timeout: 30000
+- assertNotVisible:
+    id: 'photostreamPost-button'

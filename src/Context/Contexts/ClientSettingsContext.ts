@@ -7,6 +7,7 @@ export const DEFAULT_MAX_FORUM_POST_IMAGES = 4;
 export const SHUTTERNAUT_MAX_FORUM_POST_IMAGES = 8;
 export const DEFAULT_MAX_IMAGE_SIZE = 20 * 1024 * 1024;
 export const DEFAULT_PHOTOSTREAM_UPLOAD_RATE_LIMIT = 300;
+export const DEFAULT_PHOTOSTREAM_MAX_CAPTURE_AGE = 2 * 60 * 60;
 
 interface ClientSettingsContextType {
   /**
@@ -22,6 +23,8 @@ interface ClientSettingsContextType {
   maxImageSize: number;
   /** Minimum seconds between photostream uploads. 0 disables the cooldown. Falls back to 300. */
   photostreamUploadRateLimit: number;
+  /** Oldest a photo may be, by capture time, to post to the photostream, in seconds. 0 means no limit. Falls back to 7200. */
+  photostreamMaxCaptureAge: number;
   /** TRUE if the server currently requires a minimum access level to log in (and pre-registration is not enabled). */
   isAccessRestricted: boolean;
   /** The minimum access level required to use the full server. Only meaningful when isAccessRestricted is TRUE. */
@@ -33,6 +36,7 @@ export const ClientSettingsContext = createContext<ClientSettingsContextType>({
   maxForumPostImages: DEFAULT_MAX_FORUM_POST_IMAGES,
   maxImageSize: DEFAULT_MAX_IMAGE_SIZE,
   photostreamUploadRateLimit: DEFAULT_PHOTOSTREAM_UPLOAD_RATE_LIMIT,
+  photostreamMaxCaptureAge: DEFAULT_PHOTOSTREAM_MAX_CAPTURE_AGE,
   isAccessRestricted: false,
   minAccessLevel: UserAccessLevel.banned,
 });

@@ -43,6 +43,10 @@ export const AdminServerSettingsHelpScreen = () => {
           <HelpTopicView title={'Photostream Upload Rate Limit'}>
             Minimum seconds a user must wait between Photostream uploads. 0 disables the limit.
           </HelpTopicView>
+          <HelpTopicView title={'Photostream Max Photo Age'}>
+            The oldest a photo may be, in seconds since it was taken, to be posted to the Photostream. 0 disables the
+            limit. Apps enforce this, not the server.
+          </HelpTopicView>
           <HelpTopicView title={'Login Rate Limiting'}>
             Slows down repeated failed logins, password changes, password recoveries, username lookups, and registration
             code attempts. Someone over a limit waits a short time and then can try again. They are not locked out for

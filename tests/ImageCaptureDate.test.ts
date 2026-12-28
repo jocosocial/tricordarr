@@ -3,9 +3,9 @@ import type {Image} from 'react-native-image-crop-picker';
 import {
   assertPhotostreamCaptureDateAllowed,
   getImageCaptureDate,
+  getPhotostreamCreatedAt,
   parseExifDateTime,
   PHOTOSTREAM_CAPTURE_FUTURE_TOLERANCE_SECONDS,
-  PHOTOSTREAM_MAX_CAPTURE_AGE_SECONDS,
 } from '#src/Libraries/ImageCaptureDate';
 
 const baseImage: Image = {path: '/tmp/x.jpg', size: 1, width: 1, height: 1, mime: 'image/jpeg'};
@@ -57,29 +57,50 @@ describe('getImageCaptureDate', () => {
 describe('assertPhotostreamCaptureDateAllowed', () => {
   const now = new Date(2026, 10, 2, 12, 0, 0);
   const secondsAgo = (s: number) => new Date(now.getTime() - s * 1000);
+  const maxAge = 7200;
 
   it('allows photos up to the maximum age', () => {
-    expect(() => assertPhotostreamCaptureDateAllowed(now, now)).not.toThrow();
-    expect(() =>
-      assertPhotostreamCaptureDateAllowed(secondsAgo(PHOTOSTREAM_MAX_CAPTURE_AGE_SECONDS), now),
-    ).not.toThrow();
+    expect(() => assertPhotostreamCaptureDateAllowed(now, maxAge, now)).not.toThrow();
+    expect(() => assertPhotostreamCaptureDateAllowed(secondsAgo(maxAge), maxAge, now)).not.toThrow();
   });
 
   it('rejects photos older than the maximum age', () => {
-    expect(() => assertPhotostreamCaptureDateAllowed(secondsAgo(PHOTOSTREAM_MAX_CAPTURE_AGE_SECONDS + 1), now)).toThrow(
-      /too old.*2 hours/,
-    );
+    expect(() => assertPhotostreamCaptureDateAllowed(secondsAgo(maxAge + 1), maxAge, now)).toThrow(/too old.*2 hours/);
+  });
+
+  it('follows the limit it is given', () => {
+    expect(() => assertPhotostreamCaptureDateAllowed(secondsAgo(601), 600, now)).toThrow(/too old.*10 minutes/);
+    expect(() => assertPhotostreamCaptureDateAllowed(secondsAgo(maxAge + 1), 86400, now)).not.toThrow();
+    expect(() => assertPhotostreamCaptureDateAllowed(secondsAgo(86401), 86400, now)).toThrow(/too old.*1 day/);
+  });
+
+  it('has no age limit when the maximum is 0', () => {
+    expect(() => assertPhotostreamCaptureDateAllowed(secondsAgo(365 * 86400), 0, now)).not.toThrow();
+    expect(() => assertPhotostreamCaptureDateAllowed(undefined, 0, now)).toThrow(/without a capture date/);
   });
 
   it('tolerates small future skew but rejects larger', () => {
-    expect(() => assertPhotostreamCaptureDateAllowed(secondsAgo(-60), now)).not.toThrow();
+    expect(() => assertPhotostreamCaptureDateAllowed(secondsAgo(-60), maxAge, now)).not.toThrow();
     expect(() =>
-      assertPhotostreamCaptureDateAllowed(secondsAgo(-PHOTOSTREAM_CAPTURE_FUTURE_TOLERANCE_SECONDS - 1), now),
+      assertPhotostreamCaptureDateAllowed(secondsAgo(-PHOTOSTREAM_CAPTURE_FUTURE_TOLERANCE_SECONDS - 1), maxAge, now),
     ).toThrow(/future/);
   });
 
   it('rejects an unknown capture date', () => {
-    expect(() => assertPhotostreamCaptureDateAllowed(undefined, now)).toThrow(/Could not determine/);
-    expect(() => assertPhotostreamCaptureDateAllowed(new Date(NaN), now)).toThrow(/Could not determine/);
+    expect(() => assertPhotostreamCaptureDateAllowed(undefined, maxAge, now)).toThrow(/Could not determine/);
+    expect(() => assertPhotostreamCaptureDateAllowed(new Date(NaN), maxAge, now)).toThrow(/Could not determine/);
+  });
+});
+
+describe('getPhotostreamCreatedAt', () => {
+  const capturedAt = new Date('2026-11-02T12:00:00.000Z');
+
+  it('sends the capture time unchanged when the clock needs no correction', () => {
+    expect(getPhotostreamCreatedAt(capturedAt, 0)).toBe('2026-11-02T12:00:00.000Z');
+  });
+
+  it('moves the capture time onto the server clock', () => {
+    expect(getPhotostreamCreatedAt(capturedAt, 3 * 3600 * 1000)).toBe('2026-11-02T15:00:00.000Z');
+    expect(getPhotostreamCreatedAt(capturedAt, -3600 * 1000)).toBe('2026-11-02T11:00:00.000Z');
   });
 });

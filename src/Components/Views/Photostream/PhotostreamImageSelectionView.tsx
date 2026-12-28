@@ -32,7 +32,7 @@ export const PhotostreamImageSelectionView = () => {
   const {setSnackbarPayload} = useSnackbar();
   const {values, setFieldValue} = useFormikContext<PhotostreamCreateFormValues>();
   const [refreshing, setRefreshing] = React.useState(false);
-  const {maxImageSize} = useClientSettings();
+  const {maxImageSize, photostreamMaxCaptureAge} = useClientSettings();
   const {appConfig} = useConfig();
   const {fromData} = useAppImage();
   const autoCompress = appConfig.userPreferences.autoCompressOversizedImages;
@@ -89,7 +89,7 @@ export const PhotostreamImageSelectionView = () => {
     // A photo just taken in-app with no readable date was, by definition, taken now.
     const capturedAt = getImageCaptureDate(image) ?? (isCamera ? new Date() : undefined);
     logger.debug('Image capture date is', capturedAt?.toISOString());
-    assertPhotostreamCaptureDateAllowed(capturedAt);
+    assertPhotostreamCaptureDateAllowed(capturedAt, photostreamMaxCaptureAge);
     const cropped = await ImagePicker.openCropper({
       ...compressOptions,
       path: image.path,

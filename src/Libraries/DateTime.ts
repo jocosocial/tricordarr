@@ -358,14 +358,19 @@ export const formatMinutesToHumanReadable = (minutes: number) => {
  */
 export const formatSecondsToHumanReadable = (seconds: number) => {
   const duration = moment.duration(seconds, 'seconds');
+  const days = Math.floor(duration.asDays());
   const hours = duration.hours();
   const minutes = duration.minutes();
   const secondsRemainder = duration.seconds();
 
   let formattedString = '';
 
+  if (days > 0) {
+    formattedString += `${days} ${pluralize('day', days)}`;
+  }
+
   if (hours > 0) {
-    formattedString += `${hours} ${pluralize('hour', hours)}`;
+    formattedString += ` ${hours} ${pluralize('hour', hours)}`;
   }
 
   if (minutes > 0) {

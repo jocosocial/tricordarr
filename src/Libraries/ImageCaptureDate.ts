@@ -3,12 +3,6 @@ import type {Image} from 'react-native-image-crop-picker';
 import {formatSecondsToHumanReadable} from '#src/Libraries/DateTime';
 
 /**
- * Photos older than this may not be uploaded to the Photostream.
- * See the Swiftarr "Client Conventions" docs (swiftarr#522).
- */
-export const PHOTOSTREAM_MAX_CAPTURE_AGE_SECONDS = 2 * 60 * 60;
-
-/**
  * Allowance for a capture date slightly ahead of the device clock (camera clock drift).
  */
 export const PHOTOSTREAM_CAPTURE_FUTURE_TOLERANCE_SECONDS = 5 * 60;
@@ -76,27 +70,41 @@ export const getImageCaptureDate = (image: Image): Date | undefined => {
 };
 
 /**
- * Throw if a photo's capture date does not permit uploading it to the Photostream.
+ * Throw if a photo's capture date does not permit uploading it to the Photostream. The server does not reject old
+ * photos, so this check is the only one (see the Swiftarr "Client Conventions" docs). The age is measured on the device
+ * clock alone, so a wrong clock cancels out: never pass the corrected "now".
  *
  * @param capturedAt When the photo was taken, if known.
- * @param now The current time. Overridable for testing.
+ * @param maxAgeSeconds The server's `photostreamMaxCaptureAge`. 0 means no age limit.
+ * @param now The device's current time. Overridable for testing.
  * @throws {Error} With a user-facing message when the upload is not allowed.
  */
 export function assertPhotostreamCaptureDateAllowed(
   capturedAt: Date | undefined,
+  maxAgeSeconds: number,
   now: Date = new Date(),
 ): asserts capturedAt is Date {
-  const maxAge = formatSecondsToHumanReadable(PHOTOSTREAM_MAX_CAPTURE_AGE_SECONDS);
+  const hasAgeLimit = maxAgeSeconds > 0;
+  const limit = `Only photos taken within the last ${formatSecondsToHumanReadable(maxAgeSeconds)} can be posted.`;
   if (!capturedAt || isNaN(capturedAt.getTime())) {
-    throw new Error(
-      `Could not determine when this photo was taken. Only photos taken within the last ${maxAge} can be posted.`,
-    );
+    const reason = hasAgeLimit ? limit : 'Photos without a capture date cannot be posted.';
+    throw new Error(`Could not determine when this photo was taken. ${reason}`);
   }
   const ageSeconds = (now.getTime() - capturedAt.getTime()) / 1000;
-  if (ageSeconds > PHOTOSTREAM_MAX_CAPTURE_AGE_SECONDS) {
-    throw new Error(`This photo is too old. Only photos taken within the last ${maxAge} can be posted.`);
+  if (hasAgeLimit && ageSeconds > maxAgeSeconds) {
+    throw new Error(`This photo is too old. ${limit}`);
   }
   if (ageSeconds < -PHOTOSTREAM_CAPTURE_FUTURE_TOLERANCE_SECONDS) {
     throw new Error("This photo's capture date is in the future. Check the clock on your camera.");
   }
 }
+
+/**
+ * The `createdAt` to upload for a photo. The capture time was read from the device clock, so the measured clock
+ * correction moves it onto the server's clock.
+ *
+ * @param capturedAt When the photo was taken, by the device clock.
+ * @param correctionMs What `clockSkewStore.getCorrectionMs` adds to the device clock.
+ */
+export const getPhotostreamCreatedAt = (capturedAt: Date, correctionMs: number): string =>
+  new Date(capturedAt.getTime() + correctionMs).toISOString();

@@ -5,6 +5,7 @@ import {
   ClientSettingsContext,
   DEFAULT_MAX_FORUM_POST_IMAGES,
   DEFAULT_MAX_IMAGE_SIZE,
+  DEFAULT_PHOTOSTREAM_MAX_CAPTURE_AGE,
   DEFAULT_PHOTOSTREAM_UPLOAD_RATE_LIMIT,
   SHUTTERNAUT_MAX_FORUM_POST_IMAGES,
 } from '#src/Context/Contexts/ClientSettingsContext';
@@ -66,6 +67,7 @@ export const ClientSettingsProvider = ({children}: PropsWithChildren) => {
   const maxImageSize = clientSettings?.maxImageSize ?? DEFAULT_MAX_IMAGE_SIZE;
   const photostreamUploadRateLimit =
     clientSettings?.photostreamUploadRateLimit ?? DEFAULT_PHOTOSTREAM_UPLOAD_RATE_LIMIT;
+  const photostreamMaxCaptureAge = clientSettings?.photostreamMaxCaptureAge ?? DEFAULT_PHOTOSTREAM_MAX_CAPTURE_AGE;
   const minAccessLevel = getMinAccessLevel(clientSettings);
   const isAccessRestricted = isServerRestricted(clientSettings);
 
@@ -152,6 +154,7 @@ export const ClientSettingsProvider = ({children}: PropsWithChildren) => {
       maxForumPostImages,
       maxImageSize,
       photostreamUploadRateLimit,
+      photostreamMaxCaptureAge,
       isAccessRestricted,
       minAccessLevel,
     }),
@@ -160,6 +163,7 @@ export const ClientSettingsProvider = ({children}: PropsWithChildren) => {
       maxForumPostImages,
       maxImageSize,
       photostreamUploadRateLimit,
+      photostreamMaxCaptureAge,
       isAccessRestricted,
       minAccessLevel,
     ],
