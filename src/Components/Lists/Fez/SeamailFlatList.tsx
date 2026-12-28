@@ -49,6 +49,7 @@ export const SeamailFlatList = (props: SeamailFlatListProps) => {
     [enableSelection, setEnableSelection, selectedItems],
   );
 
+  // While selecting, the buttons are in the header, and on an iPad a tap there scrolls the list below to the top.
   return (
     <AppFlashList<FezData>
       ref={flatListRef}
@@ -63,6 +64,7 @@ export const SeamailFlatList = (props: SeamailFlatListProps) => {
       handleLoadNext={props.handleLoadNext}
       scrollButtonRaised={props.scrollButtonRaised}
       restoreScroll
+      scrollsToTop={!enableSelection}
       // This is because FlashListV2 uses the first item for some internal anchoring.
       maintainVisibleContentPosition={{disabled: true}}
     />

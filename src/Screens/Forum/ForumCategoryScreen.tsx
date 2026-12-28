@@ -93,7 +93,6 @@ const ForumCategoryScreenInner = ({navigation}: Props) => {
       return (
         <View>
           <ForumSelectionHeaderButtons
-            setRefreshing={setRefreshing}
             categoryID={params.categoryID}
             items={forumListData}
             selectedItems={selectedItems}
@@ -111,7 +110,7 @@ const ForumCategoryScreenInner = ({navigation}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, params.categoryID, category, forumListData, selectedItems, setRefreshing]);
+  }, [enableSelection, params.categoryID, category, forumListData, selectedItems]);
 
   useEffect(() => {
     navigation.setOptions({

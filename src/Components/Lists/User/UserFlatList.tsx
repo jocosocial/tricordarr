@@ -53,6 +53,7 @@ export const UserFlatList = ({
     );
   }, [renderListHeader, getDividerHeader]);
 
+  // While selecting, the buttons are in the header, and on an iPad a tap there scrolls the list below to the top.
   return (
     <AppFlashList<UserHeader>
       refreshControl={refreshControl}
@@ -63,6 +64,7 @@ export const UserFlatList = ({
       renderListHeader={getListHeader}
       renderListFooter={getListFooter}
       restoreScroll
+      scrollsToTop={!enableSelection}
       maintainVisibleContentPosition={{disabled: true}}
     />
   );
