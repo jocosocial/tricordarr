@@ -89,7 +89,7 @@ const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
   const blockQuery = useUserBlocksQuery({enabled: mode === 'block'});
 
   const activeQuery = mode === 'favorite' ? favoriteQuery : mode === 'mute' ? muteQuery : blockQuery;
-  const {refreshing, onRefresh, setRefreshing} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: activeQuery.refetch,
     isRefreshing: activeQuery.isFetching,
   });
@@ -97,12 +97,7 @@ const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
   const getNavButtons = useCallback(() => {
     if (enableSelection) {
       return (
-        <UserListSelectionHeaderButtons
-          mode={mode}
-          items={activeQuery.data ?? []}
-          selectedItems={selectedItems}
-          setRefreshing={setRefreshing}
-        />
+        <UserListSelectionHeaderButtons mode={mode} items={activeQuery.data ?? []} selectedItems={selectedItems} />
       );
     }
     return (
@@ -112,7 +107,7 @@ const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, mode, activeQuery.data, selectedItems, setRefreshing, openPath]);
+  }, [enableSelection, mode, activeQuery.data, selectedItems, openPath]);
 
   useEffect(() => {
     navigation.setOptions({

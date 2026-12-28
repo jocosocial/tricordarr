@@ -117,7 +117,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
     hasNextPage,
     isFetchingNextPage,
   });
-  const {refreshing, setRefreshing, onRefresh} = useRefresh({
+  const {refreshing, onRefresh} = useRefresh({
     refresh: useCallback(async () => {
       await Promise.all([refetch(), refetchUserNotificationData()]);
     }, [refetch, refetchUserNotificationData]),
@@ -147,7 +147,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
     if (enableSelection) {
       return (
         <View>
-          <SeamailSelectionHeaderButtons setRefreshing={setRefreshing} items={fezList} selectedItems={selectedItems} />
+          <SeamailSelectionHeaderButtons items={fezList} selectedItems={selectedItems} />
         </View>
       );
     }
@@ -164,7 +164,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, setRefreshing, fezList, selectedItems, openPath, asPrivilegedUser]);
+  }, [enableSelection, fezList, selectedItems, openPath, asPrivilegedUser]);
 
   useEffect(() => {
     navigation.setOptions({

@@ -6,14 +6,12 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
-import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
 import {useForumMarkReadMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
 import {useForumRelationMutation} from '#src/Queries/Forum/ForumThreadRelationMutations';
 import type {ForumListData} from '#src/Structs/ControllerStructs';
 import type {Selectable} from '#src/Types/Selectable';
 
 interface ForumSelectionHeaderButtonsProps {
-  setRefreshing: SetRefreshing;
   categoryID?: string;
   items?: ForumListData[];
   selectedItems: Selectable[];
@@ -24,14 +22,13 @@ export const ForumSelectionHeaderButtons = (props: ForumSelectionHeaderButtonsPr
   const {commonStyles} = useStyles();
   const markReadMutation = useForumMarkReadMutation();
   const {invalidateForum} = useForumCacheReducer();
-  // Tracks the batch mutation separately from props.setRefreshing: that drives the pull-to-refresh
-  // spinner on the parent list, not this button's own tappability. Without it a fast repeat tap
-  // re-fires the whole batch and can flip a relation back off before the first pass lands. See #533.
+  // Disables the buttons while the batch is in flight so a fast repeat tap cannot re-fire it and flip a relation
+  // back off before the first pass lands. See #533. Never drive the list's pull-to-refresh spinner from here: on iOS,
+  // turning it on scrolls the list to the top.
   const [busy, setBusy] = useState(false);
 
   const onPress = async (relation: 'mute' | 'favorite') => {
     setBusy(true);
-    props.setRefreshing(true);
 
     // https://stackoverflow.com/questions/70771324/how-to-handle-multiple-mutations-in-parallel-with-react-query
     // Bulk operation: the mutation hook applies each item optimistically and rolls back its own
@@ -53,13 +50,11 @@ export const ForumSelectionHeaderButtons = (props: ForumSelectionHeaderButtonsPr
     });
     await Promise.allSettled(mutations);
     await invalidateForum(undefined, props.categoryID);
-    props.setRefreshing(false);
     setBusy(false);
   };
 
   const markAsRead = async () => {
     setBusy(true);
-    props.setRefreshing(true);
     const mutations: Promise<AxiosResponse<void, any>>[] = [];
 
     props.selectedItems.forEach(selectedItem => {
@@ -69,7 +64,6 @@ export const ForumSelectionHeaderButtons = (props: ForumSelectionHeaderButtonsPr
     });
     // The mutation hook marks each thread read in the cache as it starts.
     await Promise.allSettled(mutations);
-    props.setRefreshing(false);
     setBusy(false);
   };
 

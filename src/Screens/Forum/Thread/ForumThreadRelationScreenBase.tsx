@@ -12,7 +12,6 @@ import {useSelection} from '#src/Context/Contexts/SelectionContext';
 import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -85,7 +84,6 @@ const ForumThreadRelationScreenInner = ({
   const openPath = useOpenPath();
   const scrollToTopIntent = useScrollToTopSignal();
   const [forumListData, setForumListData] = useState<ForumListData[]>([]);
-  const {setRefreshing} = useRefresh({});
   const {selectedItems, enableSelection} = useSelection();
 
   const getNavButtons = useCallback(() => {
@@ -93,7 +91,6 @@ const ForumThreadRelationScreenInner = ({
       return (
         <View>
           <ForumSelectionHeaderButtons
-            setRefreshing={setRefreshing}
             categoryID={category?.categoryID}
             items={forumListData}
             selectedItems={selectedItems}
@@ -109,7 +106,7 @@ const ForumThreadRelationScreenInner = ({
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, setRefreshing, category?.categoryID, forumListData, selectedItems, openPath]);
+  }, [enableSelection, category?.categoryID, forumListData, selectedItems, openPath]);
 
   useEffect(() => {
     navigation.setOptions({

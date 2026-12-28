@@ -5,7 +5,6 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import type {SetRefreshing} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -21,7 +20,6 @@ interface UserListSelectionHeaderButtonsProps {
   mode: UserRelationMode;
   items: UserHeader[];
   selectedItems: Selectable[];
-  setRefreshing: SetRefreshing;
 }
 
 export const UserListSelectionHeaderButtons = (props: UserListSelectionHeaderButtonsProps) => {
@@ -43,7 +41,6 @@ export const UserListSelectionHeaderButtons = (props: UserListSelectionHeaderBut
 
   const handleRemove = async () => {
     setBusy(true);
-    props.setRefreshing(true);
     const mutations = props.selectedItems.map(selectedItem => {
       const sourceItem = props.items.find(item => item.userID === selectedItem.id);
       if (!sourceItem) return Promise.resolve();
@@ -58,7 +55,6 @@ export const UserListSelectionHeaderButtons = (props: UserListSelectionHeaderBut
     });
     // The mutation hooks own the cache writes; allSettled only waits so the controls stay disabled.
     await Promise.allSettled(mutations);
-    props.setRefreshing(false);
     setBusy(false);
   };
 

@@ -19,7 +19,8 @@ openPath(AppPaths.forumThread(forumID));
 - **`inTab: true`** opens the screen in its own tab, for a tap that means "take me there".
 - **A drawer destination opens in its own tab**, never on top of the current one. Deck Map is the exception, because
   content opens it at a location.
-- **A one-time effect isn't part of a path.** To send a list back to its top, use `requestScrollToTop`.
+- **A one-time effect isn't part of a path.** A press on the focused tab sends its list to the top with
+  `requestScrollToTopOfRoute`. Never do that after a write. See [Lists](../interface/lists.md#when-a-list-moves).
 
 Lint stops you from opening a screen by name.
 

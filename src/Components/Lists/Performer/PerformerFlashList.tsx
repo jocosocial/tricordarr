@@ -31,6 +31,8 @@ interface PerformerFlashListProps {
   onPress: (header: PerformerHeaderData) => void;
   /** The number of columns, for a caller that works it out. Otherwise as many as fit the reading column. */
   columns?: number;
+  /** The padding at each side of a tablet's grid, to center columns that do not fill it. */
+  sidePadding?: number;
   /** Where to start, instead of at the top. Read once. */
   start?: GridStart;
   /** Called when the cards are drawn and in place. */
@@ -45,8 +47,7 @@ interface PerformerFlashListProps {
 
 /**
  * Grid of performer cards, shared by the performer list and search screens. Always at least two
- * columns; a tablet fits as many as `gridMinItemWidth` allows, with 16 between cards and at the edges, and a phone
- * always has two. A column count change remounts the list and keeps the user's place (useGridScrollAnchor).
+ * columns; a tablet fits as many as `gridMinItemWidth` allows, and a phone always has two. A column count change remounts the list and keeps the user's place (useGridScrollAnchor).
  */
 const PerformerFlashListInner = (
   {
@@ -56,6 +57,7 @@ const PerformerFlashListInner = (
     renderListHeader,
     onPress,
     columns,
+    sidePadding,
     start,
     onReady,
     placeRef,
@@ -123,15 +125,16 @@ const PerformerFlashListInner = (
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        // Cells add 8 on every side, so the list's 8 side padding makes the 16 margin that the 16 gap matches.
+        // Cells and the list pad by the same amount, so the margin at the edges matches the gap between cards.
         cardContainer: {
           ...commonStyles.paddingSmall,
         },
         listContent: {
           ...commonStyles.paddingHorizontalSmall,
+          ...(sidePadding !== undefined && {paddingLeft: sidePadding, paddingRight: sidePadding}),
         },
       }),
-    [commonStyles.paddingSmall, commonStyles.paddingHorizontalSmall],
+    [commonStyles.paddingSmall, commonStyles.paddingHorizontalSmall, sidePadding],
   );
 
   const renderItem = useCallback(

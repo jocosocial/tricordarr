@@ -20,6 +20,10 @@ A reducer is a hook, one per feature, in `src/Hooks/<Domain>/use<Domain>CacheRed
 This is where most bugs are. The same item can be in many cached lists that differ only in their filters. Check each one's
 filters (`queryKey[1]`) before writing to it. A removal is the exception, since a deleted item is gone from all of them.
 
+**A sort decides where the item goes.** Put it where the server's sort for that query would, read from the query's
+filters and the list's default, even when the list on screen holds its old order. Whether and when a mounted list shows
+the new order is up to the list, not the reducer. See [Lists](../interface/lists.md#when-a-list-moves).
+
 **A filter can decide what belongs in the list.** With `?favorite=true`, un-favoriting has to remove the item, and an insert
 has to check the flag first. Missing this once put new chats at the top of Favorites.
 
