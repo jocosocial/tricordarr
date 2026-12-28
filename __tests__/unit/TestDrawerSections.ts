@@ -61,8 +61,24 @@ describe('drawer sections', () => {
     ]);
   });
 
-  it('names the signed-in user on the profile row', () => {
-    expect(find('Your Profile (sam)', {hasVerified: true, username: 'sam'})).toBeDefined();
+  const rows = (title: string) =>
+    buildDrawerSections({...noRoles, hasVerified: true})
+      .find(section => section.title === title)
+      ?.items.map(item => item.label);
+
+  it('lists Community with Photo Stream first and no profile row', () => {
+    expect(rows('Community')).toEqual(['Photo Stream', 'Directory', 'Favorite Users', 'Performers', 'Quartermastarr']);
+  });
+
+  it('lists Entertainment from Puzzle Hunts to Micro Karaoke', () => {
+    expect(rows('Entertainment')).toEqual([
+      'Puzzle Hunts',
+      'Board Games',
+      'Karaoke',
+      'Lighter',
+      'Daily Themes',
+      'Micro Karaoke',
+    ]);
   });
 
   it('keeps verified-only rows from unverified users', () => {

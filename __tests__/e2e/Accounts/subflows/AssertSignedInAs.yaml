@@ -1,0 +1,18 @@
+# Checks which account is signed in, by the header avatar menu on Today, then closes the menu.
+#
+# Precondition: on Today, on a phone.
+# Env: APP_ID, EXPECTED_USER
+appId: ${APP_ID}
+---
+# Right after sign-in the app is still refreshing and a tap on the avatar can be lost, so retry opening the menu.
+- retry:
+    maxRetries: 3
+    commands:
+      - waitForAnimationToEnd
+      - tapOn:
+          id: "mainAccountMenu-button"
+      - assertVisible: "(?s).*Current User: ${EXPECTED_USER}"
+# Tap outside the menu: `back` does not close it on iOS.
+- tapOn:
+    point: "5%,50%"
+- waitForAnimationToEnd

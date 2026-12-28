@@ -32,7 +32,6 @@ const everyRole: DrawerSectionInputs = {
   hasPerformerSelfEditor: true,
   canAccessCommunitySupport: true,
   enableDiningMenus: true,
-  username: 'sam',
   communitySupportBadge: 0,
   moderatorBadge: 0,
   serverAdminBadge: 0,
@@ -78,9 +77,9 @@ describe('drawer rows', () => {
     }
   });
 
-  it('has a row for every destination, so no tab is dead', () => {
+  it('has a row for every destination but the profile, which the account menu opens, so no tab is dead', () => {
     const keys = new Set(items().map(item => item.key));
-    for (const key of DESTINATION_KEYS) {
+    for (const key of DESTINATION_KEYS.filter(candidate => candidate !== 'profile')) {
       expect(keys.has(key)).toBe(true);
     }
   });

@@ -45,10 +45,10 @@ appId: ${APP_ID}
     visible:
       id: "drawerToggle-button"
     timeout: 30000
-- tapOn:
-    id: "drawerToggle-button"
-- assertVisible: "Your Profile \\(${TWITARR_USER2}\\)"
-- back
+- runFlow:
+    file: subflows/AssertSignedInAs.yaml
+    env:
+      EXPECTED_USER: ${TWITARR_USER2}
 
 # Both accounts are listed; the second is the active one.
 - runFlow:
@@ -64,10 +64,10 @@ appId: ${APP_ID}
 - back
 - back
 - waitForAnimationToEnd
-- tapOn:
-    id: "drawerToggle-button"
-- assertVisible: "Your Profile \\(${TWITARR_USER}\\)"
-- back
+- runFlow:
+    file: subflows/AssertSignedInAs.yaml
+    env:
+      EXPECTED_USER: ${TWITARR_USER}
 
 # Remove the second account.
 - runFlow:

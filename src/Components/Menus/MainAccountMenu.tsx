@@ -41,9 +41,9 @@ interface MainAccountMenuProps {
 
 /**
  * The account menu (long press on its anchor opens the account switcher), anchored to the avatar in the Today header
- * or to whatever `renderAnchor` draws (the rail footer). Your Profile and Settings are drawer destinations, so they
- * open in their tabs like the drawer rows do (and highlight them); Manage Account, Login and Register open their
- * Settings pages in the Settings tab.
+ * or to whatever `renderAnchor` draws (the rail footer). Your Profile and Settings are destinations, so they open in
+ * their own tabs; Manage Account, Login and Register open their Settings pages in the Settings tab. The drawer has no
+ * Your Profile row, so keep it here.
  */
 export const MainAccountMenu = ({renderAnchor}: MainAccountMenuProps) => {
   const {data: profilePublicData} = useUserProfileQuery();

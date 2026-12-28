@@ -1,7 +1,8 @@
 # Tabs and Back
 
-Every place in the bottom bar and the drawer is a tab with its own history. The drawer's are hidden from the bar. Why is in
-[Every Drawer Destination Is a Tab](../../decisions/drawer-destinations.md).
+Every place in the bottom bar and the drawer is a tab with its own history. The drawer's are hidden from the bar. Why is
+in [Every Drawer Destination Is a Tab](../../decisions/drawer-destinations.md). Your profile is one of them too, though
+the account menu opens it rather than the drawer.
 
 ## Back
 
@@ -26,8 +27,8 @@ go. A link inside the app opens shared content on top of the current screen inst
 
 ## The rail
 
-A tablet has a rail beside the content instead of the bottom bar and drawer. It holds every destination, with Help,
-Settings, Notifications and Account fixed at the bottom.
+A tablet has a rail beside the content instead of the bottom bar and drawer. It holds every drawer destination, with
+Help, Settings, Notifications and Account fixed at the bottom.
 
 - **It opens over the content**, which dims and keeps its layout. Closed, it has its own space beside the content.
 - **Going anywhere closes it**, and so does tapping the current destination, tapping the dimmed content, or Back. It

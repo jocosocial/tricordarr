@@ -3,8 +3,9 @@ import type {RouteSpec} from '#src/Navigation/RouteTable/RouteSpec';
 import {ROUTES} from '#src/Navigation/RouteTable/RouteTable';
 
 /**
- * Drawer destinations: the top-level places the drawer and the rail list beside the five tabs, such as Directory, Photo
- * Stream and Settings (see docs/decisions/drawer-destinations.md). Each one is a hidden tab of its own, on every chrome, whose stack starts
+ * Drawer destinations: the top-level places beside the five tabs, such as Directory, Photo Stream and Settings (see
+ * docs/decisions/drawer-destinations.md). The drawer and the rail list them, except Your Profile, which the account menu
+ * opens. Each one is a hidden tab of its own, on every chrome, whose stack starts
  * at the destination's screen. That tab is the destination's identity: which one is open is the focused tab's name, and
  * each keeps its own history while the user is elsewhere. These are the pure rules; the React Navigation plumbing is
  * `useOpenDestination` and `DestinationStackNavigator`.
