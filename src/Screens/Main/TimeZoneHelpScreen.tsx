@@ -25,7 +25,7 @@ export const TimeZoneHelpScreen = () => {
             If the clock on your device is off by more than a few minutes, a Device Clock Warning appears and says by
             how much. This is a different problem from the time zone: setting the wrong time by hand instead of the time
             zone is the usual cause. Twitarr shows ship time anyway, so schedules, "now" markers and new events are
-            right, but you should still fix Date & Time in your device settings. The Device Clock line under Server Time
+            right, but you should still fix Date & Time in your device settings. The Clock line under Device Time
             Information shows the measured difference.
           </HelpTopicView>
         </HelpChapterTitleView>
