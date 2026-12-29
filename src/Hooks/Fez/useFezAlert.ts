@@ -8,6 +8,18 @@ import {useFezMembershipMutation} from '#src/Queries/Fez/FezMembershipQueries';
 import {useFezCancelMutation, useFezDeleteMutation} from '#src/Queries/Fez/FezMutations';
 import type {FezData} from '#src/Structs/ControllerStructs';
 
+/** The screens that show nothing to someone who isn't in the chat, LFG or event. Each has its ID in `fezID`. */
+const memberScreens: string[] = [
+  CommonStackComponents.seamailChatScreen,
+  CommonStackComponents.privateEventChatScreen,
+  CommonStackComponents.lfgChatScreen,
+  CommonStackComponents.fezChatDetailsScreen,
+  CommonStackComponents.lfgParticipationScreen,
+];
+
+/**
+ * Cancelling, deleting and leaving a chat, LFG or event, each after a confirmation.
+ */
 export const useFezAlert = (fezData?: FezData) => {
   const {setSnackbarPayload} = useSnackbar();
   const cancelMutation = useFezCancelMutation();
@@ -69,18 +81,20 @@ export const useFezAlert = (fezData?: FezData) => {
         },
         {
           onSuccess: () => {
-            if (FezTypeHelpers.isPrivateEventType(fezData.fezType)) {
-              const state = navigation.getState();
-              const routeIndex = state.routes.findIndex(
-                route =>
-                  route.name === CommonStackComponents.personalEventScreen &&
-                  (route.params as {eventID?: string} | undefined)?.eventID === fezData.fezID,
+            // Go back past the earliest screen the user can no longer see. An LFG itself stays open to everyone.
+            const isLfg = FezTypeHelpers.isLFGType(fezData.fezType);
+            const state = navigation.getState();
+            const routeIndex = state.routes.findIndex(route => {
+              const routeParams = route.params as {eventID?: string; fezID?: string} | undefined;
+              return (
+                (memberScreens.includes(route.name) && routeParams?.fezID === fezData.fezID) ||
+                (route.name === CommonStackComponents.personalEventScreen && routeParams?.eventID === fezData.fezID)
               );
-              if (routeIndex > 0) {
-                navigation.pop(state.index - routeIndex + 1);
-              } else {
-                navigation.goBack();
-              }
+            });
+            if (routeIndex > 0) {
+              navigation.pop(state.index - routeIndex + 1);
+            } else if (!isLfg) {
+              navigation.goBack();
             }
           },
         },
@@ -88,5 +102,5 @@ export const useFezAlert = (fezData?: FezData) => {
     });
   }, [fezData, membershipMutation, navigation]);
 
-  return {confirmCancel, confirmDelete, confirmLeave};
+  return {confirmCancel, confirmDelete, confirmLeave, leaveIsPending: membershipMutation.isPending};
 };

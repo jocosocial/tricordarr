@@ -17,8 +17,9 @@ export const FezChatDetailsHelpScreen = () => {
             posts, websocket connection status, and a list of all participants.
           </HelpTopicView>
           <HelpTopicView>
-            If you are the ower of an Open seamail conversation you can add or remove participants from this screen.
-            Owners of LFGs and Private Events can do this from the Participation screen.
+            If you own an Open seamail conversation, you can add participants from this screen, and swipe right on one
+            to remove them. If you don't own it, swipe right on yourself to leave. Owners of LFGs and Private Events
+            manage participants from the Participation screen.
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>

@@ -22,6 +22,7 @@ import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {alertRemoveParticipant} from '#src/Libraries/Alerts/FezAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
@@ -30,7 +31,7 @@ import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManageme
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
-import type {FezData} from '#src/Structs/ControllerStructs';
+import type {FezData, UserHeader} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.lfgParticipationScreen>;
 
@@ -73,26 +74,22 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
   });
   const participantMutation = useFezParticipantMutation();
   const {currentUserID} = useSession();
-  const {confirmLeave} = useFezAlert(lfg);
+  const {confirmLeave, leaveIsPending} = useFezAlert(lfg);
   const membershipMutation = useFezMembershipMutation();
 
-  const onParticipantRemove = (fezData: FezData, userID: string) => {
-    // Call the join/unjoin if you are working on yourself.
-    if (userID === currentUserID) {
-      confirmLeave();
-      return;
-    }
-    // Call the add/remove if you are working on others. The rows have no disabled state, so a tap while a removal
-    // is in flight is dropped here.
-    if (participantMutation.isPending) {
-      return;
-    }
-    participantMutation.mutate({
-      action: 'remove',
-      fezID: fezData.fezID,
-      userID: userID,
-    });
+  const busy = participantMutation.isPending || leaveIsPending;
+
+  /** Confirms, then removes someone other than the current user. */
+  const onParticipantRemove = (fezData: FezData, user: UserHeader) => {
+    alertRemoveParticipant(user.username, fezData.title, () =>
+      participantMutation.mutate({action: 'remove', fezID: fezData.fezID, userID: user.userID}),
+    );
   };
+
+  /** TRUE for the person whose removal, or own leaving, is in flight. */
+  const isRemoving = (userID: string) =>
+    (participantMutation.isPending && participantMutation.variables?.userID === userID) ||
+    (leaveIsPending && userID === currentUserID);
 
   const getNavButtons = useCallback(
     () => (
@@ -184,7 +181,10 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
           )}
           {lfg.members.participants.map(u => (
             <FezParticipantListItem
-              onRemove={() => onParticipantRemove(lfg, u.userID)}
+              onRemove={() => onParticipantRemove(lfg, u)}
+              onLeave={confirmLeave}
+              busy={busy}
+              isRemoving={isRemoving(u.userID)}
               key={u.userID}
               user={u}
               owner={lfg.owner}
@@ -204,7 +204,10 @@ const LfgParticipationScreenInner = ({navigation}: Props) => {
             )}
             {lfg.members.waitingList.map(u => (
               <FezParticipantListItem
-                onRemove={() => onParticipantRemove(lfg, u.userID)}
+                onRemove={() => onParticipantRemove(lfg, u)}
+                onLeave={confirmLeave}
+                busy={busy}
+                isRemoving={isRemoving(u.userID)}
                 key={u.userID}
                 user={u}
                 owner={lfg.owner}

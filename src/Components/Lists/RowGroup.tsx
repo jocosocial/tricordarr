@@ -63,7 +63,8 @@ export const GroupHeading = ({title}: {title: string}) => {
  *
  * Every row is wrapped in a clipped view that carries the divider along its top edge. A row that renders nothing
  * collapses to zero height, which clips its divider away, so no row ever leaves a stray line. The first visible row's
- * divider is pushed under the box's own outline.
+ * divider is pushed under the box's own outline. The divider is drawn over the row, so a row with an opaque background,
+ * which a swipeable row needs, doesn't hide it.
  */
 export const RowGroup = ({title, testID, children}: RowGroupProps) => {
   const {commonStyles, styleDefaults} = useStyles();
@@ -107,8 +108,8 @@ export const RowGroup = ({title, testID, children}: RowGroupProps) => {
           <View style={styles.column}>
             {rows.map(row => (
               <View key={(row as React.ReactElement).key} style={styles.row}>
-                <View pointerEvents={'none'} style={styles.divider} />
                 {row}
+                <View pointerEvents={'none'} style={styles.divider} />
               </View>
             ))}
           </View>

@@ -2,7 +2,9 @@ import * as Yup from 'yup';
 
 import type {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
+import {isIOS} from '#src/Libraries/Platform/Detection';
 import {isWellFormed} from '#src/Libraries/RegistrationCode';
+import {completeServerUrl, isCleartextPermitted, parseServerUrl} from '#src/Libraries/ServerUrl';
 
 export const UsernameValidation = Yup.string()
   .matches(/^[a-zA-Z0-9-.+_]+$/, 'Username can only contain alphanumeric characters plus "-.+_"')
@@ -66,27 +68,22 @@ export const ForumPostTextValidation = Yup.string()
     return value.split(/\r\n|\r|\n/).length <= 25;
   });
 
-// Validator must square with the network_security_config.xml in effect for the particular build.
-const productionUrlValidation = Yup.string()
+/** A hand-typed server address. It is judged as `completeServerUrl` reads it, which is what must be saved. */
+export const ServerURLValidation = Yup.string()
   .required('Server URL cannot be empty.')
-  .lowercase('Lower-case only.')
-  .url('Must be valid URL (including scheme prefix).')
   .test({
-    name: 'startsWithHttps',
-    message: 'Server URL must be secure (HTTPS).',
-    test: value => {
-      return value.startsWith('https');
-    },
+    name: 'serverAddress',
+    message: 'Enter a server address, like beta.twitarr.com',
+    test: value => !value || !!parseServerUrl(completeServerUrl(value)),
   })
-  .strict();
-
-const developmentUrlValidation = Yup.string()
-  .required('Server URL cannot be empty.')
-  .lowercase('Lower-case only.')
-  .url('Must be valid URL (including scheme prefix).')
-  .strict();
-
-export const ServerURLValidation = __DEV__ ? developmentUrlValidation : productionUrlValidation;
+  .test({
+    name: 'cleartext',
+    message: 'This server address must use https://',
+    test: value => {
+      const server = parseServerUrl(completeServerUrl(value ?? ''));
+      return server?.scheme !== 'http' || isCleartextPermitted(server.host, {isIOS, isDev: __DEV__});
+    },
+  });
 
 export const SSIDValidation = Yup.string().required('SSID is required.').min(2).max(32);
 

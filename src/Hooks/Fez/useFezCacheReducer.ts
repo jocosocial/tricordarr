@@ -25,6 +25,7 @@ import {
   listParamsAreFavoritesOnly,
   listParamsIncludeFez,
   listParamsIncludeFezType,
+  membershipChangeHidesFez,
   removeFezFromPages,
   startTimeAscComparator,
   withFezPostContent,
@@ -173,7 +174,7 @@ export const useFezCacheReducer = () => {
   /**
    * Handles membership transitions that require moving a fez between list endpoints
    * rather than only updating in-place. LFG join/leave moves between /fez/open and
-   * /fez/joined. Private-event leave removes the fez from all lists. Private-event
+   * /fez/joined. Private-event and seamail leave removes the fez from all lists. Private-event
    * and seamail join insert into matching /fez/joined caches when the fez is new
    * to this user (e.g. addedTo socket events).
    */
@@ -181,7 +182,6 @@ export const useFezCacheReducer = () => {
     (fezID: string, updatedFez: FezData, action?: 'join' | 'unjoin'): {removeDetail: boolean} => {
       const isMember = !!updatedFez.members;
       const isLfg = FezTypeHelpers.isLFGType(updatedFez.fezType);
-      const isPrivateEvent = FezTypeHelpers.isPrivateEventType(updatedFez.fezType);
       const fezCruiseDay = computeCruiseDay(updatedFez.startTime);
       const isJoinAction = action === 'join';
       const isUnjoinAction = action === 'unjoin';
@@ -240,8 +240,8 @@ export const useFezCacheReducer = () => {
         return {removeDetail: false};
       }
 
-      // Personal/private leave: remove stale entries; user no longer has membership visibility.
-      if (isPrivateEvent && !isMember) {
+      // Personal/private/seamail leave: remove stale entries; user no longer has membership visibility.
+      if (membershipChangeHidesFez(updatedFez, action)) {
         for (const keyPrefix of fezListKeyPrefixes) {
           queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [keyPrefix]}, oldData =>
             oldData ? removeFezFromPages(oldData, fezID) : oldData,

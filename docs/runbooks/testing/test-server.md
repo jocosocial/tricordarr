@@ -95,6 +95,9 @@ iOS Settings.
 
 ## Why plain http works here
 
+The Server URL form assumes `https://`, so type the `http://`. It accepts plain http only where the rules below
+allow it.
+
 - iOS: `ios/Tricordarr/Info.plist` has `NSAllowsLocalNetworking` on and `NSAllowsArbitraryLoads` off, so
   plain `http://` is allowed for local-network targets (IP addresses and `.local` names) and blocked for
   everything else. A plain-http URL on a normal public hostname will be refused on iOS; use the https

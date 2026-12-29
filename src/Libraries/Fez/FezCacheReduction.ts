@@ -202,3 +202,12 @@ export const withFezPostReactions = (
   const updated: FezPostData = {...post, reactions, reactionRevision: revision ?? post.reactionRevision};
   return {...fez, members: {...fez.members, posts: posts.map(item => (item === post ? updated : item))}};
 };
+
+/**
+ * TRUE when a membership change leaves the user unable to see the fez at all, so it goes from every list and its detail.
+ * An LFG stays visible to people who aren't in it. A seamail counts only when the user left it: one without members in
+ * any other response may be a moderator's view.
+ */
+export const membershipChangeHidesFez = (fez: FezData, action?: 'join' | 'unjoin'): boolean =>
+  (FezTypeHelpers.isPrivateEventType(fez.fezType) && !fez.members) ||
+  (FezTypeHelpers.isSeamailType(fez.fezType) && action === 'unjoin');
