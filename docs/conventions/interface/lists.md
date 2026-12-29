@@ -76,6 +76,9 @@ padded container it stops short of the edges. Around a user search bar, whose re
 
 Build them on `BaseSwipeable`, not on a gesture of your own.
 
+- **A grip on the row's edge marks each side that swipes.** `BaseSwipeable` draws it, so don't add your own. Pass a
+  panel only when it renders a button, and `enabled={false}` when the row can't swipe, or the grip promises actions
+  that aren't there. The grip sits in the row's side padding, so keep at least 10 on a side that swipes.
 - **Key each row by its item's ID and nothing else.** Adding state such as "muted" to the key remounts the row while it is
   still closing.
 - **Give the row an opaque background**, or the swipe buttons show through it. A `style` passed to `ListItem` replaces its
