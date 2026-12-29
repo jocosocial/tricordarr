@@ -15,7 +15,8 @@ const fixedStyles = StyleSheet.create({
   track: {position: 'absolute', top: 0, bottom: 0, justifyContent: 'center'},
   left: {left: EDGE_INSET},
   right: {right: EDGE_INSET},
-  pill: {width: 4, height: 32, borderRadius: 2},
+  // Part transparent, so it stays soft on a plain row and still shows on a highlighted one.
+  pill: {width: 2, height: 32, borderRadius: 1, opacity: 0.45},
 });
 
 /**
