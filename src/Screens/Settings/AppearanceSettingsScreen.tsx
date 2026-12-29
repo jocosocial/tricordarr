@@ -23,6 +23,7 @@ export const AppearanceSettingsScreen = () => {
     appConfig.userPreferences.reverseSwipeOrientation,
   );
   const [showScrollButton, setShowScrollButton] = useState(appConfig.userPreferences.showScrollButton);
+  const [showSwipeGrip, setShowSwipeGrip] = useState(appConfig.userPreferences.showSwipeGrip);
   // The slider's position while dragging. The app changes only when it is released, so the preview shows the result.
   const [textScaleIndex, setTextScaleIndex] = useState(
     textScaleToIndex(resolveTextScale(appConfig.accessibility.textScale)),
@@ -72,6 +73,16 @@ export const AppearanceSettingsScreen = () => {
     setShowScrollButton(newValue);
   };
 
+  const handleShowSwipeGrip = () => {
+    const newValue = !showSwipeGrip;
+    updateAppConfig({
+      userPreferences: {
+        showSwipeGrip: newValue,
+      },
+    });
+    setShowSwipeGrip(newValue);
+  };
+
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
@@ -116,6 +127,13 @@ export const AppearanceSettingsScreen = () => {
               'Switches the orientation of certain horizontal swipe gestures and UI components. Could be useful if you are left-handed.'
             }
             value={reverseSwipeOrientation}
+          />
+          <SwitchRow
+            testID={'showSwipeGrip-switch'}
+            label={'Show Swipe Grips'}
+            onValueChange={handleShowSwipeGrip}
+            value={showSwipeGrip}
+            helperText={'Show a grip on the edges of list items that can be swiped.'}
           />
           <SwitchRow
             testID={'showScrollButton-switch'}
