@@ -1,7 +1,11 @@
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAvailableWidth} from '#src/Hooks/Layout/useAvailableWidth';
 
-export type ContentColumnWidth = 'reading' | 'wide' | 'full';
+/**
+ * The widths a screen can pick for its content: `reading` for text and forms, `wide` for card lists, `document` for
+ * long standalone text such as the FAQ, and `full` to opt out.
+ */
+export type ContentColumnWidth = 'reading' | 'wide' | 'document' | 'full';
 
 /**
  * Resolved pixel width of a content column: the window width capped by the column's max width.
@@ -10,7 +14,11 @@ export type ContentColumnWidth = 'reading' | 'wide' | 'full';
 export const useColumnWidth = (column: ContentColumnWidth = 'reading'): number => {
   const width = useAvailableWidth();
   const {layout} = useStyles();
-  const max =
-    column === 'reading' ? layout.contentMaxWidth : column === 'wide' ? layout.contentMaxWidthWide : undefined;
+  const max = {
+    reading: layout.contentMaxWidth,
+    wide: layout.contentMaxWidthWide,
+    document: layout.contentMaxWidthDocument,
+    full: undefined,
+  }[column];
   return max === undefined ? width : Math.min(width, max);
 };

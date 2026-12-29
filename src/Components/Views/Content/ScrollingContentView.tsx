@@ -94,11 +94,13 @@ export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChil
     const columnStyle = useMemo(
       () =>
         claimColumn
-          ? contentWidth === 'wide'
-            ? commonStyles.scrollContentColumnWide
-            : commonStyles.scrollContentColumn
+          ? {
+              reading: commonStyles.scrollContentColumn,
+              wide: commonStyles.scrollContentColumnWide,
+              document: commonStyles.scrollContentColumnDocument,
+            }[contentWidth ?? 'reading']
           : undefined,
-      [claimColumn, commonStyles.scrollContentColumn, commonStyles.scrollContentColumnWide, contentWidth],
+      [claimColumn, commonStyles, contentWidth],
     );
     // With a full width header the cap moves from the content container to a column below the header.
     const contentContainerStyle = useMemo(() => {

@@ -22,6 +22,9 @@ A height change, such as the keyboard opening, never changes the class.
 On a tablet, `AppView` caps content to a centered, readable column. Banners and warnings stay full width. On a phone, and
 inside a pane of a [split view](#split-view), it does nothing.
 
+The FAQ and the Code of Conduct use a wider `document` column, about as wide as the pane beside a list, so they get more
+room than text in the reading column without lines that span a whole landscape tablet.
+
 - A scroll view takes over the cap, so its scroll bar sits at the edge of the window. Its fixed siblings then lose the
   cap and must wrap themselves in `ContentColumnView`.
 - Virtualized lists can't do that, so their scroll bar sits at the edge of the column.

@@ -9,6 +9,7 @@ import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
 import {ContentText} from '#src/Components/Text/ContentText';
 import {MarkdownText} from '#src/Components/Text/MarkdownText';
 import {AppView} from '#src/Components/Views/AppView';
+import {ContentColumnView} from '#src/Components/Views/Content/ContentColumnView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
@@ -29,8 +30,8 @@ interface MarkdownScreenBaseProps {
   scrollViewStyle?: object;
   actionsMenu?: ReactElement;
   disablePreRegistrationWarning?: boolean;
-  /** How wide the text runs on a tablet. A standalone document, such as the FAQ, takes the whole page. */
-  contentWidth?: 'reading' | 'full';
+  /** How wide the text runs on a tablet. A standalone document, such as the FAQ, gets more than the reading column. */
+  contentWidth?: 'reading' | 'document';
 }
 
 /**
@@ -214,7 +215,7 @@ export const MarkdownScreenBase = ({
   return (
     <AppView disablePreRegistrationWarning={disablePreRegistrationWarning} contentWidth={contentWidth}>
       {isSearchActive && enableSearch && (
-        <>
+        <ContentColumnView width={contentWidth}>
           <SearchBarBase
             testID={'markdownSearch-input'}
             searchQuery={searchQuery}
@@ -258,7 +259,7 @@ export const MarkdownScreenBase = ({
               )}
             </View>
           )}
-        </>
+        </ContentColumnView>
       )}
       <ScrollingContentView
         ref={scrollViewRef}

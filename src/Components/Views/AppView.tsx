@@ -14,6 +14,7 @@ import {useErrorHandler} from '#src/Context/Contexts/ErrorHandlerContext';
 import {useLayout} from '#src/Context/Contexts/LayoutContext';
 import {ScreenBottomInsetContext} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import type {ContentColumnWidth} from '#src/Hooks/Layout/useColumnWidth';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {getScreenBottomInset} from '#src/Libraries/Layout/BottomInset';
 import {createLogger} from '#src/Libraries/Logger';
@@ -38,10 +39,10 @@ interface AppViewProps extends PropsWithChildren {
   disableSnackbar?: boolean;
   /**
    * Width of the centered content column on medium/expanded widths. 'reading' (default) suits
-   * text, 'wide' suits card lists, 'full' opts out for screens that manage their own
+   * text, 'wide' suits card lists, 'document' suits long standalone text, 'full' opts out for screens that manage their own
    * layout (map, pagers, grids, chats). Always a no-op on compact widths.
    */
-  contentWidth?: 'reading' | 'wide' | 'full';
+  contentWidth?: ContentColumnWidth;
 }
 
 /**

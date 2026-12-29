@@ -53,6 +53,7 @@ export const styleDefaults = {
   // width classes only; compact (phones) is never constrained.
   contentMaxWidth: 640, // reading column: text, forms, Today (single column)
   contentMaxWidthWide: 840, // card lists (schedule, LFG) and two-column layouts (Today split)
+  contentMaxWidthDocument: 754, // long documents, such as the FAQ. The pane beside a list on an 11 inch iPad
   gridMinItemWidth: 180, // performers / photostream cells
   imageMaxWidth: 480, // post images, photostream in single column
   messageBubbleMaxWidthRatio: 0.8, // of the reading column
@@ -87,6 +88,7 @@ export const createLayout = (widthClass: WidthClass) => {
   return {
     contentMaxWidth: constrained ? styleDefaults.contentMaxWidth : undefined,
     contentMaxWidthWide: constrained ? styleDefaults.contentMaxWidthWide : undefined,
+    contentMaxWidthDocument: constrained ? styleDefaults.contentMaxWidthDocument : undefined,
     gridMinItemWidth: styleDefaults.gridMinItemWidth,
     imageMaxWidth: constrained ? styleDefaults.imageMaxWidth : undefined,
     messageBubbleMaxWidth: constrained
@@ -593,6 +595,12 @@ export const createCommonStyles = (
       maxWidth: layout.contentMaxWidthWide,
       alignSelf: 'center',
     },
+    contentColumnDocument: {
+      flex: 1,
+      width: '100%',
+      maxWidth: layout.contentMaxWidthDocument,
+      alignSelf: 'center',
+    },
     // The cap for a scroll view's contentContainerStyle and for ContentColumnView: no flex, which would shrink a
     // scroll view's content to the viewport and make a pinned sibling take half the screen.
     scrollContentColumn: {
@@ -603,6 +611,11 @@ export const createCommonStyles = (
     scrollContentColumnWide: {
       width: '100%',
       maxWidth: layout.contentMaxWidthWide,
+      alignSelf: 'center',
+    },
+    scrollContentColumnDocument: {
+      width: '100%',
+      maxWidth: layout.contentMaxWidthDocument,
       alignSelf: 'center',
     },
     contentColumnFull: {
