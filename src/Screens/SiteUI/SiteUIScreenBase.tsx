@@ -119,7 +119,7 @@ export const SiteUIScreenBase = ({initialUrl, initialKey = ''}: Props) => {
   });
 
   return (
-    <AppView disablePreRegistrationWarning={true}>
+    <AppView contentWidth={'full'} disablePreRegistrationWarning={true}>
       <WebView<WebViewProps>
         source={{uri: webviewUrl}}
         key={key}

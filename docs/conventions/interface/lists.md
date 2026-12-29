@@ -59,6 +59,7 @@ would lose the user's place.
 
 - **Lists don't scroll to the top this way on an iPad.** `AppFlashList` and `AppScrollView` see to it, so a screen has
   nothing to set.
+- **Nor does a `WebView`.** It has no prop for this, so our patch to `react-native-webview` turns it off.
 - **Set `scrollsToTop={false}`** on a scroll view that is neither of those, and on overlays, nested scrollers and lists
   that keep their own position. iOS also ignores the tap when more than one scroll view on screen accepts it.
   `ScrollingContentView` already does.

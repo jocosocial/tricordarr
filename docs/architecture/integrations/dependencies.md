@@ -31,6 +31,8 @@ The files are in `patches/`. How to update one is in [Native Code](../../convent
   - Long titles can wrap, and items accept a long press.
 - **react-native-image-crop-picker**: the iPhone camera's flash starts off instead of on Auto.
 - **react-navigation-header-buttons**: `HeaderButtons` accepts a `style`.
+- **react-native-webview**: on an iPad, a tap on a header button no longer scrolls the page to its top. The package has no
+  `scrollsToTop` prop. [Lists](../../conventions/interface/lists.md#tapping-the-status-bar) explains the problem.
 
 ### Until the package is fixed
 

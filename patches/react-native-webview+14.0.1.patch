@@ -1,0 +1,14 @@
+diff --git a/node_modules/react-native-webview/apple/RNCWebViewImpl.m b/node_modules/react-native-webview/apple/RNCWebViewImpl.m
+index 3890426..d0c0d0f 100644
+--- a/node_modules/react-native-webview/apple/RNCWebViewImpl.m
++++ b/node_modules/react-native-webview/apple/RNCWebViewImpl.m
+@@ -543,6 +543,9 @@ - (void)didMoveToWindow
+     if (_pullToRefreshEnabled) {
+       [self addPullToRefreshControl];
+     }
++    // On an iPad, a tap on a header button also counts as a status bar tap and would scroll the page to its top.
++    // https://github.com/facebook/react-native/issues/56061
++    _webView.scrollView.scrollsToTop = UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPad;
+     _webView.scrollView.scrollEnabled = _scrollEnabled;
+     _webView.scrollView.pagingEnabled = _pagingEnabled;
+     //For UIRefreshControl to work correctly, the bounces should always be true
