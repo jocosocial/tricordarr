@@ -1,6 +1,7 @@
 import type {RouteProp} from '@react-navigation/native';
 import React from 'react';
 
+import {HelpFABView} from '#src/Components/Buttons/FloatingActionButtons/HelpFABView';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {DownloadButtonHelpTopicView} from '#src/Components/Views/Help/Common/DownloadButtonHelpTopicView';
@@ -53,14 +54,9 @@ export const EventHelpScreen = ({route}: EventHelpScreenProps) => {
             </HelpTopicView>
           </HelpChapterTitleView>
         )}
-        <HelpChapterTitleView title={'Actions'}>
-          <HelpTopicView title={'Location'} icon={AppIcons.map}>
-            Tap Location to open the deck map. Long press Location for additional actions.
-          </HelpTopicView>
-          <HelpTopicView title={'Favorite/Follow'} icon={AppIcons.favorite}>
-            Favoriting an event adds it to a list of all of your favorites. You can see all of your favorite events with
-            a filter. You will receive a push notification reminder before any favorite event starts.
-          </HelpTopicView>
+        <HelpChapterTitleView title={'Floating Action Button'}>
+          <HelpFABView icon={AppIcons.events} label={'Event'} />
+          <HelpTopicView>Open the screens that go with this event.</HelpTopicView>
           <HelpTopicView title={'Forum'} icon={AppIcons.forum}>
             Open the forum thread for this event to discuss it with other attendees. This option only appears if the
             event has a forum.
@@ -68,6 +64,22 @@ export const EventHelpScreen = ({route}: EventHelpScreenProps) => {
           <OverlappingHelpTopicView />
           <HelpTopicView title={'Photostream'} icon={AppIcons.photostream}>
             View photos from the Photostream associated with this event.
+          </HelpTopicView>
+          {!isOfficial && (
+            <HelpTopicView title={'Set Organizer'} icon={AppIcons.performer}>
+              Create or edit a performer profile for yourself as the organizer of this Shadow Event. This can only be
+              done before sailing (or contact the TwitarrTeam for assistance while on board). All profile content is
+              subject to moderator review.
+            </HelpTopicView>
+          )}
+        </HelpChapterTitleView>
+        <HelpChapterTitleView title={'Actions'}>
+          <HelpTopicView title={'Location'} icon={AppIcons.map}>
+            Tap Location to open the deck map. Long press Location for additional actions.
+          </HelpTopicView>
+          <HelpTopicView title={'Favorite/Follow'} icon={AppIcons.favorite}>
+            Favoriting an event adds it to a list of all of your favorites. You can see all of your favorite events with
+            a filter. You will receive a push notification reminder before any favorite event starts.
           </HelpTopicView>
           <ShareButtonHelpTopicView />
           <DownloadButtonHelpTopicView>
@@ -78,13 +90,6 @@ export const EventHelpScreen = ({route}: EventHelpScreenProps) => {
             Tap to open this event in Sched.com in your browser. Long press to copy the Sched.com link to your
             clipboard.
           </HelpTopicView>
-          {!isOfficial && (
-            <HelpTopicView title={'Set Organizer'} icon={AppIcons.performer}>
-              Create or edit a performer profile for yourself as the organizer of this Shadow Event. This can only be
-              done before sailing (or contact the TwitarrTeam for assistance while on board). All profile content is
-              subject to moderator review.
-            </HelpTopicView>
-          )}
           <HelpButtonHelpTopicView />
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Privileged Actions'}>

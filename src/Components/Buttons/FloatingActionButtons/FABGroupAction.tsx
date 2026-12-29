@@ -12,9 +12,20 @@ interface Props {
   color?: string;
   backgroundColor?: string;
   testID: string;
+  /** Grays the action out and ignores taps on it. Paper's group has no disabled state of its own. */
+  disabled?: boolean;
 }
 
-export const FabGroupAction = ({icon, label, onPress, backgroundColor, color, testID}: Props): FabGroupActionType => {
+/** Builds one action of a BaseFABGroup. It uses hooks, so call it on every render and leave out the result instead. */
+export const FabGroupAction = ({
+  icon,
+  label,
+  onPress,
+  backgroundColor,
+  color,
+  testID,
+  disabled = false,
+}: Props): FabGroupActionType => {
   const {theme} = useAppTheme();
   const {asPrivilegedUser} = useElevation();
 
@@ -24,6 +35,19 @@ export const FabGroupAction = ({icon, label, onPress, backgroundColor, color, te
     : backgroundColor
       ? backgroundColor
       : theme.colors.inverseSurface;
+
+  if (disabled) {
+    return {
+      icon,
+      label,
+      color: theme.colors.onSurfaceDisabled,
+      labelTextColor: theme.colors.onSurfaceDisabled,
+      accessibilityLabel: label && `${label}, unavailable`,
+      style: {backgroundColor: theme.colors.surfaceDisabled},
+      onPress: () => {},
+      testID,
+    };
+  }
 
   return {
     icon: icon,

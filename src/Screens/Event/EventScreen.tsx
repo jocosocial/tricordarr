@@ -2,6 +2,7 @@ import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useEffect} from 'react';
 import {View} from 'react-native';
 
+import {EventFABGroup} from '#src/Components/Buttons/FloatingActionButtons/EventFABGroup';
 import {HeaderFavoriteButton} from '#src/Components/Buttons/HeaderButtons/HeaderFavoriteButton';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {EventScreenActionsMenu} from '#src/Components/Menus/Events/EventScreenActionsMenu';
@@ -72,6 +73,7 @@ const EventScreenInner = ({navigation, route}: Props) => {
       onRefresh={refetch}
       showLocationActions={true}
       columnsPreset={'equal'}
+      fab={eventData && <EventFABGroup event={eventData} />}
     />
   );
 };

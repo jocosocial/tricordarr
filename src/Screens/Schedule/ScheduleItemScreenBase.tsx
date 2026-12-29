@@ -49,6 +49,8 @@ interface Props {
   showLocationActions?: boolean;
   /** The proportions of the two columns, where the page has room for them. */
   columnsPreset?: ColumnsPreset;
+  /** A floating action button over the content, which then gets room to scroll clear of it. */
+  fab?: ReactNode;
 }
 
 /**
@@ -64,6 +66,7 @@ export const ScheduleItemScreenBase = ({
   initialReadCount,
   showLocationActions = false,
   columnsPreset = 'sidebar',
+  fab,
 }: Props) => {
   const openPath = useOpenPath();
   const {commonStyles} = useStyles();
@@ -303,6 +306,7 @@ export const ScheduleItemScreenBase = ({
       <View style={commonStyles.flex} onLayout={onLayout}>
         <ScrollingContentView
           isStack={true}
+          overScroll={!!fab}
           refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
           {inColumns ? (
             <ColumnsView preset={columnsPreset} columns={[details, about]} />
@@ -315,6 +319,7 @@ export const ScheduleItemScreenBase = ({
         </ScrollingContentView>
       </View>
       {'fezID' in eventData && <LFGMembershipView lfg={eventData} />}
+      {fab}
     </AppView>
   );
 };
