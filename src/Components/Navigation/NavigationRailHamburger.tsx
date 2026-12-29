@@ -44,10 +44,10 @@ export const NavigationRailHamburger = ({onPress, expanded}: NavigationRailHambu
           borderRadius: DOT_SIZE / 2,
           backgroundColor: theme.colors.error,
           borderWidth: 1.5,
-          borderColor: theme.colors.elevation.level2,
+          borderColor: theme.colors.navigationChrome,
         },
       }),
-    [theme.colors.elevation.level2, theme.colors.error],
+    [theme.colors.navigationChrome, theme.colors.error],
   );
 
   return (
