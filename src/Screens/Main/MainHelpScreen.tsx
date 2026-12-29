@@ -4,6 +4,7 @@ import {HelpFABView} from '#src/Components/Buttons/FloatingActionButtons/HelpFAB
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpChapterTitleView} from '#src/Components/Views/Help/HelpChapterTitleView';
+import {HelpSwipeGripView} from '#src/Components/Views/Help/HelpSwipeGripView';
 import {HelpTopicView} from '#src/Components/Views/Help/HelpTopicView';
 import {AppIcons} from '#src/Enums/Icons';
 
@@ -35,9 +36,11 @@ export const MainHelpScreen = () => {
             Most items in a list can be long-pressed to open a menu of additional context-specific actions.
           </HelpTopicView>
           <HelpTopicView title={'Swipe'}>
-            Some list items can be swiped to the left or right to perform actions. The orientation of the swipe can be
-            customized in the Appearance settings.
+            Some list items can be swiped to the left or right to perform actions. A grip on a row's edge means the row
+            can be swiped from that side for more actions. A row can have a grip on either side or both. The orientation
+            of the swipe can be customized in the Appearance settings.
           </HelpTopicView>
+          <HelpSwipeGripView />
         </HelpChapterTitleView>
       </ScrollingContentView>
     </AppView>

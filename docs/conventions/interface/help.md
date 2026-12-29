@@ -19,7 +19,7 @@ Do Not Document
 * **Incidental gestures with no visible affordance**, such as long-press to copy text, tap-to-open on an obvious link or row, or pull to refresh. Users discover these by habit, and the platform conventions carry them.
 * **Standard platform behavior** (scrolling, keyboard, back, text selection).
 * **Plain text, labels, and rows** that already say what they do.
-* **Every row-level swipe or selection mode**, by default. Document one only if it is the *only* way to reach an important action (see below).
+* **Every row-level swipe or selection mode**, by default. Document one only if it is the *only* way to reach an important action (see below). The grip that marks a swipeable row is explained once, in the shared "Swipe" topic.
 * **Implementation details** or anything that changes frequently enough that the Help will be stale.
 
 Platform Wording
@@ -35,7 +35,7 @@ Help describes the device in the user's hand. Never name the other platform, its
 Judgment Calls
 --------------
 
-When a hidden gesture is the **only** way to do something that matters (e.g. swipe-to-delete with no menu equivalent), document it, ideally once in a shared topic rather than per screen. If the same action is also reachable from a visible button or menu item, document the visible one and skip the gesture.
+When a gesture is the **only** way to do something that matters (e.g. swipe-to-delete with no menu equivalent), document it, ideally once in a shared topic rather than per screen. If the same action is also reachable from a visible button or menu item, document the visible one and skip the gesture.
 
 A quick test before adding an entry:
 
