@@ -189,6 +189,7 @@ describe('link table', () => {
       // The link spreadsheet screen shows its verification on the same page, so the web UI's verify page is an alias.
       '/admin/performer/link/verify': '/admin/performer/link',
       '/admin/dailythemes': '/dailyThemes',
+      '/admin/hunts': '/hunts',
       '/communitysupport/seamail': '/seamail?asPrivilegedUser=CommunitySupport',
       '/directory': '/users',
       [`/forum//${UUID}`]: `/forum/${UUID}`,

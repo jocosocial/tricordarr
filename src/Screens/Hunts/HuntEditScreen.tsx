@@ -12,16 +12,16 @@ import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
-import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
-import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useCanManageHunts} from '#src/Hooks/Hunt/useCanManageHunts';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {assertStickersWithinLimits, parseHuntPuzzlesJson} from '#src/Libraries/Admin/HuntPuzzles';
 import {alertDeleteHunt} from '#src/Libraries/Alerts/AdminAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
+import {routeHasID} from '#src/Navigation/Split/PaneModel';
+import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCreateHuntMutation, useDeleteHuntMutation, usePatchHuntMutation} from '#src/Queries/Admin/HuntMutations';
 import {useHuntAdminQuery} from '#src/Queries/Admin/HuntQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -32,16 +32,14 @@ import type {AdminHuntFormValues} from '#src/Types/FormValues';
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.huntEditScreen>;
 
 /**
- * Creates a hunt, or edits an existing one and lists its puzzles. Same Hunt Manager or TwitarrTeam
- * checkpoint as HuntManageScreen.
+ * Creates a hunt, or edits an existing one and lists its puzzles. Only for users who can manage hunts.
  */
 export const HuntEditScreen = (props: Props) => {
-  const {hasHuntManager} = useRoles();
-  const {hasTwitarrTeam} = usePrivilege();
+  const canManageHunts = useCanManageHunts();
 
   return (
     <LoggedInScreen>
-      <NoAccessScreen hasAccess={hasHuntManager || hasTwitarrTeam}>
+      <NoAccessScreen hasAccess={canManageHunts}>
         <DisabledFeatureScreen feature={SwiftarrFeature.hunts} onlyWhenOffForAll={true}>
           <HuntEditScreenInner {...props} />
         </DisabledFeatureScreen>
@@ -67,6 +65,17 @@ const HuntEditScreenInner = ({route, navigation}: Props) => {
       headerRight: getNavButtons,
     });
   }, [getNavButtons, navigation]);
+
+  /** Leaves the form after a delete, along with the hunt's own screen below it, which has nothing left to show. */
+  const closeDeletedHunt = (deletedID: string) => {
+    const {routes, index} = navigation.getState();
+    const isHuntBelow = routeHasID(routes[index - 1], [CommonStackComponents.huntScreen], 'huntID', deletedID);
+    if (isHuntBelow && index > 1) {
+      navigation.pop(2);
+    } else {
+      navigation.goBack();
+    }
+  };
 
   const initialValues: AdminHuntFormValues = {
     title: data?.title ?? '',
@@ -149,12 +158,13 @@ const HuntEditScreenInner = ({route, navigation}: Props) => {
                     deleteMutation.mutate(data.huntID, {
                       onSuccess: () => {
                         setSnackbarPayload({message: 'Hunt deleted.', messageType: 'success'});
-                        navigation.goBack();
+                        closeDeletedHunt(data.huntID);
                       },
                     }),
                   )
                 }
                 isLoading={deleteMutation.isPending}
+                disabled={deleteMutation.isPending}
               />
             </PaddedContentView>
           </>

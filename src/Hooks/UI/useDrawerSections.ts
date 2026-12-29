@@ -19,7 +19,7 @@ export const useDrawerSections = (): DrawerSection[] => {
   const {baseUrl: menuContentBaseUrl} = useMenuContentBaseUrl();
   const enableDiningMenus = appConfig.enableExperiments && !!menuContentBaseUrl;
   const {hasTwitarrTeam, hasModerator, hasVerified} = usePrivilege();
-  const {hasShutternaut, hasShutternautManager, hasAccountManager, hasHuntManager} = useRoles();
+  const {hasShutternaut, hasShutternautManager, hasAccountManager} = useRoles();
   const canAccessCommunitySupport = useCommunitySupportAccess();
   const badges = usePrivilegedBadgeCounts();
   const navChrome = useNavChrome();
@@ -37,7 +37,6 @@ export const useDrawerSections = (): DrawerSection[] => {
         hasShutternaut,
         hasShutternautManager,
         hasAccountManager,
-        hasHuntManager,
         canAccessCommunitySupport,
         enableDiningMenus,
         communitySupportBadge: badges.communitySupport,
@@ -54,7 +53,6 @@ export const useDrawerSections = (): DrawerSection[] => {
       hasShutternaut,
       hasShutternautManager,
       hasAccountManager,
-      hasHuntManager,
       canAccessCommunitySupport,
       enableDiningMenus,
       badges,

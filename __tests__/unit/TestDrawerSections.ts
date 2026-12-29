@@ -18,7 +18,6 @@ const noRoles: DrawerSectionInputs = {
   hasShutternaut: false,
   hasShutternautManager: false,
   hasAccountManager: false,
-  hasHuntManager: false,
   canAccessCommunitySupport: false,
   enableDiningMenus: false,
   communitySupportBadge: 0,
@@ -122,10 +121,6 @@ describe('drawer Server Admin access', () => {
   it('no longer offers Server Admin to Account Managers, whose tools moved to Special Roles', () => {
     expect(labels({hasAccountManager: true})).not.toContain('Server Admin');
   });
-
-  it('does not offer Server Admin to Hunt Managers, whose hunt tools are no longer in it', () => {
-    expect(labels({hasHuntManager: true})).not.toContain('Server Admin');
-  });
 });
 
 describe('drawer registration code access', () => {
@@ -138,13 +133,10 @@ describe('drawer registration code access', () => {
   });
 });
 
-describe('drawer puzzle hunt management access', () => {
-  it('does not offer Manage Puzzle Hunts without the manager role or TwitarrTeam', () => {
-    expect(labels()).not.toContain('Manage Puzzle Hunts');
-  });
-
-  it.each([{hasHuntManager: true}, {hasTwitarrTeam: true}])('offers Manage Puzzle Hunts to %o', grant => {
-    expect(labels(grant)).toContain('Manage Puzzle Hunts');
+describe('drawer puzzle hunts', () => {
+  it('has one row for everyone, since hunts are managed from their own screens', () => {
+    expect(labels().filter(label => label.includes('Hunt'))).toEqual(['Puzzle Hunts']);
+    expect(labels({hasTwitarrTeam: true}).filter(label => label.includes('Hunt'))).toEqual(['Puzzle Hunts']);
   });
 });
 

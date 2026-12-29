@@ -77,7 +77,6 @@ export interface DrawerSectionInputs {
   hasShutternaut: boolean;
   hasShutternautManager: boolean;
   hasAccountManager: boolean;
-  hasHuntManager: boolean;
   canAccessCommunitySupport: boolean;
   /** Dining menus are available: experiments are on and the server provides a menu content base URL. */
   enableDiningMenus: boolean;
@@ -131,7 +130,6 @@ export const buildDrawerSections = (inputs: DrawerSectionInputs): DrawerSection[
     hasShutternaut,
     hasShutternautManager,
     hasAccountManager,
-    hasHuntManager,
     canAccessCommunitySupport,
     enableDiningMenus,
   } = inputs;
@@ -194,10 +192,6 @@ export const buildDrawerSections = (inputs: DrawerSectionInputs): DrawerSection[
         ...gated(
           hasAccountManager || hasTwitarrTeam,
           destination('regCodes', 'Registration Codes', AppIcons.registrationCode, ['admin', 'regcodes']),
-        ),
-        ...gated(
-          hasHuntManager || hasTwitarrTeam,
-          destination('huntManage', 'Manage Puzzle Hunts', AppIcons.hunts, ['admin', 'hunts']),
         ),
         ...gated(
           canAccessCommunitySupport,

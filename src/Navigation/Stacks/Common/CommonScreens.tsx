@@ -117,7 +117,6 @@ import {HuntEditScreen} from '#src/Screens/Hunts/HuntEditScreen';
 import {HuntHelpScreen} from '#src/Screens/Hunts/HuntHelpScreen';
 import {HuntListScreen} from '#src/Screens/Hunts/HuntListScreen';
 import {HuntManageHelpScreen} from '#src/Screens/Hunts/HuntManageHelpScreen';
-import {HuntManageScreen} from '#src/Screens/Hunts/HuntManageScreen';
 import {HuntPuzzleEditScreen} from '#src/Screens/Hunts/HuntPuzzleEditScreen';
 import {HuntPuzzleScreen} from '#src/Screens/Hunts/HuntPuzzleScreen';
 import {HuntScreen} from '#src/Screens/Hunts/HuntScreen';
@@ -1356,11 +1355,6 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.adminBoardgamesScreen}
         component={AdminBoardgamesScreen}
         options={{title: 'Board Game Catalog'}}
-      />
-      <Stack.Screen
-        name={CommonStackComponents.huntManageScreen}
-        component={HuntManageScreen}
-        options={{title: 'Manage Puzzle Hunts'}}
       />
       <Stack.Screen name={CommonStackComponents.huntEditScreen} component={HuntEditScreen} options={{title: 'Hunt'}} />
       <Stack.Screen

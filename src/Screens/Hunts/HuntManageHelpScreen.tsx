@@ -1,6 +1,5 @@
 import React from 'react';
 
-import {HelpFABView} from '#src/Components/Buttons/FloatingActionButtons/HelpFABView';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
@@ -18,13 +17,12 @@ export const HuntManageHelpScreen = () => {
       <ScrollingContentView isStack={true} overScroll={true}>
         <HelpChapterTitleView title={'General'}>
           <HelpTopicView>
-            A hunt is a collection of puzzles that players work through over the cruise. Manage Puzzle Hunts is in the
-            Special Roles section of the app drawer, and is available to users with the Hunt Manager role and to
-            TwitarrTeam and above.
+            A hunt is a collection of puzzles that players work through over the cruise. Hunts are managed from the
+            Puzzle Hunts screens by users with the Hunt Manager role and by TwitarrTeam and above.
           </HelpTopicView>
           <HelpTopicView>
-            The hunt list shows every hunt on the server. Open one to edit it, or use the New Hunt button to make
-            another.
+            The hunt list shows every hunt on the server. Open one and press Edit in its header to change it, or use the
+            New Hunt button on the list to make another.
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Hunts'}>
@@ -62,13 +60,14 @@ export const HuntManageHelpScreen = () => {
             added or changed later.
           </HelpTopicView>
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Floating Action Button'}>
-          <HelpFABView icon={AppIcons.new} label={'New Hunt'} />
-          <HelpTopicView>
-            Press the "New Hunt" button in the lower right of the hunt list to create a hunt.
-          </HelpTopicView>
-        </HelpChapterTitleView>
         <HelpChapterTitleView title={'Privileged Actions'}>
+          <HelpTopicView title={'New Hunt'} icon={AppIcons.new}>
+            In the lower right of the hunt list. Creates a hunt.
+          </HelpTopicView>
+          <HelpTopicView title={'Edit'} icon={AppIcons.edit}>
+            In the header of a hunt. Opens its title, description, and every puzzle, including ones that are still
+            locked.
+          </HelpTopicView>
           <HelpTopicView title={'Delete Hunt'}>
             At the bottom of an existing hunt. Deletes the hunt and all of its puzzles after a confirmation. This cannot
             be undone.

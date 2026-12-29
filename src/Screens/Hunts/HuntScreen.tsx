@@ -17,6 +17,7 @@ import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useCanManageHunts} from '#src/Hooks/Hunt/useCanManageHunts';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -37,12 +38,18 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
 const MIN_UNLOCK_REFETCH_MS = 30_000;
 
 /**
- * Hunt detail: markdown description, unlocked puzzles, and next unlock time.
+ * Hunt detail: markdown description, unlocked puzzles, and next unlock time. Users who can manage hunts can also edit it
+ * here, including while pre-registration or a feature switch keeps players out.
  */
 export const HuntScreen = (props: Props) => {
+  const canManageHunts = useCanManageHunts();
+
   return (
-    <PreRegistrationScreen helpPath={AppPaths.huntHelp()}>
-      <DisabledFeatureScreen feature={SwiftarrFeature.hunts} urlPath={`/hunt/${props.route.params.huntID}`}>
+    <PreRegistrationScreen helpPath={AppPaths.huntHelp()} allowed={canManageHunts}>
+      <DisabledFeatureScreen
+        feature={SwiftarrFeature.hunts}
+        urlPath={`/hunt/${props.route.params.huntID}`}
+        onlyWhenOffForAll={canManageHunts}>
         <HuntScreenInner {...props} />
       </DisabledFeatureScreen>
     </PreRegistrationScreen>
@@ -55,6 +62,7 @@ export const HuntScreen = (props: Props) => {
  */
 const HuntScreenInner = ({navigation, route}: Props) => {
   const openPath = useOpenPath();
+  const canManageHunts = useCanManageHunts();
   // Shown, not focused: in the list pane the hunt is on screen while the puzzle beside it has the focus.
   const isShown = useIsShown();
   const {data, isLoading, error, refetch} = useHuntQuery({
@@ -94,11 +102,12 @@ const HuntScreenInner = ({navigation, route}: Props) => {
     () => (
       <HuntHeaderButtons
         onHelp={() => openPath(AppPaths.huntHelp())}
+        onEdit={canManageHunts ? () => openPath(AppPaths.huntEdit(route.params.huntID)) : undefined}
         shareContentType={ShareContentType.hunt}
         shareContentID={route.params.huntID}
       />
     ),
-    [openPath, route.params.huntID],
+    [canManageHunts, openPath, route.params.huntID],
   );
 
   useEffect(() => {

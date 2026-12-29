@@ -61,7 +61,7 @@ describe('incoming link routes', () => {
     ['/userrole/shutternaut/manage', 'ShutternautManageScreen'],
     ['/admin/regcodes', 'RegCodeManageScreen'],
     [`/admin/regcodes/showuser/${uuid}`, 'UserRegCodeScreen'],
-    ['/admin/hunts', 'HuntManageScreen'],
+    ['/admin/hunts', 'HuntListScreen'],
     [`/events/personal/${uuid}`, 'SiteUILinkScreen'],
     ['/boardgames', 'BoardgameListScreen'],
     [`/boardgames/${uuid}`, 'BoardgameScreen'],

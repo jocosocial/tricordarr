@@ -28,7 +28,6 @@ const everyRole: DrawerSectionInputs = {
   hasShutternaut: true,
   hasShutternautManager: true,
   hasAccountManager: true,
-  hasHuntManager: true,
   canAccessCommunitySupport: true,
   enableDiningMenus: true,
   communitySupportBadge: 0,

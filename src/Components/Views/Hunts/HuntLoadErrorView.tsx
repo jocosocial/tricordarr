@@ -1,5 +1,5 @@
 import {HttpStatusCode} from 'axios';
-import React from 'react';
+import React, {type PropsWithChildren} from 'react';
 import type {RefreshControlProps} from 'react-native';
 import {Text} from 'react-native-paper';
 
@@ -10,7 +10,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 type HuntLoadResource = 'hunts' | 'hunt' | 'puzzle';
 
-interface HuntLoadErrorViewProps {
+interface HuntLoadErrorViewProps extends PropsWithChildren {
   status?: number;
   resource: HuntLoadResource;
   refreshControl?: React.ReactElement<RefreshControlProps>;
@@ -43,9 +43,10 @@ const genericMessage = (resource: HuntLoadResource): string => {
 };
 
 /**
- * Retryable error for hunt queries. Swiftarr 404s locked or missing puzzles.
+ * Retryable error for hunt queries. Swiftarr 404s locked or missing puzzles. Children are drawn over it, for a floating
+ * button that works without the data.
  */
-export const HuntLoadErrorView = ({status, resource, refreshControl}: HuntLoadErrorViewProps) => {
+export const HuntLoadErrorView = ({status, resource, refreshControl, children}: HuntLoadErrorViewProps) => {
   const {commonStyles} = useStyles();
   const message = status === HttpStatusCode.NotFound ? notFoundMessage(resource) : genericMessage(resource);
 
@@ -56,6 +57,7 @@ export const HuntLoadErrorView = ({status, resource, refreshControl}: HuntLoadEr
           <Text style={commonStyles.onBackground}>{message}</Text>
         </PaddedContentView>
       </ScrollingContentView>
+      {children}
     </AppView>
   );
 };
