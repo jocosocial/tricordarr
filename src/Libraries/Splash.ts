@@ -27,12 +27,13 @@ export const holdSplash = () => {
  * Reveals the app by removing the launch splash. Call it once there is something worth showing: the first screen, or an
  * error screen that replaces it. Every way startup can end needs a call, or the user waits for the time limit.
  *
- * It never throws, because error screens depend on it. Calling it again does nothing.
+ * It never throws, because error screens depend on it. Calling it again does nothing. If hiding fails, the time limit
+ * stays in place to try once more.
  */
 export const hideSplash = () => {
-  clearTimeout(timeLimit);
   try {
     SplashScreen.hide();
+    clearTimeout(timeLimit);
   } catch (error) {
     logger.error('Failed to hide the splash screen:', error);
   }

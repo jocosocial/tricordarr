@@ -65,6 +65,28 @@ describe('hideSplash', () => {
     jest.useRealTimers();
   });
 
+  it('stops the time limit once the splash is hidden', () => {
+    jest.useFakeTimers();
+    holdSplash();
+    hideSplash();
+    jest.advanceTimersByTime(60_000);
+    expect(mockHideSplash).toHaveBeenCalledTimes(1);
+    jest.useRealTimers();
+  });
+
+  it('tries again at the time limit when hiding fails', () => {
+    jest.useFakeTimers();
+    holdSplash();
+    mockHideSplash.mockImplementationOnce(() => {
+      throw new Error('native');
+    });
+    hideSplash();
+    expect(mockHideSplash).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(10_000);
+    expect(mockHideSplash).toHaveBeenCalledTimes(2);
+    jest.useRealTimers();
+  });
+
   it('never throws, so it cannot break an error screen', () => {
     mockHideSplash.mockImplementation(() => {
       throw new Error('native');
