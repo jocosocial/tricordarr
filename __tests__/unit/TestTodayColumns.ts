@@ -30,24 +30,29 @@ describe('getTodayColumns', () => {
     expect(at(ROOMY_MIN_WIDTH - 1)[1][0]).toBe('planner');
   });
 
-  it('groups the day, then warnings and general, then the planner', () => {
+  it('groups the day, then alerts and general, then the planner', () => {
     expect(getTodayColumns({availableWidth: WIDE, isTabletLayout: true, shown: everything})).toEqual([
       ['header', 'announcements', 'dailyTheme'],
       [
         'timezoneWarning',
         'clockWarning',
+        'appUpdate',
         'preRegistration',
         'welcomeAboard',
         'moderator',
         'twitarrTeam',
         'communitySupport',
-        'appUpdate',
       ],
       ['planner'],
     ]);
   });
 
-  it('drops to two columns when the last warning or general card goes, without moving a card', () => {
+  it('leads with the alerts, under the header, when the planner takes the second column', () => {
+    const [first] = getTodayColumns({availableWidth: NARROW, isTabletLayout: true, shown: everything});
+    expect(first.slice(0, 5)).toEqual(['header', 'timezoneWarning', 'clockWarning', 'appUpdate', 'announcements']);
+  });
+
+  it('drops to two columns when the last alert or general card goes, without moving a card', () => {
     const shown = show('header', 'announcements', 'dailyTheme', 'planner');
     expect(getTodayColumns({availableWidth: WIDE, isTabletLayout: true, shown})).toEqual([
       ['header', 'announcements', 'dailyTheme'],

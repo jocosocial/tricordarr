@@ -95,11 +95,12 @@ nobody to list, it is the one column it always was.
 A phone stacks the Today cards. A tablet puts them side by side, so more of them are in view. `getTodayColumns` decides
 from the space beside the rail and from which cards are showing.
 
-- **From 1000**, there are three: the day's information (date, announcements, theme), then warnings and general cards
-  (welcome, role summaries, app update), then the planner. The planner is at most as wide as a list pane, and never more
-  than a third.
+- **From 1000**, there are three: the day's information (date, announcements, theme), then alerts and general cards
+  (welcome, role summaries), then the planner. The planner is at most as wide as a list pane, and never more than a
+  third.
 - **Narrower**, there are two columns, with the planner at the top of the second.
-- **An empty column is never drawn.** From 1000, with no warnings or general cards, the day's information and the
+- **Alerts come before other cards.** Time warnings and the app update notice lead their column, below only the date.
+- **An empty column is never drawn.** From 1000, with no alerts or general cards, the day's information and the
   planner share the screen equally. The theme stays with the day's information.
 - **The cards say the same as on a phone.** Only the planner differs: it shows five hours instead of three.
 

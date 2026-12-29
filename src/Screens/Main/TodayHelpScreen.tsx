@@ -38,7 +38,7 @@ export const TodayHelpScreen = () => {
             Day Planner. It appears once you are logged in and registration is open.
           </HelpTopicView>
           <HelpTopicView title={'App Updates'}>
-            If there's a new version of the app available, you'll see a notification at the bottom of the Today screen
+            If there's a new version of the app available, you'll see a notification near the top of the Today screen
             with information about the update.
           </HelpTopicView>
         </HelpChapterTitleView>

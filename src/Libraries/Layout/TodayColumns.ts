@@ -5,6 +5,7 @@ export type TodayCardSlot =
   | 'header'
   | 'timezoneWarning'
   | 'clockWarning'
+  | 'appUpdate'
   | 'announcements'
   | 'preRegistration'
   | 'welcomeAboard'
@@ -12,14 +13,14 @@ export type TodayCardSlot =
   | 'planner'
   | 'moderator'
   | 'twitarrTeam'
-  | 'communitySupport'
-  | 'appUpdate';
+  | 'communitySupport';
 
-/** The order the cards stack in on a phone. */
+/** The order the cards stack in on a phone. Alerts come first, under the header. */
 export const TODAY_CARD_ORDER: readonly TodayCardSlot[] = [
   'header',
   'timezoneWarning',
   'clockWarning',
+  'appUpdate',
   'announcements',
   'preRegistration',
   'welcomeAboard',
@@ -28,39 +29,33 @@ export const TODAY_CARD_ORDER: readonly TodayCardSlot[] = [
   'moderator',
   'twitarrTeam',
   'communitySupport',
-  'appUpdate',
 ];
 
 /** The day's information. */
 const DAILY: readonly TodayCardSlot[] = ['header', 'announcements', 'dailyTheme'];
-/** Warnings, and general cards that are not about the day. */
+/** Alerts first, then general cards that are not about the day. */
 const GENERAL: readonly TodayCardSlot[] = [
   'timezoneWarning',
   'clockWarning',
+  'appUpdate',
   'preRegistration',
   'welcomeAboard',
   'moderator',
   'twitarrTeam',
   'communitySupport',
-  'appUpdate',
 ];
 /** Two columns where the planner has no column of its own. */
 const BESIDE_PLANNER: readonly TodayCardSlot[] = [
   'header',
   'timezoneWarning',
   'clockWarning',
+  'appUpdate',
   'announcements',
   'preRegistration',
   'welcomeAboard',
   'dailyTheme',
 ];
-const UNDER_PLANNER: readonly TodayCardSlot[] = [
-  'planner',
-  'moderator',
-  'twitarrTeam',
-  'communitySupport',
-  'appUpdate',
-];
+const UNDER_PLANNER: readonly TodayCardSlot[] = ['planner', 'moderator', 'twitarrTeam', 'communitySupport'];
 
 export interface TodayColumnsInputs {
   /** The width the screen has, beside the rail. */
@@ -72,7 +67,7 @@ export interface TodayColumnsInputs {
 
 /**
  * The Today cards that are showing, by column. A phone has one column. A tablet has up to three: the day's information,
- * warnings and general, and the planner, or two where that is too narrow. A column never comes back empty, so it never
+ * alerts and general, and the planner, or two where that is too narrow. A column never comes back empty, so it never
  * takes room from the others. With room for three, dismissing a card never moves another one to a different group.
  */
 export const getTodayColumns = ({availableWidth, isTabletLayout, shown}: TodayColumnsInputs): TodayCardSlot[][] => {
