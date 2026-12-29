@@ -1,7 +1,8 @@
 # Card Images
 
 How to prepare a photo that ships with the app and fills the top of a card, such as the Today header. For images from the
-server, see [Images](../../architecture/interface/images.md).
+server, see [Images](../../architecture/interface/images.md). For photos of contributors, see
+[Contributor headshots](#contributor-headshots).
 
 Each photo has two files in the repository, with the same name:
 
@@ -44,3 +45,18 @@ magick original.jpg -auto-orient -resize '2160x1000^' -gravity center -extent 21
 
 The second command crops around the center. Change `-gravity`, or add an offset to `-extent`, to keep the subject in view.
 Then check the card on a phone and a tablet.
+
+## Contributor headshots
+
+The headshots on the About screen are small squares, so they follow their own size. Add new ones to `assets/contributors/`
+as 300 × 300 px JPEGs. They are shown at 100 points, which needs 300 pixels on a 3x phone screen.
+
+- **Center the face, and leave space around it.** The app rounds the corners.
+- **Start from an original at least 300 px on its shortest side.** Never enlarge a smaller one.
+- **Remove all metadata**, as with card photos.
+- **Don't add a master.** Ask the contributor for the photo again if you need a new crop.
+
+```sh
+magick original.jpg -auto-orient -resize '300x300^' -gravity center -extent 300x300 -colorspace sRGB -strip \
+  -sampling-factor 4:2:0 -interlace JPEG -quality 82 assets/contributors/name.jpg
+```
