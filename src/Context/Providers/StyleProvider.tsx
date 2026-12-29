@@ -675,12 +675,12 @@ export const StyleProvider = ({children}: PropsWithChildren) => {
     () =>
       StyleSheet.create({
         header: {
-          backgroundColor: theme.colors.elevation.level2,
+          backgroundColor: theme.colors.navigationChrome,
           borderBottomWidth: StyleSheet.hairlineWidth,
           borderBottomColor: theme.colors.outlineVariant,
         },
       }).header,
-    [theme.colors.elevation.level2, theme.colors.outlineVariant],
+    [theme.colors.navigationChrome, theme.colors.outlineVariant],
   );
 
   const screenOptions = useMemo(

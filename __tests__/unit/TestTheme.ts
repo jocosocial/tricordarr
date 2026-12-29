@@ -11,6 +11,10 @@ describe('twitarrThemeDark', () => {
     expect(twitarrThemeDark.colors.background).toBe('rgb(0, 0, 0)');
     expect(twitarrThemeDark.colors.surface).toBe('rgb(0, 0, 0)');
   });
+
+  it('draws the tablet rail and headers on the background color', () => {
+    expect(twitarrThemeDark.colors.navigationChrome).toBe(twitarrThemeDark.colors.background);
+  });
 });
 
 describe('navigation themes', () => {

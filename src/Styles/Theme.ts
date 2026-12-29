@@ -97,6 +97,8 @@ export const twitarrTheme = {
       level4: 'rgb(222, 234, 242)',
       level5: 'rgb(217, 231, 240)',
     },
+    // The tablet's rail and stack headers, which read as one surface around the content.
+    navigationChrome: 'rgb(232, 240, 246)',
     surfaceDisabled: 'rgba(25, 28, 30, 0.12)',
     onSurfaceDisabled: 'rgba(25, 28, 30, 0.38)',
     backdrop: 'rgba(43, 49, 55, 0.7)', // Alpha from 0.4
@@ -167,6 +169,8 @@ export const twitarrThemeDark = {
       level4: 'rgb(34, 36, 38)',
       level5: 'rgb(40, 42, 44)',
     },
+    // The same as the background, so only the hairlines separate the rail and headers from the content.
+    navigationChrome: 'rgb(0, 0, 0)',
     surfaceDisabled: 'rgba(226, 226, 229, 0.12)',
     onSurfaceDisabled: 'rgba(226, 226, 229, 0.38)',
     backdrop: 'rgba(25, 28, 30, 0.7)', // Alpha from 0.4

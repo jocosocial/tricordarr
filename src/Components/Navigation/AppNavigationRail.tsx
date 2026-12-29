@@ -79,7 +79,8 @@ const RailDestinationRow = React.memo(({item, expanded, onItemPress}: RailDestin
  * up with the one under each screen header; a vertical-only scrolling list of every drawer destination (the Main tabs
  * first, then each section, a labelled hairline band between them); and a fixed footer that holds Settings, Account and
  * other persistent icons. The right-edge hairline belongs to the part below the header, so the header band is one
- * unbroken horizontal bar. The icons don't move as it opens.
+ * unbroken horizontal bar. In the dark theme the line runs to the top as the rail opens, because its shadow can't be
+ * seen on black. The icons don't move as it opens.
  *
  * Tapping the band between two sections does the same as the hamburger, closer to the thumb. Tapping any destination or
  * the dimmed screens closes it, and DrawerProvider closes it on Android Back and on any navigation.
@@ -144,6 +145,7 @@ export const AppNavigationRail = () => {
   const scrimStyle = useAnimatedStyle(() => ({
     opacity: getRailOpenProgress(width.get(), leftInset) * RAIL_SCRIM_OPACITY,
   }));
+  const headerEdgeStyle = useAnimatedStyle(() => ({opacity: getRailOpenProgress(width.get(), leftInset)}));
 
   // An open keyboard would cover the footer.
   useEffect(() => {
@@ -221,7 +223,7 @@ export const AppNavigationRail = () => {
           top: 0,
           bottom: 0,
           left: 0,
-          backgroundColor: theme.colors.elevation.level2,
+          backgroundColor: theme.colors.navigationChrome,
           shadowColor: theme.colors.shadow,
           shadowOffset: {width: 4, height: 0},
           shadowRadius: 12,
@@ -230,7 +232,7 @@ export const AppNavigationRail = () => {
           flex: 1,
           paddingLeft: insets.left,
           overflow: 'hidden',
-          backgroundColor: theme.colors.elevation.level2,
+          backgroundColor: theme.colors.navigationChrome,
         },
         body: {
           flex: 1,
@@ -245,6 +247,14 @@ export const AppNavigationRail = () => {
           paddingLeft: RAIL_ROW_INSET,
           borderBottomWidth: StyleSheet.hairlineWidth,
           borderBottomColor: theme.colors.outlineVariant,
+        },
+        headerEdge: {
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          right: 0,
+          width: StyleSheet.hairlineWidth,
+          backgroundColor: theme.colors.outlineVariant,
         },
         title: {
           marginLeft: 8,
@@ -268,7 +278,7 @@ export const AppNavigationRail = () => {
       insets.bottom,
       insets.left,
       insets.top,
-      theme.colors.elevation.level2,
+      theme.colors.navigationChrome,
       theme.colors.onSurface,
       theme.colors.outlineVariant,
       theme.colors.scrim,
@@ -321,6 +331,7 @@ export const AppNavigationRail = () => {
                   Tricordarr
                 </Text>
               )}
+              {theme.dark && <Animated.View style={[styles.headerEdge, headerEdgeStyle]} pointerEvents={'none'} />}
             </View>
             <View style={styles.body}>
               <ScrollView

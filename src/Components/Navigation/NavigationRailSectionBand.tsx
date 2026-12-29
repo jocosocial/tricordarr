@@ -48,13 +48,13 @@ export const NavigationRailSectionBand = ({title, width, leftInset, onPress}: Na
         },
         label: {
           paddingHorizontal: RAIL_ROW_INSET * 2,
-          backgroundColor: theme.colors.elevation.level2,
+          backgroundColor: theme.colors.navigationChrome,
         },
         labelText: {
           color: theme.colors.onSurfaceVariant,
         },
       }),
-    [theme.colors.elevation.level2, theme.colors.onSurfaceVariant, theme.colors.outlineVariant],
+    [theme.colors.navigationChrome, theme.colors.onSurfaceVariant, theme.colors.outlineVariant],
   );
   // The label (and the background that breaks the line behind it) is invisible until the rail is most of the way open.
   const labelStyle = useAnimatedStyle(() => ({
