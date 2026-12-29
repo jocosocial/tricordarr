@@ -14,6 +14,7 @@ import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import expo.modules.ReactActivityDelegateWrapper
+import expo.modules.splashscreen.SplashScreenManager
 
 class MainActivity : ReactActivity() {
 
@@ -94,7 +95,12 @@ class MainActivity : ReactActivity() {
       }
 
   override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
+    // Must come before super.onCreate, which needs the theme this swaps in for the splash theme. It also keeps the
+    // launch splash up until JavaScript hides it, see src/Libraries/Splash.ts.
+    SplashScreenManager.registerOnActivity(this)
+    // Never pass the saved state on. React Native rebuilds the screens itself, and react-native-screens crashes if
+    // Android tries to restore its fragments, which happens whenever the activity is recreated.
+    super.onCreate(null)
     applyOrientationPolicy()
     getSystemService(DisplayManager::class.java)
         .registerDisplayListener(displayListener, Handler(Looper.getMainLooper()))

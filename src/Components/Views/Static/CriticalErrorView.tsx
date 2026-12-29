@@ -18,6 +18,7 @@ import {AppIcons} from '#src/Enums/Icons';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {defaultAppConfig} from '#src/Libraries/AppConfig';
 import {flushLogs, getCurrentLogFile} from '#src/Libraries/Logger';
+import {hideSplash} from '#src/Libraries/Splash';
 import {saveTextToPickedDirectory} from '#src/Libraries/Storage/saveTextToPickedDirectory';
 import {SessionStorage} from '#src/Libraries/Storage/SessionStorage';
 
@@ -45,6 +46,9 @@ export const CriticalErrorView = (props: CriticalErrorViewProps) => {
   const {signOut, clearAllSessions} = useSession();
   const {updateAppConfig} = useConfig();
   const {setString: copyToClipboard} = useClipboard();
+
+  // An error during startup leaves no navigator to do this.
+  React.useEffect(hideSplash, []);
 
   const styles = StyleSheet.create({
     screen: {
