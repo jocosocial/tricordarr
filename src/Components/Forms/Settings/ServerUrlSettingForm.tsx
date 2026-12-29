@@ -8,6 +8,7 @@ import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {UrlTextField} from '#src/Components/Forms/Fields/UrlTextField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {ServerChoices, type ServerUrlChoice} from '#src/Libraries/Network/ServerChoices';
+import {completeServerUrl} from '#src/Libraries/ServerUrl';
 import {ServerURLValidation} from '#src/Libraries/ValidationSchema';
 import type {ServerUrlFormValues} from '#src/Types/FormValues';
 
@@ -21,9 +22,13 @@ const validationSchema = Yup.object().shape({
   serverUrl: ServerURLValidation,
 });
 
+/** Server picker and URL field. `onSubmit` gets the typed address already completed into a full URL. */
 export const ServerUrlSettingForm = (props: ServerUrlFormProps) => {
+  const onSubmit = (values: ServerUrlFormValues, helpers: FormikHelpers<ServerUrlFormValues>) =>
+    props.onSubmit({...values, serverUrl: completeServerUrl(values.serverUrl)}, helpers);
+
   return (
-    <Formik initialValues={props.initialValues} onSubmit={props.onSubmit} validationSchema={validationSchema}>
+    <Formik initialValues={props.initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({values, handleSubmit, isSubmitting, isValid, dirty, setFieldValue}) => (
         <FormView>
           <DirtyDetectionField />

@@ -1,4 +1,6 @@
 import URLParse from 'url-parse';
+import isIP from 'validator/lib/isIP';
+import isURL from 'validator/lib/isURL';
 
 /**
  * Canonical form of a server URL, used wherever one identifies an Account, Session or ServerProfile:
@@ -12,6 +14,50 @@ export const normalizeServerUrl = (url: string): string => {
     return trimmed.replace(/\/+$/, '');
   }
   return `${parsed.protocol.toLowerCase()}//${parsed.host.toLowerCase()}`;
+};
+
+/**
+ * The full URL meant by a hand-typed server address: whitespace (including any a keyboard or a paste put inside it)
+ * is removed, and an address with no scheme gets `https://`.
+ */
+export const completeServerUrl = (input: string): string => {
+  const compact = input.replace(/[\s\u200B]/g, '');
+  if (!compact) {
+    return '';
+  }
+  return compact.includes('://') ? compact : `https://${compact}`;
+};
+
+/** The lowercase scheme and host of a completed URL, or undefined when it can't be a server's address. */
+export const parseServerUrl = (url: string): {scheme: string; host: string} | undefined => {
+  const isHttpUrl = isURL(url, {
+    protocols: ['http', 'https'],
+    require_protocol: true,
+    require_tld: false,
+    disallow_auth: true,
+  });
+  if (!isHttpUrl) {
+    return undefined;
+  }
+  const {protocol, hostname} = new URLParse(url);
+  const host = hostname.toLowerCase();
+  // A single word is far more likely to be an unfinished address than a server.
+  const isComplete = host.startsWith('[') || host.includes('.') || host === 'localhost';
+  return isComplete ? {scheme: protocol.slice(0, -1).toLowerCase(), host} : undefined;
+};
+
+/**
+ * Whether the native network config lets the app talk plain http to this host. Must square with
+ * network_security_config.xml (Android, per build type) and NSAppTransportSecurity in Info.plist (iOS, which only
+ * exempts local-network targets).
+ */
+export const isCleartextPermitted = (host: string, build: {isIOS: boolean; isDev: boolean}): boolean => {
+  if (!build.isIOS) {
+    return build.isDev;
+  }
+  // An IPv6 host is bracketed in a URL.
+  const isIPAddress = isIP(host.replace('[', '').replace(']', ''));
+  return isIPAddress || host === 'localhost' || host.endsWith('.local');
 };
 
 /**

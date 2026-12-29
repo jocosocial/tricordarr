@@ -13,7 +13,11 @@ import {KeyboardSubmit} from '#src/Libraries/Keyboard/KeyboardSubmit';
 
 let mockPassword: FormikModule.FieldHelperProps<string>;
 
-jest.mock('react-native', () => ({StyleSheet: {create: (styles: object) => styles}, View: 'View'}));
+jest.mock('react-native', () => ({
+  Platform: {OS: 'ios'},
+  StyleSheet: {create: (styles: object) => styles},
+  View: 'View',
+}));
 jest.mock('react-native-paper', () => ({ActivityIndicator: 'ActivityIndicator', Button: 'Button'}));
 jest.mock('#src/Components/Forms/Fields/DirtyDetectionField', () => ({DirtyDetectionField: () => null}));
 jest.mock('#src/Components/Forms/Fields/TextField', () => ({TextField: () => null}));
