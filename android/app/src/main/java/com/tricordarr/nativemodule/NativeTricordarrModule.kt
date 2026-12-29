@@ -11,6 +11,7 @@ import com.facebook.react.bridge.Arguments
 import android.graphics.Rect
 import android.os.Build
 import android.util.Log
+import com.tricordarr.MainActivity
 import com.tricordarr.push.AccountStatus
 import com.tricordarr.push.CallServiceController
 import com.tricordarr.push.NotificationBuilder
@@ -232,5 +233,10 @@ class NativeTricordarrModule(reactContext: ReactApplicationContext) : NativeTric
     activity.runOnUiThread {
       activity.window.decorView.systemGestureExclusionRects = rects
     }
+  }
+
+  override fun hideSplash() {
+    val activity = reactApplicationContext.currentActivity as? MainActivity ?: return
+    activity.runOnUiThread { activity.releaseSplash() }
   }
 }

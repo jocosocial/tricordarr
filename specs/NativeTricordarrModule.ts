@@ -100,6 +100,11 @@ export interface Spec extends TurboModule {
   setGestureExclusionRect(left: number, top: number, right: number, bottom: number): void;
   /** Android: removes the exclusion set by setGestureExclusionRect. iOS: no-op. */
   clearGestureExclusionRect(): void;
+  /**
+   * Removes the launch splash, which native keeps on screen until this is called or a time limit passes. Calling it
+   * again does nothing. Use `hideSplash()` from src/Libraries/Splash.ts instead.
+   */
+  hideSplash(): void;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('NativeTricordarrModule');

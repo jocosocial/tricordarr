@@ -156,4 +156,11 @@
   NSLog(@"clearGestureExclusionRect is a no-op on iOS");
 }
 
+// SceneDelegate owns the splash. This target can't see it, so it listens for this.
+- (void)hideSplash {
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [NSNotificationCenter.defaultCenter postNotificationName:@"hideSplashRequested" object:nil];
+  });
+}
+
 @end

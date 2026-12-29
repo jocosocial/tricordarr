@@ -1,5 +1,7 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {Button, StyleSheet, Text, View} from 'react-native';
+
+import {hideSplash} from '#src/Libraries/Splash';
 
 interface RootErrorFallbackProps {
   error: Error;
@@ -12,6 +14,9 @@ interface RootErrorFallbackProps {
  * styles, since the theme, styles, session and Paper may be the thing that broke.
  */
 export const RootErrorFallback = (props: RootErrorFallbackProps) => {
+  // An error during startup leaves no navigator to do this.
+  useEffect(hideSplash, []);
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Something went wrong</Text>

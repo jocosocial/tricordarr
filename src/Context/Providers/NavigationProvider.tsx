@@ -14,6 +14,7 @@ import {navigationLinking} from '#src/Libraries/Linking';
 import {createLogger} from '#src/Libraries/Logger';
 import {navigationRef} from '#src/Libraries/NavigationRef';
 import {isOtherAccountLink} from '#src/Libraries/Notifications/AccountLink';
+import {hideSplash} from '#src/Libraries/Splash';
 import {shouldRouteIncomingLink} from '#src/Libraries/UrlParser';
 import type {RootStackParamList} from '#src/Navigation/Stacks/Root/RootStackComponents';
 
@@ -70,8 +71,15 @@ export const NavigationProvider = ({children}: PropsWithChildren) => {
    */
   const handleStateChange = useCallback(() => closeAllMenus(), []);
 
+  // onReady waits for the first navigator to mount, which happens only after the settings, the initial link and the query
+  // cache have loaded. So the splash covers all of them.
   return (
-    <NavigationContainer ref={navigationRef} linking={linking} theme={navTheme} onStateChange={handleStateChange}>
+    <NavigationContainer
+      ref={navigationRef}
+      linking={linking}
+      theme={navTheme}
+      onReady={hideSplash}
+      onStateChange={handleStateChange}>
       <PaperProvider theme={theme}>
         <HeaderButtonsProvider stackType={'native'}>{children as ReactElement}</HeaderButtonsProvider>
       </PaperProvider>

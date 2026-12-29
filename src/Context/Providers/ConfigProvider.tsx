@@ -27,8 +27,7 @@ export const ConfigProvider = ({children}: PropsWithChildren) => {
       .then(config => setStore(new DeviceConfigStore(config)));
   }, []);
 
-  // This should eventually show the splash screen.
-  // https://github.com/jocosocial/tricordarr/issues/390
+  // The native splash is still up, see src/Libraries/Splash.ts.
   if (!store) {
     logger.debug('Config is not ready.');
     return null;
