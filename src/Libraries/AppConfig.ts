@@ -60,6 +60,8 @@ export interface UserPreferences {
   showScrollButton: boolean;
   /** Mark the edges of list rows that can be swiped. */
   showSwipeGrip: boolean;
+  /** End list selection mode once a bulk action succeeds. */
+  deselectOnAction: boolean;
   defaultForumSortOrder: ForumSort | undefined;
   defaultForumSortDirection: ForumSortDirection | undefined;
   highlightForumAlertWords: boolean;
@@ -241,6 +243,7 @@ export const defaultAppConfig: AppConfig = {
     reverseSwipeOrientation: false,
     showScrollButton: true,
     showSwipeGrip: true,
+    deselectOnAction: true,
     defaultForumSortDirection: undefined,
     defaultForumSortOrder: undefined,
     highlightForumAlertWords: true,

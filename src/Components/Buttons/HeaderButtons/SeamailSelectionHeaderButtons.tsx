@@ -4,6 +4,7 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import type {BulkActionHandler} from '#src/Hooks/List/useDeselectOnAction';
 import {useFezMarkReadMutation} from '#src/Queries/Fez/FezMutations';
 import {useFezMuteMutation} from '#src/Queries/Fez/FezMuteMutations';
 import type {FezData} from '#src/Structs/ControllerStructs';
@@ -12,6 +13,7 @@ import type {Selectable} from '#src/Types/Selectable';
 interface SeamailSelectionHeaderButtonsProps {
   items?: FezData[];
   selectedItems: Selectable[];
+  onActionComplete: BulkActionHandler;
 }
 
 export const SeamailSelectionHeaderButtons = (props: SeamailSelectionHeaderButtonsProps) => {
@@ -27,8 +29,9 @@ export const SeamailSelectionHeaderButtons = (props: SeamailSelectionHeaderButto
     setBusy(true);
     // The mutation hook applies the cache update; the server marks the chat read without a GET.
     const mutations = props.selectedItems.map(selectedItem => markReadMutation.mutateAsync({fezID: selectedItem.id}));
-    await Promise.allSettled(mutations);
+    const results = await Promise.allSettled(mutations);
     setBusy(false);
+    props.onActionComplete(props.selectedItems, results);
   };
 
   const handleMute = async () => {
@@ -39,8 +42,9 @@ export const SeamailSelectionHeaderButtons = (props: SeamailSelectionHeaderButto
       const action = sourceItem.members.isMuted ? 'unmute' : 'mute';
       return muteMutation.mutateAsync({action, fezID: sourceItem.fezID});
     });
-    await Promise.allSettled(mutations);
+    const results = await Promise.allSettled(mutations);
     setBusy(false);
+    props.onActionComplete(props.selectedItems, results);
   };
 
   const disableButtons = props.selectedItems.length === 0 || busy;

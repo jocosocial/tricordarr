@@ -12,6 +12,7 @@ import {useSelection} from '#src/Context/Contexts/SelectionContext';
 import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {useDeselectOnAction} from '#src/Hooks/List/useDeselectOnAction';
 import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -85,6 +86,7 @@ const ForumThreadRelationScreenInner = ({
   const scrollToTopIntent = useScrollToTopSignal();
   const [forumListData, setForumListData] = useState<ForumListData[]>([]);
   const {selectedItems, enableSelection} = useSelection();
+  const deselectOnAction = useDeselectOnAction();
 
   const getNavButtons = useCallback(() => {
     if (enableSelection) {
@@ -94,6 +96,7 @@ const ForumThreadRelationScreenInner = ({
             categoryID={category?.categoryID}
             items={forumListData}
             selectedItems={selectedItems}
+            onActionComplete={deselectOnAction}
           />
         </View>
       );
@@ -106,7 +109,7 @@ const ForumThreadRelationScreenInner = ({
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, category?.categoryID, forumListData, selectedItems, openPath]);
+  }, [enableSelection, category?.categoryID, forumListData, selectedItems, openPath, deselectOnAction]);
 
   useEffect(() => {
     navigation.setOptions({

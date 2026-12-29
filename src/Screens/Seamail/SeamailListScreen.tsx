@@ -30,6 +30,7 @@ import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
+import {useDeselectOnAction} from '#src/Hooks/List/useDeselectOnAction';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
@@ -124,6 +125,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
   const onScrollThreshold = (hasScrolled: boolean) => setShowFabLabel(!hasScrolled);
   const {selectedItems, enableSelection} = useSelection();
   const {fromFezData} = useSelectable();
+  const deselectOnAction = useDeselectOnAction();
   const {handleLoadNext} = usePagination({
     fetchNextPage,
     hasNextPage,
@@ -147,7 +149,11 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
     if (enableSelection) {
       return (
         <View>
-          <SeamailSelectionHeaderButtons items={fezList} selectedItems={selectedItems} />
+          <SeamailSelectionHeaderButtons
+            items={fezList}
+            selectedItems={selectedItems}
+            onActionComplete={deselectOnAction}
+          />
         </View>
       );
     }
@@ -164,7 +170,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, fezList, selectedItems, openPath, asPrivilegedUser]);
+  }, [enableSelection, fezList, selectedItems, openPath, asPrivilegedUser, deselectOnAction]);
 
   useEffect(() => {
     navigation.setOptions({
