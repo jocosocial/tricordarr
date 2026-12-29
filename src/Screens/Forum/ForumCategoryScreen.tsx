@@ -23,6 +23,7 @@ import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {ForumFilterHelpers} from '#src/Helpers/Enums/ForumSortFilterHelpers';
 import {useForumListData} from '#src/Hooks/Forum/useForumListData';
+import {useDeselectOnAction} from '#src/Hooks/List/useDeselectOnAction';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useScrollToTopSignal} from '#src/Hooks/List/useScrollToTopSignal';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
@@ -82,6 +83,7 @@ const ForumCategoryScreenInner = ({navigation}: Props) => {
   });
   const {forumListData, isUserRestricted} = useForumListData(data);
   const {selectedItems, enableSelection} = useSelection();
+  const deselectOnAction = useDeselectOnAction();
   const {refreshing, onRefresh} = useRefresh({
     refresh: refetch,
     isRefreshing: isFetching,
@@ -96,6 +98,7 @@ const ForumCategoryScreenInner = ({navigation}: Props) => {
             categoryID={params.categoryID}
             items={forumListData}
             selectedItems={selectedItems}
+            onActionComplete={deselectOnAction}
           />
         </View>
       );
@@ -110,7 +113,7 @@ const ForumCategoryScreenInner = ({navigation}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, params.categoryID, category, forumListData, selectedItems]);
+  }, [enableSelection, params.categoryID, category, forumListData, selectedItems, deselectOnAction]);
 
   useEffect(() => {
     navigation.setOptions({

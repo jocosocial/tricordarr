@@ -159,6 +159,17 @@ describe('DeviceConfigStore', () => {
   });
 });
 
+describe('a stored config saved before Deselect on Action existed', () => {
+  beforeEach(() => mockAsyncStore.clear());
+
+  it('turns it on and keeps the other preferences', async () => {
+    mockAsyncStore.set('APP_CONFIG_V4', JSON.stringify({userPreferences: {showSwipeGrip: false}}));
+    const config = await getAppConfig();
+    expect(config.userPreferences.deselectOnAction).toBe(true);
+    expect(config.userPreferences.showSwipeGrip).toBe(false);
+  });
+});
+
 describe('a stored config that still has the removed enableLateDayFlip', () => {
   beforeEach(() => mockAsyncStore.clear());
 

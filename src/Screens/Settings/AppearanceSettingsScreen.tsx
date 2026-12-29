@@ -24,6 +24,7 @@ export const AppearanceSettingsScreen = () => {
   );
   const [showScrollButton, setShowScrollButton] = useState(appConfig.userPreferences.showScrollButton);
   const [showSwipeGrip, setShowSwipeGrip] = useState(appConfig.userPreferences.showSwipeGrip);
+  const [deselectOnAction, setDeselectOnAction] = useState(appConfig.userPreferences.deselectOnAction);
   // The slider's position while dragging. The app changes only when it is released, so the preview shows the result.
   const [textScaleIndex, setTextScaleIndex] = useState(
     textScaleToIndex(resolveTextScale(appConfig.accessibility.textScale)),
@@ -81,6 +82,16 @@ export const AppearanceSettingsScreen = () => {
       },
     });
     setShowSwipeGrip(newValue);
+  };
+
+  const handleDeselectOnAction = () => {
+    const newValue = !deselectOnAction;
+    updateAppConfig({
+      userPreferences: {
+        deselectOnAction: newValue,
+      },
+    });
+    setDeselectOnAction(newValue);
   };
 
   return (
@@ -141,6 +152,13 @@ export const AppearanceSettingsScreen = () => {
             onValueChange={handleShowScrollButton}
             value={showScrollButton}
             helperText={'Show buttons to scroll to the top or bottom of long lists.'}
+          />
+          <SwitchRow
+            testID={'deselectOnAction-switch'}
+            label={'Deselect on Action'}
+            onValueChange={handleDeselectOnAction}
+            value={deselectOnAction}
+            helperText={'Clear the selection after performing an action on the selected list items.'}
           />
         </FormSection>
       </ScrollingContentView>

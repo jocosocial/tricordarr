@@ -12,6 +12,11 @@ will make it flash. For the first, empty load, use `isLoading`.
 Never turn the spinner on from code, for a bulk action or for loading the next page. On iOS that moves the list. Disable
 the controls with the mutation's own state instead.
 
+## Bulk actions
+
+A bulk action on a selection reports its `Promise.allSettled` results to the handler from `useDeselectOnAction()`, which
+ends selection mode if the user wants that. Don't clear the selection yourself.
+
 ## When a list moves
 
 The user owns the scroll position and the order they are reading in. A write can change what a row says, but never where

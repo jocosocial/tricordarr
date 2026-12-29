@@ -19,6 +19,7 @@ import {useSelection} from '#src/Context/Contexts/SelectionContext';
 import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {useDeselectOnAction} from '#src/Hooks/List/useDeselectOnAction';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -84,6 +85,7 @@ const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
   const {preRegistrationMode} = usePreRegistration();
   const {selectedItems, enableSelection} = useSelection();
   const {fromUserHeader} = useSelectable();
+  const deselectOnAction = useDeselectOnAction();
   const favoriteQuery = useUserFavoritesQuery({enabled: mode === 'favorite'});
   const muteQuery = useUserMutesQuery({enabled: mode === 'mute'});
   const blockQuery = useUserBlocksQuery({enabled: mode === 'block'});
@@ -97,7 +99,12 @@ const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
   const getNavButtons = useCallback(() => {
     if (enableSelection) {
       return (
-        <UserListSelectionHeaderButtons mode={mode} items={activeQuery.data ?? []} selectedItems={selectedItems} />
+        <UserListSelectionHeaderButtons
+          mode={mode}
+          items={activeQuery.data ?? []}
+          selectedItems={selectedItems}
+          onActionComplete={deselectOnAction}
+        />
       );
     }
     return (
@@ -107,7 +114,7 @@ const UsersListScreenInner = ({navigation, mode}: BaseProps) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [enableSelection, mode, activeQuery.data, selectedItems, openPath]);
+  }, [enableSelection, mode, activeQuery.data, selectedItems, openPath, deselectOnAction]);
 
   useEffect(() => {
     navigation.setOptions({

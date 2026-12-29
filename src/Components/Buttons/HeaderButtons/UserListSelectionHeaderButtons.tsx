@@ -5,6 +5,7 @@ import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButto
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
+import type {BulkActionHandler} from '#src/Hooks/List/useDeselectOnAction';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -20,6 +21,7 @@ interface UserListSelectionHeaderButtonsProps {
   mode: UserRelationMode;
   items: UserHeader[];
   selectedItems: Selectable[];
+  onActionComplete: BulkActionHandler;
 }
 
 export const UserListSelectionHeaderButtons = (props: UserListSelectionHeaderButtonsProps) => {
@@ -54,18 +56,21 @@ export const UserListSelectionHeaderButtons = (props: UserListSelectionHeaderBut
       }
     });
     // The mutation hooks own the cache writes; allSettled only waits so the controls stay disabled.
-    await Promise.allSettled(mutations);
+    const results = await Promise.allSettled(mutations);
     setBusy(false);
+    props.onActionComplete(props.selectedItems, results);
   };
 
   const handleSeamail = () => {
     primeHeaders(resolveUserHeaders());
     openPath(AppPaths.seamailCreate({initialUserIDs: joinHeaderUserIDs(resolveUserHeaders())}));
+    props.onActionComplete(props.selectedItems);
   };
 
   const handleEvent = () => {
     primeHeaders(resolveUserHeaders());
     openPath(AppPaths.personalEventCreate({initialUserIDs: joinHeaderUserIDs(resolveUserHeaders())}));
+    props.onActionComplete(props.selectedItems);
   };
 
   const disableButtons = props.selectedItems.length === 0;
