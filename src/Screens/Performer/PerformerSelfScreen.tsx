@@ -10,7 +10,7 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {FormSection} from '#src/Components/Forms/FormSection';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {LoadingView} from '#src/Components/Views/Static/LoadingView';
+import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
@@ -26,6 +26,7 @@ import {usePerformerSelfQuery} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
+import type {PerformerData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.performerSelfScreen>;
 
@@ -50,7 +51,7 @@ export const PerformerSelfScreen = (props: Props) => {
 
 const PerformerSelfScreenInner = ({navigation}: Props) => {
   const openPath = useOpenPath();
-  const {data: performerData, refetch, isLoading, isRefetching} = usePerformerSelfQuery();
+  const {data: performerData, error, refetch, isRefetching} = usePerformerSelfQuery();
   const performerDeleteMutation = usePerformerDeleteMutation();
   const {theme} = useAppTheme();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isRefetching});
@@ -74,71 +75,69 @@ const PerformerSelfScreenInner = ({navigation}: Props) => {
   /**
    * Confirm, then delete the profile and remove it from every cache it appears in.
    */
-  const onDeleteProfile = () => {
-    if (!performerData) {
-      return;
-    }
-    const deletedPerformer = performerData;
+  const onDeleteProfile = (deletedPerformer: PerformerData) => {
     alertDeleteProfile(() => {
       performerDeleteMutation.mutate({performer: deletedPerformer});
     });
   };
 
-  if (isLoading) {
-    return (
-      <AppView>
-        <LoadingView />
-      </AppView>
-    );
-  }
-
+  // A failed load must not read as "no profile", which would offer to create one.
   // The server returns an empty profile (no id) when the user hasn't made one yet.
-  const performerID = performerData?.header?.id;
-
   return (
-    <AppView>
-      <ScrollingContentView
-        isStack={true}
-        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <FormSection title={'About'}>
-          <Text>
-            This form lets you create a Shadow Performer Bio page for yourself without attaching it to an event. This
-            Bio page is not publicly linked to your Twitarr user. The TwitarrTeam can attach it to the events you'll be
-            running so that people thinking of attending know a bit about you.
-          </Text>
-        </FormSection>
-        <FormSection title={'Your Profile'}>
-          {performerID ? (
-            <>
-              <PrimaryActionButton
-                testID={'viewEditPerformerProfile-button'}
-                buttonText={'View/Edit Performer Profile'}
-                buttonColor={theme.colors.twitarrPositiveButton}
-                onPress={() => openPath(AppPaths.performer(performerID))}
-                disabled={performerDeleteMutation.isPending}
-              />
-              <PrimaryActionButton
-                testID={'deletePerformerProfile-button'}
-                buttonText={'Delete Performer Profile'}
-                buttonColor={theme.colors.twitarrNegativeButton}
-                onPress={onDeleteProfile}
-                disabled={performerDeleteMutation.isPending}
-                isLoading={performerDeleteMutation.isPending}
-              />
-            </>
-          ) : (
-            <>
-              <Text>You have not created a Performer Profile.</Text>
-              <PrimaryActionButton
-                testID={'createProfile-button'}
-                buttonText={'Create Profile'}
-                buttonColor={theme.colors.twitarrPositiveButton}
-                onPress={() => openPath(AppPaths.performerCreate({performerType: 'shadow'}))}
-              />
-            </>
-          )}
-        </FormSection>
-      </ScrollingContentView>
-    </AppView>
+    <LoadGateView
+      data={performerData}
+      error={error}
+      refetch={refetch}
+      errorMessage={'Unable to load your performer profile.'}>
+      {performer => {
+        const performerID = performer.header?.id;
+        return (
+          <AppView>
+            <ScrollingContentView
+              isStack={true}
+              refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+              <FormSection title={'About'}>
+                <Text>
+                  This form lets you create a Shadow Performer Bio page for yourself without attaching it to an event.
+                  This Bio page is not publicly linked to your Twitarr user. The TwitarrTeam can attach it to the events
+                  you'll be running so that people thinking of attending know a bit about you.
+                </Text>
+              </FormSection>
+              <FormSection title={'Your Profile'}>
+                {performerID ? (
+                  <>
+                    <PrimaryActionButton
+                      testID={'viewEditPerformerProfile-button'}
+                      buttonText={'View/Edit Performer Profile'}
+                      buttonColor={theme.colors.twitarrPositiveButton}
+                      onPress={() => openPath(AppPaths.performer(performerID))}
+                      disabled={performerDeleteMutation.isPending}
+                    />
+                    <PrimaryActionButton
+                      testID={'deletePerformerProfile-button'}
+                      buttonText={'Delete Performer Profile'}
+                      buttonColor={theme.colors.twitarrNegativeButton}
+                      onPress={() => onDeleteProfile(performer)}
+                      disabled={performerDeleteMutation.isPending}
+                      isLoading={performerDeleteMutation.isPending}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Text>You have not created a Performer Profile.</Text>
+                    <PrimaryActionButton
+                      testID={'createProfile-button'}
+                      buttonText={'Create Profile'}
+                      buttonColor={theme.colors.twitarrPositiveButton}
+                      onPress={() => openPath(AppPaths.performerCreate({performerType: 'shadow'}))}
+                    />
+                  </>
+                )}
+              </FormSection>
+            </ScrollingContentView>
+          </AppView>
+        );
+      }}
+    </LoadGateView>
   );
 };
