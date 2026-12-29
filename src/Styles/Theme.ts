@@ -21,6 +21,32 @@ const fontConfig = {
 };
 
 /**
+ * Colors that carry meaning of their own, from Swiftarr's site and jococruise.com. They must be the same in every
+ * theme, so a theme never overrides them.
+ */
+const fixedColors = {
+  twitarrNeutralButton: 'rgb(13, 110, 253)',
+  twitarrPositiveButton: 'rgb(25, 135, 84)',
+  twitarrNegativeButton: 'rgb(220, 53, 69)',
+  twitarrPrimary: 'rgb(6, 57, 83)',
+  jocoGreen: 'rgb(73, 205, 140)',
+  jocoBlue: 'rgb(28, 110, 255)',
+  jocoPurple: 'rgb(112, 60, 190)',
+  jocoRed: 'rgb(233, 74, 92)',
+  twitarrYellow: 'rgb(255, 208, 77)',
+  twitarrGrey: 'rgb(95, 108, 109)',
+  twitarrOrange: 'rgb(204, 61, 0)',
+  onTwitarrPositiveButton: 'rgb(255, 255, 255)',
+  onTwitarrNeutralButton: 'rgb(255, 255, 255)',
+  onTwitarrNegativeButton: 'rgb(255, 255, 255)',
+  onTwitarrYellow: 'rgb(0, 0, 0)',
+  onImageViewer: 'rgb(255, 255, 255)',
+  constantBlack: 'rgb(0, 0, 0)',
+  constantWhite: 'rgb(255, 255, 255)',
+  constantAlphaBlack: 'rgba(0, 0, 0, 0.5)',
+};
+
+/**
  * Type for the app theme. Used for better IDE support.
  */
 export type AppTheme = typeof twitarrTheme;
@@ -74,33 +100,24 @@ export const twitarrTheme = {
     surfaceDisabled: 'rgba(25, 28, 30, 0.12)',
     onSurfaceDisabled: 'rgba(25, 28, 30, 0.38)',
     backdrop: 'rgba(43, 49, 55, 0.7)', // Alpha from 0.4
-    twitarrNeutralButton: 'rgb(13, 110, 253)',
-    twitarrPositiveButton: 'rgb(25, 135, 84)',
-    twitarrNegativeButton: 'rgb(220, 53, 69)',
-    twitarrPrimary: 'rgb(6, 57, 83)',
-    jocoGreen: 'rgb(73, 205, 140)',
-    jocoBlue: 'rgb(28, 110, 255)',
-    jocoPurple: 'rgb(112, 60, 190)',
-    jocoRed: 'rgb(233, 74, 92)',
-    twitarrYellow: 'rgb(255, 208, 77)',
-    twitarrGrey: 'rgb(95, 108, 109)',
-    twitarrOrange: 'rgb(204, 61, 0)',
-    onTwitarrPositiveButton: 'rgb(255, 255, 255)',
-    onTwitarrNeutralButton: 'rgb(255, 255, 255)',
-    onTwitarrNegativeButton: 'rgb(255, 255, 255)',
-    onTwitarrYellow: 'rgb(0, 0, 0)',
-    onImageViewer: 'rgb(255, 255, 255)',
-    constantBlack: 'rgb(0, 0, 0)',
-    constantWhite: 'rgb(255, 255, 255)',
-    constantAlphaBlack: 'rgba(0, 0, 0, 0.5)',
+    ...fixedColors,
     // Lifted from the Site UI's Bootstrap .alert-warning colors.
     warningBannerBackground: 'rgb(255, 243, 205)',
     onWarningBannerBackground: 'rgb(102, 77, 3)',
   },
 };
 
+/**
+ * Black background for OLED screens, with neutral gray surfaces and blue kept as the accent.
+ *
+ * The grays are tones of the seed color's neutral palette, picked by hand. Don't take them from the Paper generator: it
+ * derives elevation from the surface color, and on black the result can't be told apart from the background. `outline`
+ * is also the background of LFG cards, so white text has to read on it.
+ */
 export const twitarrThemeDark = {
   ...DefaultTheme,
+  // DefaultTheme is Paper's light theme. Paper's dark one isn't used because its adaptive mode tints surfaces itself.
+  dark: true,
   fonts: configureFonts({config: fontConfig}),
   colors: {
     primary: 'rgb(137, 206, 255)',
@@ -110,33 +127,33 @@ export const twitarrThemeDark = {
     onPrimaryContainer: 'rgb(255, 255, 255)',
     secondary: 'rgb(183, 201, 217)',
     onSecondary: 'rgb(33, 50, 63)',
-    secondaryContainer: 'rgb(56, 73, 86)',
+    secondaryContainer: 'rgb(46, 49, 51)',
     // onSecondaryContainer: 'rgb(211, 229, 245)',
     onSecondaryContainer: 'rgb(255, 255, 255)',
     tertiary: 'rgb(206, 192, 232)',
     onTertiary: 'rgb(53, 43, 75)',
-    tertiaryContainer: 'rgb(76, 65, 99)',
+    tertiaryContainer: 'rgb(62, 52, 84)',
     onTertiaryContainer: 'rgb(234, 221, 255)',
     error: 'rgb(255, 180, 171)',
     onError: 'rgb(105, 0, 5)',
     errorContainer: 'rgb(147, 0, 10)',
     // onErrorContainer: 'rgb(255, 180, 171)',
     onErrorContainer: 'rgb(255, 255, 255)',
-    background: 'rgb(25, 28, 30)',
+    background: 'rgb(0, 0, 0)',
     // onBackground: 'rgb(226, 226, 229)',
     onBackground: 'rgb(255, 255, 255)',
     shadowOnBackground: {
-      shadow: 'rgba(25, 28, 30, 1)',
-      transparent: 'rgba(25, 28, 30, 0)',
+      shadow: 'rgba(0, 0, 0, 1)',
+      transparent: 'rgba(0, 0, 0, 0)',
     },
-    surface: 'rgb(25, 28, 30)',
+    surface: 'rgb(0, 0, 0)',
     // onSurface: 'rgb(226, 226, 229)',
     onSurface: 'rgb(255, 255, 255)',
-    surfaceVariant: 'rgb(65, 71, 77)',
+    surfaceVariant: 'rgb(40, 42, 44)',
     // onSurfaceVariant: 'rgb(193, 199, 206)',
     onSurfaceVariant: 'rgb(255, 255, 255)',
-    outline: 'rgb(139, 145, 152)',
-    outlineVariant: 'rgb(65, 71, 77)',
+    outline: 'rgb(113, 120, 126)',
+    outlineVariant: 'rgb(51, 53, 55)',
     shadow: 'rgb(0, 0, 0)',
     scrim: 'rgb(0, 0, 0)',
     inverseSurface: 'rgb(226, 226, 229)',
@@ -144,34 +161,16 @@ export const twitarrThemeDark = {
     inversePrimary: 'rgb(0, 101, 145)',
     elevation: {
       level0: 'transparent',
-      level1: 'rgb(31, 37, 41)',
-      level2: 'rgb(34, 42, 48)',
-      level3: 'rgb(37, 48, 55)',
-      level4: 'rgb(38, 49, 57)',
-      level5: 'rgb(41, 53, 62)',
+      level1: 'rgb(17, 20, 22)',
+      level2: 'rgb(22, 24, 26)',
+      level3: 'rgb(30, 32, 34)',
+      level4: 'rgb(34, 36, 38)',
+      level5: 'rgb(40, 42, 44)',
     },
     surfaceDisabled: 'rgba(226, 226, 229, 0.12)',
     onSurfaceDisabled: 'rgba(226, 226, 229, 0.38)',
-    backdrop: 'rgba(43, 49, 55, 0.7)', // Alpha from 0.4
-    twitarrNeutralButton: 'rgb(13, 110, 253)',
-    twitarrPositiveButton: 'rgb(25, 135, 84)',
-    twitarrNegativeButton: 'rgb(220, 53, 69)',
-    twitarrPrimary: 'rgb(6, 57, 83)',
-    jocoGreen: 'rgb(73, 205, 140)',
-    jocoBlue: 'rgb(28, 110, 255)',
-    jocoPurple: 'rgb(112, 60, 190)',
-    jocoRed: 'rgb(233, 74, 92)',
-    twitarrYellow: 'rgb(255, 208, 77)',
-    twitarrGrey: 'rgb(95, 108, 109)',
-    twitarrOrange: 'rgb(204, 61, 0)',
-    onTwitarrPositiveButton: 'rgb(255, 255, 255)',
-    onTwitarrNeutralButton: 'rgb(255, 255, 255)',
-    onTwitarrNegativeButton: 'rgb(255, 255, 255)',
-    onTwitarrYellow: 'rgb(0, 0, 0)',
-    onImageViewer: 'rgb(255, 255, 255)',
-    constantBlack: 'rgb(0, 0, 0)',
-    constantWhite: 'rgb(255, 255, 255)',
-    constantAlphaBlack: 'rgba(0, 0, 0, 0.5)',
+    backdrop: 'rgba(25, 28, 30, 0.7)', // Alpha from 0.4
+    ...fixedColors,
     // Lifted from the Site UI's Bootstrap .alert-warning colors.
     warningBannerBackground: 'rgb(51, 39, 1)',
     onWarningBannerBackground: 'rgb(255, 218, 106)',

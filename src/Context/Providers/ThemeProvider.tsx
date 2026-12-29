@@ -1,20 +1,13 @@
-import {DefaultTheme} from '@react-navigation/native';
 import {NavigationBar} from '@zoontek/react-native-navigation-bar';
 import {type PropsWithChildren, useCallback, useMemo} from 'react';
 import {StatusBar, useColorScheme} from 'react-native';
-import {adaptNavigationTheme} from 'react-native-paper';
 
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {ThemeContext} from '#src/Context/Contexts/ThemeContext';
 import {CHROME_TEXT_SCALE_MAX, scaleFonts} from '#src/Libraries/TextScale';
+import {navThemeDark, navThemeLight} from '#src/Styles/NavigationTheme';
 import {twitarrTheme, twitarrThemeDark} from '#src/Styles/Theme';
-
-// https://callstack.github.io/react-native-paper/docs/guides/theming
-const {LightTheme: navLightTheme, DarkTheme: navDarkTheme} = adaptNavigationTheme({
-  reactNavigationLight: DefaultTheme,
-  reactNavigationDark: DefaultTheme,
-});
 
 /**
  * This provider is used to provide the theme to the app.
@@ -49,7 +42,7 @@ export const ThemeProvider = ({children}: PropsWithChildren) => {
   );
 
   const navTheme = useMemo(() => {
-    return darkMode ? navDarkTheme : navLightTheme;
+    return darkMode ? navThemeDark : navThemeLight;
   }, [darkMode]);
 
   const contextValue = useMemo(
