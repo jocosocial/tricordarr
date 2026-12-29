@@ -43,9 +43,11 @@ describe('shouldApplyContentColumn', () => {
 const styles = {
   contentColumn: {testId: 'reading'},
   contentColumnWide: {testId: 'wide'},
+  contentColumnDocument: {testId: 'document'},
   contentColumnFull: {testId: 'full'},
   scrollContentColumn: {testId: 'cap'},
   scrollContentColumnWide: {testId: 'capWide'},
+  scrollContentColumnDocument: {testId: 'capDocument'},
 };
 
 const layout = {contentMaxWidth: 640, contentMaxWidthWide: 840};
@@ -104,6 +106,28 @@ describe('content column nesting', () => {
 
   it('uses the wide column for contentWidth wide', () => {
     expect(styleIds(renderWith('medium', <AppViewColumn contentWidth={'wide'} />))).toEqual(['wide']);
+  });
+
+  it('uses the document column for contentWidth document', () => {
+    expect(styleIds(renderWith('medium', <AppViewColumn contentWidth={'document'} />))).toEqual(['document']);
+  });
+
+  it('caps a sibling of a claimed document column at the document width', () => {
+    const Claimer = () => {
+      const {claimColumn} = useContentColumn();
+      useLayoutEffect(() => claimColumn?.(), [claimColumn]);
+      return null;
+    };
+    const renderer = renderWith(
+      'expanded',
+      <AppViewColumn contentWidth={'document'}>
+        <Claimer />
+        <ContentColumnView width={'document'}>
+          <Text>search</Text>
+        </ContentColumnView>
+      </AppViewColumn>,
+    );
+    expect(styleIds(renderer)).toEqual(['full', 'capDocument']);
   });
 
   it('is full width on compact', () => {

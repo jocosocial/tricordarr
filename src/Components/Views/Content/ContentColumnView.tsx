@@ -4,10 +4,11 @@ import {View} from 'react-native';
 import {ContentColumnContext, useContentColumn} from '#src/Context/Contexts/ContentColumnContext';
 import {useFormFactor, useIsWithinContainer} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import type {ContentColumnWidth} from '#src/Hooks/Layout/useColumnWidth';
 import {shouldApplyContentColumn} from '#src/Libraries/Layout/ContentColumn';
 
 interface ContentColumnViewProps {
-  width?: 'reading' | 'wide';
+  width?: Exclude<ContentColumnWidth, 'full'>;
 }
 
 const withinColumn = {isWithinContentColumn: true};
@@ -31,7 +32,12 @@ export const ContentColumnView = ({children, width = 'reading'}: PropsWithChildr
     disabled: false,
   });
   const style = useMemo(
-    () => (width === 'wide' ? commonStyles.scrollContentColumnWide : commonStyles.scrollContentColumn),
+    () =>
+      ({
+        reading: commonStyles.scrollContentColumn,
+        wide: commonStyles.scrollContentColumnWide,
+        document: commonStyles.scrollContentColumnDocument,
+      })[width],
     [commonStyles, width],
   );
 

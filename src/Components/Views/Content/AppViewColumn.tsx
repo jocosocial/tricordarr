@@ -4,10 +4,11 @@ import {View} from 'react-native';
 import {ContentColumnContext, useContentColumn} from '#src/Context/Contexts/ContentColumnContext';
 import {useFormFactor, useIsWithinContainer} from '#src/Context/Contexts/FormFactorContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import type {ContentColumnWidth} from '#src/Hooks/Layout/useColumnWidth';
 import {shouldApplyContentColumn} from '#src/Libraries/Layout/ContentColumn';
 
 interface AppViewColumnProps {
-  contentWidth: 'reading' | 'wide' | 'full';
+  contentWidth: ContentColumnWidth;
 }
 
 /**
@@ -43,7 +44,7 @@ export const AppViewColumn = ({contentWidth, children}: PropsWithChildren<AppVie
             // Once a scroll container has taken the cap over this wrapper is full width, so siblings of that
             // scroll container (a composer, say) are not in a column and may cap themselves.
             isWithinContentColumn: claims === 0,
-            contentWidth: contentWidth === 'wide' ? ('wide' as const) : ('reading' as const),
+            contentWidth: contentWidth === 'full' ? undefined : contentWidth,
             claimColumn,
           }
         : {isWithinContentColumn},
@@ -53,9 +54,12 @@ export const AppViewColumn = ({contentWidth, children}: PropsWithChildren<AppVie
   const style =
     !apply || claims > 0
       ? commonStyles.contentColumnFull
-      : contentWidth === 'wide'
-        ? commonStyles.contentColumnWide
-        : commonStyles.contentColumn;
+      : {
+          reading: commonStyles.contentColumn,
+          wide: commonStyles.contentColumnWide,
+          document: commonStyles.contentColumnDocument,
+          full: commonStyles.contentColumnFull,
+        }[contentWidth];
 
   return (
     <ContentColumnContext.Provider value={contextValue}>
