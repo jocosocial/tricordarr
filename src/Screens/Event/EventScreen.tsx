@@ -66,5 +66,12 @@ const EventScreenInner = ({navigation, route}: Props) => {
     });
   }, [getNavButtons, navigation]);
 
-  return <ScheduleItemScreenBase eventData={eventData} onRefresh={refetch} showLocationActions />;
+  return (
+    <ScheduleItemScreenBase
+      eventData={eventData}
+      onRefresh={refetch}
+      showLocationActions={true}
+      columnsPreset={'equal'}
+    />
+  );
 };
