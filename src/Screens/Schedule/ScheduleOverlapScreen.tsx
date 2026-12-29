@@ -426,8 +426,8 @@ const ScheduleOverlapScreenInner = ({
   }, [getNavButtons, navigation]);
 
   return (
-    <AppView>
-      <View style={[commonStyles.flex]}>
+    <AppView contentWidth={'full'}>
+      <View style={commonStyles.flex}>
         {isFetching && filteredItems.length === 0 ? (
           <View style={commonStyles.loadingContainer}>
             <ActivityIndicator size={'large'} />
@@ -448,6 +448,7 @@ const ScheduleOverlapScreenInner = ({
             refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             separator={'time'}
             highlightedItemId={routeEventId}
+            tabletGrid={true}
             headerContent={filterHint}
           />
         )}
