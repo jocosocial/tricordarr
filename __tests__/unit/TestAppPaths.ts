@@ -503,6 +503,7 @@ describe('AppPaths builders for the screens that were opened by name', () => {
     ],
     ['adminAnnouncementEdit', AppPaths.adminAnnouncementEdit(12), 'AdminAnnouncementEditScreen', {announcementID: 12}],
     ['adminAnnouncementCreate', AppPaths.adminAnnouncementCreate(), 'AdminAnnouncementEditScreen', undefined],
+    ['performerSelf', AppPaths.performerSelf(), 'PerformerSelfScreen', undefined],
     ['performers', AppPaths.performers(), 'PerformerListScreen', undefined],
     ['adminPerformerCreate', AppPaths.adminPerformerCreate(), 'AdminPerformerEditScreen', undefined],
     ['adminPerformerEdit', AppPaths.adminPerformerEdit(FEZ_ID), 'AdminPerformerEditScreen', {performer: FEZ_ID}],

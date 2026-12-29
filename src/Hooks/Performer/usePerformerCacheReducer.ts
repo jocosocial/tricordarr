@@ -3,7 +3,11 @@ import {useCallback} from 'react';
 
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
-import {removePerformerFromPages, upsertPerformerInPages} from '#src/Libraries/Performer/PerformerCacheReduction';
+import {
+  EMPTY_PERFORMER,
+  removePerformerFromPages,
+  upsertPerformerInPages,
+} from '#src/Libraries/Performer/PerformerCacheReduction';
 import {
   getPerformerEndpoint,
   isPerformerDetailEndpoint,
@@ -65,15 +69,15 @@ export const usePerformerCacheReducer = () => {
   );
 
   /**
-   * Evict a performer's detail cache, and `/performer/self` when it is the user's own profile. TwitarrTeam can delete
-   * anyone's, which must leave the user's own alone. A detail that a screen still shows is only marked stale: evicting
+   * Evict a performer's detail cache, and empty `/performer/self` when it is the user's own profile, as the server then
+   * answers. TwitarrTeam can delete anyone's, which must leave the user's own alone. A detail that a screen still shows is only marked stale: evicting
    * it would make that screen fetch the deleted performer and report an error while the app navigates away.
    */
   const removePerformerDetail = useCallback(
     (performerID: string | undefined) => {
       const self = queryClient.getQueryData<PerformerData>(performerSelfQueryKey());
-      if (self?.header.id === performerID) {
-        queryClient.removeQueries({queryKey: performerSelfQueryKey()});
+      if (performerID && self?.header.id === performerID) {
+        queryClient.setQueryData<PerformerData>(performerSelfQueryKey(), EMPTY_PERFORMER);
       }
       if (performerID) {
         const queryKey = performerDetailQueryKey(performerID);

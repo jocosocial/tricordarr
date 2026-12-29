@@ -1005,7 +1005,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       <Stack.Screen
         name={CommonStackComponents.performerSelfScreen}
         component={PerformerSelfScreen}
-        options={{title: 'Performer Bio'}}
+        options={{title: 'Your Performer Profile'}}
       />
       <Stack.Screen
         name={CommonStackComponents.eventPerformersManageScreen}

@@ -261,7 +261,7 @@ export const ROUTES = {
     path: 'performers',
     params: PerformerListParamsSchema.optional(),
   }),
-  PerformerSelfScreen: destination('performerSelf', {path: 'performer/shadow/self'}),
+  PerformerSelfScreen: child('performers', {path: 'performer/shadow/self'}),
   PerformerScreen: child('performers', {
     path: 'performer/:id',
     uuid: true,

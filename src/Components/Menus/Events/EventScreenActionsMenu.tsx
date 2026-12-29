@@ -4,11 +4,14 @@ import {Item} from 'react-navigation-header-buttons';
 
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {EventDownloadMenuItem} from '#src/Components/Menus/Events/Items/EventDownloadMenuItem';
+import {ManagePerformersMenuItem} from '#src/Components/Menus/Events/Items/ManagePerformersMenuItem';
 import {NeedsPhotographerMenuItem} from '#src/Components/Menus/Events/Items/NeedsPhotographerMenuItem';
 import {OpenInSchedMenuItem} from '#src/Components/Menus/Events/Items/OpenInSchedMenuItem';
 import {PhotographingMenuItem} from '#src/Components/Menus/Events/Items/PhotographingMenuItem';
+import {SetOrganizerMenuItem} from '#src/Components/Menus/Events/Items/SetOrganizerMenuItem';
 import {ShareMenuItem} from '#src/Components/Menus/Items/ShareMenuItem';
 import {PrivilegedMenuGroup} from '#src/Components/Menus/PrivilegedMenuGroup';
+import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {EventType} from '#src/Enums/EventType';
 import {AppIcons} from '#src/Enums/Icons';
@@ -23,13 +26,14 @@ interface EventScreenActionsMenuProps {
 }
 
 /**
- * The three-dots menu of an event screen, with the actions for that event. The screens that go with the event are in
- * EventFABGroup instead.
+ * The three-dots menu of an event screen, with the actions for that event. The screens for anyone interested in the
+ * event are in EventFABGroup instead. The ones for its organizer and TwitarrTeam are here.
  */
 export const EventScreenActionsMenu = (props: EventScreenActionsMenuProps) => {
   const {visible, openMenu, closeMenu} = useMenu();
   const openPath = useOpenPath();
   const {hasShutternaut, hasShutternautManager} = useRoles();
+  const {hasTwitarrTeam} = usePrivilege();
 
   const handleHelp = () => {
     if (props.event.eventType === EventType.shadow) {
@@ -47,7 +51,11 @@ export const EventScreenActionsMenu = (props: EventScreenActionsMenuProps) => {
       anchor={<Item title={'Actions'} iconName={AppIcons.menu} onPress={openMenu} />}>
       <EventDownloadMenuItem closeMenu={closeMenu} event={props.event} />
       <OpenInSchedMenuItem closeMenu={closeMenu} eventUid={props.event.uid} />
+      {props.event.eventType === EventType.shadow && (
+        <SetOrganizerMenuItem closeMenu={closeMenu} eventID={props.event.eventID} />
+      )}
       <PrivilegedMenuGroup>
+        {hasTwitarrTeam && <ManagePerformersMenuItem eventID={props.event.eventID} />}
         {hasShutternaut && <PhotographingMenuItem event={props.event} closeMenu={closeMenu} />}
         {hasShutternautManager && <NeedsPhotographerMenuItem event={props.event} closeMenu={closeMenu} />}
       </PrivilegedMenuGroup>

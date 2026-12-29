@@ -112,10 +112,10 @@ const EventAddPerformerScreenInner = ({route}: Props) => {
 
   return (
     <AppView>
-      <PerformerProfileWarningView />
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+        <PerformerProfileWarningView />
         <FormSection title={'About'}>
           <Text>
             This self-service form allows you, the organizer of a Shadow Event, to create a Bio page for yourself,

@@ -47,6 +47,7 @@ export const usePerformerQuery = (performer: string) => {
   return useOpenQuery<PerformerData>(getPerformerEndpoint(performer), {schema: PerformerDataSchema});
 };
 
-export const usePerformerSelfQuery = () => {
-  return useTokenAuthQuery<PerformerData>(PERFORMER_SELF_ENDPOINT, {schema: PerformerDataSchema});
+/** The user's own performer profile. Without one, Swiftarr answers with an empty profile that has no ID. */
+export const usePerformerSelfQuery = ({enabled}: {enabled?: boolean} = {}) => {
+  return useTokenAuthQuery<PerformerData>(PERFORMER_SELF_ENDPOINT, {schema: PerformerDataSchema, enabled});
 };

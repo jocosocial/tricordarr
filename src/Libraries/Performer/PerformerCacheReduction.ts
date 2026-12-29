@@ -8,9 +8,17 @@ import {
   type PageItemAccessor,
   updateItemsInPages,
 } from '#src/Libraries/CacheReduction';
-import type {PerformerHeaderData, PerformerResponseData} from '#src/Structs/ControllerStructs';
+import type {PerformerData, PerformerHeaderData, PerformerResponseData} from '#src/Structs/ControllerStructs';
 
 /** Accessor for PerformerResponseData pages (performers is required). */
+/** What `/performer/self` returns for a user without a profile. It has no ID. */
+export const EMPTY_PERFORMER: PerformerData = {
+  header: {name: '', isOfficialPerformer: false},
+  yearsAttended: [],
+  scrapedEventRefs: [],
+  events: [],
+};
+
 const performerListAccessor: PageItemAccessor<PerformerResponseData, PerformerHeaderData> = {
   get: page => page.performers,
   set: (page, items) => ({...page, performers: items}),

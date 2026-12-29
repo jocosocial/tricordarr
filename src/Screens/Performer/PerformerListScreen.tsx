@@ -3,6 +3,7 @@ import React, {useCallback, useEffect, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
 
+import {PerformerSelfFAB} from '#src/Components/Buttons/FloatingActionButtons/PerformerSelfFAB';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {PerformerTypeButtons} from '#src/Components/Buttons/SegmentedButtons/PerformerTypeButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
@@ -15,10 +16,11 @@ import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
+import {useCanManageOwnPerformer} from '#src/Hooks/Performer/useCanManageOwnPerformer';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {type PerformerType, usePerformersQuery} from '#src/Queries/Performer/PerformerQueries';
+import {type PerformerType, usePerformerSelfQuery, usePerformersQuery} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
@@ -59,6 +61,11 @@ const PerformerListScreenInner = ({navigation, route}: Props) => {
     (type: PerformerType) => navigation.setParams({performerType: type}),
     [navigation],
   );
+  const canManageOwnPerformer = useCanManageOwnPerformer();
+  const isShadow = performerType === 'shadow';
+  // A host who made their profile through an event can't make one here, but gets the button to reach the one they have.
+  const {data: ownPerformer} = usePerformerSelfQuery({enabled: isShadow && !canManageOwnPerformer});
+  const showFab = isShadow && (canManageOwnPerformer || !!ownPerformer?.header.id);
   const {data, refetch, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading} = usePerformersQuery({
     performerType: performerType,
   });
@@ -130,7 +137,9 @@ const PerformerListScreenInner = ({navigation, route}: Props) => {
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         renderListHeader={renderListHeader}
         onPress={onPressPerformer}
+        scrollButtonRaised={showFab}
       />
+      {showFab && <PerformerSelfFAB />}
     </AppView>
   );
 };

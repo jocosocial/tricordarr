@@ -65,13 +65,6 @@ export const EventHelpScreen = ({route}: EventHelpScreenProps) => {
           <HelpTopicView title={'Photostream'} icon={AppIcons.photostream}>
             View photos from the Photostream associated with this event.
           </HelpTopicView>
-          {!isOfficial && (
-            <HelpTopicView title={'Set Organizer'} icon={AppIcons.performer}>
-              Create or edit a performer profile for yourself as the organizer of this Shadow Event. This can only be
-              done before sailing (or contact the TwitarrTeam for assistance while on board). All profile content is
-              subject to moderator review.
-            </HelpTopicView>
-          )}
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
           <HelpTopicView title={'Location'} icon={AppIcons.map}>
@@ -90,6 +83,13 @@ export const EventHelpScreen = ({route}: EventHelpScreenProps) => {
             Tap to open this event in Sched.com in your browser. Long press to copy the Sched.com link to your
             clipboard.
           </HelpTopicView>
+          {!isOfficial && (
+            <HelpTopicView title={'Set Organizer'} icon={AppIcons.performer}>
+              Create or edit a performer profile for yourself as the organizer of this Shadow Event. This can only be
+              done before sailing (or contact the TwitarrTeam for assistance while on board). All profile content is
+              subject to moderator review.
+            </HelpTopicView>
+          )}
           <HelpButtonHelpTopicView />
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Privileged Actions'}>

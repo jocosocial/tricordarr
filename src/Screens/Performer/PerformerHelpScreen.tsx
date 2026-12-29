@@ -31,7 +31,11 @@ export const PerformerHelpScreen = () => {
           </HelpTopicView>
           <SearchBarHelpTopicView />
           <HelpTopicView title={'Edit'} icon={AppIcons.edit}>
-            Edit your own performer profile. Only shown on a profile you created.
+            Edit your own performer profile. Only shown on a profile you created. Once we sail this needs the Shadow
+            Event Performer role.
+          </HelpTopicView>
+          <HelpTopicView title={'Delete'} icon={AppIcons.delete}>
+            Delete your own performer profile. This also removes it from all of your events and can&apos;t be undone.
           </HelpTopicView>
           <ShareButtonHelpTopicView />
           <HelpButtonHelpTopicView />
@@ -47,9 +51,10 @@ export const PerformerHelpScreen = () => {
           <HelpTopicView title={'Edit Performer'} icon={AppIcons.twitarrteam}>
             Edit the performer's profile, or delete it. Deleting also removes the performer from all of their events.
           </HelpTopicView>
-          <HelpTopicView title={'Shadow Performer Bio'} icon={AppIcons.performer}>
-            Users with the Shadow Event Performer role can create a performer profile for themselves without attaching
-            it to an event. The TwitarrTeam can then link it to events.
+          <HelpTopicView title={'Performer Profile'} icon={AppIcons.performer}>
+            View your own performer profile. Shown on the Shadow list once you have one. With the Shadow Event Performer
+            role you can also create one here without attaching it to an event. The TwitarrTeam can then link it to
+            events.
           </HelpTopicView>
           <ManagePerformersHelpTopicView />
         </HelpChapterTitleView>

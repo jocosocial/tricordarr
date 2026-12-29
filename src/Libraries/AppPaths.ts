@@ -436,6 +436,7 @@ export const AppPaths = {
   performerEdit: (performerID: string, query?: PerformerQuery) =>
     buildPath('PerformerEditScreen', {performerID, ...query}),
   performer: (id: string, query?: PerformerQuery) => buildPath('PerformerScreen', {id, ...query}),
+  performerSelf: () => buildPath('PerformerSelfScreen'),
   performers: () => buildPath('PerformerListScreen'),
   performerSearch: (query?: PerformerSearchQuery) => buildPath('PerformerSearchScreen', query),
   quartermasterCreate: (query?: QuartermasterCreateQuery) => buildPath('QuartermasterCreateScreen', query),
