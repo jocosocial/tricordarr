@@ -4,13 +4,15 @@ import React from 'react';
 import {act, create, type ReactTestRenderer} from 'react-test-renderer';
 
 import {RootErrorFallback} from '#src/Components/Views/Static/RootErrorFallback';
-import {hideSplash} from '#src/Libraries/Splash';
+import {hideSplash, holdSplash} from '#src/Libraries/Splash';
 
 const mockHideSplash = jest.fn();
 
-jest.mock('#specs/NativeTricordarrModule', () => ({
-  __esModule: true,
-  default: {hideSplash: () => mockHideSplash()},
+const mockPreventAutoHide = jest.fn(() => Promise.resolve(true));
+
+jest.mock('expo-splash-screen', () => ({
+  hide: () => mockHideSplash(),
+  preventAutoHideAsync: () => mockPreventAutoHide(),
 }));
 jest.mock('#src/Libraries/Logger', () => ({
   createLogger: () => ({debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn()}),
@@ -50,6 +52,17 @@ describe('hideSplash', () => {
       renderer = create(<RootErrorFallback error={new Error('boom')} resetError={() => {}} />);
     });
     expect(mockHideSplash).toHaveBeenCalledTimes(1);
+  });
+
+  it('reveals whatever the app has drawn when a held startup passes the time limit', () => {
+    jest.useFakeTimers();
+    holdSplash();
+    expect(mockPreventAutoHide).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(9_999);
+    expect(mockHideSplash).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    expect(mockHideSplash).toHaveBeenCalledTimes(1);
+    jest.useRealTimers();
   });
 
   it('never throws, so it cannot break an error screen', () => {

@@ -9,11 +9,15 @@ import {AppRegistry} from 'react-native';
 
 import {installErrorLogging} from '#src/Libraries/Logger/ErrorHandlers';
 import {configureValidation} from '#src/Libraries/Network/Validation';
+import {holdSplash} from '#src/Libraries/Splash';
 
 // eslint-disable-next-line no-restricted-imports
 import App from './App';
 // eslint-disable-next-line no-restricted-imports
 import {name as appName} from './app.json';
+
+// Before anything renders, or the splash is gone by the time this runs.
+holdSplash();
 
 // Log uncaught JS errors and unhandled promise rejections (logging only; RN's handling is unchanged).
 installErrorLogging();

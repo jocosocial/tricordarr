@@ -9,12 +9,12 @@ import android.os.Handler
 import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.Display
-import android.view.ViewTreeObserver
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import expo.modules.ReactActivityDelegateWrapper
+import expo.modules.splashscreen.SplashScreenManager
 
 class MainActivity : ReactActivity() {
 
@@ -94,55 +94,17 @@ class MainActivity : ReactActivity() {
         }
       }
 
-  private val splashHandler = Handler(Looper.getMainLooper())
-  private var isSplashHeld = false
-
-  /**
-   * Keeps the system's launch splash up until JavaScript has something to show. The system removes it when the app
-   * draws its first frame, so drawing is held back until then. The time limit is for a startup that hangs: the user
-   * then sees whatever the app has drawn.
-   *
-   * Not in debug builds, where the dev launcher is the first thing to appear and never releases it.
-   */
-  private fun holdSplash() {
-    if (BuildConfig.DEBUG) {
-      return
-    }
-    isSplashHeld = true
-    val decorView = window.decorView
-    decorView.viewTreeObserver.addOnPreDrawListener(
-        object : ViewTreeObserver.OnPreDrawListener {
-          override fun onPreDraw(): Boolean {
-            if (isSplashHeld) {
-              return false
-            }
-            decorView.viewTreeObserver.removeOnPreDrawListener(this)
-            return true
-          }
-        })
-    splashHandler.postDelayed({ releaseSplash() }, SPLASH_TIME_LIMIT_MS)
-  }
-
-  /** Lets the app draw, which removes the launch splash. Call on the UI thread. Safe to call more than once. */
-  fun releaseSplash() {
-    if (!isSplashHeld) {
-      return
-    }
-    isSplashHeld = false
-    splashHandler.removeCallbacksAndMessages(null)
-    window.decorView.invalidate()
-  }
-
   override fun onCreate(savedInstanceState: Bundle?) {
+    // Must come before super.onCreate, which needs the theme this swaps in for the splash theme. It also keeps the
+    // launch splash up until JavaScript hides it, see src/Libraries/Splash.ts.
+    SplashScreenManager.registerOnActivity(this)
     super.onCreate(savedInstanceState)
-    holdSplash()
     applyOrientationPolicy()
     getSystemService(DisplayManager::class.java)
         .registerDisplayListener(displayListener, Handler(Looper.getMainLooper()))
   }
 
   override fun onDestroy() {
-    splashHandler.removeCallbacksAndMessages(null)
     getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
     super.onDestroy()
   }
@@ -151,10 +113,5 @@ class MainActivity : ReactActivity() {
   override fun onConfigurationChanged(newConfig: Configuration) {
     super.onConfigurationChanged(newConfig)
     applyOrientationPolicy()
-  }
-
-  private companion object {
-    /** Keep equal to `timeLimit` in ios/Tricordarr/SceneDelegate.swift. */
-    const val SPLASH_TIME_LIMIT_MS = 10_000L
   }
 }
