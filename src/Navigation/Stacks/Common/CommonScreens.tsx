@@ -1356,11 +1356,15 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         component={AdminBoardgamesScreen}
         options={{title: 'Board Game Catalog'}}
       />
-      <Stack.Screen name={CommonStackComponents.huntEditScreen} component={HuntEditScreen} options={{title: 'Hunt'}} />
+      <Stack.Screen
+        name={CommonStackComponents.huntEditScreen}
+        component={HuntEditScreen}
+        options={{title: 'Manage Hunt'}}
+      />
       <Stack.Screen
         name={CommonStackComponents.huntPuzzleEditScreen}
         component={HuntPuzzleEditScreen}
-        options={{title: 'Puzzle'}}
+        options={{title: 'Edit Puzzle'}}
       />
       <Stack.Screen
         name={CommonStackComponents.huntManageHelpScreen}
