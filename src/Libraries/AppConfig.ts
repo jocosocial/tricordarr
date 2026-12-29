@@ -58,6 +58,8 @@ export interface AccessibilityConfig {
 export interface UserPreferences {
   reverseSwipeOrientation: boolean;
   showScrollButton: boolean;
+  /** Mark the edges of list rows that can be swiped. */
+  showSwipeGrip: boolean;
   defaultForumSortOrder: ForumSort | undefined;
   defaultForumSortDirection: ForumSortDirection | undefined;
   highlightForumAlertWords: boolean;
@@ -238,6 +240,7 @@ export const defaultAppConfig: AppConfig = {
   userPreferences: {
     reverseSwipeOrientation: false,
     showScrollButton: true,
+    showSwipeGrip: true,
     defaultForumSortDirection: undefined,
     defaultForumSortOrder: undefined,
     highlightForumAlertWords: true,
