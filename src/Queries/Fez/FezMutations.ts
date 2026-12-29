@@ -7,6 +7,7 @@ import {
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
 import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
 import {useOutboxSessionID} from '#src/Hooks/Outbox/useOutbox';
+import type {BulkActionProps} from '#src/Libraries/BulkAction';
 import {OutboxStore} from '#src/Libraries/Outbox/OutboxStore';
 import {getFezEndpoint} from '#src/Queries/Fez/FezCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
@@ -107,7 +108,7 @@ export const useFezMarkReadMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
   const {markRead} = useFezCacheReducer();
 
-  const fezMarkReadQueryHandler = async ({fezID}: WithFezID) => {
+  const fezMarkReadQueryHandler = async ({fezID}: WithFezID & BulkActionProps) => {
     return await apiPost(`/fez/${fezID}/markRead`);
   };
 

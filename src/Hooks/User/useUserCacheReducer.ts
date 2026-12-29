@@ -4,6 +4,7 @@ import {useCallback} from 'react';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import type {UserAccessLevel} from '#src/Enums/UserAccessLevel';
 import type {UserRoleType} from '#src/Enums/UserRoleType';
+import type {InvalidateOptions} from '#src/Libraries/BulkAction';
 import {cancelQueriesWithData} from '#src/Libraries/CacheReduction';
 import {
   insertSortedByUsername,
@@ -200,8 +201,10 @@ export const useUserCacheReducer = () => {
    * @param modes The relation lists to refetch. Defaults to all three.
    */
   const invalidateUser = useCallback(
-    (header: UserHeader, modes?: UserRelationMode[]) =>
-      Promise.all(getUserCacheKeys({header, modes}).map(queryKey => queryClient.invalidateQueries({queryKey}))),
+    (header: UserHeader, modes?: UserRelationMode[], options?: InvalidateOptions) =>
+      Promise.all(
+        getUserCacheKeys({header, modes}).map(queryKey => queryClient.invalidateQueries({queryKey, ...options})),
+      ),
     [queryClient],
   );
 

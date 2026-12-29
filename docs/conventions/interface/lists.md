@@ -17,6 +17,16 @@ the controls with the mutation's own state instead.
 A bulk action on a selection reports its `Promise.allSettled` results to the handler from `useDeselectOnAction()`, which
 ends selection mode if the user wants that. Don't clear the selection yourself.
 
+A bulk action follows [When a list moves](#when-a-list-moves) whether its writes succeed or fail. Until the user
+refreshes, a row leaves only because it no longer belongs to the list.
+
+- **Don't refetch or invalidate after the batch.** The mutation hooks write the cache. The server may sort a changed row
+  somewhere else, such as a muted thread at the end of its category, so a refetch takes it off the loaded pages.
+- **Send every write with `isBulk: true`.** A failed write undoes itself and invalidates, and this keeps that from
+  refetching. See [Cache and State](../data/cache-and-state.md#optimistic-cache-updates).
+- **Add a new set of selection buttons to `TestBulkActions`**, which presses every button and checks its writes. Name the
+  file `*SelectionHeaderButtons.tsx` so the test finds it.
+
 ## When a list moves
 
 The user owns the scroll position and the order they are reading in. A write can change what a row says, but never where

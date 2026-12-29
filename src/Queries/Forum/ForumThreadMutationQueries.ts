@@ -3,6 +3,7 @@ import type {QueryKey} from '@tanstack/react-query';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import {useModerationCacheReducer} from '#src/Hooks/Moderation/useModerationCacheReducer';
+import type {BulkActionProps} from '#src/Libraries/BulkAction';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import {type ForumCreateData, type ForumData, ForumDataSchema, type UserHeader} from '#src/Structs/ControllerStructs';
 
@@ -74,7 +75,7 @@ export const useForumMarkReadMutation = () => {
   const {apiPost} = useSwiftarrQueryClient();
   const {markRead} = useForumCacheReducer();
 
-  const forumMarkReadQueryHandler = async ({forumID}: {forumID: string; categoryID?: string}) => {
+  const forumMarkReadQueryHandler = async ({forumID}: {forumID: string; categoryID?: string} & BulkActionProps) => {
     return await apiPost(`/forum/${forumID}/markRead`);
   };
 

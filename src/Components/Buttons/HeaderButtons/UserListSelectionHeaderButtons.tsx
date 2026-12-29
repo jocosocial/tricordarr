@@ -48,11 +48,11 @@ export const UserListSelectionHeaderButtons = (props: UserListSelectionHeaderBut
       if (!sourceItem) return Promise.resolve();
       const removeAction = USER_RELATION_ACTIONS[props.mode].remove;
       if (props.mode === 'favorite') {
-        return favoriteMutation.mutateAsync({action: removeAction as 'unfavorite', header: sourceItem});
+        return favoriteMutation.mutateAsync({action: removeAction as 'unfavorite', header: sourceItem, isBulk: true});
       } else if (props.mode === 'mute') {
-        return muteMutation.mutateAsync({action: removeAction as 'unmute', header: sourceItem});
+        return muteMutation.mutateAsync({action: removeAction as 'unmute', header: sourceItem, isBulk: true});
       } else {
-        return blockMutation.mutateAsync({action: removeAction as 'unblock', header: sourceItem});
+        return blockMutation.mutateAsync({action: removeAction as 'unblock', header: sourceItem, isBulk: true});
       }
     });
     // The mutation hooks own the cache writes; allSettled only waits so the controls stay disabled.

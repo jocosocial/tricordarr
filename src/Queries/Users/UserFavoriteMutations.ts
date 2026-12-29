@@ -1,9 +1,10 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
+import {type BulkActionProps, getRollbackInvalidateOptions} from '#src/Libraries/BulkAction';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
-interface UserFavoriteMutationProps {
+interface UserFavoriteMutationProps extends BulkActionProps {
   /** The user being (un)favorited. The reducer needs the whole header to insert into the favorites list. */
   header: UserHeader;
   action: 'favorite' | 'unfavorite';
@@ -27,9 +28,9 @@ export const useUserFavoriteMutation = () => {
     onMutate: ({header, action}) => {
       updateFavorite(header, action === 'favorite');
     },
-    onError: (_error, {header, action}) => {
+    onError: (_error, {header, action, isBulk}) => {
       updateFavorite(header, action !== 'favorite');
-      void invalidateUser(header, ['favorite']);
+      void invalidateUser(header, ['favorite'], getRollbackInvalidateOptions({isBulk}));
     },
   });
 };
