@@ -64,7 +64,6 @@ export const UserFlatList = ({
       renderListHeader={getListHeader}
       renderListFooter={getListFooter}
       restoreScroll
-      scrollsToTop={!enableSelection}
       maintainVisibleContentPosition={{disabled: true}}
     />
   );

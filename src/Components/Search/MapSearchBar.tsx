@@ -127,6 +127,7 @@ export const MapSearchBar = ({visible, index, onSelectResult, inline = false}: M
           onContentSizeChange={(_w, h) => setResultsContentHeight(h)}
           onScroll={onResultsScroll}
           scrollEventThrottle={16}
+          scrollsToTop={false}
           keyboardShouldPersistTaps={'handled'}>
           {searchResults.map(result => (
             <ListItem

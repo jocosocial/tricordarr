@@ -18,6 +18,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useHeldOrder} from '#src/Hooks/List/useHeldOrder';
 import {wasHeldUnderAnotherOrder} from '#src/Libraries/List/HeldOrder';
+import {isIPad} from '#src/Libraries/Platform/Detection';
 import {getRestoredScrollOffset, rememberScrollOffset} from '#src/Libraries/ScrollRestoration';
 import type {MaintainVisibleContentPosition} from '#src/Types/Lists';
 
@@ -54,7 +55,10 @@ interface AppFlashListProps<TItem> {
    */
   restoreScroll?: boolean;
   masonry?: boolean;
-  /** False for a list that keeps its own place: a tap on an iPad's header, Back included, scrolls every list to the top. */
+  /**
+   * Whether a tap on an iPhone's status bar scrolls the list to its top. Always off on an iPad, where a tap on a header
+   * button would do it too.
+   */
   scrollsToTop?: boolean;
   /** Called when the first rows are drawn and in place. */
   onLoad?: () => void;
@@ -105,7 +109,7 @@ const AppFlashListInner = <TItem,>(
     style,
     contentContainerStyle,
     masonry = false,
-    scrollsToTop,
+    scrollsToTop = true,
     onViewableItemsChanged,
     viewabilityConfig,
     onLoad,
@@ -232,7 +236,7 @@ const AppFlashListInner = <TItem,>(
     releaseOnArrival.current = false;
   }, []);
 
-  // iOS scrolled the list to its top after a tap on the status bar or an iPad's header. No finger left the list, so
+  // iOS scrolled the list to its top after a tap on the status bar. No finger left the list, so
   // the place to come back to is noted here.
   const onScrollToTop = useCallback(() => {
     releaseOnArrival.current = false;
@@ -356,7 +360,7 @@ const AppFlashListInner = <TItem,>(
         maintainVisibleContentPosition={positionHolding}
         // columnWrapperStyle is not supported in FlashList v2.
         masonry={masonry}
-        scrollsToTop={scrollsToTop}
+        scrollsToTop={scrollsToTop && !isIPad}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
       />

@@ -82,7 +82,6 @@ export const ForumThreadList = ({
       renderItemSeparator={getListSeparator}
       scrollButtonRaised={scrollButtonRaised}
       restoreScroll
-      scrollsToTop={!enableSelection}
       holdOrder={holdOrder}
       orderKey={orderKey}
       scrollToTopIntent={scrollToTopIntent}
