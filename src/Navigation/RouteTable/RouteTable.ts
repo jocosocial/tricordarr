@@ -210,7 +210,6 @@ export const ROUTES = {
     uuid: true,
     params: UserRegCodeParamsSchema,
   }),
-  HuntManageScreen: destination('huntManage', {path: 'admin/hunts'}),
   ShutternautHomeScreen: destination('shutternauts', {path: 'shutternauts'}),
   ShutternautManageScreen: child('shutternauts', {path: 'userrole/shutternaut/manage'}),
   AboutTricordarrScreen: shared('HomeTab', {opensInMaintenance: true, path: 'about-app'}),
@@ -309,7 +308,8 @@ export const ROUTES = {
     params: BoardgameParamsSchema,
   }),
   NotificationLogScreen: child('settings', {path: 'notifications'}),
-  HuntListScreen: destination('hunts', {path: 'hunts', pane: 'list'}),
+  // The web UI manages hunts on a page of its own. Here the list does both.
+  HuntListScreen: destination('hunts', {path: 'hunts', aliases: ['admin/hunts'], pane: 'list'}),
   HuntScreen: child('hunts', {path: 'hunt/:huntID', pane: 'list', uuid: true, params: HuntParamsSchema}),
   HuntPuzzleScreen: child('hunts', {path: 'puzzle/:puzzleID', uuid: true, params: HuntPuzzleParamsSchema}),
   UserSelfProfileScreen: destination('profile', {path: 'profile'}),
@@ -901,12 +901,12 @@ export const ROUTES = {
   AdminPerformersHelpScreen: shared('HomeTab', {opensInMaintenance: true, path: 'admin/performer/help'}),
   AdminKaraokeScreen: child('admin', {path: 'admin/karaoke'}),
   AdminBoardgamesScreen: child('admin', {path: 'admin/boardgames'}),
-  HuntEditScreen: child('huntManage', {
+  HuntEditScreen: child('hunts', {
     path: 'admin/hunt/:huntID/edit',
     aliases: ['admin/hunt/create'],
     params: HuntEditParamsSchema,
   }),
-  HuntPuzzleEditScreen: child('huntManage', {
+  HuntPuzzleEditScreen: child('hunts', {
     path: 'admin/hunt/:huntID/puzzle/:puzzleID/edit',
     params: HuntPuzzleEditParamsSchema,
   }),

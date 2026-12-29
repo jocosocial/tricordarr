@@ -79,7 +79,7 @@ single stack, so links, Back and phones behave as before. Rotating changes only 
   have Back to it. A profile is a detail.
 - **Board games and puzzle hunts** are list screens too. Search and the Game Guide replace the games list with Back to it,
   and keep their results while a game is open beside them. A hunt replaces the hunts with Back, and its puzzles open
-  beside it. A game, its expansions and a puzzle are details.
+  beside it. A game, its expansions, a puzzle and the forms that create or edit a hunt are details.
 - **The dining venues are a list screen.** In the list pane they show every venue's menus under its name, so a menu
   opens beside them in one tap. In one pane a venue opens its menus as before. A venue opened from a link is a detail,
   and so is a menu.

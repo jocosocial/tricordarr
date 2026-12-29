@@ -9,10 +9,9 @@ import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
-import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
-import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {useCanManageHunts} from '#src/Hooks/Hunt/useCanManageHunts';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
 import {hintsToJson, parseHintsJson} from '#src/Libraries/Admin/HuntPuzzles';
 import {AppPaths} from '#src/Libraries/AppPaths';
@@ -30,15 +29,14 @@ import type {AdminHuntPuzzleFormValues} from '#src/Types/FormValues';
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.huntPuzzleEditScreen>;
 
 /**
- * Edits one puzzle within a hunt. Same Hunt Manager or TwitarrTeam checkpoint as HuntManageScreen.
+ * Edits one puzzle within a hunt. Only for users who can manage hunts.
  */
 export const HuntPuzzleEditScreen = (props: Props) => {
-  const {hasHuntManager} = useRoles();
-  const {hasTwitarrTeam} = usePrivilege();
+  const canManageHunts = useCanManageHunts();
 
   return (
     <LoggedInScreen>
-      <NoAccessScreen hasAccess={hasHuntManager || hasTwitarrTeam}>
+      <NoAccessScreen hasAccess={canManageHunts}>
         <DisabledFeatureScreen feature={SwiftarrFeature.hunts} onlyWhenOffForAll={true}>
           <HuntPuzzleEditScreenInner {...props} />
         </DisabledFeatureScreen>
