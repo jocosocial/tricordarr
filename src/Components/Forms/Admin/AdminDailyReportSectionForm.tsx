@@ -45,6 +45,7 @@ export const AdminDailyReportSectionForm = ({
           />
           <PrimaryActionButton
             testID={'dailyReportSectionSave-button'}
+            keyboardSubmit={true}
             buttonText={'Save'}
             onPress={handleSubmit}
             disabled={isSubmitting}

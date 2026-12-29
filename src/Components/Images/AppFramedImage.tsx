@@ -24,6 +24,8 @@ interface AppFramedImageProps {
   fit?: 'contain' | 'cover';
   /** Called with the image's own size once it has loaded. */
   onImageSize?: (size: ImageSize) => void;
+  /** Square off the frame's corners, for a photo that runs to the edges of the screen. */
+  squareCorners?: boolean;
 }
 
 /**
@@ -39,6 +41,7 @@ export const AppFramedImage = ({
   onError,
   onProgress,
   onImageSize,
+  squareCorners = false,
 }: AppFramedImageProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
@@ -81,7 +84,7 @@ export const AppFramedImage = ({
         frame: {
           ...StyleSheet.absoluteFill,
           ...commonStyles.overflowHidden,
-          ...commonStyles.roundedBorderCard,
+          ...(squareCorners ? undefined : commonStyles.roundedBorderCard),
           ...(status === 'loaded' ? undefined : {backgroundColor: theme.colors.surfaceVariant}),
         },
         image: {
@@ -94,7 +97,7 @@ export const AppFramedImage = ({
           ...commonStyles.alignItemsCenter,
         },
       }),
-    [commonStyles, theme, status],
+    [commonStyles, theme, status, squareCorners],
   );
 
   return (

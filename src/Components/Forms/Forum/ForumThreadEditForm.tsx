@@ -35,6 +35,7 @@ export const ForumThreadEditForm = ({forumData, onSubmit}: ForumThreadEditFormPr
             onPress={handleSubmit}
             buttonText={'Save'}
             testID={'forumEditSave-button'}
+            keyboardSubmit={true}
           />
         </FormView>
       )}

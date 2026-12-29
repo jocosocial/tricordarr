@@ -173,6 +173,7 @@ const AdminDailyThemeScheduleScreenInner = () => {
               />
               <PrimaryActionButton
                 testID={'themeSchedulePreview-button'}
+                keyboardSubmit={true}
                 buttonText={'Preview'}
                 onPress={handleSubmit}
               />

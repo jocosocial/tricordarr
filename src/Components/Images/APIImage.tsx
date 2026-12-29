@@ -69,6 +69,8 @@ interface APIImageV2Props {
   onImageSize?: (size: ImageSize) => void;
   /** 'cover' fills the frame, cropping what overhangs, instead of showing the whole image. Only for 'framedimage' mode. */
   fit?: 'contain' | 'cover';
+  /** Square off the frame's corners. Only for 'framedimage' mode. */
+  squareCorners?: boolean;
   disableTouch?: boolean;
   staticSize?: keyof typeof APIImageSizePaths;
   onPress?: () => void;
@@ -100,6 +102,7 @@ export const APIImage = ({
   mode = 'scaledimage',
   onImageSize,
   fit,
+  squareCorners = false,
   disableTouch,
   staticSize,
   onPress,
@@ -159,7 +162,7 @@ export const APIImage = ({
           ...StyleSheet.absoluteFill,
           ...commonStyles.justifyCenter,
           ...commonStyles.alignItemsCenter,
-          ...commonStyles.roundedBorderCard,
+          ...(squareCorners ? undefined : commonStyles.roundedBorderCard),
           backgroundColor: theme.colors.surfaceVariant,
         },
         avatar: {
@@ -168,7 +171,7 @@ export const APIImage = ({
           borderRadius: avatarSize / 2,
         },
       }),
-    [avatarSize, commonStyles, style, theme.colors.surfaceVariant],
+    [avatarSize, commonStyles, squareCorners, style, theme.colors.surfaceVariant],
   );
 
   /**
@@ -421,7 +424,14 @@ export const APIImage = ({
             />
           )}
           {mode === 'framedimage' && (
-            <AppFramedImage image={imageSource} fit={fit} onLoad={onLoad} onError={onError} onImageSize={onImageSize} />
+            <AppFramedImage
+              image={imageSource}
+              fit={fit}
+              squareCorners={squareCorners}
+              onLoad={onLoad}
+              onError={onError}
+              onImageSize={onImageSize}
+            />
           )}
           {mode === 'scaledimage' && imageSource && (
             <AppScaledImage

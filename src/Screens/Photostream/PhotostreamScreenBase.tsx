@@ -39,8 +39,9 @@ interface PhotostreamScreenBaseProps {
 const PHOTO_CARD_MIN_WIDTH = 320;
 
 /**
- * The photo stream: spaced, outlined cards in as many columns as fit, one on a phone layout. Shared by the whole
- * stream and the per event and per user streams. A new upload lands at the top and rotating keeps the user's place.
+ * The photo stream, shared by the whole stream and the per event and per user streams. A compact layout is a single
+ * column of edge to edge photos; wider ones are spaced, outlined cards in as many columns as fit. A new upload lands
+ * at the top and rotating keeps the user's place.
  */
 export const PhotostreamScreenBase = ({
   queryResult,
@@ -57,16 +58,20 @@ export const PhotostreamScreenBase = ({
     isFetchingNextPage,
   });
   const width = useAvailableWidth();
-  // Cards are at least PHOTO_CARD_MIN_WIDTH wide with 16 between them and at the edges. Compact stays a single
-  // column. A numColumns change remounts the list; useGridScrollAnchor keeps the place.
+  // Cards are at least PHOTO_CARD_MIN_WIDTH wide with 16 between them and at the edges. Compact is a single column
+  // with nothing at its sides, so photos reach the edges. A numColumns change remounts the list; useGridScrollAnchor
+  // keeps the place.
   const {isCompact} = useFormFactor();
   const {commonStyles} = useStyles();
   const numColumns = isCompact ? 1 : getGridColumnCount({width, minItemWidth: PHOTO_CARD_MIN_WIDTH});
   // Cells add 8 on every side, so the list's 8 side padding makes the 16 margin that the 16 gap matches.
   const styles = useMemo(
     () =>
-      StyleSheet.create({cell: {...commonStyles.paddingSmall}, listContent: {...commonStyles.paddingHorizontalSmall}}),
-    [commonStyles],
+      StyleSheet.create({
+        cell: isCompact ? {...commonStyles.paddingBottomSmall} : {...commonStyles.paddingSmall},
+        listContent: isCompact ? {} : {...commonStyles.paddingHorizontalSmall},
+      }),
+    [commonStyles, isCompact],
   );
   const {listKey, initialScrollIndex, onViewableItemsChanged, viewabilityConfig} = useGridScrollAnchor(numColumns);
   const internalFlashListRef = useRef<FlashListRef<PhotostreamImageData>>(null);

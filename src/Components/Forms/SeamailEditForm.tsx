@@ -35,6 +35,7 @@ export const SeamailEditForm = ({fez, onSubmit}: SeamailEditFormProps) => {
             onPress={handleSubmit}
             buttonText={'Save'}
             testID={'seamailEditSave-button'}
+            keyboardSubmit={true}
           />
         </FormView>
       )}

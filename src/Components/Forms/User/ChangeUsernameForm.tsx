@@ -34,6 +34,7 @@ export const ChangeUsernameForm = ({onSubmit, initialValues}: ChangeUsernameForm
             onPress={handleSubmit}
             buttonText={'Save'}
             testID={'changeUsernameSave-button'}
+            keyboardSubmit={true}
           />
         </FormView>
       )}

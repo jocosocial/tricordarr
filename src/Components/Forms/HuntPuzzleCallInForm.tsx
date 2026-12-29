@@ -48,6 +48,7 @@ export const HuntPuzzleCallInForm = ({onSubmit}: HuntPuzzleCallInFormProps) => {
             disabled={!values.puzzleAnswer.trim() || isSubmitting}
             isLoading={isSubmitting}
             testID={'puzzleAnswerSubmit-button'}
+            keyboardSubmit={true}
           />
         </FormView>
       )}

@@ -4,6 +4,7 @@ import {ActivityIndicator, Button} from 'react-native-paper';
 import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
 
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {useKeyboardSubmitButton} from '#src/Hooks/Keyboard/useKeyboardSubmit';
 
 interface PrimaryActionButtonProps {
   buttonText: string;
@@ -19,6 +20,8 @@ interface PrimaryActionButtonProps {
   testID: string;
   /** Narrower padding around the text, for buttons side by side. */
   compact?: boolean;
+  /** Cmd+Return on a hardware keyboard presses this button while a field of its form has focus. */
+  keyboardSubmit?: boolean;
 }
 
 /**
@@ -37,8 +40,10 @@ export const PrimaryActionButton = ({
   icon,
   testID,
   compact,
+  keyboardSubmit = false,
 }: PrimaryActionButtonProps) => {
   const {theme} = useAppTheme();
+  useKeyboardSubmitButton(keyboardSubmit, disabled || isLoading, onPress);
 
   const buttonStyle = {
     borderWidth: mode === 'contained' ? 0 : 1,
