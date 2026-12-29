@@ -33,6 +33,7 @@ import {EmptyPane, type EmptyPaneContent} from '#src/Navigation/Split/EmptyPane'
 import {ListPaneBackButton} from '#src/Navigation/Split/ListPaneBackButton';
 import {countListRoutes} from '#src/Navigation/Split/PaneModel';
 import {
+  isEventHostRoute,
   isListRoute,
   isMainRoute,
   isMaintenanceRoute,
@@ -224,7 +225,9 @@ const PanesNavigator = ({
   const [bannerHeight, setBannerHeight] = useState(0);
   const listWidthBesideDetail = isSidePane ? availableWidth - narrowWidth : narrowWidth;
   const listWidth = isSidePane && !detailOpen ? availableWidth : listWidthBesideDetail;
-  const listShowsTimes = isTimeRoute(state.routes[listCount - 1]?.name ?? '');
+  const shownList = state.routes[listCount - 1]?.name ?? '';
+  const listShowsTimes = isTimeRoute(shownList);
+  const listForEventHosts = isEventHostRoute(shownList);
 
   // Closing the side pane. The main screen can ask for the pane to stay, as it last was, until it has laid itself out for
   // the full width (`holdPane`), so both change in one frame. Without it the pane's place is blank meanwhile.
@@ -291,6 +294,7 @@ const PanesNavigator = ({
       listWidth,
       listWidthBesideDetail,
       listShowsTimes,
+      listForEventHosts,
       hideMaintenanceBanner,
       hideEmptyPaneText,
       holdPane,
@@ -303,6 +307,7 @@ const PanesNavigator = ({
       listWidth,
       listWidthBesideDetail,
       listShowsTimes,
+      listForEventHosts,
       hideMaintenanceBanner,
       hideEmptyPaneText,
       holdPane,
@@ -365,6 +370,7 @@ const PanesNavigator = ({
         <SplitBanners
           width={availableWidth}
           listShowsTimes={listShowsTimes}
+          listForEventHosts={listForEventHosts}
           hidesMaintenance={maintenanceHides > 0}
           onHeight={setBannerHeight}
         />

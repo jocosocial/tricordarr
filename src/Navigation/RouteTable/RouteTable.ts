@@ -497,13 +497,16 @@ export const ROUTES = {
     params: PersonalEventEditParamsSchema,
   }),
   EventFeedbackFormScreen: child('eventFeedback', {
+    forEventHosts: true,
     path: 'eventfeedback/form/:eventUID',
     // /eventfeedback/form/submitted is the web UI's confirmation page, not an event.
     constraints: {eventUID: '(?!submitted(?:/|$))[^/]+'},
     params: EventFeedbackFormParamsSchema,
   }),
   EventFeedbackSelectScreen: destination('eventFeedback', {
+    forEventHosts: true,
     path: 'eventfeedback',
+    pane: 'list',
     params: EventFeedbackSelectParamsSchema.optional(),
   }),
   PersonalEventCreateScreen: shared('ScheduleTab', {
@@ -912,9 +915,10 @@ export const ROUTES = {
   }),
   HuntManageHelpScreen: shared('HomeTab', {opensInMaintenance: true, path: 'admin/hunts/help'}),
   HuntHelpScreen: shared('HomeTab', {opensInMaintenance: true, path: 'hunts/help'}),
-  AdminEventFeedbackScreen: child('admin', {path: 'admin/eventfeedback'}),
+  AdminEventFeedbackScreen: child('admin', {path: 'admin/eventfeedback', pane: 'list'}),
   AdminEventFeedbackReportsScreen: child('admin', {
     path: 'admin/eventfeedback/reports',
+    pane: 'list',
     query: {schema: AdminEventFeedbackReportsQuerySchema, keys: ['location', 'userID']},
     params: AdminEventFeedbackReportsParamsSchema.optional(),
   }),

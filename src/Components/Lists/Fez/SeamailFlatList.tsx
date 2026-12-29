@@ -65,7 +65,6 @@ export const SeamailFlatList = (props: SeamailFlatListProps) => {
       handleLoadNext={props.handleLoadNext}
       scrollButtonRaised={props.scrollButtonRaised}
       restoreScroll
-      scrollsToTop={!enableSelection}
       holdOrder={holdOrder}
       orderKey={props.orderKey}
       // This is because FlashListV2 uses the first item for some internal anchoring.

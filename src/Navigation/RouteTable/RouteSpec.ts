@@ -110,6 +110,11 @@ export interface RouteSpec {
    */
   showsTimes?: boolean;
   /**
+   * The screen is for the hosts of events and not the people who attended. It gets the banner that says so
+   * (`AppBanners`), which the screen never draws itself.
+   */
+  forEventHosts?: boolean;
+  /**
    * The screen still works while maintenance mode keeps the user out, because it needs nothing from the API: help, the
    * app's settings, signing in, content bundled with the app or served as a public file. Every other screen is replaced
    * by the maintenance card (`MaintenanceLayout.tsx`), so leaving this out is always safe.

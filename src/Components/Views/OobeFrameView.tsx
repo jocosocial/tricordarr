@@ -117,7 +117,9 @@ const OobeFrameHeader = ({layout, progress, width}: OobeFrameHeaderProps) => {
   if (isSidebar) {
     return (
       <View style={styles.frame}>
-        <ScrollView contentContainerStyle={styles.frameContent}>{body}</ScrollView>
+        <ScrollView scrollsToTop={false} contentContainerStyle={styles.frameContent}>
+          {body}
+        </ScrollView>
       </View>
     );
   }

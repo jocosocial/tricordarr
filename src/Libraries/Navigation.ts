@@ -1,5 +1,5 @@
 import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
-import {CommonActions, StackActions} from '@react-navigation/native';
+import {CommonActions, type NavigationAction, StackActions} from '@react-navigation/native';
 
 import {type DestinationKey, getDestinationTabName} from '#src/Libraries/Drawer/Destinations';
 import {navigationRef} from '#src/Libraries/NavigationRef';
@@ -79,3 +79,12 @@ export const navigateToBoarding = (): void => {
  */
 export const emitTabPress = (navigation: BottomTabBarProps['navigation'], target: string): boolean =>
   !navigation.emit({type: 'tabPress', target, canPreventDefault: true}).defaultPrevented;
+
+/**
+ * Carries out an action that a screen held back (`usePreventRemove`), once the user agrees to leave it. The action goes
+ * on as it was, so whatever the user picked opens.
+ */
+export const resumeNavigationAction = (
+  navigation: {dispatch: (action: NavigationAction) => void},
+  action: NavigationAction,
+): void => navigation.dispatch(action);

@@ -5,6 +5,7 @@ import * as Yup from 'yup';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {UnsavedChangesGuardField} from '#src/Components/Forms/Fields/UnsavedChangesGuardField';
 import {FormView} from '#src/Components/Forms/FormView';
 import type {EventFeedbackData} from '#src/Structs/ControllerStructs';
 
@@ -13,6 +14,8 @@ interface EventFeedbackFormProps {
   initialValues: EventFeedbackData;
   buttonText?: string;
   isEdit?: boolean;
+  /** The feedback was saved and the screen is closing. */
+  isSaved?: boolean;
 }
 
 const optionalFeedbackText = Yup.string()
@@ -39,6 +42,7 @@ export const EventFeedbackForm = ({
   initialValues,
   buttonText = 'Submit',
   isEdit = false,
+  isSaved = false,
 }: EventFeedbackFormProps) => {
   return (
     <Formik
@@ -49,6 +53,7 @@ export const EventFeedbackForm = ({
       {({handleSubmit, isSubmitting, isValid, dirty}) => (
         <FormView>
           <DirtyDetectionField />
+          <UnsavedChangesGuardField isSaved={isSaved} />
           <TextField name={'eventTitle'} testID={'eventFeedbackTitle-input'} label={'Event'} disabled={true} />
           <TextField
             name={'hostName'}

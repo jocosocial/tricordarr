@@ -8,6 +8,8 @@ import DeviceInfo from 'react-native-device-info';
 
 export const isIOS = Platform.OS === 'ios';
 export const isAndroid = Platform.OS === 'android';
+/** True on an iPad, whatever size its window is. */
+export const isIPad = Platform.OS === 'ios' && Platform.isPad;
 export const isNative = isIOS || isAndroid;
 export const isWeb = !isNative;
 

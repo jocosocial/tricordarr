@@ -8,6 +8,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AppSnackbar} from '#src/Components/Snackbars/AppSnackbar';
 import {AppViewColumn} from '#src/Components/Views/Content/AppViewColumn';
 import {AppBanners} from '#src/Components/Views/Warnings/AppBanners';
+import {EventFeedbackHostWarningView} from '#src/Components/Views/Warnings/EventFeedbackHostWarningView';
 import {TimezoneWarningView} from '#src/Components/Views/Warnings/TimezoneWarningView';
 import {UnsavedChangesWarningView} from '#src/Components/Views/Warnings/UnsavedChangesWarningView';
 import {useErrorHandler} from '#src/Context/Contexts/ErrorHandlerContext';
@@ -18,7 +19,7 @@ import type {ContentColumnWidth} from '#src/Hooks/Layout/useColumnWidth';
 import {useNavChrome} from '#src/Hooks/Layout/useNavChrome';
 import {getScreenBottomInset} from '#src/Libraries/Layout/BottomInset';
 import {createLogger} from '#src/Libraries/Logger';
-import {isTimeRoute, SplitStateContext, useIsDetailOpen, usePane} from '#src/Navigation/Split/Panes';
+import {isEventHostRoute, isTimeRoute, SplitStateContext, useIsDetailOpen, usePane} from '#src/Navigation/Split/Panes';
 import {SplitBannerSpacer} from '#src/Navigation/Split/SplitBannerSpacer';
 
 const logger = createLogger('AppView.tsx');
@@ -87,11 +88,15 @@ export const AppView = ({
   // A split view shows one toast, in the detail pane, so the list beside an open detail leaves it to that pane.
   const pane = usePane();
   const isDetailOpen = useIsDetailOpen();
-  const showsTimes = isTimeRoute(React.useContext(NavigationRouteContext)?.name ?? '');
+  const routeName = React.useContext(NavigationRouteContext)?.name ?? '';
+  const showsTimes = isTimeRoute(routeName);
+  const forEventHosts = isEventHostRoute(routeName);
   // Beside a list with no times, the time banner is this pane's alone. Across both panes it would push the list down.
   const split = React.useContext(SplitStateContext);
   const listShowsTimes = split?.listShowsTimes ?? false;
   const drawsTimeBanner = pane === 'detail' && showsTimes && !listShowsTimes;
+  // The same for the banner of the event host screens.
+  const drawsHostBanner = pane === 'detail' && forEventHosts && !split?.listForEventHosts;
   // The split view draws the maintenance banner, so it has to be told that this pane says it already.
   const hideMaintenanceBanner =
     pane === 'list' && disableMinAccessLevelWarning ? split?.hideMaintenanceBanner : undefined;
@@ -141,12 +146,14 @@ export const AppView = ({
         <>
           <SplitBannerSpacer />
           {drawsTimeBanner && <TimezoneWarningView />}
+          {drawsHostBanner && <EventFeedbackHostWarningView />}
         </>
       ) : (
         <AppBanners
           disablePreRegistrationWarning={disablePreRegistrationWarning}
           disableMinAccessLevelWarning={disableMinAccessLevelWarning}
           showsTimes={showsTimes}
+          forEventHosts={forEventHosts}
         />
       )}
       <ScreenBottomInsetContext.Provider value={bottomInset.content}>

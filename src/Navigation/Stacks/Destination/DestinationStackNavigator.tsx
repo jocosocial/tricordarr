@@ -48,6 +48,11 @@ const EMPTY_PANES: Partial<Record<DestinationKey, EmptyPaneContent>> = {
     text: 'Choose a game from the list to see its details.',
   },
   diningMenus: {icon: AppIcons.dining, title: 'No menu selected', text: 'Choose a menu from the list. It opens here.'},
+  eventFeedback: {
+    icon: AppIcons.feedback,
+    title: 'No event selected',
+    text: 'Choose the event you hosted to fill in its form.',
+  },
   hunts: {icon: AppIcons.hunts, title: 'No puzzle selected', text: 'Choose a hunt, then a puzzle. It opens here.'},
   // One text for the Moderator home, the reports and the log, which all share this pane.
   moderator: {

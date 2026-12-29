@@ -64,7 +64,8 @@ const CANCEL_QUERIES_SYNTAX = {
 
 // A split view has two screens in the window, so a banner a screen drew itself would show twice.
 const APP_BANNER_SYNTAX = {
-  selector: 'JSXOpeningElement[name.name=/^(PreRegistration|MinAccessLevel|ConnectionDisrupted|Timezone)WarningView$/]',
+  selector:
+    'JSXOpeningElement[name.name=/^(PreRegistration|MinAccessLevel|ConnectionDisrupted|Timezone|EventFeedbackHost)WarningView$/]',
   message: 'AppBanners draws this once per window. See docs/conventions/interface/screens.md, "Banners".',
 };
 

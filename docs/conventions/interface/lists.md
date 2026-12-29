@@ -24,8 +24,8 @@ the rows are.
   as the list is mounted: under another screen, in another tab, and while the app is in the background. A background
   refetch updates the rows and leaves the order held. The held order is display only. It never goes into the cache.
 - **Going to the top takes the cache's order.** To the user, "take me to the top" and "show me what is new" are one
-  request. Pulling to refresh, a screen's reload button, the scroll button, a tap on the focused tab or on the list's
-  own header, and a new sort or filter all do both. Dragging to the top does not: the rows would change places under
+  request. Pulling to refresh, a screen's reload button, the scroll button, a tap on the focused tab or on an
+  iPhone's status bar, and a new sort or filter all do both. Dragging to the top does not: the rows would change places under
   the finger. Pass the sort and filter as `orderKey`, and the scroll-to-top signal as `scrollToTopIntent`, so the list
   does the two together.
 - **Opening the screen again takes the cache's order.** A list remounted because a tablet crossed between one pane and
@@ -50,21 +50,18 @@ the rows are.
 On a tablet the list is on screen beside what it opened, so anything that moves it is a jump the user sees. Check list
 changes in a split view as well as on a phone.
 
-## Tapping the header on an iPad
+## Tapping the status bar
 
-On an iPad, a tap on a header scrolls the scroll views below it to the top, including hidden ones such as a closed
-drawer. In a split view only the pane that was tapped scrolls. This is expected iOS behaviour, the same gesture as
-tapping the status bar on an iPhone, so leave it on for a screen's main list.
+On an iPhone, a tap on the status bar scrolls the screen's main list to the top. On an iPad iOS does the same for a tap
+anywhere on the header, and that includes its buttons: React Native's `Pressable` handles the tap and still passes the
+touch on to iOS ([react-native#56061](https://github.com/facebook/react-native/issues/56061)). Opening a filter menu
+would lose the user's place.
 
-A tap on a header button scrolls too, which a native app would not do. React Native's `Pressable` handles the tap and
-still passes the touch on to iOS ([react-native#56061](https://github.com/facebook/react-native/issues/56061)).
-
-- **Set `scrollsToTop={false}`** on overlays, nested scrollers and lists that keep their own position.
+- **Lists don't scroll to the top this way on an iPad.** `AppFlashList` and `AppScrollView` see to it, so a screen has
+  nothing to set.
+- **Set `scrollsToTop={false}`** on a scroll view that is neither of those, and on overlays, nested scrollers and lists
+  that keep their own position. iOS also ignores the tap when more than one scroll view on screen accepts it.
   `ScrollingContentView` already does.
-- **Turn it off on a list while its header holds actions on its rows**, such as the buttons of selection mode. Marking
-  rows read must not send the list to the top.
-- **Sort, search and menu buttons are accepted.** Tapping one in a list's own header also scrolls that list to the top,
-  and a list that holds its order takes the cache's order as it would for a tap on the header. Don't work around it.
 
 ## Row padding
 
