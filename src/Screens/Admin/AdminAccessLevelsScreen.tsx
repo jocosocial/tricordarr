@@ -5,8 +5,6 @@ import {Text} from 'react-native-paper';
 import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/AdminHeaderButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {AdminUserManageList} from '#src/Components/Lists/Items/Admin/AdminUserManageList';
-import {ListSection} from '#src/Components/Lists/ListSection';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -56,6 +54,8 @@ const AdminAccessLevelsScreenInner = ({navigation}: Props) => {
   });
   const promoteMutation = usePromoteUserAccessMutation();
   const demoteMutation = useDemoteUserAccessMutation();
+  const busy = promoteMutation.isPending || demoteMutation.isPending;
+  const demotingUserID = demoteMutation.isPending ? demoteMutation.variables?.userID : undefined;
   const {canPromoteTHO} = useAdminAccess();
   const {setSnackbarPayload} = useSnackbar();
   const getNavButtons = useAdminHeaderButtons();
@@ -115,40 +115,43 @@ const AdminAccessLevelsScreenInner = ({navigation}: Props) => {
             account.
           </Text>
         </PaddedContentView>
-        <ListSection>
-          <ListSubheader>Moderators</ListSubheader>
-        </ListSection>
         <AdminUserManageList
+          title={'Moderators'}
           users={moderators}
           onPressUser={openProfile}
           onAdd={user => promote(user, UserAccessLevel.moderator)}
           onRemove={demote}
+          removeText={'Demote'}
+          busy={busy}
+          removingUserID={demotingUserID}
           canModify={true}
           searchTestID={'promoteModerator-search'}
           searchLabel={'Promote to Moderator'}
           emptyText={'No moderators.'}
         />
-        <ListSection>
-          <ListSubheader>TwitarrTeam</ListSubheader>
-        </ListSection>
         <AdminUserManageList
+          title={'TwitarrTeam'}
           users={twitarrTeam}
           onPressUser={openProfile}
           onAdd={user => promote(user, UserAccessLevel.twitarrteam)}
           onRemove={demote}
+          removeText={'Demote'}
+          busy={busy}
+          removingUserID={demotingUserID}
           canModify={true}
           searchTestID={'promoteTwitarrTeam-search'}
           searchLabel={'Promote to TwitarrTeam'}
           emptyText={'No TwitarrTeam members.'}
         />
-        <ListSection>
-          <ListSubheader>THO</ListSubheader>
-        </ListSection>
         <AdminUserManageList
+          title={'THO'}
           users={tho}
           onPressUser={openProfile}
           onAdd={user => promote(user, UserAccessLevel.tho)}
           onRemove={demote}
+          removeText={'Demote'}
+          busy={busy}
+          removingUserID={demotingUserID}
           canModify={canPromoteTHO}
           searchTestID={'promoteTHO-search'}
           searchLabel={'Promote to THO'}

@@ -33,9 +33,8 @@ export const EventPerformerActionListItem = ({performer, action}: EventPerformer
           ...commonStyles.flexRow,
           ...commonStyles.alignItemsCenter,
           ...(action ? commonStyles.paddingRightSmall : undefined),
-          // Opaque, or the swipe buttons show through it. The margin leaves the group's divider uncovered.
+          // Opaque, or the swipe buttons show through it.
           backgroundColor: theme.colors.background,
-          marginTop: 1,
         },
         details: {
           ...commonStyles.flex,

@@ -66,7 +66,7 @@ export const ShutternautHelpScreen = () => {
         <HelpChapterTitleView title={'Managing Shutternauts'}>
           <HelpTopicView>
             Shutternaut Managers can add or remove the Shutternaut role from users. Search for a user to add them, or
-            tap the delete button next to a user to remove the role.
+            swipe right on a user to remove the role.
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Coverage Report'}>

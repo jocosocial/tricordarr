@@ -40,3 +40,13 @@ export const alertLeave = (title: string, fezType: FezType, onConfirm: () => voi
     {text: 'Leave', style: 'destructive', onPress: onConfirm},
   ]);
 };
+
+/**
+ * Confirms removing someone else from a chat, LFG or event.
+ */
+export const alertRemoveParticipant = (username: string, title: string, onConfirm: () => void): void => {
+  Alert.alert('Remove Participant', `Remove @${username} from ${title}?`, [
+    {text: 'Close', style: 'cancel'},
+    {text: 'Remove', style: 'destructive', onPress: onConfirm},
+  ]);
+};
