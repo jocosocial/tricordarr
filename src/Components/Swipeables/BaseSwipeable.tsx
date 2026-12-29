@@ -3,6 +3,7 @@ import {StyleSheet} from 'react-native';
 import Swipeable, {type SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, {ReduceMotion, type SharedValue, useAnimatedStyle, useReducedMotion} from 'react-native-reanimated';
 
+import {SwipeGrip} from '#src/Components/Swipeables/SwipeGrip';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 
 export type RenderPanelFunction = (
@@ -62,7 +63,8 @@ const SwipePanel = ({side, translation, children}: SwipePanelProps) => {
 
 /**
  * Shared wrapper around RNGH's ReanimatedSwipeable for list rows. Swaps the left and right panels
- * when the reverse swipe orientation preference is set and disables overshoot. Implementors must
+ * when the reverse swipe orientation preference is set and disables overshoot. Each side with a panel gets a grip on the
+ * row while swiping is on, so only pass a panel that renders a button. Implementors must
  * pass a `key` (the item id) so a recycled list cell remounts closed instead of showing the
  * previous item's open state.
  */
@@ -101,6 +103,8 @@ export const BaseSwipeable = ({enabled = true, children, renderRightPanel, rende
       overshootRight={false}
       overshootLeft={false}>
       {children}
+      {enabled && leftPanel && <SwipeGrip side={'left'} />}
+      {enabled && rightPanel && <SwipeGrip side={'right'} />}
     </Swipeable>
   );
 };

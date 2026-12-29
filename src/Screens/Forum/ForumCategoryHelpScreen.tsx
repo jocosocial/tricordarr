@@ -30,7 +30,7 @@ export const ForumCategoryHelpScreen = () => {
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Thread Actions'}>
           <HelpTopicView>
-            Each thread in the list can be swiped left or right to perform additional actions for that specific thread.
+            Swipe a thread in the list to perform additional actions for that specific thread.
           </HelpTopicView>
           <HelpTopicView title={'Mark as Read'} icon={AppIcons.markAsRead}>
             Marking a thread as read will clear the unread post indicator.
