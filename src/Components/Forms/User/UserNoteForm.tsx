@@ -36,6 +36,7 @@ export const UserNoteForm = ({onSubmit, initialValues}: UserNoteFormProps) => {
             onPress={handleSubmit}
             buttonText={'Save'}
             testID={'userNoteSave-button'}
+            keyboardSubmit={true}
           />
         </FormView>
       )}

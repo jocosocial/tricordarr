@@ -19,12 +19,14 @@ import {ContentPostLengthView} from '#src/Components/Views/Content/ContentPostLe
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {useImage} from '#src/Context/Contexts/ImageContext';
+import {KeyboardSubmitContext} from '#src/Context/Contexts/KeyboardSubmitContext';
 import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useContentImageAttachment} from '#src/Hooks/Image/useContentImageAttachment';
+import {useKeyboardSubmitScope} from '#src/Hooks/Keyboard/useKeyboardSubmit';
 import {createLogger} from '#src/Libraries/Logger';
 import type {ComposerDraftTarget} from '#src/Libraries/Storage/ComposerDraftStorage';
 import {saveImageQueryToLocal} from '#src/Libraries/Storage/ImageStorage';
@@ -137,6 +139,7 @@ export const ContentPostForm = ({
   const [insertMenuVisible, setInsertMenuVisible] = React.useState(false);
   const [emojiPickerVisible, setEmojiPickerVisible] = React.useState(false);
   const {fromData} = useImage();
+  const {actionRef, focusProps} = useKeyboardSubmitScope();
 
   /**
    * Saves camera photos if needed, then submits with privilege flags taken from
@@ -257,48 +260,51 @@ export const ContentPostForm = ({
       onSubmit={handleSubmitWithPhotoSave}
       validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting, dirty, isValid}) => (
-        <View style={styles.formOuterContainer}>
-          <ElevationPrivilegeSync />
-          {draftTarget && <ContentPostDraftSync target={draftTarget} maxPhotos={maxPhotos} />}
-          <ScrollView keyboardShouldPersistTaps={'always'} bounces={false} scrollsToTop={false}>
-            <MentionTextFieldProvider name={'text'} enableMentions={enableMentions} inputRef={inputRef}>
-              <View style={styles.formContainer}>
-                {emojiPickerVisible && <EmojiPickerField />}
-                <ContentInsertMenuView
-                  enablePhotos={enablePhotos}
-                  visible={insertMenuVisible}
-                  setVisible={setInsertMenuVisible}
-                  setEmojiVisible={setEmojiPickerVisible}
-                  maxPhotos={maxPhotos}
-                />
-                <MentionTextFieldSuggestions />
-                <View style={styles.formView}>
-                  <View style={styles.inputWrapperViewSide}>
-                    <IconButton
-                      testID={'contentPostInsert-button'}
-                      icon={emojiPickerVisible || insertMenuVisible ? AppIcons.insertClose : AppIcons.insert}
-                      onPress={handleInsertPress}
-                    />
+        <KeyboardSubmitContext.Provider value={actionRef}>
+          <View style={styles.formOuterContainer} {...focusProps}>
+            <ElevationPrivilegeSync />
+            {draftTarget && <ContentPostDraftSync target={draftTarget} maxPhotos={maxPhotos} />}
+            <ScrollView keyboardShouldPersistTaps={'always'} bounces={false} scrollsToTop={false}>
+              <MentionTextFieldProvider name={'text'} enableMentions={enableMentions} inputRef={inputRef}>
+                <View style={styles.formContainer}>
+                  {emojiPickerVisible && <EmojiPickerField />}
+                  <ContentInsertMenuView
+                    enablePhotos={enablePhotos}
+                    visible={insertMenuVisible}
+                    setVisible={setInsertMenuVisible}
+                    setEmojiVisible={setEmojiPickerVisible}
+                    maxPhotos={maxPhotos}
+                  />
+                  <MentionTextFieldSuggestions />
+                  <View style={styles.formView}>
+                    <View style={styles.inputWrapperViewSide}>
+                      <IconButton
+                        testID={'contentPostInsert-button'}
+                        icon={emojiPickerVisible || insertMenuVisible ? AppIcons.insertClose : AppIcons.insert}
+                        onPress={handleInsertPress}
+                      />
+                    </View>
+                    <View style={styles.inputWrapperView}>
+                      <ContentPostTextField enablePhotos={enablePhotos} maxPhotos={maxPhotos} style={styles.input} />
+                      <ContentInsertPhotosView />
+                    </View>
+                    <View style={styles.inputWrapperViewSide}>
+                      <SubmitIconButton
+                        disabled={disabled || !values.text || !isValid}
+                        submitting={overrideSubmitting || isSubmitting}
+                        onPress={onPress || handleSubmit}
+                        withPrivilegeColors={true}
+                        testID={'contentPostSubmit-button'}
+                        keyboardSubmit={true}
+                      />
+                    </View>
                   </View>
-                  <View style={styles.inputWrapperView}>
-                    <ContentPostTextField enablePhotos={enablePhotos} maxPhotos={maxPhotos} style={styles.input} />
-                    <ContentInsertPhotosView />
-                  </View>
-                  <View style={styles.inputWrapperViewSide}>
-                    <SubmitIconButton
-                      disabled={disabled || !values.text || !isValid}
-                      submitting={overrideSubmitting || isSubmitting}
-                      onPress={onPress || handleSubmit}
-                      withPrivilegeColors={true}
-                      testID={'contentPostSubmit-button'}
-                    />
-                  </View>
+                  {dirty && <ContentPostLengthView content={values.text} maxChars={maxLength} />}
                 </View>
-                {dirty && <ContentPostLengthView content={values.text} maxChars={maxLength} />}
-              </View>
-            </MentionTextFieldProvider>
-          </ScrollView>
-        </View>
+              </MentionTextFieldProvider>
+            </ScrollView>
+          </View>
+        </KeyboardSubmitContext.Provider>
       )}
     </Formik>
   );

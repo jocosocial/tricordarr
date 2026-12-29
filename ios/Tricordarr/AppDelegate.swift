@@ -52,6 +52,20 @@ class AppDelegate: ExpoAppDelegate, ExpoReactNativeFactoryProvider {
 
 	// Deep links, universal links and app lifecycle events arrive on ExpoAppSceneDelegate, which
 	// forwards them to the ExpoAppDelegate subscribers and RCTLinkingManager.
+
+	// Cmd+Return from a hardware keyboard. React Native's text input doesn't report modifier keys, so it is
+	// caught here, at the end of the responder chain that every screen and modal shares.
+	override var keyCommands: [UIKeyCommand]? {
+		let submit = UIKeyCommand(input: "\r", modifierFlags: .command, action: #selector(keyboardSubmit))
+		submit.discoverabilityTitle = "Submit or Save"
+		// Otherwise a text view takes the key as a new line.
+		submit.wantsPriorityOverSystemBehavior = true
+		return (super.keyCommands ?? []) + [submit]
+	}
+
+	@objc private func keyboardSubmit() {
+		NotificationCenter.default.post(name: Notification.Name("keyboardSubmitRequested"), object: nil)
+	}
 }
 
 class ReactNativeDelegate: ExpoReactNativeFactoryDelegate {

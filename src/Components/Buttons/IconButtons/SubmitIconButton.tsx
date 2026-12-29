@@ -6,6 +6,7 @@ import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useKeyboardSubmitButton} from '#src/Hooks/Keyboard/useKeyboardSubmit';
 
 interface SubmitIconButtonProps {
   onPress: () => void;
@@ -16,6 +17,8 @@ interface SubmitIconButtonProps {
   containerColor?: string;
   withPrivilegeColors?: boolean;
   testID: string;
+  /** Cmd+Return on a hardware keyboard presses this button while a field of its form has focus. */
+  keyboardSubmit?: boolean;
 }
 
 export const SubmitIconButton = ({
@@ -27,7 +30,9 @@ export const SubmitIconButton = ({
   containerColor,
   withPrivilegeColors,
   testID,
+  keyboardSubmit = false,
 }: SubmitIconButtonProps) => {
+  useKeyboardSubmitButton(keyboardSubmit, disabled || submitting, onPress);
   const {theme} = useAppTheme();
   const {styleDefaults} = useStyles();
   const {asPrivilegedUser} = useElevation();

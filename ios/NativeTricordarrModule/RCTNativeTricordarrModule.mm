@@ -35,6 +35,11 @@
              selector:@selector(socketStatusDidChange)
                  name:@"socketStatusDidChange"
                object:nil];
+  [center removeObserver:self name:@"keyboardSubmitRequested" object:nil];
+  [center addObserver:self
+             selector:@selector(keyboardSubmitRequested)
+                 name:@"keyboardSubmitRequested"
+               object:nil];
   [SocketStatusRelay startObserving];
   return turboModule;
 }
@@ -45,6 +50,10 @@
 
 - (void)socketStatusDidChange {
   [self emitOnBackgroundStatusChanged];
+}
+
+- (void)keyboardSubmitRequested {
+  [self emitOnKeyboardSubmit];
 }
 
 - (void)blurTextInImage:(nonnull NSString *)inputFilePath

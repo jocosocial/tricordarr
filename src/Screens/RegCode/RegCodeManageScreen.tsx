@@ -128,6 +128,7 @@ const RegCodeManageScreenInner = ({navigation}: Props) => {
               />
               <PrimaryActionButton
                 testID={'regCodeSearch-button'}
+                keyboardSubmit={true}
                 buttonText={'Search'}
                 onPress={handleSubmit}
                 disabled={searching || !isWellFormed(values.regCode)}

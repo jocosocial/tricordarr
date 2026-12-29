@@ -75,6 +75,7 @@ const KaraokeLogPerformanceScreenInner = ({navigation, route}: Props) => {
               <TextField name={'performers'} testID={'karaokePerformers-field'} label={'Performers'} maxLength={500} />
               <PrimaryActionButton
                 testID={'karaokeLogPerformance-button'}
+                keyboardSubmit={true}
                 buttonText={'Create Log Entry'}
                 onPress={handleSubmit}
                 disabled={!isValid || isSubmitting || logMutation.isPending}

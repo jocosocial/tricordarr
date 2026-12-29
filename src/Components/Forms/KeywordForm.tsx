@@ -40,6 +40,7 @@ export const KeywordForm = ({onSave}: KeywordFormProps) => {
             disabled={isSubmitting}
             isLoading={isSubmitting}
             testID={'keywordSave-button'}
+            keyboardSubmit={true}
           />
         </FormView>
       )}

@@ -8,6 +8,7 @@ import {HelperText} from '#src/Components/Text/HelperText';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {useKeyboardSubmit} from '#src/Hooks/Keyboard/useKeyboardSubmit';
 
 interface StringChipsFieldProps {
   name: string;
@@ -56,17 +57,31 @@ export const StringChipsField = ({
     },
   });
 
+  // The owner saves in onAddValue, so it runs only once the new list has rendered. A tap flushes the update at once,
+  // but Cmd+Return comes from native code and does not, and saving early would store the old list.
+  const addPendingRef = React.useRef(false);
+  React.useEffect(() => {
+    if (addPendingRef.current) {
+      addPendingRef.current = false;
+      onAddValue?.();
+    }
+  }, [field.value, onAddValue]);
+
   const addValue = async (value: string) => {
     // https://stackoverflow.com/questions/1988349/array-push-if-does-not-exist
     const existingIndex = field.value.findIndex(v => v === value);
     if (existingIndex === -1) {
-      await helpers.setValue(field.value.concat([value]));
+      addPendingRef.current = true;
       setInputValue('');
-      if (onAddValue) {
-        onAddValue();
-      }
+      await helpers.setValue(field.value.concat([value]));
     }
   };
+
+  const keyboardSubmitProps = useKeyboardSubmit(() => {
+    if (inputValue && !disabled) {
+      void addValue(inputValue);
+    }
+  });
 
   const removeValue = async (value: string) => {
     await helpers.setValue(field.value.filter(v => v !== value));
@@ -101,6 +116,7 @@ export const StringChipsField = ({
             multiline={false}
             label={inputLabel}
             disabled={disabled}
+            {...keyboardSubmitProps}
           />
         </View>
         <View style={styles.buttonContainer}>
