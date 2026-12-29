@@ -15,6 +15,12 @@ export const PERFORMER_LIST_ENDPOINTS: readonly string[] = [PERFORMER_OFFICIAL_E
 /** Keys of both performer lists, for a change that can touch either (a bulk import). */
 export const getPerformerListCacheKeys = (): QueryKey[] => PERFORMER_LIST_ENDPOINTS.map(endpoint => [endpoint]);
 
+/** Endpoint TwitarrTeam creates or updates any performer with. */
+export const PERFORMER_ADMIN_UPSERT_ENDPOINT = '/admin/performer/upsert';
+
+/** Endpoint TwitarrTeam deletes any performer with. */
+export const getPerformerAdminEndpoint = (performerID: string): string => `/admin/performer/${performerID}`;
+
 /** Endpoint, and so cache key prefix, of a performer list. */
 export const getPerformerListEndpoint = (performerType: PerformerType): string => `/performer/${performerType}`;
 

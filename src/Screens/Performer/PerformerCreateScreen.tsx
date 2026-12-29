@@ -1,14 +1,15 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 
-import {ShadowPerformerForm} from '#src/Components/Forms/Performer/ShadowPerformerForm';
+import {PerformerForm} from '#src/Components/Forms/Performer/PerformerForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {getPerformerFormValues, toPerformerUploadData} from '#src/Libraries/Performer/PerformerForm';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerUpsertMutation} from '#src/Queries/Performer/PerformerMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import type {PerformerUploadData} from '#src/Structs/ControllerStructs';
+import type {PerformerFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.performerCreateScreen>;
 
@@ -33,10 +34,10 @@ const PerformerCreateScreenInner = ({route, navigation}: Props) => {
    * Awaits the mutation so Formik keeps the submit button disabled until the request settles.
    * Without an eventID the profile is saved via `/performer/self`, unattached to any event.
    */
-  const onSubmit = async (values: PerformerUploadData) => {
+  const onSubmit = async (values: PerformerFormValues) => {
     try {
       await performerMutation.mutateAsync({
-        performerData: values,
+        performerData: toPerformerUploadData(values, {isOfficialPerformer: false}),
         eventID: route.params.eventID,
       });
       navigation.goBack();
@@ -45,18 +46,15 @@ const PerformerCreateScreenInner = ({route, navigation}: Props) => {
     }
   };
 
-  const initialValues: PerformerUploadData = {
-    name: '',
-    isOfficialPerformer: false,
-    yearsAttended: [],
-    eventUIDs: [],
-    photo: {},
-  };
-
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ShadowPerformerForm onSubmit={onSubmit} buttonText={'Create'} initialValues={initialValues} />
+        <PerformerForm
+          variant={'self'}
+          onSubmit={onSubmit}
+          buttonText={'Create'}
+          initialValues={getPerformerFormValues()}
+        />
       </ScrollingContentView>
     </AppView>
   );

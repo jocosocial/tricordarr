@@ -10,6 +10,8 @@ import {
   AdminEventFeedbackReportsParamsSchema,
   AdminEventFeedbackReportsQuerySchema,
   AdminLocationEditParamsSchema,
+  AdminPerformerEditParamsSchema,
+  AdminPerformerEditQuerySchema,
   AdminScheduleLogParamsSchema,
   AdminUserRolesParamsSchema,
 } from '#src/Navigation/RouteParams/AdminRouteParams';
@@ -890,6 +892,12 @@ export const ROUTES = {
   AdminPerformerBulkScreen: child('admin', {path: 'admin/performer/bulk'}),
   AdminPerformerBulkVerifyScreen: child('admin', {path: 'admin/performer/bulk/verify'}),
   AdminPerformerLinkScreen: child('admin', {path: 'admin/performer/link', aliases: ['admin/performer/link/verify']}),
+  AdminPerformerEditScreen: child('performers', {
+    // The web UI adds and edits on one page, with the performer in the query.
+    path: 'admin/performer/add',
+    query: {schema: AdminPerformerEditQuerySchema, keys: ['performer']},
+    params: AdminPerformerEditParamsSchema,
+  }),
   AdminPerformersHelpScreen: shared('HomeTab', {opensInMaintenance: true, path: 'admin/performer/help'}),
   AdminKaraokeScreen: child('admin', {path: 'admin/karaoke'}),
   AdminBoardgamesScreen: child('admin', {path: 'admin/boardgames'}),

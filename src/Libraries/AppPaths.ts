@@ -351,6 +351,9 @@ export const AppPaths = {
   adminEventFeedbackReports: (query?: AdminEventFeedbackReportsQuery) =>
     buildPath('AdminEventFeedbackReportsScreen', query),
   adminEventFeedbackStats: () => buildPath('AdminEventFeedbackStatsScreen'),
+  /** Opens the form that adds an official performer. */
+  adminPerformerCreate: () => buildPath('AdminPerformerEditScreen'),
+  adminPerformerEdit: (performerID: string) => buildPath('AdminPerformerEditScreen', {performer: performerID}),
   adminPerformerBulkVerify: () => buildPath('AdminPerformerBulkVerifyScreen'),
   adminScheduleLog: (logID: number) => buildPath('AdminScheduleLogScreen', {logID}),
   adminSchedule: () => buildPath('AdminScheduleScreen'),
@@ -433,6 +436,7 @@ export const AppPaths = {
   performerEdit: (performerID: string, query?: PerformerQuery) =>
     buildPath('PerformerEditScreen', {performerID, ...query}),
   performer: (id: string, query?: PerformerQuery) => buildPath('PerformerScreen', {id, ...query}),
+  performers: () => buildPath('PerformerListScreen'),
   performerSearch: (query?: PerformerSearchQuery) => buildPath('PerformerSearchScreen', query),
   quartermasterCreate: (query?: QuartermasterCreateQuery) => buildPath('QuartermasterCreateScreen', query),
   quartermasterEdit: (itemID: string, query?: ModerateIntentQuery) =>

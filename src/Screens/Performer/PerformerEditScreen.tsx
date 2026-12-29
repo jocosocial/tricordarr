@@ -1,16 +1,18 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 
-import {ShadowPerformerForm} from '#src/Components/Forms/Performer/ShadowPerformerForm';
+import {PerformerForm} from '#src/Components/Forms/Performer/PerformerForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
+import {getPerformerFormValues, toPerformerUploadData} from '#src/Libraries/Performer/PerformerForm';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {usePerformerUpsertMutation} from '#src/Queries/Performer/PerformerMutations';
 import {usePerformerQuery} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import type {PerformerData, PerformerUploadData} from '#src/Structs/ControllerStructs';
+import type {PerformerData} from '#src/Structs/ControllerStructs';
+import type {PerformerFormValues} from '#src/Types/FormValues';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.performerEditScreen>;
 
@@ -47,10 +49,13 @@ const PerformerEditScreenInner = ({navigation, route, performerData}: Props & {p
    * Awaits the mutation so Formik keeps the submit button disabled until the request settles.
    * Without an eventID the profile is saved via `/performer/self`, unattached to any event.
    */
-  const onSubmit = async (values: PerformerUploadData) => {
+  const onSubmit = async (values: PerformerFormValues) => {
     try {
       await performerMutation.mutateAsync({
-        performerData: values,
+        performerData: toPerformerUploadData(values, {
+          performer: performerData,
+          isOfficialPerformer: performerData.header.isOfficialPerformer,
+        }),
         eventID: route.params.eventID,
       });
       navigation.goBack();
@@ -59,20 +64,15 @@ const PerformerEditScreenInner = ({navigation, route, performerData}: Props & {p
     }
   };
 
-  const initialValues: PerformerUploadData = {
-    ...performerData,
-    name: performerData.header.name,
-    photo: {
-      filename: performerData.header.photo,
-    },
-    isOfficialPerformer: performerData.header.isOfficialPerformer,
-    eventUIDs: performerData.events.map(e => e.eventID),
-  };
-
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ShadowPerformerForm onSubmit={onSubmit} initialValues={initialValues} buttonText={'Save'} />
+        <PerformerForm
+          variant={'self'}
+          onSubmit={onSubmit}
+          buttonText={'Save'}
+          initialValues={getPerformerFormValues(performerData)}
+        />
       </ScrollingContentView>
     </AppView>
   );

@@ -14,7 +14,7 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
 /**
- * Hub for managing performers as TwitarrTeam: importing a list, linking them to events from a
+ * Hub for managing performers as TwitarrTeam: adding one, importing a list, linking them to events from a
  * spreadsheet, and the website pages that have no native screen.
  */
 export const AdminPerformersScreen = () => {
@@ -45,6 +45,11 @@ const AdminPerformersScreenInner = () => {
       <ScrollingContentView isStack={true}>
         <RowGroup>
           <NavigationListItem
+            title={'Add Performer'}
+            description={'Add one official performer by hand. To edit or delete one, open their page.'}
+            navPath={AppPaths.adminPerformerCreate()}
+          />
+          <NavigationListItem
             title={'Bulk Import'}
             description={'Import official performers from Sched or a JSON file, review the changes, and apply them.'}
             navPath={AppPaths.adminPerformerBulk()}
@@ -56,7 +61,7 @@ const AdminPerformersScreenInner = () => {
           />
           <NavigationListItem
             title={'More on the Website'}
-            description={'Import from the JoCo Cruise guest pages, add and edit performers, and manage an event.'}
+            description={'Import from the JoCo Cruise guest pages, and delete several performers at once.'}
             navPath={AppPaths.siteUI({resource: 'performer/root', admin: true})}
           />
         </RowGroup>

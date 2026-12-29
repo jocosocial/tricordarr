@@ -12,6 +12,10 @@ export const AdminDailyThemeEditParamsSchema = z.object({themeID: z.string().opt
 export const AdminClientAppEditParamsSchema = z.object({clientAppID: z.string().optional()}).optional();
 /** The location to edit. Omitted to add a custom one. */
 export const AdminLocationEditParamsSchema = z.object({locationID: z.string().optional()}).optional();
+/** The performer to edit, under the name the web UI's own query uses. Omitted to add an official one. */
+export const AdminPerformerEditQuerySchema = z.object({performer: z.string().optional()});
+export type AdminPerformerEditQuery = z.infer<typeof AdminPerformerEditQuerySchema>;
+export const AdminPerformerEditParamsSchema = AdminPerformerEditQuerySchema.optional();
 export const AdminScheduleLogParamsSchema = z.object({logID: z.number()});
 export const AdminUserRolesParamsSchema = z.object({role: z.enum(UserRoleType).optional()});
 export const AdminAccessLevelsParamsSchema = z.object({level: z.enum(['moderator', 'twitarrteam', 'tho']).optional()});

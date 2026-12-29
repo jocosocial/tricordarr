@@ -39,6 +39,7 @@ import {AdminLocationsSchedVerifyScreen} from '#src/Screens/Admin/AdminLocations
 import {AdminLocationsScreen} from '#src/Screens/Admin/AdminLocationsScreen';
 import {AdminPerformerBulkScreen} from '#src/Screens/Admin/AdminPerformerBulkScreen';
 import {AdminPerformerBulkVerifyScreen} from '#src/Screens/Admin/AdminPerformerBulkVerifyScreen';
+import {AdminPerformerEditScreen} from '#src/Screens/Admin/AdminPerformerEditScreen';
 import {AdminPerformerLinkScreen} from '#src/Screens/Admin/AdminPerformerLinkScreen';
 import {AdminPerformersHelpScreen} from '#src/Screens/Admin/AdminPerformersHelpScreen';
 import {AdminPerformersScreen} from '#src/Screens/Admin/AdminPerformersScreen';
@@ -1330,6 +1331,11 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.adminPerformerBulkVerifyScreen}
         component={AdminPerformerBulkVerifyScreen}
         options={{title: 'Verify Performer Import'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.adminPerformerEditScreen}
+        component={AdminPerformerEditScreen}
+        options={{title: 'Performer Profile'}}
       />
       <Stack.Screen
         name={CommonStackComponents.adminPerformerLinkScreen}

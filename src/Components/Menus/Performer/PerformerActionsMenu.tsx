@@ -47,7 +47,7 @@ export const PerformerActionsMenu = ({performerData, performerID}: PerformerActi
             title={'Edit Performer'}
             leadingIcon={AppIcons.twitarrteam}
             onPress={() => {
-              openPath(AppPaths.siteUI({resource: 'performer', id: `add?performer=${performerID}`, admin: true}));
+              openPath(AppPaths.adminPerformerEdit(performerID));
               closeMenu();
             }}
           />

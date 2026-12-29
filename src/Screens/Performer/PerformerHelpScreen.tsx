@@ -45,7 +45,7 @@ export const PerformerHelpScreen = () => {
             Add a new performer profile. This should only be used for official cruise guests.
           </HelpTopicView>
           <HelpTopicView title={'Edit Performer'} icon={AppIcons.twitarrteam}>
-            Edit the performer's profile.
+            Edit the performer's profile, or delete it. Deleting also removes the performer from all of their events.
           </HelpTopicView>
           <HelpTopicView title={'Shadow Performer Bio'} icon={AppIcons.performer}>
             Users with the Shadow Event Performer role can create a performer profile for themselves without attaching

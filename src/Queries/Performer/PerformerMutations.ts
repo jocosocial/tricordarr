@@ -1,8 +1,14 @@
+import {useQueryClient} from '@tanstack/react-query';
+
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {usePerformerCacheReducer} from '#src/Hooks/Performer/usePerformerCacheReducer';
 import {
+  getPerformerAdminEndpoint,
   getPerformerEndpoint,
   getPerformerForEventEndpoint,
+  isPerformerDetailEndpoint,
+  PERFORMER_ADMIN_UPSERT_ENDPOINT,
+  PERFORMER_LIST_ENDPOINTS,
   PERFORMER_SELF_ENDPOINT,
 } from '#src/Queries/Performer/PerformerCacheKeys';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
@@ -24,7 +30,7 @@ import {
  */
 export const usePerformerUpsertMutation = () => {
   const {apiPost, apiGet} = useSwiftarrQueryClient();
-  const {upsertPerformer} = usePerformerCacheReducer();
+  const {upsertSelfPerformer} = usePerformerCacheReducer();
 
   interface QueryHandlerProps {
     eventID?: string;
@@ -38,7 +44,59 @@ export const usePerformerUpsertMutation = () => {
   };
 
   return useTokenAuthMutation(queryHandler, {
+    onSuccess: response => upsertSelfPerformer(response.data),
+  });
+};
+
+/**
+ * TwitarrTeam: edit any performer. The endpoint returns a bare HTTP status, so the handler follows up with a GET of the
+ * performer, which onSuccess puts in the performer caches.
+ */
+export const usePerformerAdminEditMutation = () => {
+  const {apiPost, apiGet} = useSwiftarrQueryClient();
+  const {upsertPerformer} = usePerformerCacheReducer();
+
+  interface QueryHandlerProps {
+    performerID: string;
+    performerData: PerformerUploadData;
+  }
+
+  const queryHandler = async ({performerID, performerData}: QueryHandlerProps) => {
+    await apiPost<void, PerformerUploadData>(PERFORMER_ADMIN_UPSERT_ENDPOINT, performerData);
+    return await apiGet<PerformerData, undefined>(getPerformerEndpoint(performerID), undefined, {
+      schema: PerformerDataSchema,
+    });
+  };
+
+  return useTokenAuthMutation(queryHandler, {
     onSuccess: response => upsertPerformer(response.data),
+  });
+};
+
+/**
+ * TwitarrTeam: add an official performer.
+ */
+export const usePerformerAdminCreateMutation = () => {
+  const {apiPost} = useSwiftarrQueryClient();
+  const queryClient = useQueryClient();
+
+  interface QueryHandlerProps {
+    performerData: PerformerUploadData;
+  }
+
+  const queryHandler = async ({performerData}: QueryHandlerProps) => {
+    return await apiPost<void, PerformerUploadData>(PERFORMER_ADMIN_UPSERT_ENDPOINT, performerData);
+  };
+
+  return useTokenAuthMutation(queryHandler, {
+    // Only the server can build the data (rule 7.1): it doesn't return the new performer or its ID, and it updates an
+    // existing performer of the same name instead, official or shadow.
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        predicate: ({queryKey: [endpoint]}) =>
+          typeof endpoint === 'string' &&
+          (PERFORMER_LIST_ENDPOINTS.includes(endpoint) || isPerformerDetailEndpoint(endpoint)),
+      }),
   });
 };
 
@@ -70,9 +128,9 @@ export const usePerformerDeleteMutation = () => {
     performer: PerformerData;
   }
 
-  // Deleting self is a user thing. Deleting by ID is a Moderator thing.
-  const queryHandler = async ({performerID = 'self'}: QueryHandlerProps) => {
-    return await apiDelete(getPerformerEndpoint(performerID));
+  // Deleting self is a user thing. Deleting by ID is a TwitarrTeam thing.
+  const queryHandler = async ({performerID}: QueryHandlerProps) => {
+    return await apiDelete(performerID ? getPerformerAdminEndpoint(performerID) : PERFORMER_SELF_ENDPOINT);
   };
 
   return useTokenAuthMutation(queryHandler, {

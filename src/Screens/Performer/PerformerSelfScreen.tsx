@@ -7,8 +7,8 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
@@ -100,16 +100,16 @@ const PerformerSelfScreenInner = ({navigation}: Props) => {
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <PaddedContentView padTop={true}>
+        <FormSection title={'About'}>
           <Text>
             This form lets you create a Shadow Performer Bio page for yourself without attaching it to an event. This
             Bio page is not publicly linked to your Twitarr user. The TwitarrTeam can attach it to the events you'll be
             running so that people thinking of attending know a bit about you.
           </Text>
-        </PaddedContentView>
-        {performerID ? (
-          <>
-            <PaddedContentView>
+        </FormSection>
+        <FormSection title={'Your Profile'}>
+          {performerID ? (
+            <>
               <PrimaryActionButton
                 testID={'viewEditPerformerProfile-button'}
                 buttonText={'View/Edit Performer Profile'}
@@ -117,8 +117,6 @@ const PerformerSelfScreenInner = ({navigation}: Props) => {
                 onPress={() => openPath(AppPaths.performer(performerID))}
                 disabled={performerDeleteMutation.isPending}
               />
-            </PaddedContentView>
-            <PaddedContentView>
               <PrimaryActionButton
                 testID={'deletePerformerProfile-button'}
                 buttonText={'Delete Performer Profile'}
@@ -127,23 +125,19 @@ const PerformerSelfScreenInner = ({navigation}: Props) => {
                 disabled={performerDeleteMutation.isPending}
                 isLoading={performerDeleteMutation.isPending}
               />
-            </PaddedContentView>
-          </>
-        ) : (
-          <>
-            <PaddedContentView>
+            </>
+          ) : (
+            <>
               <Text>You have not created a Performer Profile.</Text>
-            </PaddedContentView>
-            <PaddedContentView>
               <PrimaryActionButton
                 testID={'createProfile-button'}
                 buttonText={'Create Profile'}
                 buttonColor={theme.colors.twitarrPositiveButton}
                 onPress={() => openPath(AppPaths.performerCreate({performerType: 'shadow'}))}
               />
-            </PaddedContentView>
-          </>
-        )}
+            </>
+          )}
+        </FormSection>
       </ScrollingContentView>
     </AppView>
   );

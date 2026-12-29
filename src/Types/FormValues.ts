@@ -250,6 +250,25 @@ export interface AdminPerformerBulkApplyFormValues {
   processDeletes: boolean;
 }
 
+export interface PerformerFormValues {
+  name: string;
+  pronouns: string;
+  organization: string;
+  title: string;
+  bio: string;
+  /** `{filename}` keeps an existing photo, `{image}` is a new one, `{}` is none. */
+  photo: ImageUploadData;
+  website: string;
+  facebookURL: string;
+  xURL: string;
+  instagramURL: string;
+  youtubeURL: string;
+  /** Comma-separated four-digit years. */
+  yearsAttended: string;
+  /** Comma-separated names. */
+  alternativeNames: string;
+}
+
 export interface HuntPuzzleCallInFormValues {
   puzzleAnswer: string;
 }
