@@ -1,6 +1,6 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import type {FormikHelpers} from 'formik';
-import React, {useCallback, useEffect, useMemo} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {View} from 'react-native';
 import {Item} from 'react-navigation-header-buttons';
 
@@ -10,7 +10,6 @@ import {EventFeedbackForm} from '#src/Components/Forms/EventFeedbackForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
-import {EventFeedbackHostWarningView} from '#src/Components/Views/Warnings/EventFeedbackHostWarningView';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
@@ -49,6 +48,7 @@ const EventFeedbackFormScreenInner = ({navigation, route}: Props) => {
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
   const createMutation = useEventFeedbackCreateMutation();
   const {setSnackbarPayload} = useSnackbar();
+  const [isSaved, setIsSaved] = useState(false);
 
   const getNavButtons = useCallback(() => {
     return (
@@ -65,6 +65,13 @@ const EventFeedbackFormScreenInner = ({navigation, route}: Props) => {
       headerRight: getNavButtons,
     });
   }, [getNavButtons, navigation]);
+
+  // Not in the mutation's callback: the form asks before unsaved changes are left, until it has rendered as saved.
+  useEffect(() => {
+    if (isSaved) {
+      navigation.goBack();
+    }
+  }, [isSaved, navigation]);
 
   const initialValues: EventFeedbackData | undefined = useMemo(() => {
     if (!data) {
@@ -92,7 +99,7 @@ const EventFeedbackFormScreenInner = ({navigation, route}: Props) => {
           message: isEdit ? 'Feedback updated successfully!' : 'Feedback submitted successfully!',
           messageType: 'success',
         });
-        navigation.goBack();
+        setIsSaved(true);
       },
       onSettled: () => {
         helpers.setSubmitting(false);
@@ -110,7 +117,6 @@ const EventFeedbackFormScreenInner = ({navigation, route}: Props) => {
 
   return (
     <AppView>
-      <EventFeedbackHostWarningView />
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
@@ -119,6 +125,7 @@ const EventFeedbackFormScreenInner = ({navigation, route}: Props) => {
           initialValues={initialValues}
           buttonText={isEdit ? 'Update' : 'Submit'}
           isEdit={isEdit}
+          isSaved={isSaved}
         />
       </ScrollingContentView>
     </AppView>

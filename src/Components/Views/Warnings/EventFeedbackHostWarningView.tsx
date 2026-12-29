@@ -4,7 +4,8 @@ import {BaseWarningView} from '#src/Components/Views/Warnings/BaseWarningView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 /**
- * Banner on the host feedback form: this is for shadow hosts, not attendees.
+ * Banner over the host feedback screens: they are for shadow event hosts, not attendees. `AppBanners` draws it, for the
+ * routes with `forEventHosts`.
  */
 export const EventFeedbackHostWarningView = () => {
   const {commonStyles} = useStyles();

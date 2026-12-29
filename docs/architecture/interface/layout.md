@@ -140,6 +140,11 @@ author) and what to do about it on the right (the reports, then visibility and s
 `equal` preset. Every moderate screen goes through it, so they all split the same way. A profile being moderated spans
 the top, since it arranges itself by its own width.
 
+## Feedback reports
+
+A phone shows a shadow event feedback report as one group of rows. With room for two columns, by the page's own measured
+width, the facts about the event are on the left and what the host wrote is on the right, in the `equal` preset.
+
 ## Setup
 
 A phone shows each setup step on its own. A tablet frames the steps with the app artwork, name and version and the list
@@ -159,7 +164,7 @@ of the flow's steps, drawn by `OobeFrameView` as the setup navigator's `layout`.
 
 ## Split view
 
-A tablet draws Seamail, Forums, the Directory, Favorite Users, Server Admin, Quartermastarr, Board Games, Puzzle Hunts, Dining Menus, Settings,
+A tablet draws Seamail, Forums, the Directory, Favorite Users, Server Admin, Shadow Event Feedback, Quartermastarr, Board Games, Puzzle Hunts, Dining Menus, Settings,
 the Help manual and the Moderator tools as a list beside a detail when there are 840 dp beside the rail. The list pane is about a third of that space, kept to the width of
 a phone, and the detail pane is the rest. What is in each pane, and what Back does, is in
 [Tabs and Back](tabs-and-back.md#split-view).

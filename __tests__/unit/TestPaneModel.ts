@@ -57,33 +57,39 @@ describe('the route table marks the list screens', () => {
     expect(isListRoute('UserProfileScreen')).toBe(false);
   });
 
-  it('is the Server Admin menu, and not the pages it opens', () => {
-    expect(isListRoute('AdminScreen')).toBe(true);
+  it('is the Server Admin menu and the feedback lists, and not the other pages it opens', () => {
+    expect(['AdminScreen', 'AdminEventFeedbackScreen', 'AdminEventFeedbackReportsScreen'].every(isListRoute)).toBe(
+      true,
+    );
     expect(
       [
         'AdminServerSettingsScreen',
-        'AdminEventFeedbackScreen',
-        'AdminEventFeedbackReportsScreen',
         'AdminEventFeedbackReportScreen',
+        'AdminEventFeedbackStatsScreen',
         'AdminDiscordRegCodeScreen',
       ].some(isListRoute),
     ).toBe(false);
   });
 
-  it('stacks event feedback in the detail pane beside the Server Admin menu', () => {
+  it('opens a feedback report beside the responses, which take the list pane with Back', () => {
     const feedback = route('AdminEventFeedbackScreen');
     const reports = route('AdminEventFeedbackReportsScreen');
     const report = route('AdminEventFeedbackReportScreen');
     expect(view([route('AdminScreen'), feedback, reports, report])).toEqual({
-      list: 'AdminScreen',
-      listHasBack: false,
+      list: 'AdminEventFeedbackReportsScreen',
+      listHasBack: true,
       detail: 'AdminEventFeedbackReportScreen',
-      detailHasBack: true,
+      detailHasBack: false,
       narrow: 'AdminEventFeedbackReportScreen',
     });
     expect(
-      names(openFromListPane([route('AdminScreen'), feedback, reports], route('AdminRollupScreen'), isListRoute)),
-    ).toEqual(['AdminScreen', 'AdminRollupScreen']);
+      names(openFromListPane([route('AdminScreen'), feedback, reports, report], route(report.name), isListRoute)),
+    ).toEqual(['AdminScreen', feedback.name, reports.name, report.name]);
+  });
+
+  it('is the events a host can give feedback for, and not the form', () => {
+    expect(isListRoute('EventFeedbackSelectScreen')).toBe(true);
+    expect(isListRoute('EventFeedbackFormScreen')).toBe(false);
   });
 
   it('is the Quartermastarr board, and not an item or its forms', () => {

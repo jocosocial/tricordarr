@@ -35,6 +35,7 @@ what it is about:
 |---|---|---|
 | The app, the server or the device | Connection, maintenance, pre-registration | `AppBanners` |
 | Every time on the ship | Wrong time zone or clock | `AppBanners`, for a route with `showsTimes` |
+| Who the screen is for | Event hosts only | `AppBanners`, for a route with `forEventHosts` |
 | What the user is typing | Unsaved changes | `AppView`, or the split view |
 | This screen's own content | Moderated post, rate limit, posting as a moderator | The screen |
 

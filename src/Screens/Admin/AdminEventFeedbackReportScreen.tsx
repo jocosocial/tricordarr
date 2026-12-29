@@ -11,14 +11,17 @@ import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {EventLocationActionsMenu} from '#src/Components/Menus/Events/EventLocationActionsMenu';
 import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {AppView} from '#src/Components/Views/AppView';
+import {ColumnsView} from '#src/Components/Views/Content/ColumnsView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
+import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {usePageSpace} from '#src/Hooks/Layout/usePageSpace';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
@@ -51,7 +54,8 @@ export const AdminEventFeedbackReportScreen = (props: Props) => {
 };
 
 /**
- * A single event feedback report for administrators.
+ * A single event feedback report for administrators. Where the page has room, what the host wrote is in a column of its
+ * own beside the facts.
  */
 const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
   const openPath = useOpenPath();
@@ -62,6 +66,8 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
   const {appConfig} = useConfig();
   const {tzAtTime} = useTimeZone();
   const {theme} = useAppTheme();
+  const {commonStyles} = useStyles();
+  const {pageSpace, onLayout} = usePageSpace();
   const calcDayTime = useCalcCruiseDayTime();
   const isActionable = report?.adminFields?.actionable ?? false;
 
@@ -146,57 +152,95 @@ const AdminEventFeedbackReportScreenInner = ({navigation, route}: Props) => {
     openPath(AppPaths.adminEventFeedbackReports({userID: report.reportingUser.userID}));
   };
 
+  // What the report is about and who filed it.
+  const about = (
+    <>
+      <DataFieldListItem
+        icon={AppIcons.events}
+        title={'Event'}
+        description={report.eventTitle}
+        onPress={eventID ? () => openPath(AppPaths.event(eventID)) : undefined}
+        chevron={!!eventID}
+      />
+      <EventLocationActionsMenu
+        location={report.eventLocation}
+        cruiseDay={calcDayTime(new Date(report.eventTime)).cruiseDay}
+        onPress={handleMap}
+        enableReports={true}
+      />
+      <DataFieldListItem icon={AppIcons.time} title={'Event Time'} description={eventTimeLabel} />
+      <DataFieldListItem
+        icon={AppIcons.user}
+        title={'Reporting User'}
+        description={getUserBylineString(report.reportingUser, true, true)}
+        onPress={handleReportingUser}
+        chevron={true}
+      />
+    </>
+  );
+
+  // What the host wrote.
+  const answers = (
+    <>
+      <DataFieldListItem icon={AppIcons.user} title={'Host Name'} description={report.hostName} />
+      <DataFieldListItem icon={AppIcons.description} title={'Attendance'} description={report.attendance} />
+      {!!report.recapString.trim() && (
+        <DataFieldListItem icon={AppIcons.description} title={'Recap'} description={report.recapString} />
+      )}
+      {!!report.issuesString.trim() && (
+        <DataFieldListItem icon={AppIcons.description} title={'Issues'} description={report.issuesString} />
+      )}
+    </>
+  );
+
+  // What happened around the event, and when the report was filed.
+  const activity = (
+    <>
+      <DataFieldListItem
+        icon={AppIcons.favorite}
+        title={'Follow Count'}
+        description={`${followCount} ${followCount === 1 ? 'user is' : 'users are'} following this event.`}
+      />
+      <DataFieldListItem
+        icon={AppIcons.forum}
+        title={'Forum Posts'}
+        description={`${forumPostCount} ${forumPostCount === 1 ? 'post' : 'posts'}`}
+        onPress={forumID ? () => openPath(AppPaths.forumThread(forumID)) : undefined}
+        chevron={!!forumID}
+      />
+      {filedAtLabel && <DataFieldListItem icon={AppIcons.time} title={'Filed At'} description={filedAtLabel} />}
+    </>
+  );
+
+  const inColumns = pageSpace === 'columns';
+
   return (
-    <AppView>
-      <ScrollingContentView
-        isStack={true}
-        overScroll={true}
-        refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <RowGroup>
-          <DataFieldListItem
-            icon={AppIcons.events}
-            title={'Event'}
-            description={report.eventTitle}
-            onPress={eventID ? () => openPath(AppPaths.event(eventID)) : undefined}
-            chevron={!!eventID}
-          />
-          <EventLocationActionsMenu
-            location={report.eventLocation}
-            cruiseDay={calcDayTime(new Date(report.eventTime)).cruiseDay}
-            onPress={handleMap}
-            enableReports={true}
-          />
-          <DataFieldListItem icon={AppIcons.time} title={'Event Time'} description={eventTimeLabel} />
-          <DataFieldListItem
-            icon={AppIcons.user}
-            title={'Reporting User'}
-            description={getUserBylineString(report.reportingUser, true, true)}
-            onPress={handleReportingUser}
-            chevron={true}
-          />
-          <DataFieldListItem icon={AppIcons.user} title={'Host Name'} description={report.hostName} />
-          <DataFieldListItem icon={AppIcons.description} title={'Attendance'} description={report.attendance} />
-          {!!report.recapString.trim() && (
-            <DataFieldListItem icon={AppIcons.description} title={'Recap'} description={report.recapString} />
+    <AppView contentWidth={inColumns ? 'full' : 'reading'}>
+      <View style={commonStyles.flex} onLayout={onLayout}>
+        <ScrollingContentView
+          isStack={true}
+          overScroll={true}
+          refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+          {inColumns ? (
+            <ColumnsView
+              preset={'equal'}
+              columns={[
+                <RowGroup key={'facts'}>
+                  {about}
+                  {activity}
+                </RowGroup>,
+                <RowGroup key={'answers'}>{answers}</RowGroup>,
+              ]}
+            />
+          ) : (
+            <RowGroup>
+              {about}
+              {answers}
+              {activity}
+            </RowGroup>
           )}
-          {!!report.issuesString.trim() && (
-            <DataFieldListItem icon={AppIcons.description} title={'Issues'} description={report.issuesString} />
-          )}
-          <DataFieldListItem
-            icon={AppIcons.favorite}
-            title={'Follow Count'}
-            description={`${followCount} ${followCount === 1 ? 'user is' : 'users are'} following this event.`}
-          />
-          <DataFieldListItem
-            icon={AppIcons.forum}
-            title={'Forum Posts'}
-            description={`${forumPostCount} ${forumPostCount === 1 ? 'post' : 'posts'}`}
-            onPress={forumID ? () => openPath(AppPaths.forumThread(forumID)) : undefined}
-            chevron={!!forumID}
-          />
-          {filedAtLabel && <DataFieldListItem icon={AppIcons.time} title={'Filed At'} description={filedAtLabel} />}
-        </RowGroup>
-      </ScrollingContentView>
+        </ScrollingContentView>
+      </View>
     </AppView>
   );
 };

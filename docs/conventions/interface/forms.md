@@ -13,6 +13,10 @@
 - An error line takes no space until there is an error, so the fields below it move down when one appears. That is
   expected.
 
+- **A form whose text is easy to lose** has an `UnsavedChangesGuardField` beside its `DirtyDetectionField`. Leaving asks
+  before the changes are discarded, and rotating a tablet keeps them. A form that opens beside its list needs it, because
+  a tap on another row closes the form. Close the screen after a save only once it has rendered with `isSaved`.
+
 A post composer (`ContentPostForm`) isn't a form column and keeps its own layout.
 
 ## Cmd+Return

@@ -15,8 +15,8 @@ import {AppFlashList} from '#src/Components/Lists/AppFlashList';
 import {EventFeedbackLocationFilterMenu} from '#src/Components/Menus/EventFeedback/EventFeedbackLocationFilterMenu';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
+import {ScheduleItemHighlightView} from '#src/Components/Views/Schedule/ScheduleItemHighlightView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
-import {EventFeedbackHostWarningView} from '#src/Components/Views/Warnings/EventFeedbackHostWarningView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
@@ -25,6 +25,8 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getRoomName, matchRoomName} from '#src/Libraries/EventFeedbackRooms';
+import {useEmptyListPane} from '#src/Navigation/Split/Panes';
+import {useOpenDetailID} from '#src/Navigation/Split/useOpenDetailID';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackEventListQuery} from '#src/Queries/EventFeedback/EventFeedbackQueries';
 import {useEventsQuery} from '#src/Queries/Events/EventQueries';
@@ -34,6 +36,9 @@ import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScre
 import type {EventData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventFeedbackSelectScreen>;
+
+/** The screen an event opens, and the param that says which event. */
+const FORM_SCREENS = {EventFeedbackFormScreen: 'eventUID'} as const;
 
 /**
  * Native replacement for `/eventfeedback`: pick a completed shadow/workshop event, then open the host form.
@@ -55,7 +60,8 @@ export const EventFeedbackSelectScreen = (props: Props) => {
 
 /**
  * Lists eligible events (All) or the current user's submitted reports (Yours), optionally limited to one
- * location. The location starts from the `room` route param (room poster QR links).
+ * location. The location starts from the `room` route param (room poster QR links). The card of the event whose form is
+ * open beside the list is marked.
  */
 const EventFeedbackSelectScreenInner = ({navigation, route}: Props) => {
   const openPath = useOpenPath();
@@ -97,6 +103,9 @@ const EventFeedbackSelectScreenInner = ({navigation, route}: Props) => {
     return locationName ? list.filter(event => getRoomName(event.location) === locationName) : list;
   }, [data, tab, locationName]);
 
+  useEmptyListPane(!!data && events.length === 0);
+  const openEventUID = useOpenDetailID(FORM_SCREENS);
+
   const getNavButtons = useCallback(() => {
     return (
       <View>
@@ -122,15 +131,18 @@ const EventFeedbackSelectScreenInner = ({navigation, route}: Props) => {
     ({item}: {item: EventData}) => {
       return (
         <View style={styles.cardContainer}>
-          <EventCard
-            eventData={item}
-            hideFavorite={true}
-            onPress={() => openPath(AppPaths.eventFeedbackForm(item.uid))}
-          />
+          <View>
+            <EventCard
+              eventData={item}
+              hideFavorite={true}
+              onPress={() => openPath(AppPaths.eventFeedbackForm(item.uid))}
+            />
+            {item.uid.toLowerCase() === openEventUID && <ScheduleItemHighlightView variant={'open'} />}
+          </View>
         </View>
       );
     },
-    [openPath, styles.cardContainer],
+    [openEventUID, openPath, styles.cardContainer],
   );
 
   const renderListHeader = useCallback(() => {
@@ -155,13 +167,13 @@ const EventFeedbackSelectScreenInner = ({navigation, route}: Props) => {
 
   return (
     <AppView>
-      <EventFeedbackHostWarningView />
       <AppFlashList<EventData>
         ref={listRef}
         data={events}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
-        extraData={{tab, locationName}}
+        restoreScroll={true}
+        extraData={{tab, locationName, openEventUID}}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         renderListHeader={renderListHeader}
         renderListFooter={getListFooter}

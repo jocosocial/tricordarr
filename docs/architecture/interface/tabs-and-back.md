@@ -83,10 +83,13 @@ single stack, so links, Back and phones behave as before. Rotating changes only 
 - **The dining venues are a list screen.** In the list pane they show every venue's menus under its name, so a menu
   opens beside them in one tap. In one pane a venue opens its menus as before. A venue opened from a link is a detail,
   and so is a menu.
-- **The Server Admin menu is a list screen**, and every admin page is a detail. A page opened from another one, such as
-  a feedback report from Feedback Responses, pushes over it in the right pane with Back. Daily Themes is a destination of
+- **The Server Admin menu is a list screen**, and most admin pages are details. A page opened from another one pushes over
+  it in the right pane with Back. The Shadow Event Feedback menu and its Feedback Responses are list screens too, so each
+  takes the left pane with Back and a report opens beside the responses. The menu has to be one, because a list screen
+  opened from a detail is itself a detail. Daily Themes is a destination of
   its own, so its row switches tabs. TwitarrTeam Seamail is the Seamail list, a list screen, so it takes the left pane with
   Back to the menu.
+- **The host's list of events for feedback is a list screen**, and the form opens beside it. Submitting the form closes it.
 - **The Quartermastarr board is a list screen**, with its Have/Need buttons, search and New Item. An item is a detail, and
   its Edit form pushes over it. The New Item form opens in the right pane and closes it when posted.
 - **Settings and the Help manual are list screens.** A settings page or a help topic picked from them is a detail, and

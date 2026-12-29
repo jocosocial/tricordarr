@@ -35,6 +35,8 @@ export interface SplitState {
   listWidthBesideDetail: number;
   /** The screen in the `list` pane shows times, so the time banner is drawn across both panes. */
   listShowsTimes: boolean;
+  /** The screen in the `list` pane is for event hosts, so the banner that says so is drawn across both panes. */
+  listForEventHosts: boolean;
   /**
    * Hides the maintenance banner until the returned function is called. For a screen in the `list` pane that says the same
    * in place of its content.
@@ -103,6 +105,10 @@ export const useEmptyListPane = (isEmpty: boolean): void => {
 
 /** Whether a screen shows times on the ship, from `showsTimes` in the route table. */
 export const isTimeRoute = (name: string): boolean => (ROUTES as Record<string, RouteSpec>)[name]?.showsTimes === true;
+
+/** Whether a screen is for the hosts of events, from `forEventHosts` in the route table. */
+export const isEventHostRoute = (name: string): boolean =>
+  (ROUTES as Record<string, RouteSpec>)[name]?.forEventHosts === true;
 
 /** Whether a screen still works in maintenance mode, such as Settings, from `opensInMaintenance` in the route table. */
 export const isMaintenanceRoute = (name: string): boolean =>

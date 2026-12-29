@@ -23,6 +23,7 @@ import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getRoomName, getUniqueRoomNames} from '#src/Libraries/Ship';
+import {useEmptyListPane} from '#src/Navigation/Split/Panes';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackReportsQuery} from '#src/Queries/Admin/EventFeedbackQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -90,6 +91,8 @@ const AdminEventFeedbackReportsScreenInner = ({navigation, route}: Props) => {
     }
     return result;
   }, [calcDayTime, hasQueryFilter, locationName, locationParam, reportsWithIds, selectedCruiseDay, userIDParam]);
+
+  useEmptyListPane(!!reports && filteredReports.length === 0);
 
   const getNavButtons = useCallback(() => {
     return (
@@ -159,6 +162,7 @@ const AdminEventFeedbackReportsScreenInner = ({navigation, route}: Props) => {
         data={filteredReports}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
+        restoreScroll={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         renderListFooter={getListFooter}
         renderItemSeparator={getListSeparator}

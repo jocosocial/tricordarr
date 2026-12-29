@@ -15,6 +15,7 @@ import {
   EVENT_FEEDBACK_CSV_MIME,
 } from '#src/Libraries/Admin/EventFeedbackCsv';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {useEmptyListPane} from '#src/Navigation/Split/Panes';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventFeedbackDownloadMutation} from '#src/Queries/Admin/EventFeedbackMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -22,10 +23,12 @@ import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
 
 /**
- * Shadow Event Feedback admin hub, matching Swiftarr's `/admin/eventfeedback`.
+ * Shadow Event Feedback admin hub, matching Swiftarr's `/admin/eventfeedback`. On a tablet with room for two panes it
+ * takes the list pane from the Server Admin menu, so the responses can take it in turn.
  */
 export const AdminEventFeedbackScreen = () => {
   const {hasTwitarrTeam} = usePrivilege();
+  useEmptyListPane(!hasTwitarrTeam);
   return (
     <LoggedInScreen>
       <NoAccessScreen hasAccess={hasTwitarrTeam}>

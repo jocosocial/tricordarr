@@ -1440,7 +1440,7 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
       <Stack.Screen
         name={CommonStackComponents.eventFeedbackFormScreen}
         component={EventFeedbackFormScreen}
-        options={{title: 'Event Feedback'}}
+        options={{title: 'Feedback Form'}}
       />
       <Stack.Screen
         name={CommonStackComponents.eventFeedbackHelpScreen}
