@@ -29,7 +29,6 @@ const everyRole: DrawerSectionInputs = {
   hasShutternautManager: true,
   hasAccountManager: true,
   hasHuntManager: true,
-  hasPerformerSelfEditor: true,
   canAccessCommunitySupport: true,
   enableDiningMenus: true,
   communitySupportBadge: 0,
@@ -99,7 +98,6 @@ describe('drawer rows', () => {
         .map(item => item.key);
     expect(active(undefined)).toEqual([]);
     expect(active('favorites')).toEqual(['favorites']);
-    expect(active('performerSelf')).toEqual(['performerSelf']);
     expect(active('settings')).toEqual(['settings']);
   });
 });

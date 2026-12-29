@@ -4,9 +4,8 @@ import {Text} from 'react-native-paper';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {PerformerProfileWarningView} from '#src/Components/Views/Warnings/PerformerProfileWarningView';
@@ -16,6 +15,7 @@ import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteProfile} from '#src/Libraries/Alerts/PerformerAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {getPerformerFormValues, toPerformerUploadData} from '#src/Libraries/Performer/PerformerForm';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventQuery} from '#src/Queries/Events/EventQueries';
 import {
@@ -87,15 +87,10 @@ const EventAddPerformerScreenInner = ({route}: Props) => {
       return;
     }
     performerCreateMutation.mutate({
-      performerData: {
-        ...performerData,
-        name: performerData.header.name,
-        eventUIDs: performerData.events.map(e => e.eventID),
+      performerData: toPerformerUploadData(getPerformerFormValues(performerData), {
+        performer: performerData,
         isOfficialPerformer: performerData.header.isOfficialPerformer,
-        photo: {
-          filename: performerData.header.photo,
-        },
-      },
+      }),
       eventID: route.params.eventID,
     });
   };
@@ -117,20 +112,20 @@ const EventAddPerformerScreenInner = ({route}: Props) => {
 
   return (
     <AppView>
-      <PerformerProfileWarningView />
       <ScrollingContentView
         isStack={true}
         refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-        <PaddedContentView padTop={true}>
+        <PerformerProfileWarningView />
+        <FormSection title={'About'}>
           <Text>
             This self-service form allows you, the organizer of a Shadow Event, to create a Bio page for yourself,
             attached to the event you'll be running. This Bio page is not publicly linked to your Twitarr user. The
             intent of this feature is to let people thinking of attending your session know a bit about you.
           </Text>
-        </PaddedContentView>
-        {performerID ? (
-          <>
-            <PaddedContentView>
+        </FormSection>
+        <FormSection title={'Your Profile'}>
+          {performerID ? (
+            <>
               <PrimaryActionButton
                 testID={'viewEditPerformerProfile-button'}
                 buttonText={'View/Edit Performer Profile'}
@@ -140,8 +135,6 @@ const EventAddPerformerScreenInner = ({route}: Props) => {
                 }}
                 disabled={isMutating}
               />
-            </PaddedContentView>
-            <PaddedContentView>
               <PrimaryActionButton
                 testID={'deletePerformerProfile-button'}
                 buttonText={'Delete Performer Profile'}
@@ -149,36 +142,10 @@ const EventAddPerformerScreenInner = ({route}: Props) => {
                 onPress={onDeleteProfile}
                 disabled={isMutating}
               />
-            </PaddedContentView>
-            <ListSubheader>Attach to Event</ListSubheader>
-            <PaddedContentView padTop={true}>
-              {alreadyAttached ? (
-                <Text>
-                  Your profile is already attached to this event. To detach it you must delete your performer profile
-                  and recreate it.
-                </Text>
-              ) : (
-                <Text>Your profile is not associated with the event.</Text>
-              )}
-            </PaddedContentView>
-            <PaddedContentView>
-              {!alreadyAttached && (
-                <PrimaryActionButton
-                  testID={'attachtoEvent-button'}
-                  buttonText={'Attach to Event'}
-                  buttonColor={theme.colors.twitarrNeutralButton}
-                  onPress={onAttach}
-                  disabled={isMutating}
-                />
-              )}
-            </PaddedContentView>
-          </>
-        ) : (
-          <>
-            <PaddedContentView>
+            </>
+          ) : (
+            <>
               <Text>You have not created a Performer Profile. You must do this first.</Text>
-            </PaddedContentView>
-            <PaddedContentView>
               <PrimaryActionButton
                 testID={'createProfile-button'}
                 buttonText={'Create Profile'}
@@ -188,8 +155,29 @@ const EventAddPerformerScreenInner = ({route}: Props) => {
                 }
                 disabled={isMutating}
               />
-            </PaddedContentView>
-          </>
+            </>
+          )}
+        </FormSection>
+        {performerID && (
+          <FormSection title={'Attach to Event'}>
+            {alreadyAttached ? (
+              <Text>
+                Your profile is already attached to this event. To detach it you must delete your performer profile and
+                recreate it.
+              </Text>
+            ) : (
+              <>
+                <Text>Your profile is not associated with the event.</Text>
+                <PrimaryActionButton
+                  testID={'attachtoEvent-button'}
+                  buttonText={'Attach to Event'}
+                  buttonColor={theme.colors.twitarrNeutralButton}
+                  onPress={onAttach}
+                  disabled={isMutating}
+                />
+              </>
+            )}
+          </FormSection>
         )}
       </ScrollingContentView>
     </AppView>

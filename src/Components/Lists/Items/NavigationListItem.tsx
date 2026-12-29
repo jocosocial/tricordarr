@@ -22,6 +22,8 @@ interface NavigationListItemBaseProps {
   unreadCount?: number;
   unreadUnit?: string;
   bold?: boolean;
+  /** Shows all of a long title instead of its first line, for a row that says what the screen is about. */
+  wrapTitle?: boolean;
   /** Fades the row and ignores taps, for a screen that isn't available right now. */
   disabled?: boolean;
   onLongPress?: () => void;
@@ -51,6 +53,7 @@ export const NavigationListItem = ({
   unreadCount,
   unreadUnit,
   bold,
+  wrapTitle = false,
   disabled = false,
   onPress,
   onLongPress,
@@ -127,6 +130,7 @@ export const NavigationListItem = ({
       accessibilityState={{selected: isOpen}}
       disabled={disabled}
       style={styles.item}
+      {...(wrapTitle ? {titleNumberOfLines: 0} : {})}
       {...(icon ? {left: getLeft} : {})}
       right={right || unreadCount || inGroup ? getRight : undefined}
     />

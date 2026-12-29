@@ -54,7 +54,7 @@ export const RoomNumberValidation = Yup.string()
   .min(4, 'If specified, must be minimum 4 characters')
   .max(20);
 
-export const OptionalURLValidation = Yup.string().url().optional();
+export const OptionalURLValidation = Yup.string().url('Enter a full address, starting with https://').optional();
 
 export const OptionalBioStringValidation = Yup.string().max(2000).optional();
 

@@ -2,7 +2,7 @@ import {useIsFocused} from '@react-navigation/native';
 import React, {useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
 
-import {TimeNoticeView} from '#src/Components/Views/Time/TimeNoticeView';
+import {NoticeView} from '#src/Components/Views/Static/NoticeView';
 import {WallClockCard} from '#src/Components/Views/Time/WallClockCard';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
@@ -72,7 +72,7 @@ export const TimeComparisonView = () => {
 
   return (
     <View style={styles.container}>
-      <TimeNoticeView
+      <NoticeView
         icon={AppIcons.error}
         message={'If Boat Time doesn’t match the clocks on the ship, the ship is right and Twitarr is wrong.'}
         backgroundColor={theme.colors.twitarrYellow}
@@ -97,7 +97,7 @@ export const TimeComparisonView = () => {
           testID={'deviceTime-clock'}
         />
       </View>
-      <TimeNoticeView
+      <NoticeView
         icon={STATUS_ICONS[status]}
         title={title}
         message={message}

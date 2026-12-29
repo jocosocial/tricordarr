@@ -5,7 +5,7 @@ import {Text} from 'react-native-paper';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 
-interface TimeNoticeViewProps {
+interface NoticeViewProps {
   icon: string;
   title?: string;
   message: string;
@@ -14,8 +14,8 @@ interface TimeNoticeViewProps {
   testID?: string;
 }
 
-/** A rounded, colored box with an icon and a few words, for the notices around the clocks on the time screen. */
-export const TimeNoticeView = ({icon, title, message, backgroundColor, textColor, testID}: TimeNoticeViewProps) => {
+/** A rounded, colored box with an icon and a few words, for a notice among the content of a screen. */
+export const NoticeView = ({icon, title, message, backgroundColor, textColor, testID}: NoticeViewProps) => {
   const {commonStyles, styleDefaults} = useStyles();
   const styles = useMemo(
     () =>

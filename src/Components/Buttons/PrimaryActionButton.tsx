@@ -18,6 +18,8 @@ interface PrimaryActionButtonProps {
   viewStyle?: StyleProp<ViewStyle>;
   icon?: IconSource;
   testID: string;
+  /** What a screen reader says instead of the text, for one of several buttons with the same text. */
+  accessibilityLabel?: string;
   /** Narrower padding around the text, for buttons side by side. */
   compact?: boolean;
   /** Cmd+Return on a hardware keyboard presses this button while a field of its form has focus. */
@@ -39,6 +41,7 @@ export const PrimaryActionButton = ({
   viewStyle,
   icon,
   testID,
+  accessibilityLabel,
   compact,
   keyboardSubmit = false,
 }: PrimaryActionButtonProps) => {
@@ -55,6 +58,7 @@ export const PrimaryActionButton = ({
     <View style={viewStyle}>
       <Button
         testID={testID}
+        accessibilityLabel={accessibilityLabel}
         buttonColor={mode === 'contained' ? buttonColor || theme.colors.twitarrPositiveButton : buttonColor}
         textColor={textColor || theme.colors.constantWhite}
         style={[buttonStyle, style]}

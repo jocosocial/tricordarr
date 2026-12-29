@@ -1,14 +1,12 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 
-import {ShadowPerformerForm} from '#src/Components/Forms/Performer/ShadowPerformerForm';
+import {PerformerSelfCreateForm} from '#src/Components/Forms/Performer/PerformerSelfCreateForm';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
-import {usePerformerUpsertMutation} from '#src/Queries/Performer/PerformerMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
-import type {PerformerUploadData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.performerCreateScreen>;
 
@@ -27,36 +25,10 @@ export const PerformerCreateScreen = (props: Props) => {
 };
 
 const PerformerCreateScreenInner = ({route, navigation}: Props) => {
-  const performerMutation = usePerformerUpsertMutation();
-
-  /**
-   * Awaits the mutation so Formik keeps the submit button disabled until the request settles.
-   * Without an eventID the profile is saved via `/performer/self`, unattached to any event.
-   */
-  const onSubmit = async (values: PerformerUploadData) => {
-    try {
-      await performerMutation.mutateAsync({
-        performerData: values,
-        eventID: route.params.eventID,
-      });
-      navigation.goBack();
-    } catch {
-      // useTokenAuthMutation surfaces the error in a snackbar.
-    }
-  };
-
-  const initialValues: PerformerUploadData = {
-    name: '',
-    isOfficialPerformer: false,
-    yearsAttended: [],
-    eventUIDs: [],
-    photo: {},
-  };
-
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <ShadowPerformerForm onSubmit={onSubmit} buttonText={'Create'} initialValues={initialValues} />
+        <PerformerSelfCreateForm eventID={route.params.eventID} onCreated={() => navigation.goBack()} />
       </ScrollingContentView>
     </AppView>
   );

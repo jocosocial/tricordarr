@@ -26,7 +26,7 @@ export const PerformerListActionsMenu = () => {
           title={'Add Performer'}
           leadingIcon={AppIcons.twitarrteam}
           onPress={() => {
-            openPath(AppPaths.siteUI({resource: 'performer/add', admin: true}));
+            openPath(AppPaths.adminPerformerCreate());
             closeMenu();
           }}
         />

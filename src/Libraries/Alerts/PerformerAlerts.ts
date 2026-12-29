@@ -15,11 +15,15 @@ export const alertDeleteProfile = (onConfirm: () => void, onCancel?: () => void)
 };
 
 /**
- * Confirms manually linking a performer to an event (TwitarrTeam).
+ * Confirms deleting any performer (TwitarrTeam).
  */
-export const alertLinkPerformer = (performerName: string, eventTitle: string, onConfirm: () => void): void => {
-  Alert.alert('Link Performer', `Link ${performerName} to ${eventTitle}?`, [
-    {text: 'Cancel', style: 'cancel'},
-    {text: 'Link', onPress: onConfirm},
-  ]);
+export const alertDeletePerformer = (performerName: string, onConfirm: () => void): void => {
+  Alert.alert(
+    'Delete Performer',
+    `Delete ${performerName}? This also removes them from all of their events. There is no recovery.`,
+    [
+      {text: 'Close', style: 'cancel'},
+      {text: 'Delete', style: 'destructive', onPress: onConfirm},
+    ],
+  );
 };

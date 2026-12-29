@@ -13,7 +13,7 @@ const PERFORMER_SCREENS = {PerformerScreen: 'id'} as const;
 
 type PerformerGridListProps = Pick<
   ComponentProps<typeof PerformerFlashList>,
-  'items' | 'refreshControl' | 'handleLoadNext' | 'renderListHeader' | 'onPress' | 'restoreKey'
+  'items' | 'refreshControl' | 'handleLoadNext' | 'renderListHeader' | 'onPress' | 'restoreKey' | 'scrollButtonRaised'
 >;
 
 /**

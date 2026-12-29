@@ -19,7 +19,6 @@ const noRoles: DrawerSectionInputs = {
   hasShutternautManager: false,
   hasAccountManager: false,
   hasHuntManager: false,
-  hasPerformerSelfEditor: false,
   canAccessCommunitySupport: false,
   enableDiningMenus: false,
   communitySupportBadge: 0,
@@ -177,7 +176,6 @@ describe('drawer row kinds', () => {
       hasVerified: true,
       hasTwitarrTeam: true,
       hasModerator: true,
-      hasPerformerSelfEditor: true,
       canAccessCommunitySupport: true,
     };
     const destinations = items(everyRole).filter(item => item.kind === 'destination');

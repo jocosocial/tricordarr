@@ -4,12 +4,10 @@ import {useCallback} from 'react';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useEventCacheReducer} from '#src/Hooks/Events/useEventCacheReducer';
 import {
-  adjustPaginatorTotal,
-  filterItemsFromPages,
-  findInPages,
-  type PageItemAccessor,
-  sortedInsertIntoPages,
-} from '#src/Libraries/CacheReduction';
+  EMPTY_PERFORMER,
+  removePerformerFromPages,
+  upsertPerformerInPages,
+} from '#src/Libraries/Performer/PerformerCacheReduction';
 import {
   getPerformerEndpoint,
   isPerformerDetailEndpoint,
@@ -24,29 +22,6 @@ import type {
   PerformerHeaderData,
   PerformerResponseData,
 } from '#src/Structs/ControllerStructs';
-
-/** Accessor for PerformerResponseData pages (performers is required). */
-const performerListAccessor: PageItemAccessor<PerformerResponseData, PerformerHeaderData> = {
-  get: page => page.performers,
-  set: (page, items) => ({...page, performers: items}),
-};
-
-/**
- * Remove a performer from every page of a list cache and lower the paginator total by the number of
- * rows actually removed.
- */
-const removePerformerFromPages = (
-  data: InfiniteData<PerformerResponseData>,
-  performerID: string,
-): InfiniteData<PerformerResponseData> => {
-  const filtered = filterItemsFromPages(data, performerListAccessor, p => p.id !== performerID);
-  const countRows = (d: InfiniteData<PerformerResponseData>) =>
-    d.pages.reduce((sum, page) => sum + page.performers.length, 0);
-  return adjustPaginatorTotal(filtered, countRows(filtered) - countRows(data));
-};
-
-/** Ascending comparator matching the server's alphabetical-by-name list order. */
-const byNameComparator = (a: PerformerHeaderData, b: PerformerHeaderData) => a.name.localeCompare(b.name);
 
 /** Ascending start-time comparator so a newly linked event lands in schedule order on the performer page. */
 const byStartTimeComparator = (a: EventData, b: EventData) =>
@@ -73,8 +48,8 @@ const isSearchScopedListKey = (queryKey: readonly unknown[]) => {
 
 /**
  * Hook that exposes discrete actions for optimistically updating React Query
- * caches after performer mutations (self-service create/edit/delete of a
- * Shadow Event Organizer's performer profile). Each action calls
+ * caches after performer mutations, whether of the user's own profile or of
+ * any performer by TwitarrTeam. Each action calls
  * setQueryData / setQueriesData and always returns new objects so React
  * Query detects the change and triggers re-renders.
  */
@@ -94,35 +69,28 @@ export const usePerformerCacheReducer = () => {
   );
 
   /**
-   * Seed the `/performer/self` cache and (when the performer has an id, i.e.
-   * it's not a brand-new never-fetched-by-id record) the `/performer/{id}`
-   * cache with a complete PerformerData the caller already has in hand
-   * (typically the response of a create/update mutation).
+   * Evict a performer's detail cache, and empty `/performer/self` when it is the user's own profile, as the server then
+   * answers. TwitarrTeam can delete anyone's, which must leave the user's own alone. A detail that a screen still shows is only marked stale: evicting
+   * it would make that screen fetch the deleted performer and report an error while the app navigates away.
    */
-  const setPerformerDetail = useCallback(
-    (performer: PerformerData) => {
-      queryClient.setQueryData<PerformerData>(performerSelfQueryKey(), performer);
-      if (performer.header.id) {
-        queryClient.setQueryData<PerformerData>(performerDetailQueryKey(performer.header.id), performer);
-      }
-    },
-    [queryClient, performerSelfQueryKey, performerDetailQueryKey],
-  );
-
-  /** Evict the `/performer/self` and `/performer/{performerID}` detail caches. */
   const removePerformerDetail = useCallback(
     (performerID: string | undefined) => {
-      queryClient.removeQueries({queryKey: performerSelfQueryKey()});
+      const self = queryClient.getQueryData<PerformerData>(performerSelfQueryKey());
+      if (performerID && self?.header.id === performerID) {
+        queryClient.setQueryData<PerformerData>(performerSelfQueryKey(), EMPTY_PERFORMER);
+      }
       if (performerID) {
-        queryClient.removeQueries({queryKey: performerDetailQueryKey(performerID)});
+        const queryKey = performerDetailQueryKey(performerID);
+        queryClient.removeQueries({queryKey, type: 'inactive'});
+        void queryClient.invalidateQueries({queryKey, refetchType: 'none'});
       }
     },
     [queryClient, performerSelfQueryKey, performerDetailQueryKey],
   );
 
   /**
-   * Insert (or find-update-reinsert) a performer header in sorted position in
-   * the official or shadow list cache matching `header.isOfficialPerformer`.
+   * Put a performer header in its place in the official or shadow list cache
+   * matching `header.isOfficialPerformer`.
    */
   const upsertPerformerInLists = useCallback(
     (header: PerformerHeaderData) => {
@@ -131,18 +99,9 @@ export const usePerformerCacheReducer = () => {
         if (isSearchScopedListKey(query.queryKey)) {
           continue;
         }
-        queryClient.setQueryData<InfiniteData<PerformerResponseData>>(query.queryKey, oldData => {
-          if (!oldData) {
-            return oldData;
-          }
-          const existing = findInPages(oldData, performerListAccessor, p => p.id === header.id);
-          const withoutExisting = existing
-            ? filterItemsFromPages(oldData, performerListAccessor, p => p.id !== header.id)
-            : oldData;
-          const inserted = sortedInsertIntoPages(withoutExisting, performerListAccessor, header, byNameComparator);
-          // A re-insert of a performer the list already held leaves the total alone; a new row grows it.
-          return existing ? inserted : adjustPaginatorTotal(inserted, 1);
-        });
+        queryClient.setQueryData<InfiniteData<PerformerResponseData>>(query.queryKey, oldData =>
+          oldData ? upsertPerformerInPages(oldData, header) : oldData,
+        );
       }
     },
     [queryClient],
@@ -164,36 +123,6 @@ export const usePerformerCacheReducer = () => {
   );
 
   /**
-   * Apply a create/update mutation's response everywhere a performer can be
-   * cached: its own detail entries, the official/shadow list it belongs to,
-   * and the `performers` array of every event it's attached to. Consolidated
-   * here so callers can't apply the response to some caches but not others.
-   */
-  const upsertPerformer = useCallback(
-    (performer: PerformerData) => {
-      setPerformerDetail(performer);
-      upsertPerformerInLists(performer.header);
-      performer.events.forEach(event => upsertPerformerInEvent(event.eventID, performer.header));
-    },
-    [setPerformerDetail, upsertPerformerInLists, upsertPerformerInEvent],
-  );
-
-  /**
-   * Remove a deleted performer everywhere it can be cached: its own detail
-   * entries, the official/shadow list it belonged to, and the `performers`
-   * array of every event it was attached to. Consolidated here so callers
-   * can't forget one of the caches the delete implicitly affects.
-   */
-  const deletePerformer = useCallback(
-    (performer: PerformerData) => {
-      removePerformerDetail(performer.header.id);
-      removePerformerFromLists(performer.header.id);
-      performer.events.forEach(event => removePerformerFromEvent(event.eventID, performer.header.id));
-    },
-    [removePerformerDetail, removePerformerFromLists, removePerformerFromEvent],
-  );
-
-  /**
    * Apply `updater` to every `/performer/*` detail cache (including `/performer/self`) that holds
    * the given performer. List caches hold PerformerResponseData, not PerformerData, so
    * `isPerformerDetailEndpoint` skips them.
@@ -212,6 +141,49 @@ export const usePerformerCacheReducer = () => {
       }
     },
     [queryClient],
+  );
+
+  /**
+   * Apply a create/update mutation's response everywhere a performer can be
+   * cached: its own detail entries, the official/shadow list it belongs to,
+   * and the `performers` array of every event it's attached to. Consolidated
+   * here so callers can't apply the response to some caches but not others.
+   * `/performer/self` changes only if it already holds this performer.
+   */
+  const upsertPerformer = useCallback(
+    (performer: PerformerData) => {
+      if (performer.header.id) {
+        queryClient.setQueryData<PerformerData>(performerDetailQueryKey(performer.header.id), performer);
+        updatePerformerDetails(performer.header.id, () => performer);
+      }
+      upsertPerformerInLists(performer.header);
+      performer.events.forEach(event => upsertPerformerInEvent(event.eventID, performer.header));
+    },
+    [queryClient, performerDetailQueryKey, updatePerformerDetails, upsertPerformerInLists, upsertPerformerInEvent],
+  );
+
+  /** `upsertPerformer` for the user's own profile, which also becomes `/performer/self` when it was just created. */
+  const upsertSelfPerformer = useCallback(
+    (performer: PerformerData) => {
+      queryClient.setQueryData<PerformerData>(performerSelfQueryKey(), performer);
+      upsertPerformer(performer);
+    },
+    [queryClient, performerSelfQueryKey, upsertPerformer],
+  );
+
+  /**
+   * Remove a deleted performer everywhere it can be cached: its own detail
+   * entries, the official/shadow list it belonged to, and the `performers`
+   * array of every event it was attached to. Consolidated here so callers
+   * can't forget one of the caches the delete implicitly affects.
+   */
+  const deletePerformer = useCallback(
+    (performer: PerformerData) => {
+      removePerformerDetail(performer.header.id);
+      removePerformerFromLists(performer.header.id);
+      performer.events.forEach(event => removePerformerFromEvent(event.eventID, performer.header.id));
+    },
+    [removePerformerDetail, removePerformerFromLists, removePerformerFromEvent],
   );
 
   /**
@@ -253,5 +225,6 @@ export const usePerformerCacheReducer = () => {
     linkPerformerToEvent,
     unlinkPerformerFromEvent,
     upsertPerformer,
+    upsertSelfPerformer,
   };
 };

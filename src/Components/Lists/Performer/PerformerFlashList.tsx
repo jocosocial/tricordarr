@@ -43,6 +43,8 @@ interface PerformerFlashListProps {
   openPerformerID?: string;
   /** Comes back to the same performers when the screen is mounted again. Different for each list. */
   restoreKey?: string;
+  /** Keeps the scroll buttons above the screen's floating button. */
+  scrollButtonRaised?: boolean;
 }
 
 /**
@@ -63,6 +65,7 @@ const PerformerFlashListInner = (
     placeRef,
     openPerformerID,
     restoreKey,
+    scrollButtonRaised,
   }: PerformerFlashListProps,
   ref: React.ForwardedRef<FlashListRef<PerformerHeaderData>>,
 ) => {
@@ -197,6 +200,7 @@ const PerformerFlashListInner = (
       renderListFooter={renderListFooter}
       numColumns={numColumns}
       scrollsToTop={false}
+      scrollButtonRaised={scrollButtonRaised}
       contentContainerStyle={isCompact ? undefined : styles.listContent}
     />
   );

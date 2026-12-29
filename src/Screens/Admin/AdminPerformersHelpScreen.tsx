@@ -20,6 +20,18 @@ export const AdminPerformersHelpScreen = () => {
             result before anything changes.
           </HelpTopicView>
         </HelpChapterTitleView>
+        <HelpChapterTitleView title={'Add or Edit One Performer'}>
+          <HelpTopicView title={'Adding'}>
+            Adds an official performer. If a performer already has the same name, their whole profile is replaced. A
+            Shadow Cruise organizer has to create their own profile.
+          </HelpTopicView>
+          <HelpTopicView title={'Alternative Names'}>
+            Other names a spreadsheet may use for the performer. Imports match on these as well as on the name.
+          </HelpTopicView>
+          <HelpTopicView title={'Deleting'}>
+            Removes the profile and all of its event links. It can't be undone.
+          </HelpTopicView>
+        </HelpChapterTitleView>
         <HelpChapterTitleView title={'Bulk Import'}>
           <HelpTopicView title={'Sources'}>
             Fetch from Sched has the server pull the speakers itself. The two upload options take a file: a Sched

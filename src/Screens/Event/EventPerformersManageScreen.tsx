@@ -5,25 +5,31 @@ import {Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
+import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {PerformerTypeButtons} from '#src/Components/Buttons/SegmentedButtons/PerformerTypeButtons';
-import {EventLinkedPerformerListItem} from '#src/Components/Lists/Items/Event/EventLinkedPerformerListItem';
-import {ListSubheader} from '#src/Components/Lists/ListSubheader';
-import {PerformerSearchBar} from '#src/Components/Search/PerformerSearchBar';
+import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {EventPerformerActionListItem} from '#src/Components/Lists/Items/Event/EventPerformerActionListItem';
+import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
+import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
 import {EventPerformerListItemSwipeable} from '#src/Components/Swipeables/EventPerformerListItemSwipeable';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
+import {ColumnsView} from '#src/Components/Views/Content/ColumnsView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {ListTitleView} from '#src/Components/Views/ListTitleView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
+import {NoticeView} from '#src/Components/Views/Static/NoticeView';
+import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
-import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {EventType} from '#src/Enums/EventType';
 import {AppIcons} from '#src/Enums/Icons';
+import {usePageSpace} from '#src/Hooks/Layout/usePageSpace';
+import {usePerformerSearch} from '#src/Hooks/Performer/usePerformerSearch';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
-import {alertLinkPerformer} from '#src/Libraries/Alerts/PerformerAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {getDurationString} from '#src/Libraries/DateTime';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useEventQuery} from '#src/Queries/Events/EventQueries';
 import {usePerformerEventLinkMutation} from '#src/Queries/Performer/PerformerMutations';
@@ -31,7 +37,7 @@ import type {PerformerType} from '#src/Queries/Performer/PerformerQueries';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {LoggedInScreen} from '#src/Screens/Checkpoint/LoggedInScreen';
 import {NoAccessScreen} from '#src/Screens/Checkpoint/NoAccessScreen';
-import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
+import type {EventData, PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.eventPerformersManageScreen>;
 
@@ -58,25 +64,6 @@ export const EventPerformersManageScreen = (props: Props) => {
 const EventPerformersManageScreenInner = ({navigation, route}: Props) => {
   const openPath = useOpenPath();
   const {data: eventData, isLoading} = useEventQuery({eventID: route.params.eventID});
-  // Undefined until the user picks a type; until then search the type matching the event.
-  const [selectedPerformerType, setSelectedPerformerType] = useState<PerformerType>();
-  const performerType: PerformerType =
-    selectedPerformerType ?? (eventData?.eventType === EventType.shadow ? 'shadow' : 'official');
-  const {mutate: linkMutate, isPending: linkIsPending} = usePerformerEventLinkMutation();
-  const {setSnackbarPayload} = useSnackbar();
-  const {commonStyles} = useStyles();
-
-  // Not PaddedContentView: it applies flex:1, which would starve the search results list.
-  // Same reason as PerformerSearchScreen.
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        buttonContainer: {
-          ...commonStyles.paddingSmall,
-        },
-      }),
-    [commonStyles.paddingSmall],
-  );
 
   const getNavButtons = useCallback(() => {
     return (
@@ -94,27 +81,6 @@ const EventPerformersManageScreenInner = ({navigation, route}: Props) => {
     });
   }, [getNavButtons, navigation]);
 
-  /**
-   * Search result tap: confirm, then link the performer to this event. Ignored while a
-   * link is in flight so a second tap can't send a duplicate request.
-   */
-  const onSelectPerformer = useCallback(
-    (header: PerformerHeaderData) => {
-      const performerID = header.id;
-      if (!eventData || !performerID || linkIsPending) {
-        return;
-      }
-      if (eventData.performers.some(p => p.id === performerID)) {
-        setSnackbarPayload({message: `${header.name} is already linked to this event.`, messageType: 'info'});
-        return;
-      }
-      alertLinkPerformer(header.name, eventData.title, () => {
-        linkMutate({performerID, eventID: eventData.eventID, header, event: eventData});
-      });
-    },
-    [eventData, linkIsPending, setSnackbarPayload, linkMutate],
-  );
-
   if (isLoading || !eventData) {
     return (
       <AppView>
@@ -123,36 +89,181 @@ const EventPerformersManageScreenInner = ({navigation, route}: Props) => {
     );
   }
 
-  return (
-    <AppView>
-      <ScrollingContentView isStack={true} overScroll={true}>
-        <ListTitleView title={eventData.title} subtitle={eventData.location} />
-        <PaddedContentView padTop={true}>
-          <Text>
-            Manage manually linked performers for this event. This should only be done in consultation with THO.
-          </Text>
-        </PaddedContentView>
-        <ListSubheader>Linked Performers</ListSubheader>
-        {eventData.performers.length === 0 ? (
-          <View style={styles.buttonContainer}>
-            <Text>No performers are linked to this event.</Text>
-          </View>
-        ) : (
-          eventData.performers.map(performer => (
-            <EventPerformerListItemSwipeable
-              key={performer.id ?? performer.name}
-              performer={performer}
-              eventID={eventData.eventID}>
-              <EventLinkedPerformerListItem performer={performer} />
-            </EventPerformerListItemSwipeable>
-          ))
-        )}
-        <ListSubheader>Link Performer</ListSubheader>
-        <View style={styles.buttonContainer}>
-          <PerformerTypeButtons performerType={performerType} setPerformerType={setSelectedPerformerType} />
+  return <EventPerformersManageView eventData={eventData} />;
+};
+
+/**
+ * The event and its linked performers, with the search for more of them beside it, or below it where the page has no room
+ * for columns. The search state is held here, above both layouts, so rotating a tablet keeps the search.
+ */
+const EventPerformersManageView = ({eventData}: {eventData: EventData}) => {
+  const openPath = useOpenPath();
+  const {appConfig} = useConfig();
+  const {commonStyles, styleDefaults} = useStyles();
+  const {theme} = useAppTheme();
+  const {pageSpace, onLayout} = usePageSpace();
+  // Starts at the type that matches the event.
+  const [performerType, setPerformerType] = useState<PerformerType>(
+    eventData.eventType === EventType.shadow ? 'shadow' : 'official',
+  );
+  const search = usePerformerSearch(performerType);
+  const linkMutation = usePerformerEventLinkMutation();
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        // The margins of a RowGroup, so the notice lines up with the groups below it.
+        notice: {
+          ...commonStyles.marginHorizontalSmall,
+          marginVertical: styleDefaults.marginSize / 2,
+        },
+        searchControls: {
+          ...commonStyles.gapSmall,
+        },
+        linked: {
+          ...commonStyles.flexRow,
+          ...commonStyles.alignItemsCenter,
+          ...commonStyles.gapSmall,
+        },
+      }),
+    [commonStyles, styleDefaults.marginSize],
+  );
+
+  /** The button for a search result, or a note that the performer is already on the event. */
+  const getLinkAction = (performer: PerformerHeaderData) => {
+    const performerID = performer.id;
+    if (!performerID) {
+      return null;
+    }
+    if (eventData.performers.some(p => p.id === performerID)) {
+      return (
+        <View style={styles.linked}>
+          <AppIcon icon={AppIcons.check} />
+          <Text>Linked</Text>
         </View>
-        <PerformerSearchBar performerType={performerType} onPress={onSelectPerformer} />
-      </ScrollingContentView>
+      );
+    }
+    return (
+      <PrimaryActionButton
+        testID={'eventPerformerLink-button'}
+        accessibilityLabel={`Link ${performer.name}`}
+        buttonText={'Link'}
+        onPress={() =>
+          linkMutation.mutate({performerID, eventID: eventData.eventID, header: performer, event: eventData})
+        }
+        disabled={linkMutation.isPending}
+        isLoading={linkMutation.isPending && linkMutation.variables?.performerID === performerID}
+      />
+    );
+  };
+
+  const when = getDurationString(
+    eventData.startTime,
+    eventData.endTime,
+    eventData.timeZoneID,
+    true,
+    appConfig.schedule.timeZoneLabelMode,
+  );
+
+  const linked = (
+    <>
+      <View style={styles.notice}>
+        <NoticeView
+          icon={AppIcons.error}
+          message={'Only link or unlink performers in consultation with THO.'}
+          backgroundColor={theme.colors.twitarrYellow}
+          textColor={theme.colors.onTwitarrYellow}
+          testID={'performerLinkConsult-notice'}
+        />
+      </View>
+      <RowGroup>
+        <NavigationListItem
+          icon={AppIcons.events}
+          title={eventData.title}
+          wrapTitle={true}
+          description={`${when}\n${eventData.location}`}
+          onPress={() => openPath(AppPaths.event(eventData.eventID), {mode: 'popToOrPush'})}
+        />
+      </RowGroup>
+      <RowGroup title={'Linked Performers'}>
+        {eventData.performers.length === 0 && (
+          <GroupContentRow>
+            <Text>No performers are linked to this event.</Text>
+          </GroupContentRow>
+        )}
+        {eventData.performers.map(performer => (
+          <EventPerformerListItemSwipeable
+            key={performer.id ?? performer.name}
+            performer={performer}
+            eventID={eventData.eventID}>
+            <EventPerformerActionListItem performer={performer} />
+          </EventPerformerListItemSwipeable>
+        ))}
+      </RowGroup>
+    </>
+  );
+
+  const finder = (
+    <RowGroup title={'Link a Performer'}>
+      <GroupContentRow>
+        <View style={styles.searchControls}>
+          <PerformerTypeButtons performerType={performerType} setPerformerType={setPerformerType} />
+          <SearchBarBase
+            testID={'performerSearch-input'}
+            placeholder={'Search Performers'}
+            searchQuery={search.searchQuery}
+            onSearch={search.onSearch}
+            onChangeSearch={search.onChangeSearch}
+            onClear={search.onClear}
+            loading={search.isFetching && !search.isFetchingNextPage}
+            flush={true}
+          />
+        </View>
+      </GroupContentRow>
+      {search.performers.length === 0 && (
+        <GroupContentRow>
+          <Text>
+            {search.hasResults ? 'No performers match your search.' : 'Search for a performer by name to link them.'}
+          </Text>
+        </GroupContentRow>
+      )}
+      {search.performers.map(performer => (
+        <EventPerformerActionListItem
+          key={performer.id ?? performer.name}
+          performer={performer}
+          action={getLinkAction(performer)}
+        />
+      ))}
+      {search.hasNextPage && (
+        <GroupContentRow>
+          <PrimaryActionButton
+            testID={'performerSearchMore-button'}
+            buttonText={'Show More'}
+            onPress={search.loadNextPage}
+            isLoading={search.isFetchingNextPage}
+          />
+        </GroupContentRow>
+      )}
+    </RowGroup>
+  );
+
+  const inColumns = pageSpace === 'columns';
+
+  // Measured outside the scroll view, whose content column is capped, as in ScheduleItemScreenBase.
+  return (
+    <AppView contentWidth={inColumns ? 'full' : 'reading'}>
+      <View style={commonStyles.flex} onLayout={onLayout}>
+        <ScrollingContentView isStack={true} overScroll={true}>
+          {inColumns ? (
+            <ColumnsView preset={'equal'} columns={[linked, finder]} />
+          ) : (
+            <>
+              {linked}
+              {finder}
+            </>
+          )}
+        </ScrollingContentView>
+      </View>
     </AppView>
   );
 };

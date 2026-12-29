@@ -78,7 +78,6 @@ export interface DrawerSectionInputs {
   hasShutternautManager: boolean;
   hasAccountManager: boolean;
   hasHuntManager: boolean;
-  hasPerformerSelfEditor: boolean;
   canAccessCommunitySupport: boolean;
   /** Dining menus are available: experiments are on and the server provides a menu content base URL. */
   enableDiningMenus: boolean;
@@ -133,7 +132,6 @@ export const buildDrawerSections = (inputs: DrawerSectionInputs): DrawerSection[
     hasShutternautManager,
     hasAccountManager,
     hasHuntManager,
-    hasPerformerSelfEditor,
     canAccessCommunitySupport,
     enableDiningMenus,
   } = inputs;
@@ -189,10 +187,6 @@ export const buildDrawerSections = (inputs: DrawerSectionInputs): DrawerSection[
       title: 'Special Roles',
       items: [
         destination('eventFeedback', 'Shadow Event Host Form', AppIcons.feedback, ['eventfeedback']),
-        ...gated(
-          hasPerformerSelfEditor || hasTwitarrTeam,
-          destination('performerSelf', 'Performer Profile', AppIcons.performer, ['performer', 'shadow', 'self']),
-        ),
         ...gated(
           hasShutternaut || hasShutternautManager || hasTwitarrTeam,
           destination('shutternauts', 'Shutternauts', AppIcons.shutternaut, ['shutternauts']),
