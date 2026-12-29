@@ -1,6 +1,5 @@
 import React from 'react';
 
-import {HelpFABView} from '#src/Components/Buttons/FloatingActionButtons/HelpFABView';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {HelpButtonHelpTopicView} from '#src/Components/Views/Help/Common/HelpButtonHelpTopicView';
@@ -22,11 +21,10 @@ export const UserProfileSelfHelpScreen = () => {
             choice.
           </HelpTopicView>
         </HelpChapterTitleView>
-        <HelpChapterTitleView title={'Floating Action Button'}>
-          <HelpFABView icon={AppIcons.edituser} label={'Edit Profile'} />
-          <HelpTopicView>Edit your user profile information or add a profile picture.</HelpTopicView>
-        </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
+          <HelpTopicView title={'Edit'} icon={AppIcons.edit}>
+            Edit your user profile information or add a profile picture.
+          </HelpTopicView>
           <ShareButtonHelpTopicView />
           <HelpButtonHelpTopicView />
         </HelpChapterTitleView>

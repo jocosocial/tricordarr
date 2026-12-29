@@ -33,6 +33,7 @@ import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getDurationString} from '#src/Libraries/DateTime';
+import type {ColumnsPreset} from '#src/Libraries/Layout/LayoutPresets';
 import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
@@ -46,12 +47,14 @@ interface Props {
    * When true, Location uses the long-press room menu (Events In This Room).
    */
   showLocationActions?: boolean;
+  /** The proportions of the two columns, where the page has room for them. */
+  columnsPreset?: ColumnsPreset;
 }
 
 /**
  * The details of an event, LFG or personal event, shared by the screens that show one. Where the page has room for
- * columns (a whole page on a tablet, not the schedule's side pane), the details sit in a sidebar beside the description
- * and the people.
+ * columns (a whole page on a tablet, not the schedule's side pane), the details sit beside the description and the
+ * people.
  */
 export const ScheduleItemScreenBase = ({
   refreshing = false,
@@ -60,6 +63,7 @@ export const ScheduleItemScreenBase = ({
   showLfgChat = false,
   initialReadCount,
   showLocationActions = false,
+  columnsPreset = 'sidebar',
 }: Props) => {
   const openPath = useOpenPath();
   const {commonStyles} = useStyles();
@@ -267,9 +271,9 @@ export const ScheduleItemScreenBase = ({
     }
   }
 
-  // The when, where and what, with the rows that act on them, which the sidebar holds.
+  // The when, where and what, with the rows that act on them, which take the left column.
   const details = detailRows.length > 0 && <RowGroup>{detailRows}</RowGroup>;
-  // What it is about and who is in it, which take the wide column.
+  // What it is about and who is in it, which take the right column.
   const about =
     description || peopleRows.length > 0 ? (
       <>
@@ -284,7 +288,7 @@ export const ScheduleItemScreenBase = ({
       </>
     ) : null;
 
-  // A sidebar beside an empty column would only squeeze the details.
+  // Details beside an empty column would only be squeezed.
   const inColumns = pageSpace === 'columns' && !!about;
 
   // The page is measured outside the scroll view, whose content column is capped, so the width that decides columns
@@ -301,7 +305,7 @@ export const ScheduleItemScreenBase = ({
           isStack={true}
           refreshControl={<AppRefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
           {inColumns ? (
-            <ColumnsView preset={'sidebar'} columns={[details, about]} />
+            <ColumnsView preset={columnsPreset} columns={[details, about]} />
           ) : (
             <>
               {details}

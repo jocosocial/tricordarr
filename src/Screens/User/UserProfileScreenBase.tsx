@@ -2,7 +2,7 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
 
 import {UserProfileFABGroup} from '#src/Components/Buttons/FloatingActionButtons/UserProfileFABGroup';
-import {UserProfileSelfFAB} from '#src/Components/Buttons/FloatingActionButtons/UserProfileSelfFAB';
+import {HeaderEditButton} from '#src/Components/Buttons/HeaderButtons/HeaderEditButton';
 import {HeaderProfileFavoriteButton} from '#src/Components/Buttons/HeaderButtons/HeaderProfileFavoriteButton';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {UserContentCard} from '#src/Components/Cards/UserProfile/UserContentCard';
@@ -19,6 +19,7 @@ import {BlockedOrMutedWarningView} from '#src/Components/Views/Warnings/BlockedO
 import {useOobe} from '#src/Context/Contexts/OobeContext';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
+import {AppIcons} from '#src/Enums/Icons';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -78,6 +79,7 @@ const UserProfileScreenBaseInner = ({data, refetch, isLoading}: Props) => {
       return (
         <View>
           <MaterialHeaderButtons left>
+            <HeaderEditButton iconName={AppIcons.edit} onPress={() => openPath(AppPaths.editUserProfile())} />
             <UserProfileSelfActionsMenu header={data.header} />
           </MaterialHeaderButtons>
         </View>
@@ -95,7 +97,7 @@ const UserProfileScreenBaseInner = ({data, refetch, isLoading}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [data, isSelf, isMuted, isBlocked]);
+  }, [data, isSelf, isMuted, isBlocked, openPath]);
 
   useEffect(() => {
     commonNavigation.setOptions({
@@ -157,7 +159,7 @@ const UserProfileScreenBaseInner = ({data, refetch, isLoading}: Props) => {
           contentLinks={oobeCompleted && <UserContentCard user={data} />}
         />
       </ScrollingContentView>
-      {isSelf ? <UserProfileSelfFAB /> : <UserProfileFABGroup profile={data} />}
+      {!isSelf && <UserProfileFABGroup profile={data} />}
     </AppView>
   );
 };

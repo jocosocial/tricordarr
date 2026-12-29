@@ -107,6 +107,7 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
       refreshing={isFetching}
       showLfgChat={showChat}
       initialReadCount={initialReadCount}
+      columnsPreset={'equal'}
     />
   );
 };
