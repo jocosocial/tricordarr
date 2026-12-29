@@ -68,6 +68,12 @@ onError: (_error, {event, action}) => {
 ```
 
 - **Undoing isn't enough.** The item may have changed while the request was running, so invalidate it too.
+- **The undo must work without a refetch.** A write can take a row out of the only list that holds it, so keep what
+  the reducer needs to put it back, such as the row itself, in the context `onMutate` returns.
+- **One of several writes doesn't refetch.** A refetch can move rows that succeeded off the loaded pages, or bring back
+  rows whose removal hasn't reached the server yet. If a [bulk action](../interface/lists.md#bulk-actions) can send the
+  write, its variables extend `BulkActionProps`, and `onError` passes `getRollbackInvalidateOptions` to the reducer,
+  which marks the caches stale.
 - **Don't show your own error message.** The shared mutation hook already does.
 - **The control still has to be disabled** while the request runs.
 - **Skip this for a rarely used screen that refetches whenever it opens**, such as the Shutternaut coverage report.

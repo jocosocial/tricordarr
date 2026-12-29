@@ -28,7 +28,9 @@ export const SeamailSelectionHeaderButtons = (props: SeamailSelectionHeaderButto
   const markAsRead = async () => {
     setBusy(true);
     // The mutation hook applies the cache update; the server marks the chat read without a GET.
-    const mutations = props.selectedItems.map(selectedItem => markReadMutation.mutateAsync({fezID: selectedItem.id}));
+    const mutations = props.selectedItems.map(selectedItem =>
+      markReadMutation.mutateAsync({fezID: selectedItem.id, isBulk: true}),
+    );
     const results = await Promise.allSettled(mutations);
     setBusy(false);
     props.onActionComplete(props.selectedItems, results);
@@ -40,7 +42,7 @@ export const SeamailSelectionHeaderButtons = (props: SeamailSelectionHeaderButto
       const sourceItem = props.items?.find(item => item.fezID === selectedItem.id);
       if (!sourceItem?.members) return Promise.resolve();
       const action = sourceItem.members.isMuted ? 'unmute' : 'mute';
-      return muteMutation.mutateAsync({action, fezID: sourceItem.fezID});
+      return muteMutation.mutateAsync({action, fezID: sourceItem.fezID, isBulk: true});
     });
     const results = await Promise.allSettled(mutations);
     setBusy(false);

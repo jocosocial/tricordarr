@@ -16,7 +16,7 @@ Read the page that covers what you are about to change. Paths are under `docs/co
 | A form or field | `interface/forms.md` |
 | Grouped rows on a settings or detail screen | `interface/row-groups.md` |
 | A menu or header button | `interface/menus.md` |
-| A list, swipeable row or pull to refresh | `interface/lists.md` |
+| A list, bulk action, swipeable row or pull to refresh | `interface/lists.md` |
 | Anything whose size or position depends on the screen | `interface/layout.md` |
 | Text sizes, badges, chips or icons beside text | `interface/text.md` |
 | A card on the Today screen | `interface/today-cards.md` |

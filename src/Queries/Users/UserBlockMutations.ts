@@ -1,9 +1,10 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useUserCacheReducer} from '#src/Hooks/User/useUserCacheReducer';
+import type {BulkActionProps} from '#src/Libraries/BulkAction';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
-interface UserBlockMutationProps {
+interface UserBlockMutationProps extends BulkActionProps {
   /** The user being blocked or unblocked. The reducer needs the whole header to insert into the block list. */
   header: UserHeader;
   action: 'block' | 'unblock';

@@ -5,7 +5,6 @@ import {Item} from 'react-navigation-header-buttons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
-import {useForumCacheReducer} from '#src/Hooks/Forum/useForumCacheReducer';
 import type {BulkActionHandler} from '#src/Hooks/List/useDeselectOnAction';
 import {useForumMarkReadMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
 import {useForumRelationMutation} from '#src/Queries/Forum/ForumThreadRelationMutations';
@@ -23,7 +22,6 @@ export const ForumSelectionHeaderButtons = (props: ForumSelectionHeaderButtonsPr
   const relationMutation = useForumRelationMutation();
   const {commonStyles} = useStyles();
   const markReadMutation = useForumMarkReadMutation();
-  const {invalidateForum} = useForumCacheReducer();
   // Disables the buttons while the batch is in flight so a fast repeat tap cannot re-fire it and flip a relation
   // back off before the first pass lands. See #533. Never drive the list's pull-to-refresh spinner from here: on iOS,
   // turning it on scrolls the list to the top.
@@ -33,9 +31,9 @@ export const ForumSelectionHeaderButtons = (props: ForumSelectionHeaderButtonsPr
     setBusy(true);
 
     // https://stackoverflow.com/questions/70771324/how-to-handle-multiple-mutations-in-parallel-with-react-query
-    // Bulk operation: the mutation hook applies each item optimistically and rolls back its own
-    // failures; one invalidate once the whole batch has settled reconciles the rest (see
-    // "Optimistic Cache Updates" in docs/conventions/data/cache-and-state.md).
+    // The mutation hook updates the cache as each write starts, and undoes its own failures. Don't refetch after the
+    // batch: the server sorts muted threads to the end of a category, so the rows would leave the list the user is
+    // reading. See "When a list moves" in docs/conventions/interface/lists.md.
     const mutations: Promise<AxiosResponse<void, any>>[] = [];
     props.selectedItems.forEach(selectedItem => {
       const sourceItem = props.items?.find(item => item.forumID === selectedItem.id);
@@ -47,14 +45,13 @@ export const ForumSelectionHeaderButtons = (props: ForumSelectionHeaderButtonsPr
         categoryID: props.categoryID,
         relationType: relation,
         action: newValue ? 'create' : 'delete',
+        isBulk: true,
       });
       mutations.push(mutation);
     });
     const results = await Promise.allSettled(mutations);
-    // Before the refetch, which can take a while and has no bearing on whether the writes worked.
-    props.onActionComplete(props.selectedItems, results);
-    await invalidateForum(undefined, props.categoryID);
     setBusy(false);
+    props.onActionComplete(props.selectedItems, results);
   };
 
   const markAsRead = async () => {
@@ -64,7 +61,9 @@ export const ForumSelectionHeaderButtons = (props: ForumSelectionHeaderButtonsPr
     props.selectedItems.forEach(selectedItem => {
       const sourceItem = props.items?.find(item => item.forumID === selectedItem.id);
       if (!sourceItem) return;
-      mutations.push(markReadMutation.mutateAsync({forumID: sourceItem.forumID, categoryID: props.categoryID}));
+      mutations.push(
+        markReadMutation.mutateAsync({forumID: sourceItem.forumID, categoryID: props.categoryID, isBulk: true}),
+      );
     });
     // The mutation hook marks each thread read in the cache as it starts.
     const results = await Promise.allSettled(mutations);

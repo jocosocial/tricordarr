@@ -1,8 +1,9 @@
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {useFezCacheReducer} from '#src/Hooks/Fez/useFezCacheReducer';
+import {type BulkActionProps, getRollbackInvalidateOptions} from '#src/Libraries/BulkAction';
 import {useTokenAuthMutation} from '#src/Queries/TokenAuthMutation';
 
-interface FezMuteMutationProps {
+interface FezMuteMutationProps extends BulkActionProps {
   fezID: string;
   action: 'mute' | 'unmute';
 }
@@ -26,9 +27,9 @@ export const useFezMuteMutation = () => {
     onMutate: ({fezID, action}) => {
       updateMute(fezID, action === 'mute');
     },
-    onError: (_error, {fezID, action}) => {
+    onError: (_error, {fezID, action, isBulk}) => {
       updateMute(fezID, action !== 'mute');
-      void invalidateFez(fezID);
+      void invalidateFez(fezID, getRollbackInvalidateOptions({isBulk}));
     },
   });
 };

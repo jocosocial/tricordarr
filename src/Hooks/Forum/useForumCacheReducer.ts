@@ -6,6 +6,7 @@ import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import {ForumSort, ForumSortDirection} from '#src/Enums/ForumSortFilter';
+import type {InvalidateOptions} from '#src/Libraries/BulkAction';
 import {
   cancelQueriesWithData,
   filterItemsFromPages,
@@ -584,9 +585,9 @@ export const useForumCacheReducer = () => {
    * gets the last word.
    */
   const invalidateForum = useCallback(
-    (forumID?: string, categoryID?: string) => {
+    (forumID?: string, categoryID?: string, options?: InvalidateOptions) => {
       return Promise.all(
-        getForumCacheKeys({forumID, categoryID}).map(queryKey => queryClient.invalidateQueries({queryKey})),
+        getForumCacheKeys({forumID, categoryID}).map(queryKey => queryClient.invalidateQueries({queryKey, ...options})),
       );
     },
     [queryClient],
@@ -613,12 +614,13 @@ export const useForumCacheReducer = () => {
       newValue: boolean,
       field: 'isFavorite' | 'isMuted',
       targetKeyPrefix: string,
+      knownEntry?: ForumListData,
     ) => {
       cancelForumQueries(forumID, categoryID);
       if (newValue) {
         updateForumListInAllCaches(forumID, categoryID, entry => ({...entry, [field]: true}), [targetKeyPrefix]);
 
-        const foundEntry = findForumListEntry(forumID, categoryID, targetKeyPrefix);
+        const foundEntry = findForumListEntry(forumID, categoryID, targetKeyPrefix) ?? knownEntry;
         if (foundEntry) {
           const updatedEntry: ForumListData = {...foundEntry, [field]: true};
           for (const query of queryClient.getQueryCache().findAll({queryKey: [targetKeyPrefix]})) {
@@ -664,21 +666,23 @@ export const useForumCacheReducer = () => {
    * Update isFavorite for a forum in all list and thread caches.
    * When favoriting, the entry is inserted into /forum/favorites in sorted order.
    * When unfavoriting, the entry is removed from /forum/favorites.
+   *
+   * @param knownEntry The thread's list entry, for putting it back when no cache holds it any more.
    */
   const updateFavorite = useCallback(
-    (forumID: string, categoryID: string | undefined, newValue: boolean) =>
-      updateToggleListCache(forumID, categoryID, newValue, 'isFavorite', FORUM_FAVORITES_ENDPOINT),
+    (forumID: string, categoryID: string | undefined, newValue: boolean, knownEntry?: ForumListData) =>
+      updateToggleListCache(forumID, categoryID, newValue, 'isFavorite', FORUM_FAVORITES_ENDPOINT, knownEntry),
     [updateToggleListCache],
   );
 
   /**
    * Update isMuted for a forum in all list and thread caches.
    * When muting, the entry is inserted into /forum/mutes in sorted order.
-   * When unmuting, the entry is removed from /forum/mutes.
+   * When unmuting, the entry is removed from /forum/mutes. `knownEntry` is as for `updateFavorite`.
    */
   const updateMute = useCallback(
-    (forumID: string, categoryID: string | undefined, newValue: boolean) =>
-      updateToggleListCache(forumID, categoryID, newValue, 'isMuted', FORUM_MUTES_ENDPOINT),
+    (forumID: string, categoryID: string | undefined, newValue: boolean, knownEntry?: ForumListData) =>
+      updateToggleListCache(forumID, categoryID, newValue, 'isMuted', FORUM_MUTES_ENDPOINT, knownEntry),
     [updateToggleListCache],
   );
 
@@ -1214,6 +1218,7 @@ export const useForumCacheReducer = () => {
     moveThread,
     renameThread,
     renameThreadModeration,
+    findForumListEntry,
     updateFavorite,
     updateMute,
     updatePinned,

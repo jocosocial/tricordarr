@@ -8,6 +8,7 @@ import type {ContentModerationStatus} from '#src/Enums/ContentModerationStatus';
 import type {FezType} from '#src/Enums/FezType';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
+import type {InvalidateOptions} from '#src/Libraries/BulkAction';
 import {
   cancelQueriesWithData,
   filterItemsFromPages,
@@ -912,10 +913,10 @@ export const useFezCacheReducer = () => {
    * TODO: derive the intended data from the socket payload.
    */
   const invalidateFez = useCallback(
-    (fezID?: string) => {
+    (fezID?: string, options?: InvalidateOptions) => {
       const hasQueryFn: InvalidateQueryFilters['predicate'] = query => typeof query.options.queryFn === 'function';
       const invalidations = getFezListCacheKeys().map(queryKey =>
-        queryClient.invalidateQueries({queryKey, predicate: hasQueryFn, refetchType: 'all'}),
+        queryClient.invalidateQueries({queryKey, predicate: hasQueryFn, refetchType: 'all', ...options}),
       );
       if (fezID) {
         // Only an active (focused, see useFezData) detail query refetches. Swiftarr marks the fez
@@ -926,6 +927,7 @@ export const useFezCacheReducer = () => {
             queryKey: [getFezEndpoint(fezID)],
             predicate: hasQueryFn,
             refetchType: 'active',
+            ...options,
           }),
         );
       }
