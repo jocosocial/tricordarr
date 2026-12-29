@@ -61,6 +61,7 @@ const ShutternautManageScreenInner = ({navigation}: Props) => {
       addRole={user => addMutation.mutateAsync({user})}
       removeRole={user => removeMutation.mutateAsync({user})}
       busy={addMutation.isPending || removeMutation.isPending}
+      removingUserID={removeMutation.isPending ? removeMutation.variables?.user.userID : undefined}
     />
   );
 };

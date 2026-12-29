@@ -13,6 +13,10 @@ export const LfgParticipationHelpScreen = () => {
           <HelpTopicView>Don't just add random people to your LFG. It's not nice.</HelpTopicView>
           <HelpTopicView>If you add people to your LFG, those people should already expect to be added.</HelpTopicView>
           <HelpTopicView>
+            If you own the LFG, swipe right on a participant to remove them. Swipe right on yourself to leave an LFG you
+            don't own.
+          </HelpTopicView>
+          <HelpTopicView>
             Same idea with removing people: those removed should know why. Don't remove people who signed up just to
             bump your friend off the waitlist.
           </HelpTopicView>

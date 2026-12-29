@@ -9,6 +9,7 @@ import {
   listParamsAreFavoritesOnly,
   listParamsIncludeFez,
   listParamsIncludeFezType,
+  membershipChangeHidesFez,
   removeFezFromPages,
   startTimeAscComparator,
   withFezPostContent,
@@ -315,5 +316,27 @@ describe('withFezPostReactions', () => {
     expect(withFezPostReactions(fez, 2, reactions => reactions)).toBe(fez);
     const withoutMembers = makeFez('none');
     expect(withFezPostReactions(withoutMembers, 2, () => [thumbs])).toBe(withoutMembers);
+  });
+});
+
+describe('membershipChangeHidesFez', () => {
+  const members = {participants: [], waitingList: [], postCount: 0, readCount: 0} as unknown as FezData['members'];
+
+  it('hides a seamail the user left', () => {
+    expect(membershipChangeHidesFez(makeFez('a', {fezType: FezType.open}), 'unjoin')).toBe(true);
+  });
+
+  it('keeps a seamail when someone else was removed from it', () => {
+    expect(membershipChangeHidesFez(makeFez('a', {fezType: FezType.open, members}))).toBe(false);
+    expect(membershipChangeHidesFez(makeFez('a', {fezType: FezType.open}))).toBe(false);
+  });
+
+  it('hides a private event the user is no longer in', () => {
+    expect(membershipChangeHidesFez(makeFez('a', {fezType: FezType.privateEvent}), 'unjoin')).toBe(true);
+    expect(membershipChangeHidesFez(makeFez('a', {fezType: FezType.privateEvent, members}))).toBe(false);
+  });
+
+  it('keeps an LFG the user left', () => {
+    expect(membershipChangeHidesFez(makeFez('a'), 'unjoin')).toBe(false);
   });
 });

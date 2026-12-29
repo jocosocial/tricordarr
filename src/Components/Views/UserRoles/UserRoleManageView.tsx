@@ -23,6 +23,8 @@ interface UserRoleManageViewProps {
   removeRole: (user: UserHeader) => Promise<unknown>;
   /** TRUE while an add or remove is in flight. */
   busy: boolean;
+  /** Whose role is being removed. */
+  removingUserID?: string;
 }
 
 /**
@@ -37,6 +39,7 @@ export const UserRoleManageView = ({
   addRole,
   removeRole,
   busy,
+  removingUserID,
 }: UserRoleManageViewProps) => {
   const openPath = useOpenPath();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch});
@@ -96,6 +99,7 @@ export const UserRoleManageView = ({
           onRemove={onRemove}
           canModify={true}
           busy={busy}
+          removingUserID={removingUserID}
           searchTestID={'addRole-search'}
           searchLabel={`Add ${roleName}`}
           emptyText={`No users have the ${roleName} role.`}

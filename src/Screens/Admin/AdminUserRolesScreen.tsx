@@ -100,6 +100,7 @@ const AdminUserRoleDetail = ({role, navigation}: AdminUserRoleDetailProps) => {
       addRole={user => addMutation.mutateAsync({role, user})}
       removeRole={user => removeMutation.mutateAsync({role, user})}
       busy={addMutation.isPending || removeMutation.isPending}
+      removingUserID={removeMutation.isPending ? removeMutation.variables?.user.userID : undefined}
     />
   );
 };

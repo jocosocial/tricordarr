@@ -1,13 +1,18 @@
 import React from 'react';
+import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
+import {GroupContentRow, RowGroup} from '#src/Components/Lists/RowGroup';
 import {UserMatchSearchBar} from '#src/Components/Search/UserSearchBar/UserMatchSearchBar';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
+import {ManagedRowSwipeable} from '#src/Components/Swipeables/ManagedRowSwipeable';
+import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface AdminUserManageListProps {
+  /** Heading of the group. Leave it out where the screen's title already says who these are. */
+  title?: string;
   users: UserHeader[] | undefined;
   onPressUser: (user: UserHeader) => void;
   onAdd?: (user: UserHeader) => void;
@@ -16,14 +21,19 @@ interface AdminUserManageListProps {
   searchTestID: string;
   searchLabel: string;
   emptyText: string;
+  /** What the swipe button that calls `onRemove` says. */
+  removeText?: string;
   /** Disables add and remove while one of their mutations is in flight. */
   busy?: boolean;
+  /** Whose removal is in flight. */
+  removingUserID?: string;
 }
 
 /**
- * User list with optional add-by-search and remove actions for access-level and role screens.
+ * A group of users for access-level and role screens, with an optional search to add one and a swipe to remove one.
  */
 export const AdminUserManageList = ({
+  title,
   users,
   onPressUser,
   onAdd,
@@ -32,12 +42,16 @@ export const AdminUserManageList = ({
   searchTestID,
   searchLabel,
   emptyText,
+  removeText = 'Remove',
   busy = false,
+  removingUserID,
 }: AdminUserManageListProps) => {
+  const {commonStyles} = useStyles();
+
   return (
-    <>
+    <RowGroup title={title}>
       {canModify && onAdd && (
-        <PaddedContentView padTop={true} padSides={false}>
+        <View style={commonStyles.paddingBottomSmall}>
           <UserMatchSearchBar
             testID={searchTestID}
             label={searchLabel}
@@ -47,23 +61,31 @@ export const AdminUserManageList = ({
             onPress={onAdd}
             disabled={busy}
           />
-        </PaddedContentView>
+        </View>
       )}
       {!users?.length && (
-        <PaddedContentView padTop={!canModify}>
+        <GroupContentRow>
           <Text>{emptyText}</Text>
-        </PaddedContentView>
+        </GroupContentRow>
       )}
       {users?.map(user => (
-        <UserListItem
+        <ManagedRowSwipeable
           key={user.userID}
-          userHeader={user}
-          onPress={() => onPressUser(user)}
-          buttonIcon={canModify && onRemove ? AppIcons.delete : undefined}
-          buttonOnPress={canModify && onRemove ? onRemove : undefined}
-          buttonDisabled={busy}
-        />
+          removeAction={
+            canModify && onRemove
+              ? {
+                  text: removeText,
+                  iconName: AppIcons.delete,
+                  testID: 'userManageRemove-button',
+                  onPress: () => onRemove(user),
+                  disabled: busy,
+                  pending: removingUserID === user.userID,
+                }
+              : undefined
+          }>
+          <UserListItem userHeader={user} onPress={() => onPressUser(user)} />
+        </ManagedRowSwipeable>
       ))}
-    </>
+    </RowGroup>
   );
 };

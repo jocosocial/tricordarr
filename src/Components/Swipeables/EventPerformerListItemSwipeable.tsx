@@ -1,11 +1,6 @@
-import React, {type PropsWithChildren, useCallback, useMemo} from 'react';
-import {StyleSheet} from 'react-native';
-import type {SwipeableMethods} from 'react-native-gesture-handler/ReanimatedSwipeable';
-import type {SharedValue} from 'react-native-reanimated';
+import React, {type PropsWithChildren} from 'react';
 
-import {SwipeableButton} from '#src/Components/Buttons/SwipeableButton';
-import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
-import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {ManagedRowSwipeable} from '#src/Components/Swipeables/ManagedRowSwipeable';
 import {AppIcons} from '#src/Enums/Icons';
 import {usePerformerEventUnlinkMutation} from '#src/Queries/Performer/PerformerMutations';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
@@ -13,7 +8,6 @@ import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 interface EventPerformerListItemSwipeableProps extends PropsWithChildren {
   performer: PerformerHeaderData;
   eventID: string;
-  enabled?: boolean;
 }
 
 /**
@@ -23,64 +17,24 @@ export const EventPerformerListItemSwipeable = ({
   performer,
   eventID,
   children,
-  enabled = true,
 }: EventPerformerListItemSwipeableProps) => {
-  const {theme} = useAppTheme();
-  const {mutate: unlinkMutate, isPending: unlinkIsPending} = usePerformerEventUnlinkMutation();
-
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        unlink: {backgroundColor: theme.colors.twitarrNegativeButton},
-        unlinkText: {color: theme.colors.onTwitarrNegativeButton},
-      }),
-    [theme],
-  );
-
-  /**
-   * Close the swipeable and unlink the performer from the event. Closes before mutating:
-   * the mutation hook's onSuccess drops the row from the event cache, which unmounts this swipeable,
-   * so an onSettled close would act on a torn-down view.
-   */
-  const handleUnlink = useCallback(
-    (swipeable: SwipeableMethods) => {
-      const performerID = performer.id;
-      if (!performerID) {
-        return;
-      }
-      swipeable.close();
-      unlinkMutate({performerID, eventID});
-    },
-    [performer.id, eventID, unlinkMutate],
-  );
-
-  const renderRightPanel = useCallback(
-    (
-      progressAnimatedValue: SharedValue<number>,
-      dragAnimatedValue: SharedValue<number>,
-      swipeable: SwipeableMethods,
-    ) => (
-      <SwipeableButton
-        testID={'eventPerformerUnlink-button'}
-        text={'Unlink'}
-        iconName={AppIcons.performerUnlink}
-        style={styles.unlink}
-        textStyle={styles.unlinkText}
-        iconColor={theme.colors.onTwitarrNegativeButton}
-        onPress={() => handleUnlink(swipeable)}
-        refreshing={unlinkIsPending}
-        disabled={unlinkIsPending}
-      />
-    ),
-    [styles, theme, handleUnlink, unlinkIsPending],
-  );
+  const unlinkMutation = usePerformerEventUnlinkMutation();
+  const performerID = performer.id;
 
   return (
-    <BaseSwipeable
-      key={`${performer.id}-${eventID}`}
-      enabled={enabled && !!performer.id}
-      renderRightPanel={renderRightPanel}>
+    <ManagedRowSwipeable
+      removeAction={
+        performerID
+          ? {
+              text: 'Unlink',
+              iconName: AppIcons.performerUnlink,
+              testID: 'eventPerformerUnlink-button',
+              onPress: () => unlinkMutation.mutate({performerID, eventID}),
+              pending: unlinkMutation.isPending,
+            }
+          : undefined
+      }>
       {children}
-    </BaseSwipeable>
+    </ManagedRowSwipeable>
   );
 };

@@ -1,56 +1,91 @@
 import React from 'react';
 
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
+import {ManagedRowSwipeable} from '#src/Components/Swipeables/ManagedRowSwipeable';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {AppIcons} from '#src/Enums/Icons';
+import {getParticipantRemoval} from '#src/Libraries/FezMembership';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 interface FezParticipantListItemProps {
   user: UserHeader;
   owner: UserHeader;
+  /** Removes this person. Leave it out where nobody can be removed. */
   onRemove?: () => void;
+  /** Leaves the group. Offered in place of `onRemove` on the viewer's own row. */
+  onLeave?: () => void;
   onPress?: () => void;
   onModerate?: () => void;
   /**
-   * When true, skip the "current user must be owner or self" check so moderators
+   * When true, skip the "current user must be the owner" check so moderators
    * can remove members they do not own. The owner still cannot be removed.
    */
   allowRemove?: boolean;
+  /** Blocks removing and leaving while either is in flight for anyone in the list. */
+  busy?: boolean;
+  /** This person is the one being removed. */
+  isRemoving?: boolean;
 }
 
 /**
- * User row for fez/LFG/private-event participant lists. Shows a delete button when
- * the viewer may remove this person, and an optional moderate-user button.
+ * User row for fez/LFG/private-event participant lists. Swipes to remove the person or leave the group when the
+ * viewer may, and to moderate the person when `onModerate` is given.
  */
 export const FezParticipantListItem = ({
   user,
   owner,
   onRemove,
+  onLeave,
   onPress,
   onModerate,
   allowRemove = false,
+  busy = false,
+  isRemoving = false,
 }: FezParticipantListItemProps) => {
   const {currentUserID} = useSession();
-  let enableDelete = true;
+  const removal = getParticipantRemoval({
+    userID: user.userID,
+    ownerID: owner.userID,
+    currentUserID,
+    asModerator: allowRemove,
+  });
 
-  // Cannot delete participant if they are the owner. Otherwise: owner and self
-  // can remove, unless `allowRemove` overrides the owner/self check (moderators).
-  if (user.userID === owner.userID) {
-    enableDelete = false;
-  } else if (allowRemove) {
-    enableDelete = true;
-  } else if (currentUserID !== owner.userID && currentUserID !== user.userID) {
-    enableDelete = false;
-  }
+  const getRemoveAction = () => {
+    if (removal === 'leave' && onLeave) {
+      return {
+        text: 'Leave',
+        iconName: AppIcons.leave,
+        testID: 'participantLeave-button',
+        onPress: onLeave,
+        disabled: busy,
+        pending: isRemoving,
+      };
+    }
+    if (removal === 'remove' && onRemove) {
+      return {
+        text: 'Remove',
+        iconName: AppIcons.delete,
+        testID: 'participantRemove-button',
+        onPress: onRemove,
+        disabled: busy,
+        pending: isRemoving,
+      };
+    }
+    return undefined;
+  };
 
   return (
-    <UserListItem
-      userHeader={user}
-      onPress={onPress}
-      buttonIcon={AppIcons.delete}
-      buttonOnPress={enableDelete && onRemove ? () => onRemove() : undefined}
-      secondaryButtonIcon={onModerate ? AppIcons.moderator : undefined}
-      secondaryButtonOnPress={onModerate ? () => onModerate() : undefined}
-    />
+    <ManagedRowSwipeable
+      removeAction={getRemoveAction()}
+      openAction={
+        onModerate && {
+          text: 'Moderate',
+          iconName: AppIcons.moderator,
+          testID: 'participantModerate-button',
+          onPress: onModerate,
+        }
+      }>
+      <UserListItem userHeader={user} onPress={onPress} />
+    </ManagedRowSwipeable>
   );
 };

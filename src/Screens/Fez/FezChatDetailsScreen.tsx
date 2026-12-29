@@ -12,13 +12,16 @@ import {FezChatDetailsScreenActionsMenu} from '#src/Components/Menus/Fez/FezChat
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
+import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {FezType} from '#src/Enums/FezType';
+import {useFezAlert} from '#src/Hooks/Fez/useFezAlert';
 import {useFezData} from '#src/Hooks/Fez/useFezData';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
+import {alertRemoveParticipant} from '#src/Libraries/Alerts/FezAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {WebSocketState} from '#src/Libraries/Network/Websockets';
 import {FezIDParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
@@ -26,6 +29,7 @@ import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/
 import {useFezParticipantMutation} from '#src/Queries/Fez/Management/FezManagementUserMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
 import {RouteParamsScreen} from '#src/Screens/Checkpoint/RouteParamsScreen';
+import type {FezData, UserHeader} from '#src/Structs/ControllerStructs';
 
 type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents.fezChatDetailsScreen>;
 
@@ -54,13 +58,21 @@ const FezChatDetailsScreenInner = ({navigation}: Props) => {
   const {fezSockets} = useSocket();
   const {refreshing, onRefresh} = useRefresh({refresh: refetch, isRefreshing: isFetching});
 
-  const onParticipantRemove = (fezID: string, userID: string) => {
-    participantMutation.mutate({
-      action: 'remove',
-      fezID: fezID,
-      userID: userID,
-    });
+  const {confirmLeave, leaveIsPending} = useFezAlert(fezData);
+  const {currentUserID} = useSession();
+  const busy = participantMutation.isPending || leaveIsPending;
+
+  /** Confirms, then removes someone other than the current user. */
+  const onParticipantRemove = (fez: FezData, user: UserHeader) => {
+    alertRemoveParticipant(user.username, fez.title, () =>
+      participantMutation.mutate({action: 'remove', fezID: fez.fezID, userID: user.userID}),
+    );
   };
+
+  /** TRUE for the person whose removal, or own leaving, is in flight. */
+  const isRemoving = (userID: string) =>
+    (participantMutation.isPending && participantMutation.variables?.userID === userID) ||
+    (leaveIsPending && userID === currentUserID);
 
   const getHeaderRight = useCallback(() => {
     if (!fezData) {
@@ -90,6 +102,8 @@ const FezChatDetailsScreenInner = ({navigation}: Props) => {
   }
 
   const manageUsers = fezData.fezType === FezType.open && isOwner;
+  // The server refuses every change to who is in a closed chat.
+  const canChangeMembers = fezData.fezType !== FezType.closed;
 
   const fezSocket = fezSockets[fezData.fezID];
 
@@ -118,7 +132,10 @@ const FezChatDetailsScreenInner = ({navigation}: Props) => {
           {fezData.members &&
             fezData.members.participants.map(u => (
               <FezParticipantListItem
-                onRemove={() => onParticipantRemove(fezData.fezID, u.userID)}
+                onRemove={canChangeMembers ? () => onParticipantRemove(fezData, u) : undefined}
+                onLeave={canChangeMembers ? confirmLeave : undefined}
+                busy={busy}
+                isRemoving={isRemoving(u.userID)}
                 key={u.userID}
                 user={u}
                 owner={fezData.owner}

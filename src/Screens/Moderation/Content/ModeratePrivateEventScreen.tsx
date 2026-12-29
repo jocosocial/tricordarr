@@ -145,6 +145,7 @@ const ModeratePrivateEventScreenInner = ({route}: Props) => {
               owner={event.owner}
               isDeleted={data.isDeleted}
               isRemoving={removeMutation.isPending}
+              removingUserID={removeMutation.variables?.userID}
               onRemove={onRemove}
             />
           }
