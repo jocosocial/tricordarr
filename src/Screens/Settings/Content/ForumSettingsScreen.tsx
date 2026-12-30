@@ -99,7 +99,7 @@ export const ForumSettingsScreen = () => {
                 value={defaultSortOrder}
                 choices={[ForumSort.create, ForumSort.title, ForumSort.update, ForumSort.event, undefined]}
                 getTitle={value => ForumSortHelpers.getLabel(value)}
-                helperText={'The order threads start in when the app opens.'}
+                helperText={"The order threads start in when the app opens. None uses each category's default order."}
                 onSelect={handleSortOrder}
               />
               <PickerField<ForumSortDirection | undefined>
@@ -109,7 +109,9 @@ export const ForumSettingsScreen = () => {
                 value={defaultSortDirection}
                 choices={[ForumSortDirection.ascending, ForumSortDirection.descending, undefined]}
                 getTitle={value => ForumSortDirectionHelpers.getLabel(value)}
-                helperText={'The direction threads start in when the app opens.'}
+                helperText={
+                  'The direction threads start in when the app opens. None uses the default for the sort order.'
+                }
                 onSelect={handleSortDirection}
               />
               <SwitchRow

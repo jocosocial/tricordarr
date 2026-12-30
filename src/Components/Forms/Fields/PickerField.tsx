@@ -129,10 +129,13 @@ export const PickerField = <TData,>({
       ...commonStyles.fontSizeLabel,
       color: isFieldDisabled ? theme.colors.onSurfaceDisabled : theme.colors.onSurfaceVariant,
     },
+    // Holds the menu's anchor, which Paper wraps in a View of its own, so the shrink has to live out here.
+    groupValueSlot: {
+      ...commonStyles.flexShrink,
+    },
     groupValue: {
       ...commonStyles.flexRow,
       ...commonStyles.alignItemsCenter,
-      ...commonStyles.flexShrink,
     },
     groupValueText: {
       ...commonStyles.bold,
@@ -141,27 +144,56 @@ export const PickerField = <TData,>({
     },
   });
 
-  const anchor = inGroup ? (
-    <TouchableRipple testID={testID} onPress={openMenu} disabled={isFieldDisabled} accessibilityLabel={label}>
-      <View>
-        <View style={styles.groupRow}>
-          <View style={styles.groupLabel}>
-            <Text style={styles.groupLabelText}>{label}</Text>
-            {helperText ? <Text style={styles.groupHelp}>{helperText}</Text> : null}
+  // AppMenu caps the height and scrolls (a raw Paper Menu clips long lists), opens with the
+  // current value in view, and bridges portal contexts itself. Paper lines the menu up with the
+  // edges of its anchor, so the anchor is the control the menu belongs beside.
+  const renderMenu = (anchor: React.ReactNode, anchorPosition?: 'top' | 'bottom') => (
+    <AppMenu visible={visible} onDismiss={closeMenu} anchor={anchor} anchorPosition={anchorPosition}>
+      {choices.map((item, index) => (
+        <SelectableMenuItem
+          key={index}
+          title={getTitle(item)}
+          selected={item === value}
+          onPress={() => handleSelect(item)}
+        />
+      ))}
+      {addUndefinedOption && (
+        <SelectableMenuItem title={'None'} selected={value === undefined} onPress={() => handleSelect(undefined)} />
+      )}
+    </AppMenu>
+  );
+
+  // The whole row opens the menu, but the menu hangs from the value rather than from the row.
+  if (inGroup) {
+    return (
+      <TouchableRipple testID={testID} onPress={openMenu} disabled={isFieldDisabled} accessibilityLabel={label}>
+        <View>
+          <View style={styles.groupRow}>
+            <View style={styles.groupLabel}>
+              <Text style={styles.groupLabelText}>{label}</Text>
+              {helperText ? <Text style={styles.groupHelp}>{helperText}</Text> : null}
+            </View>
+            <View style={styles.groupValueSlot}>
+              {renderMenu(
+                <View style={styles.groupValue}>
+                  <Text style={styles.groupValueText}>{getTitle(value)}</Text>
+                  <AppIcon icon={AppIcons.chevronDown} color={styles.groupValueText.color} />
+                </View>,
+                'bottom',
+              )}
+            </View>
           </View>
-          <View style={styles.groupValue}>
-            <Text style={styles.groupValueText}>{getTitle(value)}</Text>
-            <AppIcon icon={AppIcons.chevronDown} color={styles.groupValueText.color} />
-          </View>
+          {meta.error ? (
+            <HelperText style={styles.errorText} type={'error'}>
+              {meta.error}
+            </HelperText>
+          ) : null}
         </View>
-        {meta.error ? (
-          <HelperText style={styles.errorText} type={'error'}>
-            {meta.error}
-          </HelperText>
-        ) : null}
-      </View>
-    </TouchableRipple>
-  ) : (
+      </TouchableRipple>
+    );
+  }
+
+  return renderMenu(
     <View>
       <Button
         testID={testID}
@@ -185,24 +217,6 @@ export const PickerField = <TData,>({
           {meta.error}
         </HelperText>
       )}
-    </View>
-  );
-
-  // AppMenu caps the height and scrolls (a raw Paper Menu clips long lists), opens with the
-  // current value in view, and bridges portal contexts itself.
-  return (
-    <AppMenu visible={visible} onDismiss={closeMenu} anchor={anchor}>
-      {choices.map((item, index) => (
-        <SelectableMenuItem
-          key={index}
-          title={getTitle(item)}
-          selected={item === value}
-          onPress={() => handleSelect(item)}
-        />
-      ))}
-      {addUndefinedOption && (
-        <SelectableMenuItem title={'None'} selected={value === undefined} onPress={() => handleSelect(undefined)} />
-      )}
-    </AppMenu>
+    </View>,
   );
 };
