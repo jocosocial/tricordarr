@@ -51,8 +51,8 @@ export const ModeratorHelpScreen = () => {
             moderate the owner.
           </HelpTopicView>
           <HelpTopicView title={'Participants'} icon={AppIcons.group}>
-            On a private event moderate screen, each row opens that person's profile. Swipe right on a person to remove
-            them from the event, or swipe left to open Moderate User. The owner cannot be removed.
+            On a private event moderate screen, each row opens that person's profile. Swipe a person to remove them from
+            the event or to open Moderate User. The owner cannot be removed.
           </HelpTopicView>
           <HelpTopicView title={'Moderate User'}>
             In the Author section, open account-level moderation for the content author. Forum threads, forum posts, and

@@ -15,6 +15,16 @@ export const alertDeleteProfile = (onConfirm: () => void, onCancel?: () => void)
 };
 
 /**
+ * Confirms unlinking a performer from one event (TwitarrTeam).
+ */
+export const alertUnlinkPerformer = (performerName: string, onConfirm: () => void): void => {
+  Alert.alert('Unlink Performer', `Unlink ${performerName} from this event?`, [
+    {text: 'Close', style: 'cancel'},
+    {text: 'Unlink', style: 'destructive', onPress: onConfirm},
+  ]);
+};
+
+/**
  * Confirms deleting any performer (TwitarrTeam).
  */
 export const alertDeletePerformer = (performerName: string, onConfirm: () => void): void => {

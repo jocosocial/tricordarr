@@ -92,9 +92,20 @@ Build them on `BaseSwipeable`, not on a gesture of your own.
 - **A grip on the row's edge marks each side that swipes.** `BaseSwipeable` draws it, unless the user has turned grips off, so don't add your own. Pass a
   panel only when it renders a button, and `enabled={false}` when the row can't swipe, or the grip promises actions
   that aren't there. The grip sits in the row's side padding, so keep at least 10 on a side that swipes.
+- **A list's actions go on the right** (swipe left), including removing, discarding and deleting.
+- **Use the left only to separate.** When the same list also offers other actions, the action that removes, discards or
+  deletes goes on the left and the others stay on the right. A secondary link or a second group of actions may also take
+  the left of a row that already has a right side. No row in a list has a left side alone unless other rows of that list
+  have both.
+- **Decide the sides per list, not per row.** A row keeps its list's sides even when it has only one of the actions.
+  Nothing temporary, such as a write in flight, moves a button to the other side.
+- **Pre-registration never hides a panel or a button.** Show the buttons it rules out as disabled, so a row swipes the
+  same way before the cruise as during it. Don't render them conditionally.
 - **A list of people with actions uses `ManagedRowSwipeable`**, not buttons on the row. Its rows sit in a `RowGroup`,
-  except in a long virtualized list. Removing someone is on the left in every list of people, and asks first when it is
-  another user. The right side is for opening something.
+  except in a long virtualized list. Removing someone from a group or role asks first
+  when it is another user, and so does unlinking a performer. A swipe only reveals buttons, so nothing acts without a
+  tap.
+- **The first button of the right panel is at the outer edge.**
 - **Key each row by its item's ID and nothing else.** Adding state such as "muted" to the key remounts the row while it is
   still closing.
 - **Give the row an opaque background**, or the swipe buttons show through it. A `style` passed to `ListItem` replaces its

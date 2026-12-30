@@ -19,8 +19,8 @@ export const UserDirectoryHelpScreen = () => {
             must enter at least two characters to search.
           </HelpTopicView>
           <HelpTopicView>
-            Swipe right on a user to favorite, mute or block them, or to undo it. Swipe left to Seamail, Call, or
-            schedule an Event with them.
+            Swipe a user to favorite, mute or block them, or to undo it, or to Seamail, Call, or schedule an Event with
+            them.
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>

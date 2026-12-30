@@ -31,8 +31,8 @@ export const SeamailListHelpScreen = () => {
         <HelpChapterTitleView title={'List Item Actions'}>
           <SelectionHelpTopicView />
           <HelpTopicView>
-            Swipe a conversation left to mute it, favorite it, or mark it as read. This works for Seamail, private
-            event, and LFG chats in the list.
+            Swipe a conversation to mute it, favorite it, or mark it as read. This works for Seamail, private event, and
+            LFG chats in the list.
           </HelpTopicView>
           <FavoriteChatHelpTopicView />
           <HelpTopicView title={'LFG'} icon={AppIcons.lfg}>

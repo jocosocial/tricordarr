@@ -21,14 +21,14 @@ export interface ManagedRowAction {
 interface ManagedRowSwipeableProps extends PropsWithChildren {
   /** Takes the row out of the list it is in, such as Remove, Leave, Demote or Unlink. */
   removeAction?: ManagedRowAction;
-  /** Opens something about the row. */
+  /** Opens something about the row. Give it to every row of a list or to none, since it decides where removing goes. */
   openAction?: ManagedRowAction;
 }
 
 /**
- * Swipe actions for a row of people that the viewer manages. Removing is always on the opposite side from everything
- * else, and on the same side in every list, so a swipe the user has learned never removes someone by surprise. A row
- * with no actions doesn't swipe. Give it the row's ID as its `key`.
+ * Swipe actions for a row of people that the viewer manages. Removing is on the right, unless the list also opens
+ * something: then opening has the right and removing the left, on every row of that list. A row with no actions doesn't
+ * swipe. Give it the row's ID as its `key`.
  */
 export const ManagedRowSwipeable = ({removeAction, openAction, children}: ManagedRowSwipeableProps) => {
   const {theme} = useAppTheme();
@@ -44,7 +44,7 @@ export const ManagedRowSwipeable = ({removeAction, openAction, children}: Manage
   );
 
   // Closes first: removing asks for confirmation over the row, and then may take the row away.
-  const renderLeftPanel = (
+  const renderRemovePanel = (
     _progress: SharedValue<number>,
     _translation: SharedValue<number>,
     swipeable: SwipeableMethods,
@@ -67,7 +67,7 @@ export const ManagedRowSwipeable = ({removeAction, openAction, children}: Manage
     );
 
   // Opens first, so the push isn't competing with the row's own close animation.
-  const renderRightPanel = (
+  const renderOpenPanel = (
     _progress: SharedValue<number>,
     _translation: SharedValue<number>,
     swipeable: SwipeableMethods,
@@ -87,11 +87,14 @@ export const ManagedRowSwipeable = ({removeAction, openAction, children}: Manage
       />
     );
 
+  const removePanel = removeAction ? renderRemovePanel : undefined;
+  const openPanel = openAction ? renderOpenPanel : undefined;
+
   return (
     <BaseSwipeable
       enabled={!!removeAction || !!openAction}
-      renderLeftPanel={removeAction ? renderLeftPanel : undefined}
-      renderRightPanel={openAction ? renderRightPanel : undefined}>
+      renderLeftPanel={openAction ? removePanel : undefined}
+      renderRightPanel={openAction ? openPanel : removePanel}>
       {children}
     </BaseSwipeable>
   );
