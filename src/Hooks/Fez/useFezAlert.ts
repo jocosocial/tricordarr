@@ -1,8 +1,8 @@
 import {useCallback} from 'react';
 
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {alertCancel, alertDelete, alertLeave} from '#src/Libraries/Alerts/FezAlerts';
+import {canViewWithoutMembership} from '#src/Libraries/FezMembership';
 import {CommonStackComponents, useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezMembershipMutation} from '#src/Queries/Fez/FezMembershipQueries';
 import {useFezCancelMutation, useFezDeleteMutation} from '#src/Queries/Fez/FezMutations';
@@ -81,19 +81,21 @@ export const useFezAlert = (fezData?: FezData) => {
         },
         {
           onSuccess: () => {
-            // Go back past the earliest screen the user can no longer see. An LFG itself stays open to everyone.
-            const isLfg = FezTypeHelpers.isLFGType(fezData.fezType);
+            // Go back past the earliest screen the user can no longer see. An LFG or unlisted event itself stays open.
+            const staysOpen = canViewWithoutMembership(fezData);
             const state = navigation.getState();
             const routeIndex = state.routes.findIndex(route => {
               const routeParams = route.params as {eventID?: string; fezID?: string} | undefined;
               return (
                 (memberScreens.includes(route.name) && routeParams?.fezID === fezData.fezID) ||
-                (route.name === CommonStackComponents.personalEventScreen && routeParams?.eventID === fezData.fezID)
+                (!staysOpen &&
+                  route.name === CommonStackComponents.personalEventScreen &&
+                  routeParams?.eventID === fezData.fezID)
               );
             });
             if (routeIndex > 0) {
               navigation.pop(state.index - routeIndex + 1);
-            } else if (!isLfg) {
+            } else if (!staysOpen) {
               navigation.goBack();
             }
           },

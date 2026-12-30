@@ -13,6 +13,7 @@ let mockFezData: {data?: object; error: AxiosError | null};
 
 jest.mock('@react-navigation/native', () => ({useIsFocused: () => true}));
 jest.mock('react-navigation-header-buttons', () => ({Item: () => null}));
+jest.mock('#src/Components/Buttons/FloatingActionButtons/FezChatFAB', () => ({FezChatFAB: () => null}));
 jest.mock('#src/Components/Buttons/HeaderButtons/HeaderEditButton', () => ({HeaderEditButton: () => null}));
 jest.mock('#src/Components/Buttons/MaterialHeaderButtons', () => ({MaterialHeaderButtons: () => null}));
 jest.mock('#src/Components/Menus/LFG/LfgScreenActionsMenu', () => ({LfgScreenActionsMenu: () => null}));

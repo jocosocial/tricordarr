@@ -204,10 +204,10 @@ export const withFezPostReactions = (
 };
 
 /**
- * TRUE when a membership change leaves the user unable to see the fez at all, so it goes from every list and its detail.
- * An LFG stays visible to people who aren't in it. A seamail counts only when the user left it: one without members in
- * any other response may be a moderator's view.
+ * TRUE when a membership change takes the fez out of the user's lists, so it goes from every one of them.
+ * An LFG stays visible to people who aren't in it. Leaving a seamail or private event always counts, because a
+ * moderator's response still has members. Without leaving, a seamail with none may just be a moderator's view.
  */
 export const membershipChangeHidesFez = (fez: FezData, action?: 'join' | 'unjoin'): boolean =>
-  (FezTypeHelpers.isPrivateEventType(fez.fezType) && !fez.members) ||
+  (FezTypeHelpers.isPrivateEventType(fez.fezType) && (!fez.members || action === 'unjoin')) ||
   (FezTypeHelpers.isSeamailType(fez.fezType) && action === 'unjoin');

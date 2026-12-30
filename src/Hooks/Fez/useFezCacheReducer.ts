@@ -34,6 +34,7 @@ import {
   withoutFezParticipant,
   withoutFezPost,
 } from '#src/Libraries/Fez/FezCacheReduction';
+import {canViewWithoutMembership} from '#src/Libraries/FezMembership';
 import {publicFezField, publicFezPostImage, publicFezPostText} from '#src/Libraries/Moderation/Content';
 import {cancelContentNotification} from '#src/Libraries/Notifications/Content';
 import {withUserReaction} from '#src/Libraries/Reactions/ReactionCacheReduction';
@@ -241,14 +242,15 @@ export const useFezCacheReducer = () => {
         return {removeDetail: false};
       }
 
-      // Personal/private/seamail leave: remove stale entries; user no longer has membership visibility.
+      // Personal/private/seamail leave: it is no longer one of the user's own, so it leaves every list.
       if (membershipChangeHidesFez(updatedFez, action)) {
         for (const keyPrefix of fezListKeyPrefixes) {
           queryClient.setQueriesData<InfiniteData<FezListData>>({queryKey: [keyPrefix]}, oldData =>
             oldData ? removeFezFromPages(oldData, fezID) : oldData,
           );
         }
-        return {removeDetail: true};
+        // The event itself stays loaded when the user may still look at it, so its screen can offer to join again.
+        return {removeDetail: !canViewWithoutMembership(updatedFez)};
       }
 
       // Private event / seamail join (or in-place participant edits while still a member):

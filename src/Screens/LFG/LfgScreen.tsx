@@ -2,8 +2,8 @@ import {useIsFocused} from '@react-navigation/native';
 import type {StackScreenProps} from '@react-navigation/stack';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {View} from 'react-native';
-import {Item} from 'react-navigation-header-buttons';
 
+import {FezChatFAB} from '#src/Components/Buttons/FloatingActionButtons/FezChatFAB';
 import {HeaderEditButton} from '#src/Components/Buttons/HeaderButtons/HeaderEditButton';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {LfgScreenActionsMenu} from '#src/Components/Menus/LFG/LfgScreenActionsMenu';
@@ -81,15 +81,6 @@ const LfgScreenInner = ({navigation}: Props) => {
     return (
       <View>
         <MaterialHeaderButtons left>
-          {lfg && showChat && (
-            <Item
-              title={'Chat'}
-              iconName={AppIcons.chat}
-              onPress={() =>
-                openPath(AppPaths.fezChat(lfg.fezID, lfg.fezType, {initialReadCount}), {mode: 'popToOrPush'})
-              }
-            />
-          )}
           {lfg && isOwner && (
             <HeaderEditButton iconName={AppIcons.edit} onPress={() => openPath(AppPaths.lfgEdit(lfg.fezID))} />
           )}
@@ -97,7 +88,7 @@ const LfgScreenInner = ({navigation}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [lfg, openPath, showChat, isOwner, initialReadCount]);
+  }, [lfg, openPath, isOwner]);
 
   const getHeaderTitle = useCallback(() => {
     const onPress = () => openPath(AppPaths.lfgParticipation(params.fezID));
@@ -163,8 +154,8 @@ const LfgScreenInner = ({navigation}: Props) => {
       refreshing={refreshing}
       onRefresh={onRefresh}
       eventData={lfg}
-      showLfgChat={showChat}
-      initialReadCount={initialReadCount}
+      showParticipation={showChat}
+      fab={lfg && showChat && <FezChatFAB fez={lfg} initialReadCount={initialReadCount} />}
     />
   );
 };

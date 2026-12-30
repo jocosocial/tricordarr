@@ -1,9 +1,7 @@
-import pluralize from 'pluralize';
 import React, {type ReactNode} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {Text} from 'react-native-paper';
 
-import {ScheduleItemStatusBadge} from '#src/Components/Badges/ScheduleItemStatusBadge';
+import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {EventPerformerListItem} from '#src/Components/Lists/Items/Event/EventPerformerListItem';
@@ -16,7 +14,6 @@ import {getUserBylineString} from '#src/Components/Text/Tags/UserBylineTag';
 import {AppView} from '#src/Components/Views/AppView';
 import {ColumnsView} from '#src/Components/Views/Content/ColumnsView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
-import {LFGMembershipView} from '#src/Components/Views/Schedule/LFGMembershipView';
 import {FezCanceledView} from '#src/Components/Views/Static/FezCanceledView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
@@ -28,21 +25,21 @@ import {AgeRatingHelpers} from '#src/Helpers/Enums/AgeRatingHelpers';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {FezVisibilityHelpers} from '#src/Helpers/Enums/FezVisibilityHelpers';
 import {getParticipantLabel} from '#src/Hooks/Fez/useFezData';
+import {useFezMembershipButton} from '#src/Hooks/Fez/useFezMembershipButton';
 import {usePageSpace} from '#src/Hooks/Layout/usePageSpace';
 import {useCalcCruiseDayTime} from '#src/Hooks/Time/useCalcCruiseDayTime';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getDurationString} from '#src/Libraries/DateTime';
 import type {ColumnsPreset} from '#src/Libraries/Layout/LayoutPresets';
-import {unreadCount as unreadPostCount} from '#src/Libraries/UnreadCounts';
 import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 
 interface Props {
   refreshing?: boolean;
   onRefresh?: () => void;
   eventData?: FezData | EventData;
-  showLfgChat?: boolean;
-  initialReadCount?: number;
+  /** Shows an LFG's Participation row, for people who may see who is in it. */
+  showParticipation?: boolean;
   /**
    * When true, Location uses the long-press room menu (Events In This Room).
    */
@@ -62,8 +59,7 @@ export const ScheduleItemScreenBase = ({
   refreshing = false,
   onRefresh,
   eventData,
-  showLfgChat = false,
-  initialReadCount,
+  showParticipation = false,
   showLocationActions = false,
   columnsPreset = 'sidebar',
   fab,
@@ -74,17 +70,12 @@ export const ScheduleItemScreenBase = ({
   const {preRegistrationMode} = usePreRegistration();
   const calcDayTime = useCalcCruiseDayTime();
   const {pageSpace, onLayout} = usePageSpace();
+  const membershipButton = useFezMembershipButton(eventData && 'fezID' in eventData ? eventData : undefined);
 
   const styles = StyleSheet.create({
     cancelContainer: {
       ...commonStyles.displayFlex,
       ...commonStyles.flexColumn,
-    },
-    badgeContainer: {
-      ...commonStyles.marginLeftSmall,
-    },
-    chatCountContainer: {
-      ...commonStyles.flexRow,
     },
   });
 
@@ -93,30 +84,6 @@ export const ScheduleItemScreenBase = ({
       return;
     }
     openPath(AppPaths.map({location: eventData.location}));
-  };
-
-  const getChatDescription = () => {
-    if (!eventData || !('fezID' in eventData) || !eventData.members) {
-      return;
-    }
-    const readCountForBadge = initialReadCount ?? eventData.members.readCount;
-    const unreadCount = unreadPostCount(eventData.members.postCount, readCountForBadge);
-    return (
-      <View style={styles.chatCountContainer}>
-        <Text>
-          {eventData.members.postCount} {pluralize('post', eventData.members.postCount)}
-        </Text>
-        {eventData.members?.isMuted ? (
-          <View style={styles.badgeContainer}>
-            <ScheduleItemStatusBadge status={'Muted'} />
-          </View>
-        ) : unreadCount !== 0 ? (
-          <View style={styles.badgeContainer}>
-            <ScheduleItemStatusBadge status={`${unreadCount} new`} />
-          </View>
-        ) : null}
-      </View>
-    );
   };
 
   if (!eventData) {
@@ -213,34 +180,19 @@ export const ScheduleItemScreenBase = ({
         />,
       );
     }
-    if (showLfgChat) {
-      detailRows.push(
-        <DataFieldListItem
-          key={'chat'}
-          icon={AppIcons.chat}
-          description={getChatDescription}
-          title={'Chat'}
-          chevron={true}
-          onPress={() =>
-            openPath(AppPaths.fezChat(eventData.fezID, eventData.fezType, {initialReadCount}), {
-              mode: 'popToOrPush',
-            })
-          }
-        />,
-      );
-    }
-    if (eventData.fezType === FezType.privateEvent) {
+    // Only members and moderators are told who is in it.
+    if (eventData.fezType === FezType.privateEvent && eventData.members) {
       peopleRows.push(
         <UserChipsListItem
           key={'participants'}
-          users={eventData.members?.participants}
+          users={eventData.members.participants}
           title={'Participants'}
           // Participant management isn't available to pre-registration users.
           onPress={preRegistrationMode ? undefined : () => openPath(AppPaths.lfgParticipation(eventData.fezID))}
         />,
       );
     }
-    if (FezTypeHelpers.isLFGType(eventData.fezType) && showLfgChat) {
+    if (FezTypeHelpers.isLFGType(eventData.fezType) && showParticipation) {
       peopleRows.push(
         <DataFieldListItem
           key={'participation'}
@@ -264,6 +216,15 @@ export const ScheduleItemScreenBase = ({
         />,
       );
     }
+  }
+
+  // Last, so joining or leaving comes after seeing who is in it.
+  if (membershipButton) {
+    peopleRows.push(
+      <GroupContentRow key={'membership'}>
+        <PrimaryActionButton {...membershipButton} />
+      </GroupContentRow>,
+    );
   }
 
   // The when, where and what, with the rows that act on them, which take the left column.
@@ -310,7 +271,6 @@ export const ScheduleItemScreenBase = ({
           )}
         </ScrollingContentView>
       </View>
-      {'fezID' in eventData && <LFGMembershipView lfg={eventData} />}
       {fab}
     </AppView>
   );

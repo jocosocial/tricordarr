@@ -1,8 +1,9 @@
+import {useIsFocused} from '@react-navigation/native';
 import type {StackScreenProps} from '@react-navigation/stack';
-import React, {useCallback, useEffect} from 'react';
+import React, {useCallback, useEffect, useRef} from 'react';
 import {View} from 'react-native';
-import {Item} from 'react-navigation-header-buttons';
 
+import {FezChatFAB} from '#src/Components/Buttons/FloatingActionButtons/FezChatFAB';
 import {HeaderEditButton} from '#src/Components/Buttons/HeaderButtons/HeaderEditButton';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {PersonalEventScreenActionsMenu} from '#src/Components/Menus/PersonalEvents/PersonalEventScreenActionsMenu';
@@ -47,10 +48,21 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
     isParticipant,
     refetch,
     initialReadCount,
+    resetInitialReadCount,
   } = useFezData({
     fezID: route.params.eventID,
   });
   useMarkFezReadEffect(eventData, initialReadCount);
+  const isFocused = useIsFocused();
+  const wasFocusedRef = useRef(isFocused);
+
+  // Coming back from the chat must drop its unread badge.
+  useEffect(() => {
+    if (isFocused && !wasFocusedRef.current) {
+      resetInitialReadCount();
+    }
+    wasFocusedRef.current = isFocused;
+  }, [isFocused, resetInitialReadCount]);
   const {preRegistrationMode} = usePreRegistration();
 
   // Chat isn't available to pre-registration users.
@@ -63,17 +75,6 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
         <MaterialHeaderButtons left>
           {eventData && (
             <>
-              {showChat && (
-                <Item
-                  title={'Chat'}
-                  iconName={AppIcons.chat}
-                  onPress={() =>
-                    openPath(AppPaths.fezChat(eventData.fezID, eventData.fezType, {initialReadCount}), {
-                      mode: 'popToOrPush',
-                    })
-                  }
-                />
-              )}
               {isOwner && (
                 <HeaderEditButton
                   iconName={AppIcons.edit}
@@ -86,7 +87,7 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
         </MaterialHeaderButtons>
       </View>
     );
-  }, [eventData, openPath, showChat, isOwner, initialReadCount]);
+  }, [eventData, openPath, isOwner]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -105,8 +106,7 @@ const PersonalEventScreenInner = ({navigation, route}: Props) => {
       eventData={eventData}
       onRefresh={refetch}
       refreshing={isFetching}
-      showLfgChat={showChat}
-      initialReadCount={initialReadCount}
+      fab={eventData && showChat && <FezChatFAB fez={eventData} initialReadCount={initialReadCount} />}
       columnsPreset={'equal'}
     />
   );
