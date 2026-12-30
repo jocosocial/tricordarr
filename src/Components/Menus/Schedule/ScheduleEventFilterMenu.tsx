@@ -28,8 +28,7 @@ const MENU_VERTICAL_PADDING = 8;
  * Filter menu for the schedule day screen. Split into two tiers (see #458):
  *  - Sources: which lists contribute items to the schedule. Multi-select, additive (OR).
  *  - Refinements: narrow a single source (event type/favorite/photographer/age rating/venue narrow Official
- *    Events; unread narrows Private Events). Combined with AND, and selecting one implies its
- *    source so a refinement is never silently inert.
+ *    Events). Combined with AND, and selecting one implies its source so a refinement is never silently inert.
  */
 export const ScheduleEventFilterMenu = () => {
   const {visible, openMenu, closeMenu} = useMenu();
@@ -46,8 +45,6 @@ export const ScheduleEventFilterMenu = () => {
     setEventAgeRatingFilter,
     eventLocationFilter,
     setEventLocationFilter,
-    eventPersonalUnreadFilter,
-    setEventPersonalUnreadFilter,
     anyScheduleFilterActive,
     clearScheduleFilters,
   } = useScheduleFilter();
@@ -59,7 +56,7 @@ export const ScheduleEventFilterMenu = () => {
   const {hasShutternaut, hasShutternautManager} = useRoles();
   const {data: locations} = useLocationsQuery();
   // LFGs and Private Events require an account. During pre-registration only the ones the user owns
-  // are available, and there's nothing joined or unread - see the matching query gates in
+  // are available, and there's nothing joined - see the matching query gates in
   // ScheduleDayScreen.tsx.
   const disableOwnedSources = !isLoggedIn;
   const disableMemberSources = !isLoggedIn || preRegistrationMode;
@@ -90,11 +87,6 @@ export const ScheduleEventFilterMenu = () => {
 
   const handleFavoriteSelection = () => {
     setEventFavoriteFilter(!eventFavoriteFilter);
-    closeMenu();
-  };
-
-  const handlePersonalUnreadSelection = () => {
-    setEventPersonalUnreadFilter(!eventPersonalUnreadFilter);
     closeMenu();
   };
 
@@ -218,14 +210,6 @@ export const ScheduleEventFilterMenu = () => {
           ))}
         </>
       )}
-      <Divider bold={true} />
-      <ListSubheader>Private Events</ListSubheader>
-      <SelectableMenuItem
-        title={'Unread'}
-        onPress={handlePersonalUnreadSelection}
-        selected={eventPersonalUnreadFilter}
-        disabled={disableMemberSources}
-      />
     </AppMenu>
   );
 };

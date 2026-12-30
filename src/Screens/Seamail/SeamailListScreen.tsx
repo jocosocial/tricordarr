@@ -83,7 +83,8 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
   const {hasTwitarrTeam, hasModerator} = usePrivilege();
   const canAccessCommunitySupport = useCommunitySupportAccess();
   const {asPrivilegedUser} = useElevation();
-  const {seamailOnlyNew, setSeamailOnlyNew, seamailFavorite, fezType} = useSeamailFilter();
+  const {seamailOnlyNew, setSeamailOnlyNew, seamailFavorite, setSeamailFavorite, setSeamailChatCategories, fezType} =
+    useSeamailFilter();
   const {data, error, refetch, isFetchingNextPage, hasNextPage, fetchNextPage, isLoading, isFetching} = useFezListQuery(
     {
       endpoint: 'joined',
@@ -184,15 +185,18 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
   }, [isFocused, closeFezSocket, navigation, getNavButtons, enableSelection, selectedItems.length]);
 
   /**
-   * This operates more like an intent than a state.
-   * When the user navigates from the NotificationsMenu it's almost certainly
-   * because they want to see unread seamails. All other cases should be normal.
+   * This operates more like an intent than a state. A link that asks for a filtered list (a notification, say) shows
+   * exactly what it names, so filters selected earlier don't hide any of it. A link that asks for none leaves them.
    */
   useEffect(() => {
-    if (route.params?.onlyNew !== undefined) {
-      setSeamailOnlyNew(route.params.onlyNew);
+    const {onlyNew, chatCategory} = route.params ?? {};
+    if (onlyNew === undefined && chatCategory === undefined) {
+      return;
     }
-  }, [route.params, setSeamailOnlyNew]);
+    setSeamailOnlyNew(onlyNew);
+    setSeamailFavorite(undefined);
+    setSeamailChatCategories(chatCategory ? [chatCategory] : []);
+  }, [route.params, setSeamailOnlyNew, setSeamailFavorite, setSeamailChatCategories]);
 
   // A first load that failed has no list to show; "No Results" would read as an empty inbox.
   if (!data && error) {

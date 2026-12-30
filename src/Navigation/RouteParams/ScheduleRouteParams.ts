@@ -1,5 +1,6 @@
 import {z} from 'zod';
 
+import {FezChatCategory} from '#src/Enums/FezType';
 import {
   ElevationParams,
   ModerateIntentParams,
@@ -17,11 +18,10 @@ export const EventLocationQuerySchema = z.object({cruiseDay: z.number().optional
 export type EventLocationQuery = z.infer<typeof EventLocationQuerySchema>;
 export const EventLocationParamsSchema = EventLocationQuerySchema.extend({location: z.string()});
 
-/** The day's schedule, and what it opens with: a day, the personal filter, only new items. */
+/** The day's schedule, and what it opens with: a day and the personal filter. */
 export const ScheduleDayParamsSchema = z.object({
   cruiseDay: z.number().optional(),
   setPersonalFilter: z.boolean().optional(),
-  onlyNew: z.boolean().optional(),
   intent: z.string().optional(),
   ...NoDrawerParamsFields,
 });
@@ -62,9 +62,13 @@ export const EventFeedbackHelpParamsSchema = EventFeedbackHelpQuerySchema.option
 
 export const DailyThemeParamsSchema = z.object({cruiseDay: z.number()});
 
-/** The seamail list. `asPrivilegedUser` opens the privileged account's. */
+/**
+ * The seamail list. `asPrivilegedUser` opens the privileged account's. `onlyNew` and `chatCategory` open it filtered,
+ * replacing whatever filters were selected.
+ */
 export const SeamailListParamsSchema = z.object({
   onlyNew: z.boolean().optional(),
+  chatCategory: z.enum(FezChatCategory).optional(),
   ...ElevationParams,
   ...NoDrawerParamsFields,
 });

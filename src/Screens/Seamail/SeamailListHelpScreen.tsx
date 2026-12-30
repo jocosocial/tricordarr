@@ -51,8 +51,9 @@ export const SeamailListHelpScreen = () => {
             Filter chats by favorites, by unread messages, or by type (Seamail, Private Event, LFG). Nothing is selected
             by default, which shows all joined chats of the types enabled in Chat Settings. Unread is separated from the
             type options in the menu. Selecting a type restricts the list to that type; you can select more than one.
-            Type filters for LFGs and private events are disabled if those types are turned off in Chat Settings. The
-            filter icon is highlighted when a filter is active. Long press the filter button to clear all filters.
+            The LFG type filter is disabled if LFGs are turned off in Chat Settings. Private Event can be selected even
+            when private events are turned off there. The filter icon is highlighted when a filter is active. Long press
+            the filter button to clear all filters.
           </HelpTopicView>
           <HelpTopicView title={'Settings'} icon={AppIcons.settings}>
             Access seamail settings to configure notification preferences, which chat types appear in the list, and

@@ -41,7 +41,7 @@ export const resolveScheduleSources = (filterSettings: ScheduleFilterSettings): 
  * This array should be ordered by start time.
  *
  * Sources (which lists contribute items) are additive/OR. Refinements (event type, favorite,
- * shutternaut status, age rating, unread) narrow the source they belong to and are combined with AND. See
+ * shutternaut status, age rating) narrow the source they belong to and are combined with AND. See
  * resolveScheduleSources() and #458.
  * @param filterSettings
  * @param lfgJoinedData
@@ -111,8 +111,6 @@ export const buildScheduleList = (
   }
 
   if (sources.has('privateEvents') && personalEventData?.pages) {
-    // Unread is applied server-side via the `onlyNew` query param (see ScheduleDayScreen), so
-    // there's no client-side predicate to apply here.
     personalEventList = personalEventData.pages.flatMap(page => page.fezzes);
   }
 

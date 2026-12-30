@@ -2,7 +2,7 @@ import {findFocusedRoute, getStateFromPath} from '@react-navigation/native';
 
 import {ReportType} from '#src/Enums/ReportType';
 import {AppPaths} from '#src/Libraries/AppPaths';
-import {externalLinkPath, resolveInAppLink, stripAppOnlyParams} from '#src/Libraries/InAppLink';
+import {externalLinkPath, redirectMovedLink, resolveInAppLink, stripAppOnlyParams} from '#src/Libraries/InAppLink';
 import {navigationLinking} from '#src/Libraries/Linking';
 import {isClosedReportsParam} from '#src/Libraries/Moderation/ModerationStateContext';
 import {getModerateScreenPath} from '#src/Libraries/ModerationNavigation';
@@ -12,6 +12,34 @@ import {ForumStackComponents} from '#src/Navigation/Stacks/Forum/ForumStackCompo
 import {LfgStackComponents} from '#src/Navigation/Stacks/Lfg/LfgStackComponents';
 
 const UUID = '0b7a5a52-1c2e-4b9a-9d6e-3f1f0c2a7b11';
+
+describe('redirectMovedLink', () => {
+  it.each([
+    'privateevent/list',
+    '/privateevent/list?onlynew=true',
+    'events?onlyNew=true',
+    'events?setPersonalFilter=true&onlyNew=true',
+  ])('opens %s as unread private events in Seamail', path => {
+    expect(resolveInAppLink(path)).toMatchObject({
+      screen: CommonStackComponents.seamailListScreen,
+      params: {onlyNew: true, chatCategory: 'privateEvent'},
+    });
+    expect(externalLinkPath(path)).toContain('seamail?onlyNew=true&chatCategory=privateEvent');
+  });
+
+  it('keeps noDrawer', () => {
+    expect(redirectMovedLink('events?onlyNew=true&noDrawer=true')).toBe(
+      'seamail?onlyNew=true&chatCategory=privateEvent&noDrawer=true',
+    );
+  });
+
+  it.each(['events', 'events?cruiseDay=2&setPersonalFilter=true', 'events?onlyNew=false', `privateevent/${UUID}`])(
+    'leaves %s alone',
+    path => {
+      expect(redirectMovedLink(path)).toBe(path);
+    },
+  );
+});
 
 describe('resolveInAppLink', () => {
   it('opens the LFG list, not a detail screen, for list paths', () => {

@@ -231,14 +231,6 @@ export const ScheduleItemScreenBase = ({
     }
     if (eventData.fezType === FezType.privateEvent) {
       peopleRows.push(
-        <DataFieldListItem
-          key={'owner'}
-          icon={AppIcons.user}
-          description={getUserBylineString(eventData.owner, true, true)}
-          title={'Owner'}
-          chevron={true}
-          onPress={() => openPath(AppPaths.userProfile(eventData.owner.userID))}
-        />,
         <UserChipsListItem
           key={'participants'}
           users={eventData.members?.participants}
