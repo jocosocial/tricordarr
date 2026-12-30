@@ -51,6 +51,9 @@ export const LfgHelpScreen = () => {
             Open the chat for this LFG. It appears once you have joined or are on the waitlist, and shows how many posts
             are new.
           </HelpTopicView>
+          <HelpTopicView title={'Moderator'} icon={AppIcons.moderator}>
+            Moderators who haven't joined also get the Chat button, which shows this icon and no count of new posts.
+          </HelpTopicView>
           <HelpTopicView title={'Muted'} icon={AppIcons.mute}>
             The Chat button shows this icon instead, with no count of new posts, when you have muted the chat.
           </HelpTopicView>
