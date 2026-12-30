@@ -62,6 +62,9 @@ in either pane of a split view.
 
 A short title that shows the screen's state is fine, such as "Selected: 3".
 
+The header makes room for its buttons, moving the title over and then cutting it off. A custom `headerTitle` must keep to
+one line with `numberOfLines={1}`, so that it can be cut off too.
+
 ## Scrolling content
 
 `ScrollingContentView` needs to know whether a header sits above it. Pass `isStack={true}` if there is one, which is nearly

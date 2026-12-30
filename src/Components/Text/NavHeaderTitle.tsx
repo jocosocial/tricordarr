@@ -18,7 +18,9 @@ export const NavHeaderTitle = ({title, onPress}: NavHeaderTitleProps) => {
 
   return (
     <TouchableOpacity onPress={onPress} disabled={!onPress}>
-      <Text style={commonStyles.navigationHeaderTitle}>{title}</Text>
+      <Text numberOfLines={1} style={commonStyles.navigationHeaderTitle}>
+        {title}
+      </Text>
     </TouchableOpacity>
   );
 };
