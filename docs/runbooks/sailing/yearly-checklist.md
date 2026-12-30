@@ -7,8 +7,9 @@ What has to happen before each sailing, in order.
 - Move to the next cruise year's version. See [Releasing](../releases/releasing.md).
 - Upgrade Expo to a recent supported SDK. Expo decides the React Native version. See
   [Upgrading](../releases/upgrading.md).
-- Set the ship. The app can't learn it from the server, so change the default `shipCode` in
-  `src/Libraries/ServerProfile.ts`. A ship we haven't sailed on also needs a new ship code, and deck maps from
+- Set the ship. Each server names it in [`tricordarr.json`](server-setup.md#tricordarrjson), and the default
+  `shipCode` in `src/Libraries/ServerProfile.ts` covers a server that doesn't, so change that too. A ship we haven't
+  sailed on also needs a new ship code, and deck maps from
   [map-extractor](https://github.com/jocosocial/map-extractor).
 
 ## At least two months before

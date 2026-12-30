@@ -46,6 +46,7 @@ export interface ServerProfile {
   dayBoundaryHour?: number;
   schedBaseUrl?: string;
   canonicalHostnames?: string[];
+  /** From the server's client config (tricordarr.json), not /client/settings. */
   shipCode?: ShipCode;
   /**
    * Whether the server is in pre-registration mode: its own enablePreregistration from

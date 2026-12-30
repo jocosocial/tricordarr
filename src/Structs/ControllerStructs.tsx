@@ -57,7 +57,7 @@ export type CommunitySupportActionListData = Paginated<CommunitySupportActionDat
 export const CommunitySupportActionListDataSchema = PaginatedSchema(CommunitySupportActionDataSchema);
 
 /**
- * Tricordarr's client config document (latest app version), served alongside Swiftarr. Not a
+ * Tricordarr's client config document, served alongside Swiftarr. Not a
  * Swiftarr struct, so it is defined here schema-first. `z.object` (unknown keys dropped, not kept)
  * keeps the inferred type free of an index signature.
  */
@@ -71,6 +71,11 @@ export const SwiftarrClientConfigSchema = z.object({
     latestVersion: z.string(),
     /** Base URL of the Holland America Navigator API serving dining menus. Absent when the server has none. */
     menuContentBaseUrl: z.string().optional(),
+    /**
+     * The ship being sailed. Unchecked here so that a bad value does not reject the whole document; read it with
+     * `ShipCodeHelpers.parse`.
+     */
+    shipCode: z.unknown().optional(),
   }),
 });
 

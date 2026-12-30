@@ -22,6 +22,11 @@ const getLabel = (code?: ShipCode): string => {
 const all: ShipCode[] = [ShipCode.halEd, ShipCode.halKo, ShipCode.halNa];
 
 /**
+ * The ship code a server sent, or undefined when it sent none that the app knows.
+ */
+const parse = (value: unknown): ShipCode | undefined => all.find(code => code === value);
+
+/**
  * The lower-case ship code the Holland America Navigator API uses for a ship, or undefined for a ship it does not
  * know (the API serves no ship names, so this is kept by hand).
  */
@@ -39,10 +44,11 @@ const getHalNavigatorCode = (code?: ShipCode): string | undefined => {
 };
 
 /**
- * Labels, Navigator codes and the list of known ship codes.
+ * Labels, Navigator codes, parsing and the list of known ship codes.
  */
 export const ShipCodeHelpers = {
   getLabel,
   getHalNavigatorCode,
+  parse,
   all,
 } as const;

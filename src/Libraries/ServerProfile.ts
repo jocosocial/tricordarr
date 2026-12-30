@@ -17,10 +17,7 @@ export interface ResolvedServerProfile {
   /** The hour (0-23, ship time) a cruise day starts and ends. 3 when the server has not said. */
   dayBoundaryHour: number;
   schedBaseUrl: string;
-  /**
-   * Which ship's deck maps to fetch from /public/ship/<code>/. Hardcoded client-side for now;
-   * should eventually come from the server via /client/settings.
-   */
+  /** Which ship's deck maps and dining menus to show. From the server's client config (tricordarr.json). */
   shipCode: ShipCode;
   /** Hostnames the server says are also it (e.g. twitarr.com). Links to them are routed in-app. */
   canonicalHostnames: string[];
@@ -35,7 +32,7 @@ export const defaultServerProfileValues = {
   cruiseLength: 8,
   portTimeZoneID: 'America/New_York',
   schedBaseUrl: '',
-  shipCode: ShipCode.halNa,
+  shipCode: ShipCode.halEd,
   canonicalHostnames: ['twitarr.com'],
   wifiNetworkNames: [] as string[],
 };

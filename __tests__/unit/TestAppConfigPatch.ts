@@ -200,6 +200,7 @@ describe('resolveServerProfile', () => {
     expect(resolved.cruiseLength).toBe(8);
     expect(resolved.portTimeZoneID).toBe('America/New_York');
     expect(resolved.canonicalHostnames).toEqual(['twitarr.com']);
+    expect(resolved.shipCode).toBe('hal-ed');
   });
 
   it('uses the day boundary hour the server reported, 0 included', () => {
