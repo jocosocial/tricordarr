@@ -336,6 +336,10 @@ describe('membershipChangeHidesFez', () => {
     expect(membershipChangeHidesFez(makeFez('a', {fezType: FezType.privateEvent, members}))).toBe(false);
   });
 
+  it('hides a private event a moderator left, though they still get its members', () => {
+    expect(membershipChangeHidesFez(makeFez('a', {fezType: FezType.privateEvent, members}), 'unjoin')).toBe(true);
+  });
+
   it('keeps an LFG the user left', () => {
     expect(membershipChangeHidesFez(makeFez('a'), 'unjoin')).toBe(false);
   });

@@ -1,5 +1,6 @@
 import React from 'react';
 
+import {HelpFABView} from '#src/Components/Buttons/FloatingActionButtons/HelpFABView';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {EventLocationHelpChapterView} from '#src/Components/Views/Help/Common/EventLocationHelpChapterView';
@@ -41,6 +42,16 @@ export const PersonalEventHelpScreen = () => {
           </OfflineQueueHelpTopicView>
         </HelpChapterTitleView>
         <EventLocationHelpChapterView />
+        <HelpChapterTitleView title={'Floating Action Button'}>
+          <HelpFABView icon={AppIcons.chat} label={'Chat'} />
+          <HelpTopicView title={'Chat'} icon={AppIcons.chat}>
+            Open the chat for this private event. It appears for events with guests where you are a participant, and
+            shows how many posts are new.
+          </HelpTopicView>
+          <HelpTopicView title={'Muted'} icon={AppIcons.mute}>
+            The Chat button shows this icon instead, with no count of new posts, when you have muted the chat.
+          </HelpTopicView>
+        </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
           <OverlappingHelpTopicView />
           <HelpTopicView title={'Edit'} icon={AppIcons.edit}>
@@ -52,9 +63,13 @@ export const PersonalEventHelpScreen = () => {
           <HelpTopicView title={'Cancel'} icon={AppIcons.cancel}>
             Cancel this private event. This option only appears if you are the owner and the event has guests.
           </HelpTopicView>
+          <HelpTopicView title={'Join'} icon={AppIcons.join}>
+            Join an unlisted private event. The button is at the end of the People section.
+          </HelpTopicView>
           <HelpTopicView title={'Leave'} icon={AppIcons.leave}>
-            Leave this private event. This option only appears if you were invited and are not the owner, and appears on
-            the event screen rather than the actions menu. After leaving, you return to the previous screen.
+            Leave this private event. The button is at the end of the People section if you are in the event and are not
+            the owner. After leaving an unlisted private event you stay on it and can join again. Otherwise you return
+            to the previous screen.
           </HelpTopicView>
           <HelpTopicView title={'Share'} icon={AppIcons.share}>
             Share a link to this private event. Anyone you send it to can open it, but only an Unlisted event lets a
@@ -62,10 +77,6 @@ export const PersonalEventHelpScreen = () => {
           </HelpTopicView>
           <HelpTopicView title={'Report'} icon={AppIcons.report}>
             Report this private event to the moderation team if it violates the Code of Conduct.
-          </HelpTopicView>
-          <HelpTopicView title={'Chat'} icon={AppIcons.chat}>
-            Open the Seamail chat for this private event. This option only appears for events with guests where you are
-            a participant, and appears in the header rather than the actions menu.
           </HelpTopicView>
           <HelpButtonHelpTopicView />
         </HelpChapterTitleView>

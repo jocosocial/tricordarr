@@ -1,5 +1,6 @@
 import React from 'react';
 
+import {HelpFABView} from '#src/Components/Buttons/FloatingActionButtons/HelpFABView';
 import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -42,6 +43,19 @@ export const LfgHelpScreen = () => {
           <HelpTopicView>
             People of all ages read Twitt-Arr and LFGs are a public forum like the rest of Twitt-Arr. Please use the
             usual discretion and keep the Code of Conduct in mind.
+          </HelpTopicView>
+        </HelpChapterTitleView>
+        <HelpChapterTitleView title={'Floating Action Button'}>
+          <HelpFABView icon={AppIcons.chat} label={'Chat'} />
+          <HelpTopicView title={'Chat'} icon={AppIcons.chat}>
+            Open the chat for this LFG. It appears once you have joined or are on the waitlist, and shows how many posts
+            are new.
+          </HelpTopicView>
+          <HelpTopicView title={'Moderator'} icon={AppIcons.moderator}>
+            Moderators who haven't joined also get the Chat button, which shows this icon and no count of new posts.
+          </HelpTopicView>
+          <HelpTopicView title={'Muted'} icon={AppIcons.mute}>
+            The Chat button shows this icon instead, with no count of new posts, when you have muted the chat.
           </HelpTopicView>
         </HelpChapterTitleView>
         <HelpChapterTitleView title={'Actions'}>
