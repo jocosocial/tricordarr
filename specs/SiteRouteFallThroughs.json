@@ -33,7 +33,6 @@
     "/forumpost/:postID/details": "Post details page. No native screen.",
     "/logout": "Signs out of the web session. The app signs out from its own account menus.",
     "/performers/shadow": "Shadow event performer listing. No native screen.",
-    "/privateevent/list": "The web UI's list of private events. No separate native list screen.",
     "/seamail/usernames/search/:searchString": "Username autocomplete behind the web form, not a page.",
     "/user/:userID/vcard": "vCard download."
   }
