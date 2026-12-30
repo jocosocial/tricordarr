@@ -12,6 +12,7 @@ import {MessageViewContainer} from '#src/Components/Views/MessageViewContainer';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useOpenMention} from '#src/Hooks/User/useOpenMention';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {FezData, FezPostData} from '#src/Structs/ControllerStructs';
 import type {ReactionTarget} from '#src/Types/Reactions';
@@ -33,6 +34,7 @@ const FezPostListItemInternal = ({fezPost, fez, fullWidth}: FezPostListItemProps
   const {currentUserID} = useSession();
   const {asPrivilegedUser} = useElevation();
   const openPath = useOpenPath();
+  const openMention = useOpenMention();
   const reactionTarget = useMemo<ReactionTarget>(() => ({kind: 'fezPost', post: fezPost, fez}), [fez, fezPost]);
 
   let showAuthor = fez ? fez.participantCount > 2 : true;
@@ -76,6 +78,7 @@ const FezPostListItemInternal = ({fezPost, fez, fullWidth}: FezPostListItemProps
           messageOnRight={messageOnRight}
           showAuthor={showAuthor}
           fullWidth={fullWidth}
+          mentionOnPress={openMention}
           reactionBadges={<ReactionBadges target={reactionTarget} />}
           renderActionsMenu={({visible, closeMenu, anchor}) => (
             <FezPostActionsMenu
