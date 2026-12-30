@@ -12,7 +12,7 @@ import type {ScheduleFilterSettings} from '#src/Types';
 
 /**
  * Provides the schedule filter state (see #458): sources (which lists contribute items —
- * additive/OR) and refinements (event type, favorite, shutternaut status, age rating, venue, unread — narrow a
+ * additive/OR) and refinements (event type, favorite, shutternaut status, age rating, venue — narrow a
  * source, AND). Selecting a refinement implies its source; deselecting a source clears its
  * refinements. See resolveScheduleSources() in src/Libraries/Schedule.ts for how eventSources
  * resolves to a concrete set.
@@ -27,7 +27,6 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
   const [eventShutternautFilter, setEventShutternautFilter] = useState<ShutternautFilterKey | undefined>(undefined);
   const [eventAgeRatingFilter, setEventAgeRatingFilter] = useState<AgeRatingFilterKey | undefined>(undefined);
   const [eventLocationFilter, setEventLocationFilter] = useState('');
-  const [eventPersonalUnreadFilter, setEventPersonalUnreadFilter] = useState(false);
 
   // Shutternaut filters only make sense for users holding one of the roles. If the role is
   // lost (or was never held) while a filter is still set, clear it rather than leaving a
@@ -118,19 +117,6 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
     [addSource],
   );
 
-  const setEventPersonalUnreadFilterWithSource = useCallback(
-    (value: React.SetStateAction<boolean>) => {
-      setEventPersonalUnreadFilter(prev => {
-        const next = typeof value === 'function' ? value(prev) : value;
-        if (next) {
-          addSource('privateEvents');
-        }
-        return next;
-      });
-    },
-    [addSource],
-  );
-
   // Turning a source off clears whatever was narrowing it (rule 3), so re-enabling it later
   // starts from an unfiltered view of that source rather than a stale, hidden refinement.
   const toggleEventSource = useCallback(
@@ -143,9 +129,6 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
             setEventShutternautFilter(undefined);
             setEventAgeRatingFilter(undefined);
             setEventLocationFilter('');
-          }
-          if (source === 'privateEvents') {
-            setEventPersonalUnreadFilter(false);
           }
           return prev.filter(s => s !== source);
         }
@@ -162,7 +145,6 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
     setEventShutternautFilter(undefined);
     setEventAgeRatingFilter(undefined);
     setEventLocationFilter('');
-    setEventPersonalUnreadFilter(false);
   }, []);
 
   const scheduleFilterSettings: ScheduleFilterSettings = useMemo(
@@ -173,7 +155,6 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
       eventShutternautFilter,
       eventAgeRatingFilter,
       eventLocationFilter: eventLocationFilter || undefined,
-      eventPersonalUnreadFilter,
       showJoinedLfgs: appConfig.schedule.eventsShowJoinedLfgs,
       showOpenLfgs: appConfig.schedule.eventsShowOpenLfgs,
       preRegistrationMode,
@@ -185,7 +166,6 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
       eventShutternautFilter,
       eventAgeRatingFilter,
       eventLocationFilter,
-      eventPersonalUnreadFilter,
       appConfig.schedule.eventsShowJoinedLfgs,
       appConfig.schedule.eventsShowOpenLfgs,
       preRegistrationMode,
@@ -198,8 +178,7 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
     eventFavoriteFilter ||
     eventShutternautFilter !== undefined ||
     eventAgeRatingFilter !== undefined ||
-    eventLocationFilter ||
-    eventPersonalUnreadFilter
+    eventLocationFilter
   );
 
   return (
@@ -218,8 +197,6 @@ export const ScheduleFilterProvider = ({children}: PropsWithChildren) => {
         setEventAgeRatingFilter: setEventAgeRatingFilterWithSource,
         eventLocationFilter,
         setEventLocationFilter: setEventLocationFilterWithSource,
-        eventPersonalUnreadFilter,
-        setEventPersonalUnreadFilter: setEventPersonalUnreadFilterWithSource,
         scheduleFilterSettings,
         anyScheduleFilterActive,
         clearScheduleFilters,

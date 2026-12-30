@@ -40,7 +40,6 @@ import type {EventData, FezData} from '#src/Structs/ControllerStructs';
 const logger = createLogger('ScheduleDayScreen.tsx');
 
 interface ScheduleDayScreenActualProps {
-  onlyNewInitial?: boolean;
   cruiseDayInitial?: number;
   setPersonalFilterInitial?: boolean;
   navigation: any;
@@ -55,7 +54,6 @@ type Props = StackScreenProps<CommonStackParamList, typeof CommonStackComponents
  */
 const ScheduleDayScreenActual = ({
   navigation,
-  onlyNewInitial,
   cruiseDayInitial,
   setPersonalFilterInitial,
 }: ScheduleDayScreenActualProps) => {
@@ -74,7 +72,7 @@ const ScheduleDayScreenActual = ({
   });
   const {preRegistrationMode} = usePreRegistration();
   const {isLoggedIn} = useSession();
-  const {scheduleFilterSettings, setEventSources, setEventPersonalUnreadFilter} = useScheduleFilter();
+  const {scheduleFilterSettings, setEventSources} = useScheduleFilter();
   const {getIsDisabled} = useFeature();
   const lfgsDisabled = getIsDisabled(SwiftarrFeature.friendlyfez);
   const privateEventsDisabled = getIsDisabled(SwiftarrFeature.personalevents);
@@ -162,9 +160,8 @@ const ScheduleDayScreenActual = ({
     // and subject to correct refetching.
     // https://github.com/jocosocial/tricordarr/issues/253
     hidePast: false,
-    // Pre-registration users can only list the events they own, and have nothing unread.
+    // Pre-registration users can only list the events they own.
     endpoint: preRegistrationMode ? 'owner' : 'joined',
-    onlyNew: scheduleFilterSettings.eventPersonalUnreadFilter && !preRegistrationMode ? true : undefined,
     options: {
       enabled: scheduleSources.has('privateEvents') && isLoggedIn,
     },
@@ -209,11 +206,10 @@ const ScheduleDayScreenActual = ({
     isRefreshing: isFetching,
   });
 
-  // Private events queued on this device and not yet on the server, shown in their place in the day. Left
-  // out when the list is narrowed to unread private events, which an unsent event cannot be.
+  // Private events queued on this device and not yet on the server, shown in their place in the day.
   const pendingItems = usePendingScheduleItems(
     selectedCruiseDay === 0 ? undefined : selectedCruiseDay,
-    scheduleSources.has('privateEvents') && isLoggedIn && !scheduleFilterSettings.eventPersonalUnreadFilter,
+    scheduleSources.has('privateEvents') && isLoggedIn,
   );
   const displayList = useMemo(
     () => mergePendingScheduleItems(scheduleList, pendingItems),
@@ -254,20 +250,6 @@ const ScheduleDayScreenActual = ({
       setEventSources(setPersonalFilterInitial ? ['privateEvents'] : []);
     }
   }, [setPersonalFilterInitial, setEventSources]);
-
-  /**
-   * This operates more like an intent than a state.
-   * When the user navigates from the NotificationsMenu it's almost certainly
-   * because they want to see unread personal events. All other cases should be normal.
-   */
-  useEffect(() => {
-    if (onlyNewInitial !== undefined) {
-      // Reset to an explicit Private Events source first; setEventPersonalUnreadFilter(true)
-      // then adds it back via the same rule the filter menu uses, keeping this one code path.
-      setEventSources([]);
-      setEventPersonalUnreadFilter(onlyNewInitial);
-    }
-  }, [onlyNewInitial, setEventSources, setEventPersonalUnreadFilter]);
 
   useEffect(() => {
     logger.debug('Starting buildScheduleList useEffect.');
@@ -366,7 +348,6 @@ const ScheduleDayScreenInner = ({navigation, route}: Props) => {
     <ScheduleDayScreenActual
       key={route.params?.intent}
       navigation={navigation}
-      onlyNewInitial={route.params?.onlyNew}
       cruiseDayInitial={route.params?.cruiseDay}
       setPersonalFilterInitial={route.params?.setPersonalFilter}
     />

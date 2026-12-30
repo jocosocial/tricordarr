@@ -40,9 +40,12 @@ export const ScheduleDayHelpScreen = () => {
           </HelpTopicView>
           <HelpTopicView>
             The sections below narrow a single source instead of adding to the list: Favorites, event type, age rating,
-            and photographer status all narrow Events, while Unread narrows Private Events. Picking a narrowing filter
-            automatically selects the source it applies to, and these combine with each other, e.g. Favorites + "Shadow
-            Event" shows only favorited shadow events.
+            and photographer status all narrow Events. Picking a narrowing filter automatically selects the source it
+            applies to, and these combine with each other, e.g. Favorites + "Shadow Event" shows only favorited shadow
+            events.
+          </HelpTopicView>
+          <HelpTopicView title={'Unread Private Events'} icon={AppIcons.seamail}>
+            To find private events with new messages, go to Seamail and filter by Unread and Private Event.
           </HelpTopicView>
           <ScheduleDayButtonHelpTopicView />
           <NotSentHelpTopicView />

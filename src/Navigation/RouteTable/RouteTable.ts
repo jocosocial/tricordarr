@@ -389,7 +389,7 @@ export const ROUTES = {
     path: 'seamail',
     // The web UI's pages for the seamail of a privileged account. The constant segment names the account.
     aliases: [':asPrivilegedUser(moderator|communitysupport)/seamail'],
-    query: {schema: SeamailListParamsSchema, keys: ['onlyNew', 'asPrivilegedUser', 'noDrawer']},
+    query: {schema: SeamailListParamsSchema, keys: ['onlyNew', 'chatCategory', 'asPrivilegedUser', 'noDrawer']},
     parse: {asPrivilegedUser: (value: string) => (value === 'communitysupport' ? 'CommunitySupport' : value)},
     params: SeamailListParamsSchema.optional(),
   }),
@@ -464,7 +464,7 @@ export const ROUTES = {
     pane: 'main',
     stack: 'common',
     path: 'events',
-    query: {schema: ScheduleDayQuerySchema, keys: ['cruiseDay', 'setPersonalFilter', 'onlyNew', 'noDrawer']},
+    query: {schema: ScheduleDayQuerySchema, keys: ['cruiseDay', 'setPersonalFilter', 'noDrawer']},
     params: ScheduleDayParamsSchema.optional(),
   }),
   ShutternautReportScreen: shared('ScheduleTab', {path: 'events/photographerreport'}),

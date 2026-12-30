@@ -21,8 +21,6 @@ interface ScheduleFilterContextType {
   /** `LocationData.displayName` of the venue Official Events are narrowed to. Empty means any venue. */
   eventLocationFilter: string;
   setEventLocationFilter: Dispatch<SetStateAction<string>>;
-  eventPersonalUnreadFilter: boolean;
-  setEventPersonalUnreadFilter: Dispatch<SetStateAction<boolean>>;
   scheduleFilterSettings: ScheduleFilterSettings;
   /** True if any source or refinement has been explicitly selected. */
   anyScheduleFilterActive: boolean;

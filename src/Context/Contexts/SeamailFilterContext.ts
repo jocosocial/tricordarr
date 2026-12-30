@@ -10,7 +10,8 @@ interface SeamailFilterContextType {
   seamailFavorite: boolean | undefined;
   setSeamailFavorite: Dispatch<SetStateAction<boolean | undefined>>;
   fezType: FezType[];
-  allowedChatCategories: FezChatCategory[];
+  /** The types the filter offers. */
+  selectableChatCategories: FezChatCategory[];
 }
 
 export const SeamailFilterContext = createContext(<SeamailFilterContextType>{});

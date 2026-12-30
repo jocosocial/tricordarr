@@ -18,7 +18,7 @@ export const SeamailFilterMenu = () => {
     setSeamailOnlyNew,
     seamailFavorite,
     setSeamailFavorite,
-    allowedChatCategories,
+    selectableChatCategories,
   } = useSeamailFilter();
 
   const handleUnreadOnly = () => {
@@ -32,7 +32,7 @@ export const SeamailFilterMenu = () => {
   };
 
   const handleCategoryToggle = (category: FezChatCategory) => {
-    if (!allowedChatCategories.includes(category)) {
+    if (!selectableChatCategories.includes(category)) {
       return;
     }
     setSeamailChatCategories(prev => {
@@ -65,7 +65,7 @@ export const SeamailFilterMenu = () => {
           title={FezTypeHelpers.getChatCategoryLabel(category)}
           selected={seamailChatCategories.includes(category)}
           onPress={() => handleCategoryToggle(category)}
-          disabled={!allowedChatCategories.includes(category)}
+          disabled={!selectableChatCategories.includes(category)}
         />
       ))}
     </AppMenu>

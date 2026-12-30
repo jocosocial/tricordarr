@@ -29,25 +29,22 @@ export const SeamailFilterProvider = ({children}: PropsWithChildren) => {
     }
   }, [includeLfgs]);
 
-  /**
-   * Drop Private Event from the active type filter when that category is disabled in Chat Settings.
-   */
-  useEffect(() => {
-    if (!includePrivateEvents) {
-      setSeamailChatCategories(prev =>
-        prev.includes(FezChatCategory.privateEvent) ? prev.filter(c => c !== FezChatCategory.privateEvent) : prev,
-      );
-    }
-  }, [includePrivateEvents]);
+  // Private events can be picked as a filter even when Chat Settings leaves them out of the unfiltered list: this is
+  // where unread private events are found.
+  const selectableCategories = useMemo(() => FezTypeHelpers.allowedChatCategories(includeLfgs, true), [includeLfgs]);
 
   const activeChatCategories = useMemo(
-    () => seamailChatCategories.filter(c => allowedCategories.includes(c)),
-    [seamailChatCategories, allowedCategories],
+    () => seamailChatCategories.filter(c => selectableCategories.includes(c)),
+    [seamailChatCategories, selectableCategories],
   );
 
   const fezType = useMemo(
-    () => FezTypeHelpers.fezTypesForChatCategories(activeChatCategories, allowedCategories),
-    [activeChatCategories, allowedCategories],
+    () =>
+      FezTypeHelpers.fezTypesForChatCategories(
+        activeChatCategories,
+        activeChatCategories.length > 0 ? selectableCategories : allowedCategories,
+      ),
+    [activeChatCategories, allowedCategories, selectableCategories],
   );
 
   return (
@@ -60,7 +57,7 @@ export const SeamailFilterProvider = ({children}: PropsWithChildren) => {
         seamailFavorite,
         setSeamailFavorite,
         fezType,
-        allowedChatCategories: allowedCategories,
+        selectableChatCategories: selectableCategories,
       }}>
       {children}
     </SeamailFilterContext.Provider>

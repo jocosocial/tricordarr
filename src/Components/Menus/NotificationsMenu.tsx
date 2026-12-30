@@ -8,6 +8,7 @@ import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useUserNotificationData} from '#src/Context/Contexts/UserNotificationDataContext';
+import {FezChatCategory} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {useMenu} from '#src/Hooks/Menu/useMenu';
 import {useBackgroundConnectionStatus} from '#src/Hooks/Server/useBackgroundConnectionStatus';
@@ -194,7 +195,9 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
           title={`Added to ${data?.addedToPrivateEventCount} new private ${pluralize('event', data?.addedToPrivateEventCount)}`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.personalEvent}
-          onPress={() => openPath(AppPaths.seamailList({onlyNew: true, noDrawer: true}))}
+          onPress={() =>
+            openPath(AppPaths.seamailList({onlyNew: true, chatCategory: FezChatCategory.privateEvent, noDrawer: true}))
+          }
         />
       )}
       {!!data?.newPrivateEventMessageCount && (
@@ -202,7 +205,9 @@ export const NotificationsMenu = ({renderAnchor}: NotificationsMenuProps) => {
           title={`${data?.newPrivateEventMessageCount} new private event ${pluralize('message', data?.newPrivateEventMessageCount)}`}
           titleNumberOfLines={0}
           leadingIcon={AppIcons.personalEvent}
-          onPress={() => openPath(AppPaths.seamailList({onlyNew: true, noDrawer: true}))}
+          onPress={() =>
+            openPath(AppPaths.seamailList({onlyNew: true, chatCategory: FezChatCategory.privateEvent, noDrawer: true}))
+          }
         />
       )}
       <Divider bold={true} />
