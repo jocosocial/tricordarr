@@ -10,6 +10,7 @@ import {MessageView} from '#src/Components/Views/MessageView';
 import {MessageViewContainer} from '#src/Components/Views/MessageViewContainer';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {useOpenMention} from '#src/Hooks/User/useOpenMention';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import type {ForumData, PostData} from '#src/Structs/ControllerStructs';
 import type {ReactionTarget} from '#src/Types/Reactions';
@@ -38,6 +39,7 @@ const ForumPostListItemInternal = ({
   forumData,
 }: ForumPostListItemProps) => {
   const openPath = useOpenPath();
+  const openMention = useOpenMention();
   const {asPrivilegedUser} = useElevation();
   const reactionTarget = useMemo<ReactionTarget>(
     () => ({kind: 'forumPost', post: postData, forumID: forumData?.forumID}),
@@ -62,14 +64,6 @@ const ForumPostListItemInternal = ({
     openPath(AppPaths.forumPostHashtag(tag));
   };
 
-  /**
-   * Navigates to the profile of a mentioned user.
-   */
-  const handleMentionPress = (username: string) => {
-    const strippedName = username.replace('@', '');
-    openPath(AppPaths.usernameProfile(strippedName));
-  };
-
   return (
     <FlatListItemContent>
       <MessageAvatarContainerView onPress={handleAuthorAvatarPress}>
@@ -90,7 +84,7 @@ const ForumPostListItemInternal = ({
           reactionBadges={<ReactionBadges target={reactionTarget} />}
           onPress={enableShowInThread ? handleShowInThread : undefined}
           hashtagOnPress={handleHashtagPress}
-          mentionOnPress={handleMentionPress}
+          mentionOnPress={openMention}
           renderActionsMenu={({visible, closeMenu, anchor}) => (
             <ForumPostActionsMenu
               visible={visible}

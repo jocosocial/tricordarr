@@ -12,6 +12,7 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {createLogger} from '#src/Libraries/Logger';
 import {buildCustomEmojiPattern} from '#src/Libraries/Reactions/EmojiTokenPattern';
 import {loadShortcodeEmoji} from '#src/Libraries/Reactions/UnicodeEmoji';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('MentionTextField.tsx');
 
@@ -22,6 +23,8 @@ interface MentionTextFieldContextType {
   textInputProps: ReturnType<typeof useMentions>['textInputProps'];
   /** Its keyword is undefined while no @mention is being typed. */
   mentionTriggerProps?: MentionTriggerProps;
+  /** The only accounts to suggest. Unset searches every user. */
+  mentionCandidates?: UserHeader[];
   /** Its keyword is undefined while no `:shortcode` is being typed. */
   emojiTriggerProps?: MentionTriggerProps;
   setInputRefs: (node: TextInputInstance | null) => void;
@@ -50,6 +53,8 @@ interface MentionTextFieldProviderProps {
    * rather than defaulted so each composer states which it wants.
    */
   enableMentions: boolean;
+  /** Limits @mention suggestions to these accounts. Unset searches every user. */
+  mentionCandidates?: UserHeader[];
   /**
    * Only @user mentions are special. Hashtags and links are left as plain text, with none of their
    * styling, for a field that holds a name or username rather than a post.
@@ -76,6 +81,7 @@ interface MentionTextFieldProviderProps {
 export const MentionTextFieldProvider = ({
   name,
   enableMentions,
+  mentionCandidates,
   usersOnly = false,
   inputRef,
   children,
@@ -247,8 +253,8 @@ export const MentionTextFieldProvider = ({
   const onBlur = useCallback(() => helpers.setTouched(true, true), [helpers]);
 
   const contextValue = useMemo(
-    () => ({textInputProps, mentionTriggerProps, emojiTriggerProps, setInputRefs, onBlur}),
-    [textInputProps, mentionTriggerProps, emojiTriggerProps, setInputRefs, onBlur],
+    () => ({textInputProps, mentionTriggerProps, mentionCandidates, emojiTriggerProps, setInputRefs, onBlur}),
+    [textInputProps, mentionTriggerProps, mentionCandidates, emojiTriggerProps, setInputRefs, onBlur],
   );
 
   return <MentionTextFieldContext.Provider value={contextValue}>{children}</MentionTextFieldContext.Provider>;
@@ -267,11 +273,11 @@ interface MentionTextFieldSuggestionsProps {
  * one is being typed. Place this where it can occupy the composer's full width.
  */
 export const MentionTextFieldSuggestions = ({below = false}: MentionTextFieldSuggestionsProps) => {
-  const {mentionTriggerProps, emojiTriggerProps} = useMentionTextFieldContext();
+  const {mentionTriggerProps, mentionCandidates, emojiTriggerProps} = useMentionTextFieldContext();
 
   // The library fills in every trigger and leaves keyword undefined while that trigger is idle.
   if (mentionTriggerProps?.keyword != null) {
-    return <ContentPostMentionSuggestionsView {...mentionTriggerProps} below={below} />;
+    return <ContentPostMentionSuggestionsView {...mentionTriggerProps} candidates={mentionCandidates} below={below} />;
   }
   if (emojiTriggerProps?.keyword != null) {
     return <ContentPostEmojiSuggestionsView {...emojiTriggerProps} below={below} />;

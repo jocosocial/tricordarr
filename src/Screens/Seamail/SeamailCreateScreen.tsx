@@ -1,6 +1,6 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import type {FormikHelpers, FormikProps} from 'formik';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {View} from 'react-native';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import {Item} from 'react-navigation-header-buttons';
@@ -16,6 +16,7 @@ import {FezOutboxEditGate} from '#src/Components/Views/Static/FezOutboxEditGate'
 import {InitialUsersGate} from '#src/Components/Views/Static/InitialUsersGate';
 import {PostAsUserWarningView} from '#src/Components/Views/Warnings/PostAsUserWarningView';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
+import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
 import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
@@ -32,6 +33,7 @@ import {createLogger} from '#src/Libraries/Logger';
 import {getFezContentFingerprint} from '#src/Libraries/Network/IdempotencyKey';
 import {isHttpConflictError, isUnansweredError} from '#src/Libraries/Network/Retry';
 import type {FezCreateOutboxItem} from '#src/Libraries/Outbox/OutboxSchema';
+import {getChatMentionCandidates, getMentionPlainText} from '#src/Libraries/Users/MentionCandidates';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useFezCreateMutation} from '#src/Queries/Fez/FezMutations';
 import {DisabledFeatureScreen} from '#src/Screens/Checkpoint/DisabledFeatureScreen';
@@ -89,6 +91,13 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers, outboxItem}:
   const [seamailFormValid, setSeamailFormValid] = useState(false);
   const {asPrivilegedUser} = useElevation();
   const {commonStyles} = useStyles();
+  const {currentUserID} = useSession();
+  // Mirrors the participant field, which lives in the other form, so the message can @mention them.
+  const [participants, setParticipants] = useState(initialUsers);
+  const mentionCandidates = useMemo(
+    () => getChatMentionCandidates(participants, {currentUserID, asPrivilegedUser}),
+    [participants, currentUserID, asPrivilegedUser],
+  );
 
   const initialFormValues: SeamailFormValues = {
     fezType: outboxItem?.body.fezType ?? FezType.open,
@@ -133,6 +142,7 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers, outboxItem}:
         initialUsers: values.initialUsers.map(u => u.userID),
         firstPost: {
           ...postValues,
+          text: getMentionPlainText(postValues.text),
           // Whatever we picked in the SeamailCreate is what should be set in the Post.
           postAsModerator: values.createdByModerator,
           postAsTwitarrTeam: values.createdByTwitarrTeam,
@@ -240,6 +250,7 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers, outboxItem}:
               onSubmit={onFezSubmit}
               initialValues={initialFormValues}
               onValidationChange={setSeamailFormValid}
+              onParticipantsChange={setParticipants}
               showPostAsOptions={false}
             />
           </ScrollingContentView>
@@ -254,6 +265,7 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers, outboxItem}:
             onSubmit={onPostSubmit}
             enablePhotos={false}
             disabled={!seamailFormValid}
+            mentionCandidates={mentionCandidates}
           />
         </ContentColumnView>
       </KeyboardAvoidingView>

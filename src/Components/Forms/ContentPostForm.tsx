@@ -30,7 +30,8 @@ import {useKeyboardSubmitScope} from '#src/Hooks/Keyboard/useKeyboardSubmit';
 import {createLogger} from '#src/Libraries/Logger';
 import type {ComposerDraftTarget} from '#src/Libraries/Storage/ComposerDraftStorage';
 import {saveImageQueryToLocal} from '#src/Libraries/Storage/ImageStorage';
-import type {PostContentData} from '#src/Structs/ControllerStructs';
+import {getMentionPlainText} from '#src/Libraries/Users/MentionCandidates';
+import type {PostContentData, UserHeader} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('ContentPostForm.tsx');
 
@@ -93,11 +94,15 @@ interface ContentPostFormProps {
   overrideSubmitting?: boolean;
   enablePhotos?: boolean;
   /**
-   * Offer @mention suggestions and insert mention markup. Defaults to false because a mention
-   * only does anything in a forum post; in a chat the markup is inert, so a composer that has
-   * not opted in leaves '@' as plain text.
+   * Offer @mention suggestions from every user and insert mention markup. A composer with neither this nor
+   * `mentionCandidates` leaves '@' as plain text.
    */
   enableMentions?: boolean;
+  /**
+   * Offer @mention suggestions from only these accounts, for a chat's composer. The length limit then counts
+   * the text as posted rather than with its mention markup. The submit handler must post that plain text.
+   */
+  mentionCandidates?: UserHeader[];
   maxLength?: number;
   maxPhotos?: number;
   initialValues?: PostContentData;
@@ -126,6 +131,7 @@ export const ContentPostForm = ({
   overrideSubmitting,
   enablePhotos = true,
   enableMentions = false,
+  mentionCandidates,
   maxLength = 500,
   maxPhotos = 1,
   initialValues,
@@ -170,11 +176,16 @@ export const ContentPostForm = ({
     );
   };
 
+  /**
+   * The text the length limit applies to.
+   */
+  const getCountedText = (text: string) => (mentionCandidates ? getMentionPlainText(text) : text);
+
   const validationSchema = Yup.object().shape({
     text: Yup.string()
       .required('Post is required.')
       .min(1, 'Post cannot be empty.')
-      .max(maxLength, 'Post must be less than 500 characters.')
+      .test('maxLength', 'Post must be less than 500 characters.', value => getCountedText(value).length <= maxLength)
       .test('maxLines', 'Post must be less than 25 lines', value => {
         return value.split(/\r\n|\r|\n/).length <= 25;
       }),
@@ -265,7 +276,11 @@ export const ContentPostForm = ({
             <ElevationPrivilegeSync />
             {draftTarget && <ContentPostDraftSync target={draftTarget} maxPhotos={maxPhotos} />}
             <ScrollView keyboardShouldPersistTaps={'always'} bounces={false} scrollsToTop={false}>
-              <MentionTextFieldProvider name={'text'} enableMentions={enableMentions} inputRef={inputRef}>
+              <MentionTextFieldProvider
+                name={'text'}
+                enableMentions={enableMentions || !!mentionCandidates}
+                mentionCandidates={mentionCandidates}
+                inputRef={inputRef}>
                 <View style={styles.formContainer}>
                   {emojiPickerVisible && <EmojiPickerField />}
                   <ContentInsertMenuView
@@ -299,7 +314,7 @@ export const ContentPostForm = ({
                       />
                     </View>
                   </View>
-                  {dirty && <ContentPostLengthView content={values.text} maxChars={maxLength} />}
+                  {dirty && <ContentPostLengthView content={getCountedText(values.text)} maxChars={maxLength} />}
                 </View>
               </MentionTextFieldProvider>
             </ScrollView>

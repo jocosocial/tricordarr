@@ -10,6 +10,7 @@ import {UserChipsField} from '#src/Components/Forms/Fields/UserChipsField';
 import {FormView} from '#src/Components/Forms/FormView';
 import {FezType} from '#src/Enums/FezType';
 import {useElevationFieldSync} from '#src/Hooks/Elevation/useElevationFieldSync';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 import type {SeamailFormValues} from '#src/Types/FormValues';
 
 interface SeamailCreateFormProps {
@@ -17,6 +18,8 @@ interface SeamailCreateFormProps {
   formRef: React.RefObject<FormikProps<SeamailFormValues> | null>;
   initialValues: SeamailFormValues;
   onValidationChange?: (isValid: boolean) => void;
+  /** Called with the participant list on mount and whenever it changes. */
+  onParticipantsChange?: (users: UserHeader[]) => void;
   showPostAsOptions?: boolean;
 }
 
@@ -27,10 +30,18 @@ const validationSchema = Yup.object().shape({
 
 interface InnerSeamailCreateFormProps {
   onValidationChange?: (isValid: boolean) => void;
+  onParticipantsChange?: (users: UserHeader[]) => void;
   showPostAsOptions?: boolean;
 }
 
-const InnerSeamailCreateForm = ({onValidationChange, showPostAsOptions = true}: InnerSeamailCreateFormProps) => {
+/**
+ * The Seamail's own fields, inside the form's Formik context.
+ */
+const InnerSeamailCreateForm = ({
+  onValidationChange,
+  onParticipantsChange,
+  showPostAsOptions = true,
+}: InnerSeamailCreateFormProps) => {
   const {values, setFieldValue, isValid, dirty} = useFormikContext<SeamailFormValues>();
 
   useElevationFieldSync('createdByModerator', 'createdByTwitarrTeam', 'createdByCommunitySupport');
@@ -39,6 +50,10 @@ const InnerSeamailCreateForm = ({onValidationChange, showPostAsOptions = true}: 
     // Only consider the form valid if it's both valid AND has been touched
     onValidationChange?.(isValid && dirty);
   }, [isValid, dirty, onValidationChange]);
+
+  useEffect(() => {
+    onParticipantsChange?.(values.initialUsers);
+  }, [values.initialUsers, onParticipantsChange]);
 
   return (
     <FormView>
@@ -63,11 +78,15 @@ const InnerSeamailCreateForm = ({onValidationChange, showPostAsOptions = true}: 
   );
 };
 
+/**
+ * The participants, subject and type of a new Seamail.
+ */
 export const SeamailCreateForm = ({
   onSubmit,
   formRef,
   initialValues,
   onValidationChange,
+  onParticipantsChange,
   showPostAsOptions,
 }: SeamailCreateFormProps) => {
   return (
@@ -77,7 +96,11 @@ export const SeamailCreateForm = ({
       initialValues={initialValues}
       onSubmit={onSubmit}
       validationSchema={validationSchema}>
-      <InnerSeamailCreateForm onValidationChange={onValidationChange} showPostAsOptions={showPostAsOptions} />
+      <InnerSeamailCreateForm
+        onValidationChange={onValidationChange}
+        onParticipantsChange={onParticipantsChange}
+        showPostAsOptions={showPostAsOptions}
+      />
     </Formik>
   );
 };
