@@ -43,32 +43,11 @@ export const stripAppOnlyParams = (url: string): string => {
   return `${url.slice(0, queryStart)}${kept.length > 0 ? `?${kept.join('&')}` : ''}${url.slice(queryEnd)}`;
 };
 
-/** The path of the seamail list filtered to unread private events. */
-const UNREAD_PRIVATE_EVENTS_PATH = 'seamail?onlyNew=true&chatCategory=privateEvent';
-
-/**
- * Point a link whose list has moved at where it is now. Unread private events are listed by Seamail, but the web UI
- * still sends `privateevent/list`, and `events?onlyNew=true` may be saved in an old notification or post. Every other
- * path comes back unchanged.
- */
-export const redirectMovedLink = (url: string): string => {
-  const [beforeFragment] = url.split('#');
-  const [path, query = ''] = beforeFragment.split('?');
-  const pairs = query.split('&').map(pair => pair.split('='));
-  const route = path.replace(/^\/+|\/+$/g, '');
-  const onlyNew = pairs.some(([key, value]) => decodeQueryKey(key).toLowerCase() === 'onlynew' && value === 'true');
-  if (route !== 'privateevent/list' && !(route === 'events' && onlyNew)) {
-    return url;
-  }
-  const noDrawer = pairs.some(([key, value]) => key === 'noDrawer' && value === 'true');
-  return `${path.startsWith('/') ? '/' : ''}${UNREAD_PRIVATE_EVENTS_PATH}${noDrawer ? '&noDrawer=true' : ''}`;
-};
-
 /**
  * A link from outside the app (a system deep link, a universal link, a tapped notification) as the matcher should read
  * it: without the account marker, which picks the session, and without the params only the app may set.
  */
-export const externalLinkPath = (url: string): string => redirectMovedLink(stripAppOnlyParams(stripLinkAccount(url)));
+export const externalLinkPath = (url: string): string => stripAppOnlyParams(stripLinkAccount(url));
 
 /**
  * Resolve an in-app link path with React Navigation's own matcher and the app's linking config, so it
@@ -79,7 +58,7 @@ export const externalLinkPath = (url: string): string => redirectMovedLink(strip
  * @param path - The path portion of the link without a scheme, e.g. `lfg/joined` or `seamail?onlyNew=true`
  */
 export const resolveInAppLink = (path: string): ResolvedInAppLink | undefined => {
-  const state = getStateFromPath(redirectMovedLink(stripLinkAccount(path)), navigationLinking.config);
+  const state = getStateFromPath(stripLinkAccount(path), navigationLinking.config);
   const route = state ? findFocusedRoute(state) : undefined;
   if (!route) {
     return undefined;

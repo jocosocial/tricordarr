@@ -1,3 +1,4 @@
+import {FezChatCategory} from '#src/Enums/FezType';
 import {ReportContentType} from '#src/Enums/ReportContentType';
 import {
   AdminAccessLevelsParamsSchema,
@@ -387,10 +388,14 @@ export const ROUTES = {
     // The seamail stack's first screen comes from the common list, not from its navigator.
     stack: 'common',
     path: 'seamail',
-    // The web UI's pages for the seamail of a privileged account. The constant segment names the account.
-    aliases: [':asPrivilegedUser(moderator|communitysupport)/seamail'],
+    // The web UI's pages for the seamail of a privileged account, where the constant segment names the account,
+    // and its list of private events, which the app lists here. The constant segment names the category.
+    aliases: [':asPrivilegedUser(moderator|communitysupport)/seamail', ':chatCategory(privateevent)/list'],
     query: {schema: SeamailListParamsSchema, keys: ['onlyNew', 'chatCategory', 'asPrivilegedUser', 'noDrawer']},
-    parse: {asPrivilegedUser: (value: string) => (value === 'communitysupport' ? 'CommunitySupport' : value)},
+    parse: {
+      asPrivilegedUser: (value: string) => (value === 'communitysupport' ? 'CommunitySupport' : value),
+      chatCategory: (value: string) => (value === 'privateevent' ? FezChatCategory.privateEvent : value),
+    },
     params: SeamailListParamsSchema.optional(),
   }),
   SeamailCreateScreen: shared('SeamailTab', {

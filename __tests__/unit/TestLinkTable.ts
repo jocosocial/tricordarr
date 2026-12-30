@@ -196,6 +196,7 @@ describe('link table', () => {
       '/lfg/all': '/lfg',
       '/lfg/open': '/lfg',
       '/moderator/seamail': '/seamail?asPrivilegedUser=moderator',
+      '/privateevent/list': '/seamail?chatCategory=privateEvent',
       [`/profile/edit/${UUID}`]: `/profile/edit?userID=${UUID}`,
       '/profile/sam': '/username/sam',
       '/quartermaster/about': '/quartermaster',

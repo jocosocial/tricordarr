@@ -71,6 +71,13 @@ editing the row.
   account from the path. That is safe because Swiftarr checks the user's role on every request.
 - **Until setup is finished, every link is dropped** except the one to setup itself. Links aren't saved for later.
 
+## Old links
+
+- **Don't add a redirect or shim for a link that has changed.** The app sails once a year, so almost nobody holds an old
+  link. Change the path and let the old one stop working, unless you are asked to keep it.
+- **A link the current server or web UI still sends isn't an old one.** Open it in a native screen when the app has one,
+  with an alias in the route table.
+
 ## MenuContextBridge
 
 Paper draws a menu's items outside the screen that opened it. Hooks in those items would see the top of the app instead of

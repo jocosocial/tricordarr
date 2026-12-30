@@ -39,6 +39,8 @@ To run a flow, read `docs/runbooks/testing/running-flows.md`. **Before you say w
 - Put new code in the closest existing folder. Hooks are never loose in `src/Hooks`
 - NEVER edit a `*.generated.*` file. Edit its source in `specs/` and run the script again
 - Use `src/Libraries/Platform/Detection.ts` for platform checks, not `Platform.OS`
+- Don't keep old behavior working unless asked. The app sails once a year, so backwards compatibility, such as a
+  redirect for a link that has moved, is rarely needed
 
 ## Network
 

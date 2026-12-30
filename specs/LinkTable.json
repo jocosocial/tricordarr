@@ -119,6 +119,7 @@
     {"url": "tricordarr://eventfeedback/form/ABC123", "tab": "EventFeedbackDestination", "stack": ["EventFeedbackSelectScreen", "EventFeedbackFormScreen"], "screen": "EventFeedbackFormScreen", "params": {"eventUID": "ABC123"}, "tap": "push"},
     {"url": "tricordarr://eventfeedback/form/notauuid", "tab": "EventFeedbackDestination", "stack": ["EventFeedbackSelectScreen", "EventFeedbackFormScreen"], "screen": "EventFeedbackFormScreen", "params": {"eventUID": "notauuid"}, "tap": "push"},
     {"url": "tricordarr://eventfeedback", "tab": "EventFeedbackDestination", "stack": ["EventFeedbackSelectScreen"], "screen": "EventFeedbackSelectScreen", "tap": "destination"},
+    {"url": "tricordarr://privateevent/list", "tab": "SeamailTab", "stack": ["SeamailListScreen"], "screen": "SeamailListScreen", "params": {"chatCategory": "privateEvent"}, "tap": "linking"},
     {"url": "tricordarr://privateevent/create", "tab": "ScheduleTab", "stack": ["ScheduleDayScreen", "PersonalEventCreateScreen"], "screen": "PersonalEventCreateScreen", "tap": "push"},
     {"url": "tricordarr://forums", "tab": "ForumsTab", "stack": ["ForumCategoriesScreen"], "screen": "ForumCategoriesScreen", "tap": "tab"},
     {"url": "tricordarr://forums/B13F1F2C-6CAC-4A33-A0AC-A19873EF5A12", "tab": "ForumsTab", "stack": ["ForumCategoriesScreen", "ForumCategoryScreen"], "screen": "ForumCategoryScreen", "params": {"categoryID": "B13F1F2C-6CAC-4A33-A0AC-A19873EF5A12"}, "tap": "push"},
