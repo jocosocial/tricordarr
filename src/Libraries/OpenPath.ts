@@ -8,7 +8,7 @@ import {
 
 import {TAB_ROOT_SCREENS} from '#src/Components/Navigation/TabBarItems';
 import {DESTINATION_SCREENS, type DestinationKey, isForeignDestinationRoot} from '#src/Libraries/Drawer/Destinations';
-import {redirectMovedLink, resolveInAppLink} from '#src/Libraries/InAppLink';
+import {resolveInAppLink} from '#src/Libraries/InAppLink';
 import {navigationLinking} from '#src/Libraries/Linking';
 import {createLogger} from '#src/Libraries/Logger';
 import {navigateToDestinationTab} from '#src/Libraries/Navigation';
@@ -219,7 +219,7 @@ export const executePathPlan = (
       if (!navigationRef.isReady()) {
         return false;
       }
-      const state = getStateFromPath(redirectMovedLink(stripLinkAccount(path)), navigationLinking.config);
+      const state = getStateFromPath(stripLinkAccount(path), navigationLinking.config);
       const action = state ? getActionFromState(state, navigationLinking.config) : undefined;
       if (!action) {
         logger.warn('Linking config gave no action for path', path);
