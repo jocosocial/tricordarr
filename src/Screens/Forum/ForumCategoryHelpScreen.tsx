@@ -42,8 +42,8 @@ export const ForumCategoryHelpScreen = () => {
             Muted forums appear at the end of any list of forum threads.
           </HelpTopicView>
           <HelpTopicView title={'Pin'} icon={AppIcons.pin}>
-            Moderators can pin forum threads to the category. Pinned threads appear at the top of the list and should be
-            used sparingly.
+            Moderators can pin forum threads to the category from the menu inside the thread. Pinned threads appear at
+            the top of the list and should be used sparingly.
           </HelpTopicView>
           <SelectionHelpTopicView />
         </HelpChapterTitleView>

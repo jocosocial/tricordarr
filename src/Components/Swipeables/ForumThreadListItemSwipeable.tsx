@@ -5,13 +5,11 @@ import type {SharedValue} from 'react-native-reanimated';
 
 import {SwipeableButton} from '#src/Components/Buttons/SwipeableButton';
 import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
-import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {useForumMarkReadMutation} from '#src/Queries/Forum/ForumThreadMutationQueries';
-import {useForumPinMutation} from '#src/Queries/Forum/ForumThreadPinMutations';
 import {useForumRelationMutation} from '#src/Queries/Forum/ForumThreadRelationMutations';
 import type {ForumListData} from '#src/Structs/ControllerStructs';
 
@@ -22,7 +20,7 @@ interface ForumThreadListItemSwipeableProps extends PropsWithChildren {
 }
 
 /**
- * Swipe actions for a forum thread row: Event/Pin on the left, Mute/Favorite/Read on the right.
+ * Swipe actions for a forum thread row: Event (for a thread with one) on the left, Mute/Favorite/Read on the right.
  * Favorite and Mute each get their own mutation instance so one can't overwrite the other's
  * in-flight state. The pending flags are derived from the mutation's variables rather than local
  * state, so a recycled cell showing a different thread never inherits another thread's spinner.
@@ -32,16 +30,13 @@ export const ForumThreadListItemSwipeable = (props: ForumThreadListItemSwipeable
   const favoriteMutation = useForumRelationMutation();
   const muteMutation = useForumRelationMutation();
   const openPath = useOpenPath();
-  const {forumID, eventID, isFavorite, isMuted, isPinned} = props.forumListData;
+  const {forumID, eventID, isFavorite, isMuted} = props.forumListData;
   const {categoryID} = props;
-  const {hasModerator} = usePrivilege();
-  const pinMutation = useForumPinMutation();
   const markReadMutation = useForumMarkReadMutation();
 
   const favoriteRefreshing = favoriteMutation.isPending && favoriteMutation.variables?.forumID === forumID;
   const muteRefreshing = muteMutation.isPending && muteMutation.variables?.forumID === forumID;
   const readRefreshing = markReadMutation.isPending && markReadMutation.variables?.forumID === forumID;
-  const pinRefreshing = pinMutation.isPending && pinMutation.variables?.forumID === forumID;
   const relationRefreshing = favoriteRefreshing || muteRefreshing;
 
   const styles = useMemo(
@@ -49,7 +44,6 @@ export const ForumThreadListItemSwipeable = (props: ForumThreadListItemSwipeable
       StyleSheet.create({
         event: {backgroundColor: theme.colors.twitarrNeutralButton},
         eventText: {color: theme.colors.onTwitarrNeutralButton},
-        pin: {backgroundColor: theme.colors.elevation.level1},
         mute: {backgroundColor: theme.colors.elevation.level2},
         favorite: {backgroundColor: theme.colors.elevation.level1},
         read: {backgroundColor: theme.colors.elevation.level3},
@@ -102,24 +96,6 @@ export const ForumThreadListItemSwipeable = (props: ForumThreadListItemSwipeable
     [muteMutation, forumID, categoryID, isMuted],
   );
 
-  /** Moderator pin toggle. The mutation hook handles the optimistic cache update and rollback. */
-  const handlePin = useCallback(
-    (swipeable: SwipeableMethods) => {
-      if (!categoryID) {
-        return;
-      }
-      pinMutation.mutate(
-        {
-          forumID,
-          categoryID,
-          action: isPinned ? 'unpin' : 'pin',
-        },
-        {onSettled: () => swipeable.close()},
-      );
-    },
-    [pinMutation, forumID, categoryID, isPinned],
-  );
-
   /** Open the event this thread belongs to, then close the swipeable. */
   const handleEvent = useCallback(
     (swipeable: SwipeableMethods) => {
@@ -132,41 +108,24 @@ export const ForumThreadListItemSwipeable = (props: ForumThreadListItemSwipeable
     [eventID, openPath],
   );
 
-  const showPin = hasModerator && !!categoryID;
-
-  /** Event (when the thread belongs to one) and Pin (moderators, inside a category). */
+  /** Only a thread that belongs to an event has a left panel. */
   const renderLeftPanel = useCallback(
     (
       _progressAnimatedValue: SharedValue<number>,
       _dragAnimatedValue: SharedValue<number>,
       swipeable: SwipeableMethods,
     ) => (
-      <>
-        {eventID && (
-          <SwipeableButton
-            testID={'forumThreadEvent-button'}
-            text={'Event'}
-            iconName={AppIcons.events}
-            onPress={() => handleEvent(swipeable)}
-            style={styles.event}
-            textStyle={styles.eventText}
-            iconColor={theme.colors.onTwitarrNeutralButton}
-          />
-        )}
-        {showPin && (
-          <SwipeableButton
-            testID={'forumThreadPin-button'}
-            text={isPinned ? 'Unpin' : 'Pin'}
-            refreshing={pinRefreshing}
-            disabled={pinRefreshing}
-            onPress={() => handlePin(swipeable)}
-            iconName={AppIcons.moderator}
-            style={styles.pin}
-          />
-        )}
-      </>
+      <SwipeableButton
+        testID={'forumThreadEvent-button'}
+        text={'Event'}
+        iconName={AppIcons.events}
+        onPress={() => handleEvent(swipeable)}
+        style={styles.event}
+        textStyle={styles.eventText}
+        iconColor={theme.colors.onTwitarrNeutralButton}
+      />
     ),
-    [eventID, showPin, isPinned, pinRefreshing, styles, theme, handleEvent, handlePin],
+    [styles, theme, handleEvent],
   );
 
   /** Mute, Favorite, Read. Mute and Favorite are mutually exclusive on the server. */
@@ -224,7 +183,7 @@ export const ForumThreadListItemSwipeable = (props: ForumThreadListItemSwipeable
     <BaseSwipeable
       key={forumID}
       enabled={props.enabled}
-      renderLeftPanel={eventID || showPin ? renderLeftPanel : undefined}
+      renderLeftPanel={eventID ? renderLeftPanel : undefined}
       renderRightPanel={renderRightPanel}>
       {props.children}
     </BaseSwipeable>
