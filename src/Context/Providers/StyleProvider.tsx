@@ -1,8 +1,10 @@
 import {HeaderBackButton, type HeaderBackButtonProps} from '@react-navigation/elements';
+import type {StackHeaderProps} from '@react-navigation/stack';
 import React, {type PropsWithChildren, useMemo} from 'react';
 import {Platform, StyleSheet} from 'react-native';
 
 import {DefaultHeaderBackButton} from '#src/Components/Buttons/HeaderButtons/DefaultHeaderBackButton';
+import {AppStackHeader} from '#src/Components/Navigation/AppStackHeader';
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {StyleContext} from '#src/Context/Contexts/StyleContext';
 import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
@@ -653,6 +655,8 @@ const iosBackButtonStyle = StyleSheet.create({button: {cursor: 'auto'}}).button;
 const renderIosBackButton = ({canGoBack, ...props}: HeaderBackButtonProps & {canGoBack?: boolean}) =>
   canGoBack ? <HeaderBackButton {...props} style={iosBackButtonStyle} /> : null;
 
+const renderHeader = (props: StackHeaderProps) => <AppStackHeader {...props} />;
+
 /**
  * Publishes the app's styles: commonStyles and layout resolved for the theme and window width class, and the stack
  * screenOptions, which follow the navigation chrome.
@@ -685,6 +689,9 @@ export const StyleProvider = ({children}: PropsWithChildren) => {
 
   const screenOptions = useMemo(
     () => ({
+      header: renderHeader,
+      // What the stack picks by itself without a custom header. With one, iOS would slide the header with its screen.
+      headerMode: isIOS ? ('float' as const) : ('screen' as const),
       // headerStyle seems to only accept backgroundColor.
       // https://reactnavigation.org/docs/elements/#headerstyle
       headerStyle: navChrome === 'rail' ? railHeaderStyle : commonStyles.background,
