@@ -9,6 +9,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {type ComposerDraft, getComposerDraftID} from '#src/Libraries/Storage/ComposerDraftStorage';
+import {getMentionPlainText} from '#src/Libraries/Users/MentionCandidates';
 
 interface DraftListItemProps {
   draft: ComposerDraft;
@@ -44,7 +45,7 @@ export const DraftListItem = ({draft, onPress, onDiscard}: DraftListItemProps) =
   );
 
   const photoCount = draft.images.length;
-  const snippet = draft.text.trim() || `${photoCount} ${photoCount === 1 ? 'photo' : 'photos'}`;
+  const snippet = getMentionPlainText(draft.text).trim() || `${photoCount} ${photoCount === 1 ? 'photo' : 'photos'}`;
 
   const getDescription = () => (
     <View>

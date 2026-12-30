@@ -22,8 +22,10 @@ import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useUserHeader} from '#src/Context/Contexts/UserHeaderContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {UserMatchSort} from '#src/Enums/UserMatchSort';
+import {filterMentionCandidates} from '#src/Libraries/Users/MentionCandidates';
 import {useUserFavoritesQuery} from '#src/Queries/Users/UserFavoriteQueries';
 import {useUserMatchQuery} from '#src/Queries/Users/UsersQueries';
+import type {UserHeader} from '#src/Structs/ControllerStructs';
 
 /**
  * The tallest the suggestion list gets. Bounded so that ContentPostForm's own 300pt container always
@@ -36,13 +38,18 @@ export const getMentionSuggestionsMaxHeight = (): number => Math.min(180, Dimens
 interface ContentPostMentionSuggestionsProps {
   /** The list sits below its input rather than above, so the best matches are listed first. */
   below?: boolean;
+  /**
+   * The only accounts to offer, such as a chat's participants. They are matched on this device, so the list
+   * works offline. When unset, every user is searched on the server.
+   */
+  candidates?: UserHeader[];
 }
 
 /**
  * Suggestion list shown while typing @mentions in a content post.
  * Each match displays the user's avatar beside their byline.
  *
- * Results are rendered exactly as the server returns them, other than being reversed (see
+ * Server search results are rendered exactly as the server returns them, other than being reversed (see
  * below). The endpoint matches on all names (username, display name, real name), so do not
  * re-filter on username here: that drops the display-name matches, which are usually the
  * favorites that sort=favorites just promoted. Selecting a suggestion inserts the username
@@ -59,8 +66,14 @@ export const ContentPostMentionSuggestionsView: FC<SuggestionsProvidedProps & Co
   keyword,
   onSelect,
   below = false,
+  candidates,
 }) => {
-  const {data, isFetching} = useUserMatchQuery({searchQuery: keyword || '', sort: UserMatchSort.favorites});
+  const {data: matches, isFetching: isSearching} = useUserMatchQuery({
+    searchQuery: keyword || '',
+    sort: UserMatchSort.favorites,
+    options: candidates ? {enabled: false} : undefined,
+  });
+  const isFetching = !candidates && isSearching;
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
   // Queried once for the whole list rather than per row; the cached favorites list is what
@@ -76,7 +89,12 @@ export const ContentPostMentionSuggestionsView: FC<SuggestionsProvidedProps & Co
 
   const maxHeight = getMentionSuggestionsMaxHeight();
 
-  // reverse() on a copy: the array belongs to the React Query cache.
+  const data = useMemo(
+    () => (candidates ? filterMentionCandidates(candidates, keyword || '', favorites) : matches),
+    [candidates, keyword, favorites, matches],
+  );
+
+  // reverse() on a copy: the array may belong to the React Query cache.
   const orderedData = useMemo(() => {
     if (!data) {
       return [];

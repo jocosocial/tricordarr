@@ -2,7 +2,6 @@ import type {StackScreenProps} from '@react-navigation/stack';
 import type {FormikHelpers} from 'formik';
 import React, {type PropsWithChildren, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {replaceTriggerValues} from 'react-native-controlled-mentions';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import {ActivityIndicator} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
@@ -22,6 +21,7 @@ import {FezMutedView} from '#src/Components/Views/Static/FezMutedView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {PostAsUserWarningView} from '#src/Components/Views/Warnings/PostAsUserWarningView';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
+import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
@@ -40,6 +40,7 @@ import {useFirstDefined} from '#src/Hooks/Util/useFirstDefined';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getFezInitialScrollIndex} from '#src/Libraries/ChatList/InitialScroll';
 import {createLogger} from '#src/Libraries/Logger';
+import {getChatMentionCandidates, getMentionPlainText} from '#src/Libraries/Users/MentionCandidates';
 import {joinHeaderUserIDs} from '#src/Libraries/Users/UserIDList';
 import {FezChatParamsSchema} from '#src/Navigation/RouteParams/LfgRouteParams';
 import {
@@ -119,7 +120,8 @@ const FezChatElevationProvider = ({isSeamail, children}: PropsWithChildren<{isSe
  */
 const FezChatScreenInner = () => {
   const params = useRouteParamsValue(FezChatParamsSchema);
-  const {asModerator, asTwitarrTeam, asCommunitySupport} = useElevation();
+  const {asPrivilegedUser, asModerator, asTwitarrTeam, asCommunitySupport} = useElevation();
+  const {currentUserID} = useSession();
   const {
     fezData: fez,
     fezPages,
@@ -159,6 +161,15 @@ const FezChatScreenInner = () => {
         return true;
       });
   }, [fezPages]);
+  // The waiting list is included since those users are in the chat too.
+  const mentionCandidates = useMemo(
+    () =>
+      getChatMentionCandidates([...(fez?.members?.participants ?? []), ...(fez?.members?.waitingList ?? [])], {
+        currentUserID,
+        asPrivilegedUser,
+      }),
+    [fez?.members?.participants, fez?.members?.waitingList, currentUserID, asPrivilegedUser],
+  );
   const {refreshing, onRefresh} = useRefresh({
     refresh: useCallback(async () => {
       await Promise.all([refetchUserNotificationData(), refetch()]);
@@ -241,7 +252,7 @@ const FezChatScreenInner = () => {
    */
   const onSubmit = useCallback(
     async (values: PostContentData, formikHelpers: FormikHelpers<PostContentData>) => {
-      values.text = replaceTriggerValues(values.text, ({name}) => `@${name}`);
+      values.text = getMentionPlainText(values.text);
       try {
         // The mutation hook marks the chat read (members only) and appends the post to the cache.
         await fezPostMutation.mutateAsync({
@@ -402,6 +413,7 @@ const FezChatScreenInner = () => {
           onSubmit={onSubmit}
           enablePhotos={!FezTypeHelpers.isSeamailType(fez.fezType)}
           maxPhotos={1}
+          mentionCandidates={mentionCandidates}
           draftTarget={{kind: 'fez', fezID: params.fezID, fezType: fez.fezType, title: fez.title}}
         />
       </KeyboardAvoidingView>
