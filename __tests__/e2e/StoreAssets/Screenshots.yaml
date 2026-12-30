@@ -88,11 +88,13 @@ appId: ${APP_ID}
     visible: ".*Schedule.*"
     timeout: 20000
 - waitForAnimationToEnd
-# The list opens at the start of the day; bring the afternoon (ship time is about 1 PM) into view.
+# The list opens at the start of the day; bring the afternoon (ship time is about 1 PM) into view. A day with many
+# morning events takes a long scroll, so the timeout is generous. The time headings name the zone on a phone only.
 - scrollUntilVisible:
-    element: "(12|01):00 PM GMT.*"
+    element: "(12|01):00 PM( GMT.*)?"
     centerElement: true
-    timeout: 20000
+    speed: 60
+    timeout: 90000
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 05-schedule

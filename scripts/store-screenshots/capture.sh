@@ -15,10 +15,47 @@ else APP_ID=com.tricordarr; METRO=${4:-http://10.0.2.2:8089}; fi
 maestro --device "$DEVICE" test -e APP_ID=$APP_ID -e METRO_URL="$METRO" -e TWITARR_USER=james -e TWITARR_PASSWORD=password -e NOT_NOW_POINT="${NOT_NOW_POINT:-}" \
   __tests__/e2e/StoreAssets/Login.yaml
 
+# Puts the Android status bar in demo mode: 9:41, full battery and signal, no notifications.
+# A configuration change such as a new appearance can end demo mode, so this runs after each one.
+android_demo_mode() {
+  local demo=(adb -s "$DEVICE" shell am broadcast -a com.android.systemui.demo -e command)
+  adb -s "$DEVICE" shell settings put global sysui_demo_allowed 1
+  {
+    "${demo[@]}" enter
+    "${demo[@]}" clock -e hhmm 0941
+    "${demo[@]}" battery -e level 100 -e plugged false
+    "${demo[@]}" network -e wifi show -e level 4 -e fully true
+    "${demo[@]}" network -e mobile show -e datatype none -e level 4
+    "${demo[@]}" notifications -e visible false
+  } >/dev/null
+}
+
+# Restarts the Android app, still signed in. The system bar icons keep the colors they had at launch, so an
+# appearance change while the app runs leaves them invisible against the new background.
+android_relaunch() {
+  local bundle link
+  bundle=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' \
+    "$METRO/index.bundle?platform=android&dev=true&minify=false")
+  link="tricordarr://expo-development-client/?url=$bundle&__expo_disable_onboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1"
+  adb -s "$DEVICE" shell am force-stop "$APP_ID"
+  adb -s "$DEVICE" shell "am start -W -a android.intent.action.VIEW -d '$link' $APP_ID" >/dev/null
+  for _ in $(seq 30); do
+    adb -s "$DEVICE" exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q 'Seamail' && return
+    sleep 2
+  done
+  echo "The app did not come back after a relaunch on $DEVICE" >&2
+  return 1
+}
+
 # Half the shots are dark and half light: the flow runs once in each appearance and each run keeps its share.
 set_appearance() {
-  if [[ $PLATFORM == ios ]]; then xcrun simctl ui "$DEVICE" appearance "$1"
-  else adb -s "$DEVICE" shell cmd uimode night "$([[ $1 == dark ]] && echo yes || echo no)"; fi
+  if [[ $PLATFORM == ios ]]; then
+    xcrun simctl ui "$DEVICE" appearance "$1"
+  else
+    adb -s "$DEVICE" shell cmd uimode night "$([[ $1 == dark ]] && echo yes || echo no)"
+    android_relaunch
+    android_demo_mode
+  fi
   sleep 3
 }
 mkdir -p "$OUT"
