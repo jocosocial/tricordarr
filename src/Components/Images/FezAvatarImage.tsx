@@ -6,7 +6,6 @@ import {AvatarImage} from '#src/Components/Images/AvatarImage';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
 import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
@@ -17,18 +16,31 @@ interface FezAvatarImageProps {
   fez: FezData;
 }
 
+/**
+ * The picture of a chat in a list. A tap opens what it pictures: the chat's LFG or private event, or the other person's
+ * profile. A group seamail pictures nothing to open.
+ */
 export const FezAvatarImage = ({fez}: FezAvatarImageProps) => {
   const {styleDefaults} = useStyles();
   const {currentUserID} = useSession();
   const openPath = useOpenPath();
   const {theme} = useAppTheme();
 
-  if (FezTypeHelpers.isLFGType(fez.fezType)) {
-    return <Avatar.Icon size={styleDefaults.avatarSize} icon={AppIcons.lfg} color={theme.colors.background} />;
-  }
-  if (fez.fezType === FezType.privateEvent) {
+  const parentPath = AppPaths.fezParent(fez);
+  if (parentPath) {
+    const isLfg = FezTypeHelpers.isLFGType(fez.fezType);
     return (
-      <Avatar.Icon size={styleDefaults.avatarSize} icon={AppIcons.personalEvent} color={theme.colors.background} />
+      <TouchableOpacity
+        onPress={() => openPath(parentPath, {mode: 'popToOrPush'})}
+        accessibilityRole={'button'}
+        accessibilityLabel={isLfg ? 'Open LFG' : 'Open event'}
+        testID={isLfg ? 'fezChatLfg-button' : 'fezChatEvent-button'}>
+        <Avatar.Icon
+          size={styleDefaults.avatarSize}
+          icon={isLfg ? AppIcons.lfg : AppIcons.personalEvent}
+          color={theme.colors.background}
+        />
+      </TouchableOpacity>
     );
   }
 
