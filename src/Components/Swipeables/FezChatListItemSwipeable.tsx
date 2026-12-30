@@ -6,11 +6,7 @@ import type {SharedValue} from 'react-native-reanimated';
 import {SwipeableButton} from '#src/Components/Buttons/SwipeableButton';
 import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {FezType} from '#src/Enums/FezType';
 import {AppIcons} from '#src/Enums/Icons';
-import {FezTypeHelpers} from '#src/Helpers/Enums/FezTypeHelpers';
-import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
-import {AppPaths} from '#src/Libraries/AppPaths';
 import {useFezFavoriteMutation} from '#src/Queries/Fez/FezFavoriteMutations';
 import {useFezMarkReadMutation} from '#src/Queries/Fez/FezMutations';
 import {useFezMuteMutation} from '#src/Queries/Fez/FezMuteMutations';
@@ -22,7 +18,7 @@ interface FezChatListItemSwipeableProps extends PropsWithChildren {
 }
 
 /**
- * Swipe actions for a chat row: LFG/Event on the left, Mute/Favorite/Read on the right. The
+ * Swipe actions for a chat row: Mute, Favorite and Read on the right. The
  * pending flags are derived from each mutation's variables rather than local state, so a recycled
  * cell showing a different chat never inherits another chat's spinner.
  */
@@ -31,12 +27,8 @@ export const FezChatListItemSwipeable = (props: FezChatListItemSwipeableProps) =
   const muteMutation = useFezMuteMutation();
   const favoriteMutation = useFezFavoriteMutation();
   const markReadMutation = useFezMarkReadMutation();
-  const openPath = useOpenPath();
   const {fez} = props;
   const {fezID, members} = fez;
-  const isLfg = FezTypeHelpers.isLFGType(fez.fezType);
-  const isPrivateEvent = fez.fezType === FezType.privateEvent;
-  const showParentScreen = isLfg || isPrivateEvent;
 
   const muteRefreshing = muteMutation.isPending && muteMutation.variables?.fezID === fezID;
   const favoriteRefreshing = favoriteMutation.isPending && favoriteMutation.variables?.fezID === fezID;
@@ -46,8 +38,6 @@ export const FezChatListItemSwipeable = (props: FezChatListItemSwipeableProps) =
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        parent: {backgroundColor: theme.colors.twitarrNeutralButton},
-        parentText: {color: theme.colors.onTwitarrNeutralButton},
         mute: {backgroundColor: theme.colors.elevation.level2},
         favorite: {backgroundColor: theme.colors.elevation.level4},
         read: {backgroundColor: theme.colors.elevation.level3},
@@ -95,40 +85,6 @@ export const FezChatListItemSwipeable = (props: FezChatListItemSwipeableProps) =
       markReadMutation.mutate({fezID});
     },
     [markReadMutation, fezID],
-  );
-
-  /**
-   * Open the LFG or private event screen associated with this chat.
-   */
-  const handleOpenParent = useCallback(
-    (swipeable: SwipeableMethods) => {
-      swipeable.close();
-      const parentPath = AppPaths.fezParent(fez);
-      if (parentPath) {
-        openPath(parentPath, {mode: 'popToOrPush'});
-      }
-    },
-    [openPath, fez],
-  );
-
-  /** LFG or Event, whichever parent this chat belongs to. */
-  const renderLeftPanel = useCallback(
-    (
-      _progressAnimatedValue: SharedValue<number>,
-      _dragAnimatedValue: SharedValue<number>,
-      swipeable: SwipeableMethods,
-    ) => (
-      <SwipeableButton
-        testID={isLfg ? 'fezChatLfg-button' : 'fezChatEvent-button'}
-        text={isLfg ? 'LFG' : 'Event'}
-        iconName={isLfg ? AppIcons.lfg : AppIcons.personalEvent}
-        onPress={() => handleOpenParent(swipeable)}
-        style={styles.parent}
-        textStyle={styles.parentText}
-        iconColor={theme.colors.onTwitarrNeutralButton}
-      />
-    ),
-    [isLfg, styles, theme, handleOpenParent],
   );
 
   /** Mute, Favorite, Read. Mute and Favorite are mutually exclusive on the server. */
@@ -186,7 +142,6 @@ export const FezChatListItemSwipeable = (props: FezChatListItemSwipeableProps) =
     <BaseSwipeable
       key={fezID}
       enabled={props.enabled !== undefined ? props.enabled && !!members : !!members}
-      renderLeftPanel={showParentScreen ? renderLeftPanel : undefined}
       renderRightPanel={members ? renderRightPanel : undefined}>
       {props.children}
     </BaseSwipeable>
