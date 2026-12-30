@@ -36,9 +36,9 @@ export const MainHelpScreen = () => {
             Most items in a list can be long-pressed to open a menu of additional context-specific actions.
           </HelpTopicView>
           <HelpTopicView title={'Swipe'}>
-            Some list items can be swiped to the left or right to perform actions. A grip on a row's edge means the row
-            can be swiped from that side for more actions. A row can have a grip on either side or both. The orientation
-            of the swipe can be customized, and the grips hidden, in the Appearance settings.
+            Some list items can be swiped to perform actions. A grip on a row's edge means the row can be swiped from
+            that side for more actions. A row can have a grip on either side or both. The orientation of the swipe can
+            be customized, and the grips hidden, in the Appearance settings.
           </HelpTopicView>
           <HelpSwipeGripView />
         </HelpChapterTitleView>

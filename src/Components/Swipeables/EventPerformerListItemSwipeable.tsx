@@ -2,6 +2,7 @@ import React, {type PropsWithChildren} from 'react';
 
 import {ManagedRowSwipeable} from '#src/Components/Swipeables/ManagedRowSwipeable';
 import {AppIcons} from '#src/Enums/Icons';
+import {alertUnlinkPerformer} from '#src/Libraries/Alerts/PerformerAlerts';
 import {usePerformerEventUnlinkMutation} from '#src/Queries/Performer/PerformerMutations';
 import type {PerformerHeaderData} from '#src/Structs/ControllerStructs';
 
@@ -29,7 +30,7 @@ export const EventPerformerListItemSwipeable = ({
               text: 'Unlink',
               iconName: AppIcons.performerUnlink,
               testID: 'eventPerformerUnlink-button',
-              onPress: () => unlinkMutation.mutate({performerID, eventID}),
+              onPress: () => alertUnlinkPerformer(performer.name, () => unlinkMutation.mutate({performerID, eventID})),
               pending: unlinkMutation.isPending,
             }
           : undefined

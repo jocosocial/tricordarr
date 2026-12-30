@@ -11,7 +11,7 @@ export const FavoriteUsersHelpTopicView = ({forListScreen = true}: FavoriteUsers
       {forListScreen && 'View and manage your list of favorite users. '}
       Favoriting a user allows them to call you with KrakenTalk™.
       {forListScreen &&
-        ' Swipe left on a user to Seamail, Call, or schedule an Event with them. Swipe right to Remove them from your favorites.'}{' '}
+        ' Swipe a user to Seamail, Call, or schedule an Event with them, or to Remove them from your favorites.'}{' '}
       Long-press to select multiple users.
     </HelpTopicView>
   );

@@ -6,7 +6,6 @@ import type {SharedValue} from 'react-native-reanimated';
 import {SwipeableButton} from '#src/Components/Buttons/SwipeableButton';
 import {BaseSwipeable} from '#src/Components/Swipeables/BaseSwipeable';
 import {UserContactSwipeButtons} from '#src/Components/Swipeables/UserContactSwipeButtons';
-import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useUserBlockMutation} from '#src/Queries/Users/UserBlockMutations';
@@ -24,7 +23,6 @@ interface UserListItemSwipeableProps extends PropsWithChildren {
 /** A row of the favorites, mutes or blocks list, which removes the user from it. Favorites can also be contacted. */
 export const UserListItemSwipeable = ({userHeader, mode, children, enabled = true}: UserListItemSwipeableProps) => {
   const {theme} = useAppTheme();
-  const {preRegistrationMode} = usePreRegistration();
   const favoriteMutation = useUserFavoriteMutation();
   const muteMutation = useUserMuteMutation();
   const blockMutation = useUserBlockMutation();
@@ -64,11 +62,8 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
     [mode, userHeader, favoriteMutation, muteMutation, blockMutation],
   );
 
-  /**
-   * Seamail/Call/Event, favorites list only. Undefined (rather than an empty fragment) for
-   * mute/block so BaseSwipeable doesn't stand up an empty right panel.
-   */
-  const renderRightPanel = useCallback(
+  /** Seamail/Call/Event, favorites list only. */
+  const renderContactPanel = useCallback(
     (
       progressAnimatedValue: SharedValue<number>,
       dragAnimatedValue: SharedValue<number>,
@@ -77,11 +72,8 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
     [userHeader],
   );
 
-  /**
-   * Remove, all three relation modes. Opposite side from renderRightPanel so the destructive
-   * action never shares a swipe direction with Seamail/Call/Event.
-   */
-  const renderLeftPanel = useCallback(
+  /** Remove, all three relation modes. */
+  const renderRemovePanel = useCallback(
     (
       progressAnimatedValue: SharedValue<number>,
       dragAnimatedValue: SharedValue<number>,
@@ -102,14 +94,15 @@ export const UserListItemSwipeable = ({userHeader, mode, children, enabled = tru
     [styles, theme, handleRemoveRelation, removeRefreshing],
   );
 
-  const showRightPanel = mode === 'favorite' && !preRegistrationMode;
+  // Favorites can be contacted, so Remove moves over to keep apart from those buttons.
+  const hasContacts = mode === 'favorite';
 
   return (
     <BaseSwipeable
       key={`${userHeader.userID}-${mode}`}
       enabled={enabled}
-      renderLeftPanel={renderLeftPanel}
-      renderRightPanel={showRightPanel ? renderRightPanel : undefined}>
+      renderLeftPanel={hasContacts ? renderRemovePanel : undefined}
+      renderRightPanel={hasContacts ? renderContactPanel : renderRemovePanel}>
       {children}
     </BaseSwipeable>
   );

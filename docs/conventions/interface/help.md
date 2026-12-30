@@ -37,6 +37,8 @@ Judgment Calls
 
 When a gesture is the **only** way to do something that matters (e.g. swipe-to-delete with no menu equivalent), document it, ideally once in a shared topic rather than per screen. If the same action is also reachable from a visible button or menu item, document the visible one and skip the gesture.
 
+**Never say which way to swipe.** Users can reverse it with Reverse Swipe Orientation. Say "swipe a user to remove them", not "swipe left".
+
 A quick test before adding an entry:
 
 1. Is there a visible icon or menu item for it? If yes, document it.
