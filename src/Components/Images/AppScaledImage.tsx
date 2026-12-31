@@ -22,7 +22,9 @@ interface ImageDimensionProps {
 interface AppScaledImageProps {
   image: FastImageSource;
   style?: StyleProp<FastImageStyle>;
-  onLoad?: () => void;
+  onLoad?: (event: OnLoadEvent) => void;
+  /** Holds an animated image still. */
+  paused?: boolean;
   onError?: (event: OnErrorEvent) => void;
   onProgress?: (event: OnProgressEvent) => void;
   /** Caps the rendered width and centers the image. Unset on phones, where images fill the width. */
@@ -58,6 +60,7 @@ export const AppScaledImage = ({
   onProgress,
   maxWidth,
   maxHeight,
+  paused,
 }: AppScaledImageProps) => {
   const [imageSize, setImageSize] = useState<ImageDimensionProps>({width: undefined, height: undefined});
   const [cacheMiss, setCacheMiss] = useState(false);
@@ -82,7 +85,7 @@ export const AppScaledImage = ({
   const handleFallbackLoad = useCallback(
     (event: OnLoadEvent) => {
       setImageSize({width: event.nativeEvent.width, height: event.nativeEvent.height});
-      onLoad?.();
+      onLoad?.(event);
     },
     [onLoad],
   );
@@ -131,6 +134,7 @@ export const AppScaledImage = ({
           <FastImage
             style={placeholderHiddenImageStyle.hidden}
             source={{uri: image.uri}}
+            paused={true}
             onLoad={handleFallbackLoad}
             onError={onError}
           />
@@ -143,6 +147,7 @@ export const AppScaledImage = ({
     <FastImage
       style={[styles.image, style]}
       source={{uri: image.uri}}
+      paused={paused}
       onLoad={onLoad}
       onError={onError}
       onProgress={onProgress}

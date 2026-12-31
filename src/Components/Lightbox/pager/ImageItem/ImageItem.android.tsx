@@ -36,6 +36,10 @@ type Props = {
   onTap: () => void;
   onZoom: (isZoomed: boolean) => void;
   onLoad: (dims: ImageDimensions) => void;
+  /** Told when the loaded image turns out to be an animated one. */
+  onAnimatedImage: () => void;
+  /** Holds an animated image still. */
+  paused: boolean;
   isPagerDragging: SharedValue<boolean>;
   /** The header actions menu is open. A single tap that starts then only dismisses the menu. */
   isMenuOpen: SharedValue<boolean>;
@@ -57,6 +61,8 @@ const ImageItem = ({
   onTap,
   onZoom,
   onLoad,
+  onAnimatedImage,
+  paused,
   isPagerDragging,
   isMenuOpen,
   measureSafeArea,
@@ -362,12 +368,16 @@ const ImageItem = ({
               <FastImage
                 resizeMode={FastImage.resizeMode.contain}
                 source={imageSrc.source}
+                paused={paused}
                 accessibilityLabel={imageSrc.alt}
                 onLoad={
                   hasLoaded
                     ? undefined
                     : e => {
                         setHasLoaded(true);
+                        if (e.nativeEvent.isAnimated) {
+                          onAnimatedImage();
+                        }
                         onLoad({width: e.nativeEvent.width, height: e.nativeEvent.height});
                       }
                 }

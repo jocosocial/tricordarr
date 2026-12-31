@@ -13,6 +13,10 @@ type Props = {
   onTap: () => void;
   onZoom: (scaled: boolean) => void;
   onLoad: (dims: ImageDimensions) => void;
+  /** Told when the loaded image turns out to be an animated one. */
+  onAnimatedImage: () => void;
+  /** Holds an animated image still. */
+  paused: boolean;
   isPagerDragging: SharedValue<boolean>;
   /** The header actions menu is open. A single tap that starts then only dismisses the menu. */
   isMenuOpen: SharedValue<boolean>;

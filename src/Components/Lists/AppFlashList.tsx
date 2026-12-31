@@ -7,11 +7,11 @@ import {
   type RefreshControlProps,
   type StyleProp,
   StyleSheet,
-  View,
   type ViewStyle,
 } from 'react-native';
 
 import {FloatingScrollButtonsView} from '#src/Components/Buttons/FloatingScrollButtonsView';
+import {ImageViewport} from '#src/Components/Views/Image/ImageViewport';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
@@ -333,7 +333,7 @@ const AppFlashListInner = <TItem,>(
 
   // https://github.com/facebook/react-native/issues/25239
   return (
-    <View style={commonStyles.flex}>
+    <ImageViewport style={commonStyles.flex}>
       <FlashList
         ref={setRefs}
         data={rows}
@@ -380,7 +380,7 @@ const AppFlashListInner = <TItem,>(
           ]}
         />
       )}
-    </View>
+    </ImageViewport>
   );
 };
 

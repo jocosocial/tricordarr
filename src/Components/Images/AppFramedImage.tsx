@@ -17,7 +17,9 @@ import type {ImageSize} from '#src/Libraries/ImageLayout';
 interface AppFramedImageProps {
   /** Undefined while the source is still being resolved; the frame shows its loading state. */
   image?: FastImageSource;
-  onLoad?: () => void;
+  onLoad?: (event: OnLoadEvent) => void;
+  /** Holds an animated image still. */
+  paused?: boolean;
   onError?: (event: OnErrorEvent) => void;
   onProgress?: (event: OnProgressEvent) => void;
   /** 'contain' (the default) shows the whole image; 'cover' fills the frame and crops the overhang (once the image's size is known). */
@@ -42,6 +44,7 @@ export const AppFramedImage = ({
   onProgress,
   onImageSize,
   squareCorners = false,
+  paused,
 }: AppFramedImageProps) => {
   const {commonStyles} = useStyles();
   const {theme} = useAppTheme();
@@ -65,7 +68,7 @@ export const AppFramedImage = ({
         setSized(true);
         onImageSize?.({width: event.nativeEvent.width, height: event.nativeEvent.height});
       }
-      onLoad?.();
+      onLoad?.(event);
     },
     [onImageSize, onLoad, sized],
   );
@@ -106,6 +109,7 @@ export const AppFramedImage = ({
         <FastImage
           style={styles.image}
           source={image}
+          paused={paused}
           resizeMode={fit === 'cover' && sized ? FastImage.resizeMode.cover : FastImage.resizeMode.contain}
           onLoad={handleLoad}
           onError={handleError}

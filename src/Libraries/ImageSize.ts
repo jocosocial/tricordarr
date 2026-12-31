@@ -122,9 +122,9 @@ export const assertBase64WithinSizeLimit = (base64: string, maxImageSize: number
 };
 
 /**
- * Extract the raw base64 payload from an image data URI, as returned by the clipboard.
- * Strips the `data:<mime>;base64,` prefix and any whitespace, since iOS wraps the encoded
- * data at 64 characters and the form field expects a single unbroken base64 string.
+ * Extract the raw base64 payload from an image data URI.
+ * Strips the `data:<mime>;base64,` prefix and any whitespace, since some sources wrap the
+ * encoded data and the form field expects a single unbroken base64 string.
  *
  * @param dataURI A `data:` URI, or a bare base64 string.
  * @returns The base64 payload, or undefined when there is nothing to extract.

@@ -44,9 +44,8 @@ The files are in `patches/`. How to update one is in [Native Code](../../convent
   - [#58](https://github.com/mattermost/react-native-paste-input/pull/58): pasting on Android
   - [#55](https://github.com/mattermost/react-native-paste-input/pull/55) and
     [#56](https://github.com/mattermost/react-native-paste-input/pull/56): pasting on iOS, and under Expo
-- **@d11/react-native-fast-image**: types that work with React Native 0.88, a way to read an image's size, and no crash on
-  an empty address.
-- **@react-native-clipboard/clipboard**: fixes reading an image from the clipboard on Android.
+- **@d11/react-native-fast-image**: types that work with React Native 0.88, a way to read an image's size, no crash on
+  an empty address, and a `paused` prop with an `isAnimated` flag on load for the auto-play setting.
 - **node-ical**: works on Hermes, which doesn't support the newest regular expressions or Node's `crypto`.
 - **react-native-hyperlink**: stops a React warning in development.
 

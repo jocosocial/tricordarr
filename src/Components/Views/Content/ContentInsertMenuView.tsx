@@ -43,7 +43,7 @@ export const ContentInsertMenuView = ({
   const {hasShutternaut} = useRoles();
   const {styleDefaults} = useStyles();
   const {maxImageSize} = useClientSettings();
-  const {attachBase64Images, pasteFromClipboard} = useContentImageAttachment({maxPhotos, fieldName});
+  const {attachBase64Images} = useContentImageAttachment({maxPhotos, fieldName});
   const {appConfig} = useConfig();
   const autoCompress = appConfig.userPreferences.autoCompressOversizedImages;
   const compressOptions = getImageCompressPickerOptions(autoCompress, styleDefaults.imageSquareCropDimension);
@@ -109,15 +109,6 @@ export const ContentInsertMenuView = ({
     }
   };
 
-  /**
-   * Attach the image on the clipboard, closing the menu once it lands.
-   */
-  const pasteImage = async () => {
-    if (await pasteFromClipboard()) {
-      setVisible(false);
-    }
-  };
-
   return (
     <>
       {visible && (
@@ -137,12 +128,6 @@ export const ContentInsertMenuView = ({
                   title={`Attach Existing Photo (Max: ${maxPhotos})`}
                   right={getIcon}
                   onPress={pickImage}
-                />
-                <BaseListItem
-                  disabled={currentPhotoCount >= maxPhotos}
-                  title={`Paste Image (Max: ${maxPhotos})`}
-                  right={getIcon}
-                  onPress={pasteImage}
                 />
               </>
             )}

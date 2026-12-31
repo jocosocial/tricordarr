@@ -2,6 +2,7 @@ import React, {useCallback, useMemo, useState} from 'react';
 import {type LayoutChangeEvent, ScrollView, StyleSheet, View} from 'react-native';
 
 import {ContentPostImageThumb} from '#src/Components/Images/ContentPostImageThumb';
+import {ImageViewport} from '#src/Components/Views/Image/ImageViewport';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {getImageCellSize, type ImageSize, POST_IMAGE_ASPECT_RATIO} from '#src/Libraries/ImageLayout';
 import type {AppImageMetaData} from '#src/Types/AppImageMetaData';
@@ -83,7 +84,7 @@ export const ContentPostImageRow = ({images, indexes, gap, alignEnd, height}: Co
   ));
 
   return (
-    <View style={styles.row} onLayout={handleLayout}>
+    <ImageViewport style={styles.row} onLayout={handleLayout}>
       {indexes.length > 1 ? (
         <ScrollView horizontal={true} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.content}>
           {cells}
@@ -91,6 +92,6 @@ export const ContentPostImageRow = ({images, indexes, gap, alignEnd, height}: Co
       ) : (
         <View style={styles.content}>{cells}</View>
       )}
-    </View>
+    </ImageViewport>
   );
 };

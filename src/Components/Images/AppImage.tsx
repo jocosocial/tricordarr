@@ -4,10 +4,12 @@ import {Image, type ImageStyle as RNImageStyle, type StyleProp, StyleSheet, Touc
 import {Card} from 'react-native-paper';
 import {useAnimatedRef} from 'react-native-reanimated';
 
+import {AnimationControls} from '#src/Components/Images/AnimationControls';
 import {AppScaledImage} from '#src/Components/Images/AppScaledImage';
 import {useLightboxControls} from '#src/Components/Lightbox/state';
 import {useAppImage} from '#src/Context/Contexts/AppImageContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useAnimationPlayback} from '#src/Hooks/Image/useAnimationPlayback';
 import type {AppImageMetaData} from '#src/Types/AppImageMetaData';
 
 interface AppImageProps {
@@ -52,6 +54,7 @@ export const AppImage = ({
   const cardCoverStyle = flatCover.height === undefined ? flatCover : {...flatCover, aspectRatio: undefined};
   const {openLightbox} = useLightboxControls();
   const thumbRef = useAnimatedRef<View>();
+  const playback = useAnimationPlayback(image.dataURI);
   const {toLightboxImage, getSourceURI} = useAppImage();
 
   const handlePress = () => {
@@ -74,13 +77,22 @@ export const AppImage = ({
     <TouchableOpacity activeOpacity={1} onPress={onPress || handlePress} disabled={disableTouch}>
       <View ref={thumbRef} collapsable={false}>
         {mode === 'cardcover' && <Card.Cover style={cardCoverStyle} source={imageSource} />}
-        {mode === 'image' && (
-          <Image
-            resizeMode={'cover'}
-            style={StyleSheet.flatten([commonStyles.headerImage, style]) as RNImageStyle}
-            source={imageSource}
-          />
-        )}
+        {mode === 'image' &&
+          // React Native's Image can't be paused. This is a small attachment preview, so it has no button.
+          (image.dataURI && playback.paused ? (
+            <FastImage
+              resizeMode={'cover'}
+              style={StyleSheet.flatten([commonStyles.headerImage, style]) as FastImageStyle}
+              source={{uri: image.dataURI}}
+              paused={true}
+            />
+          ) : (
+            <Image
+              resizeMode={'cover'}
+              style={StyleSheet.flatten([commonStyles.headerImage, style]) as RNImageStyle}
+              source={imageSource}
+            />
+          ))}
         {mode === 'scaledimage' &&
           (image.assetSource && image.assetWidth && image.assetHeight ? (
             <FastImage
@@ -89,9 +101,17 @@ export const AppImage = ({
               resizeMode={FastImage.resizeMode.contain}
             />
           ) : (
-            <AppScaledImage image={imageUriSource} style={style as FastImageStyle} />
+            <AppScaledImage
+              image={imageUriSource}
+              style={style as FastImageStyle}
+              paused={playback.paused}
+              onLoad={playback.onLoad}
+            />
           ))}
       </View>
+      {mode === 'scaledimage' && playback.showControls && (
+        <AnimationControls isPlaying={playback.isPlaying} onToggle={playback.toggle} onStop={playback.stop} />
+      )}
     </TouchableOpacity>
   );
 };

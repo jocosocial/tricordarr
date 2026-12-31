@@ -277,6 +277,13 @@ export const SETTINGS_CATALOG: SettingsGroup[] = [
               'Show the images in a post in one row that scrolls sideways. When off, each image is shown on its own line.',
           },
           {
+            id: 'autoPlayAnimatedImages-switch',
+            title: 'Auto-Play Animated Images',
+            description:
+              'Play GIFs and other animated images as soon as they are shown. When off, tap the play button to start one.',
+            keywords: 'gif animation pause',
+          },
+          {
             id: 'skipThumbnails-switch',
             title: 'Load Full-Size Images First',
             description: 'Skip loading image thumbnails first and instead load the full-size image.',

@@ -4,7 +4,6 @@ import {useFormikContext} from 'formik';
 
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
-import {useClipboard} from '#src/Hooks/UI/useClipboard';
 import {assertBase64WithinSizeLimit} from '#src/Libraries/ImageSize';
 import {createLogger} from '#src/Libraries/Logger';
 import type {ImageUploadData, PostContentData} from '#src/Structs/ControllerStructs';
@@ -56,7 +55,7 @@ const getMaxPhotosMessage = (maxPhotos: number) =>
 
 /**
  * Attaches images to the `images` field of the enclosing content post form. Shared by every way
- * an image gets in (camera, library, clipboard, and pasting into the text field) so they all
+ * an image gets in (camera, library, and pasting into the text field) so they all
  * apply the same count and size limits. Must be used inside the form's Formik context.
  */
 export const useContentImageAttachment = ({
@@ -67,7 +66,6 @@ export const useContentImageAttachment = ({
   const {values, setFieldValue} = useFormikContext<PostContentData>();
   const {maxImageSize} = useClientSettings();
   const {setSnackbarPayload} = useSnackbar();
-  const {getImage} = useClipboard();
 
   /**
    * Append base64 images to the field, size-checking each one first.
@@ -83,27 +81,6 @@ export const useContentImageAttachment = ({
     images.forEach(image => assertBase64WithinSizeLimit(image, maxImageSize));
     const additions: ImageUploadData[] = images.map(image => ({image, _shouldSaveToRoll: shouldSaveToRoll}));
     void setFieldValue(fieldName, values.images.concat(additions));
-  };
-
-  /**
-   * Attach the image currently on the clipboard.
-   *
-   * @returns True when an image was attached.
-   */
-  const pasteFromClipboard = async (): Promise<boolean> => {
-    try {
-      const image = await getImage();
-      if (!image) {
-        setSnackbarPayload({message: 'No image found on the clipboard.', messageType: 'info'});
-        return false;
-      }
-      attachBase64Images([image]);
-      return true;
-    } catch (err) {
-      logger.error('Failed to paste image from clipboard', err);
-      setSnackbarPayload({message: err instanceof Error ? err.message : String(err), messageType: 'error'});
-      return false;
-    }
   };
 
   /**
@@ -145,5 +122,5 @@ export const useContentImageAttachment = ({
     }
   };
 
-  return {attachBase64Images, pasteFromClipboard, attachPastedFiles};
+  return {attachBase64Images, attachPastedFiles};
 };
