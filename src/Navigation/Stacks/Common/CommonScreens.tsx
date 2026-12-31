@@ -239,8 +239,10 @@ import {TodaySettingsScreen} from '#src/Screens/Settings/Content/TodaySettingsSc
 import {CruiseSettingsScreen} from '#src/Screens/Settings/Developer/CruiseSettingsScreen';
 import {LoggingHelpScreen} from '#src/Screens/Settings/LoggingHelpScreen';
 import {NetworkHelpScreen} from '#src/Screens/Settings/NetworkHelpScreen';
+import {BackgroundConnectionSettingsScreen} from '#src/Screens/Settings/Notifications/BackgroundConnectionSettingsScreen';
 import {NotificationLogHelpScreen} from '#src/Screens/Settings/Notifications/NotificationLogHelpScreen';
 import {NotificationLogScreen} from '#src/Screens/Settings/Notifications/NotificationLogScreen';
+import {PushNotificationSettingsScreen} from '#src/Screens/Settings/Notifications/PushNotificationSettingsScreen';
 import {SettingsScreen} from '#src/Screens/Settings/SettingsScreen';
 import {ShutternautHomeScreen} from '#src/Screens/Shutternaut/ShutternautHomeScreen';
 import {ShutternautManageScreen} from '#src/Screens/Shutternaut/ShutternautManageScreen';
@@ -949,6 +951,16 @@ export const CommonScreens = (Stack: {Screen: React.ComponentType<any>}, ownRoot
         name={CommonStackComponents.timeZoneHelpScreen}
         component={TimeZoneHelpScreen}
         options={{title: 'Time Zone Help'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.pushNotificationSettingsScreen}
+        component={PushNotificationSettingsScreen}
+        options={{title: 'Push Notifications'}}
+      />
+      <Stack.Screen
+        name={CommonStackComponents.backgroundConnectionSettingsScreen}
+        component={BackgroundConnectionSettingsScreen}
+        options={{title: 'Background Connection'}}
       />
       <Stack.Screen
         name={CommonStackComponents.timeSettingsScreen}
