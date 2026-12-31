@@ -11,7 +11,8 @@ hidden.
 | On land | `https://moapp-navigator.hollandamerica.com/ds-public/api/anchor/api` | Anywhere with internet |
 | On the ship | `https://navigator.hollandamerica.com/anchor/api` | The ship's Wi-Fi, without an internet package |
 
-- **The ship decides which menus appear.** Its code comes from the server's profile. A new ship needs one in
+- **The ship decides which menus appear.** Its code comes from the server's profile (see
+  [Server Setup](../../runbooks/sailing/server-setup.md#tricordarrjson)). A new ship needs a menu code in
   `ShipCodeHelpers`.
 - **Nothing about the user is sent**, only the app's name and version.
 - **Menus are PDFs**, downloaded before they are shown. On Android, their text can't be selected and links don't work.

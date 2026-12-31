@@ -12,10 +12,12 @@ import {
 import {useRoles} from '#src/Context/Contexts/RoleContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientContext';
+import {ShipCodeHelpers} from '#src/Helpers/Enums/ShipCodeHelpers';
+import {useClientConfig} from '#src/Hooks/Server/useClientConfig';
 import {createLogger} from '#src/Libraries/Logger';
 import {getMinAccessLevel, isServerRestricted} from '#src/Libraries/Network/ServerAccess';
 import {useClientSettingsQuery} from '#src/Queries/Client/ClientQueries';
-import type {ClientSettingsData} from '#src/Structs/ControllerStructs';
+import type {ClientSettingsData, SwiftarrClientConfig} from '#src/Structs/ControllerStructs';
 
 const logger = createLogger('ClientSettingsProvider.tsx');
 
@@ -49,17 +51,20 @@ export const buildCruiseStartDate = (dateStr: string, portTimeZoneID: string): D
 };
 
 /**
- * Mirrors the server's /client/settings into the active ServerProfile and exposes the
- * server-driven limits. Mounted under SessionBoundaryProvider, so there is one instance per session.
+ * Mirrors the server's /client/settings, and the ship from its client config, into the active ServerProfile and
+ * exposes the server-driven limits. Mounted under SessionBoundaryProvider, so there is one instance per session.
  */
 export const ClientSettingsProvider = ({children}: PropsWithChildren) => {
   const {data: clientSettings, refetch} = useClientSettingsQuery();
+  const {data: clientConfig, refetch: refetchClientConfig} = useClientConfig();
   const {hasShutternaut} = useRoles();
   const {currentSession, serverProfile, updateServerProfile, freshServerSessionID, clearFreshServerSession} =
     useSession();
   const {setServerSwitchInProgress} = useSwiftarrQueryClient();
   // The clientSettings reference last mirrored into the ServerProfile. See the mirror effect below.
   const mirroredClientSettings = useRef<ClientSettingsData | undefined>(undefined);
+  // The same, for the client config.
+  const mirroredClientConfig = useRef<SwiftarrClientConfig | undefined>(undefined);
 
   const maxForumPostImages = hasShutternaut
     ? SHUTTERNAUT_MAX_FORUM_POST_IMAGES
@@ -71,8 +76,28 @@ export const ClientSettingsProvider = ({children}: PropsWithChildren) => {
   const minAccessLevel = getMinAccessLevel(clientSettings);
   const isAccessRestricted = isServerRestricted(clientSettings);
 
+  /**
+   * Saves the ship the client config names. A missing or unknown one leaves the profile as it is.
+   */
+  const updateShipCode = useCallback(
+    async (config?: SwiftarrClientConfig) => {
+      const shipCode = ShipCodeHelpers.parse(config?.spec.shipCode);
+      if (shipCode && currentSession) {
+        await updateServerProfile(currentSession.serverUrl, {shipCode}, currentSession.sessionID);
+      }
+    },
+    [currentSession, updateServerProfile],
+  );
+
+  /**
+   * Saves the given settings to the ServerProfile. With none given this is a reload: everything the server says about
+   * itself is fetched again, the ship included.
+   */
   const updateClientSettings = useCallback(
     async (data?: ClientSettingsData) => {
+      if (!data) {
+        await updateShipCode((await refetchClientConfig()).data);
+      }
       const settings = data ?? (await refetch()).data;
       if (settings && currentSession) {
         if (serverProfile?.installationID && serverProfile.installationID !== settings.installationID) {
@@ -99,7 +124,7 @@ export const ClientSettingsProvider = ({children}: PropsWithChildren) => {
         );
       }
     },
-    [currentSession, serverProfile, refetch, updateServerProfile],
+    [currentSession, serverProfile, refetch, refetchClientConfig, updateShipCode, updateServerProfile],
   );
 
   // Mirrors the server's cruise fields and pre-registration mode into the ServerProfile whenever the query's data changes: a
@@ -113,6 +138,16 @@ export const ClientSettingsProvider = ({children}: PropsWithChildren) => {
     mirroredClientSettings.current = clientSettings;
     updateClientSettings(clientSettings).catch(error => logger.error('Failed to mirror client settings:', error));
   }, [clientSettings, updateClientSettings]);
+
+  // The ship is mirrored the same way, so a Developer > Cruise Settings save lasts as long as it does for the other
+  // fields.
+  useEffect(() => {
+    if (!clientConfig || clientConfig === mirroredClientConfig.current) {
+      return;
+    }
+    mirroredClientConfig.current = clientConfig;
+    updateShipCode(clientConfig).catch(error => logger.error('Failed to mirror the ship code:', error));
+  }, [clientConfig, updateShipCode]);
 
   // A session that a server switch (or a first sign-in to a new server) just created has only an
   // assumed pre-registration mode until the server's settings arrive. Fetch them fresh, and

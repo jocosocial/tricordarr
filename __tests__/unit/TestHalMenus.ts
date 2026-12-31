@@ -9,6 +9,7 @@ import {
   getMenuPdfUrl,
   groupMenusByVenue,
 } from '#src/Libraries/Dining/HalMenus';
+import {SwiftarrClientConfigSchema} from '#src/Structs/ControllerStructs';
 import type {HalMenu} from '#src/Structs/HalNavigatorStructs';
 
 const BASE = 'https://menus.example.com/anchor/api';
@@ -129,5 +130,31 @@ describe('getHalNavigatorCode', () => {
 
   it('is undefined for no ship', () => {
     expect(ShipCodeHelpers.getHalNavigatorCode(undefined)).toBeUndefined();
+  });
+
+  it('accepts only a ship code the app knows from a server', () => {
+    expect(ShipCodeHelpers.parse('hal-ko')).toBe(ShipCode.halKo);
+    for (const value of ['hal-eu', 'eu', 'HAL-ED', '', 7, null, undefined]) {
+      expect(ShipCodeHelpers.parse(value)).toBeUndefined();
+    }
+  });
+});
+
+describe('SwiftarrClientConfigSchema', () => {
+  const config = (spec: object) => ({
+    apiVersion: 'v1',
+    kind: 'SwiftarrClientConfig',
+    metadata: {name: 'tricordarr'},
+    spec: {latestVersion: '2027.0.4', ...spec},
+  });
+
+  it('keeps the ship code', () => {
+    expect(SwiftarrClientConfigSchema.parse(config({shipCode: 'hal-ko'})).spec.shipCode).toBe('hal-ko');
+  });
+
+  it('does not reject the document, and so dining menus, over a missing or bad ship code', () => {
+    for (const spec of [{}, {shipCode: 'hal-zz'}, {shipCode: 7}, {shipCode: null}]) {
+      expect(SwiftarrClientConfigSchema.safeParse(config(spec)).success).toBe(true);
+    }
   });
 });

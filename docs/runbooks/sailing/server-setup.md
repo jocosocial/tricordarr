@@ -9,7 +9,7 @@ Paths are relative to the server's public directory, which is served at `/public
 
 | File | Used for | If it's missing |
 |---|---|---|
-| `clients/tricordarr.json` | App configuration | No update prompts and no dining menus |
+| `clients/tricordarr.json` | App configuration | No update prompts, no dining menus and the app's default ship |
 | `ship/<ship code>/ship.json` | Deck map index and search | Deck maps don't load |
 | `ship/<ship code>/deck*.png` | Deck map images | Those decks show no map |
 | The Android release APK | Installing without internet access | The sideload link in the forum is broken |
@@ -30,6 +30,7 @@ Paths are relative to the server's public directory, which is served at `/public
   "metadata": {"name": "tricordarr"},
   "spec": {
     "latestVersion": "2027.0.4",
+    "shipCode": "hal-ed",
     "menuContentBaseUrl": "https://navigator.hollandamerica.com/anchor/api"
   }
 }
@@ -37,6 +38,9 @@ Paths are relative to the server's public directory, which is served at `/public
 
 - `latestVersion` prompts anyone on an older version to update. Raise it only once that version is in both stores. If
   it isn't a valid version number, the app ignores the whole file.
+- `shipCode` picks the ship's deck maps and dining menus, and must be one of the codes in `src/Enums/ShipCode.ts`.
+  Without it, or with a code the app doesn't know, the app keeps the ship it had, which to begin with is its built-in
+  default.
 - `menuContentBaseUrl` turns on dining menus. The value depends on whether the server is on the ship or on shore. See
   [Dining Menus](../../architecture/integrations/dining-menus.md).
 

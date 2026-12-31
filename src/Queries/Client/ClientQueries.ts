@@ -94,8 +94,7 @@ export const useExplicitServerHealthQuery = (serverUrl: string | undefined) => {
 };
 
 /**
- * Tricordarr-specific client data from the server: the latest app version and, when the server offers it, the dining
- * menu content base URL.
+ * Tricordarr-specific client data from the server, such as the latest app version.
  */
 export const useClientConfigQuery = (options = {}) => {
   return usePublicQuery<SwiftarrClientConfig>(CLIENT_CONFIG_ENDPOINT, {
