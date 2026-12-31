@@ -96,13 +96,12 @@ export interface AccountNotifications {
 }
 
 /**
- * The cards on the Today screen that the user can hide from the card itself or from Today Settings. Announcements
- * and the app update card cannot be dismissed, so neither is here. The time zone
+ * The cards on the Today screen that the user can hide from the card itself or from Today Settings. Announcements,
+ * the pre-registration card and the app update card cannot be dismissed, so none is here. The time zone
  * warning, the welcome card and the maintenance banner are not here: they are older settings that live where they
  * always have (see TodaySettingsScreen).
  */
-export type TodayCardKey =
-  'header' | 'preRegistration' | 'dailyTheme' | 'dayPlanner' | 'moderator' | 'twitarrTeam' | 'communitySupport';
+export type TodayCardKey = 'header' | 'dailyTheme' | 'dayPlanner' | 'moderator' | 'twitarrTeam' | 'communitySupport';
 
 /**
  * Today screen settings that belong to one account, since what a person wants on Today differs between a personal and

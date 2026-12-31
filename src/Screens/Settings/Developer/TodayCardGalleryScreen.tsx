@@ -83,7 +83,7 @@ export const TodayCardGalleryScreen = () => {
           <TodayTimezoneWarningCardInner onDismiss={noop} />
           <AppUpdateCard currentVersion={'1.0.0'} latestVersion={'2.0.0'} />
           <TodayWelcomeAboardCardInner onDismiss={noop} />
-          <TodayPreRegistrationCardInner onDismiss={noop} />
+          <TodayPreRegistrationCardInner />
           <TodayCommunitySupportCardInner
             summary={{openReportCount: 3, newSeamailMessageCount: 2, newForumMentionCount: 1}}
             onDismiss={noop}

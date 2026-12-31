@@ -24,14 +24,10 @@ import {useUserNotificationDataQuery} from '#src/Queries/Alert/NotificationQueri
  * itself then.
  */
 
-/** The pre-registration card: shown while pre-registration is on, until it is dismissed. */
+/** The pre-registration card: shown whenever pre-registration is on. */
 export const useTodayPreRegistrationCardShown = () => {
   const {preRegistrationMode} = usePreRegistration();
-  const {visible, canDismiss, dismiss} = useTodayCard('preRegistration');
-  if (!preRegistrationMode || !visible) {
-    return undefined;
-  }
-  return {canDismiss, dismiss};
+  return preRegistrationMode || undefined;
 };
 
 /** The daily theme card: shown outside pre-registration when today has a theme and the card is not dismissed. */

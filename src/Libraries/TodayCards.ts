@@ -15,12 +15,6 @@ export interface TodayCardInfo {
 
 export const TODAY_CARDS: TodayCardInfo[] = [
   {key: 'header', title: 'Header', description: 'The date and picture at the top.', snoozable: false},
-  {
-    key: 'preRegistration',
-    title: 'Pre-Registration Setup',
-    description: 'Suggested things to do before the cruise, shown while pre-registration is on.',
-    snoozable: false,
-  },
   {key: 'dailyTheme', title: 'Daily Theme', description: "Today's theme.", snoozable: true},
   {key: 'dayPlanner', title: 'Planner', description: 'The next few hours of your day.', snoozable: false},
   {

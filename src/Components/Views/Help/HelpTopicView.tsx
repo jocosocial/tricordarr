@@ -1,8 +1,8 @@
 import React, {type PropsWithChildren} from 'react';
 import {type StyleProp, StyleSheet, View, type ViewStyle} from 'react-native';
-import {IconButton, Text} from 'react-native-paper';
-import type {IconSource} from 'react-native-paper/lib/typescript/components/Icon';
+import {Text} from 'react-native-paper';
 
+import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useGroupRowStyle} from '#src/Components/Lists/RowGroup';
 import {HyperlinkText} from '#src/Components/Text/HyperlinkText';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -11,7 +11,7 @@ import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 interface HelpTopicViewProps extends PropsWithChildren {
   title?: string;
-  icon?: IconSource;
+  icon?: string;
   right?: React.JSX.Element;
   style?: StyleProp<ViewStyle>;
 }
@@ -37,6 +37,9 @@ export const HelpTopicView = (props: HelpTopicViewProps) => {
     bodyContainer: {
       ...commonStyles.flexRow,
     },
+    icon: {
+      ...commonStyles.marginRightSmall,
+    },
     bodyTextContainer: {
       ...commonStyles.flex,
     },
@@ -52,13 +55,7 @@ export const HelpTopicView = (props: HelpTopicViewProps) => {
         </View>
       )}
       <View style={styles.bodyContainer}>
-        {props.right
-          ? props.right
-          : props.icon && (
-              <View>
-                <IconButton icon={props.icon} />
-              </View>
-            )}
+        {props.right ? props.right : props.icon && <AppIcon icon={props.icon} style={styles.icon} />}
         <View style={styles.bodyTextContainer}>
           <HyperlinkText>
             <Text selectable={true}>{props.children}</Text>

@@ -3,9 +3,26 @@ import {AppIcons} from '#src/Enums/Icons';
 
 interface FavoriteUsersHelpTopicViewProps {
   forListScreen?: boolean;
+  /** Leaves out what can't be done until we're on board. */
+  forPreRegistration?: boolean;
 }
 
-export const FavoriteUsersHelpTopicView = ({forListScreen = true}: FavoriteUsersHelpTopicViewProps = {}) => {
+/**
+ * Help topic for favoriting users.
+ */
+export const FavoriteUsersHelpTopicView = ({
+  forListScreen = true,
+  forPreRegistration = false,
+}: FavoriteUsersHelpTopicViewProps = {}) => {
+  if (forPreRegistration) {
+    return (
+      <HelpTopicView title={'Favorite Users'} icon={AppIcons.userFavorite}>
+        Keep a list of your favorite users. Favoriting a user allows them to call you with KrakenTalk™ once we're on
+        board.
+      </HelpTopicView>
+    );
+  }
+
   return (
     <HelpTopicView title={forListScreen ? 'Favorite Users' : 'Favorite User'} icon={AppIcons.userFavorite}>
       {forListScreen && 'View and manage your list of favorite users. '}
