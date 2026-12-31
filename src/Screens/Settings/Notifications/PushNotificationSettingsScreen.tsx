@@ -11,6 +11,7 @@ import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
 import {RowGroup} from '#src/Components/Lists/RowGroup';
+import {SettingAnchor} from '#src/Components/Lists/SettingAnchor';
 import {RelativeTimeTag} from '#src/Components/Text/Tags/RelativeTimeTag';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -240,28 +241,30 @@ export const PushNotificationSettingsScreen = ({route, navigation}: Props) => {
           })}
         </View>
         <RowGroup title={'Temporary Mute'}>
-          <FormView>
-            <Text variant={'bodyMedium'}>
-              Temporarily mute push notifications from this app. This can be useful if there is a chat that is
-              particularly distracting or you do not wish to be disturbed for a bit.
-            </Text>
-            {muteNotifications && (
-              <Text>
-                Resuming in <RelativeTimeTag date={muteNotifications} />
+          <SettingAnchor id={'temporaryMute'}>
+            <FormView>
+              <Text variant={'bodyMedium'}>
+                Temporarily mute push notifications from this app. This can be useful if there is a chat that is
+                particularly distracting or you do not wish to be disturbed for a bit.
               </Text>
-            )}
-            <AppSegmentedButtons
-              buttons={muteButtons}
-              value={muteDuration.toString()}
-              onValueChange={toggleMuteDuration}
-            />
-            <PrimaryActionButton
-              testID={'resume-button'}
-              buttonText={'Resume'}
-              onPress={resumeNotifications}
-              disabled={!canEdit || !muteNotifications}
-            />
-          </FormView>
+              {muteNotifications && (
+                <Text>
+                  Resuming in <RelativeTimeTag date={muteNotifications} />
+                </Text>
+              )}
+              <AppSegmentedButtons
+                buttons={muteButtons}
+                value={muteDuration.toString()}
+                onValueChange={toggleMuteDuration}
+              />
+              <PrimaryActionButton
+                testID={'resume-button'}
+                buttonText={'Resume'}
+                onPress={resumeNotifications}
+                disabled={!canEdit || !muteNotifications}
+              />
+            </FormView>
+          </SettingAnchor>
         </RowGroup>
         <FormSection title={'Auto Cancel'}>
           <Text variant={'bodyMedium'}>

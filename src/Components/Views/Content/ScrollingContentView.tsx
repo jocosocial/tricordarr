@@ -1,4 +1,13 @@
-import React, {forwardRef, type PropsWithChildren, useCallback, useLayoutEffect, useMemo, useState} from 'react';
+import React, {
+  forwardRef,
+  type PropsWithChildren,
+  useCallback,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   type LayoutChangeEvent,
   type NativeScrollEvent,
@@ -8,6 +17,7 @@ import {
   type StyleProp,
   StyleSheet,
   View,
+  type ViewInstance,
   type ViewStyle,
 } from 'react-native';
 import {KeyboardAwareScrollView, type KeyboardAwareScrollViewRef} from 'react-native-keyboard-controller';
@@ -15,10 +25,14 @@ import {KeyboardAwareScrollView, type KeyboardAwareScrollViewRef} from 'react-na
 import {ContentColumnContext, useContentColumn} from '#src/Context/Contexts/ContentColumnContext';
 import {useScreenBottomInset} from '#src/Context/Contexts/ScreenBottomInsetContext';
 import {ScrollLockContext} from '#src/Context/Contexts/ScrollLockContext';
+import {ScrollToViewContext} from '#src/Context/Contexts/ScrollToViewContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 
 // What a scroll container that took the cap over tells its children: capped, with nothing left to claim.
 const withinColumn = {isWithinContentColumn: true};
+
+/** Room left above a view that is scrolled to, so the user also sees what it follows. */
+const SCROLL_TO_VIEW_OFFSET = 120;
 
 interface ScrollingContentViewProps {
   /** Whether a navigation header sits above. False adds a top margin, for the few screens without one. */
@@ -61,6 +75,8 @@ interface ScrollingContentViewProps {
  *
  * It can be locked by a scroller nested inside it (see `useScrollLock`), so a drag that starts in the
  * nested scroller does not carry over to this one when the nested one runs out of content.
+ *
+ * Anything inside it can ask to be scrolled to (see `useScrollToView`).
  */
 export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChildren<ScrollingContentViewProps>>(
   (
@@ -89,6 +105,17 @@ export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChil
     const lockScroll = useCallback(() => setScrollLocked(true), []);
     const unlockScroll = useCallback(() => setScrollLocked(false), []);
     const scrollLock = useMemo(() => ({lockScroll, unlockScroll, canLock: true}), [lockScroll, unlockScroll]);
+
+    const scrollViewRef = useRef<ScrollViewInstance>(null);
+    const contentRef = useRef<ViewInstance>(null);
+    useImperativeHandle(ref, () => scrollViewRef.current as ScrollViewInstance, []);
+    const scrollToView = useCallback((view: ViewInstance) => {
+      if (contentRef.current) {
+        view.measureLayout(contentRef.current, (_x, y) =>
+          scrollViewRef.current?.scrollTo({y: Math.max(0, y - SCROLL_TO_VIEW_OFFSET), animated: false}),
+        );
+      }
+    }, []);
 
     const hasHeader = fullWidthHeader !== undefined && fullWidthHeader !== null;
     const columnStyle = useMemo(
@@ -122,7 +149,7 @@ export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChil
 
     return (
       <KeyboardAwareScrollView
-        ref={ref as React.Ref<KeyboardAwareScrollViewRef>}
+        ref={scrollViewRef as React.Ref<KeyboardAwareScrollViewRef>}
         refreshControl={refreshControl}
         onScroll={onScroll}
         // 202561116 I don't remember what this was for or why it was disabled.
@@ -136,20 +163,22 @@ export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChil
         scrollsToTop={false}>
         <ContentColumnContext.Provider value={claimColumn ? withinColumn : column}>
           <ScrollLockContext.Provider value={scrollLock}>
-            {hasHeader ? (
-              <>
-                {fullWidthHeader}
-                <View style={columnStyle}>
-                  <View style={styles.scrollView} onLayout={onLayout}>
-                    {children}
+            <ScrollToViewContext.Provider value={scrollToView}>
+              {hasHeader ? (
+                <>
+                  {fullWidthHeader}
+                  <View style={columnStyle}>
+                    <View ref={contentRef} style={styles.scrollView} onLayout={onLayout}>
+                      {children}
+                    </View>
                   </View>
+                </>
+              ) : (
+                <View ref={contentRef} style={styles.scrollView} onLayout={onLayout}>
+                  {children}
                 </View>
-              </>
-            ) : (
-              <View style={styles.scrollView} onLayout={onLayout}>
-                {children}
-              </View>
-            )}
+              )}
+            </ScrollToViewContext.Provider>
           </ScrollLockContext.Provider>
         </ContentColumnContext.Provider>
       </KeyboardAwareScrollView>

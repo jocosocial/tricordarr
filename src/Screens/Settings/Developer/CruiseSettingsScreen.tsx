@@ -7,6 +7,7 @@ import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
 import {CruiseSettingsForm} from '#src/Components/Forms/Settings/CruiseSettingsForm';
 import {RowGroup} from '#src/Components/Lists/RowGroup';
+import {SettingAnchor} from '#src/Components/Lists/SettingAnchor';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useClientSettings} from '#src/Context/Contexts/ClientSettingsContext';
@@ -122,14 +123,16 @@ export const CruiseSettingsScreen = () => {
           <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} schedApiKeyDisabled={!hasAccount} />
         </RowGroup>
         <RowGroup title={'Pre-Registration'}>
-          <FormView>
-            <PrimaryActionButton
-              testID={'cruisePreRegistration-button'}
-              buttonText={preRegistrationMode ? 'Disable' : 'Enable'}
-              onPress={togglePreRegistrationMode}
-              buttonColor={theme.colors.twitarrNeutralButton}
-            />
-          </FormView>
+          <SettingAnchor id={'preRegistration'}>
+            <FormView>
+              <PrimaryActionButton
+                testID={'cruisePreRegistration-button'}
+                buttonText={preRegistrationMode ? 'Disable' : 'Enable'}
+                onPress={togglePreRegistrationMode}
+                buttonColor={theme.colors.twitarrNeutralButton}
+              />
+            </FormView>
+          </SettingAnchor>
         </RowGroup>
         <FormSection title={'Client'}>
           <SwitchRow

@@ -4,6 +4,7 @@ import {Text} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useGroupRowStyle} from '#src/Components/Lists/RowGroup';
+import {SettingAnchor} from '#src/Components/Lists/SettingAnchor';
 import {HelperText} from '#src/Components/Text/HelperText';
 import {useFormFactor} from '#src/Context/Contexts/FormFactorContext';
 import {useInsideRowGroup} from '#src/Context/Contexts/RowGroupContext';
@@ -81,32 +82,34 @@ export const SwitchRow = ({
 
   if (inGroup) {
     return (
-      <View style={styles.groupRow}>
-        <View style={styles.label}>
-          <Text style={styles.groupLabel}>
-            {icon && (
-              <>
-                <AppIcon size={styleDefaults.iconSizeSmall} icon={icon} color={textColor} />
-                &nbsp;
-              </>
-            )}
-            {label}
-          </Text>
-          {helperText ? <Text style={styles.groupHelp}>{helperText}</Text> : null}
+      <SettingAnchor id={testID}>
+        <View style={styles.groupRow}>
+          <View style={styles.label}>
+            <Text style={styles.groupLabel}>
+              {icon && (
+                <>
+                  <AppIcon size={styleDefaults.iconSizeSmall} icon={icon} color={textColor} />
+                  &nbsp;
+                </>
+              )}
+              {label}
+            </Text>
+            {helperText ? <Text style={styles.groupHelp}>{helperText}</Text> : null}
+          </View>
+          <Switch
+            testID={testID}
+            accessibilityLabel={label}
+            value={value}
+            onValueChange={onValueChange}
+            disabled={disabled}
+          />
         </View>
-        <Switch
-          testID={testID}
-          accessibilityLabel={label}
-          value={value}
-          onValueChange={onValueChange}
-          disabled={disabled}
-        />
-      </View>
+      </SettingAnchor>
     );
   }
 
   return (
-    <View>
+    <SettingAnchor id={testID}>
       <View style={styles.wrapper}>
         <Text style={styles.label}>
           {icon && (
@@ -131,6 +134,6 @@ export const SwitchRow = ({
           {helperText}
         </HelperText>
       )}
-    </View>
+    </SettingAnchor>
   );
 };

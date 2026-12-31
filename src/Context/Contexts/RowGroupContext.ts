@@ -8,3 +8,11 @@ import {createContext, useContext} from 'react';
 export const RowGroupContext = createContext(false);
 
 export const useInsideRowGroup = () => useContext(RowGroupContext);
+
+/**
+ * Points out the enclosing row of a `RowGroup`, or stops doing so. Unlike `RowGroupContext` it reaches through a
+ * `FormView`, so anything in the row can use it. Undefined outside a group.
+ */
+export const RowHighlightContext = createContext<((isHighlighted: boolean) => void) | undefined>(undefined);
+
+export const useRowHighlight = () => useContext(RowHighlightContext);
