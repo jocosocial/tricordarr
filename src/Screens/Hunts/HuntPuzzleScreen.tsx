@@ -145,43 +145,33 @@ const HuntPuzzleScreenInner = ({navigation, route}: Props) => {
   const inColumns = pageSpace === 'columns' && !!puzzle.body && hasAnswerColumn;
   const padAnswerTop = inColumns || !puzzle.body;
 
-  // Each piece sits in a plain View: PaddedContentView is flex: 1, which would stretch it down a column beside a
-  // taller one.
   const body = !!puzzle.body && (
-    <View>
-      <PaddedContentView padTop={true}>
-        <ContentText text={puzzle.body} forceMarkdown={true} />
-      </PaddedContentView>
-    </View>
+    <PaddedContentView padTop={true}>
+      <ContentText text={puzzle.body} forceMarkdown={true} />
+    </PaddedContentView>
   );
   const answer = (
     <>
       {isLoggedIn && !isSolved && (
-        <View>
-          <PaddedContentView padTop={padAnswerTop}>
-            <HuntPuzzleCallInForm onSubmit={onSubmit} />
-          </PaddedContentView>
-        </View>
+        <PaddedContentView padTop={padAnswerTop}>
+          <HuntPuzzleCallInForm onSubmit={onSubmit} />
+        </PaddedContentView>
       )}
       {!!puzzle.stickerFilename && (
-        <View>
-          <PaddedContentView padTop={padAnswerTop}>
-            <APIImage path={puzzle.stickerFilename} maxWidth={layout.imageMaxWidth} />
-          </PaddedContentView>
-        </View>
+        <PaddedContentView padTop={padAnswerTop}>
+          <APIImage path={puzzle.stickerFilename} maxWidth={layout.imageMaxWidth} />
+        </PaddedContentView>
       )}
       {!isLoggedIn && (
-        <View>
-          <PaddedContentView padTop={padAnswerTop}>
-            <Text style={commonStyles.onBackground}>Log in to check your answers and track your progress.</Text>
-            <PrimaryActionButton
-              testID={'puzzleLogin-button'}
-              buttonText={'Login'}
-              onPress={() => openUrl(appUrl('login'))}
-              style={commonStyles.marginTopSmall}
-            />
-          </PaddedContentView>
-        </View>
+        <PaddedContentView padTop={padAnswerTop}>
+          <Text style={commonStyles.onBackground}>Log in to check your answers and track your progress.</Text>
+          <PrimaryActionButton
+            testID={'puzzleLogin-button'}
+            buttonText={'Login'}
+            onPress={() => openUrl(appUrl('login'))}
+            style={commonStyles.marginTopSmall}
+          />
+        </PaddedContentView>
       )}
     </>
   );

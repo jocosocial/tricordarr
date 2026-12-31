@@ -148,17 +148,14 @@ const BoardgameScreenInner = ({navigation, route}: Props) => {
       {!!data.donatedBy && <DataFieldListItem title={'Donated By'} description={data.donatedBy} />}
     </RowGroup>
   );
-  // In a plain View: PaddedContentView is flex: 1, which would stretch it down a column beside a taller one.
   const expansions = (data.isExpansion || data.hasExpansions) && (
-    <View>
-      <PaddedContentView padTop={true}>
-        <PrimaryActionButton
-          testID={'expansions-button'}
-          buttonText={'Expansions'}
-          onPress={() => openPath(AppPaths.boardgameExpansions(route.params.boardgameID))}
-        />
-      </PaddedContentView>
-    </View>
+    <PaddedContentView padTop={true}>
+      <PrimaryActionButton
+        testID={'expansions-button'}
+        buttonText={'Expansions'}
+        onPress={() => openPath(AppPaths.boardgameExpansions(route.params.boardgameID))}
+      />
+    </PaddedContentView>
   );
   // Columns only when the wide one has something in it. Otherwise the summary would sit in two fifths of an empty row.
   const inColumns = pageSpace === 'columns' && (!!description || !!details);

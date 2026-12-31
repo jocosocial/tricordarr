@@ -57,25 +57,14 @@ export const UserProfileView = ({user, note, contentLinks}: UserProfileViewProps
     [commonStyles, styleDefaults.marginSize, theme.colors],
   );
 
-  // Each piece sits in a plain View: PaddedContentView is flex: 1, which spreads its siblings apart when the
-  // side column is stretched alongside the taller cards column.
   const identity = (
     <>
-      <View>
-        <PaddedContentView padTop={true} style={styles.listContentCenter}>
-          <UserProfileAvatar user={user} />
-        </PaddedContentView>
-      </View>
-      <View>
-        <PaddedContentView>
-          <UserBylineTag
-            user={user.header}
-            includePronoun={false}
-            variant={'headlineMedium'}
-            style={styles.titleText}
-          />
-        </PaddedContentView>
-      </View>
+      <PaddedContentView padTop={true} style={styles.listContentCenter}>
+        <UserProfileAvatar user={user} />
+      </PaddedContentView>
+      <PaddedContentView>
+        <UserBylineTag user={user.header} includePronoun={false} variant={'headlineMedium'} style={styles.titleText} />
+      </PaddedContentView>
     </>
   );
 

@@ -210,7 +210,7 @@ export const RecoveryKeyScreen = ({navigation, route}: Props) => {
         </PaddedContentView>
       </ScrollingContentView>
       <View style={styles.bottomContainer} onLayout={onFooterLayout}>
-        <PaddedContentView>
+        <PaddedContentView style={commonStyles.flex}>
           <PrimaryActionButton
             testID={'acknowledged-button'}
             buttonColor={theme.colors.twitarrPositiveButton}
