@@ -19,6 +19,7 @@ import {useDownloadSheet} from '#src/Context/Contexts/DownloadSheetContext';
 import {useFeature} from '#src/Context/Contexts/FeatureContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
+import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {useKeyboardSubmit} from '#src/Hooks/Keyboard/useKeyboardSubmit';
 import {usePagination} from '#src/Hooks/List/usePagination';
@@ -41,6 +42,7 @@ import {
 import type {NotificationLogEntry} from '#src/Libraries/NotificationLog/types';
 import {useCommonStack} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useNotificationLogQuery} from '#src/Queries/Alert/NotificationQueries';
+import {PreRegistrationScreen} from '#src/Screens/Checkpoint/PreRegistrationScreen';
 import {NotificationTypeData} from '#src/Structs/SocketStructs';
 
 const TIME_FILTER_MS: Record<Exclude<NotificationLogTimeFilter, 'all'>, number> = {
@@ -92,15 +94,23 @@ const NotificationLogSearchHeader = ({onSearch}: NotificationLogSearchHeaderProp
  * what it sent the signed-in user. Rows the server logged but this device never received are
  * marked missed, and rows the device received that the server has no record of are marked too.
  * See src/Libraries/NotificationLog for how local entries are recorded on each platform. If the
- * server log is unavailable (feature off, pre-registration, request failed) only the local log
+ * server log is unavailable (feature off, request failed) only the local log
  * shows, unmarked.
  */
-export const NotificationLogScreen = () => {
+export const NotificationLogScreen = () => (
+  <PreRegistrationScreen helpPath={AppPaths.notificationLogHelp()}>
+    <NotificationLogScreenInner />
+  </PreRegistrationScreen>
+);
+
+/** The log itself, which only mounts out of pre-registration: nothing records or serves events during it. */
+const NotificationLogScreenInner = () => {
   const navigation = useCommonStack();
   const openPath = useOpenPath();
   const flashListRef = useRef<FlashListRef<NotificationLogItem>>(null);
   const {currentAccount} = useSession();
   const {getIsDisabled} = useFeature();
+  const {commonStyles} = useStyles();
   const {openDownloadSheet} = useDownloadSheet();
   const {setSnackbarPayload} = useSnackbar();
   const [entries, setEntries] = useState<NotificationLogEntry[]>([]);
@@ -291,11 +301,12 @@ export const NotificationLogScreen = () => {
   return (
     <AppView>
       {serverLogEnabled && isServerError && (
-        <PaddedContentView padTop={true}>
+        // Not a PaddedContentView: that one grows, and would push the list halfway down the screen.
+        <View style={commonStyles.paddingSmall}>
           <HelperText type={'info'} visible={true}>
             The server's notification log could not be loaded. Showing this device's log only.
           </HelperText>
-        </PaddedContentView>
+        </View>
       )}
       <AppFlashList<NotificationLogItem>
         ref={flashListRef}
