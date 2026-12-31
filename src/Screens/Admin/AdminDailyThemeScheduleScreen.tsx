@@ -10,6 +10,8 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormSection} from '#src/Components/Forms/FormSection';
+import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {DailyThemeCardList} from '#src/Components/Lists/DailyThemeCardList';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {GroupHeading} from '#src/Components/Lists/RowGroup';
@@ -159,25 +161,30 @@ const AdminDailyThemeScheduleScreenInner = () => {
           validate={validateOffset}
           onSubmit={onPreview}>
           {({handleSubmit}) => (
-            <FormSection
-              title={'Offset'}
-              leading={<DataFieldListItem inline={true} title={"Today's Cruise Day"} description={cruiseDayIndex} />}>
-              <TextField
-                name={'cruiseDayOffset'}
-                testID={'cruiseDayOffset-field'}
-                label={'Cruise Day Offset'}
-                keyboardType={'numbers-and-punctuation'}
-                infoText={
-                  'Added to each theme day. Leave at 0 normally; use a large value (e.g. 201) to test with a schedule from outside the cruise week.'
-                }
-              />
-              <PrimaryActionButton
-                testID={'themeSchedulePreview-button'}
-                keyboardSubmit={true}
-                buttonText={'Preview'}
-                onPress={handleSubmit}
-              />
-            </FormSection>
+            <GroupedFormView>
+              <FormSection
+                title={'Offset'}
+                leading={<DataFieldListItem inline={true} title={"Today's Cruise Day"} description={cruiseDayIndex} />}>
+                <TextField
+                  name={'cruiseDayOffset'}
+                  testID={'cruiseDayOffset-field'}
+                  label={'Cruise Day Offset'}
+                  keyboardType={'numbers-and-punctuation'}
+                  inline={true}
+                  infoText={
+                    'Added to each theme day. Leave at 0 normally; use a large value (e.g. 201) to test with a schedule from outside the cruise week.'
+                  }
+                />
+              </FormSection>
+              <FormView>
+                <PrimaryActionButton
+                  testID={'themeSchedulePreview-button'}
+                  keyboardSubmit={true}
+                  buttonText={'Preview'}
+                  onPress={handleSubmit}
+                />
+              </FormView>
+            </GroupedFormView>
           )}
         </Formik>
         {data && nothingToApply && (
@@ -196,19 +203,23 @@ const AdminDailyThemeScheduleScreenInner = () => {
           initialValues={{skipNew: false, skipDiff: false, skipDelete: false}}
           onSubmit={onApply}>
           {({handleSubmit}) => (
-            <FormSection>
-              <BooleanField name={'skipNew'} testID={'skipNew-switch'} label={'Skip new themes'} />
-              <BooleanField name={'skipDiff'} testID={'skipDiff-switch'} label={'Skip modified themes'} />
-              <BooleanField name={'skipDelete'} testID={'skipDelete-switch'} label={'Skip deleted themes'} />
-              <PrimaryActionButton
-                testID={'themeScheduleApply-button'}
-                buttonText={'Apply'}
-                onPress={handleSubmit}
-                // The listed changes are for the previous offset until the new preview loads.
-                disabled={nothingToApply || isPlaceholderData || applyMutation.isPending}
-                isLoading={applyMutation.isPending}
-              />
-            </FormSection>
+            <GroupedFormView>
+              <FormSection>
+                <BooleanField name={'skipNew'} testID={'skipNew-switch'} label={'Skip new themes'} />
+                <BooleanField name={'skipDiff'} testID={'skipDiff-switch'} label={'Skip modified themes'} />
+                <BooleanField name={'skipDelete'} testID={'skipDelete-switch'} label={'Skip deleted themes'} />
+              </FormSection>
+              <FormView>
+                <PrimaryActionButton
+                  testID={'themeScheduleApply-button'}
+                  buttonText={'Apply'}
+                  onPress={handleSubmit}
+                  // The listed changes are for the previous offset until the new preview loads.
+                  disabled={nothingToApply || isPlaceholderData || applyMutation.isPending}
+                  isLoading={applyMutation.isPending}
+                />
+              </FormView>
+            </GroupedFormView>
           )}
         </Formik>
       </ScrollingContentView>

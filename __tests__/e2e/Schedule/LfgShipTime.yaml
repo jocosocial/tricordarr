@@ -12,7 +12,7 @@
 #   LFG_TITLE Optional. Title of the LFG.
 #   DAY       Optional. Day of February 2027 (20-27). Default 21 (Sunday, Eastern time).
 #   LABEL     Optional. Expected ship time label, GMT-4 or GMT-5. Default GMT-5.
-#   TIME_TEXT Optional. Expected text of the time button, as a regex. The flow does not set the time: the form
+#   TIME_TEXT Optional. Expected value of the time row, as a regex. The flow does not set the time: the form
 #             offers the next full hour of ship time, so the default is any time.
 #   SHOWN     Optional. Expected start as the detail screen shows it, without the zone. Default any time on Sun Feb 21.
 appId: ${APP_ID}
@@ -63,8 +63,7 @@ env:
 - tapOn: 'Save'
 - waitForAnimationToEnd
 # The time is left as the form offers it: the next full hour of ship time.
-- assertVisible: 'Time \(${TIME_TEXT}\)'
-- assertVisible: 'Ship time \(${LABEL}\)'
+- assertVisible: 'Time, ${TIME_TEXT}, Ship time \(${LABEL}\)'
 - scrollUntilVisible:
     element:
       id: 'lfgSubmit-button'

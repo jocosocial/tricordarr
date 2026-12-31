@@ -1,15 +1,12 @@
 import {format} from 'date-fns';
 import {useField, useFormikContext} from 'formik';
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
-import {Button} from 'react-native-paper';
+import {View} from 'react-native';
 import {DatePickerModal} from 'react-native-paper-dates';
 import type {CalendarDate, ValidRangeType} from 'react-native-paper-dates/src/Date/Calendar';
 
-import {HelperText} from '#src/Components/Text/HelperText';
+import {ValueRow} from '#src/Components/Forms/Fields/ValueRow';
 import {useCruise} from '#src/Context/Contexts/CruiseContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {useServerProfile} from '#src/Hooks/Server/useServerProfile';
 import {wallClockOfInstant, wallClockToPickerDate} from '#src/Libraries/Time/ShipTime';
 
@@ -29,7 +26,7 @@ interface DatePickerFieldProps {
 }
 
 /**
- * Formik date field backed by react-native-paper-dates.
+ * Formik date field backed by react-native-paper-dates, as a row of a `RowGroup`.
  * Does not restrict selection to the cruise week unless `limitRange` is set.
  */
 export const DatePickerField = ({
@@ -45,10 +42,8 @@ export const DatePickerField = ({
   const {startDate, endDate} = useCruise();
   const {portTimeZoneID} = useServerProfile();
   const [field, meta] = useField<Date>(name);
-  const {setFieldValue} = useFormikContext();
+  const {setFieldValue, isSubmitting} = useFormikContext();
   const [visible, setVisible] = React.useState(false);
-  const {commonStyles, styleDefaults} = useStyles();
-  const {theme} = useAppTheme();
 
   // The sailing's first and last calendar days in the port zone, as picker dates. The device zone only carries them.
   const cruiseRange = React.useMemo(() => {
@@ -68,58 +63,23 @@ export const DatePickerField = ({
     }
   };
 
-  const styles = StyleSheet.create({
-    button: {
-      ...commonStyles.roundedBorder,
-      ...commonStyles.flex,
-      minHeight: 48,
-      borderColor: meta.error ? theme.colors.error : theme.colors.onBackground,
-    },
-    text: {
-      // paddingLeft: 8,
-      fontSize: styleDefaults.fontSize,
-      fontWeight: 'normal',
-      ...commonStyles.fontFamilyNormal,
-      // minHeight on the button owns the height; Paper's default vertical label margin would only pad it.
-      marginVertical: 0,
-      marginHorizontal: 14,
-    },
-    errorText: {
-      paddingHorizontal: 0,
-    },
-    content: {
-      ...commonStyles.flexRow,
-      ...commonStyles.flex,
-      minHeight: 48,
-      justifyContent: 'flex-start',
-    },
-  });
-
   // The value is a picker date: a device-local carrier for a ship calendar date (see `wallClockToPickerDate`), so it is
-  // formatted in the device zone it was built in. That reads the same calendar date in every zone.
+  // formatted in the device zone it was built in. That reads the same calendar date in every zone. A date that can be
+  // outside the cruise week shows its year.
   const getDateFormat = () => {
-    return format(field.value, 'MM/dd/yyyy');
+    return format(field.value, limitRange ? 'EEE, MMM d' : 'EEE, MMM d, yyyy');
   };
 
   return (
     <View>
-      <Button
+      <ValueRow
         testID={testID}
-        disabled={disabled}
-        buttonColor={theme.colors.background}
-        textColor={theme.colors.onBackground}
-        labelStyle={styles.text}
-        contentStyle={styles.content}
-        style={styles.button}
+        label={label}
+        value={getDateFormat()}
+        errorText={meta.error}
+        disabled={disabled || isSubmitting}
         onPress={() => setVisible(true)}
-        mode={'outlined'}>
-        {label} ({getDateFormat()})
-      </Button>
-      {meta.error && (
-        <HelperText style={styles.errorText} type={'error'}>
-          {meta.error}
-        </HelperText>
-      )}
+      />
       <DatePickerModal
         visible={visible}
         onDismiss={onDismiss}

@@ -46,12 +46,12 @@ env:
 - tapOn: 'Save'
 - waitForAnimationToEnd
 # The label follows the chosen date: Feb 24 is on Atlantic time.
-- assertVisible: 'Ship time \(GMT-4\)'
-# The form offers the next full hour of ship time, so remember what the time button says and check the edit form
+- assertVisible: '.*Ship time \(GMT-4\).*'
+# The form offers the next full hour of ship time, so remember what the time row says and check the edit form
 # shows the same.
 - copyTextFrom:
     id: 'personalEventStartTime-button'
-- evalScript: ${output.timeText = maestro.copiedText.replace('Time (', '').replace(')', '')}
+- evalScript: ${output.timeText = maestro.copiedText.split(', ')[1]}
 - scrollUntilVisible:
     element:
       id: 'personalEventSubmit-button'
@@ -65,9 +65,9 @@ env:
 - tapOn:
     id: 'headerEdit-headerButton'
 - waitForAnimationToEnd
-- assertVisible: 'Date \(02/24/2027\)'
-- assertVisible: 'Time .*${output.timeText}.*'
-- assertVisible: 'Ship time \(GMT-4\)'
+- assertVisible: 'Date, Wed, Feb 24'
+- assertVisible: 'Time, ${output.timeText}, .*'
+- assertVisible: '.*Ship time \(GMT-4\).*'
 # Save is disabled until something changes, so change the title (twice) and check the time stays put.
 - repeat:
     times: 2
@@ -89,15 +89,15 @@ env:
       - tapOn:
           id: 'headerEdit-headerButton'
       - waitForAnimationToEnd
-      - assertVisible: 'Date \(02/24/2027\)'
-      - assertVisible: 'Time .*${output.timeText}.*'
+      - assertVisible: 'Date, Wed, Feb 24'
+      - assertVisible: 'Time, ${output.timeText}, .*'
 # Move it to Mon Feb 22, which is on Eastern time.
 - tapOn:
     id: 'personalEventStartDate-button'
 - tapOn: '22'
 - tapOn: 'Save'
 - waitForAnimationToEnd
-- assertVisible: 'Ship time \(GMT-5\)'
+- assertVisible: '.*Ship time \(GMT-5\).*'
 - scrollUntilVisible:
     element:
       id: 'personalEventSubmit-button'
@@ -116,7 +116,7 @@ env:
 - tapOn: '24'
 - tapOn: 'Save'
 - waitForAnimationToEnd
-- assertVisible: 'Ship time \(GMT-4\)'
+- assertVisible: '.*Ship time \(GMT-4\).*'
 - scrollUntilVisible:
     element:
       id: 'personalEventSubmit-button'

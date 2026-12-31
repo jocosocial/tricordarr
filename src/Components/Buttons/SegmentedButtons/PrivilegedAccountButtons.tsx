@@ -3,8 +3,10 @@ import {Text} from 'react-native-paper';
 
 import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppSegmentedButtons';
 import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {GroupContentRow} from '#src/Components/Lists/RowGroup';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
 import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
+import {useInsideRowGroup} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -39,6 +41,7 @@ export const PrivilegedAccountButtons = ({
   const [forUser, setForUser] = useState(asPrivilegedUser || profilePublicData?.header.username);
   const {theme} = useAppTheme();
   const {commonStyles} = useStyles();
+  const inGroup = useInsideRowGroup();
   const [buttons, setButtons] = useState<SegmentedButtonType[]>([]);
 
   useEffect(() => {
@@ -109,12 +112,13 @@ export const PrivilegedAccountButtons = ({
   ]);
 
   if (buttons.length > 0 && forUser) {
-    return (
+    const content = (
       <>
         {label && <Text style={commonStyles.marginBottomSmall}>{label}</Text>}
         <AppSegmentedButtons value={forUser} onValueChange={setForUser} buttons={buttons} />
       </>
     );
+    return inGroup ? <GroupContentRow>{content}</GroupContentRow> : content;
   }
 
   return <></>;

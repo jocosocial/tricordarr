@@ -14,6 +14,7 @@ import {Alert} from 'react-native';
 import {act, create, type ReactTestRenderer} from 'react-test-renderer';
 
 import {UnsavedChangesGuardField} from '#src/Components/Forms/Fields/UnsavedChangesGuardField';
+import {leaveWithoutAsking} from '#src/Libraries/UnsavedWork';
 
 interface Values {
   recap: string;
@@ -44,7 +45,7 @@ const Form = () => (
   <Formik<Values> initialValues={{recap: ''}} onSubmit={() => {}}>
     {props => {
       form = props;
-      return <UnsavedChangesGuardField isSaved={isSaved} />;
+      return <UnsavedChangesGuardField isSaved={isSaved} restore={true} />;
     }}
   </Formik>
 );
@@ -122,6 +123,38 @@ describe('UnsavedChangesGuardField', () => {
     await act(async () => ref.goBack());
     expect(alert).toHaveBeenCalledTimes(1);
     expect(openEvent()).toBe('first');
+  });
+
+  it('does not count a field that was entered and left as it was', async () => {
+    await act(async () => {
+      await form.setFieldTouched('recap', true);
+    });
+    await act(async () => ref.goBack());
+    expect(alert).not.toHaveBeenCalled();
+    expect(ref.getCurrentRoute()?.name).toBe('List');
+  });
+
+  it('lets a form that is submitting close itself without asking', async () => {
+    await type('It went well');
+    await act(async () => form.setSubmitting(true));
+    await act(async () => ref.goBack());
+    expect(alert).not.toHaveBeenCalled();
+    expect(ref.getCurrentRoute()?.name).toBe('List');
+  });
+
+  it('lets a screen leave without asking once, when it says so', async () => {
+    await type('It went well');
+    await act(async () => {
+      leaveWithoutAsking();
+      ref.goBack();
+    });
+    expect(alert).not.toHaveBeenCalled();
+    expect(ref.getCurrentRoute()?.name).toBe('List');
+
+    await pick('second');
+    await type('Another recap');
+    await act(async () => ref.goBack());
+    expect(alert).toHaveBeenCalledTimes(1);
   });
 
   it('closes a saved form without asking', async () => {

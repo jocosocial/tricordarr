@@ -9,7 +9,9 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {SuggestedTextField} from '#src/Components/Forms/Fields/SuggestedTextField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
 import {useUserLocationSuggestions} from '#src/Hooks/Events/useLocationSuggestions';
@@ -93,76 +95,84 @@ export const QuartermasterForm = ({
   return (
     <Formik initialValues={initialValues} onSubmit={handleSubmit} validationSchema={validationSchema}>
       {({handleSubmit: submitForm, isSubmitting, isValid, dirty, values}) => (
-        <FormView>
+        <GroupedFormView>
           <DirtyDetectionField />
-          <AvatarImageField<QuartermasterFormValues>
-            name={'image'}
-            testIDPrefix={'quartermasterImage'}
-            imageData={initialValues.image}
-            disableDelete={!values.image.filename && !values.image.image}
-          />
-          <PickerField<QuartermasterCategory>
-            name={'category'}
-            testID={'quartermasterCategory-picker'}
-            label={'Category'}
-            value={values.category}
-            choices={QuartermasterCategoryHelpers.all}
-            getTitle={category => (category ? QuartermasterCategoryHelpers.getDescription(category) : 'Select')}
-          />
-          <TextField
-            name={'itemName'}
-            testID={'quartermasterName-input'}
-            label={'Item Name'}
-            autoCapitalize={'sentences'}
-            maxLength={QUARTERMASTER_NAME_MAX}
-          />
-          <TextField
-            name={'itemDescription'}
-            testID={'quartermasterDescription-input'}
-            label={'Description (optional)'}
-            autoCapitalize={'sentences'}
-            multiline={true}
-            numberOfLines={3}
-            maxLength={QUARTERMASTER_DESCRIPTION_MAX}
-          />
-          <SuggestedTextField
-            name={'location'}
-            testID={'quartermasterLocation-input'}
-            label={'Location (optional)'}
-            autoCapitalize={'sentences'}
-            maxLength={QUARTERMASTER_LOCATION_MAX}
-            suggestions={locationSuggestions}
-          />
-          <BooleanField
-            name={'hideOwnerName'}
-            testID={'quartermasterHideOwner-switch'}
-            label={'Post anonymously'}
-            helperText={'Hides your name from other users. A location is required so people can find you.'}
-          />
-          <PrimaryActionButton
-            disabled={isSubmitting || !isValid || !dirty}
-            isLoading={isSubmitting && !addingAnother}
-            onPress={() => {
-              addAnotherRef.current = false;
-              submitForm();
-            }}
-            buttonText={buttonText}
-            testID={'quartermasterSubmit-button'}
-          />
-          {onSubmitAndAddAnother && (
+          <FormSection title={'Photo'}>
+            <AvatarImageField<QuartermasterFormValues>
+              name={'image'}
+              testIDPrefix={'quartermasterImage'}
+              imageData={initialValues.image}
+              disableDelete={!values.image.filename && !values.image.image}
+            />
+          </FormSection>
+          <FormSection title={'Item'}>
+            <PickerField<QuartermasterCategory>
+              name={'category'}
+              testID={'quartermasterCategory-picker'}
+              label={'Category'}
+              value={values.category}
+              choices={QuartermasterCategoryHelpers.all}
+              getTitle={category => (category ? QuartermasterCategoryHelpers.getDescription(category) : 'Select')}
+            />
+            <TextField
+              name={'itemName'}
+              testID={'quartermasterName-input'}
+              label={'Item Name'}
+              autoCapitalize={'sentences'}
+              maxLength={QUARTERMASTER_NAME_MAX}
+            />
+            <TextField
+              name={'itemDescription'}
+              testID={'quartermasterDescription-input'}
+              label={'Description (optional)'}
+              autoCapitalize={'sentences'}
+              multiline={true}
+              numberOfLines={3}
+              maxLength={QUARTERMASTER_DESCRIPTION_MAX}
+            />
+          </FormSection>
+          <FormSection title={'Where to Find It'}>
+            <SuggestedTextField
+              name={'location'}
+              testID={'quartermasterLocation-input'}
+              label={'Location (optional)'}
+              autoCapitalize={'sentences'}
+              maxLength={QUARTERMASTER_LOCATION_MAX}
+              suggestions={locationSuggestions}
+            />
+            <BooleanField
+              name={'hideOwnerName'}
+              testID={'quartermasterHideOwner-switch'}
+              label={'Post anonymously'}
+              helperText={'Hides your name from other users. A location is required so people can find you.'}
+            />
+          </FormSection>
+          <FormView>
             <PrimaryActionButton
               disabled={isSubmitting || !isValid || !dirty}
-              isLoading={isSubmitting && addingAnother}
+              isLoading={isSubmitting && !addingAnother}
               onPress={() => {
-                addAnotherRef.current = true;
-                setAddingAnother(true);
+                addAnotherRef.current = false;
                 submitForm();
               }}
-              buttonText={'Save & Add Another'}
-              testID={'quartermasterSubmitAddAnother-button'}
+              buttonText={buttonText}
+              testID={'quartermasterSubmit-button'}
             />
-          )}
-        </FormView>
+            {onSubmitAndAddAnother && (
+              <PrimaryActionButton
+                disabled={isSubmitting || !isValid || !dirty}
+                isLoading={isSubmitting && addingAnother}
+                onPress={() => {
+                  addAnotherRef.current = true;
+                  setAddingAnother(true);
+                  submitForm();
+                }}
+                buttonText={'Save & Add Another'}
+                testID={'quartermasterSubmitAddAnother-button'}
+              />
+            )}
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

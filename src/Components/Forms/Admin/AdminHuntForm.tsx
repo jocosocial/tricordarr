@@ -8,6 +8,7 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import type {AdminHuntFormValues} from '#src/Types/FormValues';
 
 interface AdminHuntFormProps {
@@ -33,7 +34,7 @@ export const AdminHuntForm = ({initialValues, onSubmit, buttonText, showPuzzlesF
       validationSchema={validationSchema}
       enableReinitialize={true}>
       {({handleSubmit, isSubmitting, isValid}) => (
-        <>
+        <GroupedFormView>
           <DirtyDetectionField />
           <FormSection title={'Hunt'}>
             <TextField name={'title'} testID={'huntTitle-field'} label={'Title'} />
@@ -55,7 +56,7 @@ export const AdminHuntForm = ({initialValues, onSubmit, buttonText, showPuzzlesF
               isLoading={isSubmitting}
             />
           </FormView>
-        </>
+        </GroupedFormView>
       )}
     </Formik>
   );

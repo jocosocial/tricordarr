@@ -14,6 +14,7 @@ import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeleteDailyTheme} from '#src/Libraries/Alerts/AdminAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {leaveWithoutAsking} from '#src/Libraries/UnsavedWork';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useCreateDailyThemeMutation,
@@ -127,6 +128,7 @@ const AdminDailyThemeEditScreenInner = ({navigation, theme}: Props & {theme: Dai
                     onSuccess: () => {
                       setSnackbarPayload({message: 'Daily theme deleted.', messageType: 'success'});
                       // The theme screen beneath this one would now show a theme that no longer exists.
+                      leaveWithoutAsking();
                       openPath(AppPaths.dailyThemes());
                     },
                   }),

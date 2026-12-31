@@ -1,11 +1,14 @@
 import {Formik, type FormikHelpers, type FormikProps, useFormikContext} from 'formik';
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import * as Yup from 'yup';
 
 import {PrivilegedAccountButtons} from '#src/Components/Buttons/SegmentedButtons/PrivilegedAccountButtons';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
-import {FormView} from '#src/Components/Forms/FormView';
+import {FormSection} from '#src/Components/Forms/FormSection';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
+import {useElevation} from '#src/Context/Contexts/ElevationContext';
+import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 import {useElevationFieldSync} from '#src/Hooks/Elevation/useElevationFieldSync';
 import {InfoStringValidation} from '#src/Libraries/ValidationSchema';
 import type {ForumThreadValues} from '#src/Types/FormValues';
@@ -35,21 +38,26 @@ const InnerForm = ({onValidationChange}: InnerFormProps) => {
   }, [isValid, dirty, onValidationChange]);
 
   return (
-    <FormView>
+    <GroupedFormView>
       <DirtyDetectionField />
-      <TextField name={'title'} testID={'forumCreateTitle-input'} label={'Title'} />
-      <PrivilegedAccountButtons testIDPrefix={'forumCreatePostAs'} label={'Post as User'} />
-    </FormView>
+      <FormSection>
+        <TextField name={'title'} testID={'forumCreateTitle-input'} label={'Title'} />
+        <PrivilegedAccountButtons testIDPrefix={'forumCreatePostAs'} label={'Post as User'} />
+      </FormSection>
+    </GroupedFormView>
   );
 };
 
 export const ForumCreateForm = ({onSubmit, formRef, onValidationChange}: ForumCreateFormProps) => {
-  const initialValues: ForumThreadValues = {
+  const {asPrivilegedUser} = useElevation();
+  // Opens with the account the screen already posts as, so that alone is not an unsaved change. Read once: the form
+  // takes new initial values as a reason to start over, which would throw the title away.
+  const [initialValues] = useState<ForumThreadValues>(() => ({
     title: '',
-    postAsModerator: false,
-    postAsTwitarrTeam: false,
-    postAsCommunitySupport: false,
-  };
+    postAsModerator: asPrivilegedUser === PrivilegedUserAccounts.moderator,
+    postAsTwitarrTeam: asPrivilegedUser === PrivilegedUserAccounts.TwitarrTeam,
+    postAsCommunitySupport: asPrivilegedUser === PrivilegedUserAccounts.CommunitySupport,
+  }));
   return (
     <Formik
       innerRef={formRef}

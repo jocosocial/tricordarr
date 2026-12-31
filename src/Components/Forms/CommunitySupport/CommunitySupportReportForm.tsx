@@ -10,6 +10,7 @@ import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {CommunitySupportReportIntent} from '#src/Enums/CommunitySupport';
 import {CommunitySupportReportIntentHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {
@@ -73,7 +74,7 @@ export const CommunitySupportReportForm = ({initialValues, onSubmit}: CommunityS
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, isSubmitting, isValid, dirty, values}) => (
-        <>
+        <GroupedFormView>
           <DirtyDetectionField />
           <FormSection>
             <TextField
@@ -95,6 +96,7 @@ export const CommunitySupportReportForm = ({initialValues, onSubmit}: CommunityS
               name={'reporterCabin'}
               testID={'communitySupportReporterCabin-input'}
               label={'Cabin number (optional)'}
+              inline={true}
               maxLength={COMMUNITY_SUPPORT_CABIN_MAX}
             />
           </FormSection>
@@ -187,7 +189,7 @@ export const CommunitySupportReportForm = ({initialValues, onSubmit}: CommunityS
               testID={'communitySupportSubmit-button'}
             />
           </FormView>
-        </>
+        </GroupedFormView>
       )}
     </Formik>
   );

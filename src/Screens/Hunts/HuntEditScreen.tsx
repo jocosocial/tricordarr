@@ -20,6 +20,7 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {assertStickersWithinLimits, parseHuntPuzzlesJson} from '#src/Libraries/Admin/HuntPuzzles';
 import {alertDeleteHunt} from '#src/Libraries/Alerts/AdminAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {leaveWithoutAsking} from '#src/Libraries/UnsavedWork';
 import {routeHasID} from '#src/Navigation/Split/PaneModel';
 import {CommonStackComponents, type CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useCreateHuntMutation, useDeleteHuntMutation, usePatchHuntMutation} from '#src/Queries/Admin/HuntMutations';
@@ -68,6 +69,7 @@ const HuntEditScreenInner = ({route, navigation}: Props) => {
 
   /** Leaves the form after a delete, along with the hunt's own screen below it, which has nothing left to show. */
   const closeDeletedHunt = (deletedID: string) => {
+    leaveWithoutAsking();
     const {routes, index} = navigation.getState();
     const isHuntBelow = routeHasID(routes[index - 1], [CommonStackComponents.huntScreen], 'huntID', deletedID);
     if (isHuntBelow && index > 1) {

@@ -21,6 +21,7 @@ import {
   instantToPickerValues,
   pickerValuesToWallClockString,
 } from '#src/Libraries/Time/ShipTime';
+import {leaveWithoutAsking} from '#src/Libraries/UnsavedWork';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useCreateAnnouncementMutation,
@@ -141,6 +142,7 @@ const AdminAnnouncementEditScreenInner = ({
                   deleteMutation.mutate(announcement.id, {
                     onSuccess: () => {
                       setSnackbarPayload({message: 'Announcement deleted.', messageType: 'success'});
+                      leaveWithoutAsking();
                       navigation.goBack();
                     },
                   }),

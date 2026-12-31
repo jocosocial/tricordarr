@@ -10,7 +10,9 @@ import {FezTypePickerField} from '#src/Components/Forms/Fields/FezTypePickerFiel
 import {ShipTimePickerField} from '#src/Components/Forms/Fields/ShipTimePickerField';
 import {SuggestedTextField} from '#src/Components/Forms/Fields/SuggestedTextField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {usePublicLocationSuggestions} from '#src/Hooks/Events/useLocationSuggestions';
 import {
   DateValidation,
@@ -54,51 +56,61 @@ export const LfgForm = ({
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting, isValid, dirty}) => (
-        <FormView>
+        <GroupedFormView>
           <DirtyDetectionField />
-          <TextField name={'title'} testID={'lfgTitle-input'} label={'Title'} autoCapitalize={'words'} />
-          <SuggestedTextField
-            name={'location'}
-            testID={'lfgLocation-input'}
-            label={'Location'}
-            autoCapitalize={'words'}
-            suggestions={locationSuggestions}
-          />
-          <FezTypePickerField name={'fezType'} testID={'lfgType-button'} label={'Type'} value={values.fezType} />
-          <DatePickerField name={'startDate'} testID={'lfgStartDate-button'} limitRange={true} />
-          <ShipTimePickerField
-            name={'startTime'}
-            dateName={'startDate'}
-            testID={'lfgStartTime-button'}
-            originalTimeZoneID={startTimeZoneID}
-          />
-          <DurationPickerField
-            name={'duration'}
-            testID={'lfgDuration-button'}
-            label={'Duration'}
-            value={values.duration}
-          />
-          <TextField
-            name={'minCapacity'}
-            testID={'lfgMinCapacity-input'}
-            label={'Minimum Attendees Needed'}
-            keyboardType={'numeric'}
-          />
-          <TextField
-            name={'maxCapacity'}
-            testID={'lfgMaxCapacity-input'}
-            label={'Maximum Attendees Desired'}
-            keyboardType={'numeric'}
-          />
-          <TextField name={'info'} testID={'lfgInfo-input'} label={'Event Info'} multiline={true} numberOfLines={3} />
-          <PrimaryActionButton
-            disabled={!values.title || isSubmitting || !isValid || !(dirty || allowPristineSubmit)}
-            isLoading={isSubmitting}
-            onPress={handleSubmit}
-            buttonText={buttonText}
-            testID={'lfgSubmit-button'}
-          />
-        </FormView>
+          <FormSection title={'Details'}>
+            <TextField name={'title'} testID={'lfgTitle-input'} label={'Title'} autoCapitalize={'words'} />
+            <SuggestedTextField
+              name={'location'}
+              testID={'lfgLocation-input'}
+              label={'Location'}
+              autoCapitalize={'words'}
+              suggestions={locationSuggestions}
+            />
+            <FezTypePickerField name={'fezType'} testID={'lfgType-button'} label={'Type'} value={values.fezType} />
+            <TextField name={'info'} testID={'lfgInfo-input'} label={'Event Info'} multiline={true} numberOfLines={3} />
+          </FormSection>
+          <FormSection title={'When'}>
+            <DatePickerField name={'startDate'} testID={'lfgStartDate-button'} limitRange={true} />
+            <ShipTimePickerField
+              name={'startTime'}
+              dateName={'startDate'}
+              testID={'lfgStartTime-button'}
+              originalTimeZoneID={startTimeZoneID}
+            />
+            <DurationPickerField
+              name={'duration'}
+              testID={'lfgDuration-button'}
+              label={'Duration'}
+              value={values.duration}
+            />
+          </FormSection>
+          <FormSection title={'Attendees'}>
+            <TextField
+              name={'minCapacity'}
+              testID={'lfgMinCapacity-input'}
+              label={'Minimum Attendees Needed'}
+              inline={true}
+              keyboardType={'numeric'}
+            />
+            <TextField
+              name={'maxCapacity'}
+              testID={'lfgMaxCapacity-input'}
+              label={'Maximum Attendees Desired'}
+              inline={true}
+              keyboardType={'numeric'}
+            />
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              disabled={!values.title || isSubmitting || !isValid || !(dirty || allowPristineSubmit)}
+              isLoading={isSubmitting}
+              onPress={handleSubmit}
+              buttonText={buttonText}
+              testID={'lfgSubmit-button'}
+            />
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

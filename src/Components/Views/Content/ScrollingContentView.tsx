@@ -44,7 +44,7 @@ interface ScrollingContentViewProps {
   onScroll?: ((event: NativeSyntheticEvent<NativeScrollEvent>) => void) | undefined;
   onLayout?: ((event: LayoutChangeEvent) => void) | undefined;
   style?: StyleProp<ViewStyle>;
-  /** Extra clearance between the focused input's caret and the keyboard. Defaults to styleDefaults.marginSize. */
+  /** Extra clearance between the focused input's caret and the keyboard. The default keeps a form row's error line in view. */
   bottomOffset?: number;
   /**
    * Pad the content's end by the bottom safe-area inset on a tablet without a bottom bar, so it rests clear of the
@@ -157,7 +157,7 @@ export const ScrollingContentView = forwardRef<ScrollViewInstance, PropsWithChil
         // keyboard without firing the button (ScrollView default is "never").
         // Forgot Password and other form screens in this view have the same miss.
         keyboardShouldPersistTaps={'handled'}
-        bottomOffset={bottomOffset ?? styleDefaults.marginSize}
+        bottomOffset={bottomOffset ?? styleDefaults.marginSize * 2}
         contentContainerStyle={contentContainerStyle}
         scrollEnabled={!scrollLocked}
         scrollsToTop={false}>

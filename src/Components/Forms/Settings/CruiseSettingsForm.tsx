@@ -8,7 +8,9 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {SecureTextField} from '#src/Components/Forms/Fields/SecureTextField';
 import {ShipCodePickerField} from '#src/Components/Forms/Fields/ShipCodePickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {DateValidation, IntegerValidation} from '#src/Libraries/ValidationSchema';
 import type {CruiseSettingsFormValues} from '#src/Types/FormValues';
 
@@ -33,42 +35,49 @@ export const CruiseSettingsForm = (props: CruiseSettingsFormProps) => {
       validationSchema={validationSchema}
       enableReinitialize={true}>
       {({handleSubmit, isSubmitting, isValid, dirty, values}) => (
-        <FormView>
+        <GroupedFormView>
           <DirtyDetectionField />
-          <ShipCodePickerField
-            name={'shipCode'}
-            testID={'cruiseShipCode-button'}
-            label={'Ship'}
-            value={values.shipCode}
-          />
-          <DatePickerField name={'startDate'} testID={'cruiseStartDate-button'} />
-          <TextField
-            name={'cruiseLength'}
-            testID={'cruiseLength-input'}
-            label={'Cruise Length (in days)'}
-            keyboardType={'number-pad'}
-          />
-          <TextField name={'portTimeZoneID'} testID={'cruisePortTimeZone-input'} label={'Port Time Zone ID'} />
-          <TextField name={'schedBaseUrl'} testID={'cruiseSchedUrl-input'} label={'Sched Base Url'} />
-          <SecureTextField
-            name={'schedApiKey'}
-            testID={'cruiseSchedApiKey-input'}
-            label={'Sched API Key'}
-            autoCapitalize={'none'}
-            autoCorrect={false}
-            spellCheck={false}
-            textContentType={'none'}
-            autoComplete={'off'}
-            disabled={props.schedApiKeyDisabled}
-          />
-          <PrimaryActionButton
-            disabled={!isValid || isSubmitting || !dirty}
-            isLoading={isSubmitting}
-            onPress={handleSubmit}
-            buttonText={'Save'}
-            testID={'cruiseSettingsSave-button'}
-          />
-        </FormView>
+          <FormSection title={'Voyage'}>
+            <ShipCodePickerField
+              name={'shipCode'}
+              testID={'cruiseShipCode-button'}
+              label={'Ship'}
+              value={values.shipCode}
+            />
+            <DatePickerField name={'startDate'} testID={'cruiseStartDate-button'} />
+            <TextField
+              name={'cruiseLength'}
+              testID={'cruiseLength-input'}
+              label={'Cruise Length (in days)'}
+              keyboardType={'number-pad'}
+              inline={true}
+            />
+            <TextField name={'portTimeZoneID'} testID={'cruisePortTimeZone-input'} label={'Port Time Zone ID'} />
+          </FormSection>
+          <FormSection title={'Sched'}>
+            <TextField name={'schedBaseUrl'} testID={'cruiseSchedUrl-input'} label={'Sched Base Url'} />
+            <SecureTextField
+              name={'schedApiKey'}
+              testID={'cruiseSchedApiKey-input'}
+              label={'Sched API Key'}
+              autoCapitalize={'none'}
+              autoCorrect={false}
+              spellCheck={false}
+              textContentType={'none'}
+              autoComplete={'off'}
+              disabled={props.schedApiKeyDisabled}
+            />
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              disabled={!isValid || isSubmitting || !dirty}
+              isLoading={isSubmitting}
+              onPress={handleSubmit}
+              buttonText={'Save'}
+              testID={'cruiseSettingsSave-button'}
+            />
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

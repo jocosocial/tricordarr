@@ -11,6 +11,7 @@ import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSnackbar} from '#src/Context/Contexts/SnackbarContext';
 import {alertDeleteLocation} from '#src/Libraries/Alerts/AdminAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {leaveWithoutAsking} from '#src/Libraries/UnsavedWork';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useCreateLocationMutation,
@@ -110,6 +111,7 @@ const AdminLocationEditScreenInner = ({navigation, location}: Props & {location:
           void deleteMutation.mutateAsync(location.locationID).then(
             () => {
               setSnackbarPayload({message: 'Location deleted.', messageType: 'success'});
+              leaveWithoutAsking();
               navigation.goBack();
             },
             () => {

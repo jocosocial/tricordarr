@@ -8,7 +8,9 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
@@ -88,33 +90,37 @@ const AdminLocationsSchedVerifyScreenInner = () => {
   const applyForm = (
     <Formik initialValues={{skipNew: false, skipDiff: false, skipDelete: false}} onSubmit={onApply}>
       {({handleSubmit}) => (
-        <FormView>
-          <BooleanField
-            name={'skipNew'}
-            testID={'locationSkipNew-switch'}
-            label={'Skip new locations'}
-            helperText={"Don't add Sched venues that have no location yet."}
-          />
-          <BooleanField
-            name={'skipDiff'}
-            testID={'locationSkipDiff-switch'}
-            label={'Skip changed locations'}
-            helperText={"Don't update locations whose name or address changed in Sched."}
-          />
-          <BooleanField
-            name={'skipDelete'}
-            testID={'locationSkipDelete-switch'}
-            label={'Skip deletes'}
-            helperText={"Don't delete Sched locations that Sched no longer lists."}
-          />
-          <PrimaryActionButton
-            testID={'locationSchedApply-button'}
-            buttonText={'Apply Update'}
-            onPress={handleSubmit}
-            disabled={applyMutation.isPending}
-            isLoading={applyMutation.isPending}
-          />
-        </FormView>
+        <GroupedFormView>
+          <FormSection>
+            <BooleanField
+              name={'skipNew'}
+              testID={'locationSkipNew-switch'}
+              label={'Skip new locations'}
+              helperText={"Don't add Sched venues that have no location yet."}
+            />
+            <BooleanField
+              name={'skipDiff'}
+              testID={'locationSkipDiff-switch'}
+              label={'Skip changed locations'}
+              helperText={"Don't update locations whose name or address changed in Sched."}
+            />
+            <BooleanField
+              name={'skipDelete'}
+              testID={'locationSkipDelete-switch'}
+              label={'Skip deletes'}
+              helperText={"Don't delete Sched locations that Sched no longer lists."}
+            />
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              testID={'locationSchedApply-button'}
+              buttonText={'Apply Update'}
+              onPress={handleSubmit}
+              disabled={applyMutation.isPending}
+              isLoading={applyMutation.isPending}
+            />
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

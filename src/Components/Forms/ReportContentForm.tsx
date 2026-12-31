@@ -4,7 +4,9 @@ import React from 'react';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import type {ReportData} from '#src/Structs/ControllerStructs';
 
@@ -23,25 +25,29 @@ export const ReportContentForm = ({onSubmit}: ReportContentFormProps) => {
   return (
     <Formik enableReinitialize={true} initialValues={initialValues} onSubmit={onSubmit}>
       {({handleSubmit, isSubmitting}) => (
-        <FormView>
+        <GroupedFormView>
           <DirtyDetectionField />
-          <TextField
-            name={'message'}
-            testID={'reportMessage-input'}
-            label={'Additional Information'}
-            multiline={true}
-            numberOfLines={3}
-            autoCapitalize={'sentences'}
-          />
-          <PrimaryActionButton
-            buttonColor={theme.colors.twitarrNegativeButton}
-            buttonText={'Send Report'}
-            onPress={handleSubmit}
-            isLoading={isSubmitting}
-            disabled={isSubmitting}
-            testID={'reportSubmit-button'}
-          />
-        </FormView>
+          <FormSection title={'Report'}>
+            <TextField
+              name={'message'}
+              testID={'reportMessage-input'}
+              label={'Additional Information'}
+              multiline={true}
+              numberOfLines={3}
+              autoCapitalize={'sentences'}
+            />
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              buttonColor={theme.colors.twitarrNegativeButton}
+              buttonText={'Send Report'}
+              onPress={handleSubmit}
+              isLoading={isSubmitting}
+              disabled={isSubmitting}
+              testID={'reportSubmit-button'}
+            />
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

@@ -133,10 +133,13 @@ export const TextGalleryScreen = () => {
           />
           <ContentText text={'Plain content text with an emoji :tf: and #hashtag and @mention.'} />
           <ContentText text={sampleMarkdown} />
-          <Formik initialValues={{text: 'Text field'}} onSubmit={() => {}}>
-            <TextField name={'text'} testID={'textGallery-input'} label={'Text field'} />
-          </Formik>
         </FormSection>
+        <Formik initialValues={{text: 'Text field', count: '6'}} onSubmit={() => {}}>
+          <FormSection title={'Fields'}>
+            <TextField name={'text'} testID={'textGallery-input'} label={'Text field'} />
+            <TextField name={'count'} testID={'textGalleryCount-input'} label={'Short number'} inline={true} />
+          </FormSection>
+        </Formik>
       </ScrollingContentView>
     </AppView>
   );

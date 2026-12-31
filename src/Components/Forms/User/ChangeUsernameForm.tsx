@@ -5,7 +5,9 @@ import * as Yup from 'yup';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {UsernameValidation} from '#src/Libraries/ValidationSchema';
 import type {ChangeUsernameFormValues} from '#src/Types/FormValues';
 
@@ -25,18 +27,22 @@ export const ChangeUsernameForm = ({onSubmit, initialValues}: ChangeUsernameForm
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting, dirty}) => (
-        <FormView>
+        <GroupedFormView>
           <DirtyDetectionField />
-          <UsernameTextField testID={'changeUsername-input'} />
-          <PrimaryActionButton
-            disabled={!values.username || isSubmitting || !dirty}
-            isLoading={isSubmitting}
-            onPress={handleSubmit}
-            buttonText={'Save'}
-            testID={'changeUsernameSave-button'}
-            keyboardSubmit={true}
-          />
-        </FormView>
+          <FormSection>
+            <UsernameTextField testID={'changeUsername-input'} />
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              disabled={!values.username || isSubmitting || !dirty}
+              isLoading={isSubmitting}
+              onPress={handleSubmit}
+              buttonText={'Save'}
+              testID={'changeUsernameSave-button'}
+              keyboardSubmit={true}
+            />
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

@@ -7,7 +7,9 @@ import {DatePickerField} from '#src/Components/Forms/Fields/DatePickerField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {TimePickerField} from '#src/Components/Forms/Fields/TimePickerField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {DAILY_REPORT_MAX_TITLE_LENGTH} from '#src/Libraries/DailyReport';
 import type {AdminDailyReportDetailsFormValues} from '#src/Types/FormValues';
 
@@ -33,29 +35,37 @@ export const AdminDailyReportDetailsForm = ({initialValues, onSubmit}: AdminDail
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, isSubmitting, isValid}) => (
-        <FormView>
+        <GroupedFormView>
           <DirtyDetectionField />
-          <TextField
-            name={'title'}
-            testID={'dailyReportTitle-field'}
-            label={'Title'}
-            maxLength={DAILY_REPORT_MAX_TITLE_LENGTH}
-            infoText={
-              'Times are ship time. Changing the period does not redraft the report. Regenerate the drafted sections afterwards to measure the new period.'
-            }
-          />
-          <DatePickerField name={'startDate'} testID={'dailyReportStartDate-button'} label={'Start Date'} />
-          <TimePickerField name={'startTime'} testID={'dailyReportStartTime-button'} />
-          <DatePickerField name={'endDate'} testID={'dailyReportEndDate-button'} label={'End Date'} />
-          <TimePickerField name={'endTime'} testID={'dailyReportEndTime-button'} />
-          <PrimaryActionButton
-            testID={'dailyReportDetailsSave-button'}
-            buttonText={'Save'}
-            onPress={handleSubmit}
-            disabled={!isValid || isSubmitting}
-            isLoading={isSubmitting}
-          />
-        </FormView>
+          <FormSection>
+            <TextField
+              name={'title'}
+              testID={'dailyReportTitle-field'}
+              label={'Title'}
+              maxLength={DAILY_REPORT_MAX_TITLE_LENGTH}
+              infoText={
+                'Times are ship time. Changing the period does not redraft the report. Regenerate the drafted sections afterwards to measure the new period.'
+              }
+            />
+          </FormSection>
+          <FormSection title={'Start'}>
+            <DatePickerField name={'startDate'} testID={'dailyReportStartDate-button'} label={'Start Date'} />
+            <TimePickerField name={'startTime'} testID={'dailyReportStartTime-button'} />
+          </FormSection>
+          <FormSection title={'End'}>
+            <DatePickerField name={'endDate'} testID={'dailyReportEndDate-button'} label={'End Date'} />
+            <TimePickerField name={'endTime'} testID={'dailyReportEndTime-button'} />
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              testID={'dailyReportDetailsSave-button'}
+              buttonText={'Save'}
+              onPress={handleSubmit}
+              disabled={!isValid || isSubmitting}
+              isLoading={isSubmitting}
+            />
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

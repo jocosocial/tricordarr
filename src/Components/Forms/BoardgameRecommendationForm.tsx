@@ -7,7 +7,9 @@ import {BoardgameAgePickerField} from '#src/Components/Forms/Fields/Boardgames/B
 import {BoardgameComplexityPickerField} from '#src/Components/Forms/Fields/Boardgames/BoardgameComplexityPickerField';
 import {BoardgameDurationPickerField} from '#src/Components/Forms/Fields/Boardgames/BoardgameDurationPickerField';
 import {BoardgameNumPlayersPickerField} from '#src/Components/Forms/Fields/Boardgames/BoardgameNumPlayersPickerField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {IntegerValidation} from '#src/Libraries/ValidationSchema';
 import type {BoardgameRecommendationData} from '#src/Structs/ControllerStructs';
 
@@ -32,19 +34,23 @@ export const BoardgameRecommendationForm = ({
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting, isValid}) => (
-        <FormView>
-          <BoardgameNumPlayersPickerField value={values.numPlayers} />
-          <BoardgameAgePickerField value={values.maxAge} />
-          <BoardgameDurationPickerField value={values.timeToPlay} />
-          <BoardgameComplexityPickerField value={values.complexity} />
-          <PrimaryActionButton
-            disabled={isSubmitting || !isValid}
-            isLoading={isSubmitting}
-            onPress={handleSubmit}
-            buttonText={buttonText}
-            testID={'boardgameRecommend-button'}
-          />
-        </FormView>
+        <GroupedFormView>
+          <FormSection>
+            <BoardgameNumPlayersPickerField value={values.numPlayers} />
+            <BoardgameAgePickerField value={values.maxAge} />
+            <BoardgameDurationPickerField value={values.timeToPlay} />
+            <BoardgameComplexityPickerField value={values.complexity} />
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              disabled={isSubmitting || !isValid}
+              isLoading={isSubmitting}
+              onPress={handleSubmit}
+              buttonText={buttonText}
+              testID={'boardgameRecommend-button'}
+            />
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

@@ -13,6 +13,7 @@ import {Text} from 'react-native-paper';
 import {HighlightOutline} from '#src/Components/Lists/HighlightOutline';
 import {RowGroupContext, RowHighlightContext} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useRenderedTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 
 interface RowGroupProps extends PropsWithChildren {
@@ -22,6 +23,9 @@ interface RowGroupProps extends PropsWithChildren {
 }
 
 const DIVIDER_WIDTH = 1;
+
+/** From this text scale up, a value no longer fits beside its label. */
+const STACK_TEXT_SCALE = 1.3;
 
 /**
  * Flattens fragments and arrays, and drops `null`, `undefined` and booleans, so conditionals and fragments count
@@ -169,12 +173,15 @@ export const useGroupRowStyle = () => {
   const {styleDefaults} = useStyles();
   return useMemo(
     () => ({
-      paddingHorizontal: styleDefaults.marginSize * 0.8,
+      paddingHorizontal: styleDefaults.marginSize / 2,
       paddingVertical: styleDefaults.marginSize / 2,
     }),
     [styleDefaults.marginSize],
   );
 };
+
+/** Whether text is so large that a row should put its value below its label instead of beside it. */
+export const useGroupRowStacked = () => useRenderedTextScale() >= STACK_TEXT_SCALE;
 
 /** A row of a `RowGroup` that holds plain content, such as a paragraph, padded like the other rows. */
 export const GroupContentRow = ({children}: PropsWithChildren) => {

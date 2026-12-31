@@ -12,6 +12,7 @@ import {LoadGateView} from '#src/Components/Views/Static/LoadGateView';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {leaveWithoutAsking} from '#src/Libraries/UnsavedWork';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {useUserNoteCreateMutation, useUserNoteDeleteMutation} from '#src/Queries/Users/UserNoteMutations';
 import {useUsersProfileQuery} from '#src/Queries/Users/UsersQueries';
@@ -70,7 +71,10 @@ const UserPrivateNoteScreenInner = ({navigation, user}: Props & {user: ProfilePu
         userID: user.header.userID,
       },
       {
-        onSuccess: () => navigation.goBack(),
+        onSuccess: () => {
+          leaveWithoutAsking();
+          navigation.goBack();
+        },
       },
     );
   };

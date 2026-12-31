@@ -6,7 +6,9 @@ import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import type {CommunitySupportReportStatus} from '#src/Enums/CommunitySupport';
 import {CommunitySupportReportStatusHelpers} from '#src/Helpers/Enums/CommunitySupportHelpers';
 import {COMMUNITY_SUPPORT_NOTE_MAX} from '#src/Libraries/CommunitySupport/CommunitySupportForm';
@@ -46,33 +48,37 @@ export const CommunitySupportStatusForm = ({
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, isSubmitting, isValid, values}) => (
-        <FormView>
+        <GroupedFormView>
           <DirtyDetectionField />
-          <PickerField<CommunitySupportReportStatus>
-            name={'status'}
-            testID={'communitySupportStatus-picker'}
-            label={'New status'}
-            value={values.status}
-            choices={choices}
-            getTitle={status => (status ? CommunitySupportReportStatusHelpers.getLabel(status) : 'Select')}
-          />
-          <TextField
-            name={'note'}
-            testID={'communitySupportNote-input'}
-            label={'Note (optional)'}
-            autoCapitalize={'sentences'}
-            multiline={true}
-            numberOfLines={3}
-            maxLength={COMMUNITY_SUPPORT_NOTE_MAX}
-          />
-          <PrimaryActionButton
-            disabled={isSubmitting || !isValid}
-            isLoading={isSubmitting}
-            onPress={() => handleSubmit()}
-            buttonText={'Update'}
-            testID={'communitySupportStatusSubmit-button'}
-          />
-        </FormView>
+          <FormSection>
+            <PickerField<CommunitySupportReportStatus>
+              name={'status'}
+              testID={'communitySupportStatus-picker'}
+              label={'New status'}
+              value={values.status}
+              choices={choices}
+              getTitle={status => (status ? CommunitySupportReportStatusHelpers.getLabel(status) : 'Select')}
+            />
+            <TextField
+              name={'note'}
+              testID={'communitySupportNote-input'}
+              label={'Note (optional)'}
+              autoCapitalize={'sentences'}
+              multiline={true}
+              numberOfLines={3}
+              maxLength={COMMUNITY_SUPPORT_NOTE_MAX}
+            />
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              disabled={isSubmitting || !isValid}
+              isLoading={isSubmitting}
+              onPress={() => handleSubmit()}
+              buttonText={'Update'}
+              testID={'communitySupportStatusSubmit-button'}
+            />
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

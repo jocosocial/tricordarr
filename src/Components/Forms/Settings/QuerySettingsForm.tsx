@@ -3,7 +3,7 @@ import React from 'react';
 import * as Yup from 'yup';
 
 import {SliderField} from '#src/Components/Forms/Fields/SliderField';
-import {FormView} from '#src/Components/Forms/FormView';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import type {QuerySettingsFormValues} from '#src/Types/FormValues';
 
 interface QuerySettingsFormProps {
@@ -25,7 +25,7 @@ export const QuerySettingsForm = (props: QuerySettingsFormProps) => {
   return (
     <Formik initialValues={props.initialValues} onSubmit={() => {}} validationSchema={validationSchema}>
       {({values}) => (
-        <FormView>
+        <FormSection title={'Tuning'}>
           <SliderField
             value={values.defaultPageSize}
             maximumValue={50}
@@ -109,7 +109,7 @@ export const QuerySettingsForm = (props: QuerySettingsFormProps) => {
             unit={'second'}
             onSlidingComplete={() => props.onSubmit(values)}
           />
-        </FormView>
+        </FormSection>
       )}
     </Formik>
   );

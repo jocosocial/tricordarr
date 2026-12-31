@@ -3,6 +3,8 @@ import React, {useMemo} from 'react';
 import {Text} from 'react-native-paper';
 
 import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppSegmentedButtons';
+import {GroupContentRow} from '#src/Components/Lists/RowGroup';
+import {useInsideRowGroup} from '#src/Context/Contexts/RowGroupContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -32,6 +34,7 @@ export const AnnouncementPostAsButtons = ({
   const {currentAccount} = useSession();
   const {data: profilePublicData} = useUserProfileQuery();
   const {commonStyles} = useStyles();
+  const inGroup = useInsideRowGroup();
   const accessLevel = currentAccount?.accessLevel;
 
   const buttons = useMemo(() => {
@@ -78,10 +81,11 @@ export const AnnouncementPostAsButtons = ({
     return null;
   }
 
-  return (
+  const content = (
     <>
       {label && <Text style={commonStyles.marginBottomSmall}>{label}</Text>}
       <AppSegmentedButtons value={field.value} onValueChange={helpers.setValue} buttons={buttons} />
     </>
   );
+  return inGroup ? <GroupContentRow>{content}</GroupContentRow> : content;
 };

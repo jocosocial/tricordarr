@@ -16,6 +16,7 @@ import {ClientAppPlatform} from '#src/Enums/ClientAppPlatform';
 import {ClientAppPlatformHelpers} from '#src/Helpers/Enums/ClientAppPlatformHelpers';
 import {alertDeleteClientApp} from '#src/Libraries/Alerts/AdminAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
+import {leaveWithoutAsking} from '#src/Libraries/UnsavedWork';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   useCreateClientAppMutation,
@@ -145,6 +146,7 @@ const AdminClientAppEditScreenInner = ({navigation, app}: Props & {app: ClientAp
                   deleteMutation.mutate(app.clientAppID, {
                     onSuccess: () => {
                       setSnackbarPayload({message: 'Client app deleted.', messageType: 'success'});
+                      leaveWithoutAsking();
                       navigation.goBack();
                     },
                   }),

@@ -11,6 +11,7 @@ import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {TimePickerField} from '#src/Components/Forms/Fields/TimePickerField';
 import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {APIImage} from '#src/Components/Images/APIImage';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import type {AdminHuntPuzzleFormValues} from '#src/Types/FormValues';
@@ -41,7 +42,7 @@ export const AdminPuzzleForm = ({initialValues, stickerFilename, onSubmit}: Admi
       validationSchema={validationSchema}
       enableReinitialize={true}>
       {({handleSubmit, isSubmitting, isValid, values}) => (
-        <>
+        <GroupedFormView>
           <DirtyDetectionField />
           <FormSection title={'Puzzle'}>
             <TextField name={'title'} testID={'puzzleTitle-field'} label={'Title'} />
@@ -89,7 +90,7 @@ export const AdminPuzzleForm = ({initialValues, stickerFilename, onSubmit}: Admi
               isLoading={isSubmitting}
             />
           </FormView>
-        </>
+        </GroupedFormView>
       )}
     </Formik>
   );

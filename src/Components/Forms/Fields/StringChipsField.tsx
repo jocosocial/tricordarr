@@ -1,12 +1,12 @@
 import {useField} from 'formik';
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
-import {IconButton, Text, TextInput} from 'react-native-paper';
+import {type BlurEvent, type FocusEvent, StyleSheet, type TextInputInstance, View} from 'react-native';
 
 import {AppChip} from '#src/Components/Chips/AppChip';
-import {HelperText} from '#src/Components/Text/HelperText';
+import {FieldRow} from '#src/Components/Forms/Fields/FieldRow';
+import {RowIconButton} from '#src/Components/Forms/Fields/RowIconButton';
+import {RowTextInput} from '#src/Components/Forms/Fields/RowTextInput';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useKeyboardSubmit} from '#src/Hooks/Keyboard/useKeyboardSubmit';
 
@@ -20,6 +20,8 @@ interface StringChipsFieldProps {
   inputLabel?: string;
   disabled?: boolean;
 }
+
+/** A list of typed values, bound to a Formik field, as a row of a `RowGroup`: chips, then an input that adds one. */
 export const StringChipsField = ({
   name,
   testID,
@@ -31,28 +33,17 @@ export const StringChipsField = ({
   disabled = false,
 }: StringChipsFieldProps) => {
   const {commonStyles} = useStyles();
-  const {theme} = useAppTheme();
   const [field, _meta, helpers] = useField<string[]>(name);
   const [inputValue, setInputValue] = React.useState('');
+  const [focused, setFocused] = React.useState(false);
+  const inputRef = React.useRef<TextInputInstance>(null);
 
   const styles = StyleSheet.create({
-    chipsContainer: {
-      ...commonStyles.chipContainer,
-      ...commonStyles.paddingHorizontalSmall,
-    },
-    parentContainer: {
-      ...commonStyles.flex,
-    },
     inputContainer: {
-      ...commonStyles.flex,
       ...commonStyles.flexRow,
-      ...commonStyles.paddingBottomSmall,
-      ...commonStyles.paddingHorizontalSmall,
+      ...commonStyles.alignItemsCenter,
     },
-    buttonContainer: {
-      ...commonStyles.flexEnd,
-    },
-    fieldContainer: {
+    input: {
       ...commonStyles.flex,
     },
   });
@@ -83,6 +74,16 @@ export const StringChipsField = ({
     }
   });
 
+  const handleFocus = (event: FocusEvent) => {
+    setFocused(true);
+    keyboardSubmitProps.onFocus(event);
+  };
+
+  const handleBlur = (_event: BlurEvent) => {
+    setFocused(false);
+    keyboardSubmitProps.onBlur();
+  };
+
   const removeValue = async (value: string) => {
     await helpers.setValue(field.value.filter(v => v !== value));
     if (onRemoveValue) {
@@ -91,10 +92,13 @@ export const StringChipsField = ({
   };
 
   return (
-    <View style={styles.parentContainer}>
-      {label && <Text>{label}</Text>}
-      {helperText && <HelperText type={'info'}>{helperText}</HelperText>}
-      <View style={styles.chipsContainer}>
+    <FieldRow
+      label={label}
+      helperText={helperText}
+      focused={focused}
+      disabled={disabled}
+      onPress={() => inputRef.current?.focus()}>
+      <View style={commonStyles.chipContainer}>
         {field.value.flatMap(value => (
           <AppChip key={value} style={commonStyles.chip} onClose={() => removeValue(value)}>
             {value}
@@ -102,10 +106,10 @@ export const StringChipsField = ({
         ))}
       </View>
       <View style={styles.inputContainer}>
-        <View style={styles.fieldContainer}>
-          <TextInput
+        <View style={styles.input}>
+          <RowTextInput
             testID={testID}
-            mode={'outlined'}
+            inputRef={inputRef}
             inputMode={'text'}
             keyboardType={'default'}
             autoCapitalize={'none'}
@@ -113,23 +117,21 @@ export const StringChipsField = ({
             spellCheck={false}
             value={inputValue}
             onChangeText={setInputValue}
-            multiline={false}
-            label={inputLabel}
+            placeholder={inputLabel}
+            accessibilityLabel={inputLabel}
             disabled={disabled}
-            {...keyboardSubmitProps}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
           />
         </View>
-        <View style={styles.buttonContainer}>
-          <IconButton
-            testID={testID.replace(/-input$/, 'Add-button')}
-            mode={'contained'}
-            iconColor={theme.colors.onBackground}
-            disabled={!inputValue || disabled}
-            icon={AppIcons.new}
-            onPress={() => addValue(inputValue)}
-          />
-        </View>
+        <RowIconButton
+          testID={testID.replace(/-input$/, 'Add-button')}
+          accessibilityLabel={inputLabel}
+          icon={AppIcons.new}
+          disabled={!inputValue || disabled}
+          onPress={() => addValue(inputValue)}
+        />
       </View>
-    </View>
+    </FieldRow>
   );
 };

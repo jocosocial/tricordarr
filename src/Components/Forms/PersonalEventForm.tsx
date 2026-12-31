@@ -11,7 +11,9 @@ import {ShipTimePickerField} from '#src/Components/Forms/Fields/ShipTimePickerFi
 import {SuggestedTextField} from '#src/Components/Forms/Fields/SuggestedTextField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {UserChipsField} from '#src/Components/Forms/Fields/UserChipsField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {usePreRegistration} from '#src/Context/Contexts/PreRegistrationContext';
 import {FezVisibility} from '#src/Enums/FezVisibility';
 import {useUserLocationSuggestions} from '#src/Hooks/Events/useLocationSuggestions';
@@ -68,72 +70,82 @@ export const PersonalEventForm = ({
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting, isValid, dirty, setFieldValue}) => (
-        <FormView>
+        <GroupedFormView>
           <DirtyDetectionField />
-          <TextField name={'title'} testID={'personalEventTitle-input'} label={'Title'} />
-          <TextField
-            name={'info'}
-            testID={'personalEventInfo-input'}
-            label={'Info'}
-            multiline={true}
-            numberOfLines={3}
-          />
-          <SuggestedTextField
-            name={'location'}
-            testID={'personalEventLocation-input'}
-            label={'Location'}
-            autoCapitalize={'words'}
-            suggestions={locationSuggestions}
-          />
-          <DatePickerField name={'startDate'} testID={'personalEventStartDate-button'} limitRange={true} />
-          <ShipTimePickerField
-            name={'startTime'}
-            dateName={'startDate'}
-            testID={'personalEventStartTime-button'}
-            originalTimeZoneID={startTimeZoneID}
-          />
-          <DurationPickerField
-            name={'duration'}
-            testID={'personalEventDuration-button'}
-            label={'Duration'}
-            value={values.duration}
-          />
-          {showParticipants && (
-            <UserChipsField
-              name={'initialUsers'}
-              testID={'personalEventParticipants-input'}
-              label={'Participants (Optional)'}
-              disabled={preRegistrationMode}
-              helperText={preRegistrationMode ? "You'll be able to invite others once we're on board." : undefined}
+          <FormSection title={'Details'}>
+            <TextField name={'title'} testID={'personalEventTitle-input'} label={'Title'} />
+            <TextField
+              name={'info'}
+              testID={'personalEventInfo-input'}
+              label={'Info'}
+              multiline={true}
+              numberOfLines={3}
             />
-          )}
-          {showVisibility && (
-            <BooleanField
-              name={'visibility'}
-              testID={'personalEventUnlisted-switch'}
-              label={'Unlisted'}
-              helperText={
-                preRegistrationMode
-                  ? "Lets anyone with the link view and join this event. People won't be able to see or join it until we're on board."
-                  : 'Lets anyone with the link view and join this event.'
-              }
-              onPress={() =>
-                setFieldValue(
-                  'visibility',
-                  values.visibility === FezVisibility.unlisted ? FezVisibility.private : FezVisibility.unlisted,
-                )
-              }
-              value={values.visibility === FezVisibility.unlisted}
+            <SuggestedTextField
+              name={'location'}
+              testID={'personalEventLocation-input'}
+              label={'Location'}
+              autoCapitalize={'words'}
+              suggestions={locationSuggestions}
             />
+          </FormSection>
+          <FormSection title={'When'}>
+            <DatePickerField name={'startDate'} testID={'personalEventStartDate-button'} limitRange={true} />
+            <ShipTimePickerField
+              name={'startTime'}
+              dateName={'startDate'}
+              testID={'personalEventStartTime-button'}
+              originalTimeZoneID={startTimeZoneID}
+            />
+            <DurationPickerField
+              name={'duration'}
+              testID={'personalEventDuration-button'}
+              label={'Duration'}
+              value={values.duration}
+            />
+          </FormSection>
+          {(showParticipants || showVisibility) && (
+            <FormSection title={'People'}>
+              {showParticipants && (
+                <UserChipsField
+                  name={'initialUsers'}
+                  testID={'personalEventParticipants-input'}
+                  label={'Participants (Optional)'}
+                  disabled={preRegistrationMode}
+                  helperText={preRegistrationMode ? "You'll be able to invite others once we're on board." : undefined}
+                />
+              )}
+              {showVisibility && (
+                <BooleanField
+                  name={'visibility'}
+                  testID={'personalEventUnlisted-switch'}
+                  label={'Unlisted'}
+                  helperText={
+                    preRegistrationMode
+                      ? "Lets anyone with the link view and join this event. People won't be able to see or join it until we're on board."
+                      : 'Lets anyone with the link view and join this event.'
+                  }
+                  onPress={() =>
+                    setFieldValue(
+                      'visibility',
+                      values.visibility === FezVisibility.unlisted ? FezVisibility.private : FezVisibility.unlisted,
+                    )
+                  }
+                  value={values.visibility === FezVisibility.unlisted}
+                />
+              )}
+            </FormSection>
           )}
-          <PrimaryActionButton
-            disabled={!values.title || isSubmitting || !isValid || !(dirty || allowPristineSubmit)}
-            isLoading={isSubmitting}
-            onPress={handleSubmit}
-            buttonText={buttonText}
-            testID={'personalEventSubmit-button'}
-          />
-        </FormView>
+          <FormView>
+            <PrimaryActionButton
+              disabled={!values.title || isSubmitting || !isValid || !(dirty || allowPristineSubmit)}
+              isLoading={isSubmitting}
+              onPress={handleSubmit}
+              buttonText={buttonText}
+              testID={'personalEventSubmit-button'}
+            />
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

@@ -4,9 +4,9 @@ import {type List, Text} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {BaseListItem} from '#src/Components/Lists/BaseListItem';
+import {useGroupRowStacked} from '#src/Components/Lists/RowGroup';
 import {useInsideRowGroup} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {AppIcons} from '#src/Enums/Icons';
 import {useClipboard} from '#src/Hooks/UI/useClipboard';
@@ -34,9 +34,6 @@ interface DataFieldListItemProps {
   chevron?: boolean;
 }
 
-/** From this text scale up an inline value no longer fits beside its label, so it drops below. */
-const INLINE_MAX_TEXT_SCALE = 1.3;
-
 /**
  * List.Item wrapper for displaying information or data to the user in a consistent manner.
  * Unlike ListItem, this is intended to be a dumb "Text Title + Text Description" component.
@@ -62,9 +59,7 @@ export const DataFieldListItem = ({
   const {commonStyles} = useStyles();
   const {setString} = useClipboard();
   const {theme} = useAppTheme();
-  // The size text actually renders at: the chosen scale, or the device's at Default.
-  const {scale: chosenScale, followsDevice, deviceScale} = useTextScale();
-  const scale = followsDevice ? deviceScale : chosenScale;
+  const stacked = useGroupRowStacked();
   const inGroup = useInsideRowGroup();
   const styles = StyleSheet.create({
     title: {
@@ -143,7 +138,7 @@ export const DataFieldListItem = ({
   const copyDescription =
     typeof displayDescription === 'string' && displayDescription ? () => setString(displayDescription) : undefined;
 
-  const isInline = inline && inGroup && scale < INLINE_MAX_TEXT_SCALE && typeof displayDescription === 'string';
+  const isInline = inline && inGroup && !stacked && typeof displayDescription === 'string';
   const showChevron = chevron && inGroup;
 
   const getRight = () => (

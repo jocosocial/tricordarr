@@ -39,12 +39,10 @@ export const ServerChoiceView = ({serverUrl, onChange, health, header}: ServerCh
   return (
     <ScrollingContentView isStack={true}>
       {header}
-      <PaddedContentView padTop={!header}>
-        <ServerUrlSettingForm
-          onSubmit={onSave}
-          initialValues={{serverChoice: ServerChoices.fromUrl(serverUrl), serverUrl}}
-        />
-      </PaddedContentView>
+      <ServerUrlSettingForm
+        onSubmit={onSave}
+        initialValues={{serverChoice: ServerChoices.fromUrl(serverUrl), serverUrl}}
+      />
       {!hasUnsavedWork && (
         <PaddedContentView>
           <HealthcheckResultView {...health} />

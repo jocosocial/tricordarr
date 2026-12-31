@@ -80,7 +80,7 @@ const ReportScreenInner = ({route, navigation}: Props) => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <RowGroup title={'Form'}>
+        <RowGroup>
           <GroupContentRow>
             <Text>
               Use this form to report content or users to the Twitarr Moderation Team. We'll review it within 24 hours,
@@ -94,8 +94,8 @@ const ReportScreenInner = ({route, navigation}: Props) => {
                 : 'The content you are reporting is attached. You can add additional information here.'}
             </Text>
           </GroupContentRow>
-          <ReportContentForm onSubmit={onSubmit} />
         </RowGroup>
+        <ReportContentForm onSubmit={onSubmit} />
         {content && (
           <RowGroup title={'Content'}>
             <ReportContentPreview content={content} />
