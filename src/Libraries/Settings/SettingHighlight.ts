@@ -1,7 +1,7 @@
 /**
  * Which setting to point out on the page that is opening. Like a scroll-to-top request (`ScrollToTop.ts`) it is a
- * one-time effect and not a place, so it doesn't travel in the path: search asks for it here, and the setting's
- * `SettingAnchor` hears it. A setting that isn't on the page, such as one that is hidden right now, ignores it.
+ * one-time effect and not a place, so it isn't part of the page's state: whatever opens the page asks for it
+ * here, and the setting's `SettingAnchor` hears it. A setting that isn't on the page, such as one that is hidden right now, ignores it.
  */
 export interface SettingHighlight {
   /** Route name of the page. The same setting can be on several pages, which may be mounted at once. */

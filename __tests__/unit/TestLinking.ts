@@ -140,7 +140,7 @@ describe('incoming link routes', () => {
     ['/eventfeedback/form/ABC123', 'EventFeedbackFormScreen'],
     ['/eventfeedback/form/submitted', 'SiteUILinkScreen'],
     ['/lfg?x=1', 'LfgListScreen'],
-    ['/settings/pushnotifications?notificationType=seamailUnreadMsg', 'PushNotificationSettingsScreen'],
+    ['/settings/pushnotifications', 'PushNotificationSettingsScreen'],
   ])('%s opens %s', (path, screen) => {
     expect(screenForPath(path)).toBe(screen);
   });
