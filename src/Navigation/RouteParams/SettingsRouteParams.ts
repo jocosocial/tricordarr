@@ -6,7 +6,6 @@ import {onboardingModeParam} from '#src/Navigation/RouteParams/CommonRouteParams
 
 /** Route param schemas of the Settings pages and the setup flow's steps. See `CommonRouteParams.ts`. */
 
-export const PushNotificationSettingsParamsSchema = z.object({notificationType: z.string().optional()});
 export const QueryDataSettingsParamsSchema = z.object({queryHash: z.string()});
 export const SessionDetailsParamsSchema = z.object({sessionID: z.string()});
 export const CheckpointPreviewSettingParamsSchema = z.object({preview: z.enum(CheckpointPreview)});

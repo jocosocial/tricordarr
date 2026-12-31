@@ -57,6 +57,8 @@ Things to try by hand before a release, because no automated test covers them. W
   - tap opens event
 
 ## Settings
+- search: a result opens its page, scrolled to the setting, whose row is outlined for a moment
+  - on a tablet, also when that page is already open beside the list
 - Your account (same as above)
 - server url
   - healthcheck

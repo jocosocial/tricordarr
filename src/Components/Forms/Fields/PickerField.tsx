@@ -5,6 +5,7 @@ import {Button, Text, TouchableRipple} from 'react-native-paper';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useGroupRowStyle} from '#src/Components/Lists/RowGroup';
+import {SettingAnchor} from '#src/Components/Lists/SettingAnchor';
 import {AppMenu} from '#src/Components/Menus/AppMenu';
 import {SelectableMenuItem} from '#src/Components/Menus/Items/SelectableMenuItem';
 import {HelperText} from '#src/Components/Text/HelperText';
@@ -166,30 +167,32 @@ export const PickerField = <TData,>({
   // The whole row opens the menu, but the menu hangs from the value rather than from the row.
   if (inGroup) {
     return (
-      <TouchableRipple testID={testID} onPress={openMenu} disabled={isFieldDisabled} accessibilityLabel={label}>
-        <View>
-          <View style={styles.groupRow}>
-            <View style={styles.groupLabel}>
-              <Text style={styles.groupLabelText}>{label}</Text>
-              {helperText ? <Text style={styles.groupHelp}>{helperText}</Text> : null}
+      <SettingAnchor id={testID}>
+        <TouchableRipple testID={testID} onPress={openMenu} disabled={isFieldDisabled} accessibilityLabel={label}>
+          <View>
+            <View style={styles.groupRow}>
+              <View style={styles.groupLabel}>
+                <Text style={styles.groupLabelText}>{label}</Text>
+                {helperText ? <Text style={styles.groupHelp}>{helperText}</Text> : null}
+              </View>
+              <View style={styles.groupValueSlot}>
+                {renderMenu(
+                  <View style={styles.groupValue}>
+                    <Text style={styles.groupValueText}>{getTitle(value)}</Text>
+                    <AppIcon icon={AppIcons.chevronDown} color={styles.groupValueText.color} />
+                  </View>,
+                  'bottom',
+                )}
+              </View>
             </View>
-            <View style={styles.groupValueSlot}>
-              {renderMenu(
-                <View style={styles.groupValue}>
-                  <Text style={styles.groupValueText}>{getTitle(value)}</Text>
-                  <AppIcon icon={AppIcons.chevronDown} color={styles.groupValueText.color} />
-                </View>,
-                'bottom',
-              )}
-            </View>
+            {meta.error ? (
+              <HelperText style={styles.errorText} type={'error'}>
+                {meta.error}
+              </HelperText>
+            ) : null}
           </View>
-          {meta.error ? (
-            <HelperText style={styles.errorText} type={'error'}>
-              {meta.error}
-            </HelperText>
-          ) : null}
-        </View>
-      </TouchableRipple>
+        </TouchableRipple>
+      </SettingAnchor>
     );
   }
 

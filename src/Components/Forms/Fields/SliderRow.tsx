@@ -5,6 +5,7 @@ import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {useGroupRowStyle} from '#src/Components/Lists/RowGroup';
+import {SettingAnchor} from '#src/Components/Lists/SettingAnchor';
 import {HelperText} from '#src/Components/Text/HelperText';
 import {useInsideRowGroup} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
@@ -46,29 +47,31 @@ export const SliderRow = (props: SliderRowProps) => {
   );
 
   return (
-    <View style={inGroup ? styles.groupRow : undefined}>
-      <Text style={commonStyles.marginBottomSmall}>
-        {props.label}:{' '}
-        {props.formatValue
-          ? props.formatValue(props.value)
-          : `${props.value} ${props.unit ? pluralize(props.unit, props.value) : ''}`}
-      </Text>
-      <Slider
-        testID={props.testID}
-        minimumValue={props.minimumValue}
-        maximumValue={props.maximumValue}
-        value={props.value}
-        disabled={props.disabled}
-        onValueChange={props.onValueChange}
-        step={props.step}
-        thumbTintColor={theme.colors.onBackground}
-        onSlidingComplete={props.onSlidingComplete}
-      />
-      {props.helperText && (
-        <HelperText style={styles.helperText} type={'info'}>
-          {props.helperText}
-        </HelperText>
-      )}
-    </View>
+    <SettingAnchor id={props.testID}>
+      <View style={inGroup ? styles.groupRow : undefined}>
+        <Text style={commonStyles.marginBottomSmall}>
+          {props.label}:{' '}
+          {props.formatValue
+            ? props.formatValue(props.value)
+            : `${props.value} ${props.unit ? pluralize(props.unit, props.value) : ''}`}
+        </Text>
+        <Slider
+          testID={props.testID}
+          minimumValue={props.minimumValue}
+          maximumValue={props.maximumValue}
+          value={props.value}
+          disabled={props.disabled}
+          onValueChange={props.onValueChange}
+          step={props.step}
+          thumbTintColor={theme.colors.onBackground}
+          onSlidingComplete={props.onSlidingComplete}
+        />
+        {props.helperText && (
+          <HelperText style={styles.helperText} type={'info'}>
+            {props.helperText}
+          </HelperText>
+        )}
+      </View>
+    </SettingAnchor>
   );
 };

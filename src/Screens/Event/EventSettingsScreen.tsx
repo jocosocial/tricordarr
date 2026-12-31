@@ -8,6 +8,7 @@ import {AppSegmentedButtons} from '#src/Components/Buttons/SegmentedButtons/AppS
 import {SliderRow} from '#src/Components/Forms/Fields/SliderRow';
 import {SwitchRow} from '#src/Components/Forms/Fields/SwitchRow';
 import {FormSection} from '#src/Components/Forms/FormSection';
+import {SettingAnchor} from '#src/Components/Lists/SettingAnchor';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
@@ -208,11 +209,13 @@ export const EventSettingsScreen = () => {
           />
         </FormSection>
         <FormSection title={'Timezone Labels'}>
-          <AppSegmentedButtons
-            buttons={timeZoneLabelButtons}
-            value={appConfig.schedule.timeZoneLabelMode}
-            onValueChange={handleTimeZoneLabelMode}
-          />
+          <SettingAnchor id={'timeZoneLabels'}>
+            <AppSegmentedButtons
+              buttons={timeZoneLabelButtons}
+              value={appConfig.schedule.timeZoneLabelMode}
+              onValueChange={handleTimeZoneLabelMode}
+            />
+          </SettingAnchor>
           <Text variant={'bodySmall'}>
             Abbreviations like MST can mean different regions. Offsets (GMT-7) are unambiguous. Hidden omits the
             timezone from event times.
@@ -271,11 +274,13 @@ export const EventSettingsScreen = () => {
             value={overlapOnlyYourEvents}
           />
           <Text>Overlapping View</Text>
-          <AppSegmentedButtons
-            buttons={overlapViewModeButtons}
-            value={appConfig.schedule.overlapViewMode}
-            onValueChange={handleOverlapViewMode}
-          />
+          <SettingAnchor id={'overlapView'}>
+            <AppSegmentedButtons
+              buttons={overlapViewModeButtons}
+              value={appConfig.schedule.overlapViewMode}
+              onValueChange={handleOverlapViewMode}
+            />
+          </SettingAnchor>
           <Text variant={'bodySmall'}>List shows events in time order. Planner places them side by side by time.</Text>
         </FormSection>
         <FormSection title={'Push Notifications'}>

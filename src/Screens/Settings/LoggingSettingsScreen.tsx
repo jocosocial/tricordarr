@@ -10,6 +10,7 @@ import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {FormView} from '#src/Components/Forms/FormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {RowGroup} from '#src/Components/Lists/RowGroup';
+import {SettingAnchor} from '#src/Components/Lists/SettingAnchor';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
@@ -170,30 +171,32 @@ export const LoggingSettingsScreen = ({navigation}: Props) => {
         </RowGroup>
 
         <RowGroup title={'Log Level'}>
-          <FormView>
-            <AppSegmentedButtons
-              value={appConfig.logLevel}
-              onValueChange={handleLogLevelChange}
-              buttons={[
-                {
-                  value: LogLevel.DEBUG,
-                  label: 'Debug',
-                },
-                {
-                  value: LogLevel.INFO,
-                  label: 'Info',
-                },
-                {
-                  value: LogLevel.WARN,
-                  label: 'Warn',
-                },
-                {
-                  value: LogLevel.ERROR,
-                  label: 'Error',
-                },
-              ]}
-            />
-          </FormView>
+          <SettingAnchor id={'logLevel'}>
+            <FormView>
+              <AppSegmentedButtons
+                value={appConfig.logLevel}
+                onValueChange={handleLogLevelChange}
+                buttons={[
+                  {
+                    value: LogLevel.DEBUG,
+                    label: 'Debug',
+                  },
+                  {
+                    value: LogLevel.INFO,
+                    label: 'Info',
+                  },
+                  {
+                    value: LogLevel.WARN,
+                    label: 'Warn',
+                  },
+                  {
+                    value: LogLevel.ERROR,
+                    label: 'Error',
+                  },
+                ]}
+              />
+            </FormView>
+          </SettingAnchor>
         </RowGroup>
 
         <RowGroup title={'Log Files'}>

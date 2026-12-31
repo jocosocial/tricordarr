@@ -1,8 +1,17 @@
-import React, {Children, Fragment, isValidElement, type PropsWithChildren, type ReactNode, useMemo} from 'react';
+import React, {
+  Children,
+  Fragment,
+  isValidElement,
+  type PropsWithChildren,
+  type ReactNode,
+  useMemo,
+  useState,
+} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
-import {RowGroupContext} from '#src/Context/Contexts/RowGroupContext';
+import {HighlightOutline} from '#src/Components/Lists/HighlightOutline';
+import {RowGroupContext, RowHighlightContext} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 
@@ -57,6 +66,33 @@ export const GroupHeading = ({title}: {title: string}) => {
   );
 };
 
+// The outline of a row is square where it meets another row, and follows the corners of the box where it doesn't.
+const outlineStyles = StyleSheet.create({
+  only: {top: DIVIDER_WIDTH},
+  first: {top: DIVIDER_WIDTH, borderBottomLeftRadius: 0, borderBottomRightRadius: 0},
+  middle: {borderRadius: 0},
+  last: {borderTopLeftRadius: 0, borderTopRightRadius: 0},
+});
+
+interface HighlightableRowProps extends PropsWithChildren {
+  divider: ReactNode;
+  isFirst: boolean;
+  isLast: boolean;
+}
+
+/** The content of a row and its divider, outlined while something in the row asks for that. */
+const HighlightableRow = ({divider, isFirst, isLast, children}: HighlightableRowProps) => {
+  const [isHighlighted, setIsHighlighted] = useState(false);
+  const position = isFirst ? (isLast ? 'only' : 'first') : isLast ? 'last' : 'middle';
+  return (
+    <RowHighlightContext.Provider value={setIsHighlighted}>
+      {children}
+      {divider}
+      {isHighlighted ? <HighlightOutline style={outlineStyles[position]} /> : null}
+    </RowHighlightContext.Provider>
+  );
+};
+
 /**
  * A heading above a rounded box with a 1-point outline that holds rows, with a divider between rows and none after
  * the last. The same on phones and tablets. Settings, Help and detail screens use it; ordinary lists keep `ListSection`.
@@ -65,6 +101,8 @@ export const GroupHeading = ({title}: {title: string}) => {
  * collapses to zero height, which clips its divider away, so no row ever leaves a stray line. The first visible row's
  * divider is pushed under the box's own outline. The divider is drawn over the row, so a row with an opaque background,
  * which a swipeable row needs, doesn't hide it.
+ *
+ * Anything inside a row can have that row pointed out (see `useRowHighlight`).
  */
 export const RowGroup = ({title, testID, children}: RowGroupProps) => {
   const {commonStyles, styleDefaults} = useStyles();
@@ -106,10 +144,14 @@ export const RowGroup = ({title, testID, children}: RowGroupProps) => {
       <RowGroupContext.Provider value={true}>
         <View style={styles.box}>
           <View style={styles.column}>
-            {rows.map(row => (
+            {rows.map((row, index) => (
               <View key={(row as React.ReactElement).key} style={styles.row}>
-                {row}
-                <View pointerEvents={'none'} style={styles.divider} />
+                <HighlightableRow
+                  isFirst={index === 0}
+                  isLast={index === rows.length - 1}
+                  divider={<View pointerEvents={'none'} style={styles.divider} />}>
+                  {row}
+                </HighlightableRow>
               </View>
             ))}
           </View>

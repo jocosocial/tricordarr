@@ -142,7 +142,6 @@ import {
   OobeAccountParamsSchema,
   OobeServerParamsSchema,
   OobeSessionParamsSchema,
-  PushNotificationSettingsParamsSchema,
   QueryDataSettingsParamsSchema,
   SessionDetailsParamsSchema,
 } from '#src/Navigation/RouteParams/SettingsRouteParams';
@@ -332,7 +331,6 @@ export const ROUTES = {
     opensInMaintenance: true,
     stack: 'settings',
     path: 'settings/pushnotifications',
-    params: PushNotificationSettingsParamsSchema.optional(),
   }),
   BackgroundConnectionSettingsScreen: child('settings', {
     opensInMaintenance: true,

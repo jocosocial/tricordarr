@@ -203,7 +203,7 @@ describe('selectPushAccounts', () => {
 describe('account links', () => {
   it('reads the account a link is addressed to', () => {
     expect(getLinkAccountID('tricordarr://seamail/123?account=abc-123')).toBe('abc-123');
-    expect(getLinkAccountID('tricordarr://settings/pushnotifications?notificationType=x&account=a%20b')).toBe('a b');
+    expect(getLinkAccountID('tricordarr://clients?platform=x&account=a%20b')).toBe('a b');
     expect(getLinkAccountID('tricordarr://seamail/123')).toBeUndefined();
     expect(getLinkAccountID('tricordarr://seamail/123?myaccount=abc')).toBeUndefined();
   });
