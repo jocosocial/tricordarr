@@ -1,11 +1,29 @@
+diff --git a/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/Compression.java b/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/Compression.java
+index feb57ed..cd98bd2 100644
+--- a/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/Compression.java
++++ b/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/Compression.java
+@@ -106,6 +106,13 @@ class Compression {
+     }
+ 
+     File compressImage(final Context context, final ReadableMap options, final String originalImagePath, final BitmapFactory.Options bitmapOptions) throws IOException,OutOfMemoryError {
++        // GIF and WebP can be animated, and compressing writes a single JPEG frame.
++        // Always return the original file so the animation survives.
++        if ("image/gif".equalsIgnoreCase(bitmapOptions.outMimeType) || "image/webp".equalsIgnoreCase(bitmapOptions.outMimeType)) {
++            Log.d("image-crop-picker", "Skipping image compression for a format that can be animated");
++            return new File(originalImagePath);
++        }
++
+         Integer maxWidth = options.hasKey("compressImageMaxWidth") ? options.getInt("compressImageMaxWidth") : null;
+         Integer maxHeight = options.hasKey("compressImageMaxHeight") ? options.getInt("compressImageMaxHeight") : null;
+         Double quality = options.hasKey("compressImageQuality") ? options.getDouble("compressImageQuality") : null;
 diff --git a/node_modules/react-native-image-crop-picker/ios/src/ImageCropPicker.mm b/node_modules/react-native-image-crop-picker/ios/src/ImageCropPicker.mm
-index f437ba3..ecece40 100644
+index f437ba3..10bd2a3 100644
 --- a/node_modules/react-native-image-crop-picker/ios/src/ImageCropPicker.mm
 +++ b/node_modules/react-native-image-crop-picker/ios/src/ImageCropPicker.mm
 @@ -176,6 +176,12 @@ - (UIViewController*) getRootVC {
                  picker.cameraDevice = UIImagePickerControllerCameraDeviceFront;
              }
- 
+             
 +            // Set flash mode to Off by default.
 +            // This prevents the flash from firing automatically (which happens with Auto mode).
 +            // Allegedly iOS does not expose the users flash preference. And IMO "Auto"/On is an
@@ -15,3 +33,69 @@ index f437ba3..ecece40 100644
              [[self getRootVC] presentViewController:picker animated:YES completion:nil];
          });
      }];
+@@ -222,7 +228,7 @@ - (void)imagePickerController:(UIImagePickerController *)picker didFinishPicking
+             exif = [info objectForKey:UIImagePickerControllerMediaMetadata];
+         }
+         
+-        [self processSingleImagePick:chosenImage withExif:exif withViewController:picker withSourceURL:self.croppingFile[@"sourceURL"] withLocalIdentifier:self.croppingFile[@"localIdentifier"] withFilename:self.croppingFile[@"filename"] withCreationDate:self.croppingFile[@"creationDate"] withModificationDate:self.croppingFile[@"modificationDate"]];
++        [self processSingleImagePick:chosenImage withOriginalData:nil withExif:exif withViewController:picker withSourceURL:self.croppingFile[@"sourceURL"] withLocalIdentifier:self.croppingFile[@"localIdentifier"] withFilename:self.croppingFile[@"filename"] withCreationDate:self.croppingFile[@"creationDate"] withModificationDate:self.croppingFile[@"modificationDate"]];
+     }
+ }
+ 
+@@ -710,6 +716,7 @@ - (void)qb_imagePickerController:(QBImagePickerController *)imagePickerControlle
+                             [overlayView removeFromSuperview];
+                             
+                             [self processSingleImagePick:[UIImage imageWithData:imageData]
++                                        withOriginalData:imageData
+                                                 withExif: exif
+                                       withViewController:imagePickerController
+                                            withSourceURL:[sourceURL absoluteString]
+@@ -731,10 +738,26 @@ - (void)qb_imagePickerControllerDidCancel:(QBImagePickerController *)imagePicker
+     }]];
+ }
+ 
++// The MIME type of image data in a format that can be animated (GIF or WebP), otherwise nil.
++// Compressing these writes a single JPEG frame, so the original data must be kept instead.
++- (NSString *)animatableMimeTypeFromImageData:(NSData *)data {
++    if (data.length < 12) {
++        return nil;
++    }
++    const char *bytes = (const char *)data.bytes;
++    if (memcmp(bytes, "GIF8", 4) == 0) {
++        return @"image/gif";
++    }
++    if (memcmp(bytes, "RIFF", 4) == 0 && memcmp(bytes + 8, "WEBP", 4) == 0) {
++        return @"image/webp";
++    }
++    return nil;
++}
++
+ // when user selected single image, with camera or from photo gallery,
+ // this method will take care of attaching image metadata, and sending image to cropping controller
+ // or to user directly
+-- (void) processSingleImagePick:(UIImage*)image withExif:(NSDictionary*) exif withViewController:(UIViewController*)viewController withSourceURL:(NSString*)sourceURL withLocalIdentifier:(NSString*)localIdentifier withFilename:(NSString*)filename withCreationDate:(NSDate*)creationDate withModificationDate:(NSDate*)modificationDate {
++- (void) processSingleImagePick:(UIImage*)image withOriginalData:(NSData*)originalData withExif:(NSDictionary*) exif withViewController:(UIViewController*)viewController withSourceURL:(NSString*)sourceURL withLocalIdentifier:(NSString*)localIdentifier withFilename:(NSString*)filename withCreationDate:(NSDate*)creationDate withModificationDate:(NSDate*)modificationDate {
+     
+     if (image == nil) {
+         [viewController dismissViewControllerAnimated:YES completion:[self waitAnimationEnd:^{
+@@ -756,7 +779,19 @@ - (void) processSingleImagePick:(UIImage*)image withExif:(NSDictionary*) exif wi
+         
+         [self cropImage:[image fixOrientation]];
+     } else {
+-        ImageResult *imageResult = [self.compression compressImage:[image fixOrientation]  withOptions:self.options];
++        NSString *animatableMimeType = [self animatableMimeTypeFromImageData:originalData];
++        ImageResult *imageResult;
++        if (animatableMimeType != nil && ![[self.options valueForKey:@"forceJpg"] boolValue]) {
++            // Use original, unmodified image
++            imageResult = [[ImageResult alloc] init];
++            imageResult.data = originalData;
++            imageResult.width = @(image.size.width);
++            imageResult.height = @(image.size.height);
++            imageResult.mime = animatableMimeType;
++            imageResult.image = image;
++        } else {
++            imageResult = [self.compression compressImage:[image fixOrientation]  withOptions:self.options];
++        }
+         NSString *filePath = [self persistFile:imageResult.data];
+         if (filePath == nil) {
+             [viewController dismissViewControllerAnimated:YES completion:[self waitAnimationEnd:^{

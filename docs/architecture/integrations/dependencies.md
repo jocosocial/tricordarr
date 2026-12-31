@@ -29,7 +29,10 @@ The files are in `patches/`. How to update one is in [Native Code](../../convent
   - `bottomInset` and `topInset` keep a menu clear of our tab bar and the system bars, which Paper doesn't know about.
   - A menu reopened while it is still closing no longer gets stuck closed.
   - Long titles can wrap, and items accept a long press.
-- **react-native-image-crop-picker**: the iPhone camera's flash starts off instead of on Auto.
+- **react-native-image-crop-picker**:
+  - The iPhone camera's flash starts off instead of on Auto.
+  - A GIF or WebP picked without cropping is returned as the original file, so it stays animated. The picker would
+    otherwise turn it into a still JPEG.
 - **react-navigation-header-buttons**: `HeaderButtons` accepts a `style`.
 - **react-native-webview**: on an iPad, a tap on a header button no longer scrolls the page to its top. The package has no
   `scrollsToTop` prop. [Lists](../../conventions/interface/lists.md#tapping-the-status-bar) explains the problem.
@@ -41,9 +44,8 @@ The files are in `patches/`. How to update one is in [Native Code](../../convent
   - [#58](https://github.com/mattermost/react-native-paste-input/pull/58): pasting on Android
   - [#55](https://github.com/mattermost/react-native-paste-input/pull/55) and
     [#56](https://github.com/mattermost/react-native-paste-input/pull/56): pasting on iOS, and under Expo
-- **@d11/react-native-fast-image**: types that work with React Native 0.88, a way to read an image's size, and no crash on
-  an empty address.
-- **@react-native-clipboard/clipboard**: fixes reading an image from the clipboard on Android.
+- **@d11/react-native-fast-image**: types that work with React Native 0.88, a way to read an image's size, no crash on
+  an empty address, and a `paused` prop with an `isAnimated` flag on load for the auto-play setting.
 - **node-ical**: works on Hermes, which doesn't support the newest regular expressions or Node's `crypto`.
 - **react-native-hyperlink**: stops a React warning in development.
 

@@ -2,6 +2,7 @@ import FastImage, {
   type Source as FastImageSource,
   type ImageStyle as FastImageStyle,
   type OnErrorEvent,
+  type OnLoadEvent,
 } from '@d11/react-native-fast-image';
 import React, {useCallback, useMemo, useState} from 'react';
 import {
@@ -16,6 +17,7 @@ import {Card} from 'react-native-paper';
 import {useAnimatedRef} from 'react-native-reanimated';
 
 import {AppIcon} from '#src/Components/Icons/AppIcon';
+import {AnimationControls} from '#src/Components/Images/AnimationControls';
 import {AppFramedImage} from '#src/Components/Images/AppFramedImage';
 import {AppScaledImage} from '#src/Components/Images/AppScaledImage';
 import {useLightboxControls} from '#src/Components/Lightbox/state';
@@ -28,6 +30,7 @@ import {useSwiftarrQueryClient} from '#src/Context/Contexts/SwiftarrQueryClientC
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
+import {useAnimationPlayback} from '#src/Hooks/Image/useAnimationPlayback';
 import {alertImagesDisabled} from '#src/Libraries/Alerts/ImageAlerts';
 import type {ImageSize} from '#src/Libraries/ImageLayout';
 import {createLogger} from '#src/Libraries/Logger';
@@ -134,6 +137,8 @@ export const APIImage = ({
   const {theme} = useAppTheme();
   const {openLightbox} = useLightboxControls();
   const thumbRef = useAnimatedRef<View>();
+  const playback = useAnimationPlayback(path);
+  const {onLoad: onPlaybackLoad} = playback;
 
   const styles = useMemo(
     () =>
@@ -165,13 +170,17 @@ export const APIImage = ({
           ...(squareCorners ? undefined : commonStyles.roundedBorderCard),
           backgroundColor: theme.colors.surfaceVariant,
         },
+        // Keeps the controls over an image that is capped and centered.
+        controlsCap: {
+          ...(maxWidth === undefined ? undefined : {width: '100%', maxWidth, alignSelf: 'center'}),
+        },
         avatar: {
           width: avatarSize,
           height: avatarSize,
           borderRadius: avatarSize / 2,
         },
       }),
-    [avatarSize, commonStyles, squareCorners, style, theme.colors.surfaceVariant],
+    [avatarSize, commonStyles, maxWidth, squareCorners, style, theme.colors.surfaceVariant],
   );
 
   /**
@@ -238,10 +247,14 @@ export const APIImage = ({
    * Callback that fires when the image is successfully loaded. This will give information
    * to the image viewer.
    */
-  const onLoad = useCallback(() => {
-    setIsImageLoading(false);
-    setViewerImages([imageSourceMetadata]);
-  }, [imageSourceMetadata]);
+  const onLoad = useCallback(
+    (event: OnLoadEvent) => {
+      setIsImageLoading(false);
+      setViewerImages([imageSourceMetadata]);
+      onPlaybackLoad(event);
+    },
+    [imageSourceMetadata, onPlaybackLoad],
+  );
 
   /**
    * Effect to set the image source metadata on mount. This is used to display the image in
@@ -389,11 +402,13 @@ export const APIImage = ({
   // purpose: they are small, usually cached, and appear dozens at a time in chat and forum lists,
   // where a spinner per row is noise, not feedback.
   const showLoadingOverlay = isImageLoading && (mode === 'image' || mode === 'cardcover');
+  // Avatars are too small for a button, so with auto-play off they simply stay still.
+  const showControls = playback.showControls && mode !== 'avatar';
 
   // A custom onPress skips opening the lightbox so callers can own the gallery
   // (ContentPostImages) or disable it. disableTouch is how AvatarImage opts out.
   return (
-    <View style={fillStyle}>
+    <View style={fillStyle ?? styles.controlsCap}>
       <TouchableOpacity style={fillStyle} disabled={disableTouch} activeOpacity={1} onPress={onPress || onPressDefault}>
         <View ref={thumbRef} collapsable={false} style={fillStyle ?? staticStyles.imageContainer}>
           {mode === 'cardcover' && (
@@ -401,6 +416,7 @@ export const APIImage = ({
               resizeMode={'cover'}
               style={[styles.cardCover, style as FastImageStyle]}
               source={imageSource}
+              paused={playback.paused}
               onLoad={onLoad}
               onError={onError}
             />
@@ -410,6 +426,7 @@ export const APIImage = ({
               resizeMode={'cover'}
               style={styles.image as FastImageStyle}
               source={imageSource}
+              paused={playback.paused}
               onLoad={onLoad}
               onError={onError}
             />
@@ -419,6 +436,7 @@ export const APIImage = ({
               resizeMode={'cover'}
               style={[styles.avatar, style as FastImageStyle]}
               source={imageSource}
+              paused={playback.paused}
               onLoad={onLoad}
               onError={onError}
             />
@@ -426,6 +444,7 @@ export const APIImage = ({
           {mode === 'framedimage' && (
             <AppFramedImage
               image={imageSource}
+              paused={playback.paused}
               fit={fit}
               squareCorners={squareCorners}
               onLoad={onLoad}
@@ -436,6 +455,7 @@ export const APIImage = ({
           {mode === 'scaledimage' && imageSource && (
             <AppScaledImage
               image={imageSource}
+              paused={playback.paused}
               style={style as FastImageStyle}
               maxWidth={maxWidth}
               onLoad={onLoad}
@@ -458,6 +478,9 @@ export const APIImage = ({
           )}
         </View>
       </TouchableOpacity>
+      {showControls && (
+        <AnimationControls isPlaying={playback.isPlaying} onToggle={playback.toggle} onStop={playback.stop} />
+      )}
     </View>
   );
 };

@@ -3,6 +3,7 @@ import React, {useCallback, useMemo, useState} from 'react';
 import {type RefreshControlProps, type StyleProp, View, type ViewStyle} from 'react-native';
 
 import {FloatingScrollButtonsView} from '#src/Components/Buttons/FloatingScrollButtonsView';
+import {ImageViewport} from '#src/Components/Views/Image/ImageViewport';
 import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -235,7 +236,7 @@ export const ChatList = <TItem,>({
         ];
 
   return (
-    <View style={commonStyles.flex} onLayout={onContainerLayout}>
+    <ImageViewport style={commonStyles.flex} onLayout={onContainerLayout}>
       <FlashList<TItem>
         ref={listRef}
         data={data}
@@ -267,6 +268,6 @@ export const ChatList = <TItem,>({
       {effectiveScrollButton && scrollButtonDirection !== null && (
         <FloatingScrollButtonsView actions={scrollButtonActions} />
       )}
-    </View>
+    </ImageViewport>
   );
 };

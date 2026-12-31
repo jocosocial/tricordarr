@@ -54,6 +54,15 @@ export const ImageSettingsScreen = () => {
     });
   };
 
+  /** Turns auto-play of animated images on or off. */
+  const handleAutoPlayAnimatedImages = () => {
+    updateAppConfig({
+      userPreferences: {
+        autoPlayAnimatedImages: !appConfig.userPreferences.autoPlayAnimatedImages,
+      },
+    });
+  };
+
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
@@ -66,6 +75,15 @@ export const ImageSettingsScreen = () => {
               'Show the images in a post in one row that scrolls sideways. When off, each image is shown on its own line.'
             }
             value={appConfig.userPreferences.imageGalleryView}
+          />
+          <SwitchRow
+            testID={'autoPlayAnimatedImages-switch'}
+            label={'Auto-Play Animated Images'}
+            onValueChange={handleAutoPlayAnimatedImages}
+            helperText={
+              'Play GIFs and other animated images as soon as they are shown. When off, tap the play button to start one.'
+            }
+            value={appConfig.userPreferences.autoPlayAnimatedImages}
           />
           <SwitchRow
             testID={'skipThumbnails-switch'}

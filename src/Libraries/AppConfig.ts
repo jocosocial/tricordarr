@@ -69,6 +69,8 @@ export interface UserPreferences {
   autoCompressOversizedImages: boolean;
   /** Show a post's images as one sideways-scrolling row rather than stacked. */
   imageGalleryView: boolean;
+  /** Play animated images as soon as they show. Off, each one waits for its play button. */
+  autoPlayAnimatedImages: boolean;
   shareOpensSheet: boolean;
   seamailIncludeLfgs: boolean;
   seamailIncludePrivateEvents: boolean;
@@ -249,6 +251,7 @@ export const defaultAppConfig: AppConfig = {
     autosavePhotos: true,
     autoCompressOversizedImages: true,
     imageGalleryView: true,
+    autoPlayAnimatedImages: true,
     shareOpensSheet: false,
     seamailIncludeLfgs: true,
     seamailIncludePrivateEvents: true,

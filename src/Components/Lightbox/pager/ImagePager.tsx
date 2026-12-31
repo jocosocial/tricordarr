@@ -50,6 +50,7 @@ import type {
   Transform,
 } from '#src/Components/Lightbox/types';
 import {ImageViewerSnackbar} from '#src/Components/Snackbars/ImageViewerSnackbar';
+import {useConfig} from '#src/Context/Contexts/ConfigContext';
 import {useLatestRef} from '#src/Hooks/Util/useLatestRef';
 import {isIOS} from '#src/Libraries/Platform/Detection';
 import type {StringOrError} from '#src/Types';
@@ -245,6 +246,15 @@ function ImageView({
   const [showControls, setShowControls] = useState(true);
   const [isInfoVisible, setIsInfoVisible] = useState(false);
   const [footerHeight, setFooterHeight] = useState(0);
+  const {appConfig} = useConfig();
+  const autoPlay = appConfig.userPreferences.autoPlayAnimatedImages;
+  // Which pages hold an animated image, learned as each one loads.
+  const [animatedIndexes, setAnimatedIndexes] = useState<ReadonlySet<number>>(() => new Set());
+  // The page the user pressed play on. Turning the page forgets it.
+  const [playingIndex, setPlayingIndex] = useState<number>();
+  const onAnimatedImage = useCallback((index: number) => {
+    setAnimatedIndexes(previous => (previous.has(index) ? previous : new Set(previous).add(index)));
+  }, []);
   // Taps that land while the header actions menu is open must not hide the chrome the menu is anchored to.
   // Both the tap that opens the menu and the one that dismisses it can also reach the lightbox's tap gesture, which
   // reports a tap late because it waits for a possible double tap. The dismissing tap starts while the menu is open,
@@ -391,6 +401,7 @@ function ImageView({
           activeIndexSV.set(position);
           isScaledSV.set(false);
           setImageIndex(prev => (prev === position ? prev : position));
+          setPlayingIndex(prev => (prev === position ? prev : undefined));
           setIsScaled(prev => (prev ? false : prev));
         }}
         onPageScrollStateChanged={(e: PageScrollStateChangedNativeEvent) => {
@@ -416,6 +427,8 @@ function ImageView({
               thumbRects={thumbRects}
               imageIndex={i}
               isClosing={isClosing}
+              paused={!autoPlay && playingIndex !== i}
+              onAnimatedImage={onAnimatedImage}
             />
           </View>
         ))}
@@ -439,6 +452,14 @@ function ImageView({
           <Footer
             fileName={images[imageIndex].metadata.fileName}
             image={isInfoVisible ? images[imageIndex].metadata : undefined}
+            animation={
+              !autoPlay && animatedIndexes.has(imageIndex)
+                ? {
+                    isPlaying: playingIndex === imageIndex,
+                    onToggle: () => setPlayingIndex(prev => (prev === imageIndex ? undefined : imageIndex)),
+                  }
+                : undefined
+            }
             onLayout={event => setFooterHeight(event.nativeEvent.layout.height)}
           />
           <ImageViewerSnackbar message={viewerMessage} setMessage={setViewerMessage} bottomOffset={footerHeight} />
@@ -469,6 +490,8 @@ const LightboxImage = memo(function LightboxImage({
   thumbRects,
   imageIndex,
   isClosing,
+  paused,
+  onAnimatedImage,
 }: {
   imageSrc: ImageSource;
   onRequestClose: () => void;
@@ -485,6 +508,8 @@ const LightboxImage = memo(function LightboxImage({
   thumbRects: SharedValue<Record<number, MeasuredDimensions | null>>;
   imageIndex: number;
   isClosing: boolean;
+  paused: boolean;
+  onAnimatedImage: (index: number) => void;
 }) {
   const [fetchedDims, setFetchedDims] = useState<Dimensions | null>(null);
   const dims = fetchedDims ?? imageSrc.dimensions ?? imageSrc.thumbDimensions;
@@ -495,6 +520,8 @@ const LightboxImage = memo(function LightboxImage({
       imageAspect = undefined;
     }
   }
+
+  const handleAnimatedImage = useCallback(() => onAnimatedImage(imageIndex), [imageIndex, onAnimatedImage]);
 
   const {width: widthDelayedForJSThreadOnly, height: heightDelayedForJSThreadOnly} = useWindowDimensions();
   const measureSafeArea = useCallback(() => {
@@ -640,6 +667,8 @@ const LightboxImage = memo(function LightboxImage({
       onZoom={onZoom}
       onRequestClose={onRequestClose}
       onLoad={setFetchedDims}
+      onAnimatedImage={handleAnimatedImage}
+      paused={paused}
       isPagerDragging={isPagerDragging}
       isMenuOpen={isMenuOpen}
       measureSafeArea={measureSafeArea}

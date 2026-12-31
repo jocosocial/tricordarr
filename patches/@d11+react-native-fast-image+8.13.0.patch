@@ -1,3 +1,17 @@
+diff --git a/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageRequestListener.java b/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageRequestListener.java
+index 7db05a1..b7e01b1 100644
+--- a/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageRequestListener.java
++++ b/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageRequestListener.java
+@@ -68,7 +68,8 @@ public class FastImageRequestListener<T extends Drawable> implements RequestList
+             int width = resource.getIntrinsicWidth();
+             int height = resource.getIntrinsicHeight();
+ 
+-            dispatcher.dispatchEvent(new FastImageLoadEvent(surfaceId, view.getId(), width, height));
++            dispatcher.dispatchEvent(new FastImageLoadEvent(
++                    surfaceId, view.getId(), width, height, FastImageViewWithUrl.isAnimated(resource)));
+             dispatcher.dispatchEvent(new FastImageLoadEndEvent(surfaceId, view.getId()));
+         }
+         return false;
 diff --git a/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageSource.java b/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageSource.java
 index 86ee08e..3c2940c 100644
 --- a/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageSource.java
@@ -127,6 +141,155 @@ index 5766a8e..9c839f6 100644
 +        });
 +    }
  }
+diff --git a/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageViewWithUrl.java b/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageViewWithUrl.java
+index 7036cd7..2e1868c 100644
+--- a/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageViewWithUrl.java
++++ b/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/FastImageViewWithUrl.java
+@@ -2,6 +2,7 @@ package com.dylanvann.fastimage;
+ 
+ import android.annotation.SuppressLint;
+ import android.content.Context;
++import android.graphics.drawable.Animatable;
+ import android.graphics.drawable.Drawable;
+ 
+ import androidx.annotation.Nullable;
+@@ -14,6 +15,7 @@ import com.bumptech.glide.load.model.GlideUrl;
+ import com.bumptech.glide.request.Request;
+ import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
+ import com.bumptech.glide.load.resource.gif.GifDrawable;
++import com.github.penfeizhou.animation.FrameAnimationDrawable;
+ import com.facebook.react.bridge.ReadableMap;
+ import com.dylanvann.fastimage.events.FastImageErrorEvent;
+ import com.dylanvann.fastimage.events.FastImageLoadStartEvent;
+@@ -40,6 +42,54 @@ class FastImageViewWithUrl extends AppCompatImageView {
+     public GlideUrl glideUrl;
+     private String mTransition = "none"; // "none" | "fade"
+ 
++    private boolean mPaused = false;
++
++    // Whether the drawable is a moving image, as opposed to a still one.
++    static boolean isAnimated(@Nullable Drawable drawable) {
++        if (drawable instanceof GifDrawable) {
++            return ((GifDrawable) drawable).getFrameCount() > 1;
++        }
++        return drawable instanceof Animatable;
++    }
++
++    public void setPaused(boolean paused) {
++        if (mPaused == paused) {
++            return;
++        }
++        mPaused = paused;
++        Drawable drawable = getDrawable();
++        if (paused) {
++            stopPlayback(drawable);
++        } else if (drawable instanceof FrameAnimationDrawable && ((FrameAnimationDrawable<?>) drawable).isPaused()) {
++            ((FrameAnimationDrawable<?>) drawable).resume();
++        } else if (drawable instanceof Animatable) {
++            ((Animatable) drawable).start();
++        }
++    }
++
++    private void stopPlayback(@Nullable Drawable drawable) {
++        if (drawable instanceof FrameAnimationDrawable) {
++            // pause() keeps the frame on screen, where stop() could leave nothing drawn.
++            ((FrameAnimationDrawable<?>) drawable).pause();
++        } else if (drawable instanceof Animatable) {
++            ((Animatable) drawable).stop();
++        }
++    }
++
++    // Glide starts animations itself, both on load and when the app comes back, so pausing is enforced
++    // when a frame is drawn. Waiting for a frame also means a paused image is never blank.
++    @Override
++    public void invalidateDrawable(@NonNull Drawable drawable) {
++        super.invalidateDrawable(drawable);
++        if (mPaused && drawable == getDrawable() && drawable instanceof Animatable && ((Animatable) drawable).isRunning()) {
++            post(() -> {
++                if (mPaused && drawable == getDrawable()) {
++                    stopPlayback(drawable);
++                }
++            });
++        }
++    }
++
+     public FastImageViewWithUrl(Context context) {
+         super(context);
+     }
+@@ -60,6 +110,11 @@ class FastImageViewWithUrl extends AppCompatImageView {
+         mBlurRadius = blurRadius == null ? 0 : blurRadius;
+     }
+ 
++    // For props that the loaded image depends on but that are not stored here.
++    public void requestReload() {
++        mNeedsReload = true;
++    }
++
+     public void setTransition(@Nullable String transition) {
+         mNeedsReload = true;
+         if (transition == null) {
+@@ -80,6 +135,9 @@ class FastImageViewWithUrl extends AppCompatImageView {
+             @NonNull Map<String, List<FastImageViewWithUrl>> viewsForUrlsMap) {
+         if (!mNeedsReload)
+             return;
++        // Reloading restarts an animation, so a change of props that leaves the image alone, such as
++        // pausing it, must not load it again.
++        mNeedsReload = false;
+ 
+         if ((mSource == null ||
+                 !mSource.hasKey("uri") ||
+diff --git a/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/events/FastImageLoadEvent.java b/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/events/FastImageLoadEvent.java
+index a86e066..095f769 100644
+--- a/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/events/FastImageLoadEvent.java
++++ b/node_modules/@d11/react-native-fast-image/android/src/main/java/com/dylanvann/fastimage/events/FastImageLoadEvent.java
+@@ -9,11 +9,13 @@ public class FastImageLoadEvent extends Event<FastImageLoadEvent> {
+ 
+     private final int width;
+     private final int height;
++    private final boolean isAnimated;
+ 
+-    public FastImageLoadEvent(int surfaceId, int viewTag, int width, int height) {
++    public FastImageLoadEvent(int surfaceId, int viewTag, int width, int height, boolean isAnimated) {
+         super(surfaceId, viewTag);
+         this.width = width;
+         this.height = height;
++        this.isAnimated = isAnimated;
+     }
+ 
+     @NonNull
+@@ -27,6 +29,7 @@ public class FastImageLoadEvent extends Event<FastImageLoadEvent> {
+         WritableMap eventData = Arguments.createMap();
+         eventData.putInt("width", width);
+         eventData.putInt("height", height);
++        eventData.putBoolean("isAnimated", isAnimated);
+ 
+         return eventData;
+     }
+diff --git a/node_modules/@d11/react-native-fast-image/android/src/newarch/java/com/FastImageViewManager.java b/node_modules/@d11/react-native-fast-image/android/src/newarch/java/com/FastImageViewManager.java
+index 031401f..8a64fcf 100644
+--- a/node_modules/@d11/react-native-fast-image/android/src/newarch/java/com/FastImageViewManager.java
++++ b/node_modules/@d11/react-native-fast-image/android/src/newarch/java/com/FastImageViewManager.java
+@@ -98,6 +98,7 @@ class FastImageViewManager extends SimpleViewManager<FastImageViewWithUrl> imple
+     public void setResizeMode(FastImageViewWithUrl view, String resizeMode) {
+         final FastImageViewWithUrl.ScaleType scaleType = FastImageViewConverter.getScaleType(resizeMode);
+         view.setScaleType(scaleType);
++        view.requestReload();
+     }
+     @Override
+     @ReactProp(name = "blurRadius")
+@@ -111,6 +112,12 @@ class FastImageViewManager extends SimpleViewManager<FastImageViewWithUrl> imple
+         view.setTransition(transition);
+     }
+ 
++    @Override
++    @ReactProp(name = "paused")
++    public void setPaused(FastImageViewWithUrl view, boolean paused) {
++        view.setPaused(paused);
++    }
++
+     @Override
+     public void onDropViewInstance(@NonNull FastImageViewWithUrl view) {
+         // This will cancel existing requests.
 diff --git a/node_modules/@d11/react-native-fast-image/android/src/newarch/java/com/FastImageViewModule.java b/node_modules/@d11/react-native-fast-image/android/src/newarch/java/com/FastImageViewModule.java
 index c55d4bb..214e19d 100644
 --- a/node_modules/@d11/react-native-fast-image/android/src/newarch/java/com/FastImageViewModule.java
@@ -146,6 +309,27 @@ index c55d4bb..214e19d 100644
 +        impl.getOriginalSize(source, options, promise);
 +    }
  }
+diff --git a/node_modules/@d11/react-native-fast-image/android/src/oldarch/java/com/FastImageViewManager.java b/node_modules/@d11/react-native-fast-image/android/src/oldarch/java/com/FastImageViewManager.java
+index 636a003..41835bd 100644
+--- a/node_modules/@d11/react-native-fast-image/android/src/oldarch/java/com/FastImageViewManager.java
++++ b/node_modules/@d11/react-native-fast-image/android/src/oldarch/java/com/FastImageViewManager.java
+@@ -80,10 +80,16 @@ class FastImageViewManager extends SimpleViewManager<FastImageViewWithUrl> imple
+         }
+     }
+ 
++    @ReactProp(name = "paused")
++    public void setPaused(FastImageViewWithUrl view, boolean paused) {
++        view.setPaused(paused);
++    }
++
+     @ReactProp(name = "resizeMode")
+     public void setResizeMode(FastImageViewWithUrl view, String resizeMode) {
+         final FastImageViewWithUrl.ScaleType scaleType = FastImageViewConverter.getScaleType(resizeMode);
+         view.setScaleType(scaleType);
++        view.requestReload();
+     }
+ 
+     @ReactProp(name = "blurRadius")
 diff --git a/node_modules/@d11/react-native-fast-image/android/src/oldarch/java/com/FastImageViewModule.java b/node_modules/@d11/react-native-fast-image/android/src/oldarch/java/com/FastImageViewModule.java
 index 2a59c61..8c2b899 100644
 --- a/node_modules/@d11/react-native-fast-image/android/src/oldarch/java/com/FastImageViewModule.java
@@ -166,7 +350,7 @@ index 2a59c61..8c2b899 100644
 +    }
  }
 diff --git a/node_modules/@d11/react-native-fast-image/dist/index.d.ts b/node_modules/@d11/react-native-fast-image/dist/index.d.ts
-index 2332172..0545c3d 100644
+index 2332172..972162b 100644
 --- a/node_modules/@d11/react-native-fast-image/dist/index.d.ts
 +++ b/node_modules/@d11/react-native-fast-image/dist/index.d.ts
 @@ -1,5 +1,5 @@
@@ -176,7 +360,15 @@ index 2332172..0545c3d 100644
  export type ResizeMode = 'contain' | 'cover' | 'stretch' | 'center';
  declare const resizeMode: {
      readonly contain: "contain";
-@@ -49,7 +49,7 @@ export interface OnErrorEvent {
+@@ -36,6 +36,7 @@ export interface OnLoadEvent {
+     nativeEvent: {
+         width: number;
+         height: number;
++        isAnimated: boolean;
+     };
+ }
+ export interface OnProgressEvent {
+@@ -49,7 +50,7 @@ export interface OnErrorEvent {
          error: string;
      };
  }
@@ -185,7 +377,16 @@ index 2332172..0545c3d 100644
      backfaceVisibility?: 'visible' | 'hidden';
      borderBottomLeftRadius?: number;
      borderBottomRightRadius?: number;
-@@ -115,6 +115,9 @@ export interface FastImageStaticProperties {
+@@ -65,6 +66,8 @@ export interface ImageStyle extends FlexStyle, TransformsStyle, ShadowStyleIOS {
+ export interface FastImageProps extends AccessibilityProps, ViewProps {
+     source?: Source | ImageRequireSource;
+     defaultSource?: ImageRequireSource;
++    /** Holds an animated image still. */
++    paused?: boolean;
+     resizeMode?: ResizeMode;
+     fallback?: boolean;
+     transition?: Transition;
+@@ -115,6 +118,9 @@ export interface FastImageStaticProperties {
      preload: (sources: Source[]) => void;
      clearMemoryCache: () => Promise<void>;
      clearDiskCache: () => Promise<void>;
@@ -321,6 +522,113 @@ index 0000000..2332172
 +}
 +declare const FastImage: React.ComponentType<FastImageProps> & FastImageStaticProperties;
 +export default FastImage;
+diff --git a/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageView.h b/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageView.h
+index 2052ce5..95ce7d4 100644
+--- a/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageView.h
++++ b/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageView.h
+@@ -24,6 +24,8 @@
+ @property(nonatomic, strong) UIColor *imageColor;
+ @property(nonatomic, assign) CGFloat blurRadius;
+ @property(nonatomic, strong) NSString *transition;
++// Holds an animated image still on its current frame.
++@property(nonatomic, assign) BOOL paused;
+ 
+ #ifdef RCT_NEW_ARCH_ENABLED
+ @property(nonatomic) facebook::react::SharedViewEventEmitter eventEmitter;
+diff --git a/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageView.mm b/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageView.mm
+index 17f2735..9df874c 100644
+--- a/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageView.mm
++++ b/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageView.mm
+@@ -28,15 +28,37 @@ @implementation FFFastImageView
+ static NSString * const kFFFastImageDefaultErrorMessage = @"Load failed";
+ 
+ 
++static BOOL FFFImageIsAnimated(UIImage *image) {
++    if ([image conformsToProtocol:@protocol(SDAnimatedImage)]) {
++        return ((id<SDAnimatedImage>)image).animatedImageFrameCount > 1;
++    }
++    return image.sd_isAnimated;
++}
++
++- (void) setPaused: (BOOL)paused {
++    if (_paused == paused) {
++        return;
++    }
++    _paused = paused;
++    // Autoplay is what starts an image that arrives, or comes back on screen, after this is set.
++    self.autoPlayAnimatedImage = !paused;
++    if (paused) {
++        [self stopAnimating];
++    } else {
++        [self startAnimating];
++    }
++}
++
+ - (void)onLoadEventSend:(UIImage *)image {
+     NSDictionary* onLoadEvent = @{
+             @"width": [NSNumber numberWithDouble: image.size.width],
+-            @"height": [NSNumber numberWithDouble: image.size.height]
++            @"height": [NSNumber numberWithDouble: image.size.height],
++            @"isAnimated": @(FFFImageIsAnimated(image))
+     };
+     #ifdef RCT_NEW_ARCH_ENABLED
+         if (_eventEmitter != nullptr) {
+             std::dynamic_pointer_cast<const facebook::react::FastImageViewEventEmitter>(_eventEmitter)
+-                ->onFastImageLoad(facebook::react::FastImageViewEventEmitter::OnFastImageLoad{.width = image.size.width, .height = image.size.height});
++                ->onFastImageLoad(facebook::react::FastImageViewEventEmitter::OnFastImageLoad{.width = image.size.width, .height = image.size.height, .isAnimated = static_cast<bool>(FFFImageIsAnimated(image))});
+           }
+     #else
+     if (self.onFastImageLoad) {
+@@ -254,7 +276,8 @@ - (void) reloadImage {
+         if (url && [url hasPrefix: @"data:image"]) {
+             [self onLoadStartEvent];
+             // Use SDWebImage API to support external format like WebP images
+-            UIImage* image = [UIImage sd_imageWithData: [NSData dataWithContentsOfURL: _source.url]];
++            NSData* data = [NSData dataWithContentsOfURL: _source.url];
++            UIImage* image = [SDAnimatedImage imageWithData: data] ?: [UIImage sd_imageWithData: data];
+             [self setImage: image];
+             [self onProgressEvent:1 expectedSize:1];
+             self.hasCompleted = YES;
+diff --git a/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageViewComponentView.mm b/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageViewComponentView.mm
+index 10f460b..210d82d 100644
+--- a/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageViewComponentView.mm
++++ b/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageViewComponentView.mm
+@@ -79,7 +79,13 @@ - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &
+     imageSourcePropsDict[@"priority"] = priority;
+     FFFastImageSource *imageSource = [RCTConvert FFFastImageSource:imageSourcePropsDict];
+ 
+-    [fastImageView setSource: imageSource];
++    // A new source object reloads the image, which restarts an animation from its first frame. Pausing
++    // and playing must keep the frame on screen, so leave the source alone when only that changed.
++    const auto &oldViewProps = *std::static_pointer_cast<FastImageViewProps const>(_props);
++    BOOL onlyPlaybackChanged = oldViewProps.paused != newViewProps.paused && oldViewProps.source.uri == newViewProps.source.uri;
++    if (!onlyPlaybackChanged) {
++        [fastImageView setSource: imageSource];
++    }
+ 
+ 
+     RCTResizeMode resizeMode;
+@@ -116,6 +122,8 @@ - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &
+     }
+     fastImageView.transition = transition;
+ 
++    fastImageView.paused = newViewProps.paused;
++
+     [super updateProps:props oldProps:oldProps];
+     // this method decides whether to reload the image based on changed props
+     // so we call it after updating the props. If the _eventEmitter is not present yet,
+diff --git a/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageViewManager.mm b/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageViewManager.mm
+index edbe668..c33e1c8 100644
+--- a/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageViewManager.mm
++++ b/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageViewManager.mm
+@@ -14,6 +14,7 @@ - (FFFastImageView*)view {
+ RCT_EXPORT_VIEW_PROPERTY(source, FFFastImageSource)
+ RCT_EXPORT_VIEW_PROPERTY(defaultSource, UIImage)
+ RCT_EXPORT_VIEW_PROPERTY(resizeMode, RCTResizeMode)
++RCT_EXPORT_VIEW_PROPERTY(paused, BOOL)
+ RCT_EXPORT_VIEW_PROPERTY(onFastImageLoadStart, RCTDirectEventBlock)
+ RCT_EXPORT_VIEW_PROPERTY(onFastImageProgress, RCTDirectEventBlock)
+ RCT_EXPORT_VIEW_PROPERTY(onFastImageError, RCTDirectEventBlock)
 diff --git a/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageViewModule.mm b/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageViewModule.mm
 index 554b190..1e384d8 100644
 --- a/node_modules/@d11/react-native-fast-image/ios/FastImage/FFFastImageViewModule.mm
@@ -383,6 +691,26 @@ index 554b190..1e384d8 100644
  #ifdef RCT_NEW_ARCH_ENABLED
  - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
      (const facebook::react::ObjCTurboModule::InitParams &)params
+diff --git a/node_modules/@d11/react-native-fast-image/src/FastImageViewNativeComponent.ts b/node_modules/@d11/react-native-fast-image/src/FastImageViewNativeComponent.ts
+index 572a0d0..3fe4ea7 100644
+--- a/node_modules/@d11/react-native-fast-image/src/FastImageViewNativeComponent.ts
++++ b/node_modules/@d11/react-native-fast-image/src/FastImageViewNativeComponent.ts
+@@ -26,6 +26,7 @@ type OnErrorEvent = Readonly<{
+ type OnLoadEvent = Readonly<{
+     width: Float
+     height: Float
++    isAnimated: boolean
+ }>
+ 
+ type OnProgressEvent = Readonly<{
+@@ -48,6 +49,7 @@ interface NativeProps extends ViewProps {
+     tintColor?: ColorValue
+     blurRadius?: Int32
+     transition?: Transition
++    paused?: WithDefault<boolean, false>
+ }
+ 
+ export default codegenNativeComponent<NativeProps>('FastImageView')
 diff --git a/node_modules/@d11/react-native-fast-image/src/NativeFastImageViewModule.ts b/node_modules/@d11/react-native-fast-image/src/NativeFastImageViewModule.ts
 index d984e09..af85122 100644
 --- a/node_modules/@d11/react-native-fast-image/src/NativeFastImageViewModule.ts
@@ -407,10 +735,27 @@ index d984e09..af85122 100644
  
  export default TurboModuleRegistry.getEnforcing<Spec>('FastImageViewModule')
 diff --git a/node_modules/@d11/react-native-fast-image/src/index.tsx b/node_modules/@d11/react-native-fast-image/src/index.tsx
-index 877b287..78d85f0 100644
+index 877b287..dc91c88 100644
 --- a/node_modules/@d11/react-native-fast-image/src/index.tsx
 +++ b/node_modules/@d11/react-native-fast-image/src/index.tsx
-@@ -292,6 +292,9 @@ export interface FastImageStaticProperties {
+@@ -74,6 +74,7 @@ export interface OnLoadEvent {
+     nativeEvent: {
+         width: number
+         height: number
++        isAnimated: boolean
+     }
+ }
+ 
+@@ -107,6 +108,8 @@ export interface ImageStyle extends FlexStyle, TransformsStyle, ShadowStyleIOS {
+ export interface FastImageProps extends AccessibilityProps, ViewProps {
+     source?: Source | ImageRequireSource
+     defaultSource?: ImageRequireSource
++    /** Holds an animated image still. */
++    paused?: boolean
+     resizeMode?: ResizeMode
+     fallback?: boolean
+     transition?: Transition
+@@ -292,6 +295,9 @@ export interface FastImageStaticProperties {
      preload: (sources: Source[]) => void
      clearMemoryCache: () => Promise<void>
      clearDiskCache: () => Promise<void>
@@ -420,7 +765,7 @@ index 877b287..78d85f0 100644
  }
  
  const FastImage: React.ComponentType<FastImageProps> &
-@@ -311,6 +314,32 @@ FastImage.clearMemoryCache = () => FastImageViewModule.clearMemoryCache()
+@@ -311,6 +317,32 @@ FastImage.clearMemoryCache = () => FastImageViewModule.clearMemoryCache()
  
  FastImage.clearDiskCache = () => FastImageViewModule.clearDiskCache()
  

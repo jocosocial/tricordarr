@@ -15,6 +15,8 @@ export enum AppIcons {
   privateNoteEdit = 'note-edit',
   // Generic
   new = 'plus',
+  animationPlay = 'play',
+  animationPause = 'pause',
   chevronDown = 'chevron-down',
   chevronUp = 'chevron-up',
   // Schedule views
