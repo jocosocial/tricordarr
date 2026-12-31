@@ -9,7 +9,8 @@ const BORDER_WIDTH = 1;
 
 type AppSegmentedButtonsProps = ComponentProps<typeof SegmentedButtons>;
 
-// Paper sets every one of these per segment; all are zeroed so no segment draws its own border or corner.
+// Overrides of what Paper sets per segment. No segment draws its own border or corner, and none has a minimum width:
+// segments stay equal shares of the group, which the dividers rely on, however many there are.
 const flatSegmentStyle = {
   borderWidth: 0,
   borderRadius: 0,
@@ -17,6 +18,7 @@ const flatSegmentStyle = {
   borderTopRightRadius: 0,
   borderBottomLeftRadius: 0,
   borderBottomRightRadius: 0,
+  minWidth: 0,
 } as const;
 
 /**
