@@ -94,8 +94,9 @@ single stack, so links, Back and phones behave as before. Rotating changes only 
   its Edit form pushes over it. The New Item form opens in the right pane and closes it when posted.
 - **Settings and the Help manual are list screens.** A settings page or a help topic picked from them is a detail, and
   a page it opens, such as View Logs from Logging, pushes over it with Back. Their rows show only their titles in the
-  left pane, and their descriptions again in one pane (`ListPaneTitlesContext`). A settings page opened from elsewhere,
-  such as Account Management from the rail, shows the Settings list beside it.
+  left pane, and their descriptions again in one pane (`ListPaneTitlesContext`). A page that only the Settings tab has,
+  such as Account Management, shows the Settings list beside it when opened from elsewhere. A page every stack has, such
+  as Push Notifications, opens in place, so Back returns to where the user was.
 - **A help topic opened from another screen opens in place**, in the tab the user is in, so Back returns there. Help
   topics are `shared` screens, which every stack registers and pushes onto itself. Only a topic picked in the manual is
   pushed onto the Help tab's own stack, so only that one shows beside the manual.

@@ -27,25 +27,18 @@ import {TextGalleryScreen} from '#src/Screens/Settings/Developer/TextGalleryScre
 import {TodayCardGalleryScreen} from '#src/Screens/Settings/Developer/TodayCardGalleryScreen';
 import {LoggingSettingsScreen} from '#src/Screens/Settings/LoggingSettingsScreen';
 import {LogViewerScreen} from '#src/Screens/Settings/LogViewerScreen';
-import {BackgroundConnectionSettingsScreen} from '#src/Screens/Settings/Notifications/BackgroundConnectionSettingsScreen';
 import {NotificationPollerSettingsScreen} from '#src/Screens/Settings/Notifications/NotificationPollerSettingsScreen';
-import {PushNotificationSettingsScreen} from '#src/Screens/Settings/Notifications/PushNotificationSettingsScreen';
 import {SocketSettingsScreen} from '#src/Screens/Settings/SocketSettingsScreen';
 
 /**
- * The Settings pages that only the Settings destination tab's stack registers: Account Management, Push Notifications,
- * Login and the rest. They are screens of that tab's own stack, one level, beside the Settings root
+ * The Settings pages that only the Settings destination tab's stack registers: Account Management, Login and the
+ * rest. They are screens of that tab's own stack, one level, beside the Settings root
  * (`CommonScreens`) and the common screens. Used like CommonScreens: render the result inside a stack
  * navigator. The header titles live here rather than in the screens, so a title is the same wherever a page is listed.
  */
 export const SettingsDestinationScreens = (Stack: {Screen: React.ComponentType<any>}) =>
   withoutForeignDestinationRoots(
     <>
-      <Stack.Screen
-        name={SettingsStackScreenComponents.backgroundConnectionSettingsScreen}
-        component={BackgroundConnectionSettingsScreen}
-        options={{title: 'Background Connection'}}
-      />
       <Stack.Screen
         name={SettingsStackScreenComponents.formGalleryScreen}
         component={FormGalleryScreen}
@@ -71,11 +64,6 @@ export const SettingsDestinationScreens = (Stack: {Screen: React.ComponentType<a
         name={SettingsStackScreenComponents.socketSettingsScreen}
         component={SocketSettingsScreen}
         options={{title: 'Sockets'}}
-      />
-      <Stack.Screen
-        name={SettingsStackScreenComponents.pushNotificationSettingsScreen}
-        component={PushNotificationSettingsScreen}
-        options={{title: 'Push Notifications'}}
       />
       <Stack.Screen
         name={SettingsStackScreenComponents.oobeSettingsScreen}

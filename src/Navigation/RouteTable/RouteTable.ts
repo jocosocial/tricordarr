@@ -329,12 +329,10 @@ export const ROUTES = {
   SettingsScreen: destination('settings', {opensInMaintenance: true, path: 'settings', pane: 'list'}),
   PushNotificationSettingsScreen: child('settings', {
     opensInMaintenance: true,
-    stack: 'settings',
     path: 'settings/pushnotifications',
   }),
   BackgroundConnectionSettingsScreen: child('settings', {
     opensInMaintenance: true,
-    stack: 'settings',
     path: 'settings/backgroundconnection',
   }),
   LoginScreen: child('settings', {

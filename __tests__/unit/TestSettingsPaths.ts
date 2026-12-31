@@ -22,13 +22,18 @@ describe('Settings pages are screens of the Settings destination stack', () => {
     ['registerConduct', AppPaths.registerConduct(), 'RegisterConductScreen'],
     ['accountManagement', AppPaths.accountManagement(), 'AccountManagementScreen'],
     ['accountsSettings', AppPaths.accountsSettings(), 'AccountsSettingsScreen'],
-    ['backgroundConnectionSettings', AppPaths.backgroundConnectionSettings(), 'BackgroundConnectionSettingsScreen'],
-    ['pushNotificationSettings', AppPaths.pushNotificationSettings(), 'PushNotificationSettingsScreen'],
   ])('opens %s from another stack by switching to the Settings tab', (_name, path, screen) => {
     // A Forums stack does not register the page, so the plan is the linking config, not a push.
     expect(planPath(path, ['ForumCategoriesScreen'])).toEqual({kind: 'link'});
     // From inside the Settings stack it is a screen of that stack.
     expect(planPath(path, [screen])).toMatchObject({kind: 'stack', screen});
+  });
+
+  it.each([
+    ['backgroundConnectionSettings', AppPaths.backgroundConnectionSettings(), 'BackgroundConnectionSettingsScreen'],
+    ['pushNotificationSettings', AppPaths.pushNotificationSettings(), 'PushNotificationSettingsScreen'],
+  ])('pushes %s on the current stack, so Back returns to where it was opened', (_name, path, screen) => {
+    expect(planPath(path, ['MainScreen'])).toMatchObject({kind: 'stack', screen});
   });
 
   it('puts the page one level below the Settings tab with the Settings root beneath it', () => {
