@@ -1,10 +1,10 @@
-import React, {useCallback, useMemo, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {useCallback, useState} from 'react';
+import {View} from 'react-native';
 
 import {QuartermasterCategoryButtons} from '#src/Components/Buttons/SegmentedButtons/QuartermasterCategoryButtons';
 import {SearchBarBase} from '#src/Components/Search/SearchBarBase';
+import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {useQuartermasterFilter} from '#src/Context/Contexts/QuartermasterFilterContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCategoryHelpers';
 
 /**
@@ -14,7 +14,6 @@ import {QuartermasterCategoryHelpers} from '#src/Helpers/Enums/QuartermasterCate
  * remount and steal focus from the text input.
  */
 export const QuartermasterListHeader = () => {
-  const {commonStyles} = useStyles();
   const {
     quartermasterCategory,
     setQuartermasterCategory,
@@ -25,19 +24,6 @@ export const QuartermasterListHeader = () => {
   // Typing doesn't fire a request per keystroke; the text is only committed to the filter (and so to the
   // query) when the user submits it.
   const [searchInput, setSearchInput] = useState(quartermasterSearch);
-
-  // Not PaddedContentView: it sets flex: 1, which would stretch the header instead of hugging the buttons.
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        toggle: {
-          ...commonStyles.paddingTopSmall,
-          ...commonStyles.paddingHorizontalSmall,
-          ...commonStyles.paddingBottomSmall,
-        },
-      }),
-    [commonStyles],
-  );
 
   const onSearch = useCallback(() => {
     setQuartermasterSearch(searchInput.trim());
@@ -50,9 +36,9 @@ export const QuartermasterListHeader = () => {
 
   return (
     <View>
-      <View style={styles.toggle}>
+      <PaddedContentView padTop={true}>
         <QuartermasterCategoryButtons category={quartermasterCategory} setCategory={setQuartermasterCategory} />
-      </View>
+      </PaddedContentView>
       <SearchBarBase
         testID={'quartermasterSearch-input'}
         placeholder={QuartermasterCategoryHelpers.getSearchPlaceholder(quartermasterCategory, quartermasterMine)}

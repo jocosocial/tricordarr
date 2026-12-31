@@ -14,6 +14,7 @@ import {SeamailFlatList} from '#src/Components/Lists/Fez/SeamailFlatList';
 import {SeamailFilterMenu} from '#src/Components/Menus/Seamail/SeamailFilterMenu';
 import {SeamailListScreenActionsMenu} from '#src/Components/Menus/Seamail/SeamailListScreenActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
+import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
@@ -24,7 +25,6 @@ import {useSelectable} from '#src/Context/Contexts/SelectableContext';
 import {useSelection} from '#src/Context/Contexts/SelectionContext';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSocket} from '#src/Context/Contexts/SocketContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
 import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
@@ -104,7 +104,6 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
   const {closeFezSocket} = useSocket();
   const isFocused = useIsFocused();
   const {refetch: refetchUserNotificationData} = useUserNotificationDataQuery();
-  const {commonStyles} = useStyles();
   const {currentUserID} = useSession();
   const [showFabLabel, setShowFabLabel] = useState(true);
   // Derived while rendering, so the list never has a new sort, filter or refresh state with the rows of the last one.
@@ -225,10 +224,9 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
       ) : (
         currentUserID != null &&
         (hasTwitarrTeam || hasModerator || canAccessCommunitySupport) && (
-          // For some reason, SegmentedButtons hates the flex in PaddedContentView.
-          <View style={[commonStyles.paddingSmall]}>
+          <PaddedContentView padTop={true}>
             <SeamailAccountButtons />
-          </View>
+          </PaddedContentView>
         )
       )}
       <SeamailFlatList
