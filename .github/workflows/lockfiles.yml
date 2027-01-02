@@ -1,0 +1,50 @@
+name: Lockfiles
+
+# Dependabot doesn't run CocoaPods, so its pull requests can leave ios/Podfile.lock behind. This installs everything the
+# way a developer does and fails if that changes a lockfile. It needs a Mac for CocoaPods.
+on:
+  pull_request:
+    paths:
+      - ".ruby-version"
+      - "Gemfile"
+      - "Gemfile.lock"
+      - "package.json"
+      - "package-lock.json"
+      - "patches/**"
+      - "ios/Podfile"
+      - "ios/Podfile.lock"
+      - ".github/workflows/lockfiles.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lockfiles:
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # Takes the version from .ruby-version. Also installs the gems, and fails if Gemfile.lock doesn't match Gemfile.
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm run deps:refresh
+
+      - name: Check that no lockfile changed
+        run: |
+          if ! git diff --exit-code -- Gemfile.lock package-lock.json ios/Podfile.lock; then
+            echo "::error::Installing dependencies changed a lockfile. Run 'npm run deps:refresh' and commit the result."
+            exit 1
+          fi
