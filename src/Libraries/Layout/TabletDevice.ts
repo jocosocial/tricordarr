@@ -3,7 +3,10 @@ export const ANDROID_TABLET_MIN_SMALLEST_SIDE = 600;
 
 export interface TabletDeviceInputs {
   os: 'ios' | 'android';
-  /** The iPad idiom (DeviceInfo.isTablet()). Only read on iOS, where it is fixed for the life of the device. */
+  /**
+   * The iPad idiom (isIPad in Detection.ts), which the iPad app also reports on a Mac. DeviceInfo.isTablet() is false
+   * there, so don't use it. Only read on iOS, where it is fixed for the life of the device.
+   */
   isIPad: boolean;
   /** Screen (not window) size in dp, so Split View and the keyboard do not move it. Only read on Android. */
   screenWidth: number;
