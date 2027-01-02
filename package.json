@@ -167,7 +167,7 @@
   "overrides": {
     "diff": "5.2.2",
     "@expo/fingerprint": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.33"
     }
   },
   "engines": {
