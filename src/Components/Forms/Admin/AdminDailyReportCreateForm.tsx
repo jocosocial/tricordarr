@@ -8,7 +8,9 @@ import {DatePickerField} from '#src/Components/Forms/Fields/DatePickerField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {TimePickerField} from '#src/Components/Forms/Fields/TimePickerField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {DAILY_REPORT_MAX_TITLE_LENGTH} from '#src/Libraries/DailyReport';
 import type {AdminDailyReportCreateFormValues} from '#src/Types/FormValues';
 
@@ -34,40 +36,50 @@ export const AdminDailyReportCreateForm = ({initialValues, onSubmit}: AdminDaily
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, isSubmitting, isValid, values}) => (
-        <FormView>
+        <GroupedFormView>
           <DirtyDetectionField />
-          <TextField
-            name={'title'}
-            testID={'dailyReportTitle-field'}
-            label={'Title'}
-            maxLength={DAILY_REPORT_MAX_TITLE_LENGTH}
-            placeholder={'Defaults to the weekday'}
-            infoText={'Leave blank to use the weekday the period ends on, such as Monday.'}
-          />
-          <BooleanField
-            name={'customPeriod'}
-            testID={'dailyReportCustomPeriod-switch'}
-            label={'Custom reporting period'}
-            helperText={
-              'Off uses the default: the 24 hours ending at the most recent daily cutoff time. A period can be up to 7 days. Times are ship time.'
-            }
-          />
+          <FormSection>
+            <TextField
+              name={'title'}
+              testID={'dailyReportTitle-field'}
+              label={'Title'}
+              maxLength={DAILY_REPORT_MAX_TITLE_LENGTH}
+              placeholder={'Defaults to the weekday'}
+              infoText={'Leave blank to use the weekday the period ends on, such as Monday.'}
+            />
+          </FormSection>
+          <FormSection title={'Reporting Period'}>
+            <BooleanField
+              name={'customPeriod'}
+              testID={'dailyReportCustomPeriod-switch'}
+              label={'Custom reporting period'}
+              helperText={
+                'Off uses the default: the 24 hours ending at the most recent daily cutoff time. A period can be up to 7 days. Times are ship time.'
+              }
+            />
+          </FormSection>
           {values.customPeriod && (
             <>
-              <DatePickerField name={'startDate'} testID={'dailyReportStartDate-button'} label={'Start Date'} />
-              <TimePickerField name={'startTime'} testID={'dailyReportStartTime-button'} />
-              <DatePickerField name={'endDate'} testID={'dailyReportEndDate-button'} label={'End Date'} />
-              <TimePickerField name={'endTime'} testID={'dailyReportEndTime-button'} />
+              <FormSection title={'Start'}>
+                <DatePickerField name={'startDate'} testID={'dailyReportStartDate-button'} label={'Start Date'} />
+                <TimePickerField name={'startTime'} testID={'dailyReportStartTime-button'} />
+              </FormSection>
+              <FormSection title={'End'}>
+                <DatePickerField name={'endDate'} testID={'dailyReportEndDate-button'} label={'End Date'} />
+                <TimePickerField name={'endTime'} testID={'dailyReportEndTime-button'} />
+              </FormSection>
             </>
           )}
-          <PrimaryActionButton
-            testID={'dailyReportCreate-button'}
-            buttonText={'Draft Report'}
-            onPress={handleSubmit}
-            disabled={!isValid || isSubmitting}
-            isLoading={isSubmitting}
-          />
-        </FormView>
+          <FormView>
+            <PrimaryActionButton
+              testID={'dailyReportCreate-button'}
+              buttonText={'Draft Report'}
+              onPress={handleSubmit}
+              disabled={!isValid || isSubmitting}
+              isLoading={isSubmitting}
+            />
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

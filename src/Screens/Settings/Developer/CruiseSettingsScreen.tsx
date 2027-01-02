@@ -109,7 +109,7 @@ export const CruiseSettingsScreen = () => {
   return (
     <AppView>
       <ScrollingContentView isStack={true}>
-        <RowGroup title={'Voyage'}>
+        <RowGroup title={'Server'}>
           <FormView>
             <PrimaryActionButton
               testID={'reloadFromServer-button'}
@@ -120,8 +120,8 @@ export const CruiseSettingsScreen = () => {
               buttonColor={theme.colors.twitarrNeutralButton}
             />
           </FormView>
-          <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} schedApiKeyDisabled={!hasAccount} />
         </RowGroup>
+        <CruiseSettingsForm onSubmit={onSubmit} initialValues={initialValues} schedApiKeyDisabled={!hasAccount} />
         <RowGroup title={'Pre-Registration'}>
           <SettingAnchor id={'preRegistration'}>
             <FormView>

@@ -20,7 +20,7 @@ interface ShipTimePickerFieldProps {
 }
 
 /**
- * A time of day field for a ship wall clock. Under the button it says which zone the time is in, as the ship's UTC
+ * A time of day field for a ship wall clock. Under the label it says which zone the time is in, as the ship's UTC
  * offset at the date and time the form holds, so it changes as the date moves across a zone change. A time the ship's
  * clocks skip or repeat gets a notice saying what will be saved.
  */

@@ -6,7 +6,9 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
@@ -69,28 +71,34 @@ const AdminDiscordRegCodeScreenInner = () => {
               onSuccess: data => {
                 setResult(data);
                 setSnackbarPayload({message: 'Registration code allocated.', messageType: 'success'});
+                // The name was used, so it is no longer an unsaved change.
+                helpers.resetForm({values});
               },
               onSettled: () => helpers.setSubmitting(false),
             });
           }}>
           {({handleSubmit, isSubmitting}) => (
-            <FormView>
+            <GroupedFormView>
               <DirtyDetectionField />
-              <TextField
-                name={'discordUsername'}
-                testID={'discordUsername-field'}
-                label={'Discord Username'}
-                autoCapitalize={'none'}
-              />
-              <PrimaryActionButton
-                testID={'allocateDiscord-button'}
-                keyboardSubmit={true}
-                buttonText={'Allocate'}
-                onPress={handleSubmit}
-                disabled={isSubmitting}
-                isLoading={mutation.isPending}
-              />
-            </FormView>
+              <FormSection title={'Allocate a Code'}>
+                <TextField
+                  name={'discordUsername'}
+                  testID={'discordUsername-field'}
+                  label={'Discord Username'}
+                  autoCapitalize={'none'}
+                />
+              </FormSection>
+              <FormView>
+                <PrimaryActionButton
+                  testID={'allocateDiscord-button'}
+                  keyboardSubmit={true}
+                  buttonText={'Allocate'}
+                  onPress={handleSubmit}
+                  disabled={isSubmitting}
+                  isLoading={mutation.isPending}
+                />
+              </FormView>
+            </GroupedFormView>
           )}
         </Formik>
         {result && (

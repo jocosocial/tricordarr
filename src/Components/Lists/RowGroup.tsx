@@ -7,12 +7,13 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import {StyleSheet, View} from 'react-native';
+import {type LayoutChangeEvent, StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {HighlightOutline} from '#src/Components/Lists/HighlightOutline';
 import {RowGroupContext, RowHighlightContext} from '#src/Context/Contexts/RowGroupContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
+import {useRenderedTextScale} from '#src/Context/Contexts/TextScaleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
 
 interface RowGroupProps extends PropsWithChildren {
@@ -22,6 +23,9 @@ interface RowGroupProps extends PropsWithChildren {
 }
 
 const DIVIDER_WIDTH = 1;
+
+/** From this text scale up, a value no longer fits beside its label. */
+const STACK_TEXT_SCALE = 1.3;
 
 /**
  * Flattens fragments and arrays, and drops `null`, `undefined` and booleans, so conditionals and fragments count
@@ -102,12 +106,36 @@ const HighlightableRow = ({divider, isFirst, isLast, children}: HighlightableRow
  * divider is pushed under the box's own outline. The divider is drawn over the row, so a row with an opaque background,
  * which a swipeable row needs, doesn't hide it.
  *
- * Anything inside a row can have that row pointed out (see `useRowHighlight`).
+ * Anything inside a row can have that row pointed out (see `useRowHighlight`). Its outline follows the corners of the
+ * box at the first and last rows that take up room, so a row that renders nothing is not counted as either.
  */
 export const RowGroup = ({title, testID, children}: RowGroupProps) => {
   const {commonStyles, styleDefaults} = useStyles();
   const {theme} = useAppTheme();
   const rows = flattenRows(children);
+  // Keys of the rows that rendered nothing. Only layout can tell: a row is any component, and may return null.
+  const [emptyKeys, setEmptyKeys] = useState<ReadonlySet<string>>(new Set());
+  const keys = rows.map(row => String((row as React.ReactElement).key));
+  const visibleKeys = keys.filter(key => !emptyKeys.has(key));
+  const firstKey = visibleKeys[0];
+  const lastKey = visibleKeys[visibleKeys.length - 1];
+
+  /** Records whether a row takes up room, each time it is laid out. */
+  const onRowLayout = (key: string, event: LayoutChangeEvent) => {
+    const isEmpty = event.nativeEvent.layout.height === 0;
+    setEmptyKeys(current => {
+      if (current.has(key) === isEmpty) {
+        return current;
+      }
+      const next = new Set(current);
+      if (isEmpty) {
+        next.add(key);
+      } else {
+        next.delete(key);
+      }
+      return next;
+    });
+  };
 
   const styles = useMemo(
     () =>
@@ -145,10 +173,10 @@ export const RowGroup = ({title, testID, children}: RowGroupProps) => {
         <View style={styles.box}>
           <View style={styles.column}>
             {rows.map((row, index) => (
-              <View key={(row as React.ReactElement).key} style={styles.row}>
+              <View key={keys[index]} style={styles.row} onLayout={event => onRowLayout(keys[index], event)}>
                 <HighlightableRow
-                  isFirst={index === 0}
-                  isLast={index === rows.length - 1}
+                  isFirst={keys[index] === firstKey}
+                  isLast={keys[index] === lastKey}
                   divider={<View pointerEvents={'none'} style={styles.divider} />}>
                   {row}
                 </HighlightableRow>
@@ -169,12 +197,15 @@ export const useGroupRowStyle = () => {
   const {styleDefaults} = useStyles();
   return useMemo(
     () => ({
-      paddingHorizontal: styleDefaults.marginSize * 0.8,
+      paddingHorizontal: styleDefaults.marginSize / 2,
       paddingVertical: styleDefaults.marginSize / 2,
     }),
     [styleDefaults.marginSize],
   );
 };
+
+/** Whether text is so large that a row should put its value below its label instead of beside it. */
+export const useGroupRowStacked = () => useRenderedTextScale() >= STACK_TEXT_SCALE;
 
 /** A row of a `RowGroup` that holds plain content, such as a paragraph, padded like the other rows. */
 export const GroupContentRow = ({children}: PropsWithChildren) => {

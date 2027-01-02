@@ -8,7 +8,10 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {UrlTextField} from '#src/Components/Forms/Fields/UrlTextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
+import {GroupContentRow} from '#src/Components/Lists/RowGroup';
 import {HelperText} from '#src/Components/Text/HelperText';
 import {SwiftarrClientApp} from '#src/Enums/AppFeatures';
 import {SwiftarrClientAppHelpers} from '#src/Helpers/Enums/AppFeaturesHelpers';
@@ -67,60 +70,72 @@ export const AdminClientAppForm = ({initialValues, onSubmit, buttonText}: AdminC
       validationSchema={validationSchema}
       enableReinitialize={true}>
       {({handleSubmit, isSubmitting, isValid, dirty, values, errors, touched}) => (
-        <FormView>
+        <GroupedFormView>
           <DirtyDetectionField />
-          <AvatarImageField
-            name={'image'}
-            testIDPrefix={'clientApp'}
-            imageData={values.image}
-            disableDelete={!values.image.image && !values.image.filename}
-          />
-          <TextField name={'name'} testID={'clientAppName-input'} label={'Name'} />
-          <TextField name={'developer'} testID={'clientAppDeveloper-input'} label={'Developer'} />
-          <TextField
-            name={'sortName'}
-            testID={'clientAppSortName-input'}
-            label={'Sort Name'}
-            infoText={'The list is sorted by this. Defaults to the name.'}
-          />
-          <TextField
-            name={'description'}
-            testID={'clientAppDescription-input'}
-            label={'Description'}
-            multiline={true}
-            numberOfLines={4}
-          />
-          {ClientAppPlatformHelpers.all.map(platform => (
-            <UrlTextField
-              key={platform}
-              name={`links.${platform}`}
-              testID={`clientAppLink${platform}-input`}
-              label={`${ClientAppPlatformHelpers.getLabel(platform)} Link`}
+          <FormSection title={'Image'}>
+            <AvatarImageField
+              name={'image'}
+              testIDPrefix={'clientApp'}
+              imageData={values.image}
+              disableDelete={!values.image.image && !values.image.filename}
             />
-          ))}
-          {touched.links && typeof errors.links === 'string' && (
-            <HelperText type={'error'} padding={'none'}>
-              {errors.links}
-            </HelperText>
-          )}
-          <PickerField<SwiftarrClientApp | undefined>
-            name={'swiftarrClient'}
-            testID={'clientAppSwiftarrClient-button'}
-            label={'Swiftarr Client'}
-            value={values.swiftarrClient}
-            choices={SWIFTARR_CLIENT_CHOICES}
-            getTitle={getClientTitle}
-            addUndefinedOption={true}
-            helperText={'Marks this as one of the known Swiftarr clients. Not shown to users.'}
-          />
-          <PrimaryActionButton
-            testID={'clientAppSave-button'}
-            buttonText={buttonText}
-            onPress={handleSubmit}
-            disabled={!isValid || !dirty || isSubmitting}
-            isLoading={isSubmitting}
-          />
-        </FormView>
+          </FormSection>
+          <FormSection title={'Details'}>
+            <TextField name={'name'} testID={'clientAppName-input'} label={'Name'} />
+            <TextField name={'developer'} testID={'clientAppDeveloper-input'} label={'Developer'} />
+            <TextField
+              name={'sortName'}
+              testID={'clientAppSortName-input'}
+              label={'Sort Name'}
+              infoText={'The list is sorted by this. Defaults to the name.'}
+            />
+            <TextField
+              name={'description'}
+              testID={'clientAppDescription-input'}
+              label={'Description'}
+              multiline={true}
+              numberOfLines={4}
+            />
+          </FormSection>
+          <FormSection title={'Links'}>
+            {ClientAppPlatformHelpers.all.map(platform => (
+              <UrlTextField
+                key={platform}
+                name={`links.${platform}`}
+                testID={`clientAppLink${platform}-input`}
+                label={`${ClientAppPlatformHelpers.getLabel(platform)} Link`}
+              />
+            ))}
+            {touched.links && typeof errors.links === 'string' && (
+              <GroupContentRow>
+                <HelperText type={'error'} padding={'none'}>
+                  {errors.links}
+                </HelperText>
+              </GroupContentRow>
+            )}
+          </FormSection>
+          <FormSection title={'Swiftarr'}>
+            <PickerField<SwiftarrClientApp | undefined>
+              name={'swiftarrClient'}
+              testID={'clientAppSwiftarrClient-button'}
+              label={'Swiftarr Client'}
+              value={values.swiftarrClient}
+              choices={SWIFTARR_CLIENT_CHOICES}
+              getTitle={getClientTitle}
+              addUndefinedOption={true}
+              helperText={'Marks this as one of the known Swiftarr clients. Not shown to users.'}
+            />
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              testID={'clientAppSave-button'}
+              buttonText={buttonText}
+              onPress={handleSubmit}
+              disabled={!isValid || !dirty || isSubmitting}
+              isLoading={isSubmitting}
+            />
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

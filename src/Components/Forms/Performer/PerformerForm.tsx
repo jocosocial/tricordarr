@@ -9,6 +9,7 @@ import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {UrlTextField} from '#src/Components/Forms/Fields/UrlTextField';
 import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {isYearList} from '#src/Libraries/Performer/PerformerForm';
 import {OptionalBioStringValidation, OptionalURLValidation} from '#src/Libraries/ValidationSchema';
 import type {PerformerFormValues} from '#src/Types/FormValues';
@@ -70,7 +71,7 @@ export const PerformerForm = ({
       onSubmit={onSubmit}
       validationSchema={isTeam ? teamValidationSchema : selfValidationSchema}>
       {({handleSubmit, isSubmitting, isValid, dirty, values}) => (
-        <>
+        <GroupedFormView>
           <DirtyDetectionField />
           <FormSection title={'Photo'}>
             <AvatarImageField<PerformerFormValues>
@@ -155,7 +156,7 @@ export const PerformerForm = ({
               testID={'performerSubmit-button'}
             />
           </FormView>
-        </>
+        </GroupedFormView>
       )}
     </Formik>
   );

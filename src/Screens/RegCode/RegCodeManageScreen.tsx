@@ -2,14 +2,17 @@ import type {StackScreenProps} from '@react-navigation/stack';
 import {Formik, type FormikHelpers} from 'formik';
 import React, {useCallback, useEffect, useState} from 'react';
 import {View} from 'react-native';
-import {Text, TextInput} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 import {Item} from 'react-navigation-header-buttons';
 import * as Yup from 'yup';
 
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
+import {RowIconButton} from '#src/Components/Forms/Fields/RowIconButton';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormSection} from '#src/Components/Forms/FormSection';
+import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {UserListItem} from '#src/Components/Lists/Items/User/UserListItem';
 import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {UserMatchSearchBar} from '#src/Components/Search/UserSearchBar/UserMatchSearchBar';
@@ -103,38 +106,43 @@ const RegCodeManageScreenInner = ({navigation}: Props) => {
       <ScrollingContentView isStack={true}>
         <Formik initialValues={{regCode: ''}} validationSchema={validationSchema} onSubmit={handleFind}>
           {({handleSubmit, values, resetForm}) => (
-            <FormSection title={'Search By Code'}>
-              <TextField
-                name={'regCode'}
-                testID={'regCodeSearch-field'}
-                label={'Registration Code'}
-                autoCapitalize={'characters'}
-                autoCorrect={false}
-                spellCheck={false}
-                left={<TextInput.Icon icon={AppIcons.registrationCode} />}
-                right={
-                  values.regCode ? (
-                    <TextInput.Icon
-                      icon={AppIcons.close}
-                      onPress={() => {
-                        resetForm();
-                        setSubmittedCode('');
-                      }}
-                    />
-                  ) : undefined
-                }
-                showErrorWithoutTouch={false}
-                maxLength={7}
-              />
-              <PrimaryActionButton
-                testID={'regCodeSearch-button'}
-                keyboardSubmit={true}
-                buttonText={'Search'}
-                onPress={handleSubmit}
-                disabled={searching || !isWellFormed(values.regCode)}
-                isLoading={searching}
-              />
-            </FormSection>
+            <GroupedFormView>
+              <FormSection title={'Search By Code'}>
+                <TextField
+                  name={'regCode'}
+                  testID={'regCodeSearch-field'}
+                  label={'Registration Code'}
+                  autoCapitalize={'characters'}
+                  autoCorrect={false}
+                  spellCheck={false}
+                  right={
+                    values.regCode ? (
+                      <RowIconButton
+                        testID={'regCodeSearchClear-button'}
+                        accessibilityLabel={'Clear'}
+                        icon={AppIcons.close}
+                        onPress={() => {
+                          resetForm();
+                          setSubmittedCode('');
+                        }}
+                      />
+                    ) : undefined
+                  }
+                  ignoreEmptyBlur={true}
+                  maxLength={7}
+                />
+              </FormSection>
+              <FormView>
+                <PrimaryActionButton
+                  testID={'regCodeSearch-button'}
+                  keyboardSubmit={true}
+                  buttonText={'Search'}
+                  onPress={handleSubmit}
+                  disabled={searching || !isWellFormed(values.regCode)}
+                  isLoading={searching}
+                />
+              </FormView>
+            </GroupedFormView>
           )}
         </Formik>
         {!searching && !isError && users && users.length === 0 && (

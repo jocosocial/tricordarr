@@ -1,34 +1,18 @@
 import {useField, useFormikContext} from 'formik';
-import React, {type ReactNode} from 'react';
-import {
-  type FocusEvent,
-  type KeyboardTypeOptions,
-  TextInput as NativeTextInput,
-  type StyleProp,
-  StyleSheet,
-  type TextInputProps,
-  type TextInputSelectionChangeEvent,
-  type TextStyle,
-  View,
-} from 'react-native';
-import {TextInput} from 'react-native-paper';
-import type {RenderProps} from 'react-native-paper/lib/typescript/components/TextInput/types';
+import React, {type ReactNode, type Ref} from 'react';
+import type {FocusEvent, KeyboardTypeOptions, TextInputInstance, TextInputSelectionChangeEvent} from 'react-native';
 
-import {HelperText} from '#src/Components/Text/HelperText';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
-import {useTextScale} from '#src/Context/Contexts/TextScaleContext';
-import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {isIOS} from '#src/Libraries/Platform/Detection';
+import {TextInputRow} from '#src/Components/Forms/Fields/TextInputRow';
+import {useFieldFeedback} from '#src/Hooks/Forms/useFieldFeedback';
 import type {RNInputModeOptions} from '#src/Types';
 
 export interface TextFieldProps {
   name: string;
   testID: string;
-  mode?: 'flat' | 'outlined' | undefined;
   multiline?: boolean;
   numberOfLines?: number;
   label?: string;
-  left?: ReactNode;
+  /** A button at the end of the row. */
   right?: ReactNode;
   secureTextEntry?: boolean;
   inputMode?: RNInputModeOptions;
@@ -39,15 +23,19 @@ export interface TextFieldProps {
   onFocus?: () => void;
   keyboardType?: KeyboardTypeOptions;
   onChangeText?: (value: string) => void;
-  innerTextStyle?: StyleProp<TextStyle>;
+  /** Help shown under the value. */
   infoText?: string;
+  /** Put a short value, such as a count, on the right of its label. */
+  inline?: boolean;
+  inputRef?: Ref<TextInputInstance>;
   /** Hint text shown while the field is empty. */
   placeholder?: string;
   onBlur?: (e?: FocusEvent) => void;
   disabled?: boolean;
   onSelectionChange?: (event: TextInputSelectionChangeEvent) => void;
   trimOnBlur?: boolean;
-  showErrorWithoutTouch?: boolean;
+  /** For a form the system can fill in, such as sign-in: leaving a field empty does not count as touching it. */
+  ignoreEmptyBlur?: boolean;
   textContentType?:
     | 'none'
     | 'URL'
@@ -117,35 +105,15 @@ export interface TextFieldProps {
     | 'off';
 }
 
-/**
- * Paper's native input for a secure field on iOS. Paper always gives its input an explicit text alignment, and with
- * one set an unfocused secure field wraps a value wider than itself onto a second, clipped line. Without the
- * alignment, clipping keeps the dots on one line, but they spill past the input, so its bounds are clipped too.
- * The default (natural) alignment still follows the layout direction.
- */
-const renderSecureInputIOS = ({ref, style, ...props}: RenderProps) => {
-  const {textAlign: _textAlign, ...inputStyle} = StyleSheet.flatten(style) ?? {};
-  const styles = StyleSheet.create({input: {...inputStyle, overflow: 'hidden'}});
-  return (
-    <NativeTextInput
-      {...(props as TextInputProps)}
-      ref={ref as React.ComponentProps<typeof NativeTextInput>['ref']}
-      lineBreakModeIOS={'clip'}
-      style={styles.input}
-    />
-  );
-};
-
+/** A text input bound to a Formik field, as a row of a `RowGroup`. */
 // @TODO make this type-generic
 export const TextField = ({
   name,
   testID,
-  mode = 'outlined',
   multiline = false,
   numberOfLines = 1,
   secureTextEntry = false,
   label,
-  left,
   right,
   inputMode,
   autoCapitalize,
@@ -155,65 +123,38 @@ export const TextField = ({
   onFocus,
   keyboardType,
   onChangeText,
-  innerTextStyle,
   infoText,
+  inline = false,
+  inputRef,
   placeholder,
   onBlur,
   disabled,
   onSelectionChange,
   trimOnBlur = true,
-  showErrorWithoutTouch = true,
+  ignoreEmptyBlur = false,
   textContentType,
   autoComplete,
 }: TextFieldProps) => {
   const {isSubmitting} = useFormikContext();
-  const {theme} = useAppTheme();
   const [field, meta, helpers] = useField<string>(name);
-  const {styleDefaults} = useStyles();
-  const {scale} = useTextScale();
 
-  // Calculate minHeight based on numberOfLines
-  const calculatedMinHeight = 16 * scale * numberOfLines + styleDefaults.marginSize * 2;
-
-  // Determine whether to show validation errors.
-  // showErrorWithoutTouch=true (default): Show errors immediately, even if field hasn't been touched.
-  //   - Used in data entry forms where users need immediate feedback about required fields.
-  //   - E.g., LfgForm, where users should see what's required before interacting.
-  // showErrorWithoutTouch=false: Only show errors after field has been touched by user.
-  //   - Used in login/registration forms to prevent iOS autofill race conditions.
-  //   - Autofill can trigger blur before value syncs, causing false "field is empty" errors.
-  //   - By requiring 'touched', we avoid showing stale errors during autofill.
-  const shouldShowError = showErrorWithoutTouch ? !!meta.error : !!meta.error && meta.touched;
+  const feedback = useFieldFeedback(meta, field.value, label);
   const isFieldDisabled = disabled || isSubmitting;
-
-  const styles = StyleSheet.create({
-    outline: {
-      borderColor: shouldShowError ? theme.colors.error : theme.colors.onBackground,
-    },
-    textInput: {
-      minHeight: calculatedMinHeight,
-    },
-    disabledInfoText: {
-      color: theme.colors.onSurfaceDisabled,
-      paddingHorizontal: 0,
-    },
-    errorText: {
-      paddingHorizontal: 0,
-    },
-    infoText: {
-      paddingHorizontal: 0,
-    },
-  });
 
   const handleValueChange = (value: string) => {
     void helpers.setValue(value);
   };
 
+  const handleFocus = () => {
+    feedback.onFocus();
+    onFocus?.();
+  };
+
   const handleBlurEvent = (event: FocusEvent) => {
-    // For autofill-enabled forms (showErrorWithoutTouch=false), don't mark empty fields as touched on blur.
-    // This prevents autofill race condition where blur fires before value syncs, causing false errors.
-    // For regular forms (showErrorWithoutTouch=true), always mark as touched to show validation errors.
-    if (!showErrorWithoutTouch && (!field.value || (typeof field.value === 'string' && !field.value.trim()))) {
+    feedback.onBlur();
+    // A form that the system fills in can blur a field before its value arrives. Counting that as a touch would
+    // show "cannot be empty" over a field that is about to be filled, so there an empty field stays untouched.
+    if (ignoreEmptyBlur && (!field.value || (typeof field.value === 'string' && !field.value.trim()))) {
       if (onBlur) {
         onBlur(event);
       }
@@ -245,47 +186,32 @@ export const TextField = ({
   };
 
   return (
-    <View>
-      <TextInput
-        testID={testID}
-        keyboardType={keyboardType}
-        textColor={isFieldDisabled ? theme.colors.onSurfaceDisabled : theme.colors.onBackground} // @TODO this isnt working
-        label={label}
-        placeholder={placeholder}
-        mode={mode}
-        multiline={multiline}
-        onChangeText={onChangeText || handleValueChange}
-        onBlur={handleBlurEvent}
-        value={field.value}
-        error={shouldShowError}
-        numberOfLines={numberOfLines}
-        disabled={isFieldDisabled}
-        left={left}
-        right={right}
-        secureTextEntry={secureTextEntry}
-        render={secureTextEntry && isIOS ? renderSecureInputIOS : undefined}
-        inputMode={inputMode}
-        autoCapitalize={autoCapitalize}
-        autoCorrect={autoCorrect}
-        spellCheck={spellCheck}
-        maxLength={maxLength}
-        onFocus={onFocus}
-        style={[styles.textInput, innerTextStyle]}
-        onSelectionChange={onSelectionChange}
-        outlineStyle={styles.outline}
-        textContentType={textContentType}
-        autoComplete={autoComplete}
-      />
-      {infoText && (
-        <HelperText type={'info'} style={isFieldDisabled ? styles.disabledInfoText : styles.infoText}>
-          {infoText}
-        </HelperText>
-      )}
-      {shouldShowError && (
-        <HelperText type={'error'} style={styles.errorText}>
-          {meta.error}
-        </HelperText>
-      )}
-    </View>
+    <TextInputRow
+      testID={testID}
+      label={feedback.label}
+      helperText={infoText}
+      errorText={feedback.errorText}
+      inline={inline}
+      inputRef={inputRef}
+      disabled={isFieldDisabled}
+      right={right}
+      keyboardType={keyboardType}
+      placeholder={placeholder}
+      multiline={multiline}
+      numberOfLines={numberOfLines}
+      onChangeText={onChangeText || handleValueChange}
+      onFocus={handleFocus}
+      onBlur={handleBlurEvent}
+      value={field.value}
+      secureTextEntry={secureTextEntry}
+      inputMode={inputMode}
+      autoCapitalize={autoCapitalize}
+      autoCorrect={autoCorrect}
+      spellCheck={spellCheck}
+      maxLength={maxLength}
+      onSelectionChange={onSelectionChange}
+      textContentType={textContentType}
+      autoComplete={autoComplete}
+    />
   );
 };

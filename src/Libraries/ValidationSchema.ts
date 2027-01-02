@@ -1,3 +1,6 @@
+// First, so every schema built from here on gets the app's default messages.
+import '#src/Libraries/ValidationMessages';
+
 import * as Yup from 'yup';
 
 import type {FezType} from '#src/Enums/FezType';

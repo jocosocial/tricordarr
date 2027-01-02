@@ -5,9 +5,10 @@ import * as Yup from 'yup';
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {SecureTextField} from '#src/Components/Forms/Fields/SecureTextField';
 import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
-import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
+import {NavigationListItem} from '#src/Components/Lists/Items/NavigationListItem';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {PasswordValidation, UsernameValidation} from '#src/Libraries/ValidationSchema';
 import type {LoginFormValues} from '#src/Types/FormValues';
@@ -40,46 +41,47 @@ const initialValues: LoginFormValues = {
  */
 // https://formik.org/docs/guides/react-native
 export const LoginForm = ({onSubmit, initialUsername = '', recoveryParams}: LoginFormProps) => {
-  const {theme} = useAppTheme();
-  const openPath = useOpenPath();
-
   return (
     <Formik
       initialValues={{...initialValues, username: initialUsername}}
       onSubmit={onSubmit}
       validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting}) => (
-        <FormView>
-          <UsernameTextField testID={'loginUsername-input'} showErrorWithoutTouch={false} />
-          <SecureTextField
-            name={'password'}
-            testID={'loginPassword-input'}
-            label={'Password'}
-            textContentType={'password'}
-            autoComplete={'password'}
-            showErrorWithoutTouch={false}
-          />
-          <PrimaryActionButton
-            disabled={!validationSchema.isValidSync(values) || isSubmitting}
-            isLoading={isSubmitting}
-            onPress={handleSubmit}
-            buttonText={'Login'}
-            testID={'loginSubmit-button'}
-            keyboardSubmit={true}
-          />
-          <PrimaryActionButton
-            testID={'loginForgotPassword-button'}
-            buttonText={'Forgot Password'}
-            onPress={() => openPath(AppPaths.accountRecovery(recoveryParams))}
-            buttonColor={theme.colors.twitarrNeutralButton}
-          />
-          <PrimaryActionButton
-            testID={'loginForgotUsername-button'}
-            buttonText={'Forgot Username'}
-            onPress={() => openPath(AppPaths.usernameLookup(recoveryParams))}
-            buttonColor={theme.colors.twitarrNeutralButton}
-          />
-        </FormView>
+        <GroupedFormView>
+          <FormSection>
+            <UsernameTextField testID={'loginUsername-input'} ignoreEmptyBlur={true} />
+            <SecureTextField
+              name={'password'}
+              testID={'loginPassword-input'}
+              label={'Password'}
+              textContentType={'password'}
+              autoComplete={'password'}
+              ignoreEmptyBlur={true}
+            />
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              disabled={!validationSchema.isValidSync(values) || isSubmitting}
+              isLoading={isSubmitting}
+              onPress={handleSubmit}
+              buttonText={'Login'}
+              testID={'loginSubmit-button'}
+              keyboardSubmit={true}
+            />
+          </FormView>
+          <FormSection title={'Trouble signing in?'}>
+            <NavigationListItem
+              testID={'loginForgotPassword-button'}
+              title={'Forgot Password'}
+              navPath={AppPaths.accountRecovery(recoveryParams)}
+            />
+            <NavigationListItem
+              testID={'loginForgotUsername-button'}
+              title={'Forgot Username'}
+              navPath={AppPaths.usernameLookup(recoveryParams)}
+            />
+          </FormSection>
+        </GroupedFormView>
       )}
     </Formik>
   );

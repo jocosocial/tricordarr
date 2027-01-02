@@ -1,15 +1,13 @@
 import {useField, useFormikContext} from 'formik';
 import React from 'react';
-import {TextInput as NativeTextInput, View} from 'react-native';
-import {TextInput} from 'react-native-paper';
+import {View} from 'react-native';
 
 import {
   MentionTextFieldProvider,
   MentionTextFieldSuggestions,
   useMentionTextFieldContext,
 } from '#src/Components/Forms/Fields/MentionTextField';
-import {HelperText} from '#src/Components/Text/HelperText';
-import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {TextInputRow} from '#src/Components/Forms/Fields/TextInputRow';
 
 interface PersonFieldProps {
   name: string;
@@ -20,44 +18,32 @@ interface PersonFieldProps {
 
 /**
  * The input of a PersonField, drawn like TextField. The mention library renders the text itself as the
- * native input's children so the picked account can be styled, which is why Paper's own value is dropped.
+ * input's children so the picked account can be styled, which is why it is given no value.
  * Autocorrect and spellcheck are off, since the text is a username or a name the keyboard would mangle.
  */
 const PersonFieldInput = ({name, testID, label, helperText}: PersonFieldProps) => {
   const {isSubmitting} = useFormikContext();
-  const {theme} = useAppTheme();
-  const [field, meta] = useField<string>(name);
+  const [, meta] = useField<string>(name);
   const {textInputProps, setInputRefs, onBlur, mentionTriggerProps} = useMentionTextFieldContext();
-  const hasError = !!meta.error;
   // The suggestions take the hint's place while they are showing, and the hint comes back after. The
   // trigger props exist whenever mentions are on; it is the keyword that says one is being typed.
   const suggesting = mentionTriggerProps?.keyword != null;
 
   return (
     <View>
-      <TextInput
+      <TextInputRow
         testID={testID}
         label={label}
-        mode={'outlined'}
-        value={field.value}
-        error={hasError}
+        helperText={suggesting ? undefined : helperText}
+        errorText={meta.error}
         disabled={isSubmitting}
-        textColor={theme.colors.onBackground}
         onBlur={onBlur}
-        outlineStyle={{borderColor: hasError ? theme.colors.error : theme.colors.onBackground}}
-        render={({value: _value, ...inputProps}) => (
-          <NativeTextInput
-            {...inputProps}
-            {...textInputProps}
-            ref={setInputRefs}
-            autoCorrect={false}
-            spellCheck={false}
-          />
-        )}
+        autoCorrect={false}
+        spellCheck={false}
+        {...textInputProps}
+        inputRef={setInputRefs}
       />
-      {!suggesting && helperText && <HelperText type={'info'}>{helperText}</HelperText>}
       <MentionTextFieldSuggestions below={true} />
-      {hasError && <HelperText type={'error'}>{meta.error}</HelperText>}
     </View>
   );
 };

@@ -4,6 +4,8 @@
 
 // Polyfill for crypto.getRandomValues() required by uuid
 import 'react-native-get-random-values';
+// Before the app's modules load: forms build their schemas as they are imported.
+import '#src/Libraries/ValidationMessages';
 
 import {AppRegistry} from 'react-native';
 

@@ -29,10 +29,16 @@ jest.mock('#src/Components/Forms/Fields/SecureTextField', () => ({
     return null;
   },
 }));
+// The rows of a section are not what is tested, and drawing them would need the whole app around the form.
+jest.mock('#src/Components/Forms/FormSection', () => ({
+  FormSection: ({children}: React.PropsWithChildren) => children,
+}));
+jest.mock('#src/Components/Lists/Items/NavigationListItem', () => ({NavigationListItem: () => null}));
 jest.mock('#src/Context/Contexts/StyleContext', () => ({useStyles: () => ({commonStyles: {}})}));
 jest.mock('#src/Context/Contexts/ThemeContext', () => ({useAppTheme: () => ({theme: {colors: {}}})}));
-jest.mock('#src/Hooks/UI/useOpenPath', () => ({useOpenPath: () => jest.fn()}));
-jest.mock('#src/Libraries/AppPaths', () => ({AppPaths: {}}));
+jest.mock('#src/Libraries/AppPaths', () => ({
+  AppPaths: {accountRecovery: () => '/recovery', usernameLookup: () => '/lookup'},
+}));
 jest.mock('#src/Libraries/Logger', () => ({createLogger: () => ({warn: jest.fn()})}));
 
 /** Focuses the form, as a focus event bubbling from one of its fields would. */

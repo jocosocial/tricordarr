@@ -1,12 +1,14 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import {Formik, type FormikHelpers} from 'formik';
 import React, {useCallback} from 'react';
-import {Text} from 'react-native-paper';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
+import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {AppView} from '#src/Components/Views/AppView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
@@ -68,20 +70,27 @@ const KaraokeLogPerformanceScreenInner = ({navigation, route}: Props) => {
       <ScrollingContentView isStack={true}>
         <Formik initialValues={{performers: ''}} validationSchema={validationSchema} onSubmit={onSubmit}>
           {({handleSubmit, isValid, isSubmitting}) => (
-            <FormView>
-              <Text>
-                {artist} – {songName}
-              </Text>
-              <TextField name={'performers'} testID={'karaokePerformers-field'} label={'Performers'} maxLength={500} />
-              <PrimaryActionButton
-                testID={'karaokeLogPerformance-button'}
-                keyboardSubmit={true}
-                buttonText={'Create Log Entry'}
-                onPress={handleSubmit}
-                disabled={!isValid || isSubmitting || logMutation.isPending}
-                isLoading={logMutation.isPending}
-              />
-            </FormView>
+            <GroupedFormView>
+              <FormSection>
+                <DataFieldListItem title={'Song'} description={`${artist} – ${songName}`} />
+                <TextField
+                  name={'performers'}
+                  testID={'karaokePerformers-field'}
+                  label={'Performers'}
+                  maxLength={500}
+                />
+              </FormSection>
+              <FormView>
+                <PrimaryActionButton
+                  testID={'karaokeLogPerformance-button'}
+                  keyboardSubmit={true}
+                  buttonText={'Create Log Entry'}
+                  onPress={handleSubmit}
+                  disabled={!isValid || isSubmitting || logMutation.isPending}
+                  isLoading={logMutation.isPending}
+                />
+              </FormView>
+            </GroupedFormView>
           )}
         </Formik>
       </ScrollingContentView>

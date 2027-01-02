@@ -8,7 +8,9 @@ import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {PerformerImportModeButtons} from '#src/Components/Buttons/SegmentedButtons/PerformerImportModeButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {DataFieldListItem} from '#src/Components/Lists/Items/DataFieldListItem';
 import {RowGroup} from '#src/Components/Lists/RowGroup';
 import {AppView} from '#src/Components/Views/AppView';
@@ -109,27 +111,35 @@ const AdminPerformerBulkVerifyScreenInner = () => {
   const applyForm = (
     <Formik initialValues={{linkEvents: true, processUpdates: true, processDeletes: false}} onSubmit={onApply}>
       {({handleSubmit}) => (
-        <FormView>
-          <BooleanField name={'linkEvents'} testID={'performerLinkEvents-switch'} label={'Link performers to events'} />
-          <BooleanField
-            name={'processUpdates'}
-            testID={'performerProcessUpdates-switch'}
-            label={'Update existing performers'}
-          />
-          <BooleanField
-            name={'processDeletes'}
-            testID={'performerProcessDeletes-switch'}
-            label={'Process Deletes'}
-            helperText={'Delete official performers that are not in the import. Leave off for a partial import.'}
-          />
-          <PrimaryActionButton
-            testID={'performerApply-button'}
-            buttonText={'Apply Import'}
-            onPress={handleSubmit}
-            disabled={applyMutation.isPending}
-            isLoading={applyMutation.isPending}
-          />
-        </FormView>
+        <GroupedFormView>
+          <FormSection>
+            <BooleanField
+              name={'linkEvents'}
+              testID={'performerLinkEvents-switch'}
+              label={'Link performers to events'}
+            />
+            <BooleanField
+              name={'processUpdates'}
+              testID={'performerProcessUpdates-switch'}
+              label={'Update existing performers'}
+            />
+            <BooleanField
+              name={'processDeletes'}
+              testID={'performerProcessDeletes-switch'}
+              label={'Process Deletes'}
+              helperText={'Delete official performers that are not in the import. Leave off for a partial import.'}
+            />
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              testID={'performerApply-button'}
+              buttonText={'Apply Import'}
+              onPress={handleSubmit}
+              disabled={applyMutation.isPending}
+              isLoading={applyMutation.isPending}
+            />
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

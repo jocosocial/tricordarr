@@ -6,7 +6,9 @@ import {useAdminHeaderButtons} from '#src/Components/Buttons/HeaderButtons/Admin
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {BooleanField} from '#src/Components/Forms/Fields/BooleanField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {ScheduleDifferenceView} from '#src/Components/Views/Admin/ScheduleDifferenceView';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
@@ -87,26 +89,30 @@ const AdminScheduleVerifyScreenInner = () => {
             <ScheduleDifferenceView diff={data} />
             <Formik initialValues={{addForumPosts: true, processDeletes: false}} onSubmit={onApply}>
               {({handleSubmit}) => (
-                <FormView>
-                  <BooleanField
-                    name={'addForumPosts'}
-                    testID={'forumPosts-switch'}
-                    label={'Post schedule changes in event forum threads'}
-                  />
-                  <BooleanField
-                    name={'processDeletes'}
-                    testID={'processDeletes-switch'}
-                    label={'Process Deletes'}
-                    helperText={'Treat the staged schedule as the complete schedule. Leave off for a partial update.'}
-                  />
-                  <PrimaryActionButton
-                    testID={'scheduleApply-button'}
-                    buttonText={'Apply Update'}
-                    onPress={handleSubmit}
-                    disabled={applyMutation.isPending}
-                    isLoading={applyMutation.isPending}
-                  />
-                </FormView>
+                <GroupedFormView>
+                  <FormSection>
+                    <BooleanField
+                      name={'addForumPosts'}
+                      testID={'forumPosts-switch'}
+                      label={'Post schedule changes in event forum threads'}
+                    />
+                    <BooleanField
+                      name={'processDeletes'}
+                      testID={'processDeletes-switch'}
+                      label={'Process Deletes'}
+                      helperText={'Treat the staged schedule as the complete schedule. Leave off for a partial update.'}
+                    />
+                  </FormSection>
+                  <FormView>
+                    <PrimaryActionButton
+                      testID={'scheduleApply-button'}
+                      buttonText={'Apply Update'}
+                      onPress={handleSubmit}
+                      disabled={applyMutation.isPending}
+                      isLoading={applyMutation.isPending}
+                    />
+                  </FormView>
+                </GroupedFormView>
               )}
             </Formik>
           </>

@@ -1,7 +1,7 @@
 import {Formik, type FormikHelpers} from 'formik';
 import React from 'react';
 import {View} from 'react-native';
-import {Checkbox, Text, TextInput} from 'react-native-paper';
+import {Checkbox, Text} from 'react-native-paper';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
@@ -9,10 +9,11 @@ import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionFi
 import {SecureTextField} from '#src/Components/Forms/Fields/SecureTextField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {UsernameTextField} from '#src/Components/Forms/Fields/UsernameTextField';
+import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
-import {AppIcons} from '#src/Enums/Icons';
 import {PasswordValidation, RecoveryKeyValidation, UsernameValidation} from '#src/Libraries/ValidationSchema';
 import type {UserCreateFormValues} from '#src/Types/FormValues';
 
@@ -53,69 +54,76 @@ export const UserCreateForm = ({onSubmit, onConductPress}: UserCreateFormProps) 
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit} validationSchema={validationSchema}>
       {({handleSubmit, values, isSubmitting, isValid, setFieldValue}) => (
-        <FormView>
+        <GroupedFormView>
           <DirtyDetectionField />
-          <TextField
-            name={'verification'}
-            testID={'registerVerification-input'}
-            label={'Registration Code'}
-            left={<TextInput.Icon icon={AppIcons.registrationCode} />}
-            autoCapitalize={'characters'}
-            autoCorrect={false}
-            spellCheck={false}
-            maxLength={7}
-            textContentType={'oneTimeCode'}
-            autoComplete={'off'}
-            showErrorWithoutTouch={false}
-          />
-          <UsernameTextField testID={'registerUsername-input'} showErrorWithoutTouch={false} />
-          <SecureTextField
-            name={'password'}
-            testID={'registerPassword-input'}
-            label={'Password'}
-            textContentType={'newPassword'}
-            autoComplete={'password-new'}
-            showErrorWithoutTouch={false}
-          />
-          <SecureTextField
-            name={'passwordVerify'}
-            testID={'registerPasswordVerify-input'}
-            label={'Verify Password'}
-            textContentType={'newPassword'}
-            autoComplete={'password-new'}
-            showErrorWithoutTouch={false}
-          />
-          <View style={styles.consentRow}>
-            <Checkbox.Android
-              testID={'registerConduct-checkbox'}
-              accessibilityLabel={'Agree to the Twit-arr Code of Conduct'}
-              status={values.agreedToConduct ? 'checked' : 'unchecked'}
-              onPress={() => setFieldValue('agreedToConduct', !values.agreedToConduct)}
+          <FormSection title={'Registration'}>
+            <TextField
+              name={'verification'}
+              testID={'registerVerification-input'}
+              label={'Registration Code'}
+              autoCapitalize={'characters'}
+              autoCorrect={false}
+              spellCheck={false}
+              maxLength={7}
+              textContentType={'oneTimeCode'}
+              autoComplete={'off'}
+              ignoreEmptyBlur={true}
             />
-            <Text style={styles.consentText}>
-              I have read and agree to the Twit-arr Guidelines, the JoCo Cruise Code of Conduct, and the{' '}
-              <Text style={styles.consentLink} onPress={onConductPress} testID={'registerConduct-link'}>
-                Twit-arr Code of Conduct
+          </FormSection>
+          <FormSection title={'Account'}>
+            <UsernameTextField testID={'registerUsername-input'} ignoreEmptyBlur={true} />
+            <SecureTextField
+              name={'password'}
+              testID={'registerPassword-input'}
+              label={'Password'}
+              textContentType={'newPassword'}
+              autoComplete={'password-new'}
+              ignoreEmptyBlur={true}
+            />
+            <SecureTextField
+              name={'passwordVerify'}
+              testID={'registerPasswordVerify-input'}
+              label={'Verify Password'}
+              textContentType={'newPassword'}
+              autoComplete={'password-new'}
+              ignoreEmptyBlur={true}
+            />
+          </FormSection>
+          <FormSection title={'Code of Conduct'}>
+            <View style={styles.consentRow}>
+              <Checkbox.Android
+                testID={'registerConduct-checkbox'}
+                accessibilityLabel={'Agree to the Twit-arr Code of Conduct'}
+                status={values.agreedToConduct ? 'checked' : 'unchecked'}
+                onPress={() => setFieldValue('agreedToConduct', !values.agreedToConduct)}
+              />
+              <Text style={styles.consentText}>
+                I have read and agree to the Twit-arr Guidelines, the JoCo Cruise Code of Conduct, and the{' '}
+                <Text style={styles.consentLink} onPress={onConductPress} testID={'registerConduct-link'}>
+                  Twit-arr Code of Conduct
+                </Text>
+                .
               </Text>
-              .
-            </Text>
-          </View>
-          <PrimaryActionButton
-            disabled={
-              !values.agreedToConduct ||
-              !values.username ||
-              !values.password ||
-              !values.passwordVerify ||
-              !values.verification ||
-              !isValid ||
-              isSubmitting
-            }
-            isLoading={isSubmitting}
-            onPress={handleSubmit}
-            buttonText={'Create'}
-            testID={'registerSubmit-button'}
-          />
-        </FormView>
+            </View>
+          </FormSection>
+          <FormView>
+            <PrimaryActionButton
+              disabled={
+                !values.agreedToConduct ||
+                !values.username ||
+                !values.password ||
+                !values.passwordVerify ||
+                !values.verification ||
+                !isValid ||
+                isSubmitting
+              }
+              isLoading={isSubmitting}
+              onPress={handleSubmit}
+              buttonText={'Create'}
+              testID={'registerSubmit-button'}
+            />
+          </FormView>
+        </GroupedFormView>
       )}
     </Formik>
   );

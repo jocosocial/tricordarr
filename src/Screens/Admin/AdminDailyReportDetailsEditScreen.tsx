@@ -86,8 +86,9 @@ const AdminDailyReportDetailsEditScreenInner = ({navigation, route}: Props) => {
     }
     const data = buildDailyReportDetailsUpdate(report, {title: values.title, start: newStart, end: newEnd});
     if (!data) {
-      helpers.setSubmitting(false);
+      // Leave before the form stops submitting: after that it asks about its unsaved changes.
       navigation.goBack();
+      helpers.setSubmitting(false);
       return;
     }
     try {

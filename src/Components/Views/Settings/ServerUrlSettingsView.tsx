@@ -65,15 +65,13 @@ export const ServerUrlSettingsView = () => {
 
   return (
     <View>
-      <PaddedContentView>
-        <ServerUrlSettingForm
-          onSubmit={onSave}
-          initialValues={{
-            serverChoice: ServerChoices.fromUrl(serverUrl),
-            serverUrl: serverUrl,
-          }}
-        />
-      </PaddedContentView>
+      <ServerUrlSettingForm
+        onSubmit={onSave}
+        initialValues={{
+          serverChoice: ServerChoices.fromUrl(serverUrl),
+          serverUrl: serverUrl,
+        }}
+      />
       {!hasUnsavedWork && (
         <PaddedContentView>
           <ServerHealthcheckResultView />

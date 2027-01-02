@@ -8,25 +8,26 @@ forum categories, is an ordinary list: it keeps its title bands and full-width d
 - **The heading is optional.** Leave `title` out for a group that needs none, such as the first group of a detail screen.
 - **Anything can be a row**, including rows inside fragments, arrays and conditionals. A row that renders nothing leaves
   no divider behind.
+- **A row that renders nothing is not the first or last row.** The outline of a pointed-out row follows the box's
+  corners at the first and last rows that take up room.
 - **Don't render an empty group.** A group with no rows still draws its box, so check before you render it.
 - **A bare group needs no wrapper.** Don't put a `RowGroup` inside `PaddedContentView` or `FormView`.
 
 ## Rows that know they are in a group
 
-These lay themselves out differently inside a group and keep their form look inside a `FormView`:
+These lay themselves out differently inside a group and keep their other look inside a `FormView`:
 
 | Row | In a group |
 |---|---|
 | `NavigationListItem` | Ends in a chevron. `icon` puts an icon at the start, as in the Help manual. In a list pane it is highlighted while what it opens is beside it, and under `ListPaneTitlesContext` it shows only its title. |
 | `DataFieldListItem` | Label above the value. `inline` puts a short value on the right of its label and drops it below at large text sizes. `chevron` marks a row that opens a screen. |
-| `SwitchRow` | Label and help text on the left, the switch on the right. |
-| `PickerField` | Label and help text on the left, the current value on the right. At large text sizes the value drops below. |
-| `SliderRow` | A padded row. |
+
+Form fields, including switches, sliders and pickers, are only ever rows of a group. See [Forms](forms.md).
 
 Use `inline` for short values (a version, a count). Long values such as IDs, URLs and tokens stay underneath their label.
 Only mark a row with `chevron` when tapping it opens a screen. A row of tappable chips doesn't get one.
 
-Anything else, such as a text field, a button or a paragraph, goes in a `FormView`, which is then one padded row of the
+Anything else, such as a button or a paragraph, goes in a `FormView`, which is then one padded row of the
 group.
 
 ## Settings pages and search
@@ -43,8 +44,7 @@ The Settings menu and its search are both built from `src/Libraries/Settings/Set
 
 ## FormSection
 
-`FormSection` is a `RowGroup` for forms. Its switches, sliders, pickers and data or navigation rows become rows of the
-group. Any other child goes in a `FormView` row, so a section that mixes fields and switches keeps its spacing. Use
-`RowGroup` directly when a row needs a wrapper of its own.
+`FormSection` is a `RowGroup` for forms. Its fields and its data or navigation rows become rows of the group. Any other
+child goes in a `FormView` row. Use `RowGroup` directly when a row needs a wrapper of its own.
 
 Check changes in Settings > Developers > Form Gallery and at the largest text size, in dark mode.

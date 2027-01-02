@@ -107,9 +107,6 @@ const MuteKeywordsScreenInner = () => {
             ))}
           </View>
         </PaddedContentView>
-        <PaddedContentView padBottom={false}>
-          <Text variant={'labelMedium'}>Add New Word:</Text>
-        </PaddedContentView>
         <KeywordForm onSave={handleNewWord} />
       </ScrollingContentView>
     </AppView>

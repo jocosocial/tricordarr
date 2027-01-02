@@ -17,6 +17,7 @@ import {useOpenPath} from '#src/Hooks/UI/useOpenPath';
 import {alertDeletePerformer} from '#src/Libraries/Alerts/PerformerAlerts';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {getPerformerFormValues, toPerformerUploadData} from '#src/Libraries/Performer/PerformerForm';
+import {leaveWithoutAsking} from '#src/Libraries/UnsavedWork';
 import type {CommonStackComponents, CommonStackParamList} from '#src/Navigation/Stacks/Common/CommonStackComponents';
 import {
   usePerformerAdminCreateMutation,
@@ -109,6 +110,7 @@ const AdminPerformerEditScreenInner = ({navigation, performer}: Props & {perform
         {
           onSuccess: () => {
             setSnackbarPayload({message: 'Performer deleted.', messageType: 'success'});
+            leaveWithoutAsking();
             openPath(AppPaths.performers());
           },
         },

@@ -12,6 +12,7 @@ import {PickerField} from '#src/Components/Forms/Fields/PickerField';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
+import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {AppView} from '#src/Components/Views/AppView';
 import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ScrollingContentView} from '#src/Components/Views/Content/ScrollingContentView';
@@ -247,10 +248,10 @@ const AdminServerSettingsScreenInner = () => {
           validationSchema={validationSchema}
           enableReinitialize={true}>
           {({handleSubmit, isSubmitting, isValid, dirty, values}) => (
-            <>
-              <FormView>
-                <DirtyDetectionField />
-                {canEditSettings && (
+            <GroupedFormView>
+              <DirtyDetectionField />
+              {canEditSettings && (
+                <FormView>
                   <PrimaryActionButton
                     testID={'settingsSave-button'}
                     buttonText={'Save Settings'}
@@ -258,8 +259,8 @@ const AdminServerSettingsScreenInner = () => {
                     disabled={!dirty || !isValid || isSubmitting}
                     isLoading={isSubmitting}
                   />
-                )}
-              </FormView>
+                </FormView>
+              )}
               <FormSection title={'Access'}>
                 <PickerField
                   name={'minUserAccessLevel'}
@@ -283,6 +284,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'maxAlts-field'}
                   label={'Max Alternate Accounts'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   disabled={!canEditSettings}
                 />
                 <TextField
@@ -290,6 +292,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'maxTwarrts-field'}
                   label={'Maximum Twarrts'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   disabled={!canEditSettings}
                 />
                 <TextField
@@ -297,6 +300,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'maxForums-field'}
                   label={'Maximum Forums'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   disabled={!canEditSettings}
                 />
                 <TextField
@@ -304,6 +308,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'maxForumPosts-field'}
                   label={'Maximum Forum Posts'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   disabled={!canEditSettings}
                 />
                 <TextField
@@ -311,6 +316,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'maxImageSize-field'}
                   label={'Max Image Size (bytes)'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   disabled={!canEditSettings}
                 />
                 <TextField
@@ -318,6 +324,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'maxForumPostImages-field'}
                   label={'Max Images Per Forum Post'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   disabled={!canEditSettings}
                 />
               </FormSection>
@@ -327,6 +334,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'photostreamRate-field'}
                   label={'Photostream Upload Rate Limit (seconds)'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   infoText={'0 disables the limit.'}
                   disabled={!canEditSettings}
                 />
@@ -336,6 +344,7 @@ const AdminServerSettingsScreenInner = () => {
                     testID={'photostreamMaxAge-field'}
                     label={'Photostream Max Photo Age (seconds)'}
                     keyboardType={'number-pad'}
+                    inline={true}
                     infoText={'0 disables the limit.'}
                     disabled={!canEditSettings}
                   />
@@ -351,6 +360,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'authRateLimitLogin-field'}
                   label={'Failed Logins per User per IP (15 min)'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   infoText={'0 disables this limit.'}
                   disabled={!canEditSettings}
                 />
@@ -359,6 +369,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'authRateLimitUsername-field'}
                   label={'Failed Logins per User, All IPs (1 hr)'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   infoText={'0 disables this limit.'}
                   disabled={!canEditSettings}
                 />
@@ -367,6 +378,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'authRateLimitIP-field'}
                   label={'Failed Auth Attempts per IP (15 min)'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   infoText={'0 disables this limit.'}
                   disabled={!canEditSettings}
                 />
@@ -375,6 +387,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'authRateLimitRecovery-field'}
                   label={'Failed Recoveries / Username Lookups (1 hr)'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   infoText={'0 disables this limit.'}
                   disabled={!canEditSettings}
                 />
@@ -395,6 +408,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'forumQuarantine-field'}
                   label={'Forum Auto-Quarantine Threshold'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   disabled={!canEditSettings}
                 />
                 <TextField
@@ -402,6 +416,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'postQuarantine-field'}
                   label={'Post Auto-Quarantine Threshold'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   disabled={!canEditSettings}
                 />
                 <TextField
@@ -409,6 +424,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'userQuarantine-field'}
                   label={'User Auto-Quarantine Threshold'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   disabled={!canEditSettings}
                 />
               </FormSection>
@@ -418,6 +434,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'eventNotifySeconds-field'}
                   label={'Upcoming Event Notification (seconds)'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   disabled={!canEditSettings}
                 />
                 <PickerField
@@ -463,6 +480,7 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'dailyReportEndHour-field'}
                   label={'Daily Report Cutoff Hour (0-23, ship time)'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   infoText={'The default daily report period is the 24 hours ending at this time. 17 is 5 PM.'}
                   disabled={!canEditSettings}
                 />
@@ -471,10 +489,11 @@ const AdminServerSettingsScreenInner = () => {
                   testID={'dailyReportEndMinute-field'}
                   label={'Daily Report Cutoff Minute (0-59)'}
                   keyboardType={'number-pad'}
+                  inline={true}
                   disabled={!canEditSettings}
                 />
               </FormSection>
-            </>
+            </GroupedFormView>
           )}
         </Formik>
       </ScrollingContentView>

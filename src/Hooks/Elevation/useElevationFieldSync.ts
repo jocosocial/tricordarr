@@ -6,7 +6,7 @@ import {PrivilegedUserAccounts} from '#src/Enums/UserAccessLevel';
 
 /**
  * Keeps a form's postAs-moderator/postAs-TwitarrTeam/postAs-CommunitySupport boolean fields in sync with the
- * screen's current elevation, so a `PrivilegedAccountButtons` picker (which drives
+ * screen's current elevation, so a `PrivilegedAccountRow` picker (which drives
  * elevation directly) can still feed forms/mutations that read these fields by name.
  */
 export const useElevationFieldSync = (

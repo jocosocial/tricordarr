@@ -3,8 +3,8 @@ import React from 'react';
 import {StyleSheet, View} from 'react-native';
 
 import {UserChip} from '#src/Components/Chips/UserChip';
+import {FieldRow} from '#src/Components/Forms/Fields/FieldRow';
 import {UserMatchSearchBar} from '#src/Components/Search/UserSearchBar/UserMatchSearchBar';
-import {HelperText} from '#src/Components/Text/HelperText';
 import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import type {UserHeader} from '#src/Structs/ControllerStructs';
@@ -24,6 +24,8 @@ interface UserChipsFieldProps {
   /** Informational text shown below the search bar. */
   helperText?: string;
 }
+
+/** People picked with a search, bound to a Formik field, as a row of a `RowGroup`: chips, then the search. */
 export const UserChipsField = ({
   name,
   testID,
@@ -45,6 +47,9 @@ export const UserChipsField = ({
     },
   });
 
+  const errorText =
+    minCount != null && field.value.length < minCount ? (minCountErrorMessage ?? meta.error) : undefined;
+
   const addUserHeader = async (newUserHeader: UserHeader) => {
     // https://stackoverflow.com/questions/1988349/array-push-if-does-not-exist
     const existingIndex = field.value.findIndex(header => header.userID === newUserHeader.userID);
@@ -64,38 +69,29 @@ export const UserChipsField = ({
   return (
     <FastField name={name}>
       {() => (
-        <View>
-          <View>
-            <UserMatchSearchBar
-              testID={testID}
-              label={label}
-              excludeHeaders={field.value}
-              onPress={addUserHeader}
-              favorers={searchFavorersOnly}
-              // Explicitly clear the search bar when a user is added
-              // https://github.com/jocosocial/tricordarr/issues/256
-              clearOnPress={true}
-              disabled={disabled}
-              flush={true}
-            />
-            {helperText && <HelperText type={'info'}>{helperText}</HelperText>}
-            {minCount != null && field.value.length < minCount ? (
-              <HelperText type={'error'}>{minCountErrorMessage ?? meta.error}</HelperText>
-            ) : null}
+        <FieldRow label={label} helperText={helperText} errorText={errorText} disabled={disabled}>
+          <View style={styles.chipContainer}>
+            {field.value.flatMap((user: UserHeader) => (
+              <UserChip
+                key={user.userID}
+                userHeader={user}
+                onClose={() => removeUserHeader(user)}
+                disabled={user.userID === currentUserID}
+              />
+            ))}
           </View>
-          {field.value.length > 0 && (
-            <View style={styles.chipContainer}>
-              {field.value.flatMap((user: UserHeader) => (
-                <UserChip
-                  key={user.userID}
-                  userHeader={user}
-                  onClose={() => removeUserHeader(user)}
-                  disabled={user.userID === currentUserID}
-                />
-              ))}
-            </View>
-          )}
-        </View>
+          <UserMatchSearchBar
+            testID={testID}
+            excludeHeaders={field.value}
+            onPress={addUserHeader}
+            favorers={searchFavorersOnly}
+            // Explicitly clear the search bar when a user is added
+            // https://github.com/jocosocial/tricordarr/issues/256
+            clearOnPress={true}
+            disabled={disabled}
+            flush={true}
+          />
+        </FieldRow>
       )}
     </FastField>
   );

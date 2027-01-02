@@ -228,9 +228,7 @@ export const QuerySettingsScreen = () => {
                 />
               </FormView>
             </RowGroup>
-            <RowGroup title={'Tuning'}>
-              <QuerySettingsForm initialValues={initialValues} onSubmit={onSubmit} />
-            </RowGroup>
+            <QuerySettingsForm initialValues={initialValues} onSubmit={onSubmit} />
           </>
         )}
       </ScrollingContentView>

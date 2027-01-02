@@ -3,6 +3,7 @@ import {type LayoutChangeEvent, StyleSheet} from 'react-native';
 import {Menu} from 'react-native-paper';
 import type {IconSource} from 'react-native-paper/src/components/Icon';
 
+import {AppBadge} from '#src/Components/Badges/AppBadge';
 import {useAppMenuScroll} from '#src/Components/Menus/AppMenu';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {AppIcons} from '#src/Enums/Icons';
@@ -22,6 +23,9 @@ interface SelectableMenuItemProps {
   onPress: () => void;
   leadingIcon?: IconSource;
   disabled?: boolean;
+  /** Unread items behind this choice, shown where the check goes until it is selected. */
+  unreadCount?: number;
+  testID?: string;
 }
 
 /**
@@ -48,12 +52,17 @@ export const SelectableMenuItem = (props: SelectableMenuItemProps) => {
     return () => unregisterItem(id);
   }, [id, unregisterItem]);
 
+  const showUnread = !props.selected && !!props.unreadCount;
+  const renderUnread = () => <AppBadge>{props.unreadCount}</AppBadge>;
+
   return (
     <Menu.Item
+      testID={props.testID}
+      accessibilityLabel={showUnread ? `${props.title}, ${props.unreadCount} unread` : undefined}
       title={props.title}
       style={props.selected ? commonStyles.surfaceVariant : undefined}
       contentStyle={styles.content}
-      trailingIcon={props.selected ? AppIcons.check : undefined}
+      trailingIcon={props.selected ? AppIcons.check : showUnread ? renderUnread : undefined}
       onPress={props.onPress}
       leadingIcon={props.leadingIcon}
       disabled={props.disabled}

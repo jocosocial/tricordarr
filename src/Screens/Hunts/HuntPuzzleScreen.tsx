@@ -152,11 +152,7 @@ const HuntPuzzleScreenInner = ({navigation, route}: Props) => {
   );
   const answer = (
     <>
-      {isLoggedIn && !isSolved && (
-        <PaddedContentView padTop={padAnswerTop}>
-          <HuntPuzzleCallInForm onSubmit={onSubmit} />
-        </PaddedContentView>
-      )}
+      {isLoggedIn && !isSolved && <HuntPuzzleCallInForm onSubmit={onSubmit} />}
       {!!puzzle.stickerFilename && (
         <PaddedContentView padTop={padAnswerTop}>
           <APIImage path={puzzle.stickerFilename} maxWidth={layout.imageMaxWidth} />

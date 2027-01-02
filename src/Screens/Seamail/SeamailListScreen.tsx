@@ -7,29 +7,25 @@ import {Item} from 'react-navigation-header-buttons';
 import {SeamailFAB} from '#src/Components/Buttons/FloatingActionButtons/SeamailFAB';
 import {SeamailSelectionHeaderButtons} from '#src/Components/Buttons/HeaderButtons/SeamailSelectionHeaderButtons';
 import {MaterialHeaderButtons} from '#src/Components/Buttons/MaterialHeaderButtons';
-import {SeamailAccountButtons} from '#src/Components/Buttons/SegmentedButtons/SeamailAccountButtons';
 import {SelectionButtons} from '#src/Components/Buttons/SegmentedButtons/SelectionButtons';
 import {AppRefreshControl} from '#src/Components/Controls/AppRefreshControl';
 import {SeamailFlatList} from '#src/Components/Lists/Fez/SeamailFlatList';
+import {InboxAccountGroup} from '#src/Components/Lists/InboxAccountGroup';
 import {SeamailFilterMenu} from '#src/Components/Menus/Seamail/SeamailFilterMenu';
 import {SeamailListScreenActionsMenu} from '#src/Components/Menus/Seamail/SeamailListScreenActionsMenu';
 import {AppView} from '#src/Components/Views/AppView';
-import {PaddedContentView} from '#src/Components/Views/Content/PaddedContentView';
 import {ErrorView} from '#src/Components/Views/Static/ErrorView';
 import {LoadingView} from '#src/Components/Views/Static/LoadingView';
 import {useDrawer} from '#src/Context/Contexts/DrawerContext';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
-import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
 import {useSeamailFilter} from '#src/Context/Contexts/SeamailFilterContext';
 import {useSelectable} from '#src/Context/Contexts/SelectableContext';
 import {useSelection} from '#src/Context/Contexts/SelectionContext';
-import {useSession} from '#src/Context/Contexts/SessionContext';
 import {useSocket} from '#src/Context/Contexts/SocketContext';
 import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
 import {SelectionProvider} from '#src/Context/Providers/SelectionProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
 import {AppIcons} from '#src/Enums/Icons';
-import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {useDeselectOnAction} from '#src/Hooks/List/useDeselectOnAction';
 import {usePagination} from '#src/Hooks/List/usePagination';
 import {useRefresh} from '#src/Hooks/List/useRefresh';
@@ -80,8 +76,6 @@ export const SeamailListScreen = (props: Props) => {
 
 const SeamailListScreenInner = ({navigation, route}: Props) => {
   const openPath = useOpenPath();
-  const {hasTwitarrTeam, hasModerator} = usePrivilege();
-  const canAccessCommunitySupport = useCommunitySupportAccess();
   const {asPrivilegedUser} = useElevation();
   const {seamailOnlyNew, setSeamailOnlyNew, seamailFavorite, setSeamailFavorite, setSeamailChatCategories, fezType} =
     useSeamailFilter();
@@ -103,8 +97,7 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
   );
   const {closeFezSocket} = useSocket();
   const isFocused = useIsFocused();
-  const {refetch: refetchUserNotificationData} = useUserNotificationDataQuery();
-  const {currentUserID} = useSession();
+  const {data: userNotificationData, refetch: refetchUserNotificationData} = useUserNotificationDataQuery();
   const [showFabLabel, setShowFabLabel] = useState(true);
   // Derived while rendering, so the list never has a new sort, filter or refresh state with the rows of the last one.
   const fezList = useMemo<FezData[]>(
@@ -222,12 +215,14 @@ const SeamailListScreenInner = ({navigation, route}: Props) => {
       {enableSelection ? (
         <SelectionButtons items={fezList.map(fromFezData)} />
       ) : (
-        currentUserID != null &&
-        (hasTwitarrTeam || hasModerator || canAccessCommunitySupport) && (
-          <PaddedContentView padTop={true}>
-            <SeamailAccountButtons />
-          </PaddedContentView>
-        )
+        <InboxAccountGroup
+          testID={'seamailAccount-button'}
+          unreadCounts={{
+            self: userNotificationData?.newSeamailMessageCount,
+            moderator: userNotificationData?.moderatorData?.newModeratorSeamailMessageCount,
+            TwitarrTeam: userNotificationData?.moderatorData?.newTTSeamailMessageCount,
+          }}
+        />
       )}
       <SeamailFlatList
         fezList={fezList}
