@@ -1,5 +1,6 @@
 import {
   createNavigatorFactory,
+  NavigationProvider,
   type ParamListBase,
   type StackActionHelpers,
   StackActions,
@@ -331,6 +332,9 @@ const PanesNavigator = ({
   const detailDescriptors = isHeld ? lastDetail.descriptors : paneDescriptors;
   const showsDetail = detailOpen || isHeld;
   const detailWidth = isSidePane ? narrowWidth : availableWidth - narrowWidth;
+  // The banners are outside every screen, where navigation would be the tab navigator's, which has none of this stack's
+  // screens. They act as part of the top screen instead, as they do when `AppView` draws them.
+  const topDescriptor = descriptors[state.routes[state.index].key];
   const listStack = <StackView {...common} state={slice(listRoutes)} descriptors={paneDescriptors} />;
 
   // The main pane keeps the window's own width class. It is never a phone's list, and a class that changed as the side
@@ -367,13 +371,15 @@ const PanesNavigator = ({
             </PaneContext.Provider>
           </View>
         )}
-        <SplitBanners
-          width={availableWidth}
-          listShowsTimes={listShowsTimes}
-          listForEventHosts={listForEventHosts}
-          hidesMaintenance={maintenanceHides > 0}
-          onHeight={setBannerHeight}
-        />
+        <NavigationProvider route={topDescriptor.route} navigation={topDescriptor.navigation}>
+          <SplitBanners
+            width={availableWidth}
+            listShowsTimes={listShowsTimes}
+            listForEventHosts={listForEventHosts}
+            hidesMaintenance={maintenanceHides > 0}
+            onHeight={setBannerHeight}
+          />
+        </NavigationProvider>
       </View>
       <UnsavedChangesWarningView isVisible={hasUnsavedWork} />
     </SplitStateContext.Provider>,
