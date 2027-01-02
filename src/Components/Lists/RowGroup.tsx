@@ -7,7 +7,7 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import {StyleSheet, View} from 'react-native';
+import {type LayoutChangeEvent, StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 
 import {HighlightOutline} from '#src/Components/Lists/HighlightOutline';
@@ -106,12 +106,36 @@ const HighlightableRow = ({divider, isFirst, isLast, children}: HighlightableRow
  * divider is pushed under the box's own outline. The divider is drawn over the row, so a row with an opaque background,
  * which a swipeable row needs, doesn't hide it.
  *
- * Anything inside a row can have that row pointed out (see `useRowHighlight`).
+ * Anything inside a row can have that row pointed out (see `useRowHighlight`). Its outline follows the corners of the
+ * box at the first and last rows that take up room, so a row that renders nothing is not counted as either.
  */
 export const RowGroup = ({title, testID, children}: RowGroupProps) => {
   const {commonStyles, styleDefaults} = useStyles();
   const {theme} = useAppTheme();
   const rows = flattenRows(children);
+  // Keys of the rows that rendered nothing. Only layout can tell: a row is any component, and may return null.
+  const [emptyKeys, setEmptyKeys] = useState<ReadonlySet<string>>(new Set());
+  const keys = rows.map(row => String((row as React.ReactElement).key));
+  const visibleKeys = keys.filter(key => !emptyKeys.has(key));
+  const firstKey = visibleKeys[0];
+  const lastKey = visibleKeys[visibleKeys.length - 1];
+
+  /** Records whether a row takes up room, each time it is laid out. */
+  const onRowLayout = (key: string, event: LayoutChangeEvent) => {
+    const isEmpty = event.nativeEvent.layout.height === 0;
+    setEmptyKeys(current => {
+      if (current.has(key) === isEmpty) {
+        return current;
+      }
+      const next = new Set(current);
+      if (isEmpty) {
+        next.add(key);
+      } else {
+        next.delete(key);
+      }
+      return next;
+    });
+  };
 
   const styles = useMemo(
     () =>
@@ -149,10 +173,10 @@ export const RowGroup = ({title, testID, children}: RowGroupProps) => {
         <View style={styles.box}>
           <View style={styles.column}>
             {rows.map((row, index) => (
-              <View key={(row as React.ReactElement).key} style={styles.row}>
+              <View key={keys[index]} style={styles.row} onLayout={event => onRowLayout(keys[index], event)}>
                 <HighlightableRow
-                  isFirst={index === 0}
-                  isLast={index === rows.length - 1}
+                  isFirst={keys[index] === firstKey}
+                  isLast={keys[index] === lastKey}
                   divider={<View pointerEvents={'none'} style={styles.divider} />}>
                   {row}
                 </HighlightableRow>

@@ -8,6 +8,8 @@ forum categories, is an ordinary list: it keeps its title bands and full-width d
 - **The heading is optional.** Leave `title` out for a group that needs none, such as the first group of a detail screen.
 - **Anything can be a row**, including rows inside fragments, arrays and conditionals. A row that renders nothing leaves
   no divider behind.
+- **A row that renders nothing is not the first or last row.** The outline of a pointed-out row follows the box's
+  corners at the first and last rows that take up room.
 - **Don't render an empty group.** A group with no rows still draws its box, so check before you render it.
 - **A bare group needs no wrapper.** Don't put a `RowGroup` inside `PaddedContentView` or `FormView`.
 
