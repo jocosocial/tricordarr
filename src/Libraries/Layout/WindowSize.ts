@@ -1,8 +1,8 @@
 import {Dimensions, Platform} from 'react-native';
-import DeviceInfo from 'react-native-device-info';
 
 import {encodeFormFactorKey, getWindowWidthClass} from '#src/Libraries/Layout/FormFactor';
 import {isTabletDevice} from '#src/Libraries/Layout/TabletDevice';
+import {isIPad} from '#src/Libraries/Platform/Detection';
 
 /**
  * Where the app reads the window size; lint lists the few exceptions. FormFactorProvider and
@@ -17,9 +17,6 @@ export const subscribeToWindowSize = (onChange: () => void): (() => void) => {
 
 /** Window width in dp. Changes with every pixel of a resize. */
 export const getWindowWidth = (): number => Dimensions.get('window').width;
-
-// The iPad idiom never changes, so read it once. Android is re-evaluated from the screen size on every read.
-const isIPad = DeviceInfo.isTablet();
 
 /**
  * Whether the device is a tablet right now (the rule is in TabletDevice.ts). On Android it follows the screen size, so
