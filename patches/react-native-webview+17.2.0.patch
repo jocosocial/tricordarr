@@ -1,8 +1,8 @@
 diff --git a/node_modules/react-native-webview/apple/RNCWebViewImpl.m b/node_modules/react-native-webview/apple/RNCWebViewImpl.m
-index 3890426..d0c0d0f 100644
+index bb6f828..8aed643 100644
 --- a/node_modules/react-native-webview/apple/RNCWebViewImpl.m
 +++ b/node_modules/react-native-webview/apple/RNCWebViewImpl.m
-@@ -543,6 +543,9 @@ - (void)didMoveToWindow
+@@ -521,6 +521,9 @@ - (void)didMoveToWindow
      if (_pullToRefreshEnabled) {
        [self addPullToRefreshControl];
      }
