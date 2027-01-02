@@ -1,5 +1,5 @@
 PODS:
-  - AsyncStorage (3.1.1):
+  - AsyncStorage (3.2.1):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2396,7 +2396,7 @@ PODS:
     - SDWebImageSVGCoder (~> 1.7.0)
     - SDWebImageWebPCoder (~> 0.14)
     - Yoga
-  - RNGestureHandler (3.5.1):
+  - RNGestureHandler (3.5.2):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -3290,7 +3290,7 @@ EXTERNAL SOURCES:
     :path: build/rncore-facades/Yoga
 
 SPEC CHECKSUMS:
-  AsyncStorage: d6deeca6c42d671c57f78abf400aad622f13bb75
+  AsyncStorage: b512e54ae5554eee7e5f934af41f89b50f03f3ea
   boost: 8502bfdc46e2804408af2e163049ece181009af4
   BVLinearGradient: cb006ba232a1f3e4f341bb62c42d1098c284da70
   CookieManager: 5c97656b361a1ec7f543394fd62d75880506599f
@@ -3420,7 +3420,7 @@ SPEC CHECKSUMS:
   RNCClipboard: bb66681a9db1a732ea041a46968699bb5e54ae55
   RNDeviceInfo: 4c852998208b60dc192ae3529e5867817719ad1e
   RNFastImage: 2aad2bc7fcf6fd99c538d7ec5f862e5b1f5a64e8
-  RNGestureHandler: 6ec9cfd9ba92f4938fdfb617b1e40fe341badf79
+  RNGestureHandler: d980effa3fdd7c6b39e1c45cb7496f1bf28eaa6d
   RNImageCropPicker: d720c15ca65ea60724cfc6578ad4d221f1446014
   RNLocalize: 919a301f1ec7130f4e6a19c176c8c72979abd92d
   RNPermissions: bf1ef1b3bdd4c12a31ad973add01a9189d1dcf40
