@@ -251,7 +251,6 @@ const SeamailCreateScreenInner = ({navigation, route, initialUsers, outboxItem}:
               initialValues={initialFormValues}
               onValidationChange={setSeamailFormValid}
               onParticipantsChange={setParticipants}
-              showPostAsOptions={false}
             />
           </ScrollingContentView>
           <AppSnackbar ignoreBottomInset={true} />

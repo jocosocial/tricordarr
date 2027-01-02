@@ -2,8 +2,8 @@ import {Formik, type FormikHelpers, type FormikProps, useFormikContext} from 'fo
 import React, {useEffect, useState} from 'react';
 import * as Yup from 'yup';
 
-import {PrivilegedAccountButtons} from '#src/Components/Buttons/SegmentedButtons/PrivilegedAccountButtons';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
+import {PrivilegedAccountRow} from '#src/Components/Forms/Fields/PrivilegedAccountRow';
 import {TextField} from '#src/Components/Forms/Fields/TextField';
 import {FormSection} from '#src/Components/Forms/FormSection';
 import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
@@ -28,7 +28,7 @@ interface InnerFormProps {
 }
 
 const InnerForm = ({onValidationChange}: InnerFormProps) => {
-  const {isValid, dirty} = useFormikContext<ForumThreadValues>();
+  const {isValid, dirty, isSubmitting} = useFormikContext<ForumThreadValues>();
 
   useElevationFieldSync('postAsModerator', 'postAsTwitarrTeam', 'postAsCommunitySupport');
 
@@ -42,7 +42,7 @@ const InnerForm = ({onValidationChange}: InnerFormProps) => {
       <DirtyDetectionField />
       <FormSection>
         <TextField name={'title'} testID={'forumCreateTitle-input'} label={'Title'} />
-        <PrivilegedAccountButtons testIDPrefix={'forumCreatePostAs'} label={'Post as User'} />
+        <PrivilegedAccountRow testID={'forumCreatePostAs-button'} label={'Post as User'} disabled={isSubmitting} />
       </FormSection>
     </GroupedFormView>
   );

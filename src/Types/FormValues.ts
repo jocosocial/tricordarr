@@ -5,6 +5,7 @@ import type {FezType} from '#src/Enums/FezType';
 import type {FezVisibility} from '#src/Enums/FezVisibility';
 import type {QuartermasterCategory} from '#src/Enums/QuartermasterCategory';
 import type {ShipCode} from '#src/Enums/ShipCode';
+import type {PostAsValue} from '#src/Libraries/Account/PostAsAccounts';
 import type {ServerUrlChoice} from '#src/Libraries/Network/ServerChoices';
 import type {HuntPuzzleCreateData} from '#src/Structs/AdminControllerStructs';
 import type {EventData, ImageUploadData, UserHeader} from '#src/Structs/ControllerStructs';
@@ -172,7 +173,7 @@ export interface AdminAnnouncementFormValues {
   text: string;
   displayUntilDate: Date;
   displayUntilTime: StartTime;
-  postAsUser: string;
+  postAsUser: PostAsValue;
 }
 
 export interface AdminDailyThemeFormValues {

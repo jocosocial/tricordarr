@@ -1,7 +1,6 @@
 import React, {isValidElement, type PropsWithChildren, type ReactNode} from 'react';
 
-import {AnnouncementPostAsButtons} from '#src/Components/Buttons/SegmentedButtons/AnnouncementPostAsButtons';
-import {PrivilegedAccountButtons} from '#src/Components/Buttons/SegmentedButtons/PrivilegedAccountButtons';
+import {AnnouncementPostAsField} from '#src/Components/Forms/Fields/AnnouncementPostAsField';
 import {BoardgameAgePickerField} from '#src/Components/Forms/Fields/Boardgames/BoardgameAgePickerField';
 import {BoardgameComplexityPickerField} from '#src/Components/Forms/Fields/Boardgames/BoardgameComplexityPickerField';
 import {BoardgameDurationPickerField} from '#src/Components/Forms/Fields/Boardgames/BoardgameDurationPickerField';
@@ -13,6 +12,7 @@ import {EmailTextField} from '#src/Components/Forms/Fields/EmailTextField';
 import {FezTypePickerField} from '#src/Components/Forms/Fields/FezTypePickerField';
 import {PersonField} from '#src/Components/Forms/Fields/PersonField';
 import {PickerField} from '#src/Components/Forms/Fields/PickerField';
+import {PrivilegedAccountRow} from '#src/Components/Forms/Fields/PrivilegedAccountRow';
 import {SecureTextField} from '#src/Components/Forms/Fields/SecureTextField';
 import {ShipCodePickerField} from '#src/Components/Forms/Fields/ShipCodePickerField';
 import {ShipTimePickerField} from '#src/Components/Forms/Fields/ShipTimePickerField';
@@ -39,6 +39,7 @@ interface FormSectionProps extends PropsWithChildren {
 
 /** Components that lay themselves out as a row of a `RowGroup`. A new field belongs here. */
 const ROW_TYPES: ReadonlySet<unknown> = new Set<unknown>([
+  AnnouncementPostAsField,
   BoardgameAgePickerField,
   BoardgameComplexityPickerField,
   BoardgameDurationPickerField,
@@ -50,6 +51,7 @@ const ROW_TYPES: ReadonlySet<unknown> = new Set<unknown>([
   FezTypePickerField,
   PersonField,
   PickerField,
+  PrivilegedAccountRow,
   SecureTextField,
   ShipCodePickerField,
   ShipTimePickerField,
@@ -63,8 +65,6 @@ const ROW_TYPES: ReadonlySet<unknown> = new Set<unknown>([
   UrlTextField,
   UserChipsField,
   UsernameTextField,
-  AnnouncementPostAsButtons,
-  PrivilegedAccountButtons,
   DataFieldListItem,
   GroupContentRow,
   NavigationListItem,

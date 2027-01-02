@@ -1,14 +1,9 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {useEffect, useRef, useState} from 'react';
 
-import {PrivilegedAccountButtons} from '#src/Components/Buttons/SegmentedButtons/PrivilegedAccountButtons';
+import {InboxAccountGroup} from '#src/Components/Lists/InboxAccountGroup';
 import {useElevation} from '#src/Context/Contexts/ElevationContext';
-import {usePrivilege} from '#src/Context/Contexts/PrivilegeContext';
-import {useSession} from '#src/Context/Contexts/SessionContext';
-import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {ElevationProvider} from '#src/Context/Providers/ElevationProvider';
 import {SwiftarrFeature} from '#src/Enums/AppFeatures';
-import {useCommunitySupportAccess} from '#src/Hooks/CommunitySupport/useCommunitySupportAccess';
 import {useRouteParamsValue} from '#src/Hooks/UI/useRouteParams';
 import {AppPaths} from '#src/Libraries/AppPaths';
 import {ForumPostMentionParamsSchema} from '#src/Navigation/RouteParams/ForumRouteParams';
@@ -40,24 +35,10 @@ export const ForumPostMentionScreen = () => {
  * Mention list with optional Moderator / TwitarrTeam inbox switching.
  */
 const ForumPostMentionScreenInner = () => {
-  const {hasTwitarrTeam, hasModerator} = usePrivilege();
-  const canAccessCommunitySupport = useCommunitySupportAccess();
   const {asPrivilegedUser} = useElevation();
-  const {currentUserID} = useSession();
-  const {commonStyles} = useStyles();
   const {data: userNotificationData} = useUserNotificationDataQuery();
   const [userSwitchScrollToTopIntent, setUserSwitchScrollToTopIntent] = useState<number | undefined>(undefined);
   const prevAsPrivilegedUserRef = useRef(asPrivilegedUser);
-
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        accountButtons: {
-          ...commonStyles.paddingSmall,
-        },
-      }),
-    [commonStyles.paddingSmall],
-  );
 
   useEffect(() => {
     if (prevAsPrivilegedUserRef.current !== asPrivilegedUser) {
@@ -68,17 +49,16 @@ const ForumPostMentionScreenInner = () => {
 
   const queryParams = asPrivilegedUser ? {mentionname: asPrivilegedUser} : {mentionself: true};
 
-  const header =
-    currentUserID != null && (hasTwitarrTeam || hasModerator || canAccessCommunitySupport) ? (
-      <View style={styles.accountButtons}>
-        <PrivilegedAccountButtons
-          selfNotificationCount={userNotificationData?.newForumMentionCount}
-          moderatorNotificationCount={userNotificationData?.moderatorData?.newModeratorForumMentionCount}
-          twitarrTeamNotificationCount={userNotificationData?.moderatorData?.newTTForumMentionCount}
-          testIDPrefix={'forumMentionAccount'}
-        />
-      </View>
-    ) : undefined;
+  const header = (
+    <InboxAccountGroup
+      testID={'forumMentionAccount-button'}
+      unreadCounts={{
+        self: userNotificationData?.newForumMentionCount,
+        moderator: userNotificationData?.moderatorData?.newModeratorForumMentionCount,
+        TwitarrTeam: userNotificationData?.moderatorData?.newTTForumMentionCount,
+      }}
+    />
+  );
 
   return (
     <ForumPostScreenBase

@@ -3,7 +3,7 @@ import React, {useMemo} from 'react';
 import * as Yup from 'yup';
 
 import {PrimaryActionButton} from '#src/Components/Buttons/PrimaryActionButton';
-import {AnnouncementPostAsButtons} from '#src/Components/Buttons/SegmentedButtons/AnnouncementPostAsButtons';
+import {AnnouncementPostAsField} from '#src/Components/Forms/Fields/AnnouncementPostAsField';
 import {DatePickerField} from '#src/Components/Forms/Fields/DatePickerField';
 import {DirtyDetectionField} from '#src/Components/Forms/Fields/DirtyDetectionField';
 import {ShipTimePickerField} from '#src/Components/Forms/Fields/ShipTimePickerField';
@@ -12,6 +12,7 @@ import {FormSection} from '#src/Components/Forms/FormSection';
 import {FormView} from '#src/Components/Forms/FormView';
 import {GroupedFormView} from '#src/Components/Forms/GroupedFormView';
 import {useTimeZone} from '#src/Hooks/Time/useTimeZone';
+import type {PostAsValue} from '#src/Libraries/Account/PostAsAccounts';
 import {getCorrectedNow} from '#src/Libraries/Time/ClockSkew';
 import {pickerValuesToInstant, type ShipZones} from '#src/Libraries/Time/ShipTime';
 import {DateValidation} from '#src/Libraries/ValidationSchema';
@@ -22,6 +23,8 @@ interface AdminAnnouncementFormProps {
   onSubmit: (values: AdminAnnouncementFormValues, helpers: FormikHelpers<AdminAnnouncementFormValues>) => void;
   buttonText: string;
   showPostAsOptions?: boolean;
+  /** Told the account picked as the author, for the screen's banner. Must be stable. */
+  onPostAsUserChange?: (value: PostAsValue) => void;
 }
 
 /**
@@ -54,6 +57,7 @@ export const AdminAnnouncementForm = ({
   onSubmit,
   buttonText,
   showPostAsOptions,
+  onPostAsUserChange,
 }: AdminAnnouncementFormProps) => {
   const {zones} = useTimeZone();
   const validationSchema = useMemo(() => buildValidationSchema(zones), [zones]);
@@ -74,7 +78,14 @@ export const AdminAnnouncementForm = ({
               multiline={true}
               numberOfLines={6}
             />
-            {showPostAsOptions && <AnnouncementPostAsButtons name={'postAsUser'} label={'Post as User'} />}
+            {showPostAsOptions && (
+              <AnnouncementPostAsField
+                name={'postAsUser'}
+                testID={'announcementPostAs-button'}
+                label={'Post as User'}
+                onValueChange={onPostAsUserChange}
+              />
+            )}
           </FormSection>
           <FormSection title={'Expiration'}>
             <DatePickerField name={'displayUntilDate'} testID={'announcementDate-button'} label={'Display Until'} />

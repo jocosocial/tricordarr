@@ -7,6 +7,7 @@ import {AppIcon} from '#src/Components/Icons/AppIcon';
 import {useGroupRowStacked, useGroupRowStyle} from '#src/Components/Lists/RowGroup';
 import {useStyles} from '#src/Context/Contexts/StyleContext';
 import {useAppTheme} from '#src/Context/Contexts/ThemeContext';
+import {AppIcons} from '#src/Enums/Icons';
 
 interface ValueRowProps {
   testID: string;
@@ -14,11 +15,14 @@ interface ValueRowProps {
   /** The current value, as the user reads it. */
   value: string;
   onPress: () => void;
+  onLongPress?: () => void;
   helperText?: string;
   /** Shown under the row when the value needs explaining. */
   noticeText?: string;
   errorText?: string;
   disabled?: boolean;
+  /** Marks the value with a bell. Says why to a screen reader, and isn't shown. */
+  alertText?: string;
   /** An icon after the value, such as the chevron of a menu. */
   icon?: string;
   /** Wraps the value, for a menu that hangs from it. */
@@ -34,10 +38,12 @@ export const ValueRow = ({
   label,
   value,
   onPress,
+  onLongPress,
   helperText,
   noticeText,
   errorText,
   disabled = false,
+  alertText,
   icon,
   renderValue = node => node,
 }: ValueRowProps) => {
@@ -77,6 +83,7 @@ export const ValueRow = ({
       value: {
         ...commonStyles.flexRow,
         ...commonStyles.alignItemsCenter,
+        ...(alertText ? {gap: 4} : undefined),
       },
       valueText: {
         ...commonStyles.fontSizeDefault,
@@ -93,7 +100,7 @@ export const ValueRow = ({
         color: theme.colors.error,
       },
     });
-  }, [commonStyles, disabled, errorText, groupRowStyle, hasNotes, stacked, theme]);
+  }, [alertText, commonStyles, disabled, errorText, groupRowStyle, hasNotes, stacked, theme]);
 
   // One element to a screen reader, so its label has to carry everything the row shows. The notes stay outside it.
   return (
@@ -101,9 +108,10 @@ export const ValueRow = ({
       <TouchableRipple
         testID={testID}
         onPress={onPress}
+        onLongPress={onLongPress}
         disabled={disabled}
         accessibilityRole={'button'}
-        accessibilityLabel={[label, value, helperText].filter(Boolean).join(', ')}>
+        accessibilityLabel={[label, value, alertText, helperText].filter(Boolean).join(', ')}>
         <View style={styles.row}>
           <View style={styles.label}>
             <Text style={styles.labelText}>{label}</Text>
@@ -113,6 +121,9 @@ export const ValueRow = ({
             {renderValue(
               <View style={styles.value}>
                 <Text style={styles.valueText}>{value}</Text>
+                {alertText ? (
+                  <AppIcon icon={AppIcons.notificationShow} color={theme.colors.error} small={true} />
+                ) : null}
                 {icon ? <AppIcon icon={icon} color={styles.valueText.color} /> : null}
               </View>,
             )}
